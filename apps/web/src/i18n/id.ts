@@ -558,7 +558,7 @@ const interfaceMessages = {
   "notifications.feedback.resolved": "Laporan Anda “{summary}” telah diselesaikan",
   "notifications.feedback.wont_fix": "Laporan Anda “{summary}” tidak akan diperbaiki",
   "notifications.feedback.duplicate": "Laporan Anda “{summary}” ditandai sebagai duplikat",
-  "notifications.feedback.withdrawn": "Laporanmu “{summary}” telah ditarik",
+  "notifications.feedback.withdrawn": "Laporan Anda “{summary}” telah ditarik",
   "myFeedback.title": "Masukan saya",
   "myFeedback.subtitle": "Lacak apa yang terjadi pada laporan yang Anda kirim.",
   "myFeedback.signInTitle": "Masuk untuk mengikuti masukan Anda",
@@ -622,13 +622,13 @@ const interfaceMessages = {
   "myFeedback.reopenFailure.generic": "Tidak bisa membuka kembali laporan. Coba lagi.",
   "myFeedback.withdraw": "Tarik laporan",
   "myFeedback.withdrawConfirm":
-    "Tarik laporan ini? Tim akan berhenti meninjaunya. Kamu bisa memulihkannya sekali dalam 30 hari.",
+    "Tarik laporan ini? Tim akan berhenti meninjaunya. Anda bisa memulihkannya sekali dalam 30 hari.",
   "myFeedback.withdrawSubmit": "Tarik",
   "myFeedback.withdrawSending": "Menarik...",
   "myFeedback.withdrawFailure.not_withdrawable": "Laporan ini tidak bisa ditarik lagi.",
   "myFeedback.withdrawFailure.generic": "Tidak bisa menarik laporan. Coba lagi.",
-  "myFeedback.historyWithdrawn": "Kamu menariknya",
-  "myFeedback.withdrawnNote": "Kamu menarik laporan ini. Tim tidak akan mengerjakannya.",
+  "myFeedback.historyWithdrawn": "Anda menariknya",
+  "myFeedback.withdrawnNote": "Anda menarik laporan ini. Tim tidak akan mengerjakannya.",
   "myFeedback.restore": "Pulihkan laporan",
   "myFeedback.restoreLabel": "Kenapa tim perlu meninjaunya lagi?",
   "bugReport.successTracked":
@@ -3112,6 +3112,8 @@ const interfaceMessages = {
   "profile.deckRecords.record": "Wins {wins} · Losses {losses} · Draws {draws}",
   ...bugForumId,
   ...ideaForumId,
+  "sealed.breedingHint": "Pilih satu aksi breeding atau akhiri breeding phase.",
+  "sealed.placeRookie": "Letakkan di breeding area",
 } satisfies Record<keyof typeof en, string>;
 
 export const id: Record<keyof typeof en, string> = {

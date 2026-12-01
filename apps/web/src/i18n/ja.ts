@@ -1151,7 +1151,7 @@ const interfaceMessages = {
   "settings.motionFull": "常にアニメーション",
   "settings.motionReduced": "動きを減らす",
   "settings.finaleZoom": "最後の攻撃のズーム",
-  "settings.finaleZoomDesc": "試合を決める攻撃をズームで表示します。",
+  "settings.finaleZoomDesc": "対戦を決める攻撃をズームで表示します。",
   "settings.sound": "効果音",
   "settings.soundDesc": "クリック、選択、バトルの効果音",
   "settings.decisionPing": "判断の通知音",
@@ -3087,6 +3087,8 @@ const interfaceMessages = {
   "profile.deckRecords.record": "Wins {wins} · Losses {losses} · Draws {draws}",
   ...bugForumJa,
   ...ideaForumJa,
+  "sealed.breedingHint": "育成アクションを1つ選ぶか、育成フェイズを終了してください。",
+  "sealed.placeRookie": "育成エリアに置く",
 } satisfies Record<keyof typeof en, string>;
 
 export const ja: Record<keyof typeof en, string> = {
