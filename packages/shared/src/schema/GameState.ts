@@ -1,3 +1,4 @@
+import { GameRulesPolicy } from "#shared/sealed/GameRulesPolicy";
 import { ManualCombatStage } from "#shared/manual/ManualCombatStage";
 import { GameMode } from "#shared/manual/GameMode";
 import { Schema, ArraySchema, type, view } from "@colyseus/schema";
@@ -193,4 +194,5 @@ export class GameState extends Schema {
   @type(ManualTable) manual = new ManualTable();
   @type("string") guestApproval: GuestApproval = GuestApproval.NOT_REQUIRED.value;
   @type("uint32") durationSeconds = 0;
+  @type("string") rulesPolicy: GameRulesPolicy = GameRulesPolicy.CONSTRUCTED.value;
 }
