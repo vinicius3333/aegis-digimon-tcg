@@ -1,3 +1,5 @@
+import { privateSealedResults } from "#api/db/migrations/068-private-sealed-results";
+import { privateSealed } from "#api/db/migrations/067-private-sealed";
 import { tournamentDiscordGuild } from "#api/db/migrations/048-tournament-discord-guild";
 import { slimDeckMatchLedger } from "#api/db/migrations/049-slim-deck-match-ledger";
 import { accountRoles } from "#api/db/migrations/050-account-roles";
@@ -137,4 +139,6 @@ export const migrations: readonly Migration[] = [
   feedbackReportReplayFiles,
   tournamentGameReplays,
   feedbackWithdrawnStatus,
+  privateSealed,
+  privateSealedResults,
 ];
