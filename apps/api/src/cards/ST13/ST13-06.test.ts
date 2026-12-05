@@ -228,7 +228,7 @@ describe("ST13-06 RagnaLoardmon unsuspends on the opponent's security", () => {
       () =>
         s.state.players[1]!.security.length === 2 &&
         !s.perm("ragna").isSuspended &&
-        s.engine.pendingDecision === undefined,
+        s.state.pendingDecision === undefined,
     );
 
     expect(s.state.players[1]!.security).toHaveLength(2);

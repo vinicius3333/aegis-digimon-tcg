@@ -32,6 +32,11 @@ for (const { width, partialPreset } of [
         .click();
     } else {
       await dialog.getByRole("button", { name: "No to all", exact: true }).click();
+      const cruzPresets = dialog.getByRole("group", { name: /Answer for Seventh Divine Cruz/ });
+      await expect(cruzPresets).toHaveCount(2);
+      for (const preset of await cruzPresets.all()) {
+        await preset.getByRole("button", { name: "Ask", exact: true }).click();
+      }
     }
     const framesBeforeResponse = frames.length;
     await dialog.getByRole("button", { name: "Resolve in this order", exact: true }).click();

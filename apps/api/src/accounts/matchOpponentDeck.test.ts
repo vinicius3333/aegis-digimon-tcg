@@ -77,12 +77,19 @@ describe("finished opponent decks", () => {
       ).status,
     ).toBe(404);
     const history = await fetch(`${url}/account/matches?page=1&limit=25`, { headers: { Cookie: cookie } });
-    const body = await history.json();
-    expect(body.matches[0]).toMatchObject({ id: "finished-match", hasOpponentDeck: true });
+    const body: unknown = await history.json();
+    if (typeof body !== "object" || body === null || !("matches" in body) || !Array.isArray(body.matches)) {
+      throw new Error("Expected match history with a matches array");
+    }
+    const match: unknown = body.matches[0];
+    if (typeof match !== "object" || match === null) {
+      throw new Error("Expected the first match history row");
+    }
+    expect(match).toMatchObject({ id: "finished-match", hasOpponentDeck: true });
     expect(JSON.stringify(body)).not.toContain("private-deck-id");
     expect(JSON.stringify(body)).not.toContain(ownerId);
-    expect(body.matches[0]).not.toHaveProperty("opponentDeck");
-    expect(body.matches[0]).not.toHaveProperty("opponentDeckOwnerAccountId");
+    expect(match).not.toHaveProperty("opponentDeck");
+    expect(match).not.toHaveProperty("opponentDeckOwnerAccountId");
   });
 
   it("returns the exact frozen cards and artwork with no private deck id and observes current sharing changes", async () => {

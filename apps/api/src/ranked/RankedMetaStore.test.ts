@@ -34,7 +34,7 @@ describe("ranked deck statistics", () => {
   it("keeps win rates private for unidentified decks and insufficient samples", async () => {
     const accounts = new AccountStore(createMemoryPool());
     await accounts.ensureReady();
-    const query = vi.spyOn(accounts.pool, "query").mockResolvedValueOnce({
+    const query = vi.spyOn(accounts.pool, "query").mockImplementationOnce(async () => ({
       rows: [
         {
           archetype: "Greymon",
@@ -77,7 +77,7 @@ describe("ranked deck statistics", () => {
       command: "SELECT",
       oid: 0,
       fields: [],
-    });
+    }));
     const data = await new RankedMetaStore(accounts).getDeckStats({
       format: "standard",
       region: "europe",

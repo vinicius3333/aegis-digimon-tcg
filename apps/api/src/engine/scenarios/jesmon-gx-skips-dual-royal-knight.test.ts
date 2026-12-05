@@ -5,8 +5,8 @@ import { settle } from "#api/engine/testkit/harness";
 import { setupScenario } from "#api/engine/testkit/scenario";
 import fixture from "#api/engine/scenarios/jesmon-gx-skips-dual-royal-knight.fixture";
 
-function instanceIds(cards: readonly { instanceId: string }[]): string[] {
-  return cards.map(({ instanceId }) => instanceId);
+function instanceIds(cards: Iterable<{ instanceId: string }>): string[] {
+  return Array.from(cards).map(({ instanceId }) => instanceId);
 }
 
 describe("Jesmon GX can't borrow a DUAL Royal Knight's clause", () => {
