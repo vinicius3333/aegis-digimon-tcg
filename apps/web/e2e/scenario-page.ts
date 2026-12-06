@@ -88,6 +88,7 @@ export class ScenarioPage {
       await this.page.waitForFunction(
         () =>
           typeof window.browserTestSnapshot === "function" &&
+          document.querySelector("main.game-layout[data-viewer-seat]") !== null &&
           window.browserTestSnapshot().players?.length === 2 &&
           window.browserTestPresentation().events.some((event) => event.kind === "matchStarted"),
       );

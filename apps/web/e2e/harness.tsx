@@ -18,6 +18,11 @@ import "../src/design/base.css";
 import "../src/design/layout.css";
 import "../src/design/primitives.css";
 
+type SerializedState = ReturnType<GameState["toJSON"]>;
+type BrowserSnapshot = Omit<SerializedState, "players"> & {
+  players: [SerializedState["players"][number], SerializedState["players"][number]];
+};
+
 declare global {
   interface Window {
     browserTestOptions: AegisJoinOptions & { seed: number };
@@ -25,7 +30,7 @@ declare global {
     browserTestMode?: "casual" | "bot" | "private_host" | "private_guest" | "spectator";
     browserTestRoomCode?: string;
     browserTestBotDeckId?: string;
-    browserTestSnapshot: () => ReturnType<GameState["toJSON"]>;
+    browserTestSnapshot: () => BrowserSnapshot;
     browserTestPresentation: () => {
       idle: boolean;
       pending: number;
@@ -111,17 +116,32 @@ window.browserTestPresentation = () => ({
 });
 // Observe the actual connection, including the replacement created by page reload.
 // The browser bridge exposes a snapshot only, never an intent sender or state setter.
-for (const method of ["joinOrCreate", "create", "joinById", "consumeSeatReservation", "reconnect"] as const) {
+type ConnectionMethod = "joinOrCreate" | "create" | "joinById" | "consumeSeatReservation" | "reconnect";
+
+function observeConnection<Method extends ConnectionMethod>(method: Method): void {
   const original = Client.prototype[method];
-  Client.prototype[method] = async function (this: Client, ...args: unknown[]) {
-    const room = (await (original as Function).apply(this, args)) as Room<GameState>;
-    room.onMessage<DecisionRequest>(DECISION_CHANNEL, (request) => {
-      decisions.push(request);
-      decisionReceipts.push({ decisionId: request.decisionId, at: performance.now() });
-    });
-    window.browserTestSnapshot = () => room.state.toJSON();
-    return room;
-  } as typeof original;
+  Client.prototype[method] = new Proxy(original, {
+    async apply(target, receiver: Client, args) {
+      const room: Room<unknown, GameState> = await Reflect.apply(target, receiver, args);
+      room.onMessage<DecisionRequest>(DECISION_CHANNEL, (request) => {
+        decisions.push(request);
+        decisionReceipts.push({ decisionId: request.decisionId, at: performance.now() });
+      });
+      window.browserTestSnapshot = (): BrowserSnapshot => {
+        const snapshot = room.state.toJSON();
+        const [first, second] = snapshot.players;
+        if (snapshot.players.length !== 2 || first === undefined || second === undefined) {
+          throw new Error("Expected both synchronized player snapshots");
+        }
+        return { ...snapshot, players: [first, second] };
+      };
+      return room;
+    },
+  });
+}
+
+for (const method of ["joinOrCreate", "create", "joinById", "consumeSeatReservation", "reconnect"] as const) {
+  observeConnection(method);
 }
 const root = createRoot(document.getElementById("root")!);
 root.render(

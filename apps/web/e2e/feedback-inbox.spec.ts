@@ -27,6 +27,7 @@ class FeedbackInboxPage {
       duplicateOfId: null,
       revision: 0,
       hasReporterAccount: true,
+      hasReplayFile: false,
       reopenedAt: null,
       confirmedBug: false,
       history: [],
