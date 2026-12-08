@@ -866,6 +866,15 @@ button.game-player-line__name {
     margin-inline: 0;
     width: min(19rem, 42vw);
   }
+
+  .aegis-stage .board-prompt[data-variant="field-selection"]:has(.board-prompt__budget) {
+    grid-template-areas:
+      "heading"
+      "body"
+      "detail"
+      "budget"
+      "actions";
+  }
 }
 
 @keyframes board-prompt-rail-in {
