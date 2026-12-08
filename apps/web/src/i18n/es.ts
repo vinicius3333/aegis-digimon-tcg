@@ -1198,6 +1198,7 @@ export const es: Record<keyof typeof en, string> = {
   "redesign.arena.restriction.protectedFromBattleDeletion": "Este Digimon no puede ser eliminado en batalla.",
   "game.restriction.protectedFromEffectDeletion": "Protegido de eliminación por efectos rivales",
   "game.protectionBadge.protectedFromEffectDeletion": "Protección: eliminación",
+  "game.restriction.protectedFromNonBattleDeletion": "Solo puede ser eliminado en batalla",
   "game.restriction.protectedFromEffectReturn": "Protegido de volver a la mano o al deck por efectos rivales",
   "game.protectionBadge.protectedFromEffectReturn": "Protección: devolución",
   "game.digimonEffectProtectionBadge": "Protección: Digimon",

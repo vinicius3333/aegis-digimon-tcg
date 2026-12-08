@@ -1457,6 +1457,7 @@ const interfaceMessages = {
   "redesign.arena.restriction.protectedFromBattleDeletion": "Digimon ini tidak dapat di-delete dalam pertempuran.",
   "game.restriction.protectedFromEffectDeletion": "Terlindungi dari delete oleh efek lawan",
   "game.protectionBadge.protectedFromEffectDeletion": "Perlindungan delete",
+  "game.restriction.protectedFromNonBattleDeletion": "Hanya dapat di-delete dalam pertempuran",
   "game.restriction.protectedFromEffectReturn": "Terlindungi dari dikembalikan ke tangan atau deck oleh efek lawan",
   "game.protectionBadge.protectedFromEffectReturn": "Perlindungan bounce",
   "game.digimonEffectProtectionBadge": "Perlindungan Digimon",
@@ -2917,6 +2918,8 @@ const interfaceMessages = {
   "redesign.arena.restriction.protectedFromDeDigivolve":
     "Efek lawan tidak dapat men-trash kartu dari atas Digimon ini.",
   "redesign.arena.restriction.protectedFromEffectDeletion": "Efek lawan tidak dapat men-delete Digimon ini.",
+  "redesign.arena.restriction.protectedFromNonBattleDeletion":
+    "Hanya pertempuran yang dapat men-delete Digimon ini. Efek maupun aturan, seperti 0 DP, tidak dapat.",
   "redesign.arena.restriction.protectedFromEffectReturn":
     "Efek lawan tidak dapat mengembalikan Digimon ini ke tangan atau deck.",
   "redesign.arena.restriction.attacksAtStartOfMainPhase":

@@ -52,6 +52,20 @@ it("labels deletion protection that still allows battle deletion apart from batt
   expect(readStatusFlags(permanent).buffs).toBe(2);
 });
 
+it("labels protection from every deletion except battle instead of only opposing effects", () => {
+  const permanent = new Permanent();
+  permanent.protectedFromEffectDeletion = true;
+  permanent.protectedFromNonBattleDeletion = true;
+  expect(restrictionBadges(permanent)).toEqual([
+    expect.objectContaining({
+      kind: "protectedFromNonBattleDeletion",
+      labelKey: "game.restriction.protectedFromNonBattleDeletion",
+      shortLabelKey: "game.protectionBadge.protectedFromEffectDeletion",
+    }),
+  ]);
+  expect(readStatusFlags(permanent).buffs).toBe(1);
+});
+
 it("tells a lock on the unsuspend phase apart from a Digimon that can't unsuspend at all", () => {
   const permanent = new Permanent();
   permanent.cannotUnsuspend = true;

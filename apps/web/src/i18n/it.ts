@@ -1362,6 +1362,7 @@ const interfaceMessages = {
   "redesign.arena.restriction.protectedFromBattleDeletion": "Questo Digimon non può essere eliminato in battaglia.",
   "game.restriction.protectedFromEffectDeletion": "Protetto dall'eliminazione tramite effetti avversari",
   "game.protectionBadge.protectedFromEffectDeletion": "Protezione dall'eliminazione",
+  "game.restriction.protectedFromNonBattleDeletion": "Eliminabile solo in battaglia",
   "game.restriction.protectedFromEffectReturn": "Protetto dal ritorno in mano o nel mazzo tramite effetti avversari",
   "game.protectionBadge.protectedFromEffectReturn": "Protezione dal ritorno",
   "game.digimonEffectProtectionBadge": "Protezione dai Digimon",
@@ -2715,6 +2716,8 @@ const interfaceMessages = {
     "Gli effetti avversari non possono scartare carte dalla cima di questo Digimon.",
   "redesign.arena.restriction.protectedFromEffectDeletion":
     "Gli effetti avversari non possono eliminare questo Digimon.",
+  "redesign.arena.restriction.protectedFromNonBattleDeletion":
+    "Solo una battaglia può eliminare questo Digimon. Né gli effetti né le regole, come avere 0 DP, possono farlo.",
   "redesign.arena.restriction.protectedFromEffectReturn":
     "Gli effetti avversari non possono far tornare questo Digimon in mano o nel mazzo.",
   "redesign.arena.restriction.attacksAtStartOfMainPhase":

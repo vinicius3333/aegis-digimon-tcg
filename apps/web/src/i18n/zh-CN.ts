@@ -1385,6 +1385,7 @@ const interfaceMessages = {
   "redesign.arena.restriction.protectedFromBattleDeletion": "这只数码宝贝不会在战斗中被消灭。",
   "game.restriction.protectedFromEffectDeletion": "不受对方效果造成的消灭",
   "game.protectionBadge.protectedFromEffectDeletion": "消灭防护",
+  "game.restriction.protectedFromNonBattleDeletion": "不会因战斗以外的方式被消灭",
   "game.restriction.protectedFromEffectReturn": "不受对手效果影响而返回手牌或卡组",
   "game.protectionBadge.protectedFromEffectReturn": "返回防护",
   "game.digimonEffectProtectionBadge": "数码宝贝防护",
@@ -2789,6 +2790,8 @@ const interfaceMessages = {
   "redesign.arena.restriction.protectedFromDpReduction": "对手的效果无法降低此数码宝贝的 DP。",
   "redesign.arena.restriction.protectedFromDeDigivolve": "对手的效果无法废弃区此数码宝贝上方的卡牌。",
   "redesign.arena.restriction.protectedFromEffectDeletion": "对手的效果无法消灭此数码宝贝。",
+  "redesign.arena.restriction.protectedFromNonBattleDeletion":
+    "只有战斗能消灭这只数码宝贝。效果或DP为0等规则都无法消灭它。",
   "redesign.arena.restriction.protectedFromEffectReturn": "对手的效果无法将此数码宝贝返回手牌或卡组。",
   "redesign.arena.restriction.attacksAtStartOfMainPhase": "某个效果使此数码宝贝在其主阶段开始时若能则进行攻击。",
   "redesign.arena.restriction.attacksAtStartOfMainPhaseGranted": "{card} 赋予：{clause}",

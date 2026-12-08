@@ -1491,6 +1491,7 @@ const interfaceMessages = {
   "redesign.arena.restriction.protectedFromBattleDeletion": "Dieses Digimon kann nicht im Kampf gelöscht werden.",
   "game.restriction.protectedFromEffectDeletion": "Geschützt vor Löschung durch gegnerische Effekte",
   "game.protectionBadge.protectedFromEffectDeletion": "Löschschutz",
+  "game.restriction.protectedFromNonBattleDeletion": "Nur im Kampf löschbar",
   "game.restriction.protectedFromEffectReturn":
     "Geschützt vor dem Zurückschicken auf Hand oder Deck durch gegnerische Effekte",
   "game.protectionBadge.protectedFromEffectReturn": "Rückkehrschutz",
@@ -2978,6 +2979,8 @@ const interfaceMessages = {
     "Die Effekte Ihres Gegners können keine Karten oben von diesem Digimon ablegen.",
   "redesign.arena.restriction.protectedFromEffectDeletion":
     "Die Effekte Ihres Gegners können dieses Digimon nicht löschen.",
+  "redesign.arena.restriction.protectedFromNonBattleDeletion":
+    "Nur ein Kampf kann dieses Digimon löschen. Weder Effekte noch Regeln wie 0 DP können es.",
   "redesign.arena.restriction.protectedFromEffectReturn":
     "Die Effekte Ihres Gegners können dieses Digimon nicht auf die Hand oder ins Deck zurückschicken.",
   "redesign.arena.restriction.attacksAtStartOfMainPhase":

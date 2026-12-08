@@ -60,6 +60,29 @@ describe("Permanent combat-restriction projection", () => {
     expect(permanent.protectedFromBattleDeletion).toBe(true);
   });
 
+  it("publishes non-battle deletion protection only when rules can't delete the Digimon either", async () => {
+    const s = setup();
+    const permanent = digimon(0, 5000, VANILLA_CARD);
+    s.state.players[0]!.battleArea.push(permanent);
+    const { continuous } = internalsOf(s.engine);
+    continuous.addRestriction(permanent.permanentId, "beDeleted", EffectDuration.UntilEachTurnEnd, {
+      byOpponentEffectsOnly: true,
+    });
+    continuous.addRestriction(permanent.permanentId, "beDeleted", EffectDuration.UntilEachTurnEnd, {
+      byEffectsOnly: true,
+    });
+    await s.engine.recomputeContinuousEffects();
+    expect(permanent).toMatchObject({ protectedFromEffectDeletion: true, protectedFromNonBattleDeletion: false });
+    continuous.addRestriction(permanent.permanentId, "beDeleted", EffectDuration.UntilEachTurnEnd, {
+      exceptInBattle: true,
+    });
+    await s.engine.recomputeContinuousEffects();
+    expect(permanent).toMatchObject({ protectedFromNonBattleDeletion: true, protectedFromBattleDeletion: false });
+    continuous.sweep(s.state, "eachTurnEnd", 0);
+    await s.engine.recomputeContinuousEffects();
+    expect(permanent.protectedFromNonBattleDeletion).toBe(false);
+  });
+
   it.each([
     ["immuneToOpponentOptionEffects", "beAffected", "Option"],
     ["immuneToOpponentTamerEffects", "beAffected", "Tamer"],

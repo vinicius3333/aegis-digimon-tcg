@@ -87,6 +87,7 @@ export type RestrictionBadgeKind =
   | "protectedFromDeDigivolve"
   | "protectedFromBattleDeletion"
   | "protectedFromEffectDeletion"
+  | "protectedFromNonBattleDeletion"
   | "protectedFromEffectReturn"
   | "attacksAtStartOfMainPhase";
 
@@ -184,6 +185,13 @@ const RESTRICTION_BADGES: readonly RestrictionBadge[] = [
     icon: "deleteShield",
   },
   {
+    kind: "protectedFromNonBattleDeletion",
+    labelKey: "game.restriction.protectedFromNonBattleDeletion",
+    shortLabelKey: "game.protectionBadge.protectedFromEffectDeletion",
+    protection: true,
+    icon: "deleteShield",
+  },
+  {
     kind: "protectedFromEffectReturn",
     labelKey: "game.restriction.protectedFromEffectReturn",
     shortLabelKey: "game.protectionBadge.protectedFromEffectReturn",
@@ -269,6 +277,7 @@ export function restrictionBadges(
     }
     if (badge.kind === "cannotAttackPlayers" && permanent.cannotAttack) return false;
     if (badge.kind === "cannotUnsuspend" && permanent.cannotUnsuspendAtAll) return false;
+    if (badge.kind === "protectedFromEffectDeletion" && permanent.protectedFromNonBattleDeletion) return false;
     return permanent[badge.kind];
   });
   if (!immuneToAllOpponentEffects) return badges;

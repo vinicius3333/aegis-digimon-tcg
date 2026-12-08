@@ -42,6 +42,8 @@ export const arenaPtBR: Record<keyof typeof arenaEn, string> = {
   "redesign.arena.restriction.protectedFromDeDigivolve":
     "Os efeitos do oponente não podem descartar cartas do topo deste Digimon.",
   "redesign.arena.restriction.protectedFromEffectDeletion": "Os efeitos do oponente não podem deletar este Digimon.",
+  "redesign.arena.restriction.protectedFromNonBattleDeletion":
+    "Só uma batalha pode deletar este Digimon. Efeitos e regras, como 0 DP, não podem.",
   "redesign.arena.restriction.protectedFromEffectReturn":
     "Os efeitos do oponente não podem devolver este Digimon para a mão ou para o deck.",
   "redesign.arena.restriction.attacksAtStartOfMainPhase":

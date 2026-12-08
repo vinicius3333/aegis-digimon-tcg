@@ -1481,6 +1481,7 @@ const interfaceMessages = {
   "redesign.arena.restriction.protectedFromBattleDeletion": "Ce Digimon ne peut pas être supprimé au combat.",
   "game.restriction.protectedFromEffectDeletion": "Protégé de la suppression par des effets adverses",
   "game.protectionBadge.protectedFromEffectDeletion": "Protection contre la suppression",
+  "game.restriction.protectedFromNonBattleDeletion": "Ne peut être supprimé qu'au combat",
   "game.restriction.protectedFromEffectReturn": "Protégé du renvoi dans la main ou le deck par des effets adverses",
   "game.protectionBadge.protectedFromEffectReturn": "Protection renvoi",
   "game.digimonEffectProtectionBadge": "Protection Digimon",
@@ -2966,6 +2967,8 @@ const interfaceMessages = {
     "Les effets de votre adversaire ne peuvent pas défausser les cartes du dessus de ce Digimon.",
   "redesign.arena.restriction.protectedFromEffectDeletion":
     "Les effets de votre adversaire ne peuvent pas supprimer ce Digimon.",
+  "redesign.arena.restriction.protectedFromNonBattleDeletion":
+    "Seul un combat peut supprimer ce Digimon. Ni les effets ni les règles, comme 0 DP, ne le peuvent.",
   "redesign.arena.restriction.protectedFromEffectReturn":
     "Les effets de votre adversaire ne peuvent pas renvoyer ce Digimon dans la main ou dans le deck.",
   "redesign.arena.restriction.attacksAtStartOfMainPhase":

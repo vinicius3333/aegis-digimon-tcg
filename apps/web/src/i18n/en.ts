@@ -1202,6 +1202,7 @@ export const en = {
   "redesign.arena.restriction.protectedFromBattleDeletion": "This Digimon cannot be deleted in battle.",
   "game.restriction.protectedFromEffectDeletion": "Protected from deletion by opposing effects",
   "game.protectionBadge.protectedFromEffectDeletion": "Deletion protection",
+  "game.restriction.protectedFromNonBattleDeletion": "Can't be deleted other than in battle",
   "game.restriction.protectedFromEffectReturn": "Protected from return to hand or deck by opposing effects",
   "game.protectionBadge.protectedFromEffectReturn": "Return protection",
   "game.digimonEffectProtectionBadge": "Digimon protection",

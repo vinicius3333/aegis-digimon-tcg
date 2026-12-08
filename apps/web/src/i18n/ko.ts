@@ -1440,6 +1440,7 @@ const interfaceMessages = {
   "redesign.arena.restriction.protectedFromBattleDeletion": "이 디지몬은 배틀로 소멸하지 않습니다.",
   "game.restriction.protectedFromEffectDeletion": "상대의 효과로 소멸하지 않음",
   "game.protectionBadge.protectedFromEffectDeletion": "소멸 내성",
+  "game.restriction.protectedFromNonBattleDeletion": "배틀 이외로는 소멸하지 않음",
   "game.restriction.protectedFromEffectReturn": "상대의 효과로 패나 덱으로 되돌아가지 않음",
   "game.protectionBadge.protectedFromEffectReturn": "되돌리기 내성",
   "game.digimonEffectProtectionBadge": "디지몬 내성",
@@ -2871,6 +2872,8 @@ const interfaceMessages = {
   "redesign.arena.restriction.protectedFromDeDigivolve":
     "상대의 효과로 이 디지몬의 맨 위에서 카드를 트래시할 수 없습니다.",
   "redesign.arena.restriction.protectedFromEffectDeletion": "상대의 효과로 이 디지몬을 소멸시킬 수 없습니다.",
+  "redesign.arena.restriction.protectedFromNonBattleDeletion":
+    "이 디지몬은 배틀로만 소멸합니다. 효과나 DP 0 같은 규칙으로는 소멸하지 않습니다.",
   "redesign.arena.restriction.protectedFromEffectReturn": "상대의 효과로 이 디지몬을 패나 덱으로 되돌릴 수 없습니다.",
   "redesign.arena.restriction.attacksAtStartOfMainPhase":
     "효과로 인해 이 디지몬은 가능하면 메인 페이즈 시작 시 어택합니다.",
