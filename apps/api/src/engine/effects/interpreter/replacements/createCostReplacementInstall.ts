@@ -46,7 +46,9 @@ export function createCostReplacementInstall({
         return false;
       }
       const { kind: _digivolvingKind, ...filter } = action.sourceFilter ?? {};
-      return permanentMatchesFilter(ctx, target, filter, ctx.source);
+      return (
+        (!target.inBreeding || isBreedingFilter(filter)) && permanentMatchesFilter(ctx, target, filter, ctx.source)
+      );
     };
   } else if (replacementSourceFilter !== undefined) {
     appliesTo = (target) =>
