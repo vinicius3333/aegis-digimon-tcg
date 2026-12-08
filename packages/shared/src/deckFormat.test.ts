@@ -136,8 +136,15 @@ describe("deck formats", () => {
     for (const format of ["standard", "unlimited", "pauper", "BT13", "AD1:unlimited"] as const)
       expect(formatCardViolation("BD04-10", format)).toContain("Alysion format only");
   });
-  it("allows BD01 and BD02 in tabletop formats because ST25 and ST26 print them", () => {
-    for (const id of ["BD01-03", "BD02-02", "BD02-08"]) expect(formatCardViolation(id, "standard")).toBeUndefined();
+  it("allows the BD and SD cards that ST25, ST26 and Welcome Tamers Pack Vol. 3 print on paper", () => {
+    for (const id of ["BD01-03", "BD02-02", "BD02-08", "SD01-02", "SD02-04"])
+      expect(formatCardViolation(id, "standard")).toBeUndefined();
+  });
+  it("keeps BD and SD cards without a paper print out of every tabletop format", () => {
+    for (const format of ["standard", "unlimited", "BT13"] as const)
+      for (const id of ["BD02-01", "BD01-06", "SD01-01", "SD02-07"])
+        expect(formatCardViolation(id, format)).toContain("Alysion format only");
+    for (const id of ["BD02-01", "SD02-07"]) expect(formatCardViolation(id, "alysion")).toBeUndefined();
   });
   it("set Unlimited lifts bans while retaining the historical pool and printed limits", () => {
     expect(formatCopyLimit("BT5-109", "BT13:unlimited")).toBe(4);
