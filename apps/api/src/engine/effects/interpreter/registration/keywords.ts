@@ -166,11 +166,10 @@ export function overclockActivatedEffect(trait: string): CardEffect {
  * attacking an opponent's unsuspended Digimon." Compiles to a bare keyword marker (no actions,
  * BT20-072), so the end-of-turn attack is synthesized here, mirroring
  * ＜Training＞/＜Overclock＞'s synthesis above:
- *   1. Grant self "may attack unsuspended" for JUST this attack (`forThisAttack` ->
- *      UntilEndAttack) — the keyword's own "also allows attacking an opponent's unsuspended
- *      Digimon" clause, read by combat legality's `canAttackUnsuspended`.
- *   2. An optional self-attack tagged with the Execute mechanic. Declining means no attack and
- *      therefore no end-of-attack deletion.
+ * an optional self-attack tagged with the Execute mechanic. The attack itself carries the
+ * keyword's "also allows attacking an opponent's unsuspended Digimon" clause
+ * (`canAttackUnsuspended`), so declining it leaves no unsuspended-target permission behind for a
+ * later attack. Declining also means no end-of-attack deletion.
  *
  */
 export function executeActivatedEffect(): CardEffect {
@@ -183,14 +182,10 @@ export function executeActivatedEffect(): CardEffect {
     condition: { kind: "selfCanDeclareAttack" },
     actions: [
       {
-        kind: "GrantCanAttackUnsuspended",
-        target: { filter: { isSelfRef: true }, count: 1, isSelf: true },
-        duration: "forThisAttack",
-      } as Action,
-      {
         kind: "Attack",
         target: { filter: { isSelfRef: true }, count: 1, isSelf: true },
         attackMechanic: "Execute",
+        canAttackUnsuspended: true,
         drainTimingWindowDuringAttack: true,
         optional: true,
         abortOnDecline: true,

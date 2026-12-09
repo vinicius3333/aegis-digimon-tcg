@@ -452,13 +452,13 @@ function TokenInfo({ def, width, dp, dpDelta, renderDpDelta, reference }: TokenI
             data-card-name
             data-field-referenced={!!reference || undefined}
             style={{
+              display: "flex",
+              minWidth: 0,
               color: "#fff",
               fontSize: px(9.5),
               fontWeight: 700,
               lineHeight: 1.15,
               whiteSpace: "nowrap",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
               textShadow: "0 1px 2px rgba(0,0,0,0.6)",
             }}
           >
@@ -466,6 +466,7 @@ function TokenInfo({ def, width, dp, dpDelta, renderDpDelta, reference }: TokenI
               <span
                 data-field-reference
                 style={{
+                  flexShrink: 0,
                   fontFamily: "var(--ds-font-mono)",
                   fontSize: "0.92em",
                   fontWeight: 700,
@@ -476,7 +477,9 @@ function TokenInfo({ def, width, dp, dpDelta, renderDpDelta, reference }: TokenI
                 {reference}
               </span>
             ) : null}
-            {getTranslatedCardName({ name: def.nameEn, translations })}
+            <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>
+              {getTranslatedCardName({ name: def.nameEn, translations })}
+            </span>
           </span>
           {!stacked ? dpReadout : null}
         </div>

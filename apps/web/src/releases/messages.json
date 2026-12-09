@@ -1,4 +1,28 @@
 {
+  "releases.1.88.4-beta.summary": {
+    "en": "Attack target and match screen fixes.",
+    "pt-BR": "Correções nos alvos de ataque e na tela da partida.",
+    "es": "Correcciones en los objetivos de ataque y en la pantalla de la partida.",
+    "it": "Correzioni ai bersagli di attacco e alla schermata della partita."
+  },
+  "releases.1.88.4-beta.fix.executeDecline": {
+    "en": "Declining a ＜Execute＞ attack no longer lets that Digimon attack unsuspended Digimon later.",
+    "pt-BR": "Recusar um ataque de ＜Execute＞ não deixa mais esse Digimon atacar Digimon não suspensos depois.",
+    "es": "Rechazar un ataque de ＜Execute＞ ya no permite que ese Digimon ataque después a Digimon no suspendidos.",
+    "it": "Rifiutare un attacco di ＜Execute＞ non permette più a quel Digimon di attaccare in seguito Digimon non sospesi."
+  },
+  "releases.1.88.4-beta.fix.chaosmonDecline": {
+    "en": "Declining the [When Digivolving] attack of BT4-090 Chaosmon no longer lets it attack unsuspended Digimon later that turn.",
+    "pt-BR": "Recusar o ataque de [When Digivolving] de BT4-090 Chaosmon não deixa mais que ele ataque Digimon não suspensos depois naquele turno.",
+    "es": "Rechazar el ataque de [When Digivolving] de BT4-090 Chaosmon ya no le permite atacar a Digimon no suspendidos más tarde en ese turno.",
+    "it": "Rifiutare l'attacco [When Digivolving] di BT4-090 Chaosmon non gli permette più di attaccare Digimon non sospesi più tardi in quel turno."
+  },
+  "releases.1.88.4-beta.fix.fieldReference": {
+    "en": "On larger cards, the magnifier no longer hides the card reference number on the board.",
+    "pt-BR": "Em cartas maiores, a lupa não esconde mais o número de referência da carta no campo.",
+    "es": "En cartas más grandes, la lupa ya no oculta el número de referencia de la carta en el campo.",
+    "it": "Sulle carte più grandi, la lente non nasconde più il numero di riferimento della carta sul campo."
+  },
   "releases.1.88.3-beta.summary": {
     "en": "Beelzemon EX14-055, rules and match screen fixes.",
     "pt-BR": "Beelzemon EX14-055 e correções nas regras e na tela da partida.",
