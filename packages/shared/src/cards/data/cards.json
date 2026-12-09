@@ -109581,13 +109581,18 @@
   {
     "cardId": "EX14-055",
     "nameEn": "Beelzemon",
-    "colors": ["Purple"],
+    "colors": ["Purple", "Black"],
     "level": 6,
     "playCost": 12,
     "dp": 12000,
     "evoCosts": [
       {
         "color": "Purple",
+        "level": 5,
+        "memoryCost": 4
+      },
+      {
+        "color": "Black",
         "level": 5,
         "memoryCost": 4
       }
