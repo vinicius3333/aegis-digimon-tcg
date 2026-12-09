@@ -37,7 +37,8 @@
 # AVATAR_NSFW_THRESHOLD and AVATAR_MODERATION_TIMEOUT_MS (default 0.7 and 8000),
 # AEGIS_RANKED_ENABLED (default false; "true" opens ranked, see docs/RANKED.md),
 # AEGIS_REUSE_CONTINUOUS_RECOMPUTES (default true; "false" makes live matches recompute
-# continuous effects on every request, see docs/ARCHITECTURE.md).
+# continuous effects on every request, see docs/ARCHITECTURE.md),
+# AEGIS_BOT_SEARCH_WORKERS (default 1; bot search worker threads per API process).
 #
 # For local development use docker-compose.yml instead.
 
@@ -49,10 +50,12 @@ x-api: &api
     context: .
     dockerfile: apps/api/Dockerfile
   restart: unless-stopped
-  # A cap, not a reservation. Three cores cover the main thread plus both bot search workers,
+  # A cap, not a reservation. Three cores cover the main thread plus the bot search worker,
   # so a search no longer freezes the process for the rest of a CFS period, which stalls
-  # every live room on it.
+  # every live room on it. The doubled CPU weight keeps live matches ahead of the other
+  # services on the shared host when it is busy.
   cpus: 3
+  cpu_shares: 2048
   mem_limit: 1500m
   environment: &api-env
     NODE_ENV: production
@@ -101,6 +104,7 @@ x-api: &api
     OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     AVATAR_NSFW_THRESHOLD: ${AVATAR_NSFW_THRESHOLD:-0.7}
     AVATAR_MODERATION_TIMEOUT_MS: ${AVATAR_MODERATION_TIMEOUT_MS:-8000}
+    AEGIS_BOT_SEARCH_WORKERS: ${AEGIS_BOT_SEARCH_WORKERS:-1}
   depends_on:
     postgres:
       condition: service_healthy
