@@ -7,7 +7,7 @@ describe("BT27 and EX14 preview colors", () => {
       cardId: "BT27-035",
       colors: ["Blue", "Black"],
       optionColors: ["Blue"],
-      evolutionColors: ["Blue"],
+      evolutionColors: ["Blue", "Black"],
       level: 6,
       cost: 5,
     },
