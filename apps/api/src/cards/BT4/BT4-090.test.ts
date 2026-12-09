@@ -46,6 +46,41 @@ describe("BT4-090 Chaosmon", () => {
     ).toEqual({ ok: false, reason: "illegal-target" });
   });
 
+  it("keeps no unsuspended-target permission for a normal attack after declining its [When Digivolving] attack", async () => {
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [{ card: "BT3-057", as: "base", suspended: true }],
+          hand: [{ card: "BT4-090", as: "evolving" }],
+        },
+        1: { battleArea: [{ card: "BT3-019", as: "unsuspended" }] },
+      },
+      { autoDeclineOptional: true, autoSelectCards: true },
+    );
+    s.state.memory = 6;
+    expect(
+      s.engine.applyIntent(0, {
+        type: "digivolve",
+        permanentId: s.perm("base").permanentId,
+        instanceId: s.inst("evolving").instanceId,
+      }),
+    ).toEqual({ ok: true });
+    await settle(() => s.events.some((event) => event.kind === "effectResolved" && event.sourceCardId === "BT4-090"));
+    await settle();
+    await s.engine.recomputeContinuousEffects();
+
+    expect(s.events.some((event) => event.kind === "attackDeclared")).toBe(false);
+    expect(s.perm("base").isSuspended).toBe(false);
+    expect(s.perm("base").attackablePermanentIds).not.toContain(s.perm("unsuspended").permanentId);
+    expect(
+      s.engine.applyIntent(0, {
+        type: "attack",
+        attackerPermanentId: s.perm("base").permanentId,
+        target: { kind: "permanent", permanentId: s.perm("unsuspended").permanentId },
+      }),
+    ).toEqual({ ok: false, reason: "illegal-target" });
+  });
+
   it("cannot use its effect-driven attack when the stack was played this turn without Rush", async () => {
     const s = setupEngine(
       {
