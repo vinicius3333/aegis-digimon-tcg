@@ -1,4 +1,16 @@
 {
+  "releases.1.88.5-beta.summary": {
+    "en": "Smoother matches when the server is busy.",
+    "pt-BR": "Partidas mais estáveis quando o servidor está cheio.",
+    "es": "Partidas más fluidas cuando el servidor está ocupado.",
+    "it": "Partite più fluide quando il server è carico."
+  },
+  "releases.1.88.5-beta.fix.serverLoad": {
+    "en": "Matches now get priority on the game server, so busy hours cause fewer delays.",
+    "pt-BR": "As partidas agora têm prioridade no servidor do jogo, então os horários de pico causam menos atrasos.",
+    "es": "Las partidas ahora tienen prioridad en el servidor del juego, así que las horas de mayor uso causan menos retrasos.",
+    "it": "Le partite ora hanno la priorità sul server di gioco, quindi le ore di punta causano meno ritardi."
+  },
   "releases.1.88.4-beta.summary": {
     "en": "Attack target and match screen fixes.",
     "pt-BR": "Correções nos alvos de ataque e na tela da partida.",
