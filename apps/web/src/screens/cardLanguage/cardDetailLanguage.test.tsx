@@ -65,6 +65,24 @@ it("translates the default face's headings, name and main effect in Chinese", as
   });
 });
 
+it("shows the Chinese card name, traits and effects with the Traditional Chinese interface", async () => {
+  localStorage.setItem("aegis:locale", "zh-TW");
+  render(
+    <I18nProvider>
+      <CardDetailDrawer cardId="BT27-024" onClose={() => undefined} />
+    </I18nProvider>,
+  );
+  await screen.findByText("主要效果");
+  await waitFor(() => {
+    const drawer = screen.getByRole("dialog");
+    expect(drawer.querySelector("h2")?.textContent).toContain("加奥加兽");
+    expect(drawer.textContent).toContain("拯救队");
+    const effects = drawer.querySelectorAll(".card-detail-effect p");
+    expect(effects[0]?.textContent).toContain("对方每持有4张手牌");
+    expect(effects[1]?.textContent).toContain("双方");
+  });
+});
+
 it.each([
   ["en", "Option effect", "Trash 1 card in your hand", "De-Digivolve 3"],
   ["zh-CN", "选项卡效果", "丢弃我方的1张手牌", "退化3"],

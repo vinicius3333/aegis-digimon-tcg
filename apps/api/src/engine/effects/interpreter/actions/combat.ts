@@ -228,7 +228,8 @@ export async function runCombatAction(ctx: EffectContext, action: Action, scope:
       }
       // Switching the attack target affects the attack, not the new target, so a Digimon
       // unaffected by this effect is still a legal new target (Q3129, Q3133).
-      const ids = await resolvePermanentTargets(ctx, action.target, { preserveUnaffectableSelection: true });
+      const target = ctx.pickingAcceptedOptional === true ? { ...action.target, forceSelection: true } : action.target;
+      const ids = await resolvePermanentTargets(ctx, target, { preserveUnaffectableSelection: true });
       if (action.includePlayer) ids.push("player");
       await ctx.fx.redirectAttack(ids);
       return false;

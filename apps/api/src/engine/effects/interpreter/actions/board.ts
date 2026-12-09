@@ -20,6 +20,7 @@ import { AttackTargetScope } from "@aegis/shared/effects/ir/actions/AttackTarget
 import type { Action, EffectDurationRef, Target, ZoneRef } from "@aegis/shared";
 import { processBlitzGrant } from "./combat.js";
 import { playEffectInstances } from "./effectPlayAssembly.js";
+import { runInSourceEffectSeat } from "#api/engine/effects/interpreter/actions/runInSourceEffectSeat";
 
 /** Seat and zone are enforced by the player ledger; kind still needs a live check. */
 const PLAYER_WIDE_SCOPE_KEYS: ReadonlySet<string> = new Set(["controller", "controllerDefault", "zone"]);
@@ -477,15 +478,17 @@ export async function runBoardAction(ctx: EffectContext, action: Action, scope: 
               sourceCardId: subCtx.source.cardId,
               sourceEffectText: subCtx.activeEffectText,
             };
-            for (let i = 0; i < futureGrantCount; i++) {
-              subCtx.fx.grantKeyword(
-                permanent.permanentId,
-                kw,
-                toDuration(action.duration),
-                keyword.amount,
-                futureGrantProvenance,
-              );
-            }
+            await runInSourceEffectSeat(subCtx, () => {
+              for (let i = 0; i < futureGrantCount; i++) {
+                subCtx.fx.grantKeyword(
+                  permanent.permanentId,
+                  kw,
+                  toDuration(action.duration),
+                  keyword.amount,
+                  futureGrantProvenance,
+                );
+              }
+            });
             grantedPermanentIds.add(permanent.permanentId);
           },
         });

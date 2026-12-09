@@ -138,6 +138,37 @@ describe("accepted optional picks (Discord 1555073882145423380)", () => {
     expect(s.state.players[1]!.security).toHaveLength(2);
   });
 
+  it("lets the attacker back out of an accepted attack redirect with a single new target", async () => {
+    const s = setupEngine(
+      {
+        0: { battleArea: [{ card: "BT11-026", as: "host", under: ["ST26-02"], dp: 7000 }] },
+        1: { battleArea: [{ card: "BT1-027", as: "only" }], security: ["BT1-028", "BT1-028", "BT1-028"] },
+      },
+      { autoAcceptOptional: true },
+    );
+    await s.ready();
+    expect(
+      s.engine.applyIntent(0, {
+        type: "attack",
+        attackerPermanentId: s.perm("host").permanentId,
+        target: { kind: "player" },
+      }),
+    ).toEqual({ ok: true });
+    const redirectPick = () => s.decisions.find(({ seat, req }) => seat === 0 && req.kind === "chooseTargets")?.req;
+    await settle(() => redirectPick() !== undefined);
+    const pick = redirectPick()!;
+    expect(pick.options).toMatchObject({ min: 0, max: 1, purpose: "acceptedOptional" });
+    expect(pick.options?.candidateInstanceIds).toHaveLength(1);
+
+    const response = { kind: "chooseTargets" as const, instanceIds: [] as string[] };
+    expect(s.engine.applyIntent(0, { type: "respondDecision", decisionId: pick.decisionId, response })).toEqual({
+      ok: true,
+    });
+    await settle(() => s.state.phase === Phase.Main && !observe(s.engine).isAttacking(), 5000);
+    expect(s.state.players[1]!.battleArea.map(({ permanentId }) => permanentId)).toEqual([s.perm("only").permanentId]);
+    expect(s.state.players[1]!.security).toHaveLength(2);
+  });
+
   it("lets the controller back out of an accepted Return from the trash", async () => {
     const { s, pick } = await greymonReturnPick();
     expect(pick.kind).toBe("selectCards");

@@ -2,6 +2,7 @@
 
 import type { EffectDurationRef, Filter, Seat } from "@aegis/shared";
 import type { EffectContext } from "../../EffectContext.js";
+import { runInSourceEffectSeat } from "#api/engine/effects/interpreter/actions/runInSourceEffectSeat";
 import { permanentMatchesFilter } from "../matching/permanent.js";
 
 /** The seat whose turn end closes a printed duration, framed from the resolving effect. */
@@ -57,7 +58,7 @@ export function subscribeLaterEntrants(
       const id = subCtx.trigger.subjectPermanentId;
       if (id === undefined || granted.has(id) || subCtx.game.permanentById(id) === undefined) return;
       granted.add(id);
-      await options.grant(id);
+      await runInSourceEffectSeat(subCtx, () => options.grant(id));
     },
   });
 }

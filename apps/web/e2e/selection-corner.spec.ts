@@ -80,6 +80,27 @@ for (const viewport of [
   });
 }
 
+for (const viewport of [
+  { width: 1440, height: 1000 },
+  { width: 906, height: 972 },
+  { width: 390, height: 844 },
+]) {
+  test(`field DP budget keeps its own row when the rail stylesheet loads last at ${viewport.width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/dev/mobile?specimen=decision-field-budget&frame=1&locale=en");
+    const panel = page.locator("[data-prompt-surface]");
+    await expect(panel).toBeVisible();
+    await page.addStyleTag({ content: '.board-prompt[data-variant="field-selection"] { display: grid; }' });
+    await expect(panel).toHaveCSS("display", "grid");
+    const count = (await panel.getByText("1 selected of 0–3", { exact: true }).boundingBox())!;
+    const budget = (await panel.getByRole("status").boundingBox())!;
+    expect(budget.y).toBeGreaterThanOrEqual(count.y + count.height);
+  });
+}
+
 test("short option dialogs fit their content without an empty bottom area", async ({ page }) => {
   await page.goto("/dev/mobile?specimen=decision-choose-short&frame=1&locale=en");
   const panel = page.getByRole("dialog");

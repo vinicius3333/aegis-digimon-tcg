@@ -1391,6 +1391,7 @@ const interfaceMessages = {
   "redesign.arena.restriction.protectedFromBattleDeletion": "這隻數碼寶貝不會在戰鬥中被消滅。",
   "game.restriction.protectedFromEffectDeletion": "不會被對手的效果消滅",
   "game.protectionBadge.protectedFromEffectDeletion": "消滅保護",
+  "game.restriction.protectedFromNonBattleDeletion": "不會因戰鬥以外的方式被消滅",
   "game.restriction.protectedFromEffectReturn": "不會因對手的效果返回手牌或卡組",
   "game.protectionBadge.protectedFromEffectReturn": "返回保護",
   "game.digimonEffectProtectionBadge": "數碼寶貝保護",
@@ -2795,6 +2796,8 @@ const interfaceMessages = {
   "redesign.arena.restriction.protectedFromDpReduction": "對手的效果不會降低這隻數碼寶貝的DP。",
   "redesign.arena.restriction.protectedFromDeDigivolve": "對手的效果不能將這隻數碼寶貝頂部的卡片廢棄。",
   "redesign.arena.restriction.protectedFromEffectDeletion": "對手的效果不能消滅這隻數碼寶貝。",
+  "redesign.arena.restriction.protectedFromNonBattleDeletion":
+    "只有戰鬥能消滅這隻數碼寶貝。效果或DP為0等規則都無法消滅它。",
   "redesign.arena.restriction.protectedFromEffectReturn": "對手的效果不能使這隻數碼寶貝返回手牌或卡組。",
   "redesign.arena.restriction.attacksAtStartOfMainPhase": "某個效果使這隻數碼寶貝在其主要階段開始時盡可能進行攻擊。",
   "redesign.arena.restriction.attacksAtStartOfMainPhaseGranted": "{card}賦予：{clause}",

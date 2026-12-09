@@ -11,7 +11,7 @@ export function getCardTranslationCache(locale: Locale) {
   if (locale === "ko") {
     return koreanCache;
   }
-  if (locale === "zh-CN") {
+  if (locale === "zh-CN" || locale === "zh-TW") {
     return cardTranslationCache;
   }
   return undefined;
