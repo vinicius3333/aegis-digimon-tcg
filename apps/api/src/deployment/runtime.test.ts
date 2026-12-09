@@ -109,6 +109,19 @@ describe("deployment HTTP contract", () => {
     await harness.close();
   });
 
+  it("captures a CPU profile only for the deployment admin", async () => {
+    const harness = await startHarness();
+
+    expect((await adminPost(harness.baseUrl, "/deployment/cpu-profile?seconds=1", "wrong-token")).status).toBe(401);
+    const response = await adminPost(harness.baseUrl, "/deployment/cpu-profile?seconds=1");
+    expect(response.status).toBe(200);
+    const profile = (await response.json()) as { nodes: unknown[]; startTime: number; endTime: number };
+    expect(profile.nodes.length).toBeGreaterThan(0);
+    expect(profile.endTime - profile.startTime).toBeGreaterThanOrEqual(900_000);
+
+    await harness.close();
+  });
+
   it("reports red as a fixed deployment slot and preserves reconnect while drained", async () => {
     const runtime = createDeploymentRuntime({
       slot: "red",
