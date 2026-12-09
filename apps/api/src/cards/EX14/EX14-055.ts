@@ -5,7 +5,6 @@ import { registerIrCard } from "#api/engine/effects/interpreter";
 const trashAndDeDigivolve: Action[] = [
   {
     kind: "TrashTopDeck",
-    effectTextPart: "Trash the top 3 cards of your deck",
     controller: "mine",
     amount: 3,
   },

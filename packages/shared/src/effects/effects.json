@@ -254947,12 +254947,7 @@
         "frequency": "OncePerTurn",
         "sharedUseKey": "trash-de-digivolve",
         "actions": [
-          {
-            "kind": "TrashTopDeck",
-            "effectTextPart": "Trash the top 3 cards of your deck",
-            "controller": "mine",
-            "amount": 3
-          },
+          { "kind": "TrashTopDeck", "controller": "mine", "amount": 3 },
           {
             "kind": "DeDigivolve",
             "effectTextPart": "and ＜De-Digivolve 1＞ all of your opponent's Digimon.",
@@ -254981,12 +254976,7 @@
         "frequency": "OncePerTurn",
         "sharedUseKey": "trash-de-digivolve",
         "actions": [
-          {
-            "kind": "TrashTopDeck",
-            "effectTextPart": "Trash the top 3 cards of your deck",
-            "controller": "mine",
-            "amount": 3
-          },
+          { "kind": "TrashTopDeck", "controller": "mine", "amount": 3 },
           {
             "kind": "DeDigivolve",
             "effectTextPart": "and ＜De-Digivolve 1＞ all of your opponent's Digimon.",
@@ -255015,12 +255005,7 @@
         "frequency": "OncePerTurn",
         "sharedUseKey": "trash-de-digivolve",
         "actions": [
-          {
-            "kind": "TrashTopDeck",
-            "effectTextPart": "Trash the top 3 cards of your deck",
-            "controller": "mine",
-            "amount": 3
-          },
+          { "kind": "TrashTopDeck", "controller": "mine", "amount": 3 },
           {
             "kind": "DeDigivolve",
             "effectTextPart": "and ＜De-Digivolve 1＞ all of your opponent's Digimon.",
