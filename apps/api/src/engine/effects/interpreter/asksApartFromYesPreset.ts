@@ -6,5 +6,8 @@ export function asksApartFromYesPreset(action: Action): boolean {
       option.some((nested) => (nested.kind === "Battle" && nested.optional === true) || asksApartFromYesPreset(nested)),
     );
   }
-  return (action.kind === "EndAttack" || action.kind === "DnaDigivolve") && action.optional === true;
+  return (
+    (action.kind === "EndAttack" || action.kind === "DnaDigivolve" || action.kind === "ReactivateEffect") &&
+    action.optional === true
+  );
 }

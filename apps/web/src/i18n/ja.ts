@@ -1151,7 +1151,7 @@ const interfaceMessages = {
   "settings.motionFull": "常にアニメーション",
   "settings.motionReduced": "動きを減らす",
   "settings.finaleZoom": "最後の攻撃のズーム",
-  "settings.finaleZoomDesc": "試合を決める攻撃をズームで表示します。",
+  "settings.finaleZoomDesc": "対戦を決める攻撃をズームで表示します。",
   "settings.sound": "効果音",
   "settings.soundDesc": "クリック、選択、バトルの効果音",
   "settings.decisionPing": "判断の通知音",
@@ -1452,6 +1452,7 @@ const interfaceMessages = {
   "redesign.arena.restriction.protectedFromBattleDeletion": "このデジモンはバトルで消滅しません。",
   "game.restriction.protectedFromEffectDeletion": "相手の効果で消滅しない",
   "game.protectionBadge.protectedFromEffectDeletion": "消滅耐性",
+  "game.restriction.protectedFromNonBattleDeletion": "バトル以外で消滅しない",
   "game.restriction.protectedFromEffectReturn": "相手の効果で手札やデッキに戻らない",
   "game.protectionBadge.protectedFromEffectReturn": "手札・デッキ戻し耐性",
   "game.digimonEffectProtectionBadge": "デジモン効果耐性",
@@ -2893,6 +2894,8 @@ const interfaceMessages = {
   "redesign.arena.restriction.protectedFromDeDigivolve":
     "相手の効果では、このデジモンの上からカードをトラッシュできません。",
   "redesign.arena.restriction.protectedFromEffectDeletion": "このデジモンは相手の効果で消滅しません。",
+  "redesign.arena.restriction.protectedFromNonBattleDeletion":
+    "このデジモンはバトルでのみ消滅します。効果やDP0などのルールでは消滅しません。",
   "redesign.arena.restriction.protectedFromEffectReturn": "このデジモンは相手の効果で手札にもデッキにも戻りません。",
   "redesign.arena.restriction.attacksAtStartOfMainPhase":
     "効果により、このデジモンは可能ならメインフェイズ開始時にアタックします。",

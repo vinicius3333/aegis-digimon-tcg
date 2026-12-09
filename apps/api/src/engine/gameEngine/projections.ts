@@ -324,6 +324,12 @@ export class BoardProjection {
         byEffect: false,
         inBattle: true,
       });
+    perm.protectedFromNonBattleDeletion = this.deps.continuous.hasRestriction(
+      perm.permanentId,
+      "beDeleted",
+      undefined,
+      { byOpponentEffect: false, byEffect: false },
+    );
     perm.protectedFromEffectReturn = this.deps.continuous.hasRestriction(perm.permanentId, "beReturned", undefined, {
       byOpponentEffect: true,
     });

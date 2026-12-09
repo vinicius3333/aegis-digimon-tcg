@@ -16,9 +16,25 @@ describe("On Play bonus during an ordered attack", () => {
       readFileSync(new URL("./on-play-bonus-during-ordered-attack.replay.json", import.meta.url), "utf8"),
     ) as ReplayRecord;
     const events: ServerEvent[] = [];
-    const replay = await runReplay(record, { onBatch: (_state, batch) => events.push(...batch) });
+    const reactivationOfferInput = 46;
+    const replay = await runReplay(record, {
+      untilInput: reactivationOfferInput,
+      onBatch: (_state, batch) => events.push(...batch),
+    });
     try {
       expect(replay.divergences).toEqual([]);
+      const reactivationOffer = replay.state.pendingDecision!;
+      expect(JSON.parse(reactivationOffer.payloadJson).effectTextPart).toMatch(/^Then, you may activate/);
+      await replay.applyIntent(0, {
+        type: "respondDecision",
+        decisionId: reactivationOffer.decisionId,
+        response: { kind: "optional", accept: true },
+      });
+      for (const input of record.inputs.slice(reactivationOfferInput)) {
+        if (input.kind !== "intent" || input.intent.type !== "respondDecision") continue;
+        const intent = { ...input.intent, decisionId: replay.state.pendingDecision!.decisionId };
+        expect(await replay.applyIntent(input.seat, intent)).toEqual({ ok: true });
+      }
       const grademon = replay.state.players[0]!.battleArea.find(
         (permanent) => permanent.topCard.instanceId === "s0-28",
       );

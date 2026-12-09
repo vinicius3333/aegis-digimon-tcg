@@ -38,6 +38,18 @@
   grid-area: detail;
   min-width: 0;
 }
+.board-prompt[data-variant="field-selection"] .board-prompt__budget {
+  grid-area: budget;
+}
+@media (width >= 768px) {
+  .board-prompt[data-variant="field-selection"]:has(.board-prompt__budget) {
+    grid-template-areas:
+      "heading heading"
+      "body actions"
+      "detail actions"
+      "budget actions";
+  }
+}
 .board-prompt[data-variant="field-selection"] .board-prompt__text {
   font-size: 12px;
   line-height: 1.4;

@@ -558,7 +558,7 @@ const interfaceMessages = {
   "notifications.feedback.resolved": "Laporan Anda “{summary}” telah diselesaikan",
   "notifications.feedback.wont_fix": "Laporan Anda “{summary}” tidak akan diperbaiki",
   "notifications.feedback.duplicate": "Laporan Anda “{summary}” ditandai sebagai duplikat",
-  "notifications.feedback.withdrawn": "Laporanmu “{summary}” telah ditarik",
+  "notifications.feedback.withdrawn": "Laporan Anda “{summary}” telah ditarik",
   "myFeedback.title": "Masukan saya",
   "myFeedback.subtitle": "Lacak apa yang terjadi pada laporan yang Anda kirim.",
   "myFeedback.signInTitle": "Masuk untuk mengikuti masukan Anda",
@@ -622,13 +622,13 @@ const interfaceMessages = {
   "myFeedback.reopenFailure.generic": "Tidak bisa membuka kembali laporan. Coba lagi.",
   "myFeedback.withdraw": "Tarik laporan",
   "myFeedback.withdrawConfirm":
-    "Tarik laporan ini? Tim akan berhenti meninjaunya. Kamu bisa memulihkannya sekali dalam 30 hari.",
+    "Tarik laporan ini? Tim akan berhenti meninjaunya. Anda bisa memulihkannya sekali dalam 30 hari.",
   "myFeedback.withdrawSubmit": "Tarik",
   "myFeedback.withdrawSending": "Menarik...",
   "myFeedback.withdrawFailure.not_withdrawable": "Laporan ini tidak bisa ditarik lagi.",
   "myFeedback.withdrawFailure.generic": "Tidak bisa menarik laporan. Coba lagi.",
-  "myFeedback.historyWithdrawn": "Kamu menariknya",
-  "myFeedback.withdrawnNote": "Kamu menarik laporan ini. Tim tidak akan mengerjakannya.",
+  "myFeedback.historyWithdrawn": "Anda menariknya",
+  "myFeedback.withdrawnNote": "Anda menarik laporan ini. Tim tidak akan mengerjakannya.",
   "myFeedback.restore": "Pulihkan laporan",
   "myFeedback.restoreLabel": "Kenapa tim perlu meninjaunya lagi?",
   "bugReport.successTracked":
@@ -1457,6 +1457,7 @@ const interfaceMessages = {
   "redesign.arena.restriction.protectedFromBattleDeletion": "Digimon ini tidak dapat di-delete dalam pertempuran.",
   "game.restriction.protectedFromEffectDeletion": "Terlindungi dari delete oleh efek lawan",
   "game.protectionBadge.protectedFromEffectDeletion": "Perlindungan delete",
+  "game.restriction.protectedFromNonBattleDeletion": "Hanya dapat di-delete dalam pertempuran",
   "game.restriction.protectedFromEffectReturn": "Terlindungi dari dikembalikan ke tangan atau deck oleh efek lawan",
   "game.protectionBadge.protectedFromEffectReturn": "Perlindungan bounce",
   "game.digimonEffectProtectionBadge": "Perlindungan Digimon",
@@ -2917,6 +2918,8 @@ const interfaceMessages = {
   "redesign.arena.restriction.protectedFromDeDigivolve":
     "Efek lawan tidak dapat men-trash kartu dari atas Digimon ini.",
   "redesign.arena.restriction.protectedFromEffectDeletion": "Efek lawan tidak dapat men-delete Digimon ini.",
+  "redesign.arena.restriction.protectedFromNonBattleDeletion":
+    "Hanya pertempuran yang dapat men-delete Digimon ini. Efek maupun aturan, seperti 0 DP, tidak dapat.",
   "redesign.arena.restriction.protectedFromEffectReturn":
     "Efek lawan tidak dapat mengembalikan Digimon ini ke tangan atau deck.",
   "redesign.arena.restriction.attacksAtStartOfMainPhase":

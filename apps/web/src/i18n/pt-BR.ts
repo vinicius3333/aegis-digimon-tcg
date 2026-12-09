@@ -1212,6 +1212,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   "redesign.arena.restriction.protectedFromBattleDeletion": "Este Digimon não pode ser deletado em batalha.",
   "game.restriction.protectedFromEffectDeletion": "Protegido contra deleção por efeitos adversários",
   "game.protectionBadge.protectedFromEffectDeletion": "Proteção: deleção",
+  "game.restriction.protectedFromNonBattleDeletion": "Só pode ser deletado em batalha",
   "game.restriction.protectedFromEffectReturn": "Protegido contra retorno à mão ou ao deck por efeitos adversários",
   "game.protectionBadge.protectedFromEffectReturn": "Proteção: retorno",
   "game.digimonEffectProtectionBadge": "Proteção: Digimon",

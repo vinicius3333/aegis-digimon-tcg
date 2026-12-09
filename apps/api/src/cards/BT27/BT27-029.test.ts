@@ -180,10 +180,11 @@ describe("BT27-029 Sekkamon", () => {
     expect(s.state.players[1]!.security).toHaveLength(0);
   });
 
-  it("publishes its protection as deletion protection and not as battle protection", async () => {
+  it("publishes its protection as non-battle deletion protection and not as battle protection", async () => {
     const s = await playSekkamon([]);
     expect(sekkamonOf(s)).toMatchObject({
       protectedFromEffectDeletion: true,
+      protectedFromNonBattleDeletion: true,
       protectedFromBattleDeletion: false,
     });
   });

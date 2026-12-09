@@ -1,4 +1,70 @@
 {
+  "releases.1.88.3-beta.summary": {
+    "en": "Beelzemon EX14-055, rules and match screen fixes.",
+    "pt-BR": "Beelzemon EX14-055 e correções nas regras e na tela da partida.",
+    "es": "Beelzemon EX14-055 y correcciones en las reglas y en la pantalla de la partida.",
+    "it": "Beelzemon EX14-055 e correzioni alle regole e alla schermata della partita."
+  },
+  "releases.1.88.3-beta.feature.beelzemon": {
+    "en": "New card: EX14-055 Beelzemon.",
+    "pt-BR": "Nova carta: EX14-055 Beelzemon.",
+    "es": "Nueva carta: EX14-055 Beelzemon.",
+    "it": "Nuova carta: EX14-055 Beelzemon."
+  },
+  "releases.1.88.3-beta.fix.selectionBudget": {
+    "en": "When you select cards with a DP limit, the remaining DP no longer overlaps the selected count.",
+    "pt-BR": "Ao selecionar cartas com limite de DP, o DP restante não fica mais por cima da contagem de selecionadas.",
+    "es": "Al seleccionar cartas con un límite de DP, el DP restante ya no se superpone al recuento de seleccionadas.",
+    "it": "Quando selezioni carte con un limite di DP, i DP rimanenti non si sovrappongono più al conteggio delle selezionate."
+  },
+  "releases.1.88.3-beta.fix.battleOnlyDeletion": {
+    "en": "Digimon that can't be deleted other than in battle, such as BT27-029 Sekkamon, now show that protection correctly.",
+    "pt-BR": "Digimon que não podem ser deletados a não ser em batalha, como BT27-029 Sekkamon, agora mostram essa proteção corretamente.",
+    "es": "Los Digimon que no pueden ser eliminados salvo en batalla, como BT27-029 Sekkamon, ahora muestran esa protección correctamente.",
+    "it": "I Digimon che non possono essere eliminati se non in battaglia, come BT27-029 Sekkamon, ora mostrano correttamente questa protezione."
+  },
+  "releases.1.88.3-beta.fix.traditionalChinese": {
+    "en": "In Traditional Chinese, card names and effects use the Chinese card text instead of English.",
+    "pt-BR": "Em chinês tradicional, os nomes e efeitos das cartas usam o texto em chinês em vez do inglês.",
+    "es": "En chino tradicional, los nombres y efectos de las cartas usan el texto en chino en lugar del inglés.",
+    "it": "In cinese tradizionale, i nomi e gli effetti delle carte usano il testo cinese invece dell'inglese."
+  },
+  "releases.1.88.3-beta.fix.alysionAppOnly": {
+    "en": "ALYSION BD and SD cards that were never printed on paper are legal only in the Alysion format.",
+    "pt-BR": "Cartas BD e SD do ALYSION que nunca foram impressas em papel são válidas só no formato Alysion.",
+    "es": "Las cartas BD y SD de ALYSION que nunca se imprimieron en papel solo son legales en el formato Alysion.",
+    "it": "Le carte BD e SD di ALYSION mai stampate su carta sono valide solo nel formato Alysion."
+  },
+  "releases.1.88.3-beta.fix.breedingCostIncrease": {
+    "en": "EX3-019 Paledramon and EX3-016 SnowAgumon no longer raise the digivolution cost of Digimon in the breeding area.",
+    "pt-BR": "EX3-019 Paledramon e EX3-016 SnowAgumon não aumentam mais o custo de digivolução de Digimon na área de criação.",
+    "es": "EX3-019 Paledramon y EX3-016 SnowAgumon ya no aumentan el coste de digievolución de los Digimon en la zona de crianza.",
+    "it": "EX3-019 Paledramon ed EX3-016 SnowAgumon non aumentano più il costo di digievoluzione dei Digimon nell'area di allevamento."
+  },
+  "releases.1.88.3-beta.fix.alphamonReactivate": {
+    "en": "EX13-060 Alphamon asks before it activates a [When Digivolving] effect again, even when you said Yes in the trigger list.",
+    "pt-BR": "EX13-060 Alphamon pergunta antes de ativar de novo um efeito [When Digivolving], mesmo quando você disse Sim na lista de gatilhos.",
+    "es": "EX13-060 Alphamon pregunta antes de volver a activar un efecto [When Digivolving], incluso si dijiste Sí en la lista de activaciones.",
+    "it": "EX13-060 Alphamon chiede prima di attivare di nuovo un effetto [When Digivolving], anche se hai detto Sì nell'elenco degli effetti."
+  },
+  "releases.1.88.3-beta.fix.laterEntrantDuration": {
+    "en": "Effects such as BT17-040 Kazuchimon's Security Attack -1 now last their full time on Digimon that enter play later.",
+    "pt-BR": "Efeitos como o Ataque de Segurança -1 de BT17-040 Kazuchimon agora duram o tempo todo em Digimon que entram em jogo depois.",
+    "es": "Efectos como el Ataque a Seguridad -1 de BT17-040 Kazuchimon ahora duran todo su tiempo en los Digimon que entran en juego después.",
+    "it": "Effetti come l'Attacco alla Sicurezza -1 di BT17-040 Kazuchimon ora durano tutto il tempo sui Digimon che entrano in gioco dopo."
+  },
+  "releases.1.88.3-beta.fix.pinnedLog": {
+    "en": "The pinned match log hides while revealed cards are shown, so you can open them.",
+    "pt-BR": "O registro fixado da partida fica oculto enquanto há cartas reveladas, para que você possa abri-las.",
+    "es": "El registro fijado de la partida se oculta mientras se muestran cartas reveladas, para que puedas abrirlas.",
+    "it": "Il registro della partita fissato si nasconde mentre sono mostrate carte rivelate, così puoi aprirle."
+  },
+  "releases.1.88.3-beta.fix.redirectSingleTarget": {
+    "en": "After you answer Yes to an optional attack redirect, you can pass even when only one new target exists.",
+    "pt-BR": "Depois de responder Sim a um redirecionamento de ataque opcional, você pode passar mesmo quando só existe um novo alvo.",
+    "es": "Después de responder Sí a una redirección de ataque opcional, puedes pasar aunque solo exista un nuevo objetivo.",
+    "it": "Dopo aver risposto Sì a un reindirizzamento d'attacco facoltativo, puoi rinunciare anche quando esiste un solo nuovo bersaglio."
+  },
   "releases.1.88.2-beta.summary": {
     "en": "Reveal panel, undo, bot and rules fixes.",
     "pt-BR": "Correções nos painéis de revelação, no desfazer, no bot e nas regras.",
@@ -1339,8 +1405,8 @@
   },
   "releases.1.69.0-beta.fix.timingLockImmune": {
     "en": "Taomon's (ST22-04) \"can't activate [When Digivolving]\" now stays on a Digimon that was unaffected by effects when chosen, and applies once that protection ends.",
-    "pt-BR": "O \"não pode ativar [Ao Digivolver]\" do Taomon (ST22-04) agora continua num Digimon que não era afetado por efeitos quando foi escolhido e vale quando essa proteção acaba.",
-    "es": "El \"no puede activar [Al Digievolucionar]\" de Taomon (ST22-04) ahora se mantiene en un Digimon que no era afectado por efectos al elegirlo y se aplica cuando termina esa protección.",
+    "pt-BR": "O \"não pode ativar [When Digivolving]\" do Taomon (ST22-04) agora continua num Digimon que não era afetado por efeitos quando foi escolhido e vale quando essa proteção acaba.",
+    "es": "El \"no puede activar [When Digivolving]\" de Taomon (ST22-04) ahora se mantiene en un Digimon que no era afectado por efectos al elegirlo y se aplica cuando termina esa protección.",
     "it": "Il \"non può attivare [Quando digievolve]\" di Taomon (ST22-04) ora resta su un Digimon che non era influenzato dagli effetti quando è stato scelto e si applica quando quella protezione finisce."
   },
   "releases.1.69.0-beta.fix.dnaCardText": {

@@ -293,6 +293,30 @@ describe("EX3-019 Paledramon", () => {
     expect(s.state.memory).toBe(-4);
   });
 
+  it("does not increase the cost of an opponent's breeding-area digivolution", async () => {
+    const s = opponentTurn(
+      setupEngine({
+        0: { battleArea: [{ card: "EX3-021", under: ["EX3-019"], as: "host" }] },
+        1: {
+          breeding: { card: "BT1-001", as: "egg" },
+          hand: [{ card: "BT1-010", as: "evolver" }],
+          deck: ["BT1-030"],
+        },
+      }),
+      1,
+    );
+    await s.ready();
+    expect(
+      s.engine.applyIntent(1, {
+        type: "digivolve",
+        permanentId: s.perm("egg").permanentId,
+        instanceId: s.inst("evolver").instanceId,
+      }),
+    ).toEqual({ ok: true });
+    await settle(() => s.perm("egg").topCard.cardId === "BT1-010");
+    expect(s.state.memory).toBe(-1);
+  });
+
   it("Q3387/Q3388 increases one DNA digivolution only once if either material has no sources", async () => {
     for (const secondHasSource of [false, true]) {
       const s = opponentTurn(
