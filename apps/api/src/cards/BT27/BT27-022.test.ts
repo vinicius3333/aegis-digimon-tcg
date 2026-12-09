@@ -220,6 +220,7 @@ describe("official rulings", () => {
       "chooseOption",
       "chooseTargets",
       "optional",
+      "chooseTargets",
     ]);
     expect(s.state.players[1]!.battleArea.map((permanent) => permanent.permanentId)).toEqual([
       s.perm("untouched").permanentId,
