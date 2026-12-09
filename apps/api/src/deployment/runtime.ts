@@ -1,5 +1,9 @@
 import { timingSafeEqual } from "node:crypto";
 import type { Express, NextFunction, Request, Response } from "express";
+import { captureCpuProfile } from "#api/processMetrics/captureCpuProfile";
+
+const CPU_PROFILE_DEFAULT_SECONDS = 30;
+const CPU_PROFILE_MAX_SECONDS = 60;
 
 export type DeploymentSlot = "blue" | "red" | "green" | "legacy" | `g-${string}`;
 
@@ -114,6 +118,19 @@ export function installDeploymentRoutes({ app, runtime }: { app: Express; runtim
 
   app.post("/deployment/activate", requireAdmin(runtime), (_request, response) => {
     response.json(runtime.activate());
+  });
+
+  app.post("/deployment/cpu-profile", requireAdmin(runtime), async (request, response) => {
+    const requestedSeconds = Number(request.query.seconds);
+    const seconds = Number.isFinite(requestedSeconds)
+      ? Math.min(CPU_PROFILE_MAX_SECONDS, Math.max(1, requestedSeconds))
+      : CPU_PROFILE_DEFAULT_SECONDS;
+    const profile = await captureCpuProfile(seconds * 1000);
+    if (!profile) {
+      response.status(409).json({ error: "A CPU profile is already being captured on this process." });
+      return;
+    }
+    response.json(profile);
   });
 
   app.use("/matchmake", (request, response, next) => {
