@@ -1,5 +1,22 @@
 [
   {
+    "version": "1.88.4-beta",
+    "releasedAt": "2026-12-09",
+    "summaryKey": "releases.1.88.4-beta.summary",
+    "features": [],
+    "fixes": [
+      {
+        "textKey": "releases.1.88.4-beta.fix.executeDecline"
+      },
+      {
+        "textKey": "releases.1.88.4-beta.fix.chaosmonDecline"
+      },
+      {
+        "textKey": "releases.1.88.4-beta.fix.fieldReference"
+      }
+    ]
+  },
+  {
     "version": "1.88.3-beta",
     "releasedAt": "2026-12-08",
     "summaryKey": "releases.1.88.3-beta.summary",
