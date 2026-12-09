@@ -8,6 +8,7 @@ import { describeRegionalSync, hasCwebp, syncRegionalCardImages } from "./region
 import { FIXED_SLOTS, isDeploymentSlot, readManifest, validateManifest, assertEmptySlot } from "./shared.mjs";
 import {
   API_CPU_CORES,
+  API_CPU_SHARES,
   API_MEMORY_MIB,
   REDIS_MEMORY_MIB,
   sampleHostCapacity,
@@ -83,6 +84,7 @@ export function buildSlotCompose({ slot, revision, apiEnvironment, network, stat
         "noeviction",
       ],
       cpus: 0.5,
+      cpu_shares: API_CPU_SHARES,
       mem_limit: `${REDIS_MEMORY_MIB}m`,
       volumes: ["redis_data:/data"],
       networks: { default: { aliases: [`aegis-${slot}-redis`] } },
@@ -102,6 +104,7 @@ export function buildSlotCompose({ slot, revision, apiEnvironment, network, stat
       image: `aegis-api:${revision}`,
       restart: "unless-stopped",
       cpus: API_CPU_CORES,
+      cpu_shares: API_CPU_SHARES,
       mem_limit: `${API_MEMORY_MIB}m`,
       stop_grace_period: "60s",
       environment: Object.fromEntries(
@@ -115,7 +118,8 @@ export function buildSlotCompose({ slot, revision, apiEnvironment, network, stat
           AEGIS_DEPLOYMENT_START_DRAINING: "false",
           AEGIS_LOG_DIR: "/logs",
           AEGIS_LOG_MAX_BYTES: String(256 * 1024 * 1024),
-          NODE_OPTIONS: "--max-old-space-size=1100 --report-on-fatalerror --report-directory=/logs",
+          NODE_OPTIONS:
+            "--max-old-space-size=1100 --max-semi-space-size=32 --report-on-fatalerror --report-directory=/logs",
         }).map(([key, value]) => [key, typeof value === "string" ? value.replaceAll("$", () => "$$") : value]),
       ),
       volumes: [`${state}/routing:/deployment:ro`, `${state}/logs:/logs`],

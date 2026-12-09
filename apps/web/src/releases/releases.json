@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.88.5-beta",
+    "releasedAt": "2026-12-09",
+    "summaryKey": "releases.1.88.5-beta.summary",
+    "features": [],
+    "fixes": [
+      {
+        "textKey": "releases.1.88.5-beta.fix.serverLoad"
+      }
+    ]
+  },
+  {
     "version": "1.88.4-beta",
     "releasedAt": "2026-12-09",
     "summaryKey": "releases.1.88.4-beta.summary",
