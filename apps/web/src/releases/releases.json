@@ -1,5 +1,44 @@
 [
   {
+    "version": "1.88.3-beta",
+    "releasedAt": "2026-12-08",
+    "summaryKey": "releases.1.88.3-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.88.3-beta.feature.beelzemon"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.88.3-beta.fix.selectionBudget"
+      },
+      {
+        "textKey": "releases.1.88.3-beta.fix.battleOnlyDeletion"
+      },
+      {
+        "textKey": "releases.1.88.3-beta.fix.traditionalChinese"
+      },
+      {
+        "textKey": "releases.1.88.3-beta.fix.alysionAppOnly"
+      },
+      {
+        "textKey": "releases.1.88.3-beta.fix.breedingCostIncrease"
+      },
+      {
+        "textKey": "releases.1.88.3-beta.fix.alphamonReactivate"
+      },
+      {
+        "textKey": "releases.1.88.3-beta.fix.laterEntrantDuration"
+      },
+      {
+        "textKey": "releases.1.88.3-beta.fix.pinnedLog"
+      },
+      {
+        "textKey": "releases.1.88.3-beta.fix.redirectSingleTarget"
+      }
+    ]
+  },
+  {
     "version": "1.88.2-beta",
     "releasedAt": "2026-12-07",
     "summaryKey": "releases.1.88.2-beta.summary",
