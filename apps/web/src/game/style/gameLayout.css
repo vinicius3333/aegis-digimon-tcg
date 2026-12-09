@@ -850,6 +850,13 @@ html body .decision-board-return[data-dragged] {
   border-radius: var(--ds-radius-lg);
   background: color-mix(in srgb, var(--ds-sheet) 96%, transparent);
   box-shadow: var(--ds-shadow-raise);
+  transition:
+    opacity var(--ds-motion-fast),
+    visibility var(--ds-motion-fast);
+}
+body:has(.narration-slot[data-slot="narration-cards"] .narration-item) .fixed-match-log {
+  opacity: 0;
+  visibility: hidden;
 }
 .fixed-match-log[data-moved] {
   right: auto;
