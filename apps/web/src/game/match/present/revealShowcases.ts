@@ -36,7 +36,6 @@ function takenCards(event: ServerEvent, viewerSeat: Seat): { seat: Seat; cards: 
     event.cardIds === undefined ||
     event.cardIds.length === 0 ||
     event.returnedPermanents !== undefined ||
-    event.fromSecurityCheck === true ||
     event.from === "security"
   )
     return undefined;

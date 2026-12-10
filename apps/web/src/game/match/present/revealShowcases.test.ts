@@ -229,6 +229,52 @@ describe("revealShowcasesFromEvents", () => {
     ]);
   });
 
+  it("shows a deck card a security effect added to hand, but not the checked security card itself", () => {
+    const fresh: ServerEvent[] = [
+      {
+        kind: "cardsMoved",
+        instanceIds: ["checked"],
+        from: "security",
+        to: "hand",
+        handAddition: "transfer",
+        seat: OPPONENT,
+        cardIds: ["BT1-009"],
+        fromSecurityCheck: true,
+      },
+      ...opponentReveal,
+      {
+        kind: "cardsMoved",
+        instanceIds: ["searched"],
+        from: "deck",
+        to: "hand",
+        handAddition: "transfer",
+        seat: OPPONENT,
+        cardIds: ["BT4-109"],
+      },
+    ];
+    expect(
+      revealShowcasesFromEvents(fresh, VIEWER, keys(), new Map()).map((showcase) => [
+        showcase.outcome ?? false,
+        showcase.cards.map((card) => [card.cardId, card.taken]),
+      ]),
+    ).toEqual([
+      [
+        false,
+        [
+          ["BT4-109", undefined],
+          ["BT17-077", undefined],
+        ],
+      ],
+      [
+        true,
+        [
+          ["BT4-109", true],
+          ["BT17-077", false],
+        ],
+      ],
+    ]);
+  });
+
   it("leaves private hand additions, the viewer's own and field bounces out of the taken showcase", () => {
     const fresh: ServerEvent[] = [
       { kind: "cardsMoved", instanceIds: ["draw"], from: "deck", to: "hand", handAddition: "draw", seat: OPPONENT },
