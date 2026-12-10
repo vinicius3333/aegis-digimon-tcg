@@ -81030,9 +81030,7 @@
         "trigger": "WhenDigivolving",
         "actions": [
           {
-            "kind": "Return",
-            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
-            "to": "deckBottom",
+            "kind": "CostGatedBlock",
             "cost": {
               "kind": "place",
               "targetIsPermanent": true,
@@ -81043,9 +81041,16 @@
               "host": "self"
             },
             "optional": true,
-            "abortOnDecline": true
-          },
-          { "kind": "Unsuspend", "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true } }
+            "abortOnDecline": true,
+            "actions": [
+              {
+                "kind": "Return",
+                "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
+                "to": "deckBottom"
+              },
+              { "kind": "Unsuspend", "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true } }
+            ]
+          }
         ],
         "frequency": "OncePerTurn",
         "sharedUseKey": "ir-shared-0"
@@ -81054,9 +81059,7 @@
         "trigger": "WhenAttacking",
         "actions": [
           {
-            "kind": "Return",
-            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
-            "to": "deckBottom",
+            "kind": "CostGatedBlock",
             "cost": {
               "kind": "place",
               "targetIsPermanent": true,
@@ -81067,9 +81070,16 @@
               "host": "self"
             },
             "optional": true,
-            "abortOnDecline": true
-          },
-          { "kind": "Unsuspend", "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true } }
+            "abortOnDecline": true,
+            "actions": [
+              {
+                "kind": "Return",
+                "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
+                "to": "deckBottom"
+              },
+              { "kind": "Unsuspend", "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true } }
+            ]
+          }
         ],
         "frequency": "OncePerTurn",
         "sharedUseKey": "ir-shared-0"
