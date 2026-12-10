@@ -55,7 +55,9 @@ describe("BT22-028 Ariemon", () => {
       additionalSimultaneousTargets: [{ filter: { levels: [4] } }, { filter: { levels: [5] } }],
     });
     for (const trigger of ["WhenDigivolving", "WhenAttacking"]) {
-      const effect = compiled.effects.find((entry) => entry.trigger === trigger && entry.actions[0]?.kind === "CostGatedBlock");
+      const effect = compiled.effects.find(
+        (entry) => entry.trigger === trigger && entry.actions[0]?.kind === "CostGatedBlock",
+      );
       expect(effect).toMatchObject({
         frequency: "OncePerTurn",
         sharedUseKey: "ir-shared-0",
@@ -260,7 +262,9 @@ describe("BT22-028 Ariemon — KB Q&A rulings", () => {
         (_, index) => order.options?.triggerCardIds?.[index] === "BT22-028",
       );
       expect(ariemonKeys).toHaveLength(2);
-      const returnEffectKey = compiled.effects.find((effect) => effect.actions[0]?.kind === "CostGatedBlock")!.sharedUseKey!;
+      const returnEffectKey = compiled.effects.find(
+        (effect) => effect.actions[0]?.kind === "CostGatedBlock",
+      )!.sharedUseKey!;
       const returnKey = ariemonKeys.find((key) => key.endsWith(returnEffectKey));
       const playKey = ariemonKeys.find((key) => key !== returnKey);
       const chosen = firstEffect === "return" ? returnKey : playKey;
