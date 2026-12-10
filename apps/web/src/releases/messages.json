@@ -1,4 +1,52 @@
 {
+  "releases.1.88.6-beta.summary": {
+    "en": "[Once Per Turn], Tamer and match screen fixes.",
+    "pt-BR": "Correções em [Once Per Turn], Tamers e na tela da partida.",
+    "es": "Correcciones en [Once Per Turn], Tamers y en la pantalla de la partida.",
+    "it": "Correzioni a [Once Per Turn], Tamer e alla schermata della partita."
+  },
+  "releases.1.88.6-beta.fix.optionalOncePerTurn": {
+    "en": "Declining or choosing nothing in a cost-free \"you may\" effect no longer uses up its [Once Per Turn], such as on EX13-045 Examon and BT20-013 BaoHuckmon.",
+    "pt-BR": "Recusar ou não escolher nada em um efeito \"você pode\" sem custo não gasta mais o seu [Once Per Turn], como em EX13-045 Examon e BT20-013 BaoHuckmon.",
+    "es": "Rechazar o no elegir nada en un efecto \"puedes\" sin coste ya no consume su [Once Per Turn], como en EX13-045 Examon y BT20-013 BaoHuckmon.",
+    "it": "Rifiutare o non scegliere nulla in un effetto \"puoi\" senza costo non consuma più il suo [Once Per Turn], come su EX13-045 Examon e BT20-013 BaoHuckmon."
+  },
+  "releases.1.88.6-beta.fix.tamerDeckPlacement": {
+    "en": "After suspending BT25-087 Thomas H. Norstein, BT25-088 Kyo Sawashiro, BT25-090 Tomoro Tenma, BT27-091 Tomoro Tenma, BT27-096 Keenan Crier or BT27-098 Akihiro Kurata, you can now decline placing cards from your deck face down.",
+    "pt-BR": "Depois de suspender BT25-087 Thomas H. Norstein, BT25-088 Kyo Sawashiro, BT25-090 Tomoro Tenma, BT27-091 Tomoro Tenma, BT27-096 Keenan Crier ou BT27-098 Akihiro Kurata, agora você pode recusar colocar cartas do seu deck viradas para baixo.",
+    "es": "Después de suspender BT25-087 Thomas H. Norstein, BT25-088 Kyo Sawashiro, BT25-090 Tomoro Tenma, BT27-091 Tomoro Tenma, BT27-096 Keenan Crier o BT27-098 Akihiro Kurata, ahora puedes rechazar colocar cartas de tu mazo boca abajo.",
+    "it": "Dopo aver sospeso BT25-087 Thomas H. Norstein, BT25-088 Kyo Sawashiro, BT25-090 Tomoro Tenma, BT27-091 Tomoro Tenma, BT27-096 Keenan Crier o BT27-098 Akihiro Kurata, ora puoi rifiutare di mettere coperte le carte del tuo mazzo."
+  },
+  "releases.1.88.6-beta.fix.ariemonUnsuspend": {
+    "en": "BT22-028 Ariemon now unsuspends after you pay its cost, even when your opponent has no Digimon to return.",
+    "pt-BR": "BT22-028 Ariemon agora é reativado depois que você paga o custo, mesmo quando o oponente não tem Digimon para devolver.",
+    "es": "BT22-028 Ariemon ahora se reactiva después de pagar su coste, incluso cuando tu oponente no tiene Digimon para devolver.",
+    "it": "BT22-028 Ariemon ora si riattiva dopo che ne paghi il costo, anche quando l'avversario non ha Digimon da far tornare."
+  },
+  "releases.1.88.6-beta.fix.rematchFocus": {
+    "en": "The result screen no longer selects \"Find rematch\" for you, so a stray key press can't start a new ranked search.",
+    "pt-BR": "A tela de resultado não seleciona mais \"Buscar revanche\" por você, então apertar uma tecla sem querer não inicia uma nova busca ranqueada.",
+    "es": "La pantalla de resultados ya no selecciona \"Buscar revancha\" por ti, así que pulsar una tecla sin querer no inicia una nueva búsqueda clasificatoria.",
+    "it": "La schermata dei risultati non seleziona più \"Trova una rivincita\" al posto tuo, quindi premere un tasto per sbaglio non avvia una nuova ricerca classificata."
+  },
+  "releases.1.88.6-beta.fix.deckImageArt": {
+    "en": "Exported deck images now keep the alternate art you chose for each card.",
+    "pt-BR": "As imagens de deck exportadas agora mantêm a arte alternativa escolhida para cada carta.",
+    "es": "Las imágenes de mazo exportadas ahora mantienen el arte alternativo elegido para cada carta.",
+    "it": "Le immagini del mazzo esportate ora mantengono l'illustrazione alternativa scelta per ogni carta."
+  },
+  "releases.1.88.6-beta.fix.revealRow": {
+    "en": "Your opponent's revealed cards now also appear for security effects. You can hover and click them to inspect, and the row stays open while you hover it.",
+    "pt-BR": "As cartas reveladas pelo oponente agora também aparecem em efeitos de segurança. Você pode passar o mouse e clicar nelas para inspecionar, e a fileira continua aberta enquanto o mouse estiver sobre ela.",
+    "es": "Las cartas reveladas por tu oponente ahora también aparecen en los efectos de seguridad. Puedes pasar el ratón y hacer clic sobre ellas para inspeccionarlas, y la fila sigue abierta mientras tengas el ratón encima.",
+    "it": "Le carte rivelate dall'avversario ora compaiono anche per gli effetti di sicurezza. Puoi passarci sopra e cliccarle per esaminarle, e la fila resta aperta finché ci tieni sopra il puntatore."
+  },
+  "releases.1.88.6-beta.fix.settingsPanel": {
+    "en": "The match settings panel has consistent headings and rows, and a button to pick a music file.",
+    "pt-BR": "O painel de configurações da partida tem títulos e linhas padronizados e um botão para escolher um arquivo de música.",
+    "es": "El panel de ajustes de la partida tiene títulos y filas uniformes, y un botón para elegir un archivo de música.",
+    "it": "Il pannello delle impostazioni della partita ha titoli e righe uniformi e un pulsante per scegliere un file musicale."
+  },
   "releases.1.88.5-beta.summary": {
     "en": "Smoother matches when the server is busy.",
     "pt-BR": "Partidas mais estáveis quando o servidor está cheio.",
