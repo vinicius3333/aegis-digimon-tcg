@@ -18,7 +18,7 @@ import "../../api/dist/cards/index.js";
 
 export async function startSocialBrowserServer() {
   const requireApi = createRequire(new URL("../../api/package.json", import.meta.url));
-  const express = requireApi("express") as typeof import("../../api/node_modules/express");
+  const express: typeof import("@api-express") = requireApi("express");
   const { DataType } = requireApi("pg-mem") as typeof import("../../api/node_modules/pg-mem");
   const db = createMemoryDatabase({ noAstCoverageCheck: true });
   db.public.registerFunction({
@@ -66,17 +66,31 @@ export async function startSocialBrowserServer() {
   installSpectatorRoutes(app);
   const http = createServer(app);
   const server = new Server({ transport: createGameTransport({ server: http }), presence, gracefullyShutdown: false });
-  defineAegisRooms({
-    define(name, roomClass, options) {
-      if (roomClass === AegisRoom) {
-        return server.define(name, GameRoom, options);
-      }
-      if (roomClass === SocialRoom) {
-        return server.define(name, FriendsRoom, options);
-      }
-      return server.define(name, roomClass, options);
-    },
-  });
+  type RoomClass = Parameters<Server["define"]>[1];
+  type RoomOptions = Parameters<Server["define"]>[2];
+  type Handler = ReturnType<Server["define"]>;
+  function define(roomClass: RoomClass, options?: RoomOptions): Handler;
+  function define(name: string, roomClass: RoomClass, options?: RoomOptions): Handler;
+  function define(
+    nameOrClass: string | RoomClass,
+    classOrOptions?: RoomClass | RoomOptions,
+    options?: RoomOptions,
+  ): Handler {
+    if (typeof nameOrClass !== "string") {
+      return server.define(nameOrClass, classOrOptions);
+    }
+    if (typeof classOrOptions !== "function") {
+      throw new Error("Expected the named room constructor");
+    }
+    if (classOrOptions === AegisRoom) {
+      return server.define(nameOrClass, GameRoom, options);
+    }
+    if (classOrOptions === SocialRoom) {
+      return server.define(nameOrClass, FriendsRoom, options);
+    }
+    return server.define(nameOrClass, classOrOptions, options);
+  }
+  defineAegisRooms({ define });
   await server.listen(Number(process.env.AEGIS_E2E_EDGE_PORT ?? 2569), "127.0.0.1");
   return {
     accounts,
