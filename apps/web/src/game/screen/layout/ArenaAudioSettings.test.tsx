@@ -141,4 +141,17 @@ describe("ArenaAudioSettings", () => {
     fireEvent.keyUp(slider, { key: "ArrowRight" });
     expect(sound.playSound).toHaveBeenCalledWith("select");
   });
+
+  it("hides the native file input behind a labelled choose button", () => {
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const openChooser = vi.spyOn(input, "click").mockImplementation(() => {});
+    expect(input.hidden).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Choose audio file" }));
+    expect(openChooser).toHaveBeenCalled();
+
+    const song = new File(["music"], "song.mp3", { type: "audio/mpeg" });
+    fireEvent.change(input, { target: { files: [song] } });
+    expect(sound.setCustomMusicFile).toHaveBeenCalledWith(song);
+  });
 });

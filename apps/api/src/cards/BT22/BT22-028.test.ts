@@ -55,14 +55,15 @@ describe("BT22-028 Ariemon", () => {
       additionalSimultaneousTargets: [{ filter: { levels: [4] } }, { filter: { levels: [5] } }],
     });
     for (const trigger of ["WhenDigivolving", "WhenAttacking"]) {
-      const effect = compiled.effects.find((entry) => entry.trigger === trigger && entry.actions[0]?.kind === "Return");
+      const effect = compiled.effects.find(
+        (entry) => entry.trigger === trigger && entry.actions[0]?.kind === "CostGatedBlock",
+      );
       expect(effect).toMatchObject({
         frequency: "OncePerTurn",
         sharedUseKey: "ir-shared-0",
         actions: [
           {
-            kind: "Return",
-            to: "deckBottom",
+            kind: "CostGatedBlock",
             optional: true,
             abortOnDecline: true,
             cost: {
@@ -72,8 +73,11 @@ describe("BT22-028 Ariemon", () => {
               host: "self",
               targetIsPermanent: true,
             },
+            actions: [
+              { kind: "Return", to: "deckBottom" },
+              { kind: "Unsuspend", target: { filter: { isSelfRef: true }, isSelf: true } },
+            ],
           },
-          { kind: "Unsuspend", target: { filter: { isSelfRef: true }, isSelf: true } },
         ],
       });
     }
@@ -146,6 +150,34 @@ describe("BT22-028 Ariemon", () => {
     expect(s.state.players[1]!.battleArea).toHaveLength(1);
     expect(s.state.players[1]!.deck).toHaveLength(1);
   });
+
+  it.each([
+    ["When Digivolving", EffectTiming.WhenDigivolving],
+    ["When Attacking", EffectTiming.OnUseAttack],
+  ] as const)(
+    "unsuspends after paying the stack cost when the opponent has no Digimon to return (%s)",
+    async (_, timing) => {
+      const s = setupEngine(
+        {
+          0: {
+            battleArea: [
+              { card: "BT22-028", as: "ariemon", suspended: true },
+              { card: "BT22-021", as: "cost" },
+            ],
+          },
+        },
+        { autoAcceptOptional: true, autoSelectCards: true },
+      );
+      await s.ready();
+
+      await advance(s.engine).fire(timing, s.perm("ariemon"));
+      await settle();
+
+      expect(s.perm("ariemon").stack.map((card) => card.cardId)).toEqual(["BT22-021"]);
+      expect(s.state.players[0]!.battleArea).toHaveLength(1);
+      expect(s.perm("ariemon").isSuspended).toBe(false);
+    },
+  );
 
   it("leaves all zones and suspension unchanged when the optional stack cost is declined", async () => {
     const s = setupEngine(
@@ -230,7 +262,9 @@ describe("BT22-028 Ariemon — KB Q&A rulings", () => {
         (_, index) => order.options?.triggerCardIds?.[index] === "BT22-028",
       );
       expect(ariemonKeys).toHaveLength(2);
-      const returnEffectKey = compiled.effects.find((effect) => effect.actions[0]?.kind === "Return")!.sharedUseKey!;
+      const returnEffectKey = compiled.effects.find(
+        (effect) => effect.actions[0]?.kind === "CostGatedBlock",
+      )!.sharedUseKey!;
       const returnKey = ariemonKeys.find((key) => key.endsWith(returnEffectKey));
       const playKey = ariemonKeys.find((key) => key !== returnKey);
       const chosen = firstEffect === "return" ? returnKey : playKey;

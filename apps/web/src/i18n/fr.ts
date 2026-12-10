@@ -674,6 +674,7 @@ const interfaceMessages = {
   "settings.customMusicDesc":
     "Choisissez un fichier audio jusqu'à 50 Mo. Il reste sur votre appareil pendant cette session ; choisissez-le à nouveau après le rechargement.",
   "settings.customMusicClear": "Utiliser la musique intégrée",
+  "settings.customMusicChoose": "Choisir un fichier audio",
   "settings.customMusicError": "Choisissez un fichier audio non vide jusqu'à 50 Mo.",
   "lobby.unlimited": "Illimité",
   "lobby.unlimitedDesc":

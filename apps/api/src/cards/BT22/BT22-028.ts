@@ -141,15 +141,7 @@ export const compiled: CompiledCard = {
       trigger: "WhenDigivolving",
       actions: [
         {
-          kind: "Return",
-          target: {
-            filter: {
-              controller: "opponent",
-              kind: ["Digimon"],
-            },
-            count: 1,
-          },
-          to: "deckBottom",
+          kind: "CostGatedBlock",
           cost: {
             kind: "place",
             targetIsPermanent: true,
@@ -168,16 +160,29 @@ export const compiled: CompiledCard = {
           },
           optional: true,
           abortOnDecline: true,
-        },
-        {
-          kind: "Unsuspend",
-          target: {
-            filter: {
-              isSelfRef: true,
+          actions: [
+            {
+              kind: "Return",
+              target: {
+                filter: {
+                  controller: "opponent",
+                  kind: ["Digimon"],
+                },
+                count: 1,
+              },
+              to: "deckBottom",
             },
-            count: 1,
-            isSelf: true,
-          },
+            {
+              kind: "Unsuspend",
+              target: {
+                filter: {
+                  isSelfRef: true,
+                },
+                count: 1,
+                isSelf: true,
+              },
+            },
+          ],
         },
       ],
       frequency: "OncePerTurn",
@@ -187,15 +192,7 @@ export const compiled: CompiledCard = {
       trigger: "WhenAttacking",
       actions: [
         {
-          kind: "Return",
-          target: {
-            filter: {
-              controller: "opponent",
-              kind: ["Digimon"],
-            },
-            count: 1,
-          },
-          to: "deckBottom",
+          kind: "CostGatedBlock",
           cost: {
             kind: "place",
             targetIsPermanent: true,
@@ -214,16 +211,29 @@ export const compiled: CompiledCard = {
           },
           optional: true,
           abortOnDecline: true,
-        },
-        {
-          kind: "Unsuspend",
-          target: {
-            filter: {
-              isSelfRef: true,
+          actions: [
+            {
+              kind: "Return",
+              target: {
+                filter: {
+                  controller: "opponent",
+                  kind: ["Digimon"],
+                },
+                count: 1,
+              },
+              to: "deckBottom",
             },
-            count: 1,
-            isSelf: true,
-          },
+            {
+              kind: "Unsuspend",
+              target: {
+                filter: {
+                  isSelfRef: true,
+                },
+                count: 1,
+                isSelf: true,
+              },
+            },
+          ],
         },
       ],
       frequency: "OncePerTurn",

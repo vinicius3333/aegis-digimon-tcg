@@ -289,7 +289,12 @@ export function GameOverOverlay({
         ) : null}
         {keepsMatchOpen ? null : (
           <div className="game-actions-row">
-            <Button full autoFocus icon={returnsToRoom ? Icons.Link2 : Icons.Swords} onClick={onRematch}>
+            <Button
+              full
+              autoFocus={returnsToRoom || spectatorResult !== undefined}
+              icon={returnsToRoom ? Icons.Link2 : Icons.Swords}
+              onClick={onRematch}
+            >
               {t(spectatorResult ? "spectator.back" : returnsToRoom ? "overlay.backToRoom" : "overlay.findRematch")}
             </Button>
             <Button full variant="secondary" icon={Icons.LayoutDashboard} onClick={onMenu}>

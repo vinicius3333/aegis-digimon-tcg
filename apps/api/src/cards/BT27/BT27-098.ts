@@ -15,8 +15,14 @@ export const compiled: CompiledCard = {
           optional: true,
           cost: { kind: "suspend", target: self, raw: "by suspending this Tamer" },
           actions: [
-            { kind: "PlaceUnder", target: { filter: {}, count: 1 }, fromDeckTop: true, position: "bottom" },
-            { kind: "PlaceUnder", target: { filter: {}, count: 1 }, fromDeckTop: true, position: "bottom" },
+            {
+              kind: "PlaceUnder",
+              optional: true,
+              target: { filter: {}, count: 2 },
+              fromDeckTop: true,
+              position: "bottom",
+              faceDown: true,
+            },
           ],
           raw: "When any Digimon are deleted, by suspending this Tamer, you may place the top 2 cards of your deck face down under this Tamer.",
         },

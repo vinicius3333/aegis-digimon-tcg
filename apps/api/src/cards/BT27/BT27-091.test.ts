@@ -116,6 +116,38 @@ describe("BT27-091 Tomoro Tenma", () => {
     },
   );
 
+  it("keeps the deck when the placement is declined after suspending", async () => {
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [{ card: "BT27-091", as: "tomoro" }],
+          deck: ["BT1-010", "BT1-012"],
+        },
+        1: { battleArea: [{ card: "BT1-013", as: "opponentDigimon" }] },
+      },
+      { autoSelectCards: true },
+    );
+    await s.ready();
+    const answerOptional = async (accept: boolean) => {
+      await settle(() => s.state.pendingDecision?.kind === "optional");
+      expect(
+        s.engine.applyIntent(0, {
+          type: "respondDecision",
+          decisionId: s.state.pendingDecision!.decisionId,
+          response: { kind: "optional", accept },
+        }),
+      ).toEqual({ ok: true });
+    };
+    const suspended = advance(s.engine).verb.suspend([s.perm("opponentDigimon").permanentId], 1);
+    await answerOptional(true);
+    await answerOptional(false);
+    await suspended;
+
+    expect(s.perm("tomoro").isSuspended).toBe(true);
+    expect(s.perm("tomoro").stack).toHaveLength(0);
+    expect(s.state.players[0]!.deck).toHaveLength(2);
+  });
+
   it("stays active and places nothing when the suspend reaction is declined", async () => {
     const s = setupSuspendWatcher({ decline: true });
     await s.ready();

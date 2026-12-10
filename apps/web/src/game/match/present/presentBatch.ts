@@ -65,6 +65,7 @@ import { enqueueHandReturns, planHandReturns, type FlyCardToHand } from "./handR
 import { enqueueStackStripPeels } from "./stackStripPeels";
 import { enqueueSecurityDestructions } from "./securityDestructions";
 import { enqueueOptionDock, type FlyDockedOptionUnder, type OptionDockHold } from "./optionDock";
+import { revealShowcaseHasStage } from "./revealShowcaseHasStage";
 import { enqueueRevealShowcases, revealShowcasesFromEvents, type RevealShowcase } from "./revealShowcases";
 import { routeBatchNotices } from "./noticeRouting";
 import { enqueueBatchSounds } from "./sounds";
@@ -247,6 +248,7 @@ export function presentServerBatch({
   setPendingPermanentIds,
   setZoneShowcase,
   setRevealShowcase,
+  revealShowcaseHeldRef,
   setPermanentBursts,
   setEffectSources,
   setDeckRiffles,
@@ -381,6 +383,7 @@ export function presentServerBatch({
   setPendingPermanentIds: Dispatch<SetStateAction<ReadonlySet<string>>>;
   setZoneShowcase: Dispatch<SetStateAction<ZoneShowcase | null>>;
   setRevealShowcase: Dispatch<SetStateAction<RevealShowcase | null>>;
+  revealShowcaseHeldRef: MutableRefObject<boolean>;
   setPermanentBursts: Dispatch<SetStateAction<ReadonlyMap<string, PermanentBurst>>>;
   setEffectSources: Dispatch<SetStateAction<readonly EffectActivation[]>>;
   setDeckRiffles: Dispatch<SetStateAction<ReadonlyMap<string, number>>>;
@@ -732,6 +735,8 @@ export function presentServerBatch({
   }
 
   const handReturns = planHandReturns(fresh);
+  let revealShowcases: RevealShowcase[] = [];
+  let revealCompletionGates = new Map<number, PresentationGate>();
   if (!replayingHistory) {
     if (unitGate) {
       // What came before the batch's first announcement caused it; what came after is its result.
@@ -770,10 +775,8 @@ export function presentServerBatch({
     // What the clause plays waits for it to be read; once it has been, arrivals go on as usual.
     const pendingCostClause = costClauseRef.current?.read.open === false ? costClauseRef.current : null;
     const showcasePlays = queue.getMode() === "live";
-    // A security check owns the centre of the screen and reads its card's reveals beside it,
-    // so a reveal it causes stays in the narration panel instead of competing for the stage.
-    const revealShowcases =
-      showcasePlays && !securityPresentation && revealOnStageRef.current === null
+    revealShowcases =
+      showcasePlays && revealShowcaseHasStage(revealOnStageRef.current)
         ? revealShowcasesFromEvents(
             fresh,
             viewerSeat,
@@ -782,7 +785,7 @@ export function presentServerBatch({
           )
         : [];
     const arrivalPresentations = new Map<ServerEvent, ArrivalPresentation>();
-    const revealCompletionGates = new Map(
+    revealCompletionGates = new Map(
       revealShowcases.map((showcase) => {
         const completed = createPresentationGate();
         // Count the reading ceiling from this row's start, not the rows ahead of it.
@@ -1054,16 +1057,6 @@ export function presentServerBatch({
     for (const step of deferredPileSteps) {
       enqueue(step);
     }
-    // After the notice routing, so a showcase or security cue this batch put on the centre
-    // stage — and the clause it reads out — plays first.
-    enqueueRevealShowcases({
-      queue,
-      showcases: revealShowcases,
-      completionGates: revealCompletionGates,
-      causingEffectGate: causingEffectGateRef.current,
-      setRevealShowcase,
-      enqueue,
-    });
     enqueueAttackAnnouncement({
       announcement: isFinishingBlow({
         fresh,
@@ -1310,6 +1303,17 @@ export function presentServerBatch({
     // Seen and gone, not forgotten: the eventual close must not stage the card again.
     revealOnStageRef.current = { ...dockedReveal, docked: false, exited: true };
   }
+  // After the notice routing, so a showcase or security cue this batch put on the centre
+  // stage — and the clause it reads out — plays first.
+  enqueueRevealShowcases({
+    queue,
+    showcases: revealShowcases,
+    completionGates: revealCompletionGates,
+    causingEffectGate: causingEffectGateRef.current,
+    setRevealShowcase,
+    held: () => revealShowcaseHeldRef.current,
+    enqueue,
+  });
   if (turnEnd?.kind === "turnEnded") {
     securityAttackerRef.current = undefined;
     securityEffectPendingRef.current = false;

@@ -2715,6 +2715,24 @@ describe("match cues", () => {
     expect(result.current.sidePanels.at(-1)?.cards).toHaveLength(4);
   });
 
+  it("holds the cards a [Security] play revealed centre-stage once the dock has left", async () => {
+    const { result, rerender } = renderCues();
+    await advance(0);
+
+    rerender([ATTACK, OPP_EFFECT_REVEAL, OPP_SECURITY_NOTICE, OPP_TAIKI_PLAY, OPP_ON_PLAY, ...TAIKI_REVEALS]);
+    await advance(DOCKED_AT_MS + CLAUSE_HOLD_MS);
+    expect(result.current.securityBranch?.state).toBe("docked");
+    expect(result.current.revealShowcase).toBeNull();
+
+    await advance(SHOWCASE_TOTAL_MS);
+    expect(result.current.securityBranch).toBeNull();
+    expect(result.current.revealShowcase).toMatchObject({
+      seat: 1,
+      sourceCardId: "BT10-087",
+      cards: TAIKI_REVEALS.map((event) => ({ cardId: event.kind === "cardRevealed" ? event.cardId : "" })),
+    });
+  });
+
   it.each([
     ["transfer", DOCK_AT_MS + 60],
     ["clause read", DOCKED_AT_MS + 20],

@@ -63,6 +63,46 @@ describe("BT25-088 Kyo Sawashiro", () => {
     expect(s.perm("kyo").stack.every((card) => card.faceUp === false)).toBe(true);
   });
 
+  it("keeps the deck when the placement is declined after suspending", async () => {
+    const s = setupEngine(
+      {
+        0: {
+          security: [{ card: "BT1-013" }],
+          battleArea: [{ card: "BT25-088", as: "kyo" }],
+          deck: ["BT1-009", "BT1-010"],
+        },
+        1: { battleArea: [{ card: "BT1-009", as: "attacker" }] },
+      },
+      { autoSelectCards: true },
+    );
+    s.state.turnSeat = 1;
+    await s.ready();
+    const answerOptional = async (accept: boolean) => {
+      await settle(() => s.state.pendingDecision?.kind === "optional");
+      expect(
+        s.engine.applyIntent(0, {
+          type: "respondDecision",
+          decisionId: s.state.pendingDecision!.decisionId,
+          response: { kind: "optional", accept },
+        }),
+      ).toEqual({ ok: true });
+    };
+    expect(
+      s.engine.applyIntent(1, {
+        type: "attack",
+        attackerPermanentId: s.perm("attacker").permanentId,
+        target: { kind: "player" },
+      }),
+    ).toEqual({ ok: true });
+    await answerOptional(true);
+    await answerOptional(false);
+    await settle(() => s.state.pendingDecision === undefined);
+
+    expect(s.perm("kyo").isSuspended).toBe(true);
+    expect(s.perm("kyo").stack).toHaveLength(0);
+    expect(s.state.players[0]!.deck).toHaveLength(2);
+  });
+
   it("does not trigger for the opponent's security removal and refusal pays no suspension cost", async () => {
     const wrongSeat = setupEngine(
       {

@@ -385,6 +385,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   "settings.customMusicDesc":
     "Escolha um arquivo de áudio de até 50 MB. Ele fica no seu dispositivo nesta sessão; selecione novamente após recarregar.",
   "settings.customMusicClear": "Usar música do jogo",
+  "settings.customMusicChoose": "Escolher arquivo de áudio",
   "settings.customMusicError": "Escolha um arquivo de áudio não vazio de até 50 MB.",
   "lobby.unlimited": "Unlimited",
   "lobby.unlimitedDesc":

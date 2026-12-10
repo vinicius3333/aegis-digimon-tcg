@@ -677,6 +677,7 @@ const interfaceMessages = {
   "settings.customMusicDesc":
     "Wählen Sie eine Audiodatei mit bis zu 50 MB. Sie bleibt für diese Sitzung auf Ihrem Gerät; wählen Sie sie nach dem Neuladen erneut aus.",
   "settings.customMusicClear": "Integrierte Musik verwenden",
+  "settings.customMusicChoose": "Audiodatei auswählen",
   "settings.customMusicError": "Wählen Sie eine nicht leere Audiodatei mit bis zu 50 MB.",
   "lobby.unlimited": "Unbegrenzt",
   "lobby.unlimitedDesc":
