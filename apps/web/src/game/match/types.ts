@@ -282,6 +282,7 @@ export interface MatchCues {
   zoneShowcase: ZoneShowcase | null;
   /** Cards the opponent's effect revealed, held centre-screen so the viewer can read them. */
   revealShowcase: RevealShowcase | null;
+  holdRevealShowcase: (held: boolean) => void;
   /** The colour-keyed burst each permanent is currently playing, by permanent id. */
   permanentBursts: ReadonlyMap<string, PermanentBurst>;
   /** Permanents held back from the board while their showcase is still up. */

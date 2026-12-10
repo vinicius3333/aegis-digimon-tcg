@@ -171,6 +171,7 @@ export function enqueueRevealShowcases({
   setRevealShowcase,
   enqueue,
   completionGates,
+  held,
 }: {
   queue: AnimationQueue;
   showcases: readonly RevealShowcase[];
@@ -178,6 +179,7 @@ export function enqueueRevealShowcases({
   setRevealShowcase: Dispatch<SetStateAction<RevealShowcase | null>>;
   enqueue: (step: AnimationStep) => void;
   completionGates?: ReadonlyMap<number, PresentationGate>;
+  held?: () => boolean;
 }) {
   for (const showcase of showcases)
     enqueue({
@@ -200,6 +202,7 @@ export function enqueueRevealShowcases({
             duration: REVEAL_SHOWCASE_TOTAL_MS,
             show: () => setRevealShowcase(showcase),
             clear: () => setRevealShowcase((current) => (current?.key === showcase.key ? null : current)),
+            holdWhile: held,
           });
         } finally {
           completionGates?.get(showcase.key)?.after?.release();

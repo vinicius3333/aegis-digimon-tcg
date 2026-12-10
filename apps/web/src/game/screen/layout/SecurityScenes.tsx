@@ -18,6 +18,8 @@ export function SecurityScenes({
   optionBranch,
   zoneShowcase,
   revealShowcase,
+  onRevealShowcaseHold,
+  cardDetailOpen = false,
   compact,
   stowBranches = false,
 }: {
@@ -28,6 +30,8 @@ export function SecurityScenes({
   optionBranch: SecurityBranchScene | null;
   zoneShowcase: ZoneShowcaseCue | null;
   revealShowcase: RevealShowcaseCue | null;
+  onRevealShowcaseHold?: (held: boolean) => void;
+  cardDetailOpen?: boolean;
   compact: boolean;
   stowBranches?: boolean;
 }) {
@@ -60,7 +64,12 @@ export function SecurityScenes({
       {zoneShowcase && !securityClash ? <ZoneShowcase key={zoneShowcase.key} showcase={zoneShowcase} /> : null}
 
       {revealShowcase && !securityClash ? (
-        <RevealShowcase key={`reveal-${revealShowcase.key}`} showcase={revealShowcase} />
+        <RevealShowcase
+          key={`reveal-${revealShowcase.key}`}
+          showcase={revealShowcase}
+          cardDetailOpen={cardDetailOpen}
+          onHoldChange={onRevealShowcaseHold}
+        />
       ) : null}
     </ParticleLightScope>
   );

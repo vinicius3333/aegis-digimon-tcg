@@ -248,6 +248,7 @@ export function presentServerBatch({
   setPendingPermanentIds,
   setZoneShowcase,
   setRevealShowcase,
+  revealShowcaseHeldRef,
   setPermanentBursts,
   setEffectSources,
   setDeckRiffles,
@@ -382,6 +383,7 @@ export function presentServerBatch({
   setPendingPermanentIds: Dispatch<SetStateAction<ReadonlySet<string>>>;
   setZoneShowcase: Dispatch<SetStateAction<ZoneShowcase | null>>;
   setRevealShowcase: Dispatch<SetStateAction<RevealShowcase | null>>;
+  revealShowcaseHeldRef: MutableRefObject<boolean>;
   setPermanentBursts: Dispatch<SetStateAction<ReadonlyMap<string, PermanentBurst>>>;
   setEffectSources: Dispatch<SetStateAction<readonly EffectActivation[]>>;
   setDeckRiffles: Dispatch<SetStateAction<ReadonlyMap<string, number>>>;
@@ -1309,6 +1311,7 @@ export function presentServerBatch({
     completionGates: revealCompletionGates,
     causingEffectGate: causingEffectGateRef.current,
     setRevealShowcase,
+    held: () => revealShowcaseHeldRef.current,
     enqueue,
   });
   if (turnEnd?.kind === "turnEnded") {

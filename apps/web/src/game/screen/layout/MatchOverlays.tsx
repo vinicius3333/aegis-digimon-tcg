@@ -160,6 +160,7 @@ export function MatchOverlays({
     optionBranch: SecurityBranchScene | null;
     zoneShowcase: ZoneShowcaseCue | null;
     revealShowcase: RevealShowcaseCue | null;
+    onRevealShowcaseHold: (held: boolean) => void;
   };
   collapseNotices: boolean;
   logTurns: readonly LogTurnGroup[];
@@ -367,6 +368,7 @@ export function MatchOverlays({
       {!gameOver ? (
         <SecurityScenes
           {...scenes}
+          cardDetailOpen={Boolean(overlays.zoomCardId)}
           compact={collapseNotices}
           stowBranches={
             decisionView.answerOnBoard &&
