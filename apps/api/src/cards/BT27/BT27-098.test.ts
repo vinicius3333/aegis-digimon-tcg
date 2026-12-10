@@ -62,6 +62,47 @@ describe("BT27-098 Akihiro Kurata", () => {
     assertNoLoudGap(s);
   });
 
+  it("keeps the deck when the placement is declined after suspending", async () => {
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [
+            { card: "BT1-010", as: "attacker", dp: 20_000 },
+            { card: "BT27-098", as: "kurata" },
+          ],
+          deck: ["BT1-009", "BT1-011"],
+        },
+        1: { battleArea: [{ card: "BT1-009", as: "defender", dp: 1000, suspended: true }] },
+      },
+      { autoSelectCards: true },
+    );
+    await s.ready();
+    const answerOptional = async (accept: boolean) => {
+      await settle(() => s.state.pendingDecision?.kind === "optional");
+      expect(
+        s.engine.applyIntent(0, {
+          type: "respondDecision",
+          decisionId: s.state.pendingDecision!.decisionId,
+          response: { kind: "optional", accept },
+        }),
+      ).toEqual({ ok: true });
+    };
+    expect(
+      s.engine.applyIntent(0, {
+        type: "attack",
+        attackerPermanentId: s.perm("attacker").permanentId,
+        target: { kind: "permanent", permanentId: s.perm("defender").permanentId },
+      }),
+    ).toEqual({ ok: true });
+    await answerOptional(true);
+    await answerOptional(false);
+    await settle(() => s.state.pendingDecision === undefined);
+
+    expect(s.perm("kurata").isSuspended).toBe(true);
+    expect(s.perm("kurata").stack).toHaveLength(0);
+    expect(s.state.players[0]!.deck).toHaveLength(2);
+  });
+
   it("pays no suspension and places nothing when the deletion reaction is declined", async () => {
     const s = setupEngine(
       {

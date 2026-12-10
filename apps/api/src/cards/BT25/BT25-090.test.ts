@@ -42,7 +42,7 @@ describe("BT25-090 Tomoro Tenma", () => {
     expect(high.state.memory).toBe(4);
   });
 
-  it("on an own Digimon attack, suspends itself and places deck top one-by-one face down at true bottom (Q6424-Q6428)", async () => {
+  it("on an own Digimon attack, suspends itself and places the top 2 deck cards face down at true bottom, top card first (Q6424-Q6428)", async () => {
     const s = setupEngine(
       {
         0: {
@@ -80,10 +80,41 @@ describe("BT25-090 Tomoro Tenma", () => {
       s.events
         .filter((event) => event.kind === "cardsMoved" && event.deckToUnder)
         .map((event) => (event.kind === "cardsMoved" ? event.deckToUnder : undefined)),
-    ).toEqual([
-      { seat: 0, permanentId: s.perm("tomoro").permanentId, count: 1 },
-      { seat: 0, permanentId: s.perm("tomoro").permanentId, count: 1 },
-    ]);
+    ).toEqual([{ seat: 0, permanentId: s.perm("tomoro").permanentId, count: 2 }]);
+  });
+
+  it("keeps the deck when the placement is declined after suspending", async () => {
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [
+            { card: "BT25-090", as: "tomoro" },
+            { card: "BT1-009", as: "digimon" },
+          ],
+          deck: ["BT1-010", "BT1-012"],
+        },
+      },
+      { autoSelectCards: true },
+    );
+    await s.ready();
+    const answerOptional = async (accept: boolean) => {
+      await settle(() => s.state.pendingDecision?.kind === "optional");
+      expect(
+        s.engine.applyIntent(0, {
+          type: "respondDecision",
+          decisionId: s.state.pendingDecision!.decisionId,
+          response: { kind: "optional", accept },
+        }),
+      ).toEqual({ ok: true });
+    };
+    const suspended = advance(s.engine).verb.suspend([s.perm("digimon").permanentId], 0);
+    await answerOptional(true);
+    await answerOptional(false);
+    await suspended;
+
+    expect(s.perm("tomoro").isSuspended).toBe(true);
+    expect(s.perm("tomoro").stack).toHaveLength(0);
+    expect(s.state.players[0]!.deck).toHaveLength(2);
   });
 
   it("also triggers when the opponent's Digimon suspends, but refusal pays nothing", async () => {

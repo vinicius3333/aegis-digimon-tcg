@@ -46,6 +46,7 @@ export const compiled: CompiledCard = {
           actions: [
             {
               kind: "PlaceUnder",
+              optional: true,
               target: { filter: {}, count: 1 },
               fromDeckTop: true,
               position: "bottom",

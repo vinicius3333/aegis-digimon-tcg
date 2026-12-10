@@ -108971,15 +108971,11 @@
             "actions": [
               {
                 "kind": "PlaceUnder",
-                "target": { "filter": {}, "count": 1 },
+                "optional": true,
+                "target": { "filter": {}, "count": 2 },
                 "fromDeckTop": true,
-                "position": "bottom"
-              },
-              {
-                "kind": "PlaceUnder",
-                "target": { "filter": {}, "count": 1 },
-                "fromDeckTop": true,
-                "position": "bottom"
+                "position": "bottom",
+                "faceDown": true
               }
             ],
             "cost": {
@@ -109052,15 +109048,11 @@
             "actions": [
               {
                 "kind": "PlaceUnder",
-                "target": { "filter": {}, "count": 1 },
+                "optional": true,
+                "target": { "filter": {}, "count": 2 },
                 "fromDeckTop": true,
-                "position": "bottom"
-              },
-              {
-                "kind": "PlaceUnder",
-                "target": { "filter": {}, "count": 1 },
-                "fromDeckTop": true,
-                "position": "bottom"
+                "position": "bottom",
+                "faceDown": true
               }
             ],
             "cost": {
@@ -109202,15 +109194,11 @@
             "actions": [
               {
                 "kind": "PlaceUnder",
-                "target": { "filter": {}, "count": 1 },
+                "optional": true,
+                "target": { "filter": {}, "count": 2 },
                 "fromDeckTop": true,
-                "position": "bottom"
-              },
-              {
-                "kind": "PlaceUnder",
-                "target": { "filter": {}, "count": 1 },
-                "fromDeckTop": true,
-                "position": "bottom"
+                "position": "bottom",
+                "faceDown": true
               }
             ],
             "cost": {
@@ -243402,15 +243390,11 @@
             "actions": [
               {
                 "kind": "PlaceUnder",
-                "target": { "filter": {}, "count": 1 },
+                "optional": true,
+                "target": { "filter": {}, "count": 2 },
                 "fromDeckTop": true,
-                "position": "bottom"
-              },
-              {
-                "kind": "PlaceUnder",
-                "target": { "filter": {}, "count": 1 },
-                "fromDeckTop": true,
-                "position": "bottom"
+                "position": "bottom",
+                "faceDown": true
               }
             ],
             "raw": "When any Digimon are deleted, by suspending this Tamer, you may place the top 2 cards of your deck face down under this Tamer."
@@ -244564,15 +244548,11 @@
             "actions": [
               {
                 "kind": "PlaceUnder",
-                "target": { "filter": {}, "count": 1 },
+                "optional": true,
+                "target": { "filter": {}, "count": 2 },
                 "fromDeckTop": true,
-                "position": "bottom"
-              },
-              {
-                "kind": "PlaceUnder",
-                "target": { "filter": {}, "count": 1 },
-                "fromDeckTop": true,
-                "position": "bottom"
+                "position": "bottom",
+                "faceDown": true
               }
             ],
             "raw": "When hands are trashed from, by suspending this Tamer, you may place the top 2 cards of your deck face down under this Tamer."
@@ -245519,6 +245499,7 @@
             "actions": [
               {
                 "kind": "PlaceUnder",
+                "optional": true,
                 "target": { "filter": {}, "count": 1 },
                 "fromDeckTop": true,
                 "position": "bottom",
