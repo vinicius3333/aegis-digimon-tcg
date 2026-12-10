@@ -1,5 +1,34 @@
 [
   {
+    "version": "1.88.6-beta",
+    "releasedAt": "2026-12-10",
+    "summaryKey": "releases.1.88.6-beta.summary",
+    "features": [],
+    "fixes": [
+      {
+        "textKey": "releases.1.88.6-beta.fix.optionalOncePerTurn"
+      },
+      {
+        "textKey": "releases.1.88.6-beta.fix.tamerDeckPlacement"
+      },
+      {
+        "textKey": "releases.1.88.6-beta.fix.ariemonUnsuspend"
+      },
+      {
+        "textKey": "releases.1.88.6-beta.fix.rematchFocus"
+      },
+      {
+        "textKey": "releases.1.88.6-beta.fix.deckImageArt"
+      },
+      {
+        "textKey": "releases.1.88.6-beta.fix.revealRow"
+      },
+      {
+        "textKey": "releases.1.88.6-beta.fix.settingsPanel"
+      }
+    ]
+  },
+  {
     "version": "1.88.5-beta",
     "releasedAt": "2026-12-09",
     "summaryKey": "releases.1.88.5-beta.summary",
