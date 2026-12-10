@@ -58,6 +58,35 @@ describe("continuing against a bot", () => {
   });
 });
 
+describe("leaving the result", () => {
+  it("does not focus the find-rematch button, so a stray key press cannot queue another match", () => {
+    render(
+      <I18nProvider>
+        <GameOverOverlay result="win" reason="surrender" stats={[]} onMenu={() => {}} onRematch={() => {}} />
+      </I18nProvider>,
+    );
+
+    expect(document.activeElement).not.toBe(screen.getByRole("button", { name: "Find rematch" }));
+  });
+
+  it("still focuses the back-to-room button", () => {
+    render(
+      <I18nProvider>
+        <GameOverOverlay
+          result="win"
+          reason="surrender"
+          stats={[]}
+          onMenu={() => {}}
+          onRematch={() => {}}
+          returnsToRoom
+        />
+      </I18nProvider>,
+    );
+
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Back to room" }));
+  });
+});
+
 describe("chatting from the result", () => {
   it("toggles the match chat and shows how many messages are unread", () => {
     const onToggle = vi.fn<() => void>();
