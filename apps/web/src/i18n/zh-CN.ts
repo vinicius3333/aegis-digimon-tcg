@@ -626,6 +626,7 @@ const interfaceMessages = {
   "settings.customMusic": "本地音乐文件",
   "settings.customMusicDesc": "选择一个不超过 50 MB 的音频文件。它只在本设备、本次会话中有效；刷新后需要重新选择。",
   "settings.customMusicClear": "使用内置音乐",
+  "settings.customMusicChoose": "选择音频文件",
   "settings.customMusicError": "请选择一个不超过 50 MB 的非空音频文件。",
   "lobby.unlimited": "无限制",
   "lobby.unlimitedDesc": "在独立的非天梯队列中使用，没有禁用卡牌、限制卡牌和禁用组合。卡面标注的复制上限依然有效。",

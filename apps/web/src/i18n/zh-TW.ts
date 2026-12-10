@@ -629,6 +629,7 @@ const interfaceMessages = {
   "settings.customMusicDesc":
     "選擇不超過 50 MB 的音訊檔案。它僅在本次工作階段期間保留在你的裝置上；重新載入後需再次選擇。",
   "settings.customMusicClear": "使用內建音樂",
+  "settings.customMusicChoose": "選擇音訊檔案",
   "settings.customMusicError": "請選擇不超過 50 MB 的非空音訊檔案。",
   "lobby.unlimited": "無限制",
   "lobby.unlimitedDesc":

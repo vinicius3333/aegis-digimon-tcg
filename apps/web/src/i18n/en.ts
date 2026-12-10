@@ -382,6 +382,7 @@ export const en = {
   "settings.customMusicDesc":
     "Choose an audio file up to 50 MB. It stays on your device for this session; choose it again after reloading.",
   "settings.customMusicClear": "Use built-in music",
+  "settings.customMusicChoose": "Choose audio file",
   "settings.customMusicError": "Choose a non-empty audio file up to 50 MB.",
   "lobby.unlimited": "Unlimited",
   "lobby.unlimitedDesc":

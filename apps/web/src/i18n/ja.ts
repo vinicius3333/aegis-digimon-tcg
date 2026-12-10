@@ -664,6 +664,7 @@ const interfaceMessages = {
   "settings.customMusicDesc":
     "50 MBまでの音声ファイルを選択してください。このセッション中のみデバイス上で使用されます。再読み込み後はもう一度選択してください。",
   "settings.customMusicClear": "内蔵の音楽を使用",
+  "settings.customMusicChoose": "音声ファイルを選択",
   "settings.customMusicError": "50 MBまでの空でない音声ファイルを選択してください。",
   "lobby.unlimited": "無制限",
   "lobby.unlimitedDesc":

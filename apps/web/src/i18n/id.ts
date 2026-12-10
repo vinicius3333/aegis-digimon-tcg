@@ -659,6 +659,7 @@ const interfaceMessages = {
   "settings.customMusicDesc":
     "Pilih file audio hingga 50 MB. File tetap ada di perangkat Anda selama sesi ini; pilih lagi setelah memuat ulang.",
   "settings.customMusicClear": "Gunakan musik bawaan",
+  "settings.customMusicChoose": "Pilih file audio",
   "settings.customMusicError": "Pilih file audio yang tidak kosong, maksimal 50 MB.",
   "lobby.unlimited": "Tidak terbatas",
   "lobby.unlimitedDesc":
