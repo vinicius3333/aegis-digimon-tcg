@@ -74,7 +74,7 @@ export type {
 } from "./match/types";
 export { CueTrack, AttackDirection, SecurityBreakPhase } from "./match/enums";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createStackTopResolutions } from "./match/stackTopResolutions";
 import { snapshotGameState, type StateSnapshot } from "../net/presentedState";
 import {
@@ -446,6 +446,10 @@ export function useMatchCues({
   const [drawBursts, setDrawBursts] = useState<readonly DrawBurst[]>([]);
   const [zoneShowcase, setZoneShowcase] = useState<ZoneShowcase | null>(null);
   const [revealShowcase, setRevealShowcase] = useState<RevealShowcase | null>(null);
+  const revealShowcaseHeldRef = useRef(false);
+  const holdRevealShowcase = useCallback((held: boolean) => {
+    revealShowcaseHeldRef.current = held;
+  }, []);
   const [permanentBursts, setPermanentBursts] = useState<ReadonlyMap<string, PermanentBurst>>(new Map());
   const [pendingPermanentIds, setPendingPermanentIds] = useState<ReadonlySet<string>>(new Set());
   const [phaseBanner, setPhaseBanner] = useState<PhaseBanner | null>(null);
@@ -1051,6 +1055,7 @@ export function useMatchCues({
       setPendingPermanentIds,
       setZoneShowcase,
       setRevealShowcase,
+      revealShowcaseHeldRef,
       setPermanentBursts,
       setEffectSources,
       setDeckRiffles,
@@ -1660,6 +1665,7 @@ export function useMatchCues({
     deleteBursts,
     zoneShowcase,
     revealShowcase,
+    holdRevealShowcase,
     permanentBursts,
     pendingPermanentIds,
     effectSources,

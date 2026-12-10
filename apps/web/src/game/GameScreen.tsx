@@ -850,6 +850,7 @@ function GameScreenSession({
     unsuspendSweep,
     zoneShowcase,
     revealShowcase,
+    holdRevealShowcase,
   } = cues;
   const playGameCue = cues.playCue;
 
@@ -1805,7 +1806,15 @@ function GameScreenSession({
         allianceConfirmationSubmittedRef.current = false;
         setAllianceConfirmation(undefined);
       }}
-      scenes={{ securityBreak, securityClash, securityBranch, optionBranch, zoneShowcase, revealShowcase }}
+      scenes={{
+        securityBreak,
+        securityClash,
+        securityBranch,
+        optionBranch,
+        zoneShowcase,
+        revealShowcase,
+        onRevealShowcaseHold: holdRevealShowcase,
+      }}
       collapseNotices={collapseNotices}
       logTurns={logTurns}
       seatNames={seatNames}

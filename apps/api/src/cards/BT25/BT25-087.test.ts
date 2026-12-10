@@ -66,6 +66,40 @@ describe("BT25-087 Thomas H. Norstein", () => {
     expect(s.perm("thomas").stack.every((c) => c.faceUp !== true)).toBe(true);
   });
 
+  it("keeps the deck when the placement is declined after suspending", async () => {
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [{ card: CARD_ID, as: "thomas" }],
+          deck: [
+            { card: "AD1-002", as: "top" },
+            { card: "AD1-003", as: "second" },
+          ],
+        },
+      },
+      { autoSelectCards: true },
+    );
+    await s.ready();
+    const answerOptional = async (accept: boolean) => {
+      await settle(() => s.state.pendingDecision?.kind === "optional");
+      expect(
+        s.engine.applyIntent(0, {
+          type: "respondDecision",
+          decisionId: s.state.pendingDecision!.decisionId,
+          response: { kind: "optional", accept },
+        }),
+      ).toEqual({ ok: true });
+    };
+    const fired = advance(s.engine).fireSubTrigger("whenEffectAddsToOpponentHand", { effectAddedToHandSeat: 1 });
+    await answerOptional(true);
+    await answerOptional(false);
+    await fired;
+
+    expect(s.perm("thomas").isSuspended).toBe(true);
+    expect(s.perm("thomas").stack).toHaveLength(0);
+    expect(s.state.players[0]!.deck).toHaveLength(2);
+  });
+
   it("publicly using Fox Fire returns an opponent Digimon and triggers Thomas", async () => {
     const s = setupEngine(
       {

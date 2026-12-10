@@ -384,6 +384,7 @@ export const es: Record<keyof typeof en, string> = {
   "settings.customMusicDesc":
     "Elige un archivo de audio de hasta 50 MB. Permanece en tu dispositivo durante esta sesión; vuelve a elegirlo después de recargar.",
   "settings.customMusicClear": "Usar música del juego",
+  "settings.customMusicChoose": "Elegir archivo de audio",
   "settings.customMusicError": "Elige un archivo de audio no vacío de hasta 50 MB.",
   "lobby.unlimited": "Unlimited",
   "lobby.unlimitedDesc":

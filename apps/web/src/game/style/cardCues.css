@@ -810,7 +810,27 @@
   list-style: none;
 }
 
-.battle-showcase--reveal .battle-showcase__art > div {
+.battle-showcase__card {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ds-radius-sm);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.battle-showcase__card:focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 3px;
+}
+
+.battle-showcase--reveal[data-held] {
+  animation-play-state: paused;
+}
+
+.battle-showcase--reveal .battle-showcase__card > div {
   width: min(200px, 28vw, 24dvh) !important;
   height: auto !important;
   aspect-ratio: 5 / 7;
@@ -829,7 +849,7 @@
     0 0 28px color-mix(in srgb, var(--arena-opponent, #b892ff) 70%, transparent);
 }
 
-.battle-showcase__art[data-taken="false"] > div {
+.battle-showcase__art[data-taken="false"] .battle-showcase__card > div {
   opacity: 0.4;
   filter: grayscale(0.85) brightness(0.85);
 }

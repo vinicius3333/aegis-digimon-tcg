@@ -60,6 +60,7 @@ it.each([0, 1])("live arena pays Tamer %s and completes the inherited attack", a
       "optional/ST23-13/payload",
       "chooseTargets/ST23-13/payload",
       "optional/BT25-090/payload",
+      "optional/BT25-090/payload",
     ]);
     expect(helper.currentDP).toBe(5000);
     expect(helper.topCard.cardId).toBe("ST23-02");

@@ -546,8 +546,22 @@ export function subTriggerTurnLedger(engine: GameEngine): SubTriggerTurnLedger {
   return {
     hasFired: (key) => engine.tracker.count(key, "subtrigger") > 0,
     markFired: (key) => engine.tracker.register(key, "subtrigger"),
-    unmarkFired: (key) => engine.tracker.unregister(key, "subtrigger"),
+    unmarkFired: (key) => {
+      engine.tracker.unregister(key, "subtrigger");
+      forgetOncePerTurnAnnouncements({ engine, oncePerTurnKey: key });
+    },
   };
+}
+
+type ForgetOncePerTurnAnnouncementsParams = { engine: GameEngine; oncePerTurnKey: string };
+
+function forgetOncePerTurnAnnouncements({ engine, oncePerTurnKey }: ForgetOncePerTurnAnnouncementsParams): void {
+  const prefix = `${engine.state.turnCount}:subtrigger/opt/${oncePerTurnKey}/`;
+  for (const announcementKey of engine.announcedSubTriggerEffectKeys) {
+    if (announcementKey.startsWith(prefix)) {
+      engine.announcedSubTriggerEffectKeys.delete(announcementKey);
+    }
+  }
 }
 
 /**

@@ -117,6 +117,35 @@ describe("BT27-096 Keenan Crier", () => {
     },
   );
 
+  it("keeps the deck when the placement is declined after suspending", async () => {
+    const s = setupEngine(
+      {
+        0: { battleArea: [{ card: "BT27-096", as: "keenan" }], deck: ["BT1-009", "BT1-011"] },
+        1: { hand: [{ card: "BT1-009", as: "opponentHandCard" }] },
+      },
+      { autoSelectCards: true },
+    );
+    await s.ready();
+    const answerOptional = async (accept: boolean) => {
+      await settle(() => s.state.pendingDecision?.kind === "optional");
+      expect(
+        s.engine.applyIntent(0, {
+          type: "respondDecision",
+          decisionId: s.state.pendingDecision!.decisionId,
+          response: { kind: "optional", accept },
+        }),
+      ).toEqual({ ok: true });
+    };
+    const trashed = advance(s.engine).verb.trash([s.inst("opponentHandCard").instanceId]);
+    await answerOptional(true);
+    await answerOptional(false);
+    await trashed;
+
+    expect(s.perm("keenan").isSuspended).toBe(true);
+    expect(s.perm("keenan").stack).toHaveLength(0);
+    expect(s.state.players[0]!.deck).toHaveLength(2);
+  });
+
   it("stays active and places nothing when the hand-trash reaction is declined", async () => {
     const s = setupEngine(
       {

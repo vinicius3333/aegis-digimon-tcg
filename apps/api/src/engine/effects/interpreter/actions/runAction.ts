@@ -517,6 +517,8 @@ function optionalDigivolveImpossibleAfterCost(ctx: EffectContext, action: Action
 
 async function runActionInner(ctx: EffectContext, action: Action): Promise<boolean> {
   let acceptedBeforeItsPick = false;
+  let acceptedWithoutCost = false;
+  const activationChosenBeforeAction = ctx.oncePerTurnActivationChosen === true;
   const paysCostFirst = paysProcessingCostBeforeOptional(action);
   // A placement tally is scoped to this action's current resolution.  In particular, a
   // declined/blocked optional placement must overwrite a prior activation's count rather
@@ -1291,6 +1293,7 @@ async function runActionInner(ctx: EffectContext, action: Action): Promise<boole
         payableActionCost === undefined &&
         additionalCost === undefined &&
         additionalCosts.length === 0;
+      acceptedWithoutCost = acceptedBeforeItsPick;
       if (action.kind !== "SelectBind" || action.preserveOncePerTurnOnDecline !== true) {
         markActivationChosen(ctx);
       }
@@ -1572,11 +1575,11 @@ async function runActionInner(ctx: EffectContext, action: Action): Promise<boole
     targetsOneCard(action) &&
     !(action.kind === "RedirectAttack" && action.includePlayer === true);
 
-  if (targetAsksThisAction) {
-    // An empty pool raises no question. It must preserve the optional use just
-    // like an explicit empty answer; a chosen target clears this receipt.
-    markActivationDeclined(ctx);
-    ctx.selectingOptionalTarget = true;
+  if (targetAsksThisAction || (acceptedWithoutCost && ctx.pickingAcceptedOptional)) {
+    if (targetAsksThisAction) {
+      markActivationDeclined(ctx);
+      ctx.selectingOptionalTarget = true;
+    }
     const originalAsk = ctx.ask;
     const originalAction = action;
     let answered = false;
@@ -1586,6 +1589,7 @@ async function runActionInner(ctx: EffectContext, action: Action): Promise<boole
         if (selected.length > 0) markActivationChosen(ctx);
         else {
           ctx.lastEffectActed = false;
+          ctx.oncePerTurnActivationChosen = activationChosenBeforeAction;
           markActivationDeclined(ctx);
         }
       }

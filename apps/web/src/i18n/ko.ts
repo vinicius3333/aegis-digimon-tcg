@@ -657,6 +657,7 @@ const interfaceMessages = {
   "settings.customMusicDesc":
     "최대 50MB의 오디오 파일을 선택하세요. 이번 세션 동안 기기에 유지되며, 새로고침한 뒤에는 다시 선택해야 합니다.",
   "settings.customMusicClear": "내장 음악 사용",
+  "settings.customMusicChoose": "오디오 파일 선택",
   "settings.customMusicError": "50MB 이하이며 비어 있지 않은 오디오 파일을 선택하세요.",
   "lobby.unlimited": "무제한",
   "lobby.unlimitedDesc":

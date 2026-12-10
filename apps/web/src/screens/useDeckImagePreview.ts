@@ -9,7 +9,7 @@ export type DeckImagePreview =
   | { status: "ready"; url: string; width: number; height: number };
 
 function renderedContent(deck: DeckListing): string {
-  return JSON.stringify([deck.name, deck.mainDeck, deck.eggDeck]);
+  return JSON.stringify([deck.name, deck.mainDeck, deck.eggDeck, deck.mainDeckArts, deck.eggDeckArts]);
 }
 
 export function useDeckImagePreview(deck: DeckListing): DeckImagePreview {
