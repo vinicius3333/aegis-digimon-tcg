@@ -11,6 +11,8 @@ import "../BT18/BT18-088.js";
 import { compiled } from "./BT17-023.js";
 import "./index.js";
 
+const AS_DIGIMON_PROMPT = "as if it is a level";
+
 describe("BT17-023", () => {
   it("matches the catalog printed text, evolution costs and requirement", () => {
     expect(getCardDefinition("BT17-023")).toMatchObject({
@@ -400,13 +402,16 @@ describe("BT17-023 KendoGarurumon — KB Q&A rulings", () => {
     function layBoard(tamerZone: "hand" | "battleArea") {
       const tamer = { card: "BT18-088", as: "tamer" };
       const kendo = { card: "BT17-023", as: "kendo" };
-      const s = setupEngine({
-        0: {
-          ...(tamerZone === "hand" ? { hand: [tamer, kendo] } : { battleArea: [tamer], hand: [kendo] }),
-          deck: ["BT1-009"],
+      const s = setupEngine(
+        {
+          0: {
+            ...(tamerZone === "hand" ? { hand: [tamer, kendo] } : { battleArea: [tamer], hand: [kendo] }),
+            deck: ["BT1-009"],
+          },
+          1: { battleArea: [{ card: "BT1-012", as: "dummy", suspended: true }] },
         },
-        1: { battleArea: [{ card: "BT1-012", as: "dummy", suspended: true }] },
-      });
+        { declinePrompts: [AS_DIGIMON_PROMPT] },
+      );
       s.state.memory = 10;
       return s;
     }

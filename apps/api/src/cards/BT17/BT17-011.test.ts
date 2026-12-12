@@ -13,6 +13,8 @@ import "../BT18/BT18-088.js";
 import "../ST22/ST22-11.js";
 import { compiled } from "./BT17-011.js";
 
+const AS_DIGIMON_PROMPT = "as if it is a level";
+
 const TAKUYA = "BT12-088";
 const TAKUYA_AND_KOJI = "BT18-088";
 const BURNING_GREYMON = "BT17-012";
@@ -103,13 +105,16 @@ describe("BT17-011 Agunimon", () => {
   });
 
   it("digivolves from Takuya Kanbara for cost 2, keeps the Tamer as a digivolution card and draws the bonus (Q2725, Q2727)", async () => {
-    const s = setupEngine({
-      0: {
-        battleArea: [{ card: TAKUYA, as: "takuya" }],
-        hand: [{ card: "BT17-011", as: "agunimon" }],
-        deck: [INERT_RED_LV3, "BT1-012"],
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [{ card: TAKUYA, as: "takuya" }],
+          hand: [{ card: "BT17-011", as: "agunimon" }],
+          deck: [INERT_RED_LV3, "BT1-012"],
+        },
       },
-    });
+      { declinePrompts: [AS_DIGIMON_PROMPT] },
+    );
     s.state.memory = 10;
     const takuyaInstanceId = s.perm("takuya").topCard!.instanceId;
 
@@ -345,7 +350,11 @@ function permanentWithTop(s: EngineSetup, instanceId: string) {
 describe("BT17-011 Agunimon — KB Q&A rulings", () => {
   async function digivolveBesideYoleiAndKari(
     base: string,
-    { useAlternateCost, kingDrasilLock }: { useAlternateCost: boolean; kingDrasilLock: boolean },
+    {
+      useAlternateCost,
+      kingDrasilLock,
+      declineAsDigimon = false,
+    }: { useAlternateCost: boolean; kingDrasilLock: boolean; declineAsDigimon?: boolean },
   ) {
     const s = setupEngine(
       {
@@ -359,7 +368,11 @@ describe("BT17-011 Agunimon — KB Q&A rulings", () => {
           deck: [INERT_RED_LV3, INERT_RED_LV3],
         },
       },
-      { autoAcceptOptional: true, autoSelectCards: true },
+      {
+        autoAcceptOptional: true,
+        autoSelectCards: true,
+        ...(declineAsDigimon ? { declinePrompts: ["as if it is a level 3 Digimon"] } : {}),
+      },
     );
     s.state.memory = 5;
     await s.ready();
@@ -396,17 +409,23 @@ describe("BT17-011 Agunimon — KB Q&A rulings", () => {
 
   // Unlike Q2723, the [Takuya Kanbara] route is a Tamer digivolution on its own: a "Digimon can't
   // digivolve" lock only removes the option to treat Takuya as a Digimon, not the digivolution.
-  it("lets [Takuya Kanbara] on the cost-2 route digivolve as a Digimon, but only as a Tamer under a can't-digivolve lock (Q2724)", async () => {
+  it("lets [Takuya Kanbara] on the cost-2 route digivolve as a Digimon or as a Tamer, and only as a Tamer under a can't-digivolve lock (Q2724)", async () => {
     expect({
       digimonControl: await digivolveBesideYoleiAndKari(BURNING_GREYMON, {
         useAlternateCost: true,
         kingDrasilLock: false,
       }),
       takuyaAsDigimon: await digivolveBesideYoleiAndKari(TAKUYA, { useAlternateCost: true, kingDrasilLock: false }),
+      takuyaAsTamer: await digivolveBesideYoleiAndKari(TAKUYA, {
+        useAlternateCost: true,
+        kingDrasilLock: false,
+        declineAsDigimon: true,
+      }),
       takuyaUnderLock: await digivolveBesideYoleiAndKari(TAKUYA, { useAlternateCost: true, kingDrasilLock: true }),
     }).toEqual({
       digimonControl: { accepted: true, top: "BT17-011", watcherFired: true, memory: 5 - 1 + 1 },
       takuyaAsDigimon: { accepted: true, top: "BT17-011", watcherFired: true, memory: 5 - 2 + 1 },
+      takuyaAsTamer: { accepted: true, top: "BT17-011", watcherFired: false, memory: 5 - 2 },
       takuyaUnderLock: { accepted: true, top: "BT17-011", watcherFired: false, memory: 5 - 2 },
     });
   });
@@ -419,16 +438,19 @@ describe("BT17-011 Agunimon — KB Q&A rulings", () => {
         target: { kind: "player" },
       });
 
-    const played = setupEngine({
-      0: {
-        hand: [
-          { card: TAKUYA, as: "takuyaCard" },
-          { card: "BT17-011", as: "agunimon" },
-        ],
-        deck: [INERT_RED_LV3, INERT_RED_LV3],
+    const played = setupEngine(
+      {
+        0: {
+          hand: [
+            { card: TAKUYA, as: "takuyaCard" },
+            { card: "BT17-011", as: "agunimon" },
+          ],
+          deck: [INERT_RED_LV3, INERT_RED_LV3],
+        },
+        1: { security: [INERT_RED_LV3, INERT_RED_LV3], deck: [INERT_RED_LV3] },
       },
-      1: { security: [INERT_RED_LV3, INERT_RED_LV3], deck: [INERT_RED_LV3] },
-    });
+      { declinePrompts: [AS_DIGIMON_PROMPT] },
+    );
     played.state.memory = 10;
     await played.ready();
     expect(
@@ -460,14 +482,17 @@ describe("BT17-011 Agunimon — KB Q&A rulings", () => {
     ).toEqual({ ok: false, reason: "illegal-target" });
     expect(played.state.players[1]!.security).toHaveLength(2);
 
-    const established = setupEngine({
-      0: {
-        battleArea: [{ card: TAKUYA, as: "takuya" }],
-        hand: [{ card: "BT17-011", as: "agunimon" }],
-        deck: [INERT_RED_LV3, INERT_RED_LV3],
+    const established = setupEngine(
+      {
+        0: {
+          battleArea: [{ card: TAKUYA, as: "takuya" }],
+          hand: [{ card: "BT17-011", as: "agunimon" }],
+          deck: [INERT_RED_LV3, INERT_RED_LV3],
+        },
+        1: { security: [INERT_RED_LV3, INERT_RED_LV3], deck: [INERT_RED_LV3] },
       },
-      1: { security: [INERT_RED_LV3, INERT_RED_LV3], deck: [INERT_RED_LV3] },
-    });
+      { declinePrompts: [AS_DIGIMON_PROMPT] },
+    );
     established.state.memory = 10;
     await established.ready();
     expect(digivolveIntoAgunimon(established, "takuya", true)).toEqual({ ok: true });
