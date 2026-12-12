@@ -99,6 +99,7 @@ function getCost({ cost, context, depth }: GetCostParams): ActivationMemoryCost 
     case "deleteOwn":
     case "trashBreeding":
     case "flipSecurity":
+    case "flipSelfSecurity":
     case "trashSecurityTop":
     case "trashBothSecurityTop":
     case "trashBottomFaceDownUnderTamer":

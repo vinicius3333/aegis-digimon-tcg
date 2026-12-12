@@ -117,6 +117,7 @@ const PRODUCT_RELEASES: Readonly<Record<string, ProductRelease>> = {
   ST26: { date: "2026-12-04", label: "ST26" },
   BT27: { date: "2026-12-11", label: "BT27", onlineDate: "2026-12-04" },
   EX14: { date: "2027-01-22", label: "EX14" },
+  BT28: { date: "2027-03-12", label: "BT28" },
 };
 
 /**

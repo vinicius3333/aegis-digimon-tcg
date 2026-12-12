@@ -11,6 +11,10 @@ export async function payFlipSecurityCost(ctx: EffectContext): Promise<boolean> 
   return ctx.fx.flipTopSecurity(ctx.source.ownerSeat);
 }
 
+export async function payFlipSelfSecurityCost(ctx: EffectContext): Promise<boolean> {
+  return ctx.fx.flipSecurityFaceDown?.(ctx.source.ownerSeat, ctx.source.instanceId) ?? false;
+}
+
 /**
  * Pay by trashing the top card of one's own security stack.
  */

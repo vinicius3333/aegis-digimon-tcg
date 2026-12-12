@@ -16,6 +16,7 @@ import { payMemoryCost, payRevealCost } from "./resources.js";
 import { payReturnCost } from "./return.js";
 import {
   payFlipSecurityCost,
+  payFlipSelfSecurityCost,
   payPlaceAsSecurityCost,
   paySecurityToHandCost,
   payTrashBothSecurityTopCost,
@@ -54,6 +55,7 @@ const PAYERS: Partial<Record<Cost["kind"], CostPayer>> = {
   deleteOwn: payDeleteOwnCost,
   payMemory: payMemoryCost,
   flipSecurity: payFlipSecurityCost,
+  flipSelfSecurity: payFlipSelfSecurityCost,
   trashSecurityTop: payTrashSecurityTopCost,
   trashBothSecurityTop: payTrashBothSecurityTopCost,
   securityToHand: paySecurityToHandCost,

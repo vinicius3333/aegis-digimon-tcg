@@ -408,6 +408,10 @@ export function canPayCost(ctx: EffectContext, cost: Cost): boolean {
       return canPayUnsuspendNamedCost(ctx, cost);
     case "flipSecurity":
       return ctx.game.player(ctx.source.ownerSeat).security.some((card) => card.faceUp);
+    case "flipSelfSecurity":
+      return ctx.game
+        .player(ctx.source.ownerSeat)
+        .security.some((card) => card.instanceId === ctx.source.instanceId && card.faceUp);
     case "placeAsSecurity":
       if (isUnboundSelectionRef(ctx, cost.target?.fromSelectionRef)) return true;
       return placeAsSecurityInstanceCount(ctx, cost) > 0;
