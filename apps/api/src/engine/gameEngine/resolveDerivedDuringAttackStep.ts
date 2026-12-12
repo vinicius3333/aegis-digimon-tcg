@@ -16,10 +16,9 @@ export async function resolveDerivedDuringAttackStep({
   olderSecurityRemovals?: ReadonlySet<GameEngine["deferredSecurityRemovalTriggers"][number]>;
 }): Promise<void> {
   if (
-    engine.attackStepPauseDepth === 0 ||
-    engine.effectResolutionDepth > 0 ||
-    engine.optionResolutionDepth > 0 ||
-    engine.activeWindowToken === undefined
+    engine.activeWindowToken === undefined ||
+    (!engine.resolvingBarrierSecurityCost &&
+      (engine.attackStepPauseDepth === 0 || engine.effectResolutionDepth > 0 || engine.optionResolutionDepth > 0))
   )
     return;
   if (olderSecurityRemovals !== undefined) parkDeferredSecurityRemovalTriggers(engine, olderSecurityRemovals);
