@@ -10,8 +10,6 @@ import "../BT16/BT16-084.js";
 import "../BT18/BT18-088.js";
 import { compiled } from "./BT17-012.js";
 
-const AS_DIGIMON_PROMPT = "as if it is a level";
-
 const PRINTED_EFFECT =
   "[Digivolve][Takuya Kanbara]: Cost 2 [Digivolve][Agunimon]: Cost 1 \n\nYou may digivolve this card from your hand onto one of your red Tamers as if that card is a level 3 red Digimon.\n＜Raid＞ \n[When Attacking] This Digimon may digivolve into a Digimon card with the [Hybrid]\u00a0trait in the hand with the digivolution cost reduced by 1.\n[Rule] Name: Not treated as including [Greymon].";
 
@@ -80,16 +78,13 @@ describe("BT17-012 BurningGreymon", () => {
   });
 
   it("digivolves from hand onto a [Takuya Kanbara] Tamer for 2, drawing the bonus card", async () => {
-    const s = setupEngine(
-      {
-        0: {
-          battleArea: [{ card: "BT12-088", as: "takuya" }],
-          hand: [{ card: "BT17-012", as: "burning" }],
-          deck: [{ card: "BT1-009", as: "bonus" }, "BT1-010"],
-        },
+    const s = setupEngine({
+      0: {
+        battleArea: [{ card: "BT12-088", as: "takuya" }],
+        hand: [{ card: "BT17-012", as: "burning" }],
+        deck: [{ card: "BT1-009", as: "bonus" }, "BT1-010"],
       },
-      { declinePrompts: [AS_DIGIMON_PROMPT] },
-    );
+    });
     s.state.memory = 5;
     await s.ready();
     const takuyaId = s.inst("takuya").instanceId;
@@ -214,17 +209,14 @@ describe("BT17-012 BurningGreymon", () => {
   });
 
   it("cannot attack on the turn its Tamer base was placed (Q2735)", async () => {
-    const s = setupEngine(
-      {
-        0: {
-          battleArea: [{ card: "BT12-088", as: "takuya", enteredThisTurn: true }],
-          hand: [{ card: "BT17-012", as: "burning" }],
-          deck: ["BT1-009", "BT1-010"],
-        },
-        1: { security: ["BT1-009"] },
+    const s = setupEngine({
+      0: {
+        battleArea: [{ card: "BT12-088", as: "takuya", enteredThisTurn: true }],
+        hand: [{ card: "BT17-012", as: "burning" }],
+        deck: ["BT1-009", "BT1-010"],
       },
-      { declinePrompts: [AS_DIGIMON_PROMPT] },
-    );
+      1: { security: ["BT1-009"] },
+    });
     s.state.memory = 5;
     await s.ready();
     const burningId = s.inst("burning").instanceId;
@@ -525,16 +517,13 @@ describe("BT17-012 BurningGreymon — KB Q&A rulings", () => {
 
   it("performs the digivolution bonus draw when it digivolves from a Tamer (Q2734)", async () => {
     for (const base of [TAKUYA, RED_TAMER]) {
-      const s = setupEngine(
-        {
-          0: {
-            battleArea: [{ card: base, as: "base" }],
-            hand: [{ card: "BT17-012", as: "burning" }],
-            deck: [{ card: INERT_RED_LV3, as: "bonus" }, "BT1-010"],
-          },
+      const s = setupEngine({
+        0: {
+          battleArea: [{ card: base, as: "base" }],
+          hand: [{ card: "BT17-012", as: "burning" }],
+          deck: [{ card: INERT_RED_LV3, as: "bonus" }, "BT1-010"],
         },
-        { declinePrompts: [AS_DIGIMON_PROMPT] },
-      );
+      });
       s.state.memory = 5;
       await s.ready();
 

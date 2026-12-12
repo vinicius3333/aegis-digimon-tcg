@@ -271,15 +271,6 @@ export class DigivolveSupport {
     return [...own, ...opponent];
   }
 
-  async chooseTamerAsDigimon(evolving: CardInstance, asDigimon: CardDefinition): Promise<boolean> {
-    const ctx = this.deps.buildEffectContext(this.deps.cardSourceOf(evolving), {});
-    ctx.activeTiming = "Static";
-    return this.deps.decisionApi.optional(
-      ctx,
-      `Digivolve [${asDigimon.nameEn}] as if it is a level ${asDigimon.level} Digimon? Decline to digivolve it as a Tamer.`,
-    );
-  }
-
   /**
    * Interactively pay a ＜Digisorption＞ suspend for digivolving into `into` (Comprehensive Rules
    * §16-10): prompt the controller; on accept, suspend 1 chosen eligible Digimon (their own, or —

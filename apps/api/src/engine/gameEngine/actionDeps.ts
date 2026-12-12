@@ -498,8 +498,6 @@ export function digivolveDeps(engine: GameEngine): DigivolveDeps {
       return engine.digivolveSupport.digisorptionSuspendCandidates(seat).length >= 1 ? amount : 0;
     },
     payDigisorption: (_state, seat, into, target) => engine.digivolveSupport.payDigisorption(seat, into, target),
-    chooseTamerAsDigimon: (_state, _seat, evolving, asDigimon) =>
-      engine.digivolveSupport.chooseTamerAsDigimon(evolving, asDigimon),
     fireWouldDigivolve: async (_state, _seat, target, into) => {
       // A would-digivolve watcher may be anchored to another permanent (EX2-056 Takato)
       // while applying to the Digimon that declared the evolution. Gather the whole event
