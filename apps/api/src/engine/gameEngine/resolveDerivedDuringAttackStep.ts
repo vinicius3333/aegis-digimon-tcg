@@ -2,15 +2,18 @@ import type { GameEngine } from "#api/engine/GameEngine";
 import type { ArmedSubTrigger } from "#api/engine/gameEngine/subTriggerIdentity";
 import type { CollectedEffect } from "#api/engine/effects/collect";
 import { drainPendingAttackTriggers } from "#api/engine/gameEngine/timing/fire";
+import { parkDeferredSecurityRemovalTriggers } from "#api/engine/gameEngine/windows";
 
 export async function resolveDerivedDuringAttackStep({
   engine,
   olderWatchers,
   olderNested,
+  olderSecurityRemovals,
 }: {
   engine: GameEngine;
   olderWatchers: ReadonlySet<ArmedSubTrigger>;
   olderNested: ReadonlySet<CollectedEffect>;
+  olderSecurityRemovals?: ReadonlySet<GameEngine["deferredSecurityRemovalTriggers"][number]>;
 }): Promise<void> {
   if (
     engine.attackStepPauseDepth === 0 ||
@@ -19,6 +22,7 @@ export async function resolveDerivedDuringAttackStep({
     engine.activeWindowToken === undefined
   )
     return;
+  if (olderSecurityRemovals !== undefined) parkDeferredSecurityRemovalTriggers(engine, olderSecurityRemovals);
   const heldWatchers = engine.pendingWindowSubTriggers.filter((item) => olderWatchers.has(item));
   const heldNested = engine.pendingNestedTimingEffects.filter((pending) => olderNested.has(pending));
   if (
