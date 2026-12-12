@@ -113956,5 +113956,89 @@
     "rarity": "R",
     "maxCountInDeck": 4,
     "imageId": "BT27-088"
+  },
+  {
+    "cardId": "EX14-051",
+    "set": "EX14",
+    "rarity": "SR",
+    "maxCountInDeck": 4,
+    "nameEn": "Lucemon: Chaos Mode",
+    "nameJp": "ルーチェモン：フォールダウンモード",
+    "colors": ["Purple", "Yellow"],
+    "kinds": ["Digimon"],
+    "level": 5,
+    "playCost": 13,
+    "dp": 13000,
+    "evoCosts": [
+      {
+        "color": "Purple",
+        "level": 4,
+        "memoryCost": 7
+      },
+      {
+        "color": "Yellow",
+        "level": 4,
+        "memoryCost": 7
+      }
+    ],
+    "forms": ["Ultimate"],
+    "attributes": ["Virus"],
+    "types": ["Demon Lord", "Pride", "Seven Great Demon Lords"],
+    "effectText": "[Digivolve] [Lucemon]: Cost 5\n[Assembly -5] 10000 DP or lower w/[Lucemon] in name\n\n[On Play] [When Digivolving] [When Attacking] By trashing 1 card in your hand, your opponent may delete 1 of their Digimon or Tamers. If this effect didn't delete, trash their top security card and ＜Recovery +1 (Deck)＞.\n[All Turns] [Once Per Turn] When security stacks are removed from, you may delete 1 of your opponent's lowest level Digimon.",
+    "inheritedEffectText": "[All Turns] [Once Per Turn] When your opponent's security stack is removed from, delete 1 of their Digimon with the lowest level.",
+    "imageId": "EX14-051"
+  },
+  {
+    "cardId": "BT28-039",
+    "set": "BT28",
+    "rarity": "SR",
+    "maxCountInDeck": 4,
+    "nameEn": "Magnamon (X Antibody)",
+    "nameJp": "マグナモンX抗体/シャイニングゴールドソーラーストーム",
+    "colors": ["Yellow", "Blue"],
+    "kinds": ["Digimon", "Option"],
+    "level": 6,
+    "playCost": 5,
+    "dp": 12000,
+    "evoCosts": [
+      {
+        "color": "Yellow",
+        "level": 5,
+        "memoryCost": 4
+      },
+      {
+        "color": "Blue",
+        "level": 5,
+        "memoryCost": 4
+      }
+    ],
+    "forms": ["Mega"],
+    "attributes": ["Vaccine"],
+    "types": ["Holy Warrior", "X Antibody", "Royal Knight"],
+    "effectText": "[Digivolve] [Magnamon] in name: Cost 4\n[Digivolve] 10000 DP or higher w/[Armor Form] trait: Cost 4\n\n＜Security A. +1＞ \n＜Blocker＞ \n＜Armor Purge＞ \n[When Digivolving] [When Attacking] [Once Per Turn] By trashing 1 [X Antibody] or card with [Magnamon] in its name or the [Armor Form] trait from this Digimon's digivolution cards, you may activate 1 [Main] effect on this card's Option side.\n[Rule] Trait: Has [Armor Form] Form and [Free] Attribute.",
+    "isDualCard": true,
+    "dualEffect": "Shining Gold Solar Storm",
+    "optionEffect": "＜Use Req. ([Armor Form] trait)＞\n[Main] For each of your opponent's Digimon, activate the effect below:\n・Until your opponent's turn ends, 1 of your Digimon gets +3000 DP and 1 of their Digimon gets -6000 DP.\n＜Arts Digivolve＞",
+    "optionColorRequirements": ["Yellow"],
+    "imageId": "BT28-039"
+  },
+  {
+    "cardId": "BT28-101",
+    "set": "BT28",
+    "rarity": "U",
+    "maxCountInDeck": 4,
+    "nameEn": "Invitation to the Underworld",
+    "nameJp": "冥府への誘い",
+    "colors": ["Purple"],
+    "kinds": ["Option"],
+    "playCost": 2,
+    "dp": 0,
+    "evoCosts": [],
+    "forms": ["-"],
+    "attributes": ["-"],
+    "types": ["Seven Great Demon Lords"],
+    "effectText": "[Security] [Opponent's Turn] When one of your opponent's Digimon attacks, by flipping this card face down, you may change the attack target to 1 of your Digimon with [Ogudomon] in its name or the [Seven Great Demon Lords] trait.\n[Main] Add your bottom security card to the hand and place this card face up as the bottom security card.",
+    "securityEffectText": "[Security] By suspending 1 of your [Gate of Deadly Sins] on the field, you may play 1 level 6 or lower Digimon card with the [Seven Great Demon Lords] trait from under that card without paying the cost.",
+    "imageId": "BT28-101"
   }
 ]
