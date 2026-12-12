@@ -21,6 +21,7 @@ export interface Cost {
     | "trashBreeding" // trash the owner's entire breeding-area Digimon stack
     | "payMemory"
     | "flipSecurity" // flip your top face-up security card face down (BT23-043, EX11-031)
+    | "flipSelfSecurity"
     | "trashSecurityTop" // ST23-05
     | "trashBothSecurityTop" // BT19-043: trash both players' top security cards atomically
     | "trashBottomFaceDownUnderTamer"

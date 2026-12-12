@@ -48,6 +48,7 @@ export interface AssemblyMaterial {
   level?: number;
   levelMax?: number;
   levelMin?: number;
+  dpMax?: number;
   /**
    * Disjunction ACROSS predicate kinds ("[Agumon]/[Greymon] in name OR [ME]/[VB] trait" —
    * EX12-016/-017; "[Chronomon] in text OR [TS] trait" — BT26-073). An "or" joining tokens of

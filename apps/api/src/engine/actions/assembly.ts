@@ -310,6 +310,9 @@ export function materialMatchesAssemblySlot(
     if (!slot.nameOrTrait.some((ref) => matchNameOrTrait(def, ref))) return false;
   }
   if (slot.printedKeywords?.some((keyword) => !definitionHasKeyword(def, keyword))) return false;
+  if (slot.dpMax !== undefined && (def.dp === undefined || def.dp > slot.dpMax)) {
+    return false;
+  }
   return assemblyMaterialLevels(def, destination).some(
     (level) =>
       (slot.level === undefined || level === slot.level) &&
