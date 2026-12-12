@@ -1,4 +1,34 @@
 {
+  "releases.1.88.7-beta.summary": {
+    "en": "Trigger order, ranked result and deck builder fixes.",
+    "pt-BR": "Correções na ordem de efeitos, no resultado ranqueado e no construtor de decks.",
+    "es": "Correcciones en el orden de efectos, el resultado clasificatorio y el editor de mazos.",
+    "it": "Correzioni all'ordine degli effetti, al risultato classificato e all'editor dei mazzi."
+  },
+  "releases.1.88.7-beta.fix.derivedSecurityTrigger": {
+    "en": "Effects that trigger when a security card is removed during an attack, such as BT24-003 Tsunomon's inherited effect, now resolve before effects that were already waiting.",
+    "pt-BR": "Efeitos ativados quando uma carta de segurança é removida durante um ataque, como o efeito herdado de BT24-003 Tsunomon, agora resolvem antes dos efeitos que já estavam esperando.",
+    "es": "Los efectos que se activan cuando se quita una carta de seguridad durante un ataque, como el efecto heredado de BT24-003 Tsunomon, ahora se resuelven antes que los efectos que ya estaban esperando.",
+    "it": "Gli effetti che si attivano quando una carta sicurezza viene rimossa durante un attacco, come l'effetto ereditato di BT24-003 Tsunomon, ora si risolvono prima degli effetti già in attesa."
+  },
+  "releases.1.88.7-beta.fix.barrierDigivolveOrder": {
+    "en": "After a <Barrier> cost is paid in battle, the [When Digivolving] effects of a Digimon that digivolves in response now resolve before older pending effects, such as your opponent's Ouryumon.",
+    "pt-BR": "Depois que o custo de <Barrier> é pago em batalha, os efeitos [When Digivolving] de um Digimon que digivolve em resposta agora resolvem antes de efeitos pendentes mais antigos, como o Ouryumon do oponente.",
+    "es": "Después de pagar el coste de <Barrier> en combate, los efectos [When Digivolving] de un Digimon que digievoluciona en respuesta ahora se resuelven antes que los efectos pendientes más antiguos, como el Ouryumon de tu oponente.",
+    "it": "Dopo aver pagato il costo di <Barrier> in battaglia, gli effetti [When Digivolving] di un Digimon che digievolve in risposta ora si risolvono prima degli effetti in sospeso più vecchi, come l'Ouryumon dell'avversario."
+  },
+  "releases.1.88.7-beta.fix.rankedSurrenderLeave": {
+    "en": "When your opponent surrenders and leaves at the same moment, the ranked win is now recorded and you can search for a new match right away.",
+    "pt-BR": "Quando o oponente desiste e sai ao mesmo tempo, a vitória ranqueada agora é registrada e você pode buscar uma nova partida na hora.",
+    "es": "Cuando tu oponente se rinde y sale al mismo tiempo, la victoria clasificatoria ahora se registra y puedes buscar una nueva partida de inmediato.",
+    "it": "Quando l'avversario si arrende ed esce nello stesso momento, la vittoria classificata ora viene registrata e puoi cercare subito una nuova partita."
+  },
+  "releases.1.88.7-beta.fix.deckOverFifty": {
+    "en": "The deck builder now lets you add more than 50 main deck cards while building. You can play the deck again once it has 50.",
+    "pt-BR": "O construtor de decks agora permite adicionar mais de 50 cartas ao deck principal durante a montagem. Você pode jogar com o deck de novo quando ele tiver 50.",
+    "es": "El editor de mazos ahora permite añadir más de 50 cartas al mazo principal mientras lo construyes. Podrás jugar con el mazo de nuevo cuando tenga 50.",
+    "it": "L'editor dei mazzi ora permette di aggiungere più di 50 carte al mazzo principale durante la costruzione. Potrai giocare di nuovo con il mazzo quando ne avrà 50."
+  },
   "releases.1.88.6-beta.summary": {
     "en": "[Once Per Turn], Tamer and match screen fixes.",
     "pt-BR": "Correções em [Once Per Turn], Tamers e na tela da partida.",
