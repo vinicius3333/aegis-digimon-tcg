@@ -160,7 +160,6 @@ export function DeckEditor({
     const cap = Math.min(def.maxCountInDeck, copyLimit(cardId));
     if (sharedCardNumberCount(deckCardIds, cardId) >= cap) return;
     if (eggCard && eggCount >= EGG_TARGET) return;
-    if (!eggCard && mainCount >= MAIN_TARGET) return;
     setArts((previous) => ({
       ...previous,
       [cardId]: [

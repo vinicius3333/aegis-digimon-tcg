@@ -56,6 +56,41 @@ describe("deck sheet bar", () => {
   });
 });
 
+describe("main deck size while building", () => {
+  it("adds a card past 50 and keeps Play disabled until the deck is trimmed", () => {
+    const fillers = [
+      "BT1-010",
+      "BT1-011",
+      "BT1-012",
+      "BT1-013",
+      "BT1-014",
+      "BT1-015",
+      "BT1-016",
+      "BT1-017",
+      "BT1-018",
+      "BT1-019",
+    ];
+    const fullDeck: DeckListing = {
+      ...deck,
+      mainDeck: [
+        ...deck.mainDeck,
+        ...fillers.flatMap((cardId) => [cardId, cardId, cardId, cardId]),
+        "BT1-020",
+        "BT1-020",
+      ],
+    };
+    renderEditor(fullDeck);
+    fireEvent.click(screen.getByRole("button", { name: /^View deck/ }));
+    const sheet = screen.getByRole("complementary", { name: "Deck information" });
+    expect(screen.getByRole("button", { name: /^View deck/ }).textContent).toContain("Main 50/50");
+
+    fireEvent.click(within(sheet).getByRole("button", { name: "Add Tai Kamiya" }));
+
+    expect(screen.getByRole("button", { name: /^View deck/ }).textContent).toContain("Main 51/50");
+    expect(screen.getByRole("button", { name: "Play" }).hasAttribute("disabled")).toBe(true);
+  });
+});
+
 describe("limited cards in historical deck pools", () => {
   it.each([
     ["LM-001", "Siriusmon", "BT15"],
