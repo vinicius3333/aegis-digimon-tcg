@@ -1658,6 +1658,18 @@ export class AegisRoom extends Room<{
   private async recordAuthoritativeResult(
     event: Extract<import("@aegis/shared").ServerEvent, { kind: "gameOver" }>,
   ): Promise<void> {
+    const accounts = ([0, 1] as Seat[]).map((seat) => {
+      const player = this.state.players[seat];
+      return player ? this.accountByClient.get(player.sessionId) : undefined;
+    });
+    const ranked = ([0, 1] as Seat[]).every((seat) => {
+      const player = this.state.players[seat];
+      return !!player && this.rankedByClient.get(player.sessionId) === true;
+    });
+    const decks = ([0, 1] as Seat[]).map((seat) => {
+      const player = this.state.players[seat];
+      return player ? this.deckByClient.get(player.sessionId) : undefined;
+    });
     if (this.accountByClient.size && (getRankedConfig().enabled || this.rankedPairId)) {
       await this.accounts().ensureReady();
       await this.accounts().pool.query("DELETE FROM account_active_rooms WHERE room_id=$1", [this.roomId]);
@@ -1698,19 +1710,7 @@ export class AegisRoom extends Room<{
         );
       return;
     }
-    const accounts = ([0, 1] as Seat[]).map((seat) => {
-      const player = this.state.players[seat];
-      return player ? this.accountByClient.get(player.sessionId) : undefined;
-    });
     if (!accounts[0] || !accounts[1]) return;
-    const ranked = ([0, 1] as Seat[]).every((seat) => {
-      const player = this.state.players[seat];
-      return !!player && this.rankedByClient.get(player.sessionId) === true;
-    });
-    const decks = ([0, 1] as Seat[]).map((seat) => {
-      const player = this.state.players[seat];
-      return player ? this.deckByClient.get(player.sessionId) : undefined;
-    });
     if (this.isTournamentRoom && this.tournamentMatchId) {
       const snapshots = decks[0] && decks[1] ? ([decks[0], decks[1]] as [DeckSnapshot, DeckSnapshot]) : undefined;
       if (event.result.outcome === "draw") {

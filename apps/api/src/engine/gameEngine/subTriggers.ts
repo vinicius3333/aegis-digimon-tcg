@@ -621,11 +621,12 @@ export async function runSubTriggersInChosenOrder(
       remaining.splice(remaining.indexOf(chosen), 1);
       const olderWatchers = new Set(engine.pendingWindowSubTriggers);
       const olderNested = new Set(engine.pendingNestedTimingEffects);
+      const olderSecurityRemovals = new Set(engine.deferredSecurityRemovalTriggers);
       await fireOneSubTrigger(engine, chosen, {
         drainCurrentTimingWindow: drainRemaining,
         presetOptionalAnswer: plan.presetFor(plan.keyFor(offered[chosenIndex]!)),
       });
-      await resolveDerivedDuringAttackStep({ engine, olderWatchers, olderNested });
+      await resolveDerivedDuringAttackStep({ engine, olderWatchers, olderNested, olderSecurityRemovals });
     }
   };
   await resolveRemaining();
