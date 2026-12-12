@@ -240,6 +240,20 @@ describe("ranked departure", () => {
     await expectRecordedWinAndFreedPlayers(pairId, players[0]!.id, [players[0]!.id, players[1]!.id]);
   });
 
+  it("records the win and frees both accounts when a player surrenders and leaves at once", async () => {
+    const { room, clients, pairId, players } = await seatPair();
+    sendReady(room, clients);
+    await vi.waitFor(() => expect(room.state.rankedDeadlineAt).toBeGreaterThan(0));
+    const internals = room as unknown as { handleIntent(client: Client, intent: Intent): void };
+    for (const client of clients) internals.handleIntent(client, { type: "mulligan", keep: true });
+    await vi.waitFor(() => expect(room.state.pendingDecision?.kind).not.toBe("mulligan"));
+
+    internals.handleIntent(clients[1]!, { type: "surrender" });
+    await leave(room, clients[1]!);
+
+    await expectRecordedWinAndFreedPlayers(pairId, players[0]!.id, [players[0]!.id, players[1]!.id]);
+  });
+
   it("voids the pair without rating anyone when a player leaves a started ranked match before acting", async () => {
     const { room, clients, pairId, players } = await seatPair();
     sendReady(room, clients);
