@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { Phase } from "@aegis/shared";
 import "../cards/index.js";
+import type { BoardSpec } from "#api/engine/scenario/types";
 import { setupEngine, settle } from "./testkit/harness.js";
 
-const board = {
+const board: BoardSpec = {
   0: { hand: ["BT27-053"], deck: ["BT27-053", "BT27-053"] },
   1: { deck: ["BT27-053", "BT27-053"] },
-} as const;
+};
 
 function turnEnded(events: readonly { kind: string }[]): boolean {
   return events.some((event) => event.kind === "turnEnded");

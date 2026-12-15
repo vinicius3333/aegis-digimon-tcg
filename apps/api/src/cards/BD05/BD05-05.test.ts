@@ -30,8 +30,8 @@ async function deleteKotemonRevealing(deck: CardSpec[], preferred: string[] = []
   return s;
 }
 
-function cardIds(cards: readonly { cardId: string }[]) {
-  return cards.map((card) => card.cardId);
+function cardIds(cards: Iterable<{ cardId: string }>) {
+  return Array.from(cards).map((card) => card.cardId);
 }
 
 describe("BD05-05 Kotemon", () => {

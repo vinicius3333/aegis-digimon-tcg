@@ -30,9 +30,9 @@ describe("World story progression", () => {
       const first = structuredClone(original);
       const repeated = structuredClone(original);
       const next = structuredClone(original);
-      shuffleStoryDecks({ fixture: first, seed: 1 });
-      shuffleStoryDecks({ fixture: repeated, seed: 1 });
-      shuffleStoryDecks({ fixture: next, seed: 2 });
+      shuffleStoryDecks({ fixture: first, seed: 1, randomKey: "a".repeat(64) });
+      shuffleStoryDecks({ fixture: repeated, seed: 1, randomKey: "a".repeat(64) });
+      shuffleStoryDecks({ fixture: next, seed: 2, randomKey: "a".repeat(64) });
       expect(first).toEqual(repeated);
       expect(first).not.toEqual(next);
       const difficulty = getStoryBattleDifficulty({ battleId })!;

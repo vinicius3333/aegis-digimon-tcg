@@ -3413,6 +3413,42 @@ describe("primitives: deDigivolve stopAtLevel (can't trash past level N)", () =>
   });
 });
 
+describe("primitives: current attack target", () => {
+  it("exposes the combat target only while an attack is active", () => {
+    let attacking = false;
+    let target: AttackTarget | undefined = { kind: "player" };
+    const combat: CombatPort = {
+      get isAttacking() {
+        return attacking;
+      },
+      currentAttackerId: undefined,
+      get currentAttackTarget() {
+        return target;
+      },
+      resolveAttack: async () => {},
+      redirectTarget: () => false,
+      endAttack: () => false,
+      runEvadeDecision: async () => false,
+      runBarrierDecision: async () => false,
+    };
+    const h = harness({ combat });
+    const getTarget = h.fx.currentAttackTarget;
+    if (getTarget === undefined) {
+      throw new Error("Expected the currentAttackTarget primitive");
+    }
+    expect(getTarget()).toBeUndefined();
+    attacking = true;
+    expect(getTarget()).toEqual({ kind: "player" });
+    target = { kind: "permanent", permanentId: "defender" };
+    expect(getTarget()).toEqual({ kind: "permanent", permanentId: "defender" });
+    target = undefined;
+    expect(getTarget()).toBeUndefined();
+    attacking = false;
+    expect(getTarget()).toBeUndefined();
+    expect(harness().fx.currentAttackTarget?.()).toBeUndefined();
+  });
+});
+
 describe("primitives: forced-attack target legality", () => {
   it("excludes the player, protected Digimon, and unsuspended Digimon when the effect requires a Digimon target", async () => {
     let resolvedTarget: AttackTarget | undefined;
@@ -3570,6 +3606,7 @@ describe("Primitives completeness guard (no declared-but-unassigned methods)", (
     changeEvoCost: true,
     changePlayCost: true,
     conferStackEffects: true,
+    currentAttackTarget: true,
     stackEffectConferrals: true,
     declareWinner: true,
     deDigivolve: true,

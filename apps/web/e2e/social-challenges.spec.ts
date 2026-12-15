@@ -48,6 +48,9 @@ for (const width of [390, 1440]) {
           }),
         );
         const [host, guest, spectator] = players;
+        if (host === undefined || guest === undefined || spectator === undefined) {
+          throw new Error("Expected host, guest and spectator browser pages");
+        }
         await host.bringToFront();
         await expect(host.getByRole("main").getByText("Online", { exact: true })).toHaveCount(2);
         await host.screenshot({
@@ -119,21 +122,28 @@ for (const width of [390, 1440]) {
           .getByRole("dialog", { name: "Surrender this match?" })
           .getByRole("button", { name: "Surrender", exact: true })
           .click();
-        async function readSavedReplay() {
+        const readSavedReplay = async () => {
           return spectator.evaluate(async () => {
             const { unsyncedLocalReplays } = await import("/src/replays/local.ts");
             return (await unsyncedLocalReplays()).find((replay: { viewerSeat: number }) => replay.viewerSeat === -1);
           });
-        }
+        };
         await expect.poll(async () => Boolean((await readSavedReplay())?.indexId)).toBe(true);
         const saved = await readSavedReplay();
+        if (saved === undefined) {
+          throw new Error("Expected the saved spectator replay");
+        }
         const replay = JSON.parse(gunzipSync(Buffer.from(saved.data, "base64")).toString());
         expect(replay.viewerSeat).toBe(-1);
         expect(replay.players).not.toContain("Challenge Host");
         const guestSeat = replay.players.indexOf("Challenge Guest");
         expect(replay.visibleHandSeats).toEqual([guestSeat]);
         for (const frame of decodeReplayFrames(replay.frames)) {
-          expect(frame.state.players[1 - guestSeat].hand).toEqual([]);
+          const hiddenPlayer = frame.state.players[1 - guestSeat];
+          if (hiddenPlayer === undefined) {
+            throw new Error("Expected the hidden replay player");
+          }
+          expect(hiddenPlayer.hand).toEqual([]);
         }
         expect(
           (
