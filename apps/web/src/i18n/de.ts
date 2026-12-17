@@ -1700,6 +1700,8 @@ const interfaceMessages = {
   "overlay.activatePartitionPrompt": "Möchten Sie ＜Partition＞ aktivieren?",
   "overlay.activateBlitzPrompt": "Möchten Sie ＜Blitz＞ aktivieren?",
   "overlay.digivolveHostPrompt": "Wählen Sie die Karte, die digitieren soll.",
+  "overlay.placeUnderHostPrompt":
+    "Wählen Sie die Karte, unter die sie gelegt wird. Danach wählen Sie die Karte, die gelegt wird.",
   "overlay.armorPurgePrompt": "＜Armor Purge＞ einsetzen?",
   "overlay.attackAlreadyResolving": "Solange dieser Angriff abgehandelt wird, kann kein weiterer Angriff beginnen.",
   "overlay.deckTop": "Oben auf dem Deck",

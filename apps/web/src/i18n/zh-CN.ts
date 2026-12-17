@@ -1585,6 +1585,7 @@ const interfaceMessages = {
   "overlay.activatePartitionPrompt": "要发动 Partition 吗？",
   "overlay.activateBlitzPrompt": "要发动进击吗？",
   "overlay.digivolveHostPrompt": "选择要进化的卡牌。",
+  "overlay.placeUnderHostPrompt": "选择要放置在其下方的卡牌。之后再选择要放置的卡牌。",
   "overlay.armorPurgePrompt": "使用＜装甲解除＞？",
   "overlay.attackAlreadyResolving": "本次攻击处理中，无法开始另一次攻击。",
   "overlay.deckTop": "卡组顶",

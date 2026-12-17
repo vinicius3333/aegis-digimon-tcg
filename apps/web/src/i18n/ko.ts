@@ -1643,6 +1643,7 @@ const interfaceMessages = {
   "overlay.activatePartitionPrompt": "≪분할≫을 발동하시겠습니까?",
   "overlay.activateBlitzPrompt": "≪블리츠≫를 발동하시겠습니까?",
   "overlay.digivolveHostPrompt": "진화할 카드를 선택하세요.",
+  "overlay.placeUnderHostPrompt": "아래에 놓을 대상 카드를 선택하세요. 놓을 카드는 다음에 선택합니다.",
   "overlay.armorPurgePrompt": "≪아머 해제≫를 사용하시겠습니까?",
   "overlay.attackAlreadyResolving": "이 어택을 처리하는 동안에는 다른 어택을 시작할 수 없습니다.",
   "overlay.deckTop": "덱 맨 위",

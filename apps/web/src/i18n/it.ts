@@ -1564,6 +1564,7 @@ const interfaceMessages = {
   "overlay.activatePartitionPrompt": "Vuoi attivare Partition?",
   "overlay.activateBlitzPrompt": "Vuoi attivare Blitz?",
   "overlay.digivolveHostPrompt": "Scegli la carta che digievolverà.",
+  "overlay.placeUnderHostPrompt": "Scegli la carta sotto cui posizionarla. Subito dopo scegli la carta da posizionare.",
   "overlay.armorPurgePrompt": "Usare ＜Armor Purge＞?",
   "overlay.attackAlreadyResolving": "Non puoi iniziare un altro attacco mentre questo attacco è in corso.",
   "overlay.deckTop": "Cima del mazzo",

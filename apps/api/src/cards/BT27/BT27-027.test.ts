@@ -88,6 +88,15 @@ describe("BT27-027 Tenkomon", () => {
     assertNoLoudGap(s);
   });
 
+  it("tells the player the Digimon is chosen before the card from hand", async () => {
+    const s = await playTenkomon(ruleIceSnowLevel3, [source]);
+    const allyId = s.perm("ally").permanentId;
+    const hostPick = s.decisions.find(
+      ({ req }) => req.kind === "chooseTargets" && req.options?.candidateInstanceIds?.includes(allyId),
+    )?.req;
+    expect(hostPick?.options?.promptKey).toBe("placeUnderHost");
+  });
+
   it("places a level 4 card with the printed Ice-Snow trait even when nothing was trashed", async () => {
     const s = await playTenkomon(vanillaIceSnowLevel4, []);
     expect(stackIds(s, "ally")).toEqual([vanillaIceSnowLevel4, allySource]);

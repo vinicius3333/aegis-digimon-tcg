@@ -401,7 +401,7 @@ export async function resolvePermanentTargets(
     allowPendingRotationHost?: boolean;
     /** Let an otherwise fixed-count selection answer an optional processing condition with zero picks. */
     allowDecline?: boolean;
-    promptKey?: "digivolveHost";
+    promptKey?: "digivolveHost" | "placeUnderHost";
   },
 ): Promise<string[]> {
   // SourceRef: resolve to the permanent that triggered this SubTrigger event.

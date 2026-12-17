@@ -1591,6 +1591,7 @@ const interfaceMessages = {
   "overlay.activatePartitionPrompt": "要發動＜分割＞嗎？",
   "overlay.activateBlitzPrompt": "要發動＜閃擊＞嗎？",
   "overlay.digivolveHostPrompt": "選擇將會進化的卡片。",
+  "overlay.placeUnderHostPrompt": "選擇要放置在其下方的卡片。之後再選擇要放置的卡片。",
   "overlay.armorPurgePrompt": "使用＜裝甲解除＞？",
   "overlay.attackAlreadyResolving": "本次攻擊結算完畢前，無法開始另一次攻擊。",
   "overlay.deckTop": "卡組頂部",

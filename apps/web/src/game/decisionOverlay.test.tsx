@@ -1826,6 +1826,25 @@ describe("EX3-063 Imperialdramon: Dragon Mode decisions", () => {
   });
 });
 
+describe("BT27-027 Tenkomon decisions", () => {
+  it("says the Digimon is chosen before the card placed under it", () => {
+    renderDecision({
+      decisionId: "tenkomon-place-under-host",
+      seat: 0,
+      kind: "chooseTargets",
+      promptText: "Tenkomon",
+      sourceCardId: "BT27-027",
+      options: { promptKey: "placeUnderHost", candidateInstanceIds: [], min: 0, max: 1 },
+    });
+
+    expect(
+      screen.getByRole("heading", {
+        name: "Choose the card that the new card goes under. You choose the new card next.",
+      }),
+    ).toBeTruthy();
+  });
+});
+
 describe("EX3-064 Megidramon decisions", () => {
   const deletionText =
     "[On Deletion] If you don't have a [Trial of the Four Great Dragons] in play, you may place 1 [Trial of the Four Great Dragons] from your hand in your battle area.";

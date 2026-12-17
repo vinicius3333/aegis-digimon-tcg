@@ -67,7 +67,7 @@ export interface SeatScopedDecisionApi {
       allowedTargetCombinations?: string[][];
       canReturnToConfirmation?: boolean;
       maxTotalDP?: number;
-      promptKey?: "digivolveHost";
+      promptKey?: "digivolveHost" | "placeUnderHost";
     },
   ): Promise<string[]>;
   selectCards(

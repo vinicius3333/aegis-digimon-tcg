@@ -215,7 +215,11 @@ export async function runPlaceUnder(
   if (action.mixedSources !== undefined) {
     const destination = action.destination;
     if (destination === undefined) return;
-    const destinationIds = await resolvePermanentTargets(ctx, { filter: destination.filter, count: destination.count });
+    const destinationIds = await resolvePermanentTargets(
+      ctx,
+      { filter: destination.filter, count: destination.count },
+      { promptKey: "placeUnderHost" },
+    );
     const destinationId =
       destinationIds.length === 1
         ? destinationIds[0]
@@ -495,7 +499,7 @@ export async function runPlaceUnder(
   let hostId: string | undefined;
   if (action.destination) {
     const destTarget: Target = { filter: action.destination.filter, count: action.destination.count };
-    const destIds = await resolvePermanentTargets(ctx, destTarget);
+    const destIds = await resolvePermanentTargets(ctx, destTarget, { promptKey: "placeUnderHost" });
     if (destIds.length === 0) return;
     hostId =
       destIds.length === 1
@@ -519,7 +523,7 @@ export async function runPlaceUnder(
     if (hostId === undefined) return;
   } else if (action.underFilter) {
     const destTarget: Target = { filter: { ...action.underFilter, excludeToken: true }, count: 1 };
-    const destIds = await resolvePermanentTargets(ctx, destTarget);
+    const destIds = await resolvePermanentTargets(ctx, destTarget, { promptKey: "placeUnderHost" });
     if (destIds.length === 0) return;
     hostId =
       destIds.length === 1

@@ -194,7 +194,7 @@ function buildSeatScopedApi(
         allowedTargetCombinations?: string[][];
         canReturnToConfirmation?: boolean;
         maxTotalDP?: number;
-        promptKey?: "digivolveHost";
+        promptKey?: "digivolveHost" | "placeUnderHost";
       },
     ): Promise<string[]> {
       const min = pickMinimum(ctx, opts.min, opts.max);
