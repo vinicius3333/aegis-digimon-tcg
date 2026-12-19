@@ -51,8 +51,15 @@ describe("AegisRoom intent safety", () => {
         sendIntent(room, client, { type: "playCard", instanceId: "card", digiXros: ["material-a", "material-b"] }),
       ).not.toThrow();
       expect(() => sendIntent(room, client, { type: "respondCounter", effectKey: 7 })).not.toThrow();
+      expect(() => sendIntent(room, client, { type: "placeSealedRookie" })).not.toThrow();
+      expect(() => sendIntent(room, client, { type: "placeSealedRookie", instanceId: 7 })).not.toThrow();
       expect(applyIntent).not.toHaveBeenCalled();
-      expect(rejectionReasons(client)).toEqual(["malformed-intent", "malformed-intent"]);
+      expect(rejectionReasons(client)).toEqual([
+        "malformed-intent",
+        "malformed-intent",
+        "malformed-intent",
+        "malformed-intent",
+      ]);
     } finally {
       room.onDispose();
     }
