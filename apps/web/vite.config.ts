@@ -336,7 +336,6 @@ export default defineConfig({
     sourcemap: "hidden",
     rollupOptions: {
       output: {
-        sourcemapExcludeSources: true,
         manualChunks(id) {
           if (
             /node_modules\/(three|@react-three|postprocessing|react-reconciler|react-use-measure|its-fine)\//.test(id)

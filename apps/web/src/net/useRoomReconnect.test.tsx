@@ -231,6 +231,18 @@ describe("useRoom reconnection token persistence", () => {
     expect(result.current.status).toBe("connected");
   });
 
+  it("keeps the match connected when the socket reports an error without a close code", async () => {
+    const joined = fakeRoom("socket-error");
+    joinOrCreate.mockResolvedValue(joined.room);
+    const { result } = renderHook(() => useRoom(OPTIONS));
+    await waitFor(() => expect(result.current.status).toBe("connected"));
+    const onError = vi.mocked(joined.room.onError).mock.calls[0]?.[0] as (code?: number) => void;
+    act(() => onError(undefined));
+    expect(result.current.status).toBe("connected");
+    act(() => onError(4002));
+    expect(result.current.status).toBe("error");
+  });
+
   it("persists the reconnection token once a fresh join binds", async () => {
     const joined = fakeRoom("room-1");
     joinOrCreate.mockResolvedValue(joined.room);
