@@ -209,6 +209,9 @@ function connectRoom(
   isCancelled: () => boolean,
   signal?: AbortSignal,
 ): Promise<AegisRoom> {
+  if (options.privateSealedGame) {
+    return joinSeriesGame(options.privateSealedGame.roomId, options.privateSealedGame.slot ?? "legacy", options);
+  }
   switch (match?.mode) {
     case "spectator":
       if (match.tournamentMatch) {
@@ -451,6 +454,7 @@ export function useRoom(options: AegisJoinOptions, match?: MatchConfig, disabled
         setDecisionSync({ decision: req, confirmedDecisionId: synchronized ? req.decisionId : undefined });
       });
       room.onError((code) => {
+        if (code === undefined) return;
         webSentry.roomError({ code, roomId: room.roomId, matchId: room.state?.matchLogId });
         setStatus("error");
         setError(getConnectionErrorCode({ code }) ?? ConnectionErrorCode.SERVER_UNAVAILABLE.value);

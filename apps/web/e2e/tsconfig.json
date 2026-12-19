@@ -4,7 +4,11 @@
     "paths": {
       "@/*": ["../src/*"],
       "@e2e/*": ["./*"],
-      "@api-fixtures/*": ["../../api/src/engine/scenarios/*"]
+      "@api-fixtures/*": ["../../api/src/engine/scenarios/*"],
+      "#api/*": ["../../api/dist/*"],
+      "@aegis/shared/*.js": ["../../../packages/shared/dist/*"],
+      "@api-express": ["../../api/node_modules/@types/express"],
+      "/src/replays/local.ts": ["../src/replays/local"]
     },
     "noEmit": true,
     "allowJs": true,

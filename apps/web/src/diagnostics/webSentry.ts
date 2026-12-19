@@ -23,7 +23,7 @@ type StateDecodeFailure = MatchContext & {
   stateResets: number;
 };
 
-const ROUTINE_LATENCY_SAMPLE_RATE = 0.1;
+const ROUTINE_LATENCY_SAMPLE_RATE = 0.01;
 const ROUTINE_RECONNECT_SAMPLE_RATE = 0.1;
 const LATENCY_BUCKETS_MS = [250, 500, 1_000, 3_000, 6_000, 12_000];
 const OFFLINE_BUCKETS_MS = [1_000, 5_000, 15_000, 30_000, 60_000, 120_000];
@@ -118,6 +118,9 @@ export const webSentry = {
     onlineAtDrop,
     gameOver,
   }: ReconnectFailure) {
+    if (gameOver) {
+      return;
+    }
     void ready
       .then((sdk) => {
         if (!sdk) {

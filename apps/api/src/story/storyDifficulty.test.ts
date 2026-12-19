@@ -54,7 +54,7 @@ describe("story difficulty", () => {
     const battle = catalogStoryBattles.find((entry) => entry.id === battleId)!;
     const difficulty = getStoryBattleDifficulty({ battleId })!;
     const fixture = getStoryScenario(battleId)!;
-    shuffleStoryDecks({ fixture, seed: 7 });
+    shuffleStoryDecks({ fixture, seed: 7, randomKey: "a".repeat(64) });
     const [player, opponent] = [fixture.board[0]!, fixture.board[1]!];
     expect(player.security).toHaveLength(difficulty.playerSecurity);
     expect(opponent.security).toHaveLength(difficulty.opponentSecurity);

@@ -37,11 +37,14 @@ for (const width of [390, 1440]) {
           }, dark);
           const page = await context.newPage();
           await page.goto("/friends");
-          await expect(page.getByText("Connected to friends", { exact: true })).toBeVisible();
+          await expect(page.locator("#aegis-main").getByText("Connected to friends", { exact: true })).toBeVisible();
           await page.getByRole("button", { name: "Message", exact: true }).click();
           pages.push(page);
         }
         const [sender, recipient] = pages;
+        if (sender === undefined || recipient === undefined) {
+          throw new Error("Expected both message browser pages");
+        }
         await sender.getByRole("textbox", { name: "Message", exact: true }).fill("Ready to test our decks?");
         await sender.getByRole("button", { name: "Send", exact: true }).click();
         await expect(recipient.getByText("Ready to test our decks?", { exact: true })).toBeVisible();
@@ -73,7 +76,7 @@ for (const width of [390, 1440]) {
         });
         await recipient.getByRole("button", { name: "Close", exact: true }).click();
         await recipient.getByLabel("More actions for Message Sender", { exact: true }).click();
-        await recipient.getByRole("button", { name: "Block player", exact: true }).click();
+        await recipient.getByRole("menuitem", { name: "Block player", exact: true }).click();
         await expect(sender.getByText("This conversation is unavailable.", { exact: true })).toBeVisible();
         await expect(sender.getByRole("button", { name: "Send", exact: true })).toBeDisabled();
       } finally {

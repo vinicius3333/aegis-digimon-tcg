@@ -1,3 +1,5 @@
+import { getPolicyEvoCost } from "#api/engine/cards/getPolicyEvoCost";
+import { GameRulesPolicy } from "@aegis/shared/sealed/GameRulesPolicy";
 import {
   CardKind,
   effectiveExactNames,
@@ -22,8 +24,6 @@ import {
   isTamer,
   lookupDefinition,
   matchingAlternateDigivolutionRequirement,
-  matchingEvoCost,
-  matchingEvoCostIgnoringLevel,
 } from "../cards/cardData.js";
 import { effectiveDigivolutionBase } from "../effects/continuous/effective.js";
 import { matchNameOrTrait } from "../effects/interpreter.js";
@@ -141,9 +141,11 @@ export class DigivolveSupport {
       if (grant.condition !== undefined && !this.baseGrantConditionHolds(seat, grant.condition)) continue;
       if (grant.cost === "ignoreLevel") {
         const baseDef = effectiveDigivolutionBase(this.deps.continuous, base, definitionOf(base.topCard));
-        const printed = matchingEvoCostIgnoringLevel(evolving, baseDef);
+        const policy = this.deps.state.rulesPolicy;
+        const printed = getPolicyEvoCost({ evolving, base: baseDef, policy, ignoreLevel: true });
         const alternate = matchingAlternateDigivolutionRequirement(evolving, baseDef, {
           ignoreLevel: true,
+          sealed: policy === GameRulesPolicy.SEALED.value,
           grantedBaseExactNames: this.deps.continuous.grantedExactNames(base.permanentId),
           ...(sourceZone === undefined ? {} : { sourceZone }),
         });
@@ -371,8 +373,10 @@ export class DigivolveSupport {
     sourceZone: ZoneRef | undefined,
   ): boolean {
     const baseDefinition = effectiveDigivolutionBase(this.deps.continuous, base, definitionOf(base.topCard.cardId));
-    if (matchingEvoCost(definition, baseDefinition) !== undefined) return true;
+    const policy = this.deps.state.rulesPolicy;
+    if (getPolicyEvoCost({ evolving: definition, base: baseDefinition, policy }) !== undefined) return true;
     const alternate = matchingAlternateDigivolutionRequirement(definition, baseDefinition, {
+      sealed: policy === GameRulesPolicy.SEALED.value,
       grantedBaseExactNames: this.deps.continuous.grantedExactNames(base.permanentId),
       ...(sourceZone === undefined ? {} : { sourceZone }),
     });

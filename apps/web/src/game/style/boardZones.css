@@ -80,6 +80,16 @@
   pointer-events: none;
 }
 
+.game-breeding-hint--actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.game-breeding-hint--actions > p {
+  margin: 0;
+}
+
 /* Showing breeding guidance must not grow the footer and resize the battlefield.
    Portrait places the dock in the field and positions its own guidance panel. */
 .game-player-dock > .game-breeding-dock {
