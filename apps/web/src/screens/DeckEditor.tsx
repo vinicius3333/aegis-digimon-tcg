@@ -1,3 +1,4 @@
+import type { BoundedDeckPool } from "@/screens/BoundedDeckPool";
 import { HelpTip } from "@/design/HelpTip";
 import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 import { useCardImageLanguage } from "@/screens/cardLanguage/useCardImageLanguage";
@@ -84,7 +85,9 @@ export function DeckEditor({
   onSave,
   onClose,
   onNav,
+  boundedPool,
 }: {
+  boundedPool?: BoundedDeckPool;
   deck: DeckListing;
   folders?: readonly string[];
   onSave: (deck: DeckListing, setActive: boolean) => void;
@@ -95,10 +98,15 @@ export function DeckEditor({
   const { t } = useTranslation();
   const language = useCardImageLanguage();
   const [format, setFormat] = useState<DeckFormat>(() => deckFormat(deck.format));
-  const pool = useMemo<CardDefinition[]>(
-    () => activeCollectionCards().filter((card) => !formatCardViolation(card.cardId, format)),
-    [format],
-  );
+  const pool = useMemo<CardDefinition[]>(() => {
+    if (boundedPool) {
+      return [...new Set(boundedPool.pulls.map((pull) => pull.cardId))]
+        .map((cardId) => getCardDefinition(cardId))
+        .filter((card): card is CardDefinition => Boolean(card && !card.isToken));
+    }
+    return activeCollectionCards().filter((card) => !formatCardViolation(card.cardId, format));
+  }, [format, boundedPool?.pulls]);
+  const mainTarget = boundedPool ? 40 : MAIN_TARGET;
   const { deckSort } = useDeckBuilderPreferences();
   const filter = useCardFilter(pool, {
     colorFilterMode: "all",
@@ -146,7 +154,7 @@ export function DeckEditor({
 
   const mainCount = total(main);
   const eggCount = total(egg);
-  const validMain = mainCount === MAIN_TARGET;
+  const validMain = mainCount === mainTarget;
   const shownName = name.trim() || t("deck.untitled");
 
   const deckCardIds = useMemo(
@@ -154,11 +162,17 @@ export function DeckEditor({
     [main, egg],
   );
 
-  const copyLimit = (id: string): number => formatCopyLimit(id, format);
-  const outsideFormat = [...new Set(deckCardIds)].filter((id) => formatCardViolation(id, format));
+  const copyLimit = (id: string): number => {
+    if (boundedPool) {
+      return boundedPool.pulls.filter((pull) => pull.cardId === id).length;
+    }
+    return formatCopyLimit(id, format);
+  };
+  const outsideFormat = boundedPool ? [] : [...new Set(deckCardIds)].filter((id) => formatCardViolation(id, format));
   function canAddSide(cardId: string) {
     const def = getCardDefinition(cardId);
     return (
+      !boundedPool &&
       !!def &&
       !formatCardViolation(cardId, format) &&
       (side[cardId] ?? 0) < Math.min(def.maxCountInDeck, copyLimit(cardId))
@@ -184,20 +198,44 @@ export function DeckEditor({
 
   const add = (cardId: string) => {
     const def = getCardDefinition(cardId);
-    if (!def) return;
-    if (formatCardViolation(cardId, format) || copyLimit(cardId) === 0) return;
-    if (formatPairViolations([...deckCardIds, cardId], format).length > 0) return;
+    if (!def || boundedPool?.disabled) {
+      return;
+    }
+    if (!boundedPool && (formatCardViolation(cardId, format) || copyLimit(cardId) === 0)) {
+      return;
+    }
+    if (!boundedPool && formatPairViolations([...deckCardIds, cardId], format).length > 0) {
+      return;
+    }
     const eggCard = isEggCard(def);
     const map = eggCard ? egg : main;
     const cur = map[cardId] ?? 0;
-    const cap = Math.min(def.maxCountInDeck, copyLimit(cardId));
-    if (sharedCardNumberCount(deckCardIds, cardId) >= cap) return;
-    if (eggCard && eggCount >= EGG_TARGET) return;
+    const cap = boundedPool ? copyLimit(cardId) : Math.min(def.maxCountInDeck, copyLimit(cardId));
+    const used = boundedPool ? cur : sharedCardNumberCount(deckCardIds, cardId);
+    if (used >= cap) {
+      return;
+    }
+    const availableArts = boundedPool?.pulls
+      .filter((pull) => pull.cardId === cardId)
+      .map((pull) => pull.artId ?? pull.cardId);
+    for (const art of arts[cardId] ?? []) {
+      const index = availableArts?.indexOf(art) ?? -1;
+      if (index >= 0) {
+        availableArts?.splice(index, 1);
+      }
+    }
+    if (eggCard && eggCount >= EGG_TARGET) {
+      return;
+    }
+    if (boundedPool && !eggCard && mainCount >= mainTarget) {
+      return;
+    }
     setArts((previous) => ({
       ...previous,
       [cardId]: [
         ...(previous[cardId] ?? []),
-        resolveCardArt(cardId, chosenArt[cardId] ?? findCardArtForLanguage({ cardId, language })?.artId).artId,
+        availableArts?.[0] ??
+          resolveCardArt(cardId, chosenArt[cardId] ?? findCardArtForLanguage({ cardId, language })?.artId).artId,
       ],
     }));
     (eggCard ? setEgg : setMain)({ ...map, [cardId]: cur + 1 });
@@ -211,7 +249,9 @@ export function DeckEditor({
     }));
   const remove = (cardId: string) => {
     const def = getCardDefinition(cardId);
-    if (!def) return;
+    if (!def || boundedPool?.disabled) {
+      return;
+    }
     const eggCard = isEggCard(def);
     const map = eggCard ? egg : main;
     const cur = map[cardId] ?? 0;
@@ -225,6 +265,9 @@ export function DeckEditor({
 
   const banlistViolations = useMemo(() => {
     const violations: { cardId: string; count: number; cap: number }[] = [];
+    if (boundedPool) {
+      return violations;
+    }
     for (const [cardId, count] of Object.entries(main)) {
       const cap = copyLimit(cardId);
       if (count > cap) violations.push({ cardId, count, cap });
@@ -243,7 +286,7 @@ export function DeckEditor({
   }, [main, egg, deckCardIds, format]);
 
   const pairViolations = useMemo(
-    () => formatPairViolations([...Object.keys(main), ...Object.keys(egg)], format),
+    () => (boundedPool ? [] : formatPairViolations([...Object.keys(main), ...Object.keys(egg)], format)),
     [main, egg, format],
   );
   const pairedCardIds = useMemo(() => new Set(pairViolations.flat()), [pairViolations]);
@@ -264,10 +307,14 @@ export function DeckEditor({
       folder: folder.trim() || undefined,
       format,
       mainDeckArts: Object.entries(main).flatMap(([id, count]) =>
-        Array.from({ length: count }, (_, i) => resolveCardArt(id, arts[id]?.[i]).artId),
+        Array.from({ length: count }, (_, i) =>
+          boundedPool ? (arts[id]?.[i] ?? id) : resolveCardArt(id, arts[id]?.[i]).artId,
+        ),
       ),
       eggDeckArts: Object.entries(egg).flatMap(([id, count]) =>
-        Array.from({ length: count }, (_, i) => resolveCardArt(id, arts[id]?.[i]).artId),
+        Array.from({ length: count }, (_, i) =>
+          boundedPool ? (arts[id]?.[i] ?? id) : resolveCardArt(id, arts[id]?.[i]).artId,
+        ),
       ),
     };
   }
@@ -286,6 +333,9 @@ export function DeckEditor({
   };
 
   const handleImport = (text: string) => {
+    if (boundedPool) {
+      return;
+    }
     const result = parseDeckList(text, format);
     setArts(artsByCard(result));
     setMain(toCountMap(result.mainDeck));
@@ -297,15 +347,29 @@ export function DeckEditor({
 
   const selectedCount = sel ? (main[sel] ?? egg[sel] ?? 0) : 0;
   const selectedDefinition = sel ? getCardDefinition(sel) : undefined;
-  const selectedAtMax =
-    !sel ||
-    !selectedDefinition ||
-    (isEggCard(selectedDefinition) && eggCount >= EGG_TARGET) ||
-    formatPairViolations([...deckCardIds, sel], format).length > 0 ||
-    copyLimit(sel) === 0 ||
-    !!formatCardViolation(sel, format) ||
-    pairedCardIds.has(sel) ||
-    sharedCardNumberCount(deckCardIds, sel) >= Math.min(selectedDefinition.maxCountInDeck, copyLimit(sel));
+  function isAtMax(cardId: string) {
+    const definition = getCardDefinition(cardId);
+    if (!definition) {
+      return true;
+    }
+    const count = main[cardId] ?? egg[cardId] ?? 0;
+    if (boundedPool) {
+      return (
+        boundedPool.disabled ||
+        count >= copyLimit(cardId) ||
+        (isEggCard(definition) ? eggCount >= EGG_TARGET : mainCount >= mainTarget)
+      );
+    }
+    return (
+      (isEggCard(definition) && eggCount >= EGG_TARGET) ||
+      formatPairViolations([...deckCardIds, cardId], format).length > 0 ||
+      copyLimit(cardId) === 0 ||
+      !!formatCardViolation(cardId, format) ||
+      pairedCardIds.has(cardId) ||
+      sharedCardNumberCount(deckCardIds, cardId) >= Math.min(definition.maxCountInDeck, copyLimit(cardId))
+    );
+  }
+  const selectedAtMax = !sel || !selectedDefinition || isAtMax(sel);
 
   const [page, setPage] = useState(1);
 
@@ -343,24 +407,29 @@ export function DeckEditor({
     return () => observer.disconnect();
   }, [hasMorePool, page]);
 
+  const Root = boundedPool ? "div" : "main";
   return (
-    <main className="deck-builder-page">
-      {importing ? <DeckImportModal onImport={handleImport} onClose={() => setImporting(false)} /> : null}
-      {exportDeck ? (
+    <Root className="deck-builder-page" data-bounded={Boolean(boundedPool)}>
+      {importing && !boundedPool ? (
+        <DeckImportModal onImport={handleImport} onClose={() => setImporting(false)} />
+      ) : null}
+      {exportDeck && !boundedPool ? (
         <DeckExportModal text={serializeDeckList(exportDeck)} deck={exportDeck} onClose={() => setExporting(false)} />
       ) : null}
-      <div className="deck-builder-top">
-        <button type="button" className="deck-builder-crumb" onClick={onClose}>
-          <Icons.ChevronLeft size={16} />
-          {t("deck.title")}
-        </button>
-      </div>
+      {!boundedPool ? (
+        <div className="deck-builder-top">
+          <button type="button" className="deck-builder-crumb" onClick={onClose}>
+            <Icons.ChevronLeft size={16} />
+            {t("deck.title")}
+          </button>
+        </div>
+      ) : null}
       <div className="deck-builder-body">
         <FilterRail filter={filter} showCostFilter showRarityFilter showSort />
 
         <div className="deck-workspace" ref={workspace} style={deckShare.style}>
           <div className="deck-card-pool">
-            <DeckFormatSelector value={format} onChange={setFormat} />
+            {!boundedPool ? <DeckFormatSelector value={format} onChange={setFormat} /> : null}
             <SectionHeading
               title={t("redesign.decks.editor.pool")}
               action={
@@ -369,20 +438,22 @@ export function DeckEditor({
                 </span>
               }
             />
-            <div className="deck-card-pool__destination">
-              <div className="deck-segmented" role="group" aria-label={t("deck.destination")}>
-                <button type="button" aria-pressed={!addingToSide} onClick={() => setAddingToSide(false)}>
-                  {t("deck.main")} + {t("deck.egg")}
-                </button>
-                <button type="button" aria-pressed={addingToSide} onClick={() => setAddingToSide(true)}>
-                  {t("deck.side")} · {total(side)}
-                </button>
+            {!boundedPool ? (
+              <div className="deck-card-pool__destination">
+                <div className="deck-segmented" role="group" aria-label={t("deck.destination")}>
+                  <button type="button" aria-pressed={!addingToSide} onClick={() => setAddingToSide(false)}>
+                    {t("deck.main")} + {t("deck.egg")}
+                  </button>
+                  <button type="button" aria-pressed={addingToSide} onClick={() => setAddingToSide(true)}>
+                    {t("deck.side")} · {total(side)}
+                  </button>
+                </div>
+                <HelpTip label={t("deck.sideHelpTitle")}>
+                  <strong>{t("deck.sideHelpTitle")}</strong>
+                  <p>{t("deck.sideHelp")}</p>
+                </HelpTip>
               </div>
-              <HelpTip label={t("deck.sideHelpTitle")}>
-                <strong>{t("deck.sideHelpTitle")}</strong>
-                <p>{t("deck.sideHelp")}</p>
-              </HelpTip>
-            </div>
+            ) : null}
             <p className="deck-card-pool__hint">{addingToSide ? t("deck.sideHint") : t("deck.builderHint")}</p>
             <div className="deck-card-grid">
               {shownPool.map((card) => {
@@ -394,9 +465,20 @@ export function DeckEditor({
                     key={card.cardId}
                     cardId={card.cardId}
                     format={format}
+                    owned={boundedPool ? copyLimit(card.cardId) : undefined}
+                    artId={
+                      boundedPool
+                        ? (boundedPool.pulls.find((pull) => pull.cardId === card.cardId)?.artId ?? card.cardId)
+                        : undefined
+                    }
+                    disabled={boundedPool?.disabled}
                     inDeck={inDeck}
                     atMax={
-                      addingToSide ? !canAddSide(card.cardId) : sharedCardNumberCount(deckCardIds, card.cardId) >= cap
+                      boundedPool
+                        ? isAtMax(card.cardId)
+                        : addingToSide
+                          ? !canAddSide(card.cardId)
+                          : sharedCardNumberCount(deckCardIds, card.cardId) >= cap
                     }
                     pairConflict={!addingToSide && pairedCardIds.has(card.cardId)}
                     onAdd={() => (addingToSide ? addSide(card.cardId) : add(card.cardId))}
@@ -467,30 +549,33 @@ export function DeckEditor({
                 </div>
                 <div className="deck-current__cover-text">
                   <input
+                    readOnly={Boolean(boundedPool)}
                     className="deck-current__name"
                     aria-label={t("redesign.decks.editor.name")}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                   />
-                  <div className="deck-current__cover-row">
-                    <div className="deck-current__cover-name" data-auto={!coverCardId}>
-                      <span className="aegis-hero-panel__eyebrow">{t("deck.cover")}</span>{" "}
-                      {coverCardId ? getCardName(coverCardId) : t("deck.coverAuto")}
+                  {!boundedPool ? (
+                    <div className="deck-current__cover-row">
+                      <div className="deck-current__cover-name" data-auto={!coverCardId}>
+                        <span className="aegis-hero-panel__eyebrow">{t("deck.cover")}</span>{" "}
+                        {coverCardId ? getCardName(coverCardId) : t("deck.coverAuto")}
+                      </div>
+                      <button
+                        type="button"
+                        className="deck-current__change-cover"
+                        disabled={deckCardIds.length === 0}
+                        aria-haspopup="dialog"
+                        onClick={() => setChoosingCover(true)}
+                      >
+                        <Icons.Pencil size={14} />
+                        {t("deck.changeCover")}
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      className="deck-current__change-cover"
-                      disabled={deckCardIds.length === 0}
-                      aria-haspopup="dialog"
-                      onClick={() => setChoosingCover(true)}
-                    >
-                      <Icons.Pencil size={14} />
-                      {t("deck.changeCover")}
-                    </button>
-                  </div>
+                  ) : null}
                 </div>
                 <div className="deck-current__counts">
-                  <CountChip label={t("deck.main")} count={mainCount} target={MAIN_TARGET} done={validMain} />
+                  <CountChip label={t("deck.main")} count={mainCount} target={mainTarget} done={validMain} />
                   <CountChip
                     label={t("deck.egg")}
                     count={eggCount}
@@ -498,15 +583,17 @@ export function DeckEditor({
                     done={eggCount === EGG_TARGET}
                   />
                 </div>
-                <button
-                  className="deck-current__random-cover"
-                  onClick={() => setCoverCardId(randomCoverCard(expand(main)))}
-                  disabled={mainCount === 0}
-                  title={t("deck.randomCover")}
-                  aria-label={t("deck.randomCover")}
-                >
-                  <Icons.Dices size={15} />
-                </button>
+                {!boundedPool ? (
+                  <button
+                    className="deck-current__random-cover"
+                    onClick={() => setCoverCardId(randomCoverCard(expand(main)))}
+                    disabled={mainCount === 0}
+                    title={t("deck.randomCover")}
+                    aria-label={t("deck.randomCover")}
+                  >
+                    <Icons.Dices size={15} />
+                  </button>
+                ) : null}
               </div>
             </Panel>
 
@@ -528,6 +615,7 @@ export function DeckEditor({
                 sideDeck={{ cards: side, onAdd: addSide, onRemove: removeSide }}
                 coverCardId={coverCardId}
                 pairConflictCardIds={pairedCardIds}
+                boundedLimits={boundedPool ? { isAtMax, disabled: boundedPool.disabled } : undefined}
                 onOpen={setSel}
                 onAdd={add}
                 onRemove={remove}
@@ -543,135 +631,163 @@ export function DeckEditor({
             </div>
 
             <div className="deck-current__footer">
-              <Field
-                className="deck-current__folder"
-                label={t("deck.folder")}
-                hint={t("deck.folderHint")}
-                list={folderListId}
-                maxLength={40}
-                value={folder}
-                onChange={(event) => setFolder(event.target.value)}
-              />
-              <datalist id={folderListId}>
-                {folders.map((option) => (
-                  <option key={option} value={option} />
-                ))}
-              </datalist>
-              <DeckSleevePicker
-                sleeveIds={{ main: sleeveId, egg: eggSleeveId }}
-                onChange={(part, next) => (part === "main" ? setSleeveId : setEggSleeveId)(next)}
-              />
-              {outsideFormat.length > 0 ? (
-                <div className="deck-current__violations" role="status">
-                  {t("deckFormat.violations", { count: outsideFormat.length })}
-                  <div>{outsideFormat.join(", ")}</div>
-                </div>
-              ) : null}
-              {banlistViolations.length > 0 ? (
-                <div className="deck-current__violations">
-                  <strong>{t("deck.banlistTitle")}</strong>
-                  {banlistViolations.map((v) => {
-                    return (
-                      <div key={v.cardId}>
-                        {t("deck.banlistRow", { name: getCardName(v.cardId), count: v.count, cap: v.cap })}
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : null}
-              <div className="deck-current__row">
-                <Button variant="ghost" size="sm" icon={Icons.Upload} onClick={() => setImporting(true)}>
-                  {t("common.import")}
-                </Button>
-                <Button variant="ghost" size="sm" icon={Icons.Download} onClick={() => setExporting(true)}>
-                  {t("common.export")}
-                </Button>
-                <span className="deck-current__row-spacer" />
-                <Button variant="secondary" size="sm" icon={Icons.ArrowLeft} onClick={narrow ? closeDeckInfo : onClose}>
-                  {t("common.close")}
-                </Button>
-                <Button
-                  size="sm"
-                  icon={Icons.Swords}
-                  disabled={
-                    !validMain || outsideFormat.length > 0 || banlistViolations.length > 0 || pairViolations.length > 0
-                  }
-                  onClick={play}
-                >
-                  {t("common.play")}
-                </Button>
-              </div>
+              {boundedPool ? (
+                boundedPool.footer
+              ) : (
+                <>
+                  <Field
+                    className="deck-current__folder"
+                    label={t("deck.folder")}
+                    hint={t("deck.folderHint")}
+                    list={folderListId}
+                    maxLength={40}
+                    value={folder}
+                    onChange={(event) => setFolder(event.target.value)}
+                  />
+                  <datalist id={folderListId}>
+                    {folders.map((option) => (
+                      <option key={option} value={option} />
+                    ))}
+                  </datalist>
+                  <DeckSleevePicker
+                    sleeveIds={{ main: sleeveId, egg: eggSleeveId }}
+                    onChange={(part, next) => (part === "main" ? setSleeveId : setEggSleeveId)(next)}
+                  />
+                  {outsideFormat.length > 0 ? (
+                    <div className="deck-current__violations" role="status">
+                      {t("deckFormat.violations", { count: outsideFormat.length })}
+                      <div>{outsideFormat.join(", ")}</div>
+                    </div>
+                  ) : null}
+                  {banlistViolations.length > 0 ? (
+                    <div className="deck-current__violations">
+                      <strong>{t("deck.banlistTitle")}</strong>
+                      {banlistViolations.map((v) => {
+                        return (
+                          <div key={v.cardId}>
+                            {t("deck.banlistRow", { name: getCardName(v.cardId), count: v.count, cap: v.cap })}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                  <div className="deck-current__row">
+                    <Button variant="ghost" size="sm" icon={Icons.Upload} onClick={() => setImporting(true)}>
+                      {t("common.import")}
+                    </Button>
+                    <Button variant="ghost" size="sm" icon={Icons.Download} onClick={() => setExporting(true)}>
+                      {t("common.export")}
+                    </Button>
+                    <span className="deck-current__row-spacer" />
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      icon={Icons.ArrowLeft}
+                      onClick={narrow ? closeDeckInfo : onClose}
+                    >
+                      {t("common.close")}
+                    </Button>
+                    <Button
+                      size="sm"
+                      icon={Icons.Swords}
+                      disabled={
+                        !validMain ||
+                        outsideFormat.length > 0 ||
+                        banlistViolations.length > 0 ||
+                        pairViolations.length > 0
+                      }
+                      onClick={play}
+                    >
+                      {t("common.play")}
+                    </Button>
+                  </div>
+                </>
+              )}
             </div>
           </aside>
         </div>
-        {sel ? (
-          <CardDetailDrawer
-            key={sel}
-            cardId={sel}
-            format={format}
-            artId={chosenArt[sel] ?? findCardArtForLanguage({ cardId: sel, language })?.artId ?? arts[sel]?.[0]}
-            onArtChange={(artId) => {
-              setChosenArt((previous) => ({ ...previous, [sel]: artId }));
-            }}
-            onArtApply={
-              selectedCount > 0 && getCardArts(sel).length > 1 ? (artId) => applyArt(sel, artId, "all") : undefined
-            }
-            onClose={() => setSel(null)}
-            footer={
-              <div className="deck-drawer-actions">
-                {selectedCount > 0 ? (
-                  <div className="deck-drawer-count">
-                    <span>{t("deck.inDeck")}</span>
-                    <DeckStepper
-                      name={getCardName(sel)}
-                      count={selectedCount}
-                      addDisabled={selectedAtMax}
-                      onAdd={() => add(sel)}
-                      onRemove={() => remove(sel)}
-                    />
-                  </div>
-                ) : (
-                  <Button full icon={Icons.Plus} disabled={selectedAtMax} onClick={() => add(sel)}>
-                    {copyLimit(sel) === 0 ? t("common.banned") : t("deck.addToDeck")}
-                  </Button>
-                )}
-                {selectedCount > 0 ? (
-                  <Button
-                    full
-                    variant="secondary"
-                    disabled={!canAddSide(sel)}
-                    onClick={() => {
-                      addSide(sel);
-                      remove(sel);
-                    }}
-                  >
-                    {t("deck.moveToSide")}
-                  </Button>
-                ) : null}
-                {side[sel] ? (
-                  <Button
-                    full
-                    variant="secondary"
-                    disabled={selectedAtMax}
-                    onClick={() => {
-                      add(sel);
-                      removeSide(sel);
-                    }}
-                  >
-                    {t("deck.moveFromSide")}
-                  </Button>
-                ) : null}
-                {selectedCount > 0 && getCardArts(sel).length > 1 ? (
-                  <Button
-                    full
-                    variant="secondary"
-                    icon={Icons.Palette}
-                    aria-label={`${getCardName(sel)} · ${t("deck.editArtwork")}`}
-                    onClick={() => setArtPickerCard(sel)}
-                  >
-                    {t("deck.editArtwork")}
-                  </Button>
-                ) : null}
+      </div>
+
+      {sel ? (
+        <CardDetailDrawer
+          key={sel}
+          cardId={sel}
+          format={format}
+          artId={
+            boundedPool
+              ? (chosenArt[sel] ?? arts[sel]?.[0] ?? boundedPool.pulls.find((pull) => pull.cardId === sel)?.artId)
+              : (chosenArt[sel] ?? findCardArtForLanguage({ cardId: sel, language })?.artId ?? arts[sel]?.[0])
+          }
+          ownedLimit={boundedPool ? copyLimit(sel) : undefined}
+          allowedArtIds={boundedPool?.pulls
+            .filter((pull) => pull.cardId === sel)
+            .map((pull) => pull.artId ?? pull.cardId)}
+          onArtChange={(artId) => {
+            setChosenArt((previous) => ({ ...previous, [sel]: artId }));
+          }}
+          onArtApply={
+            !boundedPool && selectedCount > 0 && getCardArts(sel).length > 1
+              ? (artId) => applyArt(sel, artId, "all")
+              : undefined
+          }
+          onClose={() => setSel(null)}
+          footer={
+            <div className="deck-drawer-actions">
+              {selectedCount > 0 ? (
+                <div className="deck-drawer-count">
+                  <span>{t("deck.inDeck")}</span>
+                  <DeckStepper
+                    name={getCardName(sel)}
+                    count={selectedCount}
+                    addDisabled={selectedAtMax}
+                    removeDisabled={boundedPool?.disabled}
+                    onAdd={() => add(sel)}
+                    onRemove={() => remove(sel)}
+                  />
+                </div>
+              ) : (
+                <Button full icon={Icons.Plus} disabled={selectedAtMax} onClick={() => add(sel)}>
+                  {copyLimit(sel) === 0 ? t("common.banned") : t("deck.addToDeck")}
+                </Button>
+              )}
+              {!boundedPool && selectedCount > 0 ? (
+                <Button
+                  full
+                  variant="secondary"
+                  disabled={!canAddSide(sel)}
+                  onClick={() => {
+                    addSide(sel);
+                    remove(sel);
+                  }}
+                >
+                  {t("deck.moveToSide")}
+                </Button>
+              ) : null}
+              {!boundedPool && side[sel] ? (
+                <Button
+                  full
+                  variant="secondary"
+                  disabled={selectedAtMax}
+                  onClick={() => {
+                    add(sel);
+                    removeSide(sel);
+                  }}
+                >
+                  {t("deck.moveFromSide")}
+                </Button>
+              ) : null}
+              {!boundedPool && selectedCount > 0 && getCardArts(sel).length > 1 ? (
+                <Button
+                  full
+                  variant="secondary"
+                  icon={Icons.Palette}
+                  aria-label={`${getCardName(sel)} · ${t("deck.editArtwork")}`}
+                  onClick={() => setArtPickerCard(sel)}
+                >
+                  {t("deck.editArtwork")}
+                </Button>
+              ) : null}
+              {!boundedPool ? (
                 <Button
                   full
                   variant={coverCardId === sel ? "secondary" : "ghost"}
@@ -680,12 +796,11 @@ export function DeckEditor({
                 >
                   {coverCardId === sel ? t("deck.coverCard") : t("deck.setAsCover")}
                 </Button>
-              </div>
-            }
-          />
-        ) : null}
-      </div>
-
+              ) : null}
+            </div>
+          }
+        />
+      ) : null}
       <button
         type="button"
         className="deck-info-trigger"
@@ -698,7 +813,7 @@ export function DeckEditor({
         aria-label={[
           t("redesign.decks.editor.openSheet"),
           shownName,
-          `${t("deck.main")} ${mainCount}/${MAIN_TARGET}`,
+          `${t("deck.main")} ${mainCount}/${mainTarget}`,
           `${t("deck.egg")} ${eggCount}/${EGG_TARGET}`,
         ].join(" · ")}
         title={t("redesign.decks.editor.openSheetHint")}
@@ -713,10 +828,12 @@ export function DeckEditor({
           />
         </span>
         <span className="deck-info-trigger__text">
-          <span className="deck-info-trigger__title">{shownName}</span>
+          <span className="deck-info-trigger__title">
+            {boundedPool ? t("redesign.decks.editor.openSheet") : shownName}
+          </span>
           <span className="deck-info-trigger__counts">
             <span data-done={validMain}>
-              {t("deck.main")} {mainCount}/{MAIN_TARGET}
+              {t("deck.main")} {mainCount}/{mainTarget}
             </span>
             <span aria-hidden="true">·</span>
             <span data-done={eggCount === EGG_TARGET}>
@@ -725,7 +842,7 @@ export function DeckEditor({
           </span>
           <span
             className="deck-info-trigger__progress"
-            style={{ "--deck-progress": `${Math.min(100, (mainCount / MAIN_TARGET) * 100)}%` } as CSSProperties}
+            style={{ "--deck-progress": `${Math.min(100, (mainCount / mainTarget) * 100)}%` } as CSSProperties}
           >
             <span />
           </span>
@@ -735,6 +852,8 @@ export function DeckEditor({
           {t("redesign.decks.editor.openSheet")}
         </span>
       </button>
+
+      {boundedPool?.primaryAction ? <div className="deck-bounded-action">{boundedPool.primaryAction}</div> : null}
 
       {artPickerCard ? (
         <DeckArtworkPicker
@@ -758,6 +877,6 @@ export function DeckEditor({
           onClose={() => setChoosingCover(false)}
         />
       ) : null}
-    </main>
+    </Root>
   );
 }

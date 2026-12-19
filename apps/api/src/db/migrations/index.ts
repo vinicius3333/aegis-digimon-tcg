@@ -1,3 +1,6 @@
+import { sealedTournaments } from "#api/db/migrations/076-sealed-tournaments";
+import { privateSealedResults } from "#api/db/migrations/075-private-sealed-results";
+import { privateSealed } from "#api/db/migrations/074-private-sealed";
 import { voidOutageResults } from "#api/db/migrations/069-void-outage-results";
 import { tournamentDiscordGuild } from "#api/db/migrations/048-tournament-discord-guild";
 import { slimDeckMatchLedger } from "#api/db/migrations/049-slim-deck-match-ledger";
@@ -151,4 +154,7 @@ export const migrations: readonly Migration[] = [
   deckFolder,
   communityDeckComments,
   personalMatchupIndex,
+  privateSealed,
+  privateSealedResults,
+  sealedTournaments,
 ];
