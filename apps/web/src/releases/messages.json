@@ -1,4 +1,34 @@
 {
+  "releases.1.91.0-beta.summary": {
+    "en": "Sealed format: open boosters and build a deck from your pool, in private BO3 matches and Swiss tournaments.",
+    "pt-BR": "Formato Selado: abra boosters e monte um deck com o seu pool, em partidas privadas MD3 e torneios suíços.",
+    "es": "Formato Sellado: abre sobres y arma un mazo con tu reserva, en partidas privadas al mejor de 3 y torneos suizos.",
+    "it": "Formato Sealed: apri le buste e costruisci un mazzo con il tuo pool, in partite private al meglio di 3 e tornei svizzeri."
+  },
+  "releases.1.91.0-beta.feature.sealedPrivate": {
+    "en": "Private Match → Card pool & rules → Sealed Format starts an invitation-only best-of-3. Both players open boosters and build a 40-card deck from the cards they opened, and can change it between games.",
+    "pt-BR": "Partida privada → Cartas e regras → Formato Selado inicia uma MD3 só por convite. Os dois jogadores abrem boosters e montam um deck de 40 cartas com as cartas que abriram, e podem alterá-lo entre os jogos.",
+    "es": "Partida privada → Cartas y reglas → Formato Sellado inicia un mejor de 3 solo por invitación. Ambos jugadores abren sobres y arman un mazo de 40 cartas con las cartas que abrieron, y pueden cambiarlo entre partidas.",
+    "it": "Partita privata → Carte e regole → Formato Sealed avvia un meglio di 3 solo su invito. Entrambi i giocatori aprono le buste e costruiscono un mazzo da 40 carte con le carte aperte, e possono modificarlo tra una partita e l'altra."
+  },
+  "releases.1.91.0-beta.feature.sealedSwiss": {
+    "en": "Swiss tournaments can use the Sealed format: each player keeps their pool for the whole event, gets ready with a deck, and plays BO3 rounds with standings.",
+    "pt-BR": "Torneios suíços podem usar o formato Selado: cada jogador mantém seu pool durante todo o evento, confirma um deck e joga rodadas MD3 com classificação.",
+    "es": "Los torneos suizos pueden usar el formato Sellado: cada jugador conserva su reserva durante todo el evento, confirma un mazo y juega rondas al mejor de 3 con clasificación.",
+    "it": "I tornei svizzeri possono usare il formato Sealed: ogni giocatore tiene il suo pool per tutto l'evento, conferma un mazzo e gioca turni al meglio di 3 con classifica."
+  },
+  "releases.1.91.0-beta.fix.omnimonIncursion": {
+    "en": "Omnimon Incursion can play [Omnimon] from under a [King Drasil_7D6] in the breeding area.",
+    "pt-BR": "Omnimon Incursion pode jogar [Omnimon] de baixo de um [King Drasil_7D6] na área de criação.",
+    "es": "Omnimon Incursion puede jugar [Omnimon] desde debajo de un [King Drasil_7D6] en el área de crianza.",
+    "it": "Omnimon Incursion può giocare [Omnimon] da sotto un [King Drasil_7D6] nell'area di allevamento."
+  },
+  "releases.1.91.0-beta.fix.connection": {
+    "en": "Fewer false connection errors: a match no longer shows an error while it can still reconnect, and the board stays in sync after an undo or a bot takeover.",
+    "pt-BR": "Menos erros falsos de conexão: a partida não mostra mais erro enquanto ainda pode reconectar, e o tabuleiro continua sincronizado depois de desfazer ou de o bot assumir.",
+    "es": "Menos errores de conexión falsos: la partida ya no muestra un error mientras aún puede reconectarse, y el tablero sigue sincronizado después de deshacer o de que el bot tome el control.",
+    "it": "Meno falsi errori di connessione: la partita non mostra più un errore mentre può ancora riconnettersi, e il campo resta sincronizzato dopo un annullamento o quando subentra il bot."
+  },
   "releases.1.90.0-beta.summary": {
     "en": "Deck folders, public player profiles, deck comments, playing against the bot from a replay, new EX14 cards and many new settings.",
     "pt-BR": "Pastas de decks, perfis públicos de jogador, comentários em decks, jogar contra o bot a partir de um replay, novas cartas de EX14 e várias novas configurações.",
