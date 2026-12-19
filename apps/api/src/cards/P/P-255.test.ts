@@ -13,6 +13,7 @@ const omnimonTextCost5 = "BT5-024";
 const royalKnight = "BT2-020";
 const plainLevel4 = "ST1-05";
 const kingDrasil = "BT23-072";
+const kingDrasilEgg = "BT13-007";
 const whiteDigimon = omnimon;
 const filler = "BT1-009";
 const deck = Array(10).fill(filler);
@@ -119,6 +120,22 @@ describe("P-255 Omnimon Incursion", () => {
     );
     expect(ownFieldCardIds(s)).toEqual([kingDrasil, omnimon]);
     expect(s.perm("drasil").stack).toHaveLength(0);
+    await endTurn(s, turn);
+  });
+
+  it("can play [Omnimon] from under a [King Drasil_7D6] in the breeding area", async () => {
+    const { s, turn } = await opponentAttacksSuspended(
+      {
+        battleArea: [
+          { card: cardId, as: "option" },
+          { card: royalKnight, as: "knight", suspended: true },
+        ],
+        breeding: { card: kingDrasilEgg, as: "drasil", under: [{ card: omnimon, as: "omnimon" }] },
+      },
+      "knight",
+    );
+    expect(ownFieldCardIds(s)).toEqual([omnimon]);
+    expect(s.state.players[0]!.breeding?.stack.map((card) => card.cardId)).toEqual([]);
     await endTurn(s, turn);
   });
 
