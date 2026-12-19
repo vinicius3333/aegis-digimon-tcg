@@ -1,3 +1,4 @@
+import { GameRulesPolicy } from "#shared/sealed/GameRulesPolicy";
 import { ManualCombatStage } from "#shared/manual/ManualCombatStage";
 import { GameMode } from "#shared/manual/GameMode";
 import { Schema, ArraySchema, type, view } from "@colyseus/schema";
@@ -196,4 +197,5 @@ export class GameState extends Schema {
   @type("uint32") durationSeconds = 0;
   @type("int8") continueVsBotSeat = -1;
   @type("boolean") practiceContinuation = false;
+  @type("string") rulesPolicy: GameRulesPolicy = GameRulesPolicy.CONSTRUCTED.value;
 }

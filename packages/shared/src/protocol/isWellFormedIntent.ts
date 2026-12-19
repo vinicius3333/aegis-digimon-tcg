@@ -45,6 +45,7 @@ const INTENT_FIELDS: Record<string, Record<string, FieldRule>> = {
     useBlastDigivolve: optional(flag),
     appFusionLinkInstanceId: optional(text),
   },
+  placeSealedRookie: { instanceId: text },
   hatchEgg: {},
   moveFromBreeding: { permanentId: text },
   activateEffect: { sourceInstanceId: text, effectKey: text },

@@ -6,6 +6,7 @@ describe("isWellFormedIntent", () => {
     { type: "ready" },
     { type: "mulligan", keep: true },
     { type: "playCard", instanceId: "a" },
+    { type: "placeSealedRookie", instanceId: "a" },
     {
       type: "playCard",
       instanceId: "a",
@@ -37,6 +38,10 @@ describe("isWellFormedIntent", () => {
     { type: 7 },
     { type: "mulligan" },
     { type: "playCard" },
+    { type: "placeSealedRookie" },
+    { type: "placeSealedRookie", instanceId: null },
+    { type: "placeSealedRookie", instanceId: 7 },
+    { type: "placeSealedRookie", instanceId: [] },
     { type: "playCard", instanceId: "a", digiXros: ["b", "c"] },
     { type: "playCard", instanceId: "a", digiXros: { materialInstanceIds: "b" } },
     { type: "playCard", instanceId: "a", digiXros: { materialInstanceIds: ["b"], expanderPermanentIds: "t" } },
