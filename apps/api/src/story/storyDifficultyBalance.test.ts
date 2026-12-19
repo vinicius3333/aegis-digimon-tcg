@@ -41,7 +41,7 @@ async function getPlayerWinRate(battleIds: readonly string[]): Promise<number> {
   for (const battleId of battleIds) {
     for (let seed = 1; seed <= seedsPerBattle; seed++) {
       const fixture = getStoryScenario(battleId)!;
-      shuffleStoryDecks({ fixture, seed });
+      shuffleStoryDecks({ fixture, seed, randomKey: "a".repeat(64) });
       const difficulty = getStoryBattleDifficulty({ battleId })!;
       const playerDeck = getStorySeatDeck({ fixture, seat: 0 });
       const opponentDeck = getStorySeatDeck({ fixture, seat: 1 });

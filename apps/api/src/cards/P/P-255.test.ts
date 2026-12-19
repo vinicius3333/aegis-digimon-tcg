@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getCardDefinition } from "@aegis/shared";
 import { runtimeCompiledCard } from "#api/engine/effects/interpreter";
 import { advance } from "#api/engine/testkit/advance";
-import { assertNoLoudGap, settle, setupEngine, type EngineSetup, type PlayerSpec } from "#api/engine/testkit/harness";
+import { assertNoLoudGap, settle, setupEngine, type EngineSetup, type SeatSpec } from "#api/engine/testkit/harness";
 import { observe } from "#api/engine/testkit/observe";
 import "../index.js";
 
@@ -17,7 +17,7 @@ const whiteDigimon = omnimon;
 const filler = "BT1-009";
 const deck = Array(10).fill(filler);
 
-async function opponentAttacksSuspended(own: PlayerSpec, defender: string) {
+async function opponentAttacksSuspended(own: SeatSpec, defender: string) {
   const s = setupEngine(
     {
       0: { deck, ...own },

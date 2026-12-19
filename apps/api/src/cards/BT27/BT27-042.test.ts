@@ -346,8 +346,12 @@ describe("KingChessmon", () => {
         await settle(() => s.state.pendingDecision !== undefined || s.state.players[0]!.breeding !== undefined);
         const request = s.state.pendingDecision;
         if (request === undefined) break;
-        const candidates = request.options?.candidateInstanceIds ?? [];
-        const instanceIds = request.options?.assemblyCardId === KING ? [] : candidates.slice(0, 1);
+        const recorded = s.decisions.find(({ req }) => req.decisionId === request.decisionId)?.req;
+        if (recorded === undefined || (recorded.kind !== "selectCards" && recorded.kind !== "chooseTargets")) {
+          throw new Error("Expected the pending card-selection request");
+        }
+        const candidates = recorded.options?.candidateInstanceIds ?? [];
+        const instanceIds = recorded.options?.assemblyCardId === KING ? [] : candidates.slice(0, 1);
         const kind = request.kind === "selectCards" ? "selectCards" : "chooseTargets";
         s.engine.applyIntent(0, {
           type: "respondDecision",

@@ -2,6 +2,7 @@ import "#api/cards/BT27/BT27-072";
 import "#api/cards/BT6/BT6-064";
 import { describe, expect, it } from "vitest";
 import { Phase } from "@aegis/shared/schema/enums";
+import type { PermanentSpec, ScenarioFixture } from "#api/engine/scenario/types";
 import fixture from "#api/engine/scenarios/alliance-without-ally.fixture";
 import { setupScenario } from "#api/engine/testkit/scenario";
 import { settle, type EngineSetup } from "#api/engine/testkit/harness";
@@ -9,10 +10,13 @@ import { observe } from "#api/engine/testkit/observe";
 
 type AllyState = "missing" | "suspended" | "active";
 
-function fixtureWithAlly(allyState: AllyState) {
+function fixtureWithAlly(allyState: AllyState): ScenarioFixture {
   const [attacker, ally] = fixture.board[0]!.battleArea!;
-  const battleArea =
-    allyState === "missing" ? [attacker!] : [attacker!, { ...(ally as object), suspended: allyState === "suspended" }];
+  if (attacker === undefined || ally === undefined || typeof ally === "string") {
+    throw new Error("Expected an attacker and a permanent ally fixture");
+  }
+  const battleArea: (PermanentSpec | string)[] =
+    allyState === "missing" ? [attacker] : [attacker, { ...ally, suspended: allyState === "suspended" }];
   return { ...fixture, board: { ...fixture.board, 0: { ...fixture.board[0], battleArea } } };
 }
 
