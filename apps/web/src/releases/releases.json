@@ -1,5 +1,26 @@
 [
   {
+    "version": "1.91.0-beta",
+    "releasedAt": "2026-12-19",
+    "summaryKey": "releases.1.91.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.91.0-beta.feature.sealedPrivate"
+      },
+      {
+        "textKey": "releases.1.91.0-beta.feature.sealedSwiss"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.91.0-beta.fix.omnimonIncursion"
+      },
+      {
+        "textKey": "releases.1.91.0-beta.fix.connection"
+      }
+    ]
+  },
+  {
     "version": "1.90.0-beta",
     "releasedAt": "2026-12-19",
     "summaryKey": "releases.1.90.0-beta.summary",
