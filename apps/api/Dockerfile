@@ -46,4 +46,4 @@ COPY --from=model /models /models
 ENV AVATAR_NSFW_MODEL=/models/nsfw.onnx
 ENV PORT=2567
 EXPOSE 2567
-CMD ["node", "apps/api/dist/index.js"]
+CMD ["node", "--enable-source-maps", "apps/api/dist/index.js"]
