@@ -52,9 +52,10 @@ describe("sealed breeding guidance ownership", () => {
     expect(action?.parentElement).toBe(instruction?.parentElement);
     expect(instruction?.nextElementSibling).toBe(action);
     const panel = document.querySelector<HTMLElement>(".game-breeding-hint");
-    expect(panel?.style.display).toBe("flex");
-    expect(panel?.style.flexDirection).toBe("column");
-    expect(instruction?.getAttribute("style")).toContain("margin:0");
+    expect(panel?.classList.contains("game-breeding-hint--actions")).toBe(true);
+    const css = readFileSync(resolve(import.meta.dirname, "../style/boardZones.css"), "utf8");
+    expect(css).toMatch(/\.game-breeding-hint--actions \{\s*display: flex;\s*flex-direction: column;/);
+    expect(css).toMatch(/\.game-breeding-hint--actions > p \{\s*margin: 0;/);
   });
 
   it("removes both guidance and its actions when breeding closes", () => {

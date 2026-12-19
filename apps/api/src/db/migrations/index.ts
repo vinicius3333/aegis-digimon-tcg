@@ -1,3 +1,4 @@
+import { sealedTournaments } from "#api/db/migrations/076-sealed-tournaments";
 import { privateSealedResults } from "#api/db/migrations/075-private-sealed-results";
 import { privateSealed } from "#api/db/migrations/074-private-sealed";
 import { voidOutageResults } from "#api/db/migrations/069-void-outage-results";
@@ -155,4 +156,5 @@ export const migrations: readonly Migration[] = [
   personalMatchupIndex,
   privateSealed,
   privateSealedResults,
+  sealedTournaments,
 ];

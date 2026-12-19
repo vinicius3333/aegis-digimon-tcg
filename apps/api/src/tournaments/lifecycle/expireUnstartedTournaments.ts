@@ -23,7 +23,8 @@ export async function expireUnstartedTournaments({ accounts, participants, now }
   const expired = (
     await accounts.pool.query<{ id: string; name: string; created_by: string; starts_at: string }>(
       `SELECT id, name, created_by, starts_at FROM tournaments
-       WHERE NOT auto_start AND circuit_id IS NULL AND status IN ('registration','check_in') AND starts_at<=$1
+       WHERE NOT auto_start AND circuit_id IS NULL AND sealed_build_deadline_at IS NULL
+         AND status IN ('registration','check_in') AND starts_at<=$1
        ORDER BY starts_at, id LIMIT ${TOURNAMENTS_PER_SWEEP}`,
       [now - ORGANIZER_START_GRACE_MS],
     )

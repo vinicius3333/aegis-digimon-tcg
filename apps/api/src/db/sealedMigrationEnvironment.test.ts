@@ -41,6 +41,7 @@ it("skips every database migration body before allocating a pool when its URL is
   const database = registered.filter(({ name }) => name.startsWith("applies canonical sealed migrations on "));
   expect(database.map(({ name }) => name)).toEqual([
     "applies canonical sealed migrations on a fresh installation",
+    "applies canonical sealed migrations on an upstream 056 upgrade",
     "applies canonical sealed migrations on an upstream 057 upgrade",
     "applies canonical sealed migrations on an upstream 060 upgrade",
     "applies canonical sealed migrations on an upstream 063 upgrade",

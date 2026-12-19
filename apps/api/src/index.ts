@@ -1,4 +1,5 @@
 import { installPrivateSealedRoutes } from "#api/rooms/sealed/installPrivateSealedRoutes";
+import { sweepSealedPreparation } from "#api/tournaments/sealed/sweepSealedPreparation";
 import { createTournamentDiscordSweep } from "#api/tournaments/discord/createTournamentDiscordSweep";
 import { createTournamentResultSweep } from "#api/tournaments/results/createTournamentResultSweep";
 import { createTournamentCircuitSweep } from "#api/tournaments/circuits/createTournamentCircuitSweep";
@@ -303,6 +304,11 @@ async function runSweeps(now: number): Promise<number> {
     [
       "expire_unstarted",
       () => expireUnstartedTournaments({ accounts: accountStore, participants: participantStore, now }),
+    ],
+    [
+      "sealed_preparation",
+      () =>
+        sweepSealedPreparation({ accounts: accountStore, participants: participantStore, swiss: swissProgram, now }),
     ],
     ["swiss", () => swissProgram.sweepOpenTournaments(now)],
     ["top_cut", () => topCutProgram.sweepFrozenSwissPhases(now)],

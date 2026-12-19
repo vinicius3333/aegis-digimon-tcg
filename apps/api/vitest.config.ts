@@ -30,7 +30,12 @@ const batchCards = process.env.TEST_BATCH_CARDS === "1" && !process.env.FAST && 
 const exclude = [
   ...(process.env.SEALED_TEST_DATABASE_URL !== undefined
     ? []
-    : globSync("src/rooms/sealed/*.test.ts").filter((file) => !file.endsWith("/sealedMigrationCoexistence.test.ts"))),
+    : [
+        "src/tournaments/sealed/sealedLifecycle.test.ts",
+        ...globSync("src/rooms/sealed/*.test.ts").filter(
+          (file) => !file.endsWith("/sealedMigrationCoexistence.test.ts"),
+        ),
+      ]),
   ...configDefaults.exclude,
   ...(process.env.FAST ? heavySuites : []),
   ...(process.env.POSTGRES_TESTS === "1" ? [] : [postgresLane]),
