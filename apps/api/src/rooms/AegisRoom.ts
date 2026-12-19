@@ -67,6 +67,7 @@ import { TournamentSpectatorStore } from "#api/tournaments/spectators/Tournament
 import type { AccountPreferences } from "#api/accounts/AccountStore";
 import { RollbackHistory } from "#api/rooms/RollbackHistory";
 import { RollbackKind, ROLLBACK_CHANNEL, ROLLBACK_RESET_CHANNEL } from "@aegis/shared/protocol/RollbackKind";
+import { replaceStateContinuingRefIds } from "#api/rooms/replaceStateContinuingRefIds";
 import { CONTINUE_VS_BOT_CHANNEL } from "@aegis/shared/protocol/continueVsBotChannel";
 import { LIVE_MATCH_SPECTATOR_LIMIT, type LiveMatch } from "@aegis/shared/protocol/LiveMatch";
 import type { GameEngineHooks } from "#api/engine/gameEngine/types";
@@ -4903,7 +4904,7 @@ export class AegisRoom extends Room<{
       restored.stateVersion = version;
       this.engine = rebuilt.engine;
       this.engine.reuseUnchangedContinuousRecomputes = liveContinuousRecomputeReuse;
-      this.setState(restored);
+      replaceStateContinuingRefIds({ room: this, state: restored });
       this.engineEvents = rebuilt.engineEvents;
       this.matchClock?.rebindAfterRollback(restored, previous, performance.now());
       this.pendingDecisionRequest = rebuilt.pendingRequest;
