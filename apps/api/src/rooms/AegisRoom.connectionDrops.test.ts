@@ -3,6 +3,7 @@ import { CloseCode, type Client } from "colyseus";
 import { CONNECTION_REPORT_CHANNEL } from "@aegis/shared/protocol/ConnectionReport";
 import { AegisRoom } from "#api/rooms/AegisRoom";
 import type { ConnectionDropStore } from "#api/connections/ConnectionDropStore";
+import { apiSentry } from "#api/diagnostics/apiSentry";
 
 type DropRecorder = Pick<ConnectionDropStore, "recordDrop" | "resolveDrop" | "recordClientReport">;
 
@@ -107,6 +108,27 @@ describe("connection drop history in a room", () => {
 
     expect(room.drops.resolveDrop).toHaveBeenCalledWith(expect.objectContaining({ id: 7, outcome: "expired" }));
     expect(room.drops.recordClientReport).not.toHaveBeenCalled();
+  });
+
+  it("reports an expired seat only when a network drop ended a running match", async () => {
+    const report = vi.spyOn(apiSentry, "reportExpiredReconnect").mockImplementation(() => {});
+    const expire = (room: AegisRoom) => {
+      room.allowReconnection = vi.fn<() => Promise<Client>>(async () => {
+        throw new Error("grace expired");
+      }) as unknown as AegisRoom["allowReconnection"];
+    };
+    const departed = createSeatedRoom();
+    Reflect.set(departed.room, "matchStartRequested", true);
+    expire(departed.room);
+    await departed.room.onLeave(departed.dropped, CloseCode.GOING_AWAY);
+    expect(report).not.toHaveBeenCalled();
+
+    const disconnected = createSeatedRoom();
+    Reflect.set(disconnected.room, "matchStartRequested", true);
+    expire(disconnected.room);
+    await disconnected.room.onLeave(disconnected.dropped, CloseCode.ABNORMAL_CLOSURE);
+    expect(report).toHaveBeenCalledWith(expect.objectContaining({ closeCode: CloseCode.ABNORMAL_CLOSURE }));
+    report.mockRestore();
   });
 
   it("does not record a consented leave", async () => {

@@ -2978,15 +2978,16 @@ export class AegisRoom extends Room<{
       this.debug(
         `[AegisRoom] reconnect grace elapsed sessionId=${client.sessionId} seat=${seat} closeCode=${code} offlineMs=${offlineMs}`,
       );
-      apiSentry.reportExpiredReconnect({
-        closeCode: code,
-        offlineMs,
-        graceSeconds,
-        matchStarted: this.matchStartRequested,
-        vsBot: this.isBotRoom,
-        roomId: this.roomId,
-        matchId: this.state.matchLogId,
-      });
+      if (incidentEligible)
+        apiSentry.reportExpiredReconnect({
+          closeCode: code,
+          offlineMs,
+          graceSeconds,
+          matchStarted: this.matchStartRequested,
+          vsBot: this.isBotRoom,
+          roomId: this.roomId,
+          matchId: this.state.matchLogId,
+        });
       this.privateSealedSeats.delete(client.sessionId);
       this.resolveConnectionDrop(drop, ConnectionDropOutcome.EXPIRED.value);
       this.seatByClient.delete(client.sessionId);

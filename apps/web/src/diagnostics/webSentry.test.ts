@@ -63,6 +63,7 @@ it("only sends code locations, match context and typed connectivity details", as
     hiddenAtDrop: false,
     onlineAtDrop: true,
   });
+  webSentry.reconnectFailed({ roomId: "room-finished", gameOver: true, attempts: 1, closeCode: 1006 });
   webSentry.connectionLatency({
     roomId: "room-5",
     pingCount: 12,
@@ -105,6 +106,7 @@ it("only sends code locations, match context and typed connectivity details", as
   const chunkFailure = send.mock.calls.find(([, options]) => String(options?.body).includes("chunk_load_failed"));
   expect(String(chunkFailure?.[1]?.body)).toContain('"level":"warning"');
   expect(bodies).not.toContain("ResizeObserver");
+  expect(bodies).not.toContain("room-finished");
   expect(bodies).toContain('"attempts":4');
   expect(bodies).toContain('"close_code":"1006"');
   expect(bodies).toContain('"hidden_at_drop":"false"');
