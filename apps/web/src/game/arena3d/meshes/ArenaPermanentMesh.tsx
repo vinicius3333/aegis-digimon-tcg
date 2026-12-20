@@ -42,6 +42,8 @@ function createSample(): ArenaCardMotionSample {
   return { offsetX: 0, offsetZ: 0, lift: 0, tilt: 0, roll: 0, spin: 0, scale: 1, flash: 0 };
 }
 
+const RESTING_SAMPLE = createSample();
+
 function hideMeshes(meshes: readonly (Mesh | null | undefined)[]) {
   for (const mesh of meshes) {
     if (mesh) {
@@ -62,6 +64,7 @@ function ArenaPermanentMeshView({
   reducedMotion,
 }: Props) {
   const top = useRef<Mesh | null>(null);
+  const previousTop = useRef<Mesh | null>(null);
   const sources = useRef<(Mesh | null)[]>([]);
   const links = useRef<(Mesh | null)[]>([]);
   const shadow = useRef<Mesh>(null);
@@ -93,6 +96,20 @@ function ArenaPermanentMeshView({
   useFrame((state, delta) => {
     const tracked = field.permanents.get(id);
     const all = [top.current, ...sources.current, ...links.current, shadow.current, glow.current];
+    if (tracked?.hidden && previousTop.current) {
+      hideMeshes(all);
+      placeArenaCardMesh({
+        mesh: previousTop.current,
+        pose: tracked.top,
+        motion: RESTING_SAMPLE,
+        height: CARD_FLOOR_HEIGHT,
+      });
+      const material = previousTop.current.material as ShaderMaterial;
+      material.uniforms.uFrameColor!.value.copy(frameColors[tracked.side]);
+      material.uniforms.uFrameStrength!.value = TOP_FRAME_STRENGTH;
+      return;
+    }
+    hideMeshes([previousTop.current]);
     if (!tracked || tracked.hidden || !top.current) {
       hideMeshes(all);
       return;
@@ -218,6 +235,15 @@ function ArenaPermanentMeshView({
           }}
         />
       ))}
+      {card.previousTopUrls ? (
+        <ArenaCardFace
+          urls={card.previousTopUrls}
+          cache={cache}
+          registerMesh={(mesh) => {
+            previousTop.current = mesh;
+          }}
+        />
+      ) : null}
       <ArenaCardFace
         urls={card.topUrls}
         cache={cache}

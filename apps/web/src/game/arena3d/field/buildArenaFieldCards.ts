@@ -18,12 +18,15 @@ export function buildArenaFieldCards({ permanents, backUrl }: Params): ReadonlyM
     if (!permanent?.topCard) {
       continue;
     }
+    const stack = Array.from(permanent.stack ?? []);
+    const previousTop = stack.at(-1);
     cards.set(permanent.permanentId, {
       topUrls: buildInstanceUrls(permanent.topCard, backUrl),
-      sourceUrls: Array.from(permanent.stack ?? [], (card) => buildInstanceUrls(card, backUrl)).slice(
-        0,
-        ARENA_VISIBLE_SOURCE_LIMIT,
-      ),
+      ...(previousTop ? { previousTopUrls: buildInstanceUrls(previousTop, backUrl) } : {}),
+      sourceUrls: stack
+        .slice(-ARENA_VISIBLE_SOURCE_LIMIT)
+        .reverse()
+        .map((card) => buildInstanceUrls(card, backUrl)),
       linkUrls: Array.from(permanent.linked ?? [], (card) => buildInstanceUrls(card, backUrl)),
     });
   }
