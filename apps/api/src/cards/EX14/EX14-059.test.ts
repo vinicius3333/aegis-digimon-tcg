@@ -121,48 +121,56 @@ it("Lilithmon asks for its play in one hand and trash dialog even with a single 
   });
 });
 
-it("Lilithmon picks both battling Digimon in one selection", async () => {
-  const s = setupEngine({
-    0: { battleArea: [{ card: "EX14-059", as: "host" }], hand: [{ card: "EX14-039", as: "tsukaimon" }] },
-    1: {
-      battleArea: [
-        { card: "BT1-013", as: "strong" },
-        { card: "BT1-009", as: "weak" },
-      ],
-    },
-  });
-  await s.ready();
-  void advance(s.engine).fire(EffectTiming.OnPlay, s.perm("host"));
-  const answer = async (kind: string, response: object) => {
-    await settle(() => s.state.pendingDecision?.kind === kind);
-    s.engine.applyIntent(0, {
-      type: "respondDecision",
-      decisionId: s.decisions.at(-1)!.req.decisionId,
-      response: { kind, ...response },
-    } as never);
-  };
-  await answer("optional", { accept: true });
-  await answer("selectCards", { instanceIds: [s.inst("tsukaimon").instanceId] });
-  for (;;) {
-    await settle(() => s.state.pendingDecision !== undefined);
-    const pending = s.decisions.at(-1)!.req;
-    if (pending.kind === "chooseTargets" && pending.options?.min === 2) break;
-    const response =
-      pending.kind === "optional"
-        ? { kind: "optional", accept: pending.promptText.includes("battle") }
-        : pending.kind === "orderTriggers"
-          ? { kind: "orderTriggers", triggerKeys: pending.options?.triggerKeys ?? [] }
-          : { kind: pending.kind, instanceIds: [] };
-    s.engine.applyIntent(0, { type: "respondDecision", decisionId: pending.decisionId, response } as never);
-    await settle(() => s.state.pendingDecision?.decisionId !== pending.decisionId);
-  }
-  const battle = s.decisions.at(-1)!.req;
-  expect(battle.options).toMatchObject({ min: 2, max: 2 });
-  s.engine.applyIntent(0, {
-    type: "respondDecision",
-    decisionId: battle.decisionId,
-    response: { kind: "chooseTargets", instanceIds: [s.perm("strong").permanentId, s.perm("weak").permanentId] },
-  });
-  await settle(() => s.state.players[1]!.battleArea.length === 1);
-  expect(s.state.players[1]!.battleArea.map((p) => p.topCard.cardId)).toEqual(["BT1-013"]);
-});
+it.each([true, false])(
+  "Lilithmon picks both battling Digimon in one cancellable selection (battles=%s)",
+  async (battles) => {
+    const s = setupEngine({
+      0: { battleArea: [{ card: "EX14-059", as: "host" }], hand: [{ card: "EX14-039", as: "tsukaimon" }] },
+      1: {
+        battleArea: [
+          { card: "BT1-013", as: "strong" },
+          { card: "BT1-009", as: "weak" },
+        ],
+      },
+    });
+    await s.ready();
+    void advance(s.engine).fire(EffectTiming.OnPlay, s.perm("host"));
+    const answer = async (kind: string, response: object) => {
+      await settle(() => s.state.pendingDecision?.kind === kind);
+      s.engine.applyIntent(0, {
+        type: "respondDecision",
+        decisionId: s.decisions.at(-1)!.req.decisionId,
+        response: { kind, ...response },
+      } as never);
+    };
+    await answer("optional", { accept: true });
+    await answer("selectCards", { instanceIds: [s.inst("tsukaimon").instanceId] });
+    for (;;) {
+      await settle(() => s.state.pendingDecision !== undefined);
+      const pending = s.decisions.at(-1)!.req;
+      if (pending.kind === "chooseTargets" && pending.options?.min === 2) break;
+      const response =
+        pending.kind === "optional"
+          ? { kind: "optional", accept: pending.promptText.includes("battle") }
+          : pending.kind === "orderTriggers"
+            ? { kind: "orderTriggers", triggerKeys: pending.options?.triggerKeys ?? [] }
+            : { kind: pending.kind, instanceIds: [] };
+      s.engine.applyIntent(0, { type: "respondDecision", decisionId: pending.decisionId, response } as never);
+      await settle(() => s.state.pendingDecision?.decisionId !== pending.decisionId);
+    }
+    const battle = s.decisions.at(-1)!.req;
+    expect(battle.options).toMatchObject({ min: 2, max: 2, canCancelActivation: true });
+    const instanceIds = battles ? [s.perm("strong").permanentId, s.perm("weak").permanentId] : [];
+    expect(
+      s.engine.applyIntent(0, {
+        type: "respondDecision",
+        decisionId: battle.decisionId,
+        response: { kind: "chooseTargets", instanceIds },
+      }),
+    ).toEqual({ ok: true });
+    await settle(() => s.state.pendingDecision?.decisionId !== battle.decisionId);
+    expect(s.state.players[1]!.battleArea.map((p) => p.topCard.cardId)).toEqual(
+      battles ? ["BT1-013"] : ["BT1-013", "BT1-009"],
+    );
+  },
+);
