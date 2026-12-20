@@ -202,6 +202,7 @@ function buildSeatScopedApi(
       const cancellation = ctx.optionalActivationCancellation;
       const canCancelActivation =
         asksController && cancellation?.available === true && (ctx.payingCostDepth ?? 0) === 0;
+      const cancelsExactPick = min > 1 && min === opts.max && backsOutOfAcceptedOptional(ctx);
       if (declinedByPreset(ctx, min)) return [];
       const response = await manager.request({
         seat: resolveSeat(ctx),
@@ -228,7 +229,7 @@ function buildSeatScopedApi(
           ...provenance(ctx),
           ...backOutPurpose(min, opts.min),
           ...(opts.canReturnToConfirmation ? { canReturnToConfirmation: true } : {}),
-          ...(canCancelActivation ? { canCancelActivation: true } : {}),
+          ...(canCancelActivation || cancelsExactPick ? { canCancelActivation: true } : {}),
           ...(asksController && ctx.payingDeclinableCost === true ? { declinesCost: true } : {}),
         },
       });
@@ -305,6 +306,7 @@ function buildSeatScopedApi(
           ...provenance(ctx),
           ...(selectionGoal === undefined ? {} : { selectionGoal }),
           ...(opts.promptKey !== undefined ? { promptKey: opts.promptKey } : {}),
+          ...(ctx.selectionSourceZones !== undefined ? { sourceZones: [...ctx.selectionSourceZones] } : {}),
           ...backOutPurpose(min, opts.min),
           ...(asksController && ctx.payingDeclinableCost === true ? { declinesCost: true } : {}),
         },

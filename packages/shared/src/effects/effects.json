@@ -258357,5 +258357,448 @@
     ],
     "coverage": "full",
     "residual": []
+  },
+  "EX14-004": {
+    "effects": [
+      {
+        "trigger": "AllTurns",
+        "frequency": "OncePerTurn",
+        "isInherited": true,
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "onDeletionOf",
+            "sourceFilter": { "controller": "mine", "excludeSelf": true, "kind": ["Digimon"] },
+            "actions": [
+              { "kind": "Draw", "controller": "mine", "amount": 1 },
+              {
+                "kind": "Trash",
+                "effectTextPart": "trash 1 card in your hand.",
+                "target": { "filter": { "controller": "mine", "zone": "hand" }, "count": 1 }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "coverage": "full",
+    "residual": []
+  },
+  "EX14-039": {
+    "effects": [
+      {
+        "trigger": "OnPlay",
+        "actions": [
+          {
+            "kind": "RevealAdd",
+            "revealCount": 3,
+            "add": [
+              {
+                "effectTextPart": "Add 1 card with [Lilithmon] in its text",
+                "filter": {
+                  "controllerDefault": "mine",
+                  "nameOrTrait": [{ "tokens": ["Lilithmon"], "match": "text" }]
+                },
+                "count": 1,
+                "to": "hand"
+              },
+              {
+                "effectTextPart": "1 card with the [Wizard], [Dark Animal], [Fallen Angel] or [Lust] trait among them to the hand.",
+                "filter": {
+                  "controllerDefault": "mine",
+                  "nameOrTrait": [{ "tokens": ["Wizard", "Dark Animal", "Fallen Angel", "Lust"], "match": "trait" }]
+                },
+                "count": 1,
+                "to": "hand"
+              }
+            ],
+            "rest": "deckBottom"
+          },
+          {
+            "kind": "Trash",
+            "effectTextPart": "Then, trash 1 card in your hand.",
+            "target": { "filter": { "controller": "mine", "zone": "hand" }, "count": 1 }
+          }
+        ]
+      },
+      {
+        "trigger": "AllTurns",
+        "frequency": "OncePerTurn",
+        "isInherited": true,
+        "actions": [
+          {
+            "kind": "Replacement",
+            "event": "wouldLeavePlay",
+            "mode": "prevent",
+            "leaveCause": "otherThanYourEffect",
+            "sourceFilter": {
+              "isSelfRef": true,
+              "nameOrTrait": [
+                { "tokens": ["Lilithmon"], "match": "name" },
+                { "tokens": ["Fallen Angel", "Lust"], "match": "trait" }
+              ]
+            },
+            "actions": [],
+            "cost": {
+              "kind": "deleteOwn",
+              "target": { "filter": { "controller": "mine", "excludeSelf": true, "kind": ["Digimon"] }, "count": 1 },
+              "raw": "by deleting 1 of your other Digimon"
+            },
+            "raw": "When this Digimon with [Lilithmon] in its name or the [Fallen Angel] or [Lust] trait would leave the battle area other than by your effects, by deleting 1 of your other Digimon, it doesn't leave"
+          }
+        ]
+      }
+    ],
+    "coverage": "full",
+    "residual": []
+  },
+  "EX14-044": {
+    "effects": [
+      { "trigger": "Static", "actions": [], "keywords": [{ "keyword": "Retaliation" }] },
+      {
+        "trigger": "OnPlay",
+        "actions": [
+          {
+            "kind": "Suspend",
+            "effectTextPart": "Suspend 1 of your opponent's Digimon.",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 }
+          },
+          {
+            "kind": "Restrict",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
+            "restriction": "unsuspendDuringOwnUnsuspendPhase",
+            "duration": "untilOpponentNextUnsuspendPhase",
+            "cost": {
+              "kind": "trash",
+              "target": { "filter": { "zone": "hand", "controller": "mine" }, "count": 1 },
+              "raw": "by trashing 1 card in your hand"
+            },
+            "optional": true,
+            "raw": "1 of their Digimon can't unsuspend in their next unsuspend phase"
+          }
+        ]
+      },
+      {
+        "trigger": "OnDeletion",
+        "actions": [
+          {
+            "kind": "Suspend",
+            "effectTextPart": "Suspend 1 of your opponent's Digimon.",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 }
+          },
+          {
+            "kind": "Restrict",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
+            "restriction": "unsuspendDuringOwnUnsuspendPhase",
+            "duration": "untilOpponentNextUnsuspendPhase",
+            "cost": {
+              "kind": "trash",
+              "target": { "filter": { "zone": "hand", "controller": "mine" }, "count": 1 },
+              "raw": "by trashing 1 card in your hand"
+            },
+            "optional": true,
+            "raw": "1 of their Digimon can't unsuspend in their next unsuspend phase"
+          }
+        ]
+      },
+      {
+        "trigger": "AllTurns",
+        "frequency": "OncePerTurn",
+        "isInherited": true,
+        "actions": [
+          {
+            "kind": "Replacement",
+            "event": "wouldLeavePlay",
+            "mode": "prevent",
+            "leaveCause": "otherThanYourEffect",
+            "sourceFilter": {
+              "isSelfRef": true,
+              "nameOrTrait": [
+                { "tokens": ["Lilithmon"], "match": "name" },
+                { "tokens": ["Fallen Angel", "Lust"], "match": "trait" }
+              ]
+            },
+            "actions": [],
+            "cost": {
+              "kind": "deleteOwn",
+              "target": { "filter": { "controller": "mine", "excludeSelf": true, "kind": ["Digimon"] }, "count": 1 },
+              "raw": "by deleting 1 of your other Digimon"
+            },
+            "raw": "When this Digimon with [Lilithmon] in its name or the [Fallen Angel] or [Lust] trait would leave the battle area other than by your effects, by deleting 1 of your other Digimon, it doesn't leave"
+          }
+        ]
+      }
+    ],
+    "coverage": "full",
+    "residual": [],
+    "digivolutionRequirement": [{ "level": 3, "traits": ["Mammal", "Lust"], "cost": 2, "isAlternate": true }]
+  },
+  "EX14-052": {
+    "effects": [
+      {
+        "trigger": "WhenDigivolving",
+        "frequency": "OncePerTurn",
+        "sharedUseKey": "lady-devimon-trash-play",
+        "actions": [
+          {
+            "kind": "PlayWithoutCost",
+            "target": {
+              "filter": {
+                "controller": "mine",
+                "playCostLte": 4,
+                "nameOrTrait": [{ "tokens": ["Mammal", "Lust"], "match": "trait" }]
+              },
+              "count": 1
+            },
+            "from": ["trash"],
+            "payCost": false,
+            "cost": {
+              "kind": "trash",
+              "target": { "filter": { "zone": "hand", "controller": "mine" }, "count": 1 },
+              "raw": "By trashing 1 card in your hand"
+            },
+            "optional": true,
+            "abortOnDecline": true
+          }
+        ]
+      },
+      {
+        "trigger": "WhenAttacking",
+        "frequency": "OncePerTurn",
+        "sharedUseKey": "lady-devimon-trash-play",
+        "actions": [
+          {
+            "kind": "PlayWithoutCost",
+            "target": {
+              "filter": {
+                "controller": "mine",
+                "playCostLte": 4,
+                "nameOrTrait": [{ "tokens": ["Mammal", "Lust"], "match": "trait" }]
+              },
+              "count": 1
+            },
+            "from": ["trash"],
+            "payCost": false,
+            "cost": {
+              "kind": "trash",
+              "target": { "filter": { "zone": "hand", "controller": "mine" }, "count": 1 },
+              "raw": "By trashing 1 card in your hand"
+            },
+            "optional": true,
+            "abortOnDecline": true
+          }
+        ]
+      },
+      {
+        "trigger": "AllTurns",
+        "frequency": "OncePerTurn",
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "whenPlayed",
+            "sourceFilter": { "controller": "mine", "kind": ["Digimon", "Tamer"] },
+            "actions": [
+              {
+                "kind": "Delete",
+                "effectTextPart": "you may delete 1 of your opponent's level 4 or lower Digimon.",
+                "target": {
+                  "filter": {
+                    "controller": "opponent",
+                    "kind": ["Digimon"],
+                    "levelComparison": { "op": "lte", "value": 4 }
+                  },
+                  "count": 1
+                },
+                "optional": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "trigger": "OpponentsTurn",
+        "frequency": "OncePerTurn",
+        "isInherited": true,
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "onDeletionOf",
+            "sourceFilter": { "controllerDefault": "any", "excludeSelf": true, "kind": ["Digimon"] },
+            "actions": [
+              {
+                "kind": "PlayWithoutCost",
+                "target": {
+                  "filter": {
+                    "controller": "mine",
+                    "kind": ["Digimon"],
+                    "levelComparison": { "op": "lte", "value": 4 },
+                    "nameOrTrait": [
+                      { "tokens": ["Lilithmon"], "match": "text" },
+                      { "tokens": ["Lust"], "match": "trait" }
+                    ]
+                  },
+                  "count": 1
+                },
+                "from": ["trash"],
+                "payCost": false,
+                "optional": true
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "coverage": "full",
+    "residual": []
+  },
+  "EX14-059": {
+    "effects": [
+      {
+        "trigger": "OnPlay",
+        "frequency": "OncePerTurn",
+        "sharedUseKey": "lilithmon-play-lust-card",
+        "actions": [
+          {
+            "kind": "PlayWithoutCost",
+            "target": {
+              "filter": {
+                "controller": "mine",
+                "playCostLte": 5,
+                "nameOrTrait": [{ "tokens": ["Mammal", "Wizard", "Dark Animal", "Lust"], "match": "trait" }]
+              },
+              "count": 1
+            },
+            "from": ["hand", "trash"],
+            "payCost": false,
+            "showsHandAndTrash": true,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "trigger": "WhenDigivolving",
+        "frequency": "OncePerTurn",
+        "sharedUseKey": "lilithmon-play-lust-card",
+        "actions": [
+          {
+            "kind": "PlayWithoutCost",
+            "target": {
+              "filter": {
+                "controller": "mine",
+                "playCostLte": 5,
+                "nameOrTrait": [{ "tokens": ["Mammal", "Wizard", "Dark Animal", "Lust"], "match": "trait" }]
+              },
+              "count": 1
+            },
+            "from": ["hand", "trash"],
+            "payCost": false,
+            "showsHandAndTrash": true,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "trigger": "WhenAttacking",
+        "frequency": "OncePerTurn",
+        "sharedUseKey": "lilithmon-play-lust-card",
+        "actions": [
+          {
+            "kind": "PlayWithoutCost",
+            "target": {
+              "filter": {
+                "controller": "mine",
+                "playCostLte": 5,
+                "nameOrTrait": [{ "tokens": ["Mammal", "Wizard", "Dark Animal", "Lust"], "match": "trait" }]
+              },
+              "count": 1
+            },
+            "from": ["hand", "trash"],
+            "payCost": false,
+            "showsHandAndTrash": true,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "trigger": "Counter",
+        "frequency": "OncePerTurn",
+        "sharedUseKey": "lilithmon-play-lust-card",
+        "actions": [
+          {
+            "kind": "PlayWithoutCost",
+            "target": {
+              "filter": {
+                "controller": "mine",
+                "playCostLte": 5,
+                "nameOrTrait": [{ "tokens": ["Mammal", "Wizard", "Dark Animal", "Lust"], "match": "trait" }]
+              },
+              "count": 1
+            },
+            "from": ["hand", "trash"],
+            "payCost": false,
+            "showsHandAndTrash": true,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "trigger": "AllTurns",
+        "frequency": "OncePerTurn",
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "whenPlayed",
+            "sourceFilter": { "controllerDefault": "any", "kind": ["Digimon", "Tamer"], "byEffect": true },
+            "actions": [
+              {
+                "kind": "SelectBind",
+                "target": {
+                  "filter": { "controllerDefault": "any", "kind": ["Digimon"] },
+                  "count": 2,
+                  "bindAs": "lilithmonBattlers"
+                },
+                "optional": true,
+                "abortOnDecline": true,
+                "raw": "you may have 2 Digimon battle"
+              },
+              {
+                "kind": "Battle",
+                "attacker": {
+                  "filter": { "controllerDefault": "any", "kind": ["Digimon"] },
+                  "count": 1,
+                  "fromSelectionRef": "lilithmonBattlers"
+                },
+                "defender": {
+                  "filter": { "controllerDefault": "any", "kind": ["Digimon"] },
+                  "count": 1,
+                  "fromSelectionRef": "lilithmonBattlers"
+                },
+                "raw": "have 2 Digimon battle"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "trigger": "AllTurns",
+        "frequency": "OncePerTurn",
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "onDeletionOf",
+            "sourceFilter": { "controllerDefault": "any", "excludeSelf": true, "kind": ["Digimon"] },
+            "actions": [{ "kind": "SecurityManipulation", "op": "trashTop", "controller": "opponent", "amount": 1 }]
+          }
+        ]
+      }
+    ],
+    "coverage": "full",
+    "residual": [],
+    "digivolutionRequirement": [
+      { "level": 5, "traits": ["Beastkin", "Fallen Angel", "Lust"], "cost": 3, "isAlternate": true }
+    ],
+    "assemblyRequirement": [
+      { "materials": [{ "traits": ["Lust"], "count": 3, "differentLevels": true }], "reduceCost": 5 }
+    ]
   }
 }

@@ -180,6 +180,14 @@ export async function runCombatAction(ctx: EffectContext, action: Action, scope:
       // DP battle. Optional => the controller may decline either pick.
       const defenderTarget = action.defender ?? action.target;
       if (defenderTarget === undefined) return false;
+      const pairRef = action.attacker.fromSelectionRef;
+      if (pairRef !== undefined && defenderTarget.fromSelectionRef === pairRef) {
+        const [firstId, secondId] = ctx.boundPlayed?.get(pairRef) ?? [];
+        if (firstId === undefined || secondId === undefined) return false;
+        if (action.comparison === undefined) await ctx.fx.forceBattle?.(firstId, secondId);
+        else await ctx.fx.forceBattle?.(firstId, secondId, { comparison: action.comparison });
+        return false;
+      }
       if (candidatePermanents(ctx, defenderTarget, { includeUnaffectable: true }).length === 0) return false;
       let attackerId: string | undefined;
       if (action.attacker.isSelf || action.attacker.filter.isSelfRef) {

@@ -613,10 +613,19 @@ export async function runPlayAction(ctx: EffectContext, action: Action, scope: A
               .filter((instanceId, index, all) => all.indexOf(instanceId) === index)
           : undefined;
       const asker = playCostAdjustedTarget.chooser === "opponent" ? requireOpponentAsk(ctx) : ctx.ask;
+      const handAndTrash = action.showsHandAndTrash === true;
       const selectionTarget = canDeclineHandPlaySelection({ ctx, candidates, chooser: playCostAdjustedTarget.chooser })
         ? { ...playCostAdjustedTarget, upTo: true, minimum: 0 }
-        : playCostAdjustedTarget;
-      const chosen = await pickLoose(ctx, selectionTarget, candidates, undefined, asker, visibleZoneIds);
+        : handAndTrash
+          ? { ...playCostAdjustedTarget, forceSelection: true }
+          : playCostAdjustedTarget;
+      if (handAndTrash) ctx.selectionSourceZones = ["hand", "trash"];
+      let chosen: string[];
+      try {
+        chosen = await pickLoose(ctx, selectionTarget, candidates, undefined, asker, visibleZoneIds);
+      } finally {
+        ctx.selectionSourceZones = undefined;
+      }
       if (playCostAdjustedTarget.chooser === "opponent" && action.optional === true) {
         ctx.lastOpponentDeclined = chosen.length === 0;
       }

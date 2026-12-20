@@ -45,6 +45,7 @@ const OPTION_CONSUMERS: Record<DecisionOptionKey, string | null> = {
   differentColors: "screen/model/decisionView.ts",
   distinctCardIds: "screen/model/decisionView.ts",
   distinctNames: "screen/model/decisionView.ts",
+  sourceZones: "decisionPresentation.ts",
   allowedTargetCombinations: "screen/model/decisionView.ts",
   selectionContext: "trackingArrow.ts",
   orderDestination: "overlay/choice/DecisionOverlay.tsx",
