@@ -1728,6 +1728,7 @@ const interfaceMessages = {
     "Sei il giocatore di turno, quindi scegli l'ordine di questi effetti, compresi quelli dell'avversario.",
   "overlay.presetLabel": "Risposta alle scelte facoltative di {name}",
   "overlay.triggerSourceField": "Campo",
+  "overlay.triggerSourceGranted": "Effetto conferito",
   "overlay.triggerSourceInherited": "Ereditato da {name}",
   "overlay.triggerSourceHand": "Mano:{position}",
   "overlay.triggerSourceBreeding": "Allevamento",
