@@ -4,7 +4,11 @@ import { registerIrCard } from "#api/engine/effects/interpreter";
 import { lustLeaveGuard } from "#api/cards/EX14/lustLeaveGuard";
 
 const suspendThenLock: Action[] = [
-  { kind: "Suspend", target: { filter: { controller: "opponent", kind: ["Digimon"] }, count: 1 } },
+  {
+    kind: "Suspend",
+    effectTextPart: "Suspend 1 of your opponent's Digimon.",
+    target: { filter: { controller: "opponent", kind: ["Digimon"] }, count: 1 },
+  },
   {
     kind: "Restrict",
     target: { filter: { controller: "opponent", kind: ["Digimon"] }, count: 1 },

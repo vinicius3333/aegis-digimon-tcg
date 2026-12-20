@@ -40,6 +40,7 @@ export const compiled: CompiledCard = {
           actions: [
             {
               kind: "Delete",
+              effectTextPart: "you may delete 1 of your opponent's level 4 or lower Digimon.",
               target: {
                 filter: { controller: "opponent", kind: ["Digimon"], levelComparison: { op: "lte", value: 4 } },
                 count: 1,

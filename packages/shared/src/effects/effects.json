@@ -258371,7 +258371,11 @@
             "sourceFilter": { "controller": "mine", "excludeSelf": true, "kind": ["Digimon"] },
             "actions": [
               { "kind": "Draw", "controller": "mine", "amount": 1 },
-              { "kind": "Trash", "target": { "filter": { "controller": "mine", "zone": "hand" }, "count": 1 } }
+              {
+                "kind": "Trash",
+                "effectTextPart": "trash 1 card in your hand.",
+                "target": { "filter": { "controller": "mine", "zone": "hand" }, "count": 1 }
+              }
             ]
           }
         ]
@@ -258410,7 +258414,11 @@
             ],
             "rest": "deckBottom"
           },
-          { "kind": "Trash", "target": { "filter": { "controller": "mine", "zone": "hand" }, "count": 1 } }
+          {
+            "kind": "Trash",
+            "effectTextPart": "Then, trash 1 card in your hand.",
+            "target": { "filter": { "controller": "mine", "zone": "hand" }, "count": 1 }
+          }
         ]
       },
       {
@@ -258450,7 +258458,11 @@
       {
         "trigger": "OnPlay",
         "actions": [
-          { "kind": "Suspend", "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 } },
+          {
+            "kind": "Suspend",
+            "effectTextPart": "Suspend 1 of your opponent's Digimon.",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 }
+          },
           {
             "kind": "Restrict",
             "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
@@ -258469,7 +258481,11 @@
       {
         "trigger": "OnDeletion",
         "actions": [
-          { "kind": "Suspend", "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 } },
+          {
+            "kind": "Suspend",
+            "effectTextPart": "Suspend 1 of your opponent's Digimon.",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 }
+          },
           {
             "kind": "Restrict",
             "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
@@ -258584,6 +258600,7 @@
             "actions": [
               {
                 "kind": "Delete",
+                "effectTextPart": "you may delete 1 of your opponent's level 4 or lower Digimon.",
                 "target": {
                   "filter": {
                     "controller": "opponent",

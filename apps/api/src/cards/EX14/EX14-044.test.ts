@@ -43,3 +43,18 @@ it("Witchmon repeats the suspend on deletion", async () => {
   await settle(() => s.state.pendingDecision === undefined && s.perm("victim").isSuspended);
   expect(s.perm("victim").isSuspended).toBe(true);
 });
+
+it("Witchmon emphasizes its suspend clause while asking for the target", async () => {
+  const s = setupEngine({
+    0: { hand: [{ card: "EX14-044", as: "witchmon" }] },
+    1: { battleArea: [{ card: "BT1-013" }, { card: "BT1-020" }] },
+  });
+  s.state.memory = 10;
+  await s.ready();
+  expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("witchmon").instanceId }).ok).toBe(true);
+  await settle(() => s.state.pendingDecision?.kind === "chooseTargets");
+  expect(JSON.parse(s.state.pendingDecision!.payloadJson)).toMatchObject({
+    targetFate: "suspend",
+    effectTextEmphasis: "Suspend 1 of your opponent's Digimon.",
+  });
+});

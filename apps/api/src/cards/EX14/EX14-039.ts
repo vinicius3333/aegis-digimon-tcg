@@ -30,7 +30,11 @@ export const compiled: CompiledCard = {
           ],
           rest: "deckBottom",
         },
-        { kind: "Trash", target: { filter: { controller: "mine", zone: "hand" }, count: 1 } },
+        {
+          kind: "Trash",
+          effectTextPart: "Then, trash 1 card in your hand.",
+          target: { filter: { controller: "mine", zone: "hand" }, count: 1 },
+        },
       ],
     },
     lustLeaveGuard,

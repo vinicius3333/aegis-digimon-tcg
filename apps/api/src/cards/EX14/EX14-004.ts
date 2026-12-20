@@ -14,7 +14,11 @@ export const compiled: CompiledCard = {
           sourceFilter: { controller: "mine", excludeSelf: true, kind: ["Digimon"] },
           actions: [
             { kind: "Draw", controller: "mine", amount: 1 },
-            { kind: "Trash", target: { filter: { controller: "mine", zone: "hand" }, count: 1 } },
+            {
+              kind: "Trash",
+              effectTextPart: "trash 1 card in your hand.",
+              target: { filter: { controller: "mine", zone: "hand" }, count: 1 },
+            },
           ],
         },
       ],
