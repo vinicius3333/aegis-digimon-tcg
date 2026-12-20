@@ -201,6 +201,24 @@ describe("the portrait match menu's unread count", () => {
     );
     expect(screen.queryByTestId("menu-unread")).toBeNull();
   });
+
+  it("pulses the chat badge until the messages are read", () => {
+    render(
+      <I18nProvider>
+        <OpponentBar {...props({ portraitArena: true, chatUnread: 1 })} />
+      </I18nProvider>,
+    );
+    expect(screen.getByTestId("menu-unread").dataset.pulsing).toBe("true");
+  });
+});
+
+it("pulses the topbar chat badge while chat messages are unread", () => {
+  render(
+    <I18nProvider>
+      <OpponentBar {...props({ chatUnread: 3, onToggleChat: () => undefined })} />
+    </I18nProvider>,
+  );
+  expect(screen.getByTestId("chat-unread").dataset.pulsing).toBe("true");
 });
 
 it.each([false, true])(

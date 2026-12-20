@@ -28,14 +28,14 @@ const OPPONENT_NAME_MAX_LENGTH = 12;
 export const SKIP_BUTTON_HOLD_MS = 700;
 const UNREAD_SHOWN_MAX = 9;
 
-type UnreadBadgeParams = { count: number; testId: string };
+type UnreadBadgeParams = { count: number; testId: string; isPulsing?: boolean };
 
-function UnreadBadge({ count, testId }: UnreadBadgeParams) {
+function UnreadBadge({ count, testId, isPulsing = false }: UnreadBadgeParams) {
   if (count <= 0) {
     return null;
   }
   return (
-    <span className="game-unread-badge" aria-hidden="true" data-testid={testId}>
+    <span className="game-unread-badge" aria-hidden="true" data-pulsing={isPulsing} data-testid={testId}>
       {count > UNREAD_SHOWN_MAX ? `${UNREAD_SHOWN_MAX}+` : count}
     </span>
   );
@@ -241,7 +241,7 @@ export function OpponentBar({
         >
           <summary aria-label={t("mobile.board.matchMenu")}>
             <Icons.MoreVertical size={20} />
-            <UnreadBadge count={chatUnread} testId="menu-unread" />
+            <UnreadBadge count={chatUnread} testId="menu-unread" isPulsing />
           </summary>
           <div className="game-mobile-menu__actions">
             {rollbackControls}
@@ -316,7 +316,7 @@ export function OpponentBar({
               aria-pressed={chatOpen}
             >
               <Icons.MessageSquare size={16} />
-              <UnreadBadge count={chatUnread} testId="chat-unread" />
+              <UnreadBadge count={chatUnread} testId="chat-unread" isPulsing />
             </button>
           ) : null}
           {friendsDrawer ? (
@@ -379,7 +379,7 @@ export function OpponentBar({
               {...tooltip.describe("chat", chatLabel, onToggleChat)}
             >
               <Icons.MessageSquare size={17} />
-              <UnreadBadge count={chatUnread} testId="chat-unread" />
+              <UnreadBadge count={chatUnread} testId="chat-unread" isPulsing />
             </button>
           ) : null}
           {friendsDrawer ? (

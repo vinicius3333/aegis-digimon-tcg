@@ -35337,7 +35337,8 @@
                 "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": "all" },
                 "event": "onDeletionOf",
                 "actions": [{ "kind": "GainMemory", "amount": -1 }],
-                "duration": "untilOpponentTurnEnd"
+                "duration": "untilOpponentTurnEnd",
+                "includeLaterEntrants": true
               }
             ]
           }

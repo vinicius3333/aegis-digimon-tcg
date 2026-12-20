@@ -121,8 +121,29 @@
   }
 }
 
+.game-unread-badge[data-pulsing="true"] {
+  animation:
+    game-unread-badge-pop 220ms ease-out,
+    game-unread-badge-pulse 1.6s ease-out 220ms infinite;
+}
+
+@keyframes game-unread-badge-pulse {
+  0% {
+    box-shadow:
+      0 0 0 2px var(--ds-sheet),
+      0 0 0 2px color-mix(in srgb, var(--ds-accent) 70%, transparent);
+  }
+
+  100% {
+    box-shadow:
+      0 0 0 2px var(--ds-sheet),
+      0 0 0 12px transparent;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .game-unread-badge {
+  .game-unread-badge,
+  .game-unread-badge[data-pulsing="true"] {
     animation: none;
   }
 }
