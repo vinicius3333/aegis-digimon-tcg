@@ -180,3 +180,26 @@ describe("trigger chooser source labels", () => {
     expect(labels[1]).toContain("Inherited");
   });
 });
+
+describe("trigger chooser granted effects", () => {
+  it("labels an effect another card granted to a field Digimon as granted, not as its own field effect", () => {
+    const { viewer, opponent } = players();
+    const [detail] = triggerDetailsFor({
+      decision: {
+        ...orderTriggers(["field-a"]),
+        options: {
+          triggerKeys: [buildTriggerKey("field-a", "granted/[When Attacking] Lose 4 memory/12/grant/1")],
+          triggerCardIds: ["BT1-001"],
+          triggerDescriptions: ["[Granted] [When Attacking] Lose 4 memory"],
+          triggerIsInherited: [false],
+        },
+      },
+      viewer,
+      opponent,
+      handInstanceIds: [],
+      t: translator("en"),
+    });
+
+    expect(detail?.sourceLabel).toBe("Granted effect");
+  });
+});

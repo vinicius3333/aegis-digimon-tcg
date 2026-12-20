@@ -1565,6 +1565,7 @@ export const en = {
     "You are the turn player, so you choose the order of these effects, including your opponent's.",
   "overlay.presetLabel": "Answer for {name}'s optional choices",
   "overlay.triggerSourceField": "Field",
+  "overlay.triggerSourceGranted": "Granted effect",
   "overlay.triggerSourceInherited": "Inherited by {name}",
   "overlay.triggerSourceHand": "Hand:{position}",
   "overlay.triggerSourceBreeding": "Breeding",

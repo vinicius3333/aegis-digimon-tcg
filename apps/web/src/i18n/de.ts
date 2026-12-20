@@ -1866,6 +1866,7 @@ const interfaceMessages = {
     "Sie sind der Spieler am Zug und bestimmen die Reihenfolge dieser Effekte, auch die Ihres Gegners.",
   "overlay.presetLabel": "Antwort für die optionalen Entscheidungen von {name}",
   "overlay.triggerSourceField": "Feld",
+  "overlay.triggerSourceGranted": "Gewährter Effekt",
   "overlay.triggerSourceInherited": "Vererbt an {name}",
   "overlay.triggerSourceHand": "Hand:{position}",
   "overlay.triggerSourceBreeding": "Aufzucht",

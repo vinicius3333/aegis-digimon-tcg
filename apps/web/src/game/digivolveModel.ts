@@ -494,6 +494,7 @@ function baseGrantedMatch(
  *  `residentZones` or the legacy `handResident` flag. */
 interface HandResidentSetDigivolveCost {
   amount: number;
+  requirementIndex?: number;
   scaling?: { per?: number; unit?: string; floor?: number };
   sourceFilter?: {
     level?: number;
@@ -626,16 +627,19 @@ export function getDigivolveCostOptions(
 
   const baseLevel = baseDef.level;
   const options: EvoCostOption[] = [];
-  // A SET static replaces the printed base cost on EVERY path (KB BT7-040 Q1568), so it is
-  // resolved once, before the paths are priced.
+  // A SET static replaces the printed base cost on EVERY path (KB BT7-040 Q1568), unless it is
+  // bound to one alternate requirement (BT24-101), so it is resolved once, before the paths are priced.
   const setCost = handResidentSetDigivolveCost(handCardId, baseDef, viewer);
+  const setRequirementIndex = handResidentSetDigivolveCostOf(handCardId)?.requirementIndex;
+  const setCostFor = (requirementIndex: number | undefined) =>
+    setRequirementIndex === undefined || setRequirementIndex === requirementIndex ? setCost : undefined;
   const intrinsicReduction = intrinsicDigivolutionCostReductionFor(handCardId, base);
 
   // Normal printed EvoCosts
   const baseColors = baseColorsOf(base, baseDef);
   for (const ev of hand.evoCosts) {
     if (ev.level === baseLevel && baseColors.includes(ev.color)) {
-      const cost = Math.max(0, (setCost ?? ev.memoryCost) - intrinsicReduction);
+      const cost = Math.max(0, (setCostFor(undefined) ?? ev.memoryCost) - intrinsicReduction);
       // A multicolor base may satisfy multiple printed color rows with the same cost. They
       // are the same server intent, so presenting duplicate buttons adds no player choice.
       if (options.some((option) => option.type === "normal" && option.cost === cost)) continue;
@@ -671,7 +675,7 @@ export function getDigivolveCostOptions(
       )
     )
       continue;
-    const cost = Math.max(0, (setCost ?? req.cost) - intrinsicReduction);
+    const cost = Math.max(0, (setCostFor(requirementIndex) ?? req.cost) - intrinsicReduction);
     const option: EvoCostOption = {
       type: "alternate",
       label: alternateCostLabel(req, baseLevel),

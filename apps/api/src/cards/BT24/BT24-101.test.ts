@@ -5,7 +5,10 @@ import { setupEngine, settle, type EngineSetup } from "../../engine/testkit/harn
 import { compiled as BT24_101 } from "./BT24-101.js";
 import "../index.js";
 
-async function paidToEvolveFromAegiochusmon(securityCount: number): Promise<number> {
+async function paidToEvolveFromAegiochusmon(
+  securityCount: number,
+  alternateRequirementIndex?: number,
+): Promise<number> {
   const s = setupEngine({
     0: {
       battleArea: [{ card: "BT24-014", as: "base" }],
@@ -21,16 +24,45 @@ async function paidToEvolveFromAegiochusmon(securityCount: number): Promise<numb
       type: "digivolve",
       permanentId: s.perm("base").permanentId,
       instanceId: s.inst("jupitermon").instanceId,
+      ...(alternateRequirementIndex === undefined ? {} : { alternateRequirementIndex }),
     }),
   ).toEqual({ ok: true });
   await settle(() => s.perm("base").topCard?.cardId === "BT24-101");
   return before - s.state.memory;
 }
 
+async function routePricesOntoAegiochusmon(securityCount: number): Promise<Record<number, number>> {
+  const s = setupEngine({
+    0: {
+      battleArea: [{ card: "BT24-014", as: "base" }],
+      hand: [{ card: "BT24-101", as: "jupitermon" }],
+      security: Array.from({ length: securityCount }, () => "AD1-001"),
+    },
+  });
+  s.state.memory = 10;
+  await s.engine.recomputeContinuousEffects();
+  return Object.fromEntries(
+    [...s.inst("jupitermon").digivolveRoutes].map((route) => [route.alternateRequirementIndex, route.projectedCost]),
+  );
+}
+
 describe("BT24-101 Jupitermon", () => {
   it("sets the Aegiochusmon evolution cost to 1 per own security, including zero (Q5714)", async () => {
-    expect(await paidToEvolveFromAegiochusmon(3)).toBe(3);
-    expect(await paidToEvolveFromAegiochusmon(0)).toBe(0);
+    expect(await paidToEvolveFromAegiochusmon(3, 1)).toBe(3);
+    expect(await paidToEvolveFromAegiochusmon(0, 1)).toBe(0);
+  });
+
+  it("prices only the [Aegiochusmon] route per security, keeping the Lv.5 and [TS] routes at 5", async () => {
+    expect(await routePricesOntoAegiochusmon(2)).toEqual({ [-1]: 5, 0: 5, 1: 2 });
+    expect(await routePricesOntoAegiochusmon(8)).toEqual({ [-1]: 5, 0: 5, 1: 8 });
+  });
+
+  it("lets the player pay either the security route or a 5-cost route", async () => {
+    expect(await paidToEvolveFromAegiochusmon(2, 1)).toBe(2);
+    expect(await paidToEvolveFromAegiochusmon(2)).toBe(5);
+    expect(await paidToEvolveFromAegiochusmon(8, 1)).toBe(8);
+    expect(await paidToEvolveFromAegiochusmon(8, 0)).toBe(5);
+    expect(await paidToEvolveFromAegiochusmon(8)).toBe(5);
   });
 
   it("charges the printed 5 on the [TS] path when no [Aegiochusmon] base rewrites it", async () => {
@@ -57,38 +89,8 @@ describe("BT24-101 Jupitermon", () => {
     expect(before - s.state.memory).toBe(5);
   });
 
-  it("prices every projected route at what it charges, not at the printed figure", async () => {
-    const s = setupEngine({
-      0: {
-        battleArea: [{ card: "BT24-014", as: "base" }],
-        hand: [{ card: "BT24-101", as: "jupitermon" }],
-        security: ["AD1-001", "AD1-001", "AD1-001"],
-      },
-    });
-    s.state.memory = 10;
-    await s.engine.recomputeContinuousEffects();
-
-    const routes = [...s.inst("jupitermon").digivolveRoutes];
-    const basePermanentId = s.perm("base").permanentId;
-    expect(routes.map((route) => route.permanentId)).toEqual(routes.map(() => basePermanentId));
-    expect(routes.map((route) => route.alternateRequirementIndex).sort()).toEqual([-1, 0, 1]);
-    expect(routes.map((route) => route.projectedCost)).toEqual([3, 3, 3]);
-  });
-
-  it("prices every projected route at 0 with an empty security stack (Q5714)", async () => {
-    const s = setupEngine({
-      0: {
-        battleArea: [{ card: "BT24-014", as: "base" }],
-        hand: [{ card: "BT24-101", as: "jupitermon" }],
-        security: [],
-      },
-    });
-    s.state.memory = 10;
-    await s.engine.recomputeContinuousEffects();
-
-    const routes = [...s.inst("jupitermon").digivolveRoutes];
-    expect(routes.map((route) => route.alternateRequirementIndex).sort()).toEqual([-1, 0, 1]);
-    expect(routes.map((route) => route.projectedCost)).toEqual([0, 0, 0]);
+  it("prices the [Aegiochusmon] route at 0 with an empty security stack (Q5714)", async () => {
+    expect(await routePricesOntoAegiochusmon(0)).toEqual({ [-1]: 5, 0: 5, 1: 0 });
   });
 
   it("naturally plays and resolves the full On Play security/DP/recovery sequence", async () => {
@@ -156,6 +158,7 @@ describe("BT24-101 Jupitermon", () => {
         type: "digivolve",
         permanentId: s.perm("base").permanentId,
         instanceId: s.inst("jupitermon").instanceId,
+        alternateRequirementIndex: 1,
       }),
     ).toEqual({ ok: true });
     await settle(() => s.state.players[1]!.trash.some((card) => card.instanceId === s.inst("target").instanceId));

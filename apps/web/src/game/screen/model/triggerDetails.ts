@@ -33,6 +33,7 @@ export function triggerDetailsFor({
     });
     const cardId = decision.options?.triggerCardIds?.[index] ?? triggerCardId(key);
     const presentsAsInherited = decision.options?.triggerIsInherited?.[index] !== false;
+    const granted = /^\s*\[Granted\]/.test(decision.options?.triggerDescriptions?.[index] ?? "");
     const clause =
       playerFacingEffectClause({
         cardId,
@@ -60,7 +61,7 @@ export function triggerDetailsFor({
           }
         : {}),
       ...(subjectFieldReference ? { subjectFieldReference } : {}),
-      sourceLabel: getTriggerSourceLabel(source, presentsAsInherited, t, getCardName, fieldReference),
+      sourceLabel: getTriggerSourceLabel(source, presentsAsInherited, granted, t, getCardName, fieldReference),
       ...(source?.zone === Zone.BattleArea && source.copies > 1 ? { sourceShowsCopy: true } : {}),
       summary: triggerClauseSummary(clause),
       ...(fieldReference ? { fieldReference } : {}),
@@ -117,6 +118,7 @@ function withCopy(
 function getTriggerSourceLabel(
   source: TriggerSource | undefined,
   presentsAsInherited: boolean,
+  granted: boolean,
   t: Translate,
   getCardName: (cardId: string) => string,
   fieldReference: string | undefined,
@@ -130,7 +132,12 @@ function getTriggerSourceLabel(
         ? t("overlay.triggerSourceInherited", {
             name: withCopy(getCardName(source.hostCardId), source, t, fieldReference),
           })
-        : withCopy(t("overlay.triggerSourceField"), source, t, fieldReference);
+        : withCopy(
+            t(granted ? "overlay.triggerSourceGranted" : "overlay.triggerSourceField"),
+            source,
+            t,
+            fieldReference,
+          );
     case Zone.Hand:
       return t("overlay.triggerSourceHand", { position: source.position });
     case Zone.Breeding:

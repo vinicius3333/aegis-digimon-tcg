@@ -1572,6 +1572,7 @@ export const ptBR: Record<keyof typeof en, string> = {
     "Você é o jogador do turno, então escolhe a ordem destes efeitos, incluindo os do oponente.",
   "overlay.presetLabel": "Resposta para as escolhas opcionais de {name}",
   "overlay.triggerSourceField": "Campo",
+  "overlay.triggerSourceGranted": "Efeito concedido",
   "overlay.triggerSourceInherited": "Herdado por {name}",
   "overlay.triggerSourceHand": "Mão:{position}",
   "overlay.triggerSourceBreeding": "Criação",

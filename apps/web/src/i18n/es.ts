@@ -1558,6 +1558,7 @@ export const es: Record<keyof typeof en, string> = {
     "Eres el jugador del turno, así que eliges el orden de estos efectos, incluidos los de tu oponente.",
   "overlay.presetLabel": "Respuesta para las elecciones opcionales de {name}",
   "overlay.triggerSourceField": "Campo",
+  "overlay.triggerSourceGranted": "Efecto otorgado",
   "overlay.triggerSourceInherited": "Heredado por {name}",
   "overlay.triggerSourceHand": "Mano:{position}",
   "overlay.triggerSourceBreeding": "Crianza",

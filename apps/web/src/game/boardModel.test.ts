@@ -1177,17 +1177,16 @@ describe("AD1-002 onto a [Takuya Kanbara] Tamer w/2+ [Hybrid] cards under it", (
 
 describe("server-priced digivolution routes", () => {
   it("labels every path with the server's price, printed figures only where it published none", () => {
-    // BT24-101 prints Yellow Lv.5 = 5, [TS] = 5, [Aegiochusmon] = 1, but its own static
-    // rewrites all of them to 1 per security card. With 3 security the server prices every
-    // route at 3, and the overlay must say 3 — the printed 1 would promise a bargain that
-    // the gauge will not honor.
     const base = permOf("BT24-014");
     const priced = getDigivolveCostOptions("BT24-101", base, undefined, undefined, [
-      { permanentId: base.permanentId, alternateRequirementIndex: -1, projectedCost: 3 },
-      { permanentId: base.permanentId, alternateRequirementIndex: 0, projectedCost: 3 },
+      { permanentId: base.permanentId, alternateRequirementIndex: -1, projectedCost: 5 },
+      { permanentId: base.permanentId, alternateRequirementIndex: 0, projectedCost: 5 },
       { permanentId: base.permanentId, alternateRequirementIndex: 1, projectedCost: 3 },
     ]);
-    expect(priced.map((option) => option.cost)).toEqual(priced.map(() => 3));
+    expect(priced).toEqual([
+      expect.objectContaining({ type: "normal", cost: 5 }),
+      expect.objectContaining({ alternateRequirementIndex: 1, cost: 3 }),
+    ]);
 
     // A route the server did not publish keeps its printed price rather than borrowing
     // another path's: a prediction for a path nobody priced, never a silent substitution.
@@ -1815,14 +1814,18 @@ describe("hand-resident SET digivolution cost", () => {
       ),
     }) as unknown as PlayerState;
 
-  it("prices BT24-101 at 0 on every path with an empty security stack (Q5714)", () => {
+  it("prices only BT24-101's [Aegiochusmon] path at 0 with an empty security stack (Q5714)", () => {
     const options = getDigivolveCostOptions("BT24-101", permOf("BT24-014"), viewerWithSecurity(0));
-    expect(options.map((option) => option.cost)).toEqual([0]);
+    expect(options.map((option) => option.cost)).toEqual([5, 0]);
   });
 
-  it("prices BT24-101 at the security count, the rate the printed figure only states", () => {
-    const options = getDigivolveCostOptions("BT24-101", permOf("BT24-014"), viewerWithSecurity(3));
-    expect(options.map((option) => option.cost)).toEqual([3]);
+  it("prices BT24-101's [Aegiochusmon] path at the security count and keeps the 5-cost paths", () => {
+    expect(
+      getDigivolveCostOptions("BT24-101", permOf("BT24-014"), viewerWithSecurity(3)).map((option) => option.cost),
+    ).toEqual([5, 3]);
+    expect(
+      getDigivolveCostOptions("BT24-101", permOf("BT24-014"), viewerWithSecurity(8)).map((option) => option.cost),
+    ).toEqual([5, 8]);
   });
 
   it("keeps the printed figures onto a base the SET static does not gate in", () => {

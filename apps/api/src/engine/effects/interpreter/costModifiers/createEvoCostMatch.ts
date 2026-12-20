@@ -11,9 +11,16 @@ export function createEvoCostMatch({
   filter,
   selfRef,
   setMode,
-}: CostModifierMatchParams): (m: { target: Permanent; into?: CardDefinition }) => boolean {
+}: CostModifierMatchParams): (m: { target: Permanent; into?: CardDefinition; requirementIndex?: number }) => boolean {
   const selfCardId = ctx.source.cardId;
   return (m) => {
+    if (
+      action.requirementIndex !== undefined &&
+      m.requirementIndex !== undefined &&
+      m.requirementIndex !== action.requirementIndex
+    ) {
+      return false;
+    }
     if (action.restriction === "suspendThisTamer") {
       const tamer = ctx.source.permanent();
       if (tamer === undefined || tamer.inBreeding || !canSuspendForCost(ctx, tamer)) return false;

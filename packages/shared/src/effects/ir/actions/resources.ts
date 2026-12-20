@@ -124,6 +124,7 @@ interface NumericCostModifierAction extends ActionBase {
    * destination in hand.
    */
   into?: Filter;
+  requirementIndex?: number;
   /** Reserved for the nested dynamic variant below. */
   dynamicFrom?: never;
 }
@@ -152,6 +153,7 @@ interface DeletedDigimonPlayCostModifierAction extends ActionBase {
   onConsume?: never;
   consumeBindAs?: never;
   into?: never;
+  requirementIndex?: never;
 }
 
 export type CostModifierAction = NumericCostModifierAction | DeletedDigimonPlayCostModifierAction;

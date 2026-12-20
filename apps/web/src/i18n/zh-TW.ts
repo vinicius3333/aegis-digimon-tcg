@@ -1747,6 +1747,7 @@ const interfaceMessages = {
   "overlay.orderOpponentEffectsNote": "你是回合玩家，因此由你決定這些效果的順序，包括對手的效果。",
   "overlay.presetLabel": "為{name}的可選選擇預設回答",
   "overlay.triggerSourceField": "場上",
+  "overlay.triggerSourceGranted": "被賦予的效果",
   "overlay.triggerSourceInherited": "{name}的繼承效果",
   "overlay.triggerSourceHand": "手牌：{position}",
   "overlay.triggerSourceBreeding": "培育區",
