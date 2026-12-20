@@ -121,6 +121,7 @@ import "./EX11/index.js";
 import "./EX12/index.js";
 import "./EX13/index.js";
 import "#api/cards/EX14/EX14-001";
+import "#api/cards/EX14/EX14-004";
 import "#api/cards/EX14/EX14-005";
 import "#api/cards/EX14/EX14-007";
 import "#api/cards/EX14/EX14-008";
