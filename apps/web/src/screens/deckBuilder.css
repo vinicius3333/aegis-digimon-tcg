@@ -375,6 +375,7 @@
 
 /* ---------- current deck ---------- */
 .deck-current {
+  container: deck-current / inline-size;
   display: flex;
   width: calc(var(--deck-share, 0.45) * 100%);
   min-width: 320px;
@@ -593,6 +594,7 @@
   display: grid;
   flex: 1;
   min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ds-space-1);
 }
 
@@ -629,6 +631,29 @@
   color: var(--aegis-panel-muted);
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+@container deck-current (width < 600px) {
+  .deck-current__identity {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    gap: var(--ds-space-2) var(--ds-space-3);
+  }
+
+  .deck-current__cover-text {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .deck-current__random-cover {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .deck-current__counts {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
 }
 
 .deck-current__body {
