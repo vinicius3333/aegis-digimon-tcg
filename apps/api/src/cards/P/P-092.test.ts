@@ -102,4 +102,37 @@ describe("P-092 Dracomon", () => {
     expect(s.decisions.filter(({ req }) => req.sourceCardId === "P-092")).toHaveLength(0);
     assertNoLoudGap(s);
   });
+
+  it("does not digivolve into a Wingdramon from the trash when none is in the hand", async () => {
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [{ card: "P-092", as: "dracomon" }],
+          hand: [{ card: "BT1-020", as: "groundramon" }],
+          trash: [{ card: "ST8-07", as: "wingdramon" }],
+          deck: ["BT1-009"],
+        },
+      },
+      { autoAcceptOptional: true, autoSelectCards: true },
+    );
+    s.state.memory = 10;
+
+    expect(
+      s.engine.applyIntent(0, {
+        type: "playCard",
+        instanceId: s.inst("groundramon").instanceId,
+      }),
+    ).toEqual({ ok: true });
+    await settle(() =>
+      s.state.players[0]!.battleArea.some(
+        (permanent) => permanent.topCard.instanceId === s.inst("groundramon").instanceId,
+      ),
+    );
+    await settle(() => false, 40);
+
+    expect(s.perm("dracomon").topCard.cardId).toBe("P-092");
+    expect(s.state.players[0]!.trash.some((card) => card.instanceId === s.inst("wingdramon").instanceId)).toBe(true);
+    expect(s.state.memory).toBe(5);
+    assertNoLoudGap(s);
+  });
 });

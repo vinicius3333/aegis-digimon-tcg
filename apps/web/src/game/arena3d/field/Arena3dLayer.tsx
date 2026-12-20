@@ -155,8 +155,6 @@ function Arena3dLayerScene(props: Props) {
     finale: props.finale,
     finaleTone: props.finaleTone,
     pileCounts: {
-      viewerDeck: props.viewerZones.deckCount,
-      opponentDeck: props.opponentZones.deckCount,
       viewerTrash: props.viewerZones.trash.length,
       opponentTrash: props.opponentZones.trash.length,
     },

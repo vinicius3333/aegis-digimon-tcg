@@ -7330,6 +7330,7 @@
         "actions": [
           {
             "kind": "Digivolve",
+            "from": ["hand"],
             "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
             "into": {
               "excludeNames": ["Justimon: Critical Arm"],
@@ -101566,6 +101567,7 @@
               "nameOrTrait": [{ "tokens": ["Aegiochusmon"], "match": "name" }]
             },
             "duration": "permanent",
+            "requirementIndex": 1,
             "scaling": { "per": 1, "filter": { "controller": "mine" }, "unit": "security" },
             "residentZones": ["hand", "trash"]
           }
@@ -197953,6 +197955,7 @@
             "actions": [
               {
                 "kind": "Digivolve",
+                "from": ["hand"],
                 "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
                 "into": {
                   "filter": {
@@ -197982,6 +197985,7 @@
             "actions": [
               {
                 "kind": "Digivolve",
+                "from": ["hand"],
                 "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
                 "into": {
                   "filter": {

@@ -1859,6 +1859,7 @@ const interfaceMessages = {
     "Vous êtes le joueur du tour : vous choisissez l'ordre de ces effets, y compris ceux de votre adversaire.",
   "overlay.presetLabel": "Réponse aux choix facultatifs de {name}",
   "overlay.triggerSourceField": "Terrain",
+  "overlay.triggerSourceGranted": "Effet conféré",
   "overlay.triggerSourceInherited": "Hérité par {name}",
   "overlay.triggerSourceHand": "Main : {position}",
   "overlay.triggerSourceBreeding": "Élevage",

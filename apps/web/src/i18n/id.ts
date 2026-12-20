@@ -1828,6 +1828,7 @@ const interfaceMessages = {
     "Anda adalah pemain giliran, jadi Anda memilih urutan efek ini, termasuk efek lawan.",
   "overlay.presetLabel": "Jawaban untuk pilihan opsional {name}",
   "overlay.triggerSourceField": "Field",
+  "overlay.triggerSourceGranted": "Efek yang diberikan",
   "overlay.triggerSourceInherited": "Diwarisi oleh {name}",
   "overlay.triggerSourceHand": "Tangan:{position}",
   "overlay.triggerSourceBreeding": "Breeding",

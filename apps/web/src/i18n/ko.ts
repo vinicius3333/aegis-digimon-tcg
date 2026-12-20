@@ -1802,6 +1802,7 @@ const interfaceMessages = {
   "overlay.orderOpponentEffectsNote": "턴 플레이어이므로 상대의 효과를 포함해 이 효과들의 순서를 직접 선택합니다.",
   "overlay.presetLabel": "{name}의 선택 효과에 대한 응답",
   "overlay.triggerSourceField": "필드",
+  "overlay.triggerSourceGranted": "부여된 효과",
   "overlay.triggerSourceInherited": "{name}의 진화원 효과",
   "overlay.triggerSourceHand": "패:{position}",
   "overlay.triggerSourceBreeding": "육성",

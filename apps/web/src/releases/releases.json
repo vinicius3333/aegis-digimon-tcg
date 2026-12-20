@@ -1,5 +1,28 @@
 [
   {
+    "version": "1.93.0-beta",
+    "releasedAt": "2026-12-20",
+    "summaryKey": "releases.1.93.0-beta.summary",
+    "features": [],
+    "fixes": [
+      {
+        "textKey": "releases.1.93.0-beta.fix.jupitermon"
+      },
+      {
+        "textKey": "releases.1.93.0-beta.fix.immuneTargets"
+      },
+      {
+        "textKey": "releases.1.93.0-beta.fix.digivolveFromHand"
+      },
+      {
+        "textKey": "releases.1.93.0-beta.fix.effectOrder"
+      },
+      {
+        "textKey": "releases.1.93.0-beta.fix.arena3d"
+      }
+    ]
+  },
+  {
     "version": "1.92.0-beta",
     "releasedAt": "2026-12-20",
     "summaryKey": "releases.1.92.0-beta.summary",

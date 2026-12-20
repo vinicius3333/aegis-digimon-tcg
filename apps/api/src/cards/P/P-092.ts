@@ -20,6 +20,7 @@ const compiled: CompiledCard = {
           actions: [
             {
               kind: "Digivolve",
+              from: ["hand"],
               target: {
                 filter: { isSelfRef: true },
                 count: 1,
@@ -63,6 +64,7 @@ const compiled: CompiledCard = {
           actions: [
             {
               kind: "Digivolve",
+              from: ["hand"],
               target: {
                 filter: { isSelfRef: true },
                 count: 1,

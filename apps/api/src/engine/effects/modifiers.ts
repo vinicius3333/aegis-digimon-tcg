@@ -185,6 +185,7 @@ export interface PierceGrant {
 export interface EvoCostMatch {
   target: Permanent;
   into?: CardDefinition;
+  requirementIndex?: number;
 }
 
 /**
@@ -1103,9 +1104,9 @@ export class ModifierLedger {
   evoCostFor(
     target: Permanent,
     into?: CardDefinition,
-    opts?: { consumeOnce?: boolean; costDelta?: number },
+    opts?: { consumeOnce?: boolean; costDelta?: number; requirementIndex?: number },
   ): { delta: number } | { fixed: number } | undefined {
-    const m: EvoCostMatch = { target, into };
+    const m: EvoCostMatch = { target, into, requirementIndex: opts?.requirementIndex };
     let delta = 0;
     let fixed: number | undefined;
     let matched = false;

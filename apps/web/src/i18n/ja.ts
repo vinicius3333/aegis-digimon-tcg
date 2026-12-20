@@ -1819,6 +1819,7 @@ const interfaceMessages = {
   "overlay.orderOpponentEffectsNote": "あなたがターンプレイヤーのため、相手の効果を含むこれらの効果の順番を選びます。",
   "overlay.presetLabel": "{name}の任意効果への回答",
   "overlay.triggerSourceField": "場",
+  "overlay.triggerSourceGranted": "付与された効果",
   "overlay.triggerSourceInherited": "{name}の進化元効果",
   "overlay.triggerSourceHand": "手札: {position}",
   "overlay.triggerSourceBreeding": "育成",

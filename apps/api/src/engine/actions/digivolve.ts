@@ -2,6 +2,7 @@ import { GameRulesPolicy } from "@aegis/shared/sealed/GameRulesPolicy";
 import {
   appFusionCostFor,
   CardKind,
+  digivolutionRequirementsFor,
   EffectTiming,
   Phase,
   Zone,
@@ -154,6 +155,7 @@ export type DigivolveCheck =
       cost: number;
       /** Printed/unmodified memory cost for the chosen path. */
       printedCost: number;
+      requirementIndex: number;
       /** The Digimon a Tamer base digivolves as, when it digivolves as if it is one (KB Q1157). */
       baseAsDigimon: CardDefinition | undefined;
     };
@@ -179,7 +181,7 @@ export interface DigivolveDeps {
     target: Permanent,
     base: number,
     into?: CardDefinition,
-    opts?: { consumeOnce?: boolean; costDelta?: number },
+    opts?: { consumeOnce?: boolean; costDelta?: number; requirementIndex?: number },
   ): number;
   /** A matching would-digivolve interruption resolves before final affordability is checked. */
   deferAffordabilityForWouldDigivolve?(state: GameState, seat: Seat, target: Permanent, into: CardDefinition): boolean;
@@ -752,10 +754,13 @@ export function validateDigivolve(
   }
   // `definition` is the card being digivolved INTO — passed so a "when digivolving into
   // this card" cost effect (BT7-040 / BT11-059) can match only this digivolve.
+  const requirementIndex = usedAlternate
+    ? (digivolutionRequirementsFor(definition.cardId) ?? []).indexOf(altRequirement!)
+    : -1;
   const cost = blastWaived
     ? 0
     : deps.adjustedDigivolveCost
-      ? Math.max(0, deps.adjustedDigivolveCost(state, permanent, printed, definition))
+      ? Math.max(0, deps.adjustedDigivolveCost(state, permanent, printed, definition, { requirementIndex }))
       : printed;
   // ＜Digisorption -N＞ (Comprehensive Rules §16-10): the controller MAY suspend a Digimon to
   // reduce this digivolution's cost by N. The reduction is only realized in apply (interactive),
@@ -790,6 +795,7 @@ export function validateDigivolve(
     blastWaived,
     cost,
     printedCost: printed,
+    requirementIndex,
     baseAsDigimon,
   };
 }
@@ -844,7 +850,13 @@ async function digivolveDeclared(
   const baseCost = check.blastWaived
     ? 0
     : deps.adjustedDigivolveCost
-      ? Math.max(0, deps.adjustedDigivolveCost(state, permanent, check.printedCost, definition, { consumeOnce: true }))
+      ? Math.max(
+          0,
+          deps.adjustedDigivolveCost(state, permanent, check.printedCost, definition, {
+            consumeOnce: true,
+            requirementIndex: check.requirementIndex,
+          }),
+        )
       : check.cost;
   const interactiveReduction =
     check.blastWaived || permanent.inBreeding
