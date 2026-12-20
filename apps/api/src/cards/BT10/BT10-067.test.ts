@@ -182,4 +182,37 @@ describe("BT10-067 Justimon: Critical Arm", () => {
     expect(s.state.memory).toBe(2);
     assertNoLoudGap(s);
   });
+
+  it("does not swap arms into a Justimon in the trash", async () => {
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [
+            { card: "BT10-067", as: "criticalArm" },
+            { card: "EX2-062", as: "tamer" },
+          ],
+          trash: [{ card: "EX2-038", as: "blitzArm" }],
+        },
+        1: { security: ["BT1-009"] },
+      },
+      { autoAcceptOptional: true, autoChooseOption: true, autoSelectCards: true },
+    );
+    const blitzId = s.inst("blitzArm").instanceId;
+    s.state.memory = 2;
+    await s.ready();
+
+    expect(
+      s.engine.applyIntent(0, {
+        type: "attack",
+        attackerPermanentId: s.perm("criticalArm").permanentId,
+        target: { kind: "player" },
+      }),
+    ).toEqual({ ok: true });
+    await settle(() => !observe(s.engine).isAttacking());
+
+    expect(s.perm("criticalArm").topCard.cardId).toBe("BT10-067");
+    expect(s.state.players[0]!.trash.some(({ instanceId }) => instanceId === blitzId)).toBe(true);
+    expect(s.state.memory).toBe(2);
+    assertNoLoudGap(s);
+  });
 });

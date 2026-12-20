@@ -7330,6 +7330,7 @@
         "actions": [
           {
             "kind": "Digivolve",
+            "from": ["hand"],
             "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
             "into": {
               "excludeNames": ["Justimon: Critical Arm"],
@@ -197953,6 +197954,7 @@
             "actions": [
               {
                 "kind": "Digivolve",
+                "from": ["hand"],
                 "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
                 "into": {
                   "filter": {
@@ -197982,6 +197984,7 @@
             "actions": [
               {
                 "kind": "Digivolve",
+                "from": ["hand"],
                 "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
                 "into": {
                   "filter": {
