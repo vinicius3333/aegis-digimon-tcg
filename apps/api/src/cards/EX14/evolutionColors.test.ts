@@ -16,18 +16,25 @@ const printed = [
   { card: "EX14-016", colors: [Blue, Purple], level: 3, cost: 3 },
   { card: "EX14-018", colors: [Blue, Purple], level: 4, cost: 4 },
   { card: "EX14-037", colors: [Purple], level: 2, cost: 0 },
+  { card: "EX14-039", colors: [Purple], level: 2, cost: 0 },
   { card: "EX14-040", colors: [Purple], level: 2, cost: 0 },
   { card: "EX14-042", colors: [Purple], level: 3, cost: 2 },
   { card: "EX14-043", colors: [Purple], level: 3, cost: 2 },
+  { card: "EX14-044", colors: [Purple, CardColor.Green], level: 3, cost: 3 },
   { card: "EX14-047", colors: [Purple], level: 4, cost: 3 },
   { card: "EX14-048", colors: [Purple], level: 4, cost: 3 },
+  { card: "EX14-052", colors: [Purple], level: 4, cost: 3 },
   { card: "EX14-053", colors: [Purple, Red], level: 5, cost: 4 },
   { card: "EX14-058", colors: [Purple, Blue], level: 5, cost: 5 },
+  { card: "EX14-059", colors: [Purple, CardColor.Green], level: 5, cost: 4 },
 ] as const;
 
-it.each(["EX14-005", "EX14-007", "EX14-008", "EX14-070"])("%s is purple with no evolution circle", (card) => {
-  expect(getCardDefinition(card)).toMatchObject({ colors: [Purple], evoCosts: [] });
-});
+it.each(["EX14-004", "EX14-005", "EX14-007", "EX14-008", "EX14-070"])(
+  "%s is purple with no evolution circle",
+  (card) => {
+    expect(getCardDefinition(card)).toMatchObject({ colors: [Purple], evoCosts: [] });
+  },
+);
 it.each(printed)("$card matches the printed color order and evolution circle", ({ card, colors, level, cost }) => {
   expect(getCardDefinition(card)).toMatchObject({
     colors,
@@ -35,25 +42,30 @@ it.each(printed)("$card matches the printed color order and evolution circle", (
   });
 });
 
-const ordinary = printed.flatMap(({ card, colors, level, cost }) =>
-  ([...colors, CardColor.Green] as const).map((color) => ({
+const ordinary = printed.flatMap(({ card, colors, level, cost }) => {
+  const offColor = colors.some((color) => color === CardColor.Green) ? Red : CardColor.Green;
+  return [...colors, offColor].map((color) => ({
     card,
     base: bases[color][level - 2]!,
-    cost: color === CardColor.Green ? undefined : cost,
+    cost: color === offColor ? undefined : cost,
     alternate: false,
-  })),
-);
+  }));
+});
 const alternateRoutes = [
   ["EX14-014", "EX14-007", 0],
   ["EX14-016", "EX14-014", 2],
   ["EX14-016", "BT14-021", 2],
   ["EX14-018", "EX14-016", 3],
   ["EX14-018", "BT11-063", 3],
+  ["EX14-044", "EX14-039", 2],
+  ["EX14-044", "BT1-027", 2],
   ["EX14-053", "EX14-047", 3],
   ["EX14-053", "BT11-083", 3],
   ["EX14-058", "EX14-018", 4],
   ["EX14-058", "BT10-023", 4],
   ["EX14-058", "BT15-029", 4],
+  ["EX14-059", "EX14-052", 3],
+  ["EX14-059", "BT1-040", 3],
 ] as const;
 it.each([...ordinary, ...alternateRoutes.map(([card, base, cost]) => ({ card, base, cost, alternate: true }))])(
   "$card checks $base and charges $cost memory (alternate=$alternate)",
