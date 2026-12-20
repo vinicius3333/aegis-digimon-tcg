@@ -33,6 +33,7 @@ const compiled: CompiledCard = {
                 },
               ],
               duration: "untilOpponentTurnEnd",
+              includeLaterEntrants: true,
             },
           ],
         },

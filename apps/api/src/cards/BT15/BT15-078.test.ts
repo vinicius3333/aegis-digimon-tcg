@@ -135,7 +135,7 @@ describe("BT15-078", () => {
       ok: true,
     });
     await settle(() => s.state.pendingDecision === undefined && s.perm("waruSeadramon").isSuspended);
-    expect(s.state.memory).toBe(4);
+    expect(s.state.memory).toBe(5);
 
     const turnAfterSecondAttack = s.state.turnCount;
     s.state.turnSeat = 1;

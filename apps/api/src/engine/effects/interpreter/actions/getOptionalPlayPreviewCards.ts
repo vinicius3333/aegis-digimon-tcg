@@ -15,6 +15,7 @@ function hasPreviewablePlayShape(action: Extract<Action, { kind: "PlayWithoutCos
     action.additionalCost === undefined &&
     !action.additionalCosts?.length &&
     action.requiresDelayArmed !== true &&
+    action.showsHandAndTrash !== true &&
     action.fromOwnDigivolutionStack !== true &&
     action.target?.chooser !== "opponent" &&
     action.target?.isSelf !== true &&

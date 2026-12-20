@@ -1,4 +1,34 @@
 {
+  "releases.1.92.0-beta.summary": {
+    "en": "New EX14 cards, a pulsing chat badge for unread messages and deck editor layout fixes.",
+    "pt-BR": "Novas cartas de EX14, um indicador de chat que pulsa com mensagens não lidas e correções no layout do editor de decks.",
+    "es": "Nuevas cartas de EX14, un indicador de chat que parpadea con mensajes sin leer y correcciones en el diseño del editor de mazos.",
+    "it": "Nuove carte di EX14, un indicatore della chat che pulsa con i messaggi non letti e correzioni al layout dell'editor dei mazzi."
+  },
+  "releases.1.92.0-beta.feature.ex14Lust": {
+    "en": "New EX14 cards: Tokomon, Tsukaimon, Witchmon, LadyDevimon and Lilithmon.",
+    "pt-BR": "Novas cartas de EX14: Tokomon, Tsukaimon, Witchmon, LadyDevimon e Lilithmon.",
+    "es": "Nuevas cartas de EX14: Tokomon, Tsukaimon, Witchmon, LadyDevimon y Lilithmon.",
+    "it": "Nuove carte di EX14: Tokomon, Tsukaimon, Witchmon, LadyDevimon e Lilithmon."
+  },
+  "releases.1.92.0-beta.feature.chatBadge": {
+    "en": "The match chat badge pulses until you open the chat, so you don't miss your opponent's messages. Reduced motion turns it off.",
+    "pt-BR": "O indicador do chat da partida pulsa até você abrir o chat, para você não perder as mensagens do oponente. Movimento reduzido desativa o efeito.",
+    "es": "El indicador del chat de la partida parpadea hasta que abres el chat, para que no te pierdas los mensajes del rival. Movimiento reducido lo desactiva.",
+    "it": "L'indicatore della chat della partita pulsa finché non apri la chat, così non perdi i messaggi dell'avversario. Movimento ridotto lo disattiva."
+  },
+  "releases.1.92.0-beta.fix.waruSeadramon": {
+    "en": "WaruSeadramon (BT15-078) also gives its On Deletion memory loss to Digimon the opponent plays later that turn.",
+    "pt-BR": "WaruSeadramon (BT15-078) também aplica a perda de memória ao ser deletado nos Digimon que o oponente joga depois naquele turno.",
+    "es": "WaruSeadramon (BT15-078) también aplica la pérdida de memoria al ser eliminado a los Digimon que el rival juega más tarde en ese turno.",
+    "it": "WaruSeadramon (BT15-078) applica la perdita di memoria all'eliminazione anche ai Digimon che l'avversario gioca più tardi in quel turno."
+  },
+  "releases.1.92.0-beta.fix.deckEditor": {
+    "en": "Deck editor: the card pool and deck no longer collapse when the card details open, the deck header fits narrow panels, and phones show more of the deck list.",
+    "pt-BR": "Editor de decks: o pool de cartas e o deck não colapsam mais ao abrir os detalhes da carta, o cabeçalho do deck cabe em painéis estreitos e os celulares mostram mais da lista do deck.",
+    "es": "Editor de mazos: la reserva de cartas y el mazo ya no se colapsan al abrir los detalles de la carta, la cabecera del mazo cabe en paneles estrechos y los teléfonos muestran más de la lista del mazo.",
+    "it": "Editor dei mazzi: il pool di carte e il mazzo non si comprimono più quando si aprono i dettagli della carta, l'intestazione del mazzo entra nei pannelli stretti e i telefoni mostrano più elenco del mazzo."
+  },
   "releases.1.91.0-beta.summary": {
     "en": "Sealed format: open boosters and build a deck from your pool, in private BO3 matches and Swiss tournaments.",
     "pt-BR": "Formato Selado: abra boosters e monte um deck com o seu pool, em partidas privadas MD3 e torneios suíços.",

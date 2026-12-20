@@ -628,12 +628,7 @@ export function DeckEditor({
                 <ColorBalance main={main} />
                 <DeckDrawOdds main={main} />
               </div>
-            </div>
-
-            <div className="deck-current__footer">
-              {boundedPool ? (
-                boundedPool.footer
-              ) : (
+              {!boundedPool ? (
                 <>
                   <Field
                     className="deck-current__folder"
@@ -649,6 +644,15 @@ export function DeckEditor({
                       <option key={option} value={option} />
                     ))}
                   </datalist>
+                </>
+              ) : null}
+            </div>
+
+            <div className="deck-current__footer">
+              {boundedPool ? (
+                boundedPool.footer
+              ) : (
+                <>
                   <DeckSleevePicker
                     sleeveIds={{ main: sleeveId, egg: eggSleeveId }}
                     onChange={(part, next) => (part === "main" ? setSleeveId : setEggSleeveId)(next)}
@@ -706,101 +710,101 @@ export function DeckEditor({
             </div>
           </aside>
         </div>
+        {sel ? (
+          <CardDetailDrawer
+            key={sel}
+            cardId={sel}
+            format={format}
+            artId={
+              boundedPool
+                ? (chosenArt[sel] ?? arts[sel]?.[0] ?? boundedPool.pulls.find((pull) => pull.cardId === sel)?.artId)
+                : (chosenArt[sel] ?? findCardArtForLanguage({ cardId: sel, language })?.artId ?? arts[sel]?.[0])
+            }
+            ownedLimit={boundedPool ? copyLimit(sel) : undefined}
+            allowedArtIds={boundedPool?.pulls
+              .filter((pull) => pull.cardId === sel)
+              .map((pull) => pull.artId ?? pull.cardId)}
+            onArtChange={(artId) => {
+              setChosenArt((previous) => ({ ...previous, [sel]: artId }));
+            }}
+            onArtApply={
+              !boundedPool && selectedCount > 0 && getCardArts(sel).length > 1
+                ? (artId) => applyArt(sel, artId, "all")
+                : undefined
+            }
+            onClose={() => setSel(null)}
+            footer={
+              <div className="deck-drawer-actions">
+                {selectedCount > 0 ? (
+                  <div className="deck-drawer-count">
+                    <span>{t("deck.inDeck")}</span>
+                    <DeckStepper
+                      name={getCardName(sel)}
+                      count={selectedCount}
+                      addDisabled={selectedAtMax}
+                      removeDisabled={boundedPool?.disabled}
+                      onAdd={() => add(sel)}
+                      onRemove={() => remove(sel)}
+                    />
+                  </div>
+                ) : (
+                  <Button full icon={Icons.Plus} disabled={selectedAtMax} onClick={() => add(sel)}>
+                    {copyLimit(sel) === 0 ? t("common.banned") : t("deck.addToDeck")}
+                  </Button>
+                )}
+                {!boundedPool && selectedCount > 0 ? (
+                  <Button
+                    full
+                    variant="secondary"
+                    disabled={!canAddSide(sel)}
+                    onClick={() => {
+                      addSide(sel);
+                      remove(sel);
+                    }}
+                  >
+                    {t("deck.moveToSide")}
+                  </Button>
+                ) : null}
+                {!boundedPool && side[sel] ? (
+                  <Button
+                    full
+                    variant="secondary"
+                    disabled={selectedAtMax}
+                    onClick={() => {
+                      add(sel);
+                      removeSide(sel);
+                    }}
+                  >
+                    {t("deck.moveFromSide")}
+                  </Button>
+                ) : null}
+                {!boundedPool && selectedCount > 0 && getCardArts(sel).length > 1 ? (
+                  <Button
+                    full
+                    variant="secondary"
+                    icon={Icons.Palette}
+                    aria-label={`${getCardName(sel)} · ${t("deck.editArtwork")}`}
+                    onClick={() => setArtPickerCard(sel)}
+                  >
+                    {t("deck.editArtwork")}
+                  </Button>
+                ) : null}
+                {!boundedPool ? (
+                  <Button
+                    full
+                    variant={coverCardId === sel ? "secondary" : "ghost"}
+                    icon={coverCardId === sel ? Icons.Check : Icons.Star}
+                    onClick={() => setCoverCardId(sel)}
+                  >
+                    {coverCardId === sel ? t("deck.coverCard") : t("deck.setAsCover")}
+                  </Button>
+                ) : null}
+              </div>
+            }
+          />
+        ) : null}
       </div>
 
-      {sel ? (
-        <CardDetailDrawer
-          key={sel}
-          cardId={sel}
-          format={format}
-          artId={
-            boundedPool
-              ? (chosenArt[sel] ?? arts[sel]?.[0] ?? boundedPool.pulls.find((pull) => pull.cardId === sel)?.artId)
-              : (chosenArt[sel] ?? findCardArtForLanguage({ cardId: sel, language })?.artId ?? arts[sel]?.[0])
-          }
-          ownedLimit={boundedPool ? copyLimit(sel) : undefined}
-          allowedArtIds={boundedPool?.pulls
-            .filter((pull) => pull.cardId === sel)
-            .map((pull) => pull.artId ?? pull.cardId)}
-          onArtChange={(artId) => {
-            setChosenArt((previous) => ({ ...previous, [sel]: artId }));
-          }}
-          onArtApply={
-            !boundedPool && selectedCount > 0 && getCardArts(sel).length > 1
-              ? (artId) => applyArt(sel, artId, "all")
-              : undefined
-          }
-          onClose={() => setSel(null)}
-          footer={
-            <div className="deck-drawer-actions">
-              {selectedCount > 0 ? (
-                <div className="deck-drawer-count">
-                  <span>{t("deck.inDeck")}</span>
-                  <DeckStepper
-                    name={getCardName(sel)}
-                    count={selectedCount}
-                    addDisabled={selectedAtMax}
-                    removeDisabled={boundedPool?.disabled}
-                    onAdd={() => add(sel)}
-                    onRemove={() => remove(sel)}
-                  />
-                </div>
-              ) : (
-                <Button full icon={Icons.Plus} disabled={selectedAtMax} onClick={() => add(sel)}>
-                  {copyLimit(sel) === 0 ? t("common.banned") : t("deck.addToDeck")}
-                </Button>
-              )}
-              {!boundedPool && selectedCount > 0 ? (
-                <Button
-                  full
-                  variant="secondary"
-                  disabled={!canAddSide(sel)}
-                  onClick={() => {
-                    addSide(sel);
-                    remove(sel);
-                  }}
-                >
-                  {t("deck.moveToSide")}
-                </Button>
-              ) : null}
-              {!boundedPool && side[sel] ? (
-                <Button
-                  full
-                  variant="secondary"
-                  disabled={selectedAtMax}
-                  onClick={() => {
-                    add(sel);
-                    removeSide(sel);
-                  }}
-                >
-                  {t("deck.moveFromSide")}
-                </Button>
-              ) : null}
-              {!boundedPool && selectedCount > 0 && getCardArts(sel).length > 1 ? (
-                <Button
-                  full
-                  variant="secondary"
-                  icon={Icons.Palette}
-                  aria-label={`${getCardName(sel)} · ${t("deck.editArtwork")}`}
-                  onClick={() => setArtPickerCard(sel)}
-                >
-                  {t("deck.editArtwork")}
-                </Button>
-              ) : null}
-              {!boundedPool ? (
-                <Button
-                  full
-                  variant={coverCardId === sel ? "secondary" : "ghost"}
-                  icon={coverCardId === sel ? Icons.Check : Icons.Star}
-                  onClick={() => setCoverCardId(sel)}
-                >
-                  {coverCardId === sel ? t("deck.coverCard") : t("deck.setAsCover")}
-                </Button>
-              ) : null}
-            </div>
-          }
-        />
-      ) : null}
       <button
         type="button"
         className="deck-info-trigger"

@@ -72,6 +72,7 @@ export function decisionPresentation({
       options?.selectionContext !== "partitionActivation" &&
       options?.selectionContext !== "materialSaveActivation" &&
       options?.selectionContext !== "attackTarget" &&
+      options?.sourceZones === undefined &&
       candidates.length > 0 &&
       candidates.every((id) => hand.has(id)) &&
       visible.every((id) => hand.has(id))
