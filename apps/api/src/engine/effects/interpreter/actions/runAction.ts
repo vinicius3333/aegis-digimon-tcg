@@ -319,6 +319,10 @@ const PICK_DECLINABLE_AFTER_YES: ReadonlySet<Action["kind"]> = new Set([
  * A larger or named set ("1 [Kinkakumon] and 1 [Ginkakumon]", Q1465) is picked one card at a
  * time, and an accepted set must not stop halfway.
  */
+function bindsSeveralPermanents(action: Action): boolean {
+  return action.kind === "SelectBind" && typeof action.target.count === "number" && action.target.count > 1;
+}
+
 function targetsOneCard(action: Action): boolean {
   if (action.kind === "Delete" && action.additionalSimultaneousTargets?.length) return false;
   const target = "target" in action ? (action.target as Target | undefined) : undefined;
@@ -1571,8 +1575,7 @@ async function runActionInner(ctx: EffectContext, action: Action): Promise<boole
 
   ctx.pickingAcceptedOptional =
     acceptedBeforeItsPick &&
-    PICK_DECLINABLE_AFTER_YES.has(action.kind) &&
-    targetsOneCard(action) &&
+    ((PICK_DECLINABLE_AFTER_YES.has(action.kind) && targetsOneCard(action)) || bindsSeveralPermanents(action)) &&
     !(action.kind === "RedirectAttack" && action.includePlayer === true);
 
   if (targetAsksThisAction || (acceptedWithoutCost && ctx.pickingAcceptedOptional)) {
