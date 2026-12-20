@@ -1173,7 +1173,7 @@ export function canActivateEffect(
     leadingBind.target.upTo !== true &&
     ctx.selections?.get(bindAs) === undefined &&
     relevantActions.slice(1).every((action) => dependsOnSelection([action], bindAs)) &&
-    candidatePermanents(ctx, leadingBind.target).length === 0
+    candidatePermanents(ctx, leadingBind.target, { includeUnaffectable: true }).length === 0
   ) {
     return false;
   }
