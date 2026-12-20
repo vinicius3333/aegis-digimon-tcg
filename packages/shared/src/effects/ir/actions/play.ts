@@ -23,6 +23,7 @@ export interface PlayWithoutCostAction extends ActionBase {
   /** "from your hand or trash", "from security". */
   from?: ZoneRef[];
   payCost: boolean;
+  showsHandAndTrash?: true;
   /** The printed clause has no play/use-cost ceiling; ignore any generated `playCostLte` bound. */
   ignorePlayCostLimit?: true;
   /**

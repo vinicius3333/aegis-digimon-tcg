@@ -305,6 +305,7 @@ function buildSeatScopedApi(
           ...provenance(ctx),
           ...(selectionGoal === undefined ? {} : { selectionGoal }),
           ...(opts.promptKey !== undefined ? { promptKey: opts.promptKey } : {}),
+          ...(ctx.selectionSourceZones !== undefined ? { sourceZones: [...ctx.selectionSourceZones] } : {}),
           ...backOutPurpose(min, opts.min),
           ...(asksController && ctx.payingDeclinableCost === true ? { declinesCost: true } : {}),
         },
