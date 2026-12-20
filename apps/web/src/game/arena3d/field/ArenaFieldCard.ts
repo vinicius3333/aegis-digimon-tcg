@@ -1,5 +1,6 @@
 export type ArenaFieldCard = {
   topUrls: readonly string[];
+  previousTopUrls?: readonly string[];
   sourceUrls: readonly (readonly string[])[];
   linkUrls: readonly (readonly string[])[];
 };

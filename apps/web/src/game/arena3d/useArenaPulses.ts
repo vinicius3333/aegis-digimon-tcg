@@ -23,8 +23,6 @@ import type { AttackAnnouncement } from "@/game/sidePanels";
 import { Side } from "@/game/side";
 
 type PileCounts = {
-  viewerDeck: number;
-  opponentDeck: number;
   viewerTrash: number;
   opponentTrash: number;
 };
@@ -54,7 +52,6 @@ type PileWatch = {
   side: Side;
   zone: ArenaZone;
   kind: ArenaPulseKind;
-  grows: boolean;
 };
 
 const MAX_PULSES = 24;
@@ -95,32 +92,16 @@ function getElementSide(element: HTMLElement | null | undefined): Side {
 function buildPileWatches(counts: PileCounts): PileWatch[] {
   return [
     {
-      count: counts.viewerDeck,
-      side: Side.Viewer,
-      zone: ArenaZone.DECK.value,
-      kind: ArenaPulseKind.DRAW.value,
-      grows: false,
-    },
-    {
-      count: counts.opponentDeck,
-      side: Side.Opponent,
-      zone: ArenaZone.DECK.value,
-      kind: ArenaPulseKind.DRAW.value,
-      grows: false,
-    },
-    {
       count: counts.viewerTrash,
       side: Side.Viewer,
       zone: ArenaZone.TRASH.value,
       kind: ArenaPulseKind.TRASH.value,
-      grows: true,
     },
     {
       count: counts.opponentTrash,
       side: Side.Opponent,
       zone: ArenaZone.TRASH.value,
       kind: ArenaPulseKind.TRASH.value,
-      grows: true,
     },
   ];
 }
@@ -320,9 +301,9 @@ export function useArenaPulses({
     });
   }, [finale, finaleTone, viewerSeat, board, permanents, emit, getSideColor]);
 
-  const { viewerDeck, opponentDeck, viewerTrash, opponentTrash } = pileCounts;
+  const { viewerTrash, opponentTrash } = pileCounts;
   useEffect(() => {
-    const watches = buildPileWatches({ viewerDeck, opponentDeck, viewerTrash, opponentTrash });
+    const watches = buildPileWatches({ viewerTrash, opponentTrash });
     const previous = previousPiles.current;
     previousPiles.current = watches;
     if (!previous) {
@@ -330,8 +311,7 @@ export function useArenaPulses({
     }
     watches.forEach((watch, index) => {
       const before = previous[index]!.count;
-      const changed = watch.grows ? watch.count > before : watch.count < before;
-      if (!changed) {
+      if (watch.count <= before) {
         return;
       }
       emit({
@@ -342,7 +322,7 @@ export function useArenaPulses({
         origin: { zoneKey: zoneKey(watch.side, watch.zone), locate: locateZone(board, watch.side, watch.zone) },
       });
     });
-  }, [viewerDeck, opponentDeck, viewerTrash, opponentTrash, board, emit, getSideColor]);
+  }, [viewerTrash, opponentTrash, board, emit, getSideColor]);
 
   return pulses;
 }
