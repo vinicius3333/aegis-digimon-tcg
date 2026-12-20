@@ -137,7 +137,7 @@ function legalDigivolveRoutes({
     const intent = { type: "digivolve" as const, instanceId: card.instanceId, permanentId: base.permanentId };
     const check = validator(seat, intent);
     let route: DigivolveRoute | undefined = check.ok ? { cost: check.cost } : undefined;
-    if (base.inBreeding && route?.cost !== 0) {
+    if (route?.cost !== 0) {
       const requirements = digivolutionRequirementsFor(card.cardId) ?? [];
       for (const [alternateRequirementIndex, requirement] of requirements.entries()) {
         if (digivolutionRequirementHasSideEffect(requirement)) continue;

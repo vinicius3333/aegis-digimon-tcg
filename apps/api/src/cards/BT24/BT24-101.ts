@@ -18,6 +18,7 @@ export const compiled: CompiledCard = {
             nameOrTrait: [{ tokens: ["Aegiochusmon"], match: "name" }],
           },
           duration: "permanent",
+          requirementIndex: 1,
           scaling: { per: 1, filter: { controller: "mine" }, unit: "security" },
           residentZones: ["hand", "trash"],
         },

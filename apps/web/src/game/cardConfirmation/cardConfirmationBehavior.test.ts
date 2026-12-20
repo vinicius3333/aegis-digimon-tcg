@@ -177,3 +177,20 @@ it("keeps distinct evolution costs when never asking", () => {
   );
   expect(intents.digivolve).not.toHaveBeenCalled();
 });
+
+it("offers Jupitermon's security-priced [Aegiochusmon] path beside its 5-cost paths", () => {
+  const { actions, entry, viewer, overlays } = buildActions({ entryPatch: { cardId: "BT24-101" }, mode: NEVER });
+  const base = viewer.battleArea[0]!;
+  base.topCard!.cardId = "BT24-014";
+  viewer.security.push(new CardInstance(), new CardInstance());
+  actions.digivolveWithChoice(base.permanentId, entry.instanceId, entry.cardId, base, true);
+  expect(overlays.setEvoCostChoice).toHaveBeenCalledWith(
+    expect.objectContaining({
+      options: [
+        expect.objectContaining({ type: "normal", cost: 5 }),
+        expect.objectContaining({ alternateRequirementIndex: 1, cost: 2 }),
+      ],
+    }),
+  );
+  expect(intents.digivolve).not.toHaveBeenCalled();
+});
