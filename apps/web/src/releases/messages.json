@@ -1,4 +1,40 @@
 {
+  "releases.1.93.0-beta.summary": {
+    "en": "Card, effect and 3D arena fixes.",
+    "pt-BR": "Correções de cartas, efeitos e da arena 3D.",
+    "es": "Correcciones de cartas, efectos y de la arena 3D.",
+    "it": "Correzioni a carte, effetti e all'arena 3D."
+  },
+  "releases.1.93.0-beta.fix.jupitermon": {
+    "en": "Jupitermon (BT24-101) can use its 5-cost digivolve routes again when you have 6 or more security cards.",
+    "pt-BR": "Jupitermon (BT24-101) volta a poder usar suas rotas de digivolução de custo 5 quando você tem 6 ou mais cartas de segurança.",
+    "es": "Jupitermon (BT24-101) vuelve a poder usar sus rutas de digievolución de coste 5 cuando tienes 6 o más cartas de seguridad.",
+    "it": "Jupitermon (BT24-101) può di nuovo usare le sue vie di digievoluzione a costo 5 quando hai 6 o più carte sicurezza."
+  },
+  "releases.1.93.0-beta.fix.immuneTargets": {
+    "en": "Effects can choose Digimon that are unaffected by effects, as the rulings allow. For example, Murashigure can target an immune Craniamon.",
+    "pt-BR": "Efeitos podem escolher Digimon que não são afetados por efeitos, como as regras permitem. Por exemplo, Murashigure pode escolher um Craniamon imune.",
+    "es": "Los efectos pueden elegir Digimon que no se ven afectados por efectos, como permiten las reglas. Por ejemplo, Murashigure puede elegir a un Craniamon inmune.",
+    "it": "Gli effetti possono scegliere Digimon che non sono influenzati dagli effetti, come consentono le regole. Per esempio, Murashigure può scegliere un Craniamon immune."
+  },
+  "releases.1.93.0-beta.fix.digivolveFromHand": {
+    "en": "P-092 and BT10-067 digivolve only from the hand, no longer from the trash.",
+    "pt-BR": "P-092 e BT10-067 digivoluem apenas da mão, não mais do lixo.",
+    "es": "P-092 y BT10-067 digievolucionan solo desde la mano, ya no desde la papelera.",
+    "it": "P-092 e BT10-067 digievolvono solo dalla mano, non più dagli scarti."
+  },
+  "releases.1.93.0-beta.fix.effectOrder": {
+    "en": "The effect order shows effects granted by other cards with their source, instead of replacing your Digimon's own effect.",
+    "pt-BR": "A ordem de efeitos mostra os efeitos concedidos por outras cartas com a sua origem, em vez de substituir o efeito do seu Digimon.",
+    "es": "El orden de efectos muestra los efectos concedidos por otras cartas con su origen, en lugar de sustituir el efecto de tu Digimon.",
+    "it": "L'ordine degli effetti mostra gli effetti concessi da altre carte con la loro origine, invece di sostituire l'effetto del tuo Digimon."
+  },
+  "releases.1.93.0-beta.fix.arena3d": {
+    "en": "3D arena: the evolving card stays visible during a digivolution, and the deck no longer flashes when a card leaves it without a draw.",
+    "pt-BR": "Arena 3D: a carta que digivolve continua visível durante a digivolução, e o deck não pisca mais quando uma carta sai dele sem ser comprada.",
+    "es": "Arena 3D: la carta que digievoluciona sigue visible durante la digievolución, y el mazo ya no parpadea cuando una carta sale de él sin robarse.",
+    "it": "Arena 3D: la carta che digievolve resta visibile durante la digievoluzione, e il mazzo non lampeggia più quando una carta ne esce senza essere pescata."
+  },
   "releases.1.92.0-beta.summary": {
     "en": "New EX14 cards, a pulsing chat badge for unread messages and deck editor layout fixes.",
     "pt-BR": "Novas cartas de EX14, um indicador de chat que pulsa com mensagens não lidas e correções no layout do editor de decks.",
