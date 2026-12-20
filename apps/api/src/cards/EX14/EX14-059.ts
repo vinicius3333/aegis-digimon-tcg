@@ -15,6 +15,7 @@ const playLustCard: Action[] = [
     },
     from: ["hand", "trash"],
     payCost: false,
+    showsHandAndTrash: true,
     optional: true,
   },
 ];
@@ -27,7 +28,7 @@ const playEffect = (trigger: "OnPlay" | "WhenDigivolving" | "WhenAttacking" | "C
 const twoDigimonBattle: Action[] = [
   {
     kind: "SelectBind",
-    target: { filter: { controllerDefault: "any", kind: ["Digimon"] }, count: 1, bindAs: "lilithmonBattler" },
+    target: { filter: { controllerDefault: "any", kind: ["Digimon"] }, count: 2, bindAs: "lilithmonBattlers" },
     optional: true,
     abortOnDecline: true,
     raw: "you may have 2 Digimon battle",
@@ -37,11 +38,12 @@ const twoDigimonBattle: Action[] = [
     attacker: {
       filter: { controllerDefault: "any", kind: ["Digimon"] },
       count: 1,
-      fromSelectionRef: "lilithmonBattler",
+      fromSelectionRef: "lilithmonBattlers",
     },
     defender: {
-      filter: { controllerDefault: "any", kind: ["Digimon"], excludeSelectionRef: "lilithmonBattler" },
+      filter: { controllerDefault: "any", kind: ["Digimon"] },
       count: 1,
+      fromSelectionRef: "lilithmonBattlers",
     },
     raw: "have 2 Digimon battle",
   },

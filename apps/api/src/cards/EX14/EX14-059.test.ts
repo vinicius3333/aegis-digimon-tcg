@@ -93,3 +93,76 @@ it.each([true, false])(
     expect(s.state.players[0]!.battleArea[0]?.stack.length ?? 0).toBe(valid ? 3 : 0);
   },
 );
+
+it("Lilithmon asks for its play in one hand and trash dialog even with a single candidate", async () => {
+  const s = setupEngine({
+    0: {
+      battleArea: [{ card: "EX14-059", as: "host" }],
+      hand: [{ card: "BT1-011", as: "offTrait" }],
+      trash: [{ card: "EX14-044", as: "witchmon" }],
+    },
+  });
+  await s.ready();
+  void advance(s.engine).fire(EffectTiming.OnPlay, s.perm("host"));
+  await settle(() => s.state.pendingDecision?.kind === "optional");
+  const optional = s.decisions.at(-1)!.req;
+  expect(optional.options?.visibleCards).toBeUndefined();
+  s.engine.applyIntent(0, {
+    type: "respondDecision",
+    decisionId: optional.decisionId,
+    response: { kind: "optional", accept: true },
+  });
+  await settle(() => s.state.pendingDecision?.kind === "selectCards");
+  const selection = s.decisions.at(-1)!.req;
+  expect(selection.options).toMatchObject({
+    candidateInstanceIds: [s.inst("witchmon").instanceId],
+    visibleInstanceIds: [s.inst("offTrait").instanceId, s.inst("witchmon").instanceId],
+    sourceZones: ["hand", "trash"],
+  });
+});
+
+it("Lilithmon picks both battling Digimon in one selection", async () => {
+  const s = setupEngine({
+    0: { battleArea: [{ card: "EX14-059", as: "host" }], hand: [{ card: "EX14-039", as: "tsukaimon" }] },
+    1: {
+      battleArea: [
+        { card: "BT1-013", as: "strong" },
+        { card: "BT1-009", as: "weak" },
+      ],
+    },
+  });
+  await s.ready();
+  void advance(s.engine).fire(EffectTiming.OnPlay, s.perm("host"));
+  const answer = async (kind: string, response: object) => {
+    await settle(() => s.state.pendingDecision?.kind === kind);
+    s.engine.applyIntent(0, {
+      type: "respondDecision",
+      decisionId: s.decisions.at(-1)!.req.decisionId,
+      response: { kind, ...response },
+    } as never);
+  };
+  await answer("optional", { accept: true });
+  await answer("selectCards", { instanceIds: [s.inst("tsukaimon").instanceId] });
+  for (;;) {
+    await settle(() => s.state.pendingDecision !== undefined);
+    const pending = s.decisions.at(-1)!.req;
+    if (pending.kind === "chooseTargets" && pending.options?.min === 2) break;
+    const response =
+      pending.kind === "optional"
+        ? { kind: "optional", accept: pending.promptText.includes("battle") }
+        : pending.kind === "orderTriggers"
+          ? { kind: "orderTriggers", triggerKeys: pending.options?.triggerKeys ?? [] }
+          : { kind: pending.kind, instanceIds: [] };
+    s.engine.applyIntent(0, { type: "respondDecision", decisionId: pending.decisionId, response } as never);
+    await settle(() => s.state.pendingDecision?.decisionId !== pending.decisionId);
+  }
+  const battle = s.decisions.at(-1)!.req;
+  expect(battle.options).toMatchObject({ min: 2, max: 2 });
+  s.engine.applyIntent(0, {
+    type: "respondDecision",
+    decisionId: battle.decisionId,
+    response: { kind: "chooseTargets", instanceIds: [s.perm("strong").permanentId, s.perm("weak").permanentId] },
+  });
+  await settle(() => s.state.players[1]!.battleArea.length === 1);
+  expect(s.state.players[1]!.battleArea.map((p) => p.topCard.cardId)).toEqual(["BT1-013"]);
+});
