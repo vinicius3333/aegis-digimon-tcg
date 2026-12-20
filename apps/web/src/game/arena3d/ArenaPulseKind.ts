@@ -53,15 +53,6 @@ export const ArenaPulseKind = {
     ringRadius: 1.92,
     hasRing: true,
   },
-  DRAW: {
-    name: "DRAW",
-    value: "draw",
-    durationSeconds: 0.72,
-    shake: 0,
-    pillarHeight: 0.7,
-    ringRadius: 0.72,
-    hasRing: true,
-  },
   TRASH: {
     name: "TRASH",
     value: "trash",
