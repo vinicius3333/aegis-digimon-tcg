@@ -4,6 +4,7 @@ import type { CommunityRandomResult } from "@aegis/shared/decks/CommunityRandomR
 import { COMMUNITY_PLAYER_DECK_LIMIT, type CommunityPlayer } from "@aegis/shared/decks/CommunityPlayer";
 import { CommunitySearchScope } from "@aegis/shared/decks/CommunitySearchScope";
 import type { CommunityProfileCustomization } from "@aegis/shared/decks/CommunityProfileCustomization";
+import type { RankedTier } from "@aegis/shared/ranked/RankedTier";
 import { TrophyStore } from "#api/achievements/TrophyStore";
 import {
   CardColor,
@@ -343,12 +344,19 @@ export class CommunityDeckStore {
       [...rows, ...(showcase ? [showcase] : [])].map((row) => row.id),
     );
     const preferences = await this.accounts.preferences(accountId);
+    const equippedReward = (
+      await this.accounts.pool.query<{ tier: RankedTier }>(
+        "SELECT tier FROM ranked_rewards WHERE account_id=$1 AND equipped=true LIMIT 1",
+        [accountId],
+      )
+    ).rows[0];
     return {
       id: account.id,
       displayName: account.displayName,
       avatarUrl: account.avatarUrl,
       avatarId: account.avatarId,
       memberSince: Number(profile.created_at),
+      equippedRankedTier: equippedReward?.tier ?? null,
       totals: { likes: Number(totals?.likes ?? 0), copies: Number(totals?.copies ?? 0) },
       favoriteCardId: profile.favorite_card_id,
       showcaseDeck: showcase ? toSummary(showcase, liked.has(showcase.id)) : null,

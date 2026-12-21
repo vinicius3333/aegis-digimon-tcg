@@ -311,6 +311,24 @@ describe("player profiles", () => {
     expect(afterHide.totals).toEqual({ likes: 1, copies: 1 });
   });
 
+  it("shows only the ranked reward the player equipped", async () => {
+    const author = await signIn("Gotsumon");
+    const unequipped = await signIn("Unequipped");
+    const read = async (accountId: string) =>
+      ((await (await call(`/community/players/${accountId}`)).json()) as CommunityPlayer).equippedRankedTier;
+    expect(await read(author.id)).toBeNull();
+
+    await harness.store.pool.query(
+      "INSERT INTO ranked_seasons (id, starts_at, ends_at) VALUES (1, 0, 1000), (2, 1000, 2000)",
+    );
+    await harness.store.pool.query(
+      "INSERT INTO ranked_rewards (season_id,account_id,tier,equipped,granted_at) VALUES (1,$1,'gold',false,1),(2,$1,'diamond',true,2),(1,$2,'silver',false,1)",
+      [author.id, unequipped.id],
+    );
+    expect(await read(author.id)).toBe("diamond");
+    expect(await read(unequipped.id)).toBeNull();
+  });
+
   it("pins only the owner's visible public deck as the showcase", async () => {
     const author = await signIn("Gotsumon");
     const other = await signIn("Other");
