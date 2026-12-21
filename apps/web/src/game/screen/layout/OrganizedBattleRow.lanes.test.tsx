@@ -126,6 +126,7 @@ describe("organized battle lanes", () => {
     const cards = [...container.querySelectorAll<HTMLElement>(".game-battle-lane [data-field-key]")];
     expect(cards.map((card) => card.getAttribute("data-field-key")).sort()).toEqual(["digimon", "option", "tamer"]);
     expect(container.querySelector('.game-battle-lane--support [data-field-key="tamer"]')).not.toBeNull();
+    expect(container.querySelector(".game-battle-lane")!.classList).toContain("game-battle-lane--digimon");
     expect(new Set(cards.map((card) => card.style.width)).size).toBe(1);
     expect(localStorage.getItem("aegis.battle-lanes")).toBe("two");
 
@@ -140,6 +141,9 @@ describe("organized battle lanes", () => {
     act(() => window.dispatchEvent(new Event("resize")));
     expect(container.querySelector("[data-field-layout]")!.getAttribute("data-lanes")).toBe("stacked");
     expect(container.querySelectorAll(".game-battle-lane")).toHaveLength(2);
+    expect(container.querySelector(".game-battle-lane")!.classList).toContain(
+      supportFirst ? "game-battle-lane--support" : "game-battle-lane--digimon",
+    );
   });
 
   it("draws the chosen lanes on a phone", () => {

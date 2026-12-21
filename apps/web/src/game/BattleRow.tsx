@@ -34,6 +34,7 @@ export function BattleRow({
   cardWidth,
   emptySlotCount,
   emptyLabel,
+  centerCards = false,
   ...props
 }: HTMLAttributes<HTMLDivElement> & {
   edgeClearance?: number;
@@ -41,6 +42,7 @@ export function BattleRow({
   /** An animated parent supplies the final slot layout before measuring card motion. */
   emptySlotCount?: number;
   emptyLabel?: ReactNode;
+  centerCards?: boolean;
 }) {
   const { t } = useTranslation();
   const arrowsShown = useFieldScrollArrows();
@@ -149,6 +151,17 @@ export function BattleRow({
     });
   }
 
+  const slotCount = emptySlotCount ?? emptySlots;
+  const leadingSlots = centerCards ? Math.floor(slotCount / 2) : 0;
+  const slots = Array.from({ length: slotCount }, (_, index) => (
+    <div key={`empty-slot-${index}`} className="game-field-card-slot" aria-hidden={emptyLabel ? undefined : true}>
+      <span className="game-field-card-slot__shape" aria-hidden="true" />
+      {index === Math.floor(slotCount / 2) && emptyLabel ? (
+        <span className="game-field-card-slot__label">{emptyLabel}</span>
+      ) : null}
+    </div>
+  ));
+
   return (
     <>
       <div
@@ -172,15 +185,9 @@ export function BattleRow({
             style={{ flex: `0 0 ${edgeClearance}px`, width: edgeClearance, alignSelf: "stretch" }}
           />
         ) : null}
+        {slots.slice(0, leadingSlots)}
         {children}
-        {Array.from({ length: emptySlotCount ?? emptySlots }, (_, index) => (
-          <div key={`empty-slot-${index}`} className="game-field-card-slot" aria-hidden={emptyLabel ? undefined : true}>
-            <span className="game-field-card-slot__shape" aria-hidden="true" />
-            {index === Math.floor((emptySlotCount ?? emptySlots) / 2) && emptyLabel ? (
-              <span className="game-field-card-slot__label">{emptyLabel}</span>
-            ) : null}
-          </div>
-        ))}
+        {slots.slice(leadingSlots)}
         {edgeClearance > 0 ? (
           <span
             className="game-battle-row__turn-clearance"

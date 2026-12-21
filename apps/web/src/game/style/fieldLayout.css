@@ -97,7 +97,26 @@
 
 .game-board .game-battle-row--opp[data-lanes="side-by-side"] > .game-battle-lane--support {
   background: linear-gradient(180deg, transparent, rgb(255 181 171 / 40%) 20%, rgb(255 181 171 / 40%) 80%, transparent)
-    right / 1px 100% no-repeat;
+    left / 1px 100% no-repeat;
+}
+
+.game-board .game-battle-row[data-lanes="side-by-side"] > .game-battle-lane:first-child {
+  padding-right: 0 !important;
+}
+
+.game-board .game-battle-row[data-lanes="side-by-side"] > .game-battle-lane:last-child {
+  padding-left: 0 !important;
+}
+
+.game-board
+  .game-battle-row[data-lanes="side-by-side"]
+  > .game-battle-lane:first-child
+  > .game-battle-row__turn-clearance:last-child,
+.game-board
+  .game-battle-row[data-lanes="side-by-side"]
+  > .game-battle-lane:last-child
+  > .game-battle-row__turn-clearance:first-child {
+  display: none;
 }
 
 /* Each lane clips above its badge strip, where a fate pill over the card's top edge
@@ -313,7 +332,8 @@
 @media (width < 600px) and (orientation: portrait),
   (min-width: 600px) and (max-width: 1023px) and (max-height: 1000px) and (orientation: portrait) {
   .aegis-arena .game-board[data-battle-lanes="two"][data-organized-field] {
-    --arena-utility-height: 64px;
+    --arena-pile-width: 44px;
+    --arena-utility-height: 76px;
     --arena-memory-height: 30px;
   }
 }
