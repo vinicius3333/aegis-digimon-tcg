@@ -20,6 +20,7 @@ export const compiled: CompiledCard = {
           effectTextPart:
             "[When Digivolving] If DNA digivolving, you may place up to 2 level 6 cards from your trash as this Digimon's bottom digivolution cards.",
           kind: "PlaceUnder",
+          position: "bottom",
           target: {
             filter: {
               zone: "trash",

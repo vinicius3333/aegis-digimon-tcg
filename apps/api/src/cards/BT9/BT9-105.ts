@@ -30,6 +30,7 @@ export const compiled: CompiledCard = {
           effectTextPart:
             "Then, place 1 card with [X Antibody] in its traits from your trash under 1 of your Digimon with [X Antibody] in its traits as its bottom digivolution card.",
           kind: "PlaceUnder",
+          position: "bottom",
           target: {
             filter: {
               zone: "trash",

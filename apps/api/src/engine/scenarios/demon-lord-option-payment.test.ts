@@ -26,7 +26,7 @@ describe("Demon Lord option payment", () => {
     ).toEqual({ ok: true });
     await settle();
     expect(s.perm("ogudomon").stack).toHaveLength(0);
-    expect(s.state.players[0]!.deck.slice(-7).map((card) => card.cardId)).toEqual([...lords].reverse());
+    expect(s.state.players[0]!.deck.slice(-7).map((card) => card.cardId)).toEqual([...lords]);
     expect(s.state.players[1]!.security).toHaveLength(1);
     expect(s.state.pendingDecision).toBeUndefined();
   });

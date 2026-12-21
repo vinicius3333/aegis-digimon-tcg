@@ -8,6 +8,7 @@ export const compiled: CompiledCard = {
       actions: [
         {
           kind: "PlaceUnder",
+          position: "bottom",
           target: {
             filter: {
               controller: "mine",
@@ -43,6 +44,7 @@ export const compiled: CompiledCard = {
       actions: [
         {
           kind: "PlaceUnder",
+          position: "bottom",
           target: {
             filter: {
               controller: "mine",

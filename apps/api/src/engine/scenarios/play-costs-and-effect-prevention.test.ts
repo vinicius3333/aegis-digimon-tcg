@@ -1,4 +1,4 @@
-import { fixtureZoneId } from "../scenario/references.js";
+import { fixtureInstanceId, fixtureZoneId } from "../scenario/references.js";
 import type { ScenarioFixture } from "../scenario/types.js";
 import fixtureDemonLordFreeReduction from "./demon-lord-free-reduction.fixture.js";
 import fixtureBurstOwnTamer from "./burst-own-tamer.fixture.js";
@@ -215,7 +215,10 @@ it("excludes a rewritten white Sukamon from Imperialdramon Blast Digivolve", asy
 });
 
 it("Gate deletion triggers a free Delay play without charging memory", async () => {
-  const run = await start(fixtureDemonLordFreeReduction, { declinePrompts: ["reduce", "Reduce"] });
+  const run = await start(fixtureDemonLordFreeReduction, {
+    declinePrompts: ["reduce", "Reduce"],
+    preferInstanceIds: [fixtureInstanceId("demon-lord-free-reduction-0-source-4-1-card")],
+  });
   const { s } = run;
   expect(field(s, "EX6-059")).toBeDefined();
   expect(s.state.memory).toBe(10);

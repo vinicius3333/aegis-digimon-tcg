@@ -19193,7 +19193,8 @@
               "from": ["hand", "underTamer"]
             },
             "optional": true,
-            "effectTextPart": "[On Play][When Digivolving] You may place 1 Digimon card with a [Xros Heart] trait from your hand or from under one of your Tamers under this Digimon as its bottom digivolution card."
+            "effectTextPart": "[On Play][When Digivolving] You may place 1 Digimon card with a [Xros Heart] trait from your hand or from under one of your Tamers under this Digimon as its bottom digivolution card.",
+            "position": "bottom"
           },
           {
             "effectTextPart": "Then, if this Digimon has [Sparrowmon] in its digivolution cards, until the end of your opponent's turn, all of your Digimon gain ＜Blocker＞ and can't be returned to hands or decks.",
@@ -19236,7 +19237,8 @@
               "from": ["hand", "underTamer"]
             },
             "optional": true,
-            "effectTextPart": "[On Play][When Digivolving] You may place 1 Digimon card with a [Xros Heart] trait from your hand or from under one of your Tamers under this Digimon as its bottom digivolution card."
+            "effectTextPart": "[On Play][When Digivolving] You may place 1 Digimon card with a [Xros Heart] trait from your hand or from under one of your Tamers under this Digimon as its bottom digivolution card.",
+            "position": "bottom"
           },
           {
             "effectTextPart": "Then, if this Digimon has [Sparrowmon] in its digivolution cards, until the end of your opponent's turn, all of your Digimon gain ＜Blocker＞ and can't be returned to hands or decks.",
@@ -24362,6 +24364,7 @@
         "actions": [
           {
             "kind": "PlaceUnder",
+            "position": "bottom",
             "target": {
               "filter": {
                 "zone": "hand",
@@ -46204,6 +46207,7 @@
           {
             "effectTextPart": "[On Play] [When Digivolving] You may place up to 4 level 5 or lower [Argomon] from your trash as this Digimon's bottom digivolution cards.",
             "kind": "PlaceUnder",
+            "position": "bottom",
             "target": {
               "filter": {
                 "zone": "trash",
@@ -46239,6 +46243,7 @@
           {
             "effectTextPart": "[On Play] [When Digivolving] You may place up to 4 level 5 or lower [Argomon] from your trash as this Digimon's bottom digivolution cards.",
             "kind": "PlaceUnder",
+            "position": "bottom",
             "target": {
               "filter": {
                 "zone": "trash",
@@ -51387,6 +51392,7 @@
           },
           {
             "kind": "PlaceUnder",
+            "position": "bottom",
             "target": {
               "filter": {
                 "zone": "hand",
@@ -51427,6 +51433,7 @@
           },
           {
             "kind": "PlaceUnder",
+            "position": "bottom",
             "target": {
               "filter": {
                 "zone": "hand",
@@ -131484,6 +131491,7 @@
         "actions": [
           {
             "kind": "PlaceUnder",
+            "position": "bottom",
             "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
             "underFilter": {
               "zone": "battleArea",
@@ -132262,6 +132270,7 @@
         "actions": [
           {
             "kind": "PlaceUnder",
+            "position": "bottom",
             "target": { "filter": { "controller": "mine", "isSelfRef": true }, "count": 1, "isSelf": true },
             "underFilter": {
               "zone": "battleArea",
@@ -134734,6 +134743,7 @@
           {
             "effectTextPart": "Then, place 1 card with [X Antibody] in its traits from your trash under 1 of your Digimon with [X Antibody] in its traits as its bottom digivolution card.",
             "kind": "PlaceUnder",
+            "position": "bottom",
             "target": {
               "filter": {
                 "controller": "mine",
@@ -134790,6 +134800,7 @@
           {
             "effectTextPart": "Then, place 1 card with [X Antibody] in its traits from your trash under 1 of your Digimon with [X Antibody] in its traits as its bottom digivolution card.",
             "kind": "PlaceUnder",
+            "position": "bottom",
             "target": {
               "filter": {
                 "zone": "trash",
@@ -156541,6 +156552,7 @@
         "actions": [
           {
             "kind": "PlaceUnder",
+            "position": "bottom",
             "target": {
               "filter": {
                 "controller": "mine",
@@ -158224,6 +158236,7 @@
         "actions": [
           {
             "kind": "PlaceUnder",
+            "position": "bottom",
             "target": {
               "filter": { "controller": "mine", "nameOrTrait": [{ "tokens": ["ADR-02 Searcher"], "match": "name" }] },
               "count": 1
@@ -158243,6 +158256,7 @@
         "actions": [
           {
             "kind": "PlaceUnder",
+            "position": "bottom",
             "target": {
               "filter": { "controller": "mine", "nameOrTrait": [{ "tokens": ["ADR-02 Searcher"], "match": "name" }] },
               "count": 1
@@ -171953,6 +171967,7 @@
           {
             "effectTextPart": "If this effect deleted, place 1 card with the [Seven Great Demon Lords] trait from your trash as this Digimon’s bottom digivolution card.",
             "kind": "PlaceUnder",
+            "position": "bottom",
             "target": {
               "filter": {
                 "controller": "mine",
@@ -176012,6 +176027,7 @@
             "actions": [
               {
                 "kind": "PlaceUnder",
+                "position": "bottom",
                 "target": {
                   "filter": {
                     "controller": "mine",
@@ -176460,6 +176476,7 @@
           {
             "effectTextPart": "[When Digivolving] If DNA digivolving, you may place up to 2 level 6 cards from your trash as this Digimon's bottom digivolution cards.",
             "kind": "PlaceUnder",
+            "position": "bottom",
             "target": {
               "filter": { "zone": "trash", "controller": "mine", "levels": [6] },
               "count": 2,
@@ -176731,6 +176748,7 @@
           {
             "effectTextPart": "[Main] You may place 1 Digimon card with the [Legend-Arms] trait from your trash as 1 of your Digimon’s bottom digivolution card.",
             "kind": "PlaceUnder",
+            "position": "bottom",
             "target": {
               "filter": {
                 "zone": "trash",
@@ -177208,7 +177226,8 @@
             },
             "optional": true,
             "trackCount": "ex6-073-placed",
-            "trackDistinctNames": "ex6-073-placed"
+            "trackDistinctNames": "ex6-073-placed",
+            "position": "bottom"
           },
           {
             "effectTextPart": "[When Attacking] By returning 7 cards with different names and the [Seven Great Demon Lords] trait from this Digimon's digivolution cards to the bottom of the deck, delete 7 of your opponent's Digimon or Tamers.",
@@ -177237,7 +177256,8 @@
             },
             "optional": true,
             "trackCount": "ex6-073-placed",
-            "trackDistinctNames": "ex6-073-placed"
+            "trackDistinctNames": "ex6-073-placed",
+            "position": "bottom"
           },
           {
             "effectTextPart": "[When Attacking] By returning 7 cards with different names and the [Seven Great Demon Lords] trait from this Digimon's digivolution cards to the bottom of the deck, delete 7 of your opponent's Digimon or Tamers.",
@@ -185786,6 +185806,7 @@
           {
             "effectTextPart": "Then, place this Digimon as the played Digimon's bottom digivolution card.",
             "kind": "PlaceUnder",
+            "position": "bottom",
             "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
             "underFilter": { "lastPlayed": true }
           }
@@ -200863,6 +200884,7 @@
           {
             "effectTextPart": "[Main] Place this card as 1 of your non-white Digimon's bottom digivolution card.",
             "kind": "PlaceUnder",
+            "position": "bottom",
             "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
             "underFilter": { "controller": "mine", "kind": ["Digimon"], "excludeColors": ["White"] }
           }
