@@ -229,7 +229,7 @@ describe("design primitives", () => {
     buttons.forEach((button) => fireEvent.click(button));
     expect(onSendFeedback).toHaveBeenCalledTimes(2);
   });
-  it("toggles full screen from the header outside a match", () => {
+  it("toggles full screen from the desktop header outside a match", () => {
     const requestFullscreen = vi.fn<(options?: FullscreenOptions) => Promise<void>>(() => Promise.resolve());
     Object.defineProperty(document, "fullscreenEnabled", { configurable: true, value: true });
     Object.defineProperty(document, "fullscreenElement", { configurable: true, value: null });
@@ -245,7 +245,8 @@ describe("design primitives", () => {
     );
 
     const buttons = screen.getAllByRole("button", { name: "Full screen" });
-    expect(buttons).toHaveLength(2);
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0]!.closest(".aegis-top-nav")).not.toBeNull();
     fireEvent.click(buttons[0]!);
     expect(requestFullscreen).toHaveBeenCalledWith({ navigationUI: "hide" });
     Object.defineProperty(document, "fullscreenEnabled", { configurable: true, value: false });

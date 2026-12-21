@@ -768,7 +768,6 @@ export function TopNav({
           {feedback}
           {music}
           {themeToggle}
-          {fullscreenToggle}
           {signIn}
           {portrait(30)}
         </div>
