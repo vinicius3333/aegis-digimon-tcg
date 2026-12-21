@@ -181,7 +181,7 @@ export function useArenaLayout(): ArenaLayout {
         ? 76
         : compactPiles
           ? HAND_CARD_WIDTH_COMPACT
-          : tightArena || stackedTwoLanes
+          : tightArena || (stackedTwoLanes && !largeDesktop)
             ? 112
             : spaciousDesktop
               ? 156

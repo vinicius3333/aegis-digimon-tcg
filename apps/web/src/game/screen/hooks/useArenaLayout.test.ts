@@ -119,14 +119,14 @@ it("keeps raising and security at the arena's size when one battle lane grows it
 });
 
 it.each([
-  ["(min-width: 1920px) and (min-height: 1100px)", 192],
-  ["(min-width: 2560px) and (min-height: 1600px)", 256],
-])("#5033/#4927 grows field cards on a spacious desktop: %s", (query, width) => {
+  [["(min-width: 1920px) and (min-height: 1100px)"], 192, 112],
+  [["(min-width: 1920px) and (min-height: 1100px)", "(min-width: 2560px) and (min-height: 1600px)"], 256, 156],
+])("#5033/#4927 grows field cards on a spacious desktop: %s", (queries, width, handWidth) => {
   viewport.queries.add(SIDELINE_ARENA_QUERY);
-  viewport.queries.add(query);
+  for (const query of queries) viewport.queries.add(query);
   const { result } = renderHook(useArenaLayout);
   expect(result.current.arenaPermanentWidth).toBe(width);
-  expect(result.current.handCardWidth).toBe(112);
+  expect(result.current.handCardWidth).toBe(handWidth);
 });
 
 it("grows the hand on a spacious desktop when one lane leaves the field its height", () => {
