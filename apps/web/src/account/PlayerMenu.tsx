@@ -4,7 +4,6 @@ import { Avatar, type PlayerIdentity, type Screen } from "../design/primitives";
 import { Icons } from "../design/icons";
 import { useTranslation } from "../i18n";
 import { DISCORD_INVITE_URL, GITHUB_REPO_URL } from "../community";
-import { useFullscreen } from "@/game/screen/hooks/useFullscreen";
 import "./playerMenu.css";
 
 /** A nonmodal navigation disclosure. Identity editing belongs to the profile page. */
@@ -32,8 +31,6 @@ export function PlayerMenu({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const fullscreen = useFullscreen();
-  const FullscreenIcon = fullscreen.active ? Icons.Minimize : Icons.Maximize;
   const root = useRef<HTMLElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -129,18 +126,6 @@ export function PlayerMenu({
           >
             <Icons.Pencil size={18} />
             {t("profile.changeAvatar")}
-          </button>
-        ) : null}
-        {fullscreen.supported ? (
-          <button
-            className="player-menu__fullscreen"
-            onClick={() => {
-              onClose();
-              fullscreen.toggle();
-            }}
-          >
-            <FullscreenIcon size={18} />
-            {t(fullscreen.active ? "game.fullscreen.exit" : "game.fullscreen.enter")}
           </button>
         ) : null}
         <button onClick={() => go("settings")}>

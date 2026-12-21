@@ -66,19 +66,3 @@ it("shows the feedback inbox only to signed-in administrators", () => {
   expect(props.onNav).toHaveBeenCalledWith("feedback");
   expect(props.onClose).toHaveBeenCalled();
 });
-it("toggles full screen and closes when the browser supports it", () => {
-  const requestFullscreen = vi.fn<(options?: FullscreenOptions) => Promise<void>>(() => Promise.resolve());
-  Object.defineProperty(document, "fullscreenEnabled", { configurable: true, value: true });
-  Object.defineProperty(document, "fullscreenElement", { configurable: true, value: null });
-  document.documentElement.requestFullscreen = requestFullscreen;
-  const props = open();
-  fireEvent.click(screen.getByRole("button", { name: "Full screen" }));
-  expect(requestFullscreen).toHaveBeenCalledWith({ navigationUI: "hide" });
-  expect(props.onClose).toHaveBeenCalled();
-  Object.defineProperty(document, "fullscreenEnabled", { configurable: true, value: false });
-});
-it("hides full screen when the browser does not support it", () => {
-  Object.defineProperty(document, "fullscreenEnabled", { configurable: true, value: false });
-  open();
-  expect(screen.queryByRole("button", { name: "Full screen" })).toBeNull();
-});

@@ -766,7 +766,7 @@ export function TopNav({
           {friends}
           {notifications}
           {feedback}
-          {music}
+          {fullscreenToggle ?? music}
           {themeToggle}
           {signIn}
           {portrait(30)}
