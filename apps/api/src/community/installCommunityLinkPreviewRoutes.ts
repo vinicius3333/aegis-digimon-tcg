@@ -67,7 +67,7 @@ function buildDeckPreview(deck: CommunityDeck): Preview {
   return {
     path: `/community/decks/${encodeURIComponent(deck.id)}`,
     title: `${deck.name} by ${deck.author.displayName}`,
-    description: `${colors} deck by ${deck.author.displayName}. ${legality}. ${deck.likeCount} likes on ${SITE_NAME}.`,
+    description: `${colors} deck by ${deck.author.displayName}. ${legality}. ${deck.likeCount} ${deck.likeCount === 1 ? "like" : "likes"} on ${SITE_NAME}.`,
     imagePath: findDeckCoverImagePath(deck) ?? SITE_IMAGE_PATH,
   };
 }
