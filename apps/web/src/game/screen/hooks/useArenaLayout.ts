@@ -5,7 +5,7 @@ import { COARSE_POINTER_QUERY, useMediaQuery } from "../../../design/useMediaQue
 import { FieldLayout, useFieldLayout } from "../../../design/fieldLayout";
 import { BattleLanes, useBattleLanePreference } from "../../../design/battleLanes";
 import { useFieldCardWidth } from "../layout/fieldCardWidth";
-import { HAND_CARD_WIDTH_COMPACT, HAND_MIN_EXPOSURE_TOUCH } from "../../piece";
+import { HAND_CARD_WIDTH, HAND_CARD_WIDTH_COMPACT, HAND_MIN_EXPOSURE_TOUCH } from "../../piece";
 import {
   COMPACT_PILES_QUERY,
   DOCKED_VIEWER_PILES_QUERY,
@@ -83,6 +83,7 @@ export function useArenaLayout(): ArenaLayout {
   const largeDesktop = useMediaQuery("(min-width: 2560px) and (min-height: 1600px)");
   const compactArena = useMediaQuery("(height < 950px)");
   const tightArena = useMediaQuery("(height < 875px)");
+  const stackedTwoLanes = organized && battleLanes === BattleLanes.Two && !compactArena;
   // Just above the phone layout, full-size hand cards leave the field too short for both battle rows.
   const shortDock = useMediaQuery("(min-height: 520px) and (max-height: 559px) and (orientation: landscape)");
   const landscapePhone = useMediaQuery(LANDSCAPE_PHONE_QUERY);
@@ -115,16 +116,16 @@ export function useArenaLayout(): ArenaLayout {
     : landscapePhone
       ? LANDSCAPE_PHONE_PERMANENT_WIDTH
       : shortBoard
-        ? 76
+        ? 88
         : tightArena
-          ? 84
+          ? 100
           : compactArena
-            ? 100
+            ? 124
             : largeDesktop
-              ? 220
+              ? 256
               : spaciousDesktop
-                ? 164
-                : 116;
+                ? 192
+                : 140;
   const sidelineArena = useMediaQuery(SIDELINE_ARENA_QUERY);
   const fieldCardWidth = useFieldCardWidth();
   // Eggs and raising remain readable when a crowded battle row narrows its cards.
@@ -176,7 +177,11 @@ export function useArenaLayout(): ArenaLayout {
         ? 76
         : compactPiles
           ? HAND_CARD_WIDTH_COMPACT
-          : 112,
+          : tightArena || stackedTwoLanes
+            ? 112
+            : spaciousDesktop
+              ? 156
+              : HAND_CARD_WIDTH,
     handMinExposure: portraitArena || compactPiles ? HAND_MIN_EXPOSURE_TOUCH : undefined,
   };
   return getScaledArenaLayout({ layout, factor });

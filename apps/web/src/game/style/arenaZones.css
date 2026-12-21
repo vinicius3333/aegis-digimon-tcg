@@ -7,6 +7,7 @@
 
 @media (min-width: 1024px) and (min-height: 760px) {
   .game-board {
+    --arena-player-dock-height: max(13rem, calc(var(--arena-scaled-hand-width) * 1.4 + 29px + 1.25rem));
     --arena-cyan: #64d9ed;
     --arena-cyan-ink: #d9fbff;
     --arena-stone: #65594f;
@@ -395,8 +396,8 @@
 
   .game-player-dock {
     box-sizing: border-box;
-    height: 13rem;
-    min-height: 13rem;
+    height: var(--arena-player-dock-height);
+    min-height: var(--arena-player-dock-height);
     padding-top: 1rem;
     border: 0 !important;
     background: transparent !important;
@@ -415,6 +416,10 @@
 
   .game-hand-dock {
     padding: 0.25rem 18rem 0 0 !important;
+  }
+
+  .game-hand {
+    margin-bottom: 0;
   }
 
   /* Its only line, the drag hint, is hidden here, and the empty bar took 2rem of the
@@ -476,8 +481,8 @@
 
   .aegis-arena .game-board .game-breeding-mode {
     z-index: 20;
-    /* Down over the 13rem bottom strip, which sits under the field. */
-    bottom: -13rem;
+    /* Down over the bottom strip, which sits under the field. */
+    bottom: calc(-1 * var(--arena-player-dock-height));
   }
 
   .aegis-arena .game-board[data-breeding-mode] :is(.game-breeding-dock, .game-memory-band) {

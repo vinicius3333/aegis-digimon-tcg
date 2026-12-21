@@ -73,7 +73,7 @@ it("preserves shared battlefield and raising sizing on a desktop sideline board"
   viewport.queries.add(SIDELINE_ARENA_QUERY);
   viewport.queries.add("(height < 950px)");
   const { result } = renderHook(useArenaLayout);
-  expect(result.current.arenaPermanentWidth).toBe(100);
+  expect(result.current.arenaPermanentWidth).toBe(124);
   expect(result.current.arenaRaisingWidth).toBe(viewport.heightFitted);
   expect(result.current.arenaPileWidth).toBe(viewport.heightFitted);
 });
@@ -81,7 +81,7 @@ it("preserves shared battlefield and raising sizing on a desktop sideline board"
 it("keeps a short desktop's picked field width and sizes its piles from the field", () => {
   viewport.queries.add(SHORT_BOARD_QUERY);
   const { result } = renderHook(useArenaLayout);
-  expect(result.current.arenaPermanentWidth).toBe(76);
+  expect(result.current.arenaPermanentWidth).toBe(88);
   expect(result.current.arenaPileWidth).toBe(viewport.heightFitted);
   expect(result.current.arenaRaisingWidth).toBe(viewport.heightFitted);
 });
@@ -100,20 +100,40 @@ it("keeps raising and security at the arena's size when one battle lane grows it
   viewport.heightFitted = 87;
   viewport.beside = 87;
   const { result } = renderHook(useArenaLayout);
-  expect(result.current.arenaPermanentWidth).toBe(100);
+  expect(result.current.arenaPermanentWidth).toBe(124);
   expect(result.current.arenaRaisingWidth).toBe(87);
   expect(result.current.arenaSidelineBasisWidth).toBe(87);
 });
 
 it.each([
-  ["(min-width: 1920px) and (min-height: 1100px)", 164],
-  ["(min-width: 2560px) and (min-height: 1600px)", 220],
+  ["(min-width: 1920px) and (min-height: 1100px)", 192],
+  ["(min-width: 2560px) and (min-height: 1600px)", 256],
 ])("#5033/#4927 grows field cards on a spacious desktop: %s", (query, width) => {
   viewport.queries.add(SIDELINE_ARENA_QUERY);
   viewport.queries.add(query);
   const { result } = renderHook(useArenaLayout);
   expect(result.current.arenaPermanentWidth).toBe(width);
   expect(result.current.handCardWidth).toBe(112);
+});
+
+it("grows the hand on a spacious desktop when one lane leaves the field its height", () => {
+  viewport.queries.add("(min-width: 1920px) and (min-height: 1100px)");
+  try {
+    setBattleLanes(BattleLanes.One);
+    const { result } = renderHook(useArenaLayout);
+    expect(result.current.handCardWidth).toBe(156);
+  } finally {
+    setBattleLanes(BattleLanes.Two);
+  }
+});
+
+it.each([
+  ["(height < 875px)", 112],
+  ["(height < 950px)", 132],
+])("keeps the hand from taking the height stacked lanes need: %s", (query, handWidth) => {
+  viewport.queries.add(query);
+  const { result } = renderHook(useArenaLayout);
+  expect(result.current.handCardWidth).toBe(handWidth);
 });
 
 it("enlarges actual field, piles, raising and hand dimensions while preserving viewport layout", () => {

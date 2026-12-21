@@ -63,8 +63,8 @@
   }
 
   .aegis-arena .game-board .game-player-dock {
-    height: max(13rem, calc(var(--arena-raising-block) + 1.25rem));
-    min-height: max(13rem, calc(var(--arena-raising-block) + 1.25rem));
+    height: max(var(--arena-player-dock-height), calc(var(--arena-raising-block) + 1.25rem));
+    min-height: max(var(--arena-player-dock-height), calc(var(--arena-raising-block) + 1.25rem));
   }
 
   /* The space above the raising area now holds security, so the breeding guidance
