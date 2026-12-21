@@ -87,6 +87,14 @@
 	handle @tournament_api {
 		import api_upstreams
 	}
+	@link_preview {
+		path_regexp ^/community/(decks|players)/[^/]+$
+		header_regexp User-Agent (?i)(discordbot|twitterbot|facebookexternalhit|facebot|whatsapp|telegrambot|slackbot|linkedinbot|redditbot|skypeuripreview|mastodon|bluesky|embedly|iframely|pinterest|vkshare)
+	}
+	handle @link_preview {
+		rewrite * /link-preview{path}
+		import api_upstreams
+	}
 	@community_api {
 		path /community/*
 		not header Accept *text/html*

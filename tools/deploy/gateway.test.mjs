@@ -627,3 +627,49 @@ test("sealed admission reach the API for every Accept header", () => {
     assert.equal(isApiPath(path, { accept: "text/html" }), true);
   }
 });
+
+test("link preview crawlers get community preview pages while people get the web app", async (t) => {
+  const state = mkdtempSync(`${tmpdir()}/aegis-link-preview-gateway-`);
+  mkdirSync(`${state}/routing`, { recursive: true });
+  mkdirSync(`${state}/releases/v1/web`, { recursive: true });
+  writeFileSync(`${state}/releases/v1/web/index.html`, "<html>game site</html>");
+  writeFileSync(
+    `${state}/routing/manifest.json`,
+    JSON.stringify({ version: 1, active: { slot: "green", revision: "v1" }, draining: [] }),
+  );
+  const api = createServer((request, response) => {
+    response.setHeader("content-type", "application/json");
+    response.end(JSON.stringify({ path: request.url }));
+  });
+  const apiOrigin = await listen(api);
+  const gateway = createGateway({ state, upstreamFor: () => apiOrigin });
+  const origin = await listen(gateway);
+  t.after(async () => {
+    await new Promise((done) => gateway.close(done));
+    await new Promise((done) => api.close(done));
+    rmSync(state, { recursive: true });
+  });
+  const html = "text/html,application/xhtml+xml";
+  const crawlers = [
+    "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)",
+    "Twitterbot/1.0",
+    "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
+    "WhatsApp/2.23.20.0",
+    "TelegramBot (like TwitterBot)",
+    "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+    "LinkedInBot/1.0 (compatible; Mozilla/5.0)",
+  ];
+  for (const userAgent of crawlers) {
+    for (const path of ["/community/decks/deck-1", "/community/players/player-1"]) {
+      const response = await fetch(`${origin}${path}`, { headers: { accept: html, "user-agent": userAgent } });
+      assert.equal((await response.json()).path, `/link-preview${path}`, userAgent);
+    }
+  }
+  const person = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 Safari/605.1.15";
+  const page = await fetch(`${origin}/community/decks/deck-1`, { headers: { accept: html, "user-agent": person } });
+  assert.equal(await page.text(), "<html>game site</html>");
+  const listing = await fetch(`${origin}/community/decks`, { headers: { accept: html, "user-agent": crawlers[0] } });
+  assert.equal(await listing.text(), "<html>game site</html>");
+  const nested = await fetch(`${origin}/community/decks/deck-1/comments`, { headers: { "user-agent": crawlers[0] } });
+  assert.equal((await nested.json()).path, "/community/decks/deck-1/comments");
+});
