@@ -59,9 +59,11 @@ for (const missing of [null, "058-optional-ranked-region"]) {
         expect(table.rows).toHaveLength(1);
         expect(table.count).toEqual([{ count: "1" }]);
       }
-      expect(await runMigrations(pool, migrations)).toEqual(
-        [...(missing ? ["058-optional-ranked-region"] : []), "076-sealed-tournaments", "077-public-profile-customization"],
-      );
+      expect(await runMigrations(pool, migrations)).toEqual([
+        ...(missing ? ["058-optional-ranked-region"] : []),
+        "076-sealed-tournaments",
+        "077-public-profile-customization",
+      ]);
       expect(
         (
           await pool.query("SELECT * FROM schema_migrations WHERE id=ANY($1::text[]) ORDER BY id", [
