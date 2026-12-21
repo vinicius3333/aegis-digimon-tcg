@@ -209,11 +209,11 @@ describe("human-controlled real-turn arena", () => {
         const result = player.hand.find(({ instanceId }) => instanceId === fixtureInstanceId("deusmon-result-card"))!;
         if (rewritten) {
           expect(s.botIntents).toContainEqual({
-          type: "digivolve",
-          permanentId: fixturePermanentId("opponent-deusmon-sukamon"),
-          instanceId: fixtureInstanceId("deusmon-king-card"),
-          alternateRequirementIndex: 0,
-        });
+            type: "digivolve",
+            permanentId: fixturePermanentId("opponent-deusmon-sukamon"),
+            instanceId: fixtureInstanceId("deusmon-king-card"),
+            alternateRequirementIndex: 0,
+          });
           expect(observe(s.engine).effectiveNames(host)).toEqual(["sukamon"]);
           expect(host.currentDP).toBe(4000);
         }
