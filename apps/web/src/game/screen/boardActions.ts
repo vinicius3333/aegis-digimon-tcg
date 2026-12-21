@@ -313,6 +313,9 @@ export function boardActions({
         ping(t("game.hint.eggsHatch"));
         return;
       }
+      const droppedEntry = handEntries.find((entry) => entry.instanceId === d.instanceId);
+      const handActivationEntry =
+        droppedEntry && parseActivatable(droppedEntry.activatableEffectsJson).length > 0 ? droppedEntry : undefined;
       if (target === "perm-you" && id) {
         const perm =
           viewer.battleArea.find((p) => p.permanentId === id) ??
@@ -357,9 +360,7 @@ export function boardActions({
           });
           return;
         }
-        const droppedEntry = handEntries.find((entry) => entry.instanceId === d.instanceId);
-        if (droppedEntry && parseActivatable(droppedEntry.activatableEffectsJson).length > 0)
-          return selectHandCard(droppedEntry);
+        if (handActivationEntry) return selectHandCard(handActivationEntry);
         if (!def?.kinds.includes(CardKind.Option)) return playCard(d.instanceId, true);
         ping(t("game.hint.dropOption"));
         return;
@@ -371,7 +372,10 @@ export function boardActions({
         ping(t("game.hint.cantDigivolveHere"));
         return;
       }
-      if (target === "battle-you") return playCard(d.instanceId, true);
+      if (target === "battle-you") {
+        if (handActivationEntry) return selectHandCard(handActivationEntry);
+        return playCard(d.instanceId, true);
+      }
       if (target === "opp-security" || target === "perm-opp") {
         ping(t("game.hint.cantPlayOnOpponent"));
         return;
