@@ -74,6 +74,7 @@ import type { GameEngineHooks } from "#api/engine/gameEngine/types";
 import type { ReplayInput } from "#api/replays/inputs/types";
 
 import { OPPONENT_DECK_CHANNEL } from "@aegis/shared/decks/OPPONENT_DECK_CHANNEL";
+import { getWinningAttackCardId } from "#api/rooms/getWinningAttackCardId";
 import { USED_DECK_CHANNEL, type UsedDeck } from "@aegis/shared/decks/UsedDeck";
 import { validateDecklist } from "../engine/deckValidation.js";
 import { log, logError, withMatchLog } from "../logger.js";
@@ -1816,6 +1817,7 @@ export class AegisRoom extends Room<{
             ownDeckName: ownDeck?.deckName,
             ownDeckKey: ownDeck ? buildDeckCompositionKey(ownDeck) : undefined,
             ownDeckStartedAt: this.deckStartedAtBySeat.get(seat),
+            winningAttackCardId: getWinningAttackCardId({ engine: this.engine, event, seat, deck: ownDeck }),
             mode: this.replayMode(),
             opponentName: opponent?.displayName ?? "Opponent",
             opponentAccountId: opponent ? this.accountByClient.get(opponent.sessionId) : undefined,

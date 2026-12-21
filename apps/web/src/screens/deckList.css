@@ -345,113 +345,25 @@
   padding-inline: 0;
 }
 
-.deck-list-row__details:empty {
-  display: none;
-}
-
-.deck-list-row__details {
+.deck-list-row__summary {
   min-width: 0;
   padding-top: var(--ds-space-1);
 }
 
-.deck-list-row__details .deck-stat-label {
+.deck-list-row__summary .deck-stat-label {
   margin-bottom: var(--ds-space-2);
 }
 
-.deck-list-row__details .deck-type-breakdown {
+.deck-list-row__summary .deck-type-breakdown {
   grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
   max-width: 460px;
 }
 
-.deck-performance-summary {
-  display: grid;
-  gap: var(--ds-space-2);
-  width: min(100%, 420px);
-  padding: var(--ds-space-2) var(--ds-space-3);
-  border: 1px solid var(--ds-line);
-  border-radius: var(--ds-radius-md);
-  background: var(--ds-sheet);
-}
-
-.dark .deck-performance-summary {
-  background: var(--ds-fill);
-}
-
-.deck-performance-summary__stats {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--ds-space-1) var(--ds-space-3);
-  margin: 0;
-}
-
-.deck-performance-summary__item {
-  display: inline-flex;
-  flex-direction: row-reverse;
-  align-items: baseline;
-  gap: var(--ds-space-1);
-}
-
-.deck-performance-summary__item > dt {
-  color: var(--ds-text-3);
-  font-size: var(--ds-text-xs);
-}
-
-.deck-performance-summary__item > dd {
-  margin: 0;
-  color: var(--ds-text);
-  font: 700 var(--ds-text-base) / 1.2 var(--ds-font-display);
-  font-variant-numeric: tabular-nums;
-}
-
-.deck-performance-summary__item[data-stat="wins"] > dd {
-  color: var(--ds-success);
-}
-
-.deck-performance-summary__item[data-stat="losses"] > dd {
-  color: var(--ds-danger);
-}
-
-.deck-performance-summary__item[data-stat="winRate"] {
-  margin-inline-start: auto;
-}
-
-.deck-performance-summary__item[data-stat="winRate"] > dt {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.deck-performance-summary__item[data-stat="winRate"] > dd {
-  color: var(--ds-accent);
-}
-
-.deck-performance-summary__bar {
-  height: 4px;
-  overflow: hidden;
-  border-radius: var(--ds-radius-pill);
-  background: color-mix(in srgb, var(--ds-danger) 30%, transparent);
-}
-
-.deck-performance-summary__bar > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--ds-success);
-}
-
-.deck-performance-summary__empty,
 .deck-list-performance-note {
   margin: 0;
   color: var(--ds-text-3);
   font-size: 12.5px;
   line-height: 1.4;
-}
-
-.deck-list-performance-note {
   padding: var(--ds-space-2) var(--ds-space-3);
   border: 1px dashed var(--ds-line);
   border-radius: var(--ds-radius-md);
@@ -749,7 +661,7 @@
   background: var(--ds-danger-soft);
 }
 
-.deck-list-row__colors > span {
+.deck-list-row__swatches {
   display: inline-flex;
   gap: var(--ds-space-1);
 }
@@ -893,9 +805,5 @@
   .deck-gallery {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--ds-space-3);
-  }
-
-  .deck-performance-summary {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

@@ -1,5 +1,20 @@
 [
   {
+    "version": "1.96.0-beta",
+    "releasedAt": "2026-12-21",
+    "summaryKey": "releases.1.96.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.96.0-beta.feature.deckMvp"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.96.0-beta.fix.deckPerformance"
+      }
+    ]
+  },
+  {
     "version": "1.95.0-beta",
     "releasedAt": "2026-12-21",
     "summaryKey": "releases.1.95.0-beta.summary",
