@@ -14,6 +14,7 @@ import { tournamentSpectatorsEn } from "@/i18n/tournamentSpectators.en";
 import { publicReplaysEn } from "@/i18n/publicReplays.en";
 import { replayAnnotationsEn } from "@/i18n/replayAnnotations.en";
 import { achievementsEn } from "@/i18n/achievements.en";
+import { publicProfileEn } from "@/i18n/publicProfile.en";
 import { rankedEn } from "@/i18n/ranked.en";
 import { friendsEn } from "@/i18n/friends.en";
 import { advancedBattlesEn } from "@/i18n/learn/advancedBattles.en";
@@ -2447,6 +2448,7 @@ export const en = {
   ...connectionSignalEn,
   ...staffRolesEn,
   ...achievementsEn,
+  ...publicProfileEn,
   ...learnEn,
   ...learnLessonsEn,
   ...learnDrillsEn,

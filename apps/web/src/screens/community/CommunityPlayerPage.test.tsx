@@ -17,6 +17,10 @@ const player: CommunityPlayer = {
   displayName: "Gotsumon",
   avatarUrl: null,
   avatarId: null,
+  memberSince: Date.UTC(2025, 2, 15),
+  totals: { likes: 12, copies: 3 },
+  favoriteCardId: null,
+  showcaseDeck: null,
   decks: [
     {
       id: "deck-1",
@@ -59,6 +63,40 @@ describe("CommunityPlayerPage", () => {
     expect(await screen.findByRole("heading", { name: "Gotsumon" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Jesmon Blitz" }));
     expect(onOpenDeck).toHaveBeenCalledWith("deck-1");
+  });
+
+  it("shows member since, totals and the showcase deck, without stats the player keeps private", async () => {
+    const showcase = { ...player.decks[0]!, id: "deck-2", name: "Showcase Pick" };
+    vi.spyOn(communityApi, "player").mockResolvedValue({ ...player, showcaseDeck: showcase });
+    const onOpenDeck = renderPage();
+    expect(await screen.findByText("Member since March 2025")).toBeTruthy();
+    expect(screen.getByText("12")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["publicProfile.showcase"] })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: en["publicProfile.statsTitle"] })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Showcase Pick" }));
+    expect(onOpenDeck).toHaveBeenCalledWith("deck-2");
+  });
+
+  it("shows stats when the player made them public", async () => {
+    vi.spyOn(communityApi, "player").mockResolvedValue({
+      ...player,
+      stats: {
+        matches: 4,
+        wins: 3,
+        losses: 1,
+        draws: 0,
+        rankedWins: 2,
+        rankedLosses: 1,
+        rankedDraws: 0,
+        tournamentsPlayed: 1,
+        tournamentsWon: 1,
+      },
+      trophies: [],
+    });
+    renderPage();
+    expect(await screen.findByRole("heading", { name: en["publicProfile.statsTitle"] })).toBeTruthy();
+    expect(screen.getByText("75%")).toBeTruthy();
+    expect(screen.getByText("2–1–0")).toBeTruthy();
   });
 
   it("says when the player has no public decks", async () => {

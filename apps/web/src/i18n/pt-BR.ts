@@ -14,6 +14,7 @@ import { tournamentSpectatorsPtBR } from "@/i18n/tournamentSpectators.pt-BR";
 import { publicReplaysPtBR } from "@/i18n/publicReplays.pt-BR";
 import { replayAnnotationsPtBR } from "@/i18n/replayAnnotations.pt-BR";
 import { achievementsPt } from "@/i18n/achievements.pt-BR";
+import { publicProfilePt } from "@/i18n/publicProfile.pt-BR";
 import { rankedPt } from "@/i18n/ranked.pt-BR";
 import { friendsPtBR } from "@/i18n/friends.pt-BR";
 import { advancedBattlesPtBR } from "@/i18n/learn/advancedBattles.pt-BR";
@@ -2462,6 +2463,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   ...connectionSignalPtBR,
   ...staffRolesPtBR,
   ...achievementsPt,
+  ...publicProfilePt,
   ...learnPtBR,
   ...learnDrillsPtBR,
   ...newDrillsPtBR,

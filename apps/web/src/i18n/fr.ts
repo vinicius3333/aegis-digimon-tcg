@@ -14,6 +14,7 @@ import { tournamentSpectatorsFr } from "@/i18n/tournamentSpectators.fr";
 import { publicReplaysFr } from "@/i18n/publicReplays.fr";
 import { replayAnnotationsFr } from "@/i18n/replayAnnotations.fr";
 import { achievementsFr } from "@/i18n/achievements.fr";
+import { publicProfileFr } from "@/i18n/publicProfile.fr";
 import { rankedFr } from "@/i18n/ranked.fr";
 import { friendsEn } from "@/i18n/friends.en";
 import { advancedBattlesFr } from "@/i18n/learn/advancedBattles.fr";
@@ -3305,6 +3306,7 @@ const interfaceMessages = {
   ...connectionSignalFr,
   ...staffRolesFr,
   ...achievementsFr,
+  ...publicProfileFr,
   "profile.filter.deck": "Deck",
   "profile.filter.allDecks": "Tous les decks",
   "profile.deckStats.total": "Victoires du deck",

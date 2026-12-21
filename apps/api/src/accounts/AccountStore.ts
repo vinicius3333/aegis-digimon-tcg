@@ -98,6 +98,7 @@ export type AccountPreferences = {
   profileStats?: boolean;
   profileTrophies?: boolean;
   shareProfileStats?: boolean;
+  publicProfileStats?: boolean;
   shareDeckAfterMatch?: boolean;
   hideRankedDecks?: boolean;
   listLiveMatches?: boolean;
@@ -1328,14 +1329,14 @@ export class AccountStore {
     };
   }
 
-  async profile(accountId: string): Promise<{ stats: PlayerStats; summary: MatchHistorySummary; decks: DeckStat[] }> {
+  async playerStats(accountId: string): Promise<PlayerStats> {
     await this.ensureReady();
     const statsResult = await this.pool.query<Record<string, string | number>>(
       "SELECT * FROM player_stats WHERE account_id=$1",
       [accountId],
     );
     const r = statsResult.rows[0];
-    const stats: PlayerStats = {
+    return {
       rankedWins: Number(r?.ranked_wins ?? 0),
       rankedLosses: Number(r?.ranked_losses ?? 0),
       rankedDraws: Number(r?.ranked_draws ?? 0),
@@ -1346,6 +1347,10 @@ export class AccountStore {
       tournamentsPlayed: Number(r?.tournaments_played ?? 0),
       tournamentsWon: Number(r?.tournaments_won ?? 0),
     };
+  }
+
+  async profile(accountId: string): Promise<{ stats: PlayerStats; summary: MatchHistorySummary; decks: DeckStat[] }> {
+    const stats = await this.playerStats(accountId);
     const snapshotResult = await this.pool.query<{
       snapshot_id: string;
       deck_id: string | null;

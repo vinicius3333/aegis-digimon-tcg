@@ -25,9 +25,10 @@ const developIds = [
   "073-personal-matchup-index",
 ];
 const sealedIds = ["074-private-sealed", "075-private-sealed-results", "076-sealed-tournaments"];
+const laterIds = ["077-public-profile-customization"];
 
 it("appends canonical sealed migrations after the complete upstream registry", () => {
-  expect(migrations.slice(-20).map((migration) => migration.id)).toEqual([
+  expect(migrations.slice(-21).map((migration) => migration.id)).toEqual([
     "057-deck-matchup-results",
     "058-optional-ranked-region",
     "059-competitive-archetypes",
@@ -36,6 +37,7 @@ it("appends canonical sealed migrations after the complete upstream registry", (
     ...upstreamIds,
     ...developIds,
     ...sealedIds,
+    ...laterIds,
   ]);
   const ids = migrations.map((migration) => migration.id);
   expect(new Set(ids).size).toBe(migrations.length);

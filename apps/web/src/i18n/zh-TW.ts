@@ -14,6 +14,7 @@ import { tournamentSpectatorsZhTW } from "@/i18n/tournamentSpectators.zh-TW";
 import { publicReplaysZhTW } from "@/i18n/publicReplays.zh-TW";
 import { replayAnnotationsZhTW } from "@/i18n/replayAnnotations.zh-TW";
 import { achievementsZhTw } from "@/i18n/achievements.zh-TW";
+import { publicProfileZhTw } from "@/i18n/publicProfile.zh-TW";
 import { rankedZhTw } from "@/i18n/ranked.zh-TW";
 import { friendsEn } from "@/i18n/friends.en";
 import { advancedBattlesZhTW } from "@/i18n/learn/advancedBattles.zh-TW";
@@ -3111,6 +3112,7 @@ const interfaceMessages = {
   ...connectionSignalZhTW,
   ...staffRolesZhTW,
   ...achievementsZhTw,
+  ...publicProfileZhTw,
   "profile.filter.deck": "卡組",
   "profile.filter.allDecks": "所有卡組",
   "profile.deckStats.total": "卡組勝率",

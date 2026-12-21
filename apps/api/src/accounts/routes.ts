@@ -1300,6 +1300,7 @@ function parsePreferences(value: unknown): AccountPreferences | undefined {
     profileStats,
     profileTrophies,
     shareProfileStats,
+    publicProfileStats,
     shareDeckAfterMatch,
     hideRankedDecks,
     listLiveMatches,
@@ -1342,6 +1343,9 @@ function parsePreferences(value: unknown): AccountPreferences | undefined {
   if (shareProfileStats !== undefined && typeof shareProfileStats !== "boolean") {
     return undefined;
   }
+  if (publicProfileStats !== undefined && typeof publicProfileStats !== "boolean") {
+    return undefined;
+  }
   if (hideIdentityFromSpectators !== undefined && typeof hideIdentityFromSpectators !== "boolean") {
     return undefined;
   }
@@ -1367,6 +1371,7 @@ function parsePreferences(value: unknown): AccountPreferences | undefined {
     ...(profileStats !== undefined && { profileStats }),
     ...(profileTrophies !== undefined && { profileTrophies }),
     ...(shareProfileStats !== undefined && { shareProfileStats }),
+    ...(publicProfileStats !== undefined && { publicProfileStats }),
     ...(shareDeckAfterMatch !== undefined && { shareDeckAfterMatch }),
     ...(hideRankedDecks !== undefined && { hideRankedDecks }),
     ...(listLiveMatches !== undefined && { listLiveMatches }),

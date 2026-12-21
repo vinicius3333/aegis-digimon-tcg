@@ -14,6 +14,7 @@ import { tournamentSpectatorsJa } from "@/i18n/tournamentSpectators.ja";
 import { publicReplaysJa } from "@/i18n/publicReplays.ja";
 import { replayAnnotationsJa } from "@/i18n/replayAnnotations.ja";
 import { achievementsJa } from "@/i18n/achievements.ja";
+import { publicProfileJa } from "@/i18n/publicProfile.ja";
 import { rankedJa } from "@/i18n/ranked.ja";
 import { friendsEn } from "@/i18n/friends.en";
 import { advancedBattlesJa } from "@/i18n/learn/advancedBattles.ja";
@@ -3225,6 +3226,7 @@ const interfaceMessages = {
   ...connectionSignalJa,
   ...staffRolesJa,
   ...achievementsJa,
+  ...publicProfileJa,
   "profile.filter.deck": "デッキ",
   "profile.filter.allDecks": "すべてのデッキ",
   "profile.deckStats.total": "デッキの勝率",

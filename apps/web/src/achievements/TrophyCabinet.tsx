@@ -7,13 +7,16 @@ import { useTranslation } from "@/i18n/useTranslation";
 import type { Translate } from "@/i18n/translationTypes";
 import "@/achievements/trophies.css";
 
-type Props = { accountId: string };
+type Props = { accountId: string; items?: readonly Trophy[] };
 type LoadState = { accountId: string; cabinet?: TrophyCabinetData; failed: boolean };
 
-export function TrophyCabinet({ accountId }: Props) {
+export function TrophyCabinet({ accountId, items }: Props) {
   const { t, locale } = useTranslation();
   const [state, setState] = useState<LoadState>({ accountId, failed: false });
   useEffect(() => {
+    if (items) {
+      return;
+    }
     let active = true;
     request<TrophyCabinetData>("/achievements/trophies")
       .then((cabinet) => {
@@ -29,8 +32,8 @@ export function TrophyCabinet({ accountId }: Props) {
     return () => {
       active = false;
     };
-  }, [accountId]);
-  const current = state.accountId === accountId ? state : { accountId, failed: false };
+  }, [accountId, items]);
+  const current = getCurrentState({ accountId, items, state });
   const dateFormat = new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: "numeric" });
   return (
     <section className="trophy-cabinet" aria-labelledby="trophy-cabinet-title">
@@ -86,6 +89,18 @@ export function TrophyCabinet({ accountId }: Props) {
       ) : null}
     </section>
   );
+}
+
+type CurrentStateParams = { accountId: string; items: readonly Trophy[] | undefined; state: LoadState };
+
+function getCurrentState({ accountId, items, state }: CurrentStateParams): LoadState {
+  if (items) {
+    return { accountId, cabinet: { items: [...items] }, failed: false };
+  }
+  if (state.accountId === accountId) {
+    return state;
+  }
+  return { accountId, failed: false };
 }
 
 function getTrophyImage(tier: TrophyTier, size: 128 | 256): string {
