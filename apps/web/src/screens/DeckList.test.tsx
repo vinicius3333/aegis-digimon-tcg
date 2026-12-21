@@ -149,7 +149,13 @@ describe("DeckList views", () => {
   it("shows each saved deck's record and marks decks without games", async () => {
     vi.spyOn(communityApi, "publications").mockResolvedValue([]);
     vi.spyOn(accountApi, "savedDeckPerformance").mockResolvedValue([
-      { deckId: "b", name: "Alpha", stats: { matches: 4, wins: 3, losses: 1, draws: 0 } },
+      {
+        deckId: "b",
+        name: "Alpha",
+        stats: { matches: 4, wins: 3, losses: 1, draws: 0 },
+        mvp: { cardId: "BT1-009", winningAttacks: 2 },
+      },
+      { deckId: "a", name: "Beta", stats: { matches: 1, wins: 1, losses: 0, draws: 0 } },
     ]);
     renderList(undefined, undefined, true);
     fireEvent.click(screen.getByRole("button", { name: en["deck.viewPerformance"] }));
@@ -159,6 +165,11 @@ describe("DeckList views", () => {
     expect(alpha.getByText(en["deck.performance.matches"]).nextElementSibling?.textContent).toBe("4");
     expect(alpha.getByText(en["profile.filter.win"]).nextElementSibling?.textContent).toBe("3");
     expect(alpha.getByText(en["profile.filter.loss"]).nextElementSibling?.textContent).toBe("1");
+    expect(alpha.getByText("MVP")).toBeTruthy();
+    expect(alpha.getByText("Monodramon")).toBeTruthy();
+    expect(alpha.getByText("BT1-009 · 2 winning attacks")).toBeTruthy();
+    expect(within(rows[2]!).getByText(en["deck.performance.mvpHint"])).toBeTruthy();
+    expect(within(rows[2]!).queryByText("MVP")).toBeNull();
     expect(within(rows[0]!).getByText(en["deck.performance.empty"])).toBeTruthy();
   });
 });

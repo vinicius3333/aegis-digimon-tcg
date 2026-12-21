@@ -461,7 +461,7 @@ function DeckDetails({ deck, layout, signedIn, performance }: DeckDetailsParams)
     return <DeckTypeBreakdown main={toCountMap(deck.mainDeck)} egg={toCountMap(deck.eggDeck)} />;
   }
   if (layout === DeckListLayout.PERFORMANCE.value && signedIn && performance) {
-    return <DeckPerformanceSummary stats={performance.get(deck.id)} />;
+    return <DeckPerformanceSummary record={performance.get(deck.id)} />;
   }
   return null;
 }
@@ -613,7 +613,7 @@ function DeckListRow({
           ) : null}
           {blurb ? <p className="deck-list-row__blurb">{blurb}</p> : null}
           {showFinishHint ? <p className="deck-list-row__hint">{t("deck.finishToUse")}</p> : null}
-          <div className="deck-list-row__details">{details}</div>
+          <div className="deck-list-row__summary">{details}</div>
           {banViolations.length > 0 ? (
             <p className="deck-list-row__violation">
               {banViolations.map(([id]) => (

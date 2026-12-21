@@ -345,26 +345,43 @@
   padding-inline: 0;
 }
 
-.deck-list-row__details:empty {
+.deck-list-row__summary:empty {
   display: none;
 }
 
-.deck-list-row__details {
+.deck-list-row__summary {
   min-width: 0;
   padding-top: var(--ds-space-1);
 }
 
-.deck-list-row__details .deck-stat-label {
+.deck-list-row__summary .deck-stat-label {
   margin-bottom: var(--ds-space-2);
 }
 
-.deck-list-row__details .deck-type-breakdown {
+.deck-list-row__summary .deck-type-breakdown {
   grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
   max-width: 460px;
 }
 
+@container page (min-width: 861px) {
+  .deck-list-page .deck-list-table[data-layout="performance"] {
+    grid-template-columns: minmax(370px, 1fr) 96px minmax(0, auto);
+  }
+
+  .deck-list-table[data-layout="performance"] .deck-list-row__actions > .aegis-button {
+    padding-inline: var(--ds-space-2);
+  }
+}
+
+.deck-list-table[data-layout="performance"] .deck-list-row__identity {
+  flex: 1;
+}
+
 .deck-performance-summary {
+  container-type: inline-size;
+  box-sizing: border-box;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ds-space-2);
   width: min(100%, 420px);
   padding: var(--ds-space-2) var(--ds-space-3);
@@ -381,7 +398,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--ds-space-1) var(--ds-space-3);
+  gap: var(--ds-space-1) var(--ds-space-2);
   margin: 0;
 }
 
@@ -429,6 +446,24 @@
   color: var(--ds-accent);
 }
 
+@container (max-width: 260px) {
+  .deck-performance-summary__stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: start;
+    column-gap: var(--ds-space-1);
+  }
+
+  .deck-performance-summary__item {
+    flex-wrap: wrap-reverse;
+    justify-content: flex-end;
+  }
+
+  .deck-performance-summary__item[data-stat="winRate"] {
+    margin-inline-start: 0;
+  }
+}
+
 .deck-performance-summary__bar {
   height: 4px;
   overflow: hidden;
@@ -441,6 +476,45 @@
   height: 100%;
   border-radius: inherit;
   background: var(--ds-success);
+}
+
+.deck-performance-summary__mvp {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ds-space-2);
+  color: var(--ds-text-2);
+  font-size: var(--ds-text-xs);
+  overflow-wrap: anywhere;
+}
+
+.deck-performance-summary__art {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-fill);
+}
+
+.deck-performance-summary__name,
+.deck-performance-summary__badge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-1);
+  color: var(--ds-text);
+  font-size: var(--ds-text-sm);
+}
+
+.deck-performance-summary__badge {
+  padding: 2px 5px;
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-warning-soft);
+  color: var(--ds-warning);
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .deck-performance-summary__empty,
@@ -893,9 +967,5 @@
   .deck-gallery {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--ds-space-3);
-  }
-
-  .deck-performance-summary {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

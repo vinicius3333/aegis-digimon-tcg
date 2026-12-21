@@ -73,4 +73,44 @@ describe("GET /account/decks/performance", () => {
       { deckId: "blue", name: "Blue", stats: { matches: 2, wins: 1, losses: 1, draws: 0 } },
     ]);
   });
+
+  it("counts winning attacks by deck and player, breaking ties by the latest finish", async () => {
+    const owner = await signIn("owner");
+    const other = await signIn("other");
+    const accountId = owner.account.id;
+    const deck = { id: "red", name: "Red", mainDeck: ["BT1-009", "BT1-015"], eggDeck: [] };
+    await store.saveDeck(accountId, deck);
+    await store.saveDeck(accountId, { ...deck, id: "second" });
+    const first = { accountId, deckId: deck.id, winningAttackCardId: "BT1-009" };
+    const second = { ...first, winningAttackCardId: "BT1-015" };
+    await recordMatch({ ...first, roomId: "early" });
+    await recordMatch({ ...first, roomId: "early" });
+    await recordMatch({ ...second, roomId: "late", finishedAt: 2000 });
+    await recordMatch({ ...first, roomId: "loss", result: "loss" });
+    await recordMatch({ ...first, roomId: "bot", opponentKind: "bot", mode: "bot" });
+    await recordMatch({ ...first, roomId: "other", accountId: other.account.id });
+    await recordMatch({ ...first, roomId: "different", deckId: "second" });
+    const headers = { Cookie: owner.cookie };
+    const response = await fetch(`${url}/account/decks/performance`, { headers });
+    expect(await response.json()).toEqual([
+      {
+        deckId: "red",
+        name: "Red",
+        stats: { matches: 3, wins: 2, losses: 1, draws: 0 },
+        mvp: { cardId: "BT1-015", winningAttacks: 1 },
+      },
+      {
+        deckId: "second",
+        name: "Red",
+        stats: { matches: 1, wins: 1, losses: 0, draws: 0 },
+        mvp: { cardId: "BT1-009", winningAttacks: 1 },
+      },
+    ]);
+    await recordMatch({ ...first, roomId: "another" });
+    expect((await store.savedDeckPerformance(accountId))[0]?.mvp).toEqual({ cardId: "BT1-009", winningAttacks: 2 });
+    const history = await store.matchHistory(accountId, { page: 1, limit: 25 });
+    for (const match of history.matches) {
+      expect(match).not.toHaveProperty("winningAttackCardId");
+    }
+  });
 });

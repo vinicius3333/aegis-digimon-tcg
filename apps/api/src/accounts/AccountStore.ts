@@ -12,6 +12,7 @@ import { recordRankedResult } from "#api/ranked/recordRankedResult";
 import { recordCompetitiveFacts } from "#api/ranked/recordCompetitiveFacts";
 import type { DeckFormat } from "@aegis/shared/deckFormat";
 import type { DeckPerformanceRecord } from "@aegis/shared/decks/DeckPerformanceRecord";
+import { getDeckMvps } from "#api/accounts/getDeckMvps";
 import { getDeckPerformanceRecords } from "#api/accounts/getDeckPerformanceRecords";
 import { buildDeckCompositionSignature } from "#api/accounts/buildDeckCompositionSignature";
 import { getDeckFeaturedCardId } from "#api/accounts/getDeckFeaturedCardId";
@@ -146,6 +147,7 @@ export type StoredMatchRecord = MatchRecord &
     ownDeckName?: string;
     ownDeckKey?: string;
     ownDeckStartedAt?: number;
+    winningAttackCardId?: string;
     opponentAccountId?: string;
     opponentDeck?: UsedDeck;
     opponentDeckOwnerAccountId?: string;
@@ -1280,7 +1282,12 @@ export class AccountStore {
     const decks = await this.decks(accountId);
     const savedDeckIds = new Set(decks.map((deck) => deck.id));
     const records = await getDeckPerformanceRecords({ db: this.pool, accountId, filter: {}, decks });
-    return records.filter((record) => savedDeckIds.has(record.deckId));
+    const saved = records.filter((record) => savedDeckIds.has(record.deckId));
+    if (!saved.some((record) => record.stats.wins > 0)) {
+      return saved;
+    }
+    const mvps = await getDeckMvps({ db: this.pool, accountId });
+    return saved.map((record) => ({ ...record, mvp: mvps.get(record.deckId) }));
   }
 
   async getMatchOwnDeck({ accountId, matchId }: MatchDeckParams): Promise<UsedDeck | undefined> {
@@ -1814,6 +1821,7 @@ function removeBotExperiment({
   ownDeckName,
   ownDeckKey: _ownDeckKey,
   ownDeckStartedAt: _ownDeckStartedAt,
+  winningAttackCardId: _winningAttackCardId,
   opponentAccountId,
   opponentDeck: _opponentDeck,
   opponentDeckOwnerAccountId: _opponentDeckOwnerAccountId,
@@ -1862,6 +1870,7 @@ async function addToHistory(
       opponentFeaturedCardId: record.opponentDeck ? getDeckFeaturedCardId(record.opponentDeck) : undefined,
       opponentDeckOwnerAccountId: record.opponentDeckOwnerAccountId,
       ownDeckStartedAt: record.ownDeckStartedAt,
+      winningAttackCardId: record.winningAttackCardId,
     };
     await client.query(
       "INSERT INTO account_deck_matches (account_id,room_id,deck_id,deck_name,record) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (account_id,room_id) DO UPDATE SET deck_id=EXCLUDED.deck_id,deck_name=EXCLUDED.deck_name,record=EXCLUDED.record WHERE account_deck_matches.record->>'ownDeckStartedAt' IS NULL",
