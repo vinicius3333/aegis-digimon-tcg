@@ -1,6 +1,6 @@
 export const arenaEn = {
   "settings.arenaInput": "Keyboard and controller",
-  "settings.arenaInputDesc": "Move a cursor with the arrow keys or a controller, and show the button for each action.",
+  "settings.arenaInputDesc": "Move with arrow keys or a controller and show button hints.",
   "game.input.controls": "Keyboard and controller",
   "game.input.navigate": "Navigate",
   "game.input.select": "Select",
@@ -11,7 +11,7 @@ export const arenaEn = {
 
   "redesign.arena.look.open": "Match settings",
   "redesign.arena.look.title": "Match settings",
-  "redesign.arena.look.description": "Board colors, battlefield and sound. Changes apply right away.",
+  "redesign.arena.look.description": "Changes apply right away.",
   "redesign.arena.audio.title": "Sound",
   "redesign.arena.audio.music": "Music",
   "redesign.arena.audio.musicVolume": "Music volume",

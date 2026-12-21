@@ -4,12 +4,11 @@ export const foundationPtBR: Record<keyof typeof foundationEn, string> = {
   "redesign.foundation.arena.preview": "Prévia do tabuleiro com suas cores e campo de batalha",
   "redesign.foundation.arena.opponent": "Oponente",
   "redesign.foundation.arena.you": "Você",
-  "redesign.foundation.arena.themeNote":
-    "O tabuleiro segue o tema do app: o modo escuro mostra o tabuleiro console, o modo claro, o tabuleiro planta técnica.",
+  "redesign.foundation.arena.themeNote": "Segue o tema do app (escuro ou claro).",
   "redesign.foundation.arena.theme": "Tema",
   "redesign.foundation.arena.boardColors": "Cores do tabuleiro",
   "redesign.foundation.arena.lanes": "Linhas de batalha",
-  "redesign.foundation.arena.lanes.two": "Duas linhas: Digimon e, depois, Tamers e Options",
+  "redesign.foundation.arena.lanes.two": "Duas linhas · Digimon separados de Tamers e Options",
   "redesign.foundation.arena.lanes.one": "Uma linha com todas as cartas",
   "redesign.foundation.arena.battlefield": "Campo de batalha",
   "redesign.foundation.arena.replaceImage": "Trocar imagem",
@@ -65,5 +64,5 @@ export const foundationPtBR: Record<keyof typeof foundationEn, string> = {
   "redesign.foundation.arena3dQuality.medium": "Média",
   "redesign.foundation.arena3dQuality.high": "Alta",
   "redesign.foundation.cardViewer3d.title": "Visualização de carta em 3D",
-  "redesign.foundation.cardViewer3d.description": "Mostra as cartas ampliadas em 3D. Arraste uma carta para virá-la.",
+  "redesign.foundation.cardViewer3d.description": "Mostra cartas ampliadas em 3D. Arraste para virá-las.",
 };

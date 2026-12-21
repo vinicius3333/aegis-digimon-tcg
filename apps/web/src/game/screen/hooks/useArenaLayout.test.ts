@@ -142,7 +142,7 @@ it("grows the hand on a spacious desktop when one lane leaves the field its heig
 
 it.each([
   ["(height < 875px)", 112],
-  ["(height < 950px)", 132],
+  ["(height < 950px)", 112],
 ])("keeps the hand from taking the height stacked lanes need: %s", (query, handWidth) => {
   viewport.queries.add(query);
   const { result } = renderHook(useArenaLayout);

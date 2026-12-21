@@ -83,6 +83,27 @@ describe("organized battle lanes", () => {
     expect(width).toBeLessThanOrEqual(ceiling);
   });
 
+  it.each([BattleLanes.One, BattleLanes.Two])(
+    "moves empty guides around cards without reordering them in %s lane mode",
+    (lanes) => {
+      mockViewport({ phone: false });
+      setBattleLanes(lanes);
+      const { container } = render(view([permanent("tamer"), permanent("option")]));
+      const getKeys = () =>
+        [...container.querySelectorAll("[data-field-key]")].map((card) => card.getAttribute("data-field-key"));
+      const appearance = arenaAppearancePreference.getAppearance();
+      for (const alignment of ["left", "right"] as const) {
+        act(() => arenaAppearancePreference.setAppearance({ ...appearance, alignment }));
+        expect(getKeys()).toEqual(["digimon", "tamer", "option"]);
+        for (const lane of container.querySelectorAll(".game-battle-lane")) {
+          const places = lane.querySelectorAll(".game-field-card-slot, [data-field-key]");
+          expect(places[0]!.hasAttribute("data-field-key")).toBe(alignment === "left");
+          expect(places[places.length - 1]!.hasAttribute("data-field-key")).toBe(alignment === "right");
+        }
+      }
+    },
+  );
+
   it("outlines empty places in the support lane, like the Digimon lane", () => {
     mockViewport({ phone: false });
     const { container } = render(view([permanent("tamer")]));
@@ -336,7 +357,7 @@ it("preserves the enlarged card size on crowded organized lanes instead of fitti
   const getWidth = () =>
     Number.parseFloat(container.querySelector<HTMLElement>('[data-field-key="digimon"]')!.style.width);
   const standard = getWidth();
-  act(() => arenaAppearancePreference.setAppearance({ scale: "larger", transparency: "opaque" }));
+  act(() => arenaAppearancePreference.setAppearance({ ...arenaAppearancePreference.getAppearance(), scale: "larger" }));
   rerender(view(supports, false, 130));
   expect(getWidth()).toBeGreaterThan(standard);
   expect(getWidth()).toBeGreaterThanOrEqual(130);

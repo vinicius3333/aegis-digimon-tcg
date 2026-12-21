@@ -225,7 +225,6 @@ export function ArenaBoardSettings() {
           <Switch
             checked={finaleZoomEnabled}
             label={t("settings.finaleZoom")}
-            description={t("settings.finaleZoomDesc")}
             onChange={finaleZoomPreference.setEnabled}
           />
         </div>
@@ -302,12 +301,7 @@ export function ArenaBoardSettings() {
           />
         </div>
         <div className="game-arena-settings__row">
-          <Switch
-            checked={hoverZoom}
-            label={t("settings.hoverZoom")}
-            description={t("settings.hoverZoomDesc")}
-            onChange={hoverZoomPreference.setEnabled}
-          />
+          <Switch checked={hoverZoom} label={t("settings.hoverZoom")} onChange={hoverZoomPreference.setEnabled} />
         </div>
         <div className="game-arena-settings__row">
           <Switch

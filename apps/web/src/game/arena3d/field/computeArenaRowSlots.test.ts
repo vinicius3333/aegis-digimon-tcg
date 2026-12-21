@@ -1,5 +1,6 @@
 import type { Permanent } from "@aegis/shared";
 import { describe, expect, it } from "vitest";
+import type { FieldCardAlignment } from "@/design/arenaAppearance/FieldCardAlignment";
 import { BattleLanes } from "@/design/battleLanes";
 import { ARENA_ROW_LAYOUT } from "@/game/arena3d/field/arenaWorldLayout";
 import { ArenaLayoutVariant } from "@/game/arena3d/field/ArenaLayoutVariant";
@@ -30,6 +31,47 @@ const NEVER_SUSPENDED = () => false;
 const LAYOUTS = Object.values(ArenaLayoutVariant);
 
 describe.each(LAYOUTS)("computeArenaRowSlots on the $name layout", ({ lanes }) => {
+  it.each([
+    ["left", [0, 1, 0]],
+    ["right", [3, 4, 4]],
+  ] as const)("aligns both players' Digimon and support to the screen %s", (alignment, columns) => {
+    for (const side of [Side.Viewer, Side.Opponent]) {
+      const slots = computeArenaRowSlots({
+        side,
+        lanes,
+        alignment,
+        arrangement: {
+          digimon: buildPermanents("d", 2),
+          support: [{ key: "t", members: [buildPermanent("t")] }],
+        },
+        isSuspended: NEVER_SUSPENDED,
+      });
+      expect(slots.map((slot) => slot.column)).toEqual(columns);
+      expect(slots.map((slot) => slot.fieldKey)).toEqual(["d0", "d1", "t"]);
+    }
+  });
+
+  it("aligns a packed row without reversing suspended cards or moving their sources out of bounds", () => {
+    const digimon = [buildPermanent("a", 3), buildPermanent("b", 3)];
+    const positions = (alignment: FieldCardAlignment) =>
+      computeArenaRowSlots({
+        side: Side.Viewer,
+        lanes,
+        alignment,
+        arrangement: { digimon, support: [] },
+        isSuspended: () => true,
+      });
+    const left = positions("left");
+    const right = positions("right");
+    const center = positions("center");
+    expect(left.map((slot) => slot.column)).toEqual([undefined, undefined]);
+    expect(left[0]!.x).toBeLessThan(center[0]!.x);
+    expect(right[0]!.x).toBeGreaterThan(center[0]!.x);
+    expect(right[0]!.x).toBeLessThan(right[1]!.x);
+    expect(left[0]!.x).toBeGreaterThan(-lanes.halfWidth);
+    expect(right[1]!.x).toBeLessThan(lanes.halfWidth);
+  });
+
   it("places both players' cards on mirrored columns", () => {
     const viewer = computeArenaRowSlots({
       side: Side.Viewer,

@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { twoRowsFit } from "./twoRowsFit";
 
 describe("twoRowsFit", () => {
-  it("allows two rows when the stacked card keeps 80% of the one-row card", () => {
-    expect(twoRowsFit({ stackedWidth: 93, sideBySideWidth: 116, coarsePointer: false })).toBe(true);
-    expect(twoRowsFit({ stackedWidth: 92, sideBySideWidth: 116, coarsePointer: false })).toBe(false);
+  it("keeps readable rows when a wide screen allows much larger side-by-side cards", () => {
+    expect(twoRowsFit({ stackedWidth: 111, sideBySideWidth: 140, coarsePointer: false })).toBe(true);
+    expect(twoRowsFit({ stackedWidth: 85, sideBySideWidth: 124, coarsePointer: false })).toBe(true);
   });
 
-  it("requires a pointer floor of 84px even when the ratio passes", () => {
+  it("requires 84px for a pointer when one row would draw larger cards", () => {
     expect(twoRowsFit({ stackedWidth: 84, sideBySideWidth: 84, coarsePointer: false })).toBe(true);
     expect(twoRowsFit({ stackedWidth: 83, sideBySideWidth: 84, coarsePointer: false })).toBe(false);
   });

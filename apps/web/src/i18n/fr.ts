@@ -747,17 +747,13 @@ const interfaceMessages = {
   "settings.sortHandDesc":
     "Trie la main actuelle dans l’ordre choisi. Les cartes piochées ensuite restent à la fin jusqu'au prochain tri.",
   "settings.autoHatch": "Éclosion automatique",
-  "settings.autoHatchDesc":
-    "Fait éclore automatiquement un Digi-Œuf pendant votre phase d'élevage lorsque la zone d'élevage est vide. Enregistré sur votre compte.",
+  "settings.autoHatchDesc": "Fait éclore un Digi-Œuf pendant la phase d’élevage si la zone est vide.",
   "settings.skipNothingToDo": "Ignorer les effets sans action possible",
-  "settings.skipNothingToDoDesc":
-    "Refuse automatiquement le « vous pouvez » d'un effet déclenché quand il n'a aucune cible ni aucun résultat valide. Désactivez pour voir chaque demande. Enregistré sur votre compte.",
+  "settings.skipNothingToDoDesc": "Refuse les effets facultatifs sans cible ni résultat valide.",
   "settings.handAutoSort": "Garder la main triée",
-  "settings.handAutoSortDesc":
-    "Trie à nouveau votre main dans l'ordre choisi sur le bouton de tri de la main chaque fois qu'une carte arrive ou part. Les cartes que vous déplacez restent en place jusqu'à ce que la main change.",
+  "settings.handAutoSortDesc": "Rétablit l’ordre choisi dès qu’une carte rejoint ou quitte votre main.",
   "settings.customMusic": "Fichier de musique local",
-  "settings.customMusicDesc":
-    "Choisissez un fichier audio jusqu'à 50 Mo. Il reste sur votre appareil pendant cette session ; choisissez-le à nouveau après le rechargement.",
+  "settings.customMusicDesc": "Fichier audio local de 50 Mo maximum. À resélectionner après rechargement.",
   "settings.customMusicClear": "Utiliser la musique intégrée",
   "settings.customMusicChoose": "Choisir un fichier audio",
   "settings.customMusicError": "Choisissez un fichier audio non vide jusqu'à 50 Mo.",
@@ -1217,7 +1213,7 @@ const interfaceMessages = {
     "Garder l'écran allumé tant qu'un match est ouvert, au lieu de laisser l'appareil se mettre en veille entre les tours",
   "settings.cardConfirmation": "Confirmations de cartes",
   "settings.cardConfirmationDesc":
-    "Demander avant de jouer, d'utiliser ou de digivolver une carte. « Ignorer les cartes seulement jouables » joue immédiatement quand la carte n'a aucune autre action légale. Les choix de cible, de matériaux, de coût et de mode restent disponibles.",
+    "Si la seule action est de jouer la carte, vous pouvez ignorer la confirmation. Les autres choix restent affichés.",
   "settings.cardConfirmationAlways": "Toujours demander",
   "settings.cardConfirmationSkipPlayOnly": "Ignorer les cartes seulement jouables",
   "settings.cardConfirmationNever": "Ne jamais demander",
@@ -1226,34 +1222,29 @@ const interfaceMessages = {
   "overlay.moveEffectPromptHelp":
     "Faites glisser pour la déplacer ou utilisez les touches fléchées. Appuyez sur Origine pour réinitialiser la position.",
   "settings.effectPromptPosition": "Position de la fenêtre d'effet",
-  "settings.effectPromptPositionDesc":
-    "Choisissez où apparaissent les fenêtres d'activation et de confirmation. Les cibles sur le terrain restent sur le plateau.",
+  "settings.effectPromptPositionDesc": "Déplace les demandes de confirmation. Les cibles restent sur le terrain.",
   "settings.effectPromptCenter": "Centre",
   "settings.effectPromptLeft": "En bas à gauche (par défaut)",
   "settings.effectSpeed": "Vitesse des effets",
   "settings.effectSpeedDesc":
-    "Durée d'affichage de chaque effet de carte avant le suivant. Lent affiche aussi pendant quelques secondes la carte que votre adversaire vient de jouer ou de digivolver.",
+    "Le mode lent prolonge aussi l’affichage des cartes jouées ou digivoluées par l’adversaire.",
   "settings.effectSpeedSlow": "Lent",
   "settings.effectSpeedNormal": "Normal",
   "settings.effectSpeedFast": "Rapide",
   "settings.noticeDuration": "Durée des notifications",
-  "settings.noticeDurationDesc":
-    "Durée d'affichage des notifications d'effet et des panneaux de cartes. Survolez une notification pour la garder ouverte.",
+  "settings.noticeDurationDesc": "Survolez une notification pour la garder ouverte.",
   "settings.noticeDurationShort": "Courte",
   "settings.noticeDurationNormal": "Normale",
   "settings.noticeDurationLong": "Longue",
   "settings.noticeDurationLongest": "Très longue",
   "settings.noticeSize": "Taille des notifications",
-  "settings.noticeSizeDesc":
-    "Taille des notifications d'effet et des panneaux de cartes. Compacte masque moins le terrain.",
+  "settings.noticeSizeDesc": "Le mode compact laisse plus de place au plateau.",
   "settings.noticeSizeNormal": "Normale",
   "settings.noticeSizeCompact": "Compacte",
   "settings.groupIdenticalTamers": "Regrouper les Tamers identiques",
-  "settings.groupIdenticalTamersDesc":
-    "Regroupe les Tamers identiques sur le terrain organisé. Désactivez pour afficher chaque exemplaire séparément.",
+  "settings.groupIdenticalTamersDesc": "Regroupe les exemplaires sur le terrain organisé.",
   "settings.groupIdenticalOptions": "Regrouper les Options identiques",
-  "settings.groupIdenticalOptionsDesc":
-    "Affiche ensemble les cartes Option identiques dans le terrain organisé. Désactivez pour afficher chaque copie séparément.",
+  "settings.groupIdenticalOptionsDesc": "Regroupe les exemplaires sur le terrain organisé.",
   "game.fieldReference": "Référence du terrain {reference}",
   "log.cardsMovedNamed": "Déplace {cards} de {from} vers {to}",
   "log.returnedCardsInOrder": "Replace {cards} dans {to}. De haut en bas",
@@ -1266,8 +1257,7 @@ const interfaceMessages = {
   "settings.hoverZoom": "Agrandir les cartes au survol",
   "settings.hoverZoomDesc": "Affiche un grand aperçu de la carte à côté du pointeur pendant le survol",
   "settings.fieldScrollArrows": "Flèches de défilement du terrain",
-  "settings.fieldScrollArrowsDesc":
-    "Affiche des flèches à côté d'une zone de combat quand certaines cartes sont hors de vue. Sans elles, vous pouvez toujours faire glisser la zone",
+  "settings.fieldScrollArrowsDesc": "Le balayage reste possible sans les flèches.",
   "settings.motion": "Animations",
   "settings.motionDesc": "Suivre l'appareil ou remplacer son réglage de réduction des animations pour Aegis uniquement",
   "settings.motionSystem": "Suivre l'appareil",
@@ -1493,8 +1483,7 @@ const interfaceMessages = {
   "game.matchLogExpand": "Agrandir le journal du match",
   "game.matchLogDrag": "Faites glisser pour déplacer",
   "settings.matchLogDisplay": "Affichage du journal",
-  "settings.matchLogDisplayDesc":
-    "Choisissez comment le match montre ce qui s'est passé : rien, de courtes notifications sur le plateau, un journal fixe au bord du plateau, ou les deux. Sur téléphone, il n'y a pas de journal fixe : ouvrez-le avec le bouton du journal.",
+  "settings.matchLogDisplayDesc": "Sur mobile, ouvrez le journal avec son bouton. Il ne peut pas être épinglé.",
   "settings.matchLogDisplayHidden": "Masqué",
   "settings.matchLogDisplayPopups": "Notifications",
   "settings.matchLogDisplayPanel": "Journal fixe",
@@ -1589,12 +1578,14 @@ const interfaceMessages = {
   "game.protectionBadge.protectedFromDpReduction": "Protection DP",
   "game.restriction.protectedFromDeDigivolve": "Protégé de la Dé-digivolution par des effets adverses",
   "game.protectionBadge.protectedFromDeDigivolve": "Protection Dé-digivolution",
-  "settings.boardScale": "Taille du plateau et des commandes",
-  "settings.boardScaleDescription":
-    "Agrandit les cartes, piles et commandes. Faites défiler le plateau si nécessaire. La taille du texte reste indépendante.",
-  "settings.promptTransparency": "Transparence des fenêtres d’effets",
-  "settings.promptTransparencyDescription":
-    "Éclaircit les fonds. Texte, cartes et actions restent opaques. Respecte la transparence réduite.",
+  "settings.fieldCardAlignment": "Alignement des cartes",
+  "settings.fieldCardAlignmentLeft": "Gauche",
+  "settings.fieldCardAlignmentCenter": "Centre",
+  "settings.fieldCardAlignmentRight": "Droite",
+  "settings.boardScale": "Taille du plateau",
+  "settings.boardScaleDescription": "Ajuste les cartes, les piles et les commandes sans modifier le texte.",
+  "settings.promptTransparency": "Transparence des effets",
+  "settings.promptTransparencyDescription": "Seul le fond de la fenêtre devient transparent.",
   "settings.transparencyOpaque": "Opaque (par défaut)",
   "settings.transparencySubtle": "Légère",
   "settings.transparencyClear": "Transparente",

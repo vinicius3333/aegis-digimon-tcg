@@ -45,7 +45,7 @@ it("allows disabling identical Tamer grouping during a match and persists the ch
   setTamerGroupingEnabled(true);
 });
 
-it("shares board scale and effect transparency between settings controls and resets both", () => {
+it("shares and resets card alignment, board scale and effect transparency", () => {
   arenaAppearancePreference.resetAppearance();
   render(
     <I18nProvider>
@@ -53,6 +53,10 @@ it("shares board scale and effect transparency between settings controls and res
       <ArenaAppearanceControls />
     </I18nProvider>,
   );
+  const alignments = screen.getAllByRole<HTMLSelectElement>("combobox", { name: "Field card alignment" });
+  expect(alignments[0]!.value).toBe("center");
+  fireEvent.change(alignments[0]!, { target: { value: "right" } });
+  expect(alignments[1]!.value).toBe("right");
   const scales = screen.getAllByRole("combobox", { name: "Board and controls size" });
   fireEvent.change(scales[0]!, { target: { value: "larger" } });
   expect((scales[1] as HTMLSelectElement).value).toBe("larger");
@@ -60,11 +64,13 @@ it("shares board scale and effect transparency between settings controls and res
   fireEvent.change(transparencies[1]!, { target: { value: "clear" } });
   expect((transparencies[0] as HTMLSelectElement).value).toBe("clear");
   expect(JSON.parse(localStorage.getItem("aegis.arena-appearance")!)).toEqual({
+    alignment: "right",
     scale: "larger",
     transparency: "clear",
   });
   expect(document.documentElement.style.getPropertyValue("--arena-ui-scale")).toBe("1.3");
   fireEvent.click(screen.getAllByRole("button", { name: "Reset board appearance" })[0]!);
+  expect(alignments[1]!.value).toBe("center");
   expect((scales[1] as HTMLSelectElement).value).toBe("default");
   expect((transparencies[0] as HTMLSelectElement).value).toBe("opaque");
 });
