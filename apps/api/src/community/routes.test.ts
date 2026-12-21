@@ -15,6 +15,7 @@ import { installAccountRoutes } from "../accounts/routes.js";
 import { createMemoryPool } from "../db/memoryPool.fixture.js";
 import type { DeckReportTracker, NewDeckReport } from "./deckReports.js";
 import { CommunityDeckStore } from "#api/community/CommunityDeckStore";
+import type { CommunityPlayer } from "@aegis/shared/decks/CommunityPlayer";
 
 type Player = { id: string; cookie: string };
 type Harness = { url: string; store: AccountStore; reports: NewDeckReport[]; close: () => Promise<void> };
@@ -272,6 +273,99 @@ describe("player profiles", () => {
     const player = (await response.json()) as { id: string; displayName: string; decks: CommunityDeck[] };
     expect(player).toMatchObject({ id: author.id, displayName: "Gotsumon" });
     expect(player.decks.map((deck) => deck.name)).toEqual(["Jesmon Blitz"]);
+  });
+
+  it("omits stats and trophies until the player makes them public", async () => {
+    const author = await signIn("Gotsumon");
+    const hidden = (await (await call(`/community/players/${author.id}`)).json()) as CommunityPlayer;
+    expect(hidden).not.toHaveProperty("stats");
+    expect(hidden).not.toHaveProperty("trophies");
+
+    await harness.store.updatePreferences(author.id, { shareProfileStats: true, profileStats: true });
+    const sharedWithFriends = (await (await call(`/community/players/${author.id}`)).json()) as CommunityPlayer;
+    expect(sharedWithFriends).not.toHaveProperty("stats");
+
+    const saved = await call("/account/preferences", "PUT", author, { publicProfileStats: true });
+    expect(saved.status).toBe(200);
+    const shown = (await (await call(`/community/players/${author.id}`)).json()) as CommunityPlayer;
+    expect(shown.stats).toMatchObject({ matches: 0, wins: 0, rankedWins: 0, tournamentsWon: 0 });
+    expect(shown.trophies).toEqual([]);
+  });
+
+  it("sums likes and copies over the player's visible public decks", async () => {
+    const author = await signIn("Gotsumon");
+    const fan = await signIn("Fan");
+    const first = await saveAndPublish(author, "one", "Jesmon Blitz", redList);
+    const second = await saveAndPublish(author, "two", "Second", otherList);
+    for (const { id } of [first, second]) {
+      await call(`/community/decks/${id}/like`, "PUT", fan);
+      await call(`/community/decks/${id}/copies`, "POST", fan);
+    }
+
+    const player = (await (await call(`/community/players/${author.id}`)).json()) as CommunityPlayer;
+    expect(player.totals).toEqual({ likes: 2, copies: 2 });
+    expect(player.memberSince).toBeGreaterThan(0);
+
+    await harness.store.pool.query("UPDATE public_decks SET status='hidden' WHERE id=$1", [second.id]);
+    const afterHide = (await (await call(`/community/players/${author.id}`)).json()) as CommunityPlayer;
+    expect(afterHide.totals).toEqual({ likes: 1, copies: 1 });
+  });
+
+  it("pins only the owner's visible public deck as the showcase", async () => {
+    const author = await signIn("Gotsumon");
+    const other = await signIn("Other");
+    const own = await saveAndPublish(author, "one", "Jesmon Blitz", redList);
+    const hidden = await saveAndPublish(author, "two", "Hidden", otherList);
+    const foreign = await saveAndPublish(other, "three", "Foreign", otherList);
+    await harness.store.pool.query("UPDATE public_decks SET status='hidden' WHERE id=$1", [hidden.id]);
+    const customize = (body: unknown) => call("/community/profile", "PUT", author, body);
+
+    expect(
+      (await call("/community/profile", "PUT", undefined, { showcaseDeckId: own.id, favoriteCardId: null })).status,
+    ).toBe(401);
+    expect((await customize({ showcaseDeckId: own.id })).status).toBe(400);
+    for (const showcaseDeckId of [foreign.id, hidden.id, "not-an-id"]) {
+      const refused = await customize({ showcaseDeckId, favoriteCardId: null });
+      expect(refused.status).toBe(422);
+      expect(await refused.json()).toEqual({ error: "deck_not_found" });
+    }
+
+    const saved = await customize({ showcaseDeckId: own.id, favoriteCardId: null });
+    expect(await saved.json()).toEqual({ showcaseDeckId: own.id, favoriteCardId: null });
+    const pinned = (await (await call(`/community/players/${author.id}`)).json()) as CommunityPlayer;
+    expect(pinned.showcaseDeck?.id).toBe(own.id);
+    expect(pinned.decks.map((deck) => deck.id)).not.toContain(own.id);
+
+    expect((await call("/community/publications/one", "DELETE", author)).status).toBe(204);
+    const unpublished = (await (await call(`/community/players/${author.id}`)).json()) as CommunityPlayer;
+    expect(unpublished.showcaseDeck).toBeNull();
+
+    await saveAndPublish(author, "one", "Jesmon Blitz", redList);
+    await harness.store.pool.query("UPDATE public_decks SET status='hidden' WHERE id=$1", [own.id]);
+    const moderated = (await (await call(`/community/players/${author.id}`)).json()) as CommunityPlayer;
+    expect(moderated.showcaseDeck).toBeNull();
+  });
+
+  it("accepts only catalog cards as the favorite card", async () => {
+    const author = await signIn("Gotsumon");
+    const cardId = redList!.mainDeck[0]!;
+    for (const favoriteCardId of ["NOPE-999", "constructor"]) {
+      const refused = await call("/community/profile", "PUT", author, { showcaseDeckId: null, favoriteCardId });
+      expect(refused.status).toBe(422);
+      expect(await refused.json()).toEqual({ error: "card_not_found" });
+    }
+    expect((await call("/community/profile", "PUT", author, { showcaseDeckId: null, favoriteCardId: 7 })).status).toBe(
+      400,
+    );
+
+    await call("/community/profile", "PUT", author, { showcaseDeckId: null, favoriteCardId: cardId });
+    expect(((await (await call(`/community/players/${author.id}`)).json()) as CommunityPlayer).favoriteCardId).toBe(
+      cardId,
+    );
+    await call("/community/profile", "PUT", author, { showcaseDeckId: null, favoriteCardId: null });
+    expect(
+      ((await (await call(`/community/players/${author.id}`)).json()) as CommunityPlayer).favoriteCardId,
+    ).toBeNull();
   });
 
   it("answers 404 for an unknown or malformed player", async () => {

@@ -3,6 +3,8 @@ import type { DeckFormat } from "@aegis/shared/deckFormat";
 import type { CommunityRandomResult } from "@aegis/shared/decks/CommunityRandomResult";
 import { COMMUNITY_PLAYER_DECK_LIMIT, type CommunityPlayer } from "@aegis/shared/decks/CommunityPlayer";
 import { CommunitySearchScope } from "@aegis/shared/decks/CommunitySearchScope";
+import type { CommunityProfileCustomization } from "@aegis/shared/decks/CommunityProfileCustomization";
+import { TrophyStore } from "#api/achievements/TrophyStore";
 import {
   CardColor,
   COMMUNITY_PAGE_SIZE,
@@ -22,7 +24,7 @@ import {
   type CommunityReviewError,
   type CommunitySort,
 } from "@aegis/shared";
-import { allCards } from "@aegis/shared/cards/registry";
+import { allCards, isTokenDefinition } from "@aegis/shared/cards/registry";
 import type { PoolClient } from "pg";
 import type { AccountStore } from "../accounts/AccountStore.js";
 import { reviewDeckName } from "./deckNameModeration.js";
@@ -63,6 +65,16 @@ export type DeckStatus = CommunityPublicationStatus | "unpublished";
 export type ReportTarget =
   | { ok: true; deck: { id: string; name: string; authorName: string } }
   | { ok: false; error: "deck_not_found" | "own_deck" };
+
+export type CustomizationResult =
+  | { ok: true; customization: CommunityProfileCustomization }
+  | { ok: false; error: "deck_not_found" | "card_not_found" };
+
+type ProfileRow = {
+  created_at: string;
+  favorite_card_id: string | null;
+  showcase_deck_id: string | null;
+};
 
 type UpdateGuideParams = { accountId: string; publicDeckId: string; guide: string | null };
 
@@ -288,25 +300,104 @@ export class CommunityDeckStore {
   }
 
   async player(accountId: string, viewerId?: string): Promise<CommunityPlayer | undefined> {
-    if (!isUuid(accountId)) return undefined;
+    if (!isUuid(accountId)) {
+      return undefined;
+    }
     const account = await this.accounts.account(accountId);
-    if (!account) return undefined;
+    if (!account) {
+      return undefined;
+    }
+    const profile = (
+      await this.accounts.pool.query<ProfileRow>(
+        "SELECT a.created_at,a.favorite_card_id,s.id AS showcase_deck_id FROM accounts a LEFT JOIN public_decks s ON s.id=a.showcase_deck_id AND s.account_id=a.id AND s.status='public' WHERE a.id=$1",
+        [accountId],
+      )
+    ).rows[0];
+    if (!profile) {
+      return undefined;
+    }
+    const totals = (
+      await this.accounts.pool.query<{ likes: number; copies: number }>(
+        "SELECT COALESCE(SUM(like_count),0)::int AS likes,COALESCE(SUM(copy_count),0)::int AS copies FROM public_decks WHERE account_id=$1 AND status='public'",
+        [accountId],
+      )
+    ).rows[0];
     const rows = (
       await this.accounts.pool.query<PublicDeckRow>(
         `SELECT ${PUBLIC_DECK_COLUMNS} FROM public_decks p JOIN accounts a ON a.id=p.account_id WHERE p.account_id=$1 AND p.status='public' ORDER BY p.like_count DESC, p.published_at DESC, p.id LIMIT $2`,
-        [accountId, COMMUNITY_PLAYER_DECK_LIMIT],
+        [accountId, COMMUNITY_PLAYER_DECK_LIMIT + 1],
       )
-    ).rows;
+    ).rows
+      .filter((row) => row.id !== profile.showcase_deck_id)
+      .slice(0, COMMUNITY_PLAYER_DECK_LIMIT);
+    const showcase = profile.showcase_deck_id
+      ? (
+          await this.accounts.pool.query<PublicDeckRow>(
+            `SELECT ${PUBLIC_DECK_COLUMNS} FROM public_decks p JOIN accounts a ON a.id=p.account_id WHERE p.id=$1 AND p.status='public'`,
+            [profile.showcase_deck_id],
+          )
+        ).rows[0]
+      : undefined;
     const liked = await this.likedAmong(
       viewerId,
-      rows.map((row) => row.id),
+      [...rows, ...(showcase ? [showcase] : [])].map((row) => row.id),
     );
+    const preferences = await this.accounts.preferences(accountId);
     return {
       id: account.id,
       displayName: account.displayName,
       avatarUrl: account.avatarUrl,
       avatarId: account.avatarId,
+      memberSince: Number(profile.created_at),
+      totals: { likes: Number(totals?.likes ?? 0), copies: Number(totals?.copies ?? 0) },
+      favoriteCardId: profile.favorite_card_id,
+      showcaseDeck: showcase ? toSummary(showcase, liked.has(showcase.id)) : null,
+      ...(preferences.publicProfileStats === true ? await this.publicStats(accountId) : {}),
       decks: rows.map((row) => toSummary(row, liked.has(row.id))),
+    };
+  }
+
+  async customizeProfile({
+    accountId,
+    showcaseDeckId,
+    favoriteCardId,
+  }: CommunityProfileCustomization & { accountId: string }): Promise<CustomizationResult> {
+    if (favoriteCardId !== null && !isCatalogCardId(favoriteCardId)) {
+      return { ok: false, error: "card_not_found" };
+    }
+    if (showcaseDeckId !== null && !isUuid(showcaseDeckId)) {
+      return { ok: false, error: "deck_not_found" };
+    }
+    await this.accounts.ensureReady();
+    const result = await this.accounts.pool.query(
+      "UPDATE accounts SET showcase_deck_id=$2,favorite_card_id=$3 WHERE id=$1 AND ($2::uuid IS NULL OR EXISTS (SELECT 1 FROM public_decks p WHERE p.id=$2::uuid AND p.account_id=$1 AND p.status='public'))",
+      [accountId, showcaseDeckId, favoriteCardId],
+    );
+    if (result.rowCount !== 1) {
+      return { ok: false, error: "deck_not_found" };
+    }
+    return { ok: true, customization: { showcaseDeckId, favoriteCardId } };
+  }
+
+  private async publicStats(accountId: string): Promise<Pick<CommunityPlayer, "stats" | "trophies">> {
+    const [summary, record, cabinet] = await Promise.all([
+      this.accounts.matchSummary(accountId),
+      this.accounts.playerStats(accountId),
+      new TrophyStore(this.accounts).getTrophies(accountId),
+    ]);
+    return {
+      stats: {
+        matches: summary.matches,
+        wins: summary.wins,
+        losses: summary.losses,
+        draws: summary.draws,
+        rankedWins: record.rankedWins,
+        rankedLosses: record.rankedLosses,
+        rankedDraws: record.rankedDraws,
+        tournamentsPlayed: record.tournamentsPlayed,
+        tournamentsWon: record.tournamentsWon,
+      },
+      trophies: cabinet.items,
     };
   }
 
@@ -644,6 +735,11 @@ function cardIdsNamed(search: string): string[] {
     .filter((card) => card.nameEn.toLowerCase().includes(search) || card.nameJp?.toLowerCase().includes(search))
     .slice(0, CARD_SEARCH_MAX_IDS)
     .map((card) => card.cardId);
+}
+
+function isCatalogCardId(cardId: string): boolean {
+  const card = getCardDefinition(cardId);
+  return card?.cardId === cardId && !isTokenDefinition(card);
 }
 
 function escapeLike(text: string): string {
