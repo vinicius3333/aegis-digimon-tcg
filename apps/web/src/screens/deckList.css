@@ -762,6 +762,19 @@
   gap: 6px;
 }
 
+.deck-list-row__publication-label {
+  display: inline-grid;
+}
+
+.deck-list-row__publication-label > span {
+  grid-area: 1 / 1;
+  text-align: start;
+}
+
+.deck-list-row__publication-label > [aria-hidden="true"] {
+  visibility: hidden;
+}
+
 .deck-list-row__delete:hover {
   color: var(--ds-danger);
   background: var(--ds-danger-soft);

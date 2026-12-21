@@ -718,6 +718,21 @@ type DeckPublishActionsParams = {
 function DeckPublishActions({ deck, publication, compact, onAction }: DeckPublishActionsParams) {
   const { t } = useTranslation();
   const label = (text: string) => (compact ? { "aria-label": text, title: text } : { children: text });
+  const publicationLabel = (text: string) => {
+    if (compact) return label(text);
+    const labels = [t("community.publish.action"), t("community.publish.unpublish")];
+    return {
+      children: (
+        <span className="deck-list-row__publication-label">
+          {labels.map((option) => (
+            <span key={option} aria-hidden={option === text ? undefined : true}>
+              {option}
+            </span>
+          ))}
+        </span>
+      ),
+    };
+  };
   const legal = deckLegality(deck).legal;
   if (publication?.status === "hidden") {
     if (publication.moderation?.reviewRequestedAt != null || !legal) {
@@ -748,9 +763,9 @@ function DeckPublishActions({ deck, publication, compact, onAction }: DeckPublis
         <Button
           size="sm"
           variant="ghost"
-          icon={compact ? Icons.Lock : undefined}
+          icon={Icons.Lock}
           onClick={() => onAction("unpublish")}
-          {...label(t("community.publish.unpublish"))}
+          {...publicationLabel(t("community.publish.unpublish"))}
         />
       </>
     );
@@ -764,7 +779,7 @@ function DeckPublishActions({ deck, publication, compact, onAction }: DeckPublis
       variant="ghost"
       icon={Icons.Users}
       onClick={() => onAction("publish")}
-      {...label(t("community.publish.action"))}
+      {...publicationLabel(t("community.publish.action"))}
     />
   );
 }
