@@ -2681,7 +2681,7 @@ const interfaceMessages = {
   "deck.performance.matches": "Parties",
   "deck.performance.winRate": "Taux de victoire",
   "deck.performance.empty": "Aucune partie contre des joueurs pour l'instant.",
-  "deck.performance.signedOut": "Connecte-toi pour suivre les victoires et défaites de chaque deck.",
+  "deck.performance.signedOut": "Connectez-vous pour suivre les victoires et défaites de chaque deck.",
   "deck.openCard": "{name}, {count} dans le deck",
   "deck.copiesInDeck": "{count} dans le deck",
   "deck.side": "Réserve",

@@ -2689,7 +2689,7 @@ const interfaceMessages = {
   "deck.performance.matches": "Partien",
   "deck.performance.winRate": "Siegquote",
   "deck.performance.empty": "Noch keine Partien gegen Spieler.",
-  "deck.performance.signedOut": "Melde dich an, um Siege und Niederlagen jedes Decks zu verfolgen.",
+  "deck.performance.signedOut": "Melden Sie sich an, um Siege und Niederlagen jedes Decks zu verfolgen.",
   "deck.openCard": "{name}, {count} im Deck",
   "deck.copiesInDeck": "{count} im Deck",
   "deck.side": "Sideboard",

@@ -2617,7 +2617,7 @@ const interfaceMessages = {
   "deck.viewGallery": "ギャラリー",
   "deck.viewDetailed": "詳細",
   "deck.viewPerformance": "戦績",
-  "deck.performance.matches": "試合数",
+  "deck.performance.matches": "対戦数",
   "deck.performance.winRate": "勝率",
   "deck.performance.empty": "まだプレイヤーとの対戦はありません。",
   "deck.performance.signedOut": "ログインすると、デッキごとの勝敗を記録できます。",
