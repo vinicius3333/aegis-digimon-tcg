@@ -1,4 +1,46 @@
 {
+  "releases.1.95.0-beta.summary": {
+    "en": "Richer public player profiles, deck comment notifications, link previews and match field settings.",
+    "pt-BR": "Perfis públicos de jogador mais completos, notificações de comentários em decks, prévias de links e ajustes do campo de partida.",
+    "es": "Perfiles públicos de jugador más completos, notificaciones de comentarios en mazos, vistas previas de enlaces y ajustes del campo de partida.",
+    "it": "Profili pubblici dei giocatori più completi, notifiche dei commenti ai mazzi, anteprime dei link e impostazioni del campo di gioco."
+  },
+  "releases.1.95.0-beta.feature.publicProfile": {
+    "en": "Public player profiles show your ranked tier and opt-in stats, and you can pick a showcase deck and favorite card.",
+    "pt-BR": "Os perfis públicos mostram seu tier ranqueado e estatísticas opcionais, e você pode escolher um deck em destaque e uma carta favorita.",
+    "es": "Los perfiles públicos muestran tu rango clasificatorio y estadísticas opcionales, y puedes elegir un mazo destacado y una carta favorita.",
+    "it": "I profili pubblici mostrano il tuo grado classificato e statistiche facoltative, e puoi scegliere un mazzo in vetrina e una carta preferita."
+  },
+  "releases.1.95.0-beta.feature.deckViews": {
+    "en": "Saved decks have gallery, detailed and performance views.",
+    "pt-BR": "Os decks salvos têm visualizações em galeria, detalhada e de desempenho.",
+    "es": "Los mazos guardados tienen vistas de galería, detallada y de rendimiento.",
+    "it": "I mazzi salvati hanno le viste galleria, dettagliata e prestazioni."
+  },
+  "releases.1.95.0-beta.feature.deckComments": {
+    "en": "You get a notification when someone comments on your deck.",
+    "pt-BR": "Você recebe uma notificação quando alguém comenta no seu deck.",
+    "es": "Recibes una notificación cuando alguien comenta tu mazo.",
+    "it": "Ricevi una notifica quando qualcuno commenta il tuo mazzo."
+  },
+  "releases.1.95.0-beta.feature.linkPreviews": {
+    "en": "Shared deck and player links show a preview in Discord, WhatsApp and other apps.",
+    "pt-BR": "Links de decks e jogadores compartilhados mostram uma prévia no Discord, WhatsApp e outros apps.",
+    "es": "Los enlaces de mazos y jugadores compartidos muestran una vista previa en Discord, WhatsApp y otras apps.",
+    "it": "I link condivisi di mazzi e giocatori mostrano un'anteprima su Discord, WhatsApp e altre app."
+  },
+  "releases.1.95.0-beta.feature.fieldAlignment": {
+    "en": "Match Settings let you choose how field cards are aligned, with a preview, plus a new alternate art for Leopardmon: Leopard Mode.",
+    "pt-BR": "As Configurações de Partida permitem escolher o alinhamento das cartas no campo, com prévia, além de uma nova arte alternativa de Leopardmon: Leopard Mode.",
+    "es": "Los Ajustes de Partida permiten elegir la alineación de las cartas en el campo, con vista previa, además de un nuevo arte alternativo de Leopardmon: Leopard Mode.",
+    "it": "Le Impostazioni Partita permettono di scegliere l'allineamento delle carte sul campo, con anteprima, oltre a una nuova arte alternativa di Leopardmon: Leopard Mode."
+  },
+  "releases.1.95.0-beta.fix.fieldLayout": {
+    "en": "Support rows stack again, and the hand and piles are sized correctly on large desktops.",
+    "pt-BR": "As fileiras de suporte voltam a ficar empilhadas, e a mão e as pilhas têm o tamanho certo em telas grandes.",
+    "es": "Las filas de apoyo vuelven a apilarse, y la mano y las pilas tienen el tamaño correcto en pantallas grandes.",
+    "it": "Le file di supporto tornano impilate, e la mano e le pile hanno la dimensione corretta sui desktop grandi."
+  },
   "releases.1.94.0-beta.summary": {
     "en": "New EX14 Gabumon line cards, a larger match field with full screen and card fixes.",
     "pt-BR": "Novas cartas da linha Gabumon de EX14, um campo de partida maior com tela cheia e correções de cartas.",
