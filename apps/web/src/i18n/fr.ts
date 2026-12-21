@@ -14,6 +14,7 @@ import { tournamentSpectatorsFr } from "@/i18n/tournamentSpectators.fr";
 import { publicReplaysFr } from "@/i18n/publicReplays.fr";
 import { replayAnnotationsFr } from "@/i18n/replayAnnotations.fr";
 import { achievementsFr } from "@/i18n/achievements.fr";
+import { publicProfileFr } from "@/i18n/publicProfile.fr";
 import { rankedFr } from "@/i18n/ranked.fr";
 import { friendsEn } from "@/i18n/friends.en";
 import { advancedBattlesFr } from "@/i18n/learn/advancedBattles.fr";
@@ -2674,6 +2675,13 @@ const interfaceMessages = {
   "deck.viewLabel": "Vue du deck",
   "deck.viewGrid": "Grille",
   "deck.viewList": "Liste",
+  "deck.viewGallery": "Galerie",
+  "deck.viewDetailed": "Détaillée",
+  "deck.viewPerformance": "Performances",
+  "deck.performance.matches": "Parties",
+  "deck.performance.winRate": "Taux de victoire",
+  "deck.performance.empty": "Aucune partie contre des joueurs pour l'instant.",
+  "deck.performance.signedOut": "Connectez-vous pour suivre les victoires et défaites de chaque deck.",
   "deck.openCard": "{name}, {count} dans le deck",
   "deck.copiesInDeck": "{count} dans le deck",
   "deck.side": "Réserve",
@@ -2955,6 +2963,7 @@ const interfaceMessages = {
   "community.comments.notAllowed": "Ce commentaire contient des mots interdits.",
   "community.comments.tooMany": "Vous commentez trop vite. Patientez un instant puis réessayez.",
   "community.comments.error": "Impossible d'enregistrer le commentaire. Réessayez.",
+  "community.comments.notification": "{name} a commenté votre deck {deck}.",
   "community.playerDecks": "Decks publics",
   "community.playerNoDecks": "Ce joueur n'a pas encore de deck public.",
   "community.playerNotFound": "Ce joueur est introuvable.",
@@ -3305,6 +3314,7 @@ const interfaceMessages = {
   ...connectionSignalFr,
   ...staffRolesFr,
   ...achievementsFr,
+  ...publicProfileFr,
   "profile.filter.deck": "Deck",
   "profile.filter.allDecks": "Tous les decks",
   "profile.deckStats.total": "Victoires du deck",

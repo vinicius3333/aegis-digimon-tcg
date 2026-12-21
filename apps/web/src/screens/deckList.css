@@ -300,7 +300,7 @@
 .deck-list-page .deck-list-table[data-layout="cards"] .deck-list-row__cover {
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 4 / 3;
   border: 0;
   border-bottom: 1px solid var(--ds-line);
   border-radius: 0;
@@ -343,6 +343,190 @@
   min-width: 0;
   justify-content: center;
   padding-inline: 0;
+}
+
+.deck-list-row__details:empty {
+  display: none;
+}
+
+.deck-list-row__details {
+  min-width: 0;
+  padding-top: var(--ds-space-1);
+}
+
+.deck-list-row__details .deck-stat-label {
+  margin-bottom: var(--ds-space-2);
+}
+
+.deck-list-row__details .deck-type-breakdown {
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  max-width: 460px;
+}
+
+.deck-performance-summary {
+  display: grid;
+  gap: var(--ds-space-2);
+  width: min(100%, 420px);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-sheet);
+}
+
+.dark .deck-performance-summary {
+  background: var(--ds-fill);
+}
+
+.deck-performance-summary__stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ds-space-1) var(--ds-space-3);
+  margin: 0;
+}
+
+.deck-performance-summary__item {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  align-items: baseline;
+  gap: var(--ds-space-1);
+}
+
+.deck-performance-summary__item > dt {
+  color: var(--ds-text-3);
+  font-size: var(--ds-text-xs);
+}
+
+.deck-performance-summary__item > dd {
+  margin: 0;
+  color: var(--ds-text);
+  font: 700 var(--ds-text-base) / 1.2 var(--ds-font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.deck-performance-summary__item[data-stat="wins"] > dd {
+  color: var(--ds-success);
+}
+
+.deck-performance-summary__item[data-stat="losses"] > dd {
+  color: var(--ds-danger);
+}
+
+.deck-performance-summary__item[data-stat="winRate"] {
+  margin-inline-start: auto;
+}
+
+.deck-performance-summary__item[data-stat="winRate"] > dt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.deck-performance-summary__item[data-stat="winRate"] > dd {
+  color: var(--ds-accent);
+}
+
+.deck-performance-summary__bar {
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--ds-radius-pill);
+  background: color-mix(in srgb, var(--ds-danger) 30%, transparent);
+}
+
+.deck-performance-summary__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ds-success);
+}
+
+.deck-performance-summary__empty,
+.deck-list-performance-note {
+  margin: 0;
+  color: var(--ds-text-3);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.deck-list-performance-note {
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: 1px dashed var(--ds-line);
+  border-radius: var(--ds-radius-md);
+}
+
+.deck-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  gap: var(--ds-space-4);
+  margin: 0;
+  padding: 0 0 var(--ds-space-4);
+  list-style: none;
+}
+
+.deck-gallery__tile {
+  display: grid;
+  min-width: 0;
+  gap: var(--ds-space-2);
+}
+
+.deck-gallery__open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-ink);
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    transform 120ms ease;
+}
+
+.deck-gallery__open:hover {
+  border-color: var(--ds-line-strong);
+  transform: translateY(-2px);
+}
+
+.deck-gallery__open:focus-visible {
+  outline: none;
+  box-shadow: var(--ds-focus-ring);
+}
+
+.deck-gallery__tile.is-active .deck-gallery__open {
+  border-color: var(--ds-accent);
+  box-shadow: 0 0 0 1px var(--ds-accent);
+}
+
+.deck-gallery__cover {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  place-items: center;
+}
+
+.deck-gallery__name {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ds-text);
+  font: 600 14px / 1.3 var(--ds-font-body);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-gallery__open {
+    transition: none;
+  }
+
+  .deck-gallery__open:hover {
+    transform: none;
+  }
 }
 
 .deck-folder-tabs {
@@ -480,8 +664,8 @@
 
 .deck-list-page .deck-list-row__cover {
   display: grid;
-  width: 46px;
-  height: 64px;
+  width: 60px;
+  height: 84px;
   flex: none;
   place-items: center;
   overflow: hidden;
@@ -578,6 +762,19 @@
   gap: 6px;
 }
 
+.deck-list-row__publication-label {
+  display: inline-grid;
+}
+
+.deck-list-row__publication-label > span {
+  grid-area: 1 / 1;
+  text-align: start;
+}
+
+.deck-list-row__publication-label > [aria-hidden="true"] {
+  visibility: hidden;
+}
+
 .deck-list-row__delete:hover {
   color: var(--ds-danger);
   background: var(--ds-danger-soft);
@@ -665,8 +862,8 @@
   }
 
   .deck-list-page .deck-list-row__cover {
-    width: 40px;
-    height: 56px;
+    width: 48px;
+    height: 67px;
   }
 
   .deck-list-row__blurb {
@@ -691,5 +888,14 @@
 
   .deck-list-row__activate {
     order: 5;
+  }
+
+  .deck-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ds-space-3);
+  }
+
+  .deck-performance-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

@@ -14,6 +14,7 @@ import { tournamentSpectatorsZhTW } from "@/i18n/tournamentSpectators.zh-TW";
 import { publicReplaysZhTW } from "@/i18n/publicReplays.zh-TW";
 import { replayAnnotationsZhTW } from "@/i18n/replayAnnotations.zh-TW";
 import { achievementsZhTw } from "@/i18n/achievements.zh-TW";
+import { publicProfileZhTw } from "@/i18n/publicProfile.zh-TW";
 import { rankedZhTw } from "@/i18n/ranked.zh-TW";
 import { friendsEn } from "@/i18n/friends.en";
 import { advancedBattlesZhTW } from "@/i18n/learn/advancedBattles.zh-TW";
@@ -2523,6 +2524,13 @@ const interfaceMessages = {
   "deck.viewLabel": "卡組檢視",
   "deck.viewGrid": "網格",
   "deck.viewList": "清單",
+  "deck.viewGallery": "畫廊",
+  "deck.viewDetailed": "詳細",
+  "deck.viewPerformance": "戰績",
+  "deck.performance.matches": "對局",
+  "deck.performance.winRate": "勝率",
+  "deck.performance.empty": "尚無與玩家的對局。",
+  "deck.performance.signedOut": "登入後即可記錄每副卡組的勝負。",
   "deck.openCard": "{name}，卡組中有 {count} 張",
   "deck.copiesInDeck": "卡組中有 {count} 張",
   "deck.side": "備選卡組",
@@ -2789,6 +2797,7 @@ const interfaceMessages = {
   "community.comments.notAllowed": "此留言包含不允許的詞語。",
   "community.comments.tooMany": "留言太頻繁了，請稍後再試。",
   "community.comments.error": "無法儲存留言，請重試。",
+  "community.comments.notification": "{name} 在你的卡組 {deck} 留言了。",
   "community.playerDecks": "公開卡組",
   "community.playerNoDecks": "該玩家還沒有公開卡組。",
   "community.playerNotFound": "找不到該玩家。",
@@ -3111,6 +3120,7 @@ const interfaceMessages = {
   ...connectionSignalZhTW,
   ...staffRolesZhTW,
   ...achievementsZhTw,
+  ...publicProfileZhTw,
   "profile.filter.deck": "卡組",
   "profile.filter.allDecks": "所有卡組",
   "profile.deckStats.total": "卡組勝率",

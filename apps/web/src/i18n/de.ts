@@ -14,6 +14,7 @@ import { tournamentSpectatorsDe } from "@/i18n/tournamentSpectators.de";
 import { publicReplaysDe } from "@/i18n/publicReplays.de";
 import { replayAnnotationsDe } from "@/i18n/replayAnnotations.de";
 import { achievementsDe } from "@/i18n/achievements.de";
+import { publicProfileDe } from "@/i18n/publicProfile.de";
 import { rankedDe } from "@/i18n/ranked.de";
 import { friendsEn } from "@/i18n/friends.en";
 import { advancedBattlesDe } from "@/i18n/learn/advancedBattles.de";
@@ -2682,6 +2683,13 @@ const interfaceMessages = {
   "deck.viewLabel": "Deckansicht",
   "deck.viewGrid": "Raster",
   "deck.viewList": "Liste",
+  "deck.viewGallery": "Galerie",
+  "deck.viewDetailed": "Detailliert",
+  "deck.viewPerformance": "Leistung",
+  "deck.performance.matches": "Partien",
+  "deck.performance.winRate": "Siegquote",
+  "deck.performance.empty": "Noch keine Partien gegen Spieler.",
+  "deck.performance.signedOut": "Melden Sie sich an, um Siege und Niederlagen jedes Decks zu verfolgen.",
   "deck.openCard": "{name}, {count} im Deck",
   "deck.copiesInDeck": "{count} im Deck",
   "deck.side": "Sideboard",
@@ -2961,6 +2969,7 @@ const interfaceMessages = {
   "community.comments.notAllowed": "Dieser Kommentar enthält nicht erlaubte Wörter.",
   "community.comments.tooMany": "Sie kommentieren zu schnell. Warten Sie kurz und versuchen Sie es erneut.",
   "community.comments.error": "Der Kommentar konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+  "community.comments.notification": "{name} hat Ihr Deck {deck} kommentiert.",
   "community.playerDecks": "Öffentliche Decks",
   "community.playerNoDecks": "Dieser Spieler hat noch keine öffentlichen Decks.",
   "community.playerNotFound": "Dieser Spieler wurde nicht gefunden.",
@@ -3316,6 +3325,7 @@ const interfaceMessages = {
   ...connectionSignalDe,
   ...staffRolesDe,
   ...achievementsDe,
+  ...publicProfileDe,
   "profile.filter.deck": "Deck",
   "profile.filter.allDecks": "Alle Decks",
   "profile.deckStats.total": "Deck-Siegquote",

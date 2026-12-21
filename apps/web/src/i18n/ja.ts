@@ -14,6 +14,7 @@ import { tournamentSpectatorsJa } from "@/i18n/tournamentSpectators.ja";
 import { publicReplaysJa } from "@/i18n/publicReplays.ja";
 import { replayAnnotationsJa } from "@/i18n/replayAnnotations.ja";
 import { achievementsJa } from "@/i18n/achievements.ja";
+import { publicProfileJa } from "@/i18n/publicProfile.ja";
 import { rankedJa } from "@/i18n/ranked.ja";
 import { friendsEn } from "@/i18n/friends.en";
 import { advancedBattlesJa } from "@/i18n/learn/advancedBattles.ja";
@@ -2613,6 +2614,13 @@ const interfaceMessages = {
   "deck.viewLabel": "デッキの表示",
   "deck.viewGrid": "グリッド",
   "deck.viewList": "リスト",
+  "deck.viewGallery": "ギャラリー",
+  "deck.viewDetailed": "詳細",
+  "deck.viewPerformance": "戦績",
+  "deck.performance.matches": "対戦数",
+  "deck.performance.winRate": "勝率",
+  "deck.performance.empty": "まだプレイヤーとの対戦はありません。",
+  "deck.performance.signedOut": "ログインすると、デッキごとの勝敗を記録できます。",
   "deck.openCard": "{name}、デッキに{count}枚",
   "deck.copiesInDeck": "デッキに{count}枚",
   "deck.side": "サイドデッキ",
@@ -2889,6 +2897,7 @@ const interfaceMessages = {
   "community.comments.notAllowed": "このコメントには使用できない言葉が含まれています。",
   "community.comments.tooMany": "コメントの間隔が短すぎます。少し待ってから再試行してください。",
   "community.comments.error": "コメントを保存できませんでした。もう一度お試しください。",
+  "community.comments.notification": "{name}さんがあなたのデッキ「{deck}」にコメントしました。",
   "community.playerDecks": "公開デッキ",
   "community.playerNoDecks": "このプレイヤーにはまだ公開デッキがありません。",
   "community.playerNotFound": "このプレイヤーは見つかりませんでした。",
@@ -3225,6 +3234,7 @@ const interfaceMessages = {
   ...connectionSignalJa,
   ...staffRolesJa,
   ...achievementsJa,
+  ...publicProfileJa,
   "profile.filter.deck": "デッキ",
   "profile.filter.allDecks": "すべてのデッキ",
   "profile.deckStats.total": "デッキの勝率",

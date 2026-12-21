@@ -14,6 +14,7 @@ import { tournamentSpectatorsZhCN } from "@/i18n/tournamentSpectators.zh-CN";
 import { publicReplaysZhCN } from "@/i18n/publicReplays.zh-CN";
 import { replayAnnotationsZhCN } from "@/i18n/replayAnnotations.zh-CN";
 import { achievementsZhCn } from "@/i18n/achievements.zh-CN";
+import { publicProfileZhCn } from "@/i18n/publicProfile.zh-CN";
 import { rankedZhCn } from "@/i18n/ranked.zh-CN";
 import { friendsEn } from "@/i18n/friends.en";
 import { getChineseLearnDictionary } from "@/i18n/learn/getChineseLearnDictionary";
@@ -2517,6 +2518,13 @@ const interfaceMessages = {
   "deck.viewLabel": "卡组视图",
   "deck.viewGrid": "网格",
   "deck.viewList": "列表",
+  "deck.viewGallery": "画廊",
+  "deck.viewDetailed": "详细",
+  "deck.viewPerformance": "战绩",
+  "deck.performance.matches": "对局",
+  "deck.performance.winRate": "胜率",
+  "deck.performance.empty": "还没有与玩家的对局。",
+  "deck.performance.signedOut": "登录后即可记录每副卡组的胜负。",
   "deck.openCard": "{name}，卡组内 {count} 张",
   "deck.copiesInDeck": "卡组内 {count} 张",
   "deck.side": "备选卡组",
@@ -2783,6 +2791,7 @@ const interfaceMessages = {
   "community.comments.notAllowed": "此评论包含不允许的词语。",
   "community.comments.tooMany": "评论太频繁了，请稍后再试。",
   "community.comments.error": "无法保存评论，请重试。",
+  "community.comments.notification": "{name} 评论了你的卡组 {deck}。",
   "community.playerDecks": "公开卡组",
   "community.playerNoDecks": "该玩家还没有公开卡组。",
   "community.playerNotFound": "找不到该玩家。",
@@ -3106,6 +3115,7 @@ const interfaceMessages = {
   ...connectionSignalZhCN,
   ...staffRolesZhCN,
   ...achievementsZhCn,
+  ...publicProfileZhCn,
   "profile.filter.deck": "卡组",
   "profile.filter.allDecks": "所有卡组",
   "profile.deckStats.total": "卡组胜率",

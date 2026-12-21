@@ -14,6 +14,7 @@ import { tournamentSpectatorsEs } from "@/i18n/tournamentSpectators.es";
 import { publicReplaysEs } from "@/i18n/publicReplays.es";
 import { replayAnnotationsEs } from "@/i18n/replayAnnotations.es";
 import { achievementsEs } from "@/i18n/achievements.es";
+import { publicProfileEs } from "@/i18n/publicProfile.es";
 import { rankedEs } from "@/i18n/ranked.es";
 import { friendsEs } from "@/i18n/friends.es";
 import { advancedBattlesEs } from "@/i18n/learn/advancedBattles.es";
@@ -2361,6 +2362,13 @@ export const es: Record<keyof typeof en, string> = {
   "deck.viewLabel": "Vista del deck",
   "deck.viewGrid": "Cuadrícula",
   "deck.viewList": "Lista",
+  "deck.viewGallery": "Galería",
+  "deck.viewDetailed": "Detallada",
+  "deck.viewPerformance": "Rendimiento",
+  "deck.performance.matches": "Partidas",
+  "deck.performance.winRate": "Tasa de victorias",
+  "deck.performance.empty": "Aún no hay partidas contra jugadores.",
+  "deck.performance.signedOut": "Inicia sesión para seguir las victorias y derrotas de cada deck.",
   "deck.openCard": "{name}, {count} en el deck",
   "deck.copiesInDeck": "{count} en el deck",
   "deck.side": "Deck auxiliar",
@@ -2472,6 +2480,7 @@ export const es: Record<keyof typeof en, string> = {
   "community.comments.notAllowed": "Este comentario contiene palabras no permitidas.",
   "community.comments.tooMany": "Estás comentando demasiado rápido. Espera un momento e inténtalo de nuevo.",
   "community.comments.error": "No se pudo guardar el comentario. Inténtalo de nuevo.",
+  "community.comments.notification": "{name} comentó en tu mazo {deck}.",
   "community.playerDecks": "Mazos públicos",
   "community.playerNoDecks": "Este jugador aún no tiene mazos públicos.",
   "community.playerNotFound": "No se encontró a este jugador.",
@@ -2681,6 +2690,7 @@ export const es: Record<keyof typeof en, string> = {
   ...connectionSignalEs,
   ...staffRolesEs,
   ...achievementsEs,
+  ...publicProfileEs,
   ...learnEs,
   ...learnDrillsEs,
   ...battleLessonsEs,

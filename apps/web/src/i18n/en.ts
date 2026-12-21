@@ -14,6 +14,7 @@ import { tournamentSpectatorsEn } from "@/i18n/tournamentSpectators.en";
 import { publicReplaysEn } from "@/i18n/publicReplays.en";
 import { replayAnnotationsEn } from "@/i18n/replayAnnotations.en";
 import { achievementsEn } from "@/i18n/achievements.en";
+import { publicProfileEn } from "@/i18n/publicProfile.en";
 import { rankedEn } from "@/i18n/ranked.en";
 import { friendsEn } from "@/i18n/friends.en";
 import { advancedBattlesEn } from "@/i18n/learn/advancedBattles.en";
@@ -2398,6 +2399,13 @@ export const en = {
   "deck.viewLabel": "Deck view",
   "deck.viewGrid": "Grid",
   "deck.viewList": "List",
+  "deck.viewGallery": "Gallery",
+  "deck.viewDetailed": "Detailed",
+  "deck.viewPerformance": "Performance",
+  "deck.performance.matches": "Matches",
+  "deck.performance.winRate": "Win rate",
+  "deck.performance.empty": "No games against players yet.",
+  "deck.performance.signedOut": "Sign in to track wins and losses for each deck.",
   "deck.openCard": "{name}, {count} in deck",
   "deck.copiesInDeck": "{count} in deck",
   "deck.side": "Side deck",
@@ -2447,6 +2455,7 @@ export const en = {
   ...connectionSignalEn,
   ...staffRolesEn,
   ...achievementsEn,
+  ...publicProfileEn,
   ...learnEn,
   ...learnLessonsEn,
   ...learnDrillsEn,

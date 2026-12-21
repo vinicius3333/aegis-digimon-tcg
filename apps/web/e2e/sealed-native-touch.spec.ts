@@ -270,9 +270,12 @@ for (const dark of [false, true]) {
     expect(
       await page.evaluate(() => JSON.parse(localStorage.getItem("aegis:booster-progress:v2")!).activeBox.packs.length),
     ).toBe(1);
-    await activatePackOpeningButton({ page, name: "Full screen" });
-    await expect(page.locator(".pack-opening")).toHaveAttribute("data-immersive", "true");
-    await activatePackOpeningButton({ page, name: "Exit full screen" });
+    const packOpening = page.locator(".pack-opening");
+    await packOpening.getByRole("button", { name: "Full screen", exact: true }).focus();
+    await page.keyboard.press("Enter");
+    await expect(packOpening).toHaveAttribute("data-immersive", "true");
+    await packOpening.getByRole("button", { name: "Exit full screen", exact: true }).focus();
+    await page.keyboard.press("Enter");
     await togglePackOpeningCheckbox({ page, name: "Foil effects" });
     await expect(page.getByRole("checkbox", { name: "Foil effects", exact: true })).not.toBeChecked();
   });

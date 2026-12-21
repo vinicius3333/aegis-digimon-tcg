@@ -64,6 +64,7 @@ export const communityEn = {
   "community.comments.notAllowed": "This comment contains words that aren't allowed.",
   "community.comments.tooMany": "You're commenting too fast. Wait a moment and try again.",
   "community.comments.error": "The comment couldn't be saved. Try again.",
+  "community.comments.notification": "{name} commented on your deck {deck}.",
   "community.playerDecks": "Public decks",
   "community.playerNoDecks": "This player has no public decks yet.",
   "community.playerNotFound": "This player could not be found.",

@@ -9,6 +9,7 @@ import type {
 import type { FeedbackStatus } from "#shared/feedback/FeedbackStatus";
 import type { PlaytestStudyNotification } from "#shared/playtest/types";
 import type { RankedReportRulingNotification } from "#shared/ranked/RankedContracts";
+import type { PublicDeckCommentNotification } from "#shared/decks/PublicDeckCommentNotification";
 
 export const SUBMITTABLE_FEEDBACK_KINDS = ["bug", "improvement", "other"] as const;
 export type SubmittableFeedbackKind = (typeof SUBMITTABLE_FEEDBACK_KINDS)[number];
@@ -85,6 +86,7 @@ export const NOTIFICATION_KINDS = [
   "tournament_expired",
   "tournament_started",
   "tournament_match_ready",
+  "public_deck_comment",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -106,7 +108,8 @@ export type NotificationBody =
   | { kind: "tournament_start_overdue"; payload: TournamentStartOverdueNotification }
   | { kind: "tournament_expired"; payload: TournamentExpiredNotification }
   | { kind: "tournament_started"; payload: TournamentStartedNotification }
-  | { kind: "tournament_match_ready"; payload: TournamentMatchReadyNotification };
+  | { kind: "tournament_match_ready"; payload: TournamentMatchReadyNotification }
+  | { kind: "public_deck_comment"; payload: PublicDeckCommentNotification };
 
 export type AccountNotification = { id: number; createdAt: number; readAt: number | null } & NotificationBody;
 

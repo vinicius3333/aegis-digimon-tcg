@@ -14,6 +14,7 @@ import { tournamentSpectatorsKo } from "@/i18n/tournamentSpectators.ko";
 import { publicReplaysKo } from "@/i18n/publicReplays.ko";
 import { replayAnnotationsKo } from "@/i18n/replayAnnotations.ko";
 import { achievementsKo } from "@/i18n/achievements.ko";
+import { publicProfileKo } from "@/i18n/publicProfile.ko";
 import { rankedKo } from "@/i18n/ranked.ko";
 import { friendsEn } from "@/i18n/friends.en";
 import { advancedBattlesKo } from "@/i18n/learn/advancedBattles.ko";
@@ -2588,6 +2589,13 @@ const interfaceMessages = {
   "deck.viewLabel": "덱 보기 방식",
   "deck.viewGrid": "그리드",
   "deck.viewList": "리스트",
+  "deck.viewGallery": "갤러리",
+  "deck.viewDetailed": "상세",
+  "deck.viewPerformance": "전적",
+  "deck.performance.matches": "경기 수",
+  "deck.performance.winRate": "승률",
+  "deck.performance.empty": "아직 플레이어와 치른 경기가 없습니다.",
+  "deck.performance.signedOut": "로그인하면 덱별 승패를 기록할 수 있습니다.",
   "deck.openCard": "{name}, 덱에 {count}장",
   "deck.copiesInDeck": "덱에 {count}장",
   "deck.side": "사이드 덱",
@@ -2865,6 +2873,7 @@ const interfaceMessages = {
   "community.comments.notAllowed": "이 댓글에는 허용되지 않는 단어가 있습니다.",
   "community.comments.tooMany": "댓글을 너무 빠르게 작성하고 있습니다. 잠시 후 다시 시도하세요.",
   "community.comments.error": "댓글을 저장하지 못했습니다. 다시 시도하세요.",
+  "community.comments.notification": "{name}님이 내 덱 {deck}에 댓글을 남겼습니다.",
   "community.playerDecks": "공개 덱",
   "community.playerNoDecks": "이 플레이어는 아직 공개 덱이 없습니다.",
   "community.playerNotFound": "이 플레이어를 찾을 수 없습니다.",
@@ -3197,6 +3206,7 @@ const interfaceMessages = {
   ...connectionSignalKo,
   ...staffRolesKo,
   ...achievementsKo,
+  ...publicProfileKo,
   "profile.filter.deck": "덱",
   "profile.filter.allDecks": "모든 덱",
   "profile.deckStats.total": "덱 승률",

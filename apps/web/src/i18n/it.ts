@@ -14,6 +14,7 @@ import { tournamentSpectatorsIt } from "@/i18n/tournamentSpectators.it";
 import { publicReplaysIt } from "@/i18n/publicReplays.it";
 import { replayAnnotationsIt } from "@/i18n/replayAnnotations.it";
 import { achievementsIt } from "@/i18n/achievements.it";
+import { publicProfileIt } from "@/i18n/publicProfile.it";
 import { rankedIt } from "@/i18n/ranked.it";
 import { friendsEn } from "@/i18n/friends.en";
 import { advancedBattlesIt } from "@/i18n/learn/advancedBattles.it";
@@ -2546,6 +2547,13 @@ const interfaceMessages = {
   "deck.viewLabel": "Vista del mazzo",
   "deck.viewGrid": "Griglia",
   "deck.viewList": "Lista",
+  "deck.viewGallery": "Galleria",
+  "deck.viewDetailed": "Dettagliata",
+  "deck.viewPerformance": "Rendimento",
+  "deck.performance.matches": "Partite",
+  "deck.performance.winRate": "Percentuale di vittorie",
+  "deck.performance.empty": "Ancora nessuna partita contro giocatori.",
+  "deck.performance.signedOut": "Accedi per seguire vittorie e sconfitte di ogni mazzo.",
   "deck.openCard": "{name}, {count} nel mazzo",
   "deck.copiesInDeck": "{count} nel mazzo",
   "deck.side": "Side deck",
@@ -2761,6 +2769,7 @@ const interfaceMessages = {
   "community.comments.notAllowed": "Questo commento contiene parole non consentite.",
   "community.comments.tooMany": "Stai commentando troppo in fretta. Attendi un momento e riprova.",
   "community.comments.error": "Impossibile salvare il commento. Riprova.",
+  "community.comments.notification": "{name} ha commentato il tuo mazzo {deck}.",
   "community.playerDecks": "Mazzi pubblici",
   "community.playerNoDecks": "Questo giocatore non ha ancora mazzi pubblici.",
   "community.playerNotFound": "Impossibile trovare questo giocatore.",
@@ -2999,6 +3008,7 @@ const interfaceMessages = {
   ...connectionSignalIt,
   ...staffRolesIt,
   ...achievementsIt,
+  ...publicProfileIt,
   ...bugForumIt,
   ...ideaForumIt,
   "sealed.breedingHint": "Scegli un’azione di allevamento o termina l’allevamento.",

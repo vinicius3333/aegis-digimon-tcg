@@ -25,9 +25,10 @@ const developIds = [
   "073-personal-matchup-index",
 ];
 const sealedIds = ["074-private-sealed", "075-private-sealed-results", "076-sealed-tournaments"];
+const laterIds = ["077-public-profile-customization"];
 
 it("appends canonical sealed migrations after the complete upstream registry", () => {
-  expect(migrations.slice(-20).map((migration) => migration.id)).toEqual([
+  expect(migrations.slice(-21).map((migration) => migration.id)).toEqual([
     "057-deck-matchup-results",
     "058-optional-ranked-region",
     "059-competitive-archetypes",
@@ -36,6 +37,7 @@ it("appends canonical sealed migrations after the complete upstream registry", (
     ...upstreamIds,
     ...developIds,
     ...sealedIds,
+    ...laterIds,
   ]);
   const ids = migrations.map((migration) => migration.id);
   expect(new Set(ids).size).toBe(migrations.length);
@@ -81,15 +83,16 @@ for (const through of [null, "056", "057", "060", "063", "066", "073"]) {
           ...upstreamIds,
           ...developIds,
           ...sealedIds,
+          ...laterIds,
         ];
       } else if (through === "060") {
-        expectedApplied = [...forumIds, ...upstreamIds, ...developIds, ...sealedIds];
+        expectedApplied = [...forumIds, ...upstreamIds, ...developIds, ...sealedIds, ...laterIds];
       } else if (through === "063") {
-        expectedApplied = [...upstreamIds, ...developIds, ...sealedIds];
+        expectedApplied = [...upstreamIds, ...developIds, ...sealedIds, ...laterIds];
       } else if (through === "066") {
-        expectedApplied = [...developIds, ...sealedIds];
+        expectedApplied = [...developIds, ...sealedIds, ...laterIds];
       } else if (through === "073") {
-        expectedApplied = sealedIds;
+        expectedApplied = [...sealedIds, ...laterIds];
       }
       expect(await runMigrations(pool, migrations)).toEqual(expectedApplied);
       expect((await pool.query("SELECT id FROM schema_migrations ORDER BY id")).rows.map((row) => row.id)).toEqual(

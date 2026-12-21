@@ -4,9 +4,8 @@ export const DECK_LIST_LAYOUT_STORAGE_KEY = "aegis:deckListLayout";
 
 function readDeckListLayout(): DeckListLayout {
   try {
-    return localStorage.getItem(DECK_LIST_LAYOUT_STORAGE_KEY) === DeckListLayout.CARDS.value
-      ? DeckListLayout.CARDS.value
-      : DeckListLayout.ROWS.value;
+    const stored = localStorage.getItem(DECK_LIST_LAYOUT_STORAGE_KEY);
+    return Object.values(DeckListLayout).find((layout) => layout.value === stored)?.value ?? DeckListLayout.ROWS.value;
   } catch {
     return DeckListLayout.ROWS.value;
   }

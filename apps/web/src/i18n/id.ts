@@ -14,6 +14,7 @@ import { tournamentSpectatorsId } from "@/i18n/tournamentSpectators.id";
 import { publicReplaysId } from "@/i18n/publicReplays.id";
 import { replayAnnotationsId } from "@/i18n/replayAnnotations.id";
 import { achievementsId } from "@/i18n/achievements.id";
+import { publicProfileId } from "@/i18n/publicProfile.id";
 import { rankedId } from "@/i18n/ranked.id";
 import { friendsEn } from "@/i18n/friends.en";
 import { advancedBattlesId } from "@/i18n/learn/advancedBattles.id";
@@ -2631,6 +2632,13 @@ const interfaceMessages = {
   "deck.viewLabel": "Tampilan deck",
   "deck.viewGrid": "Grid",
   "deck.viewList": "Daftar",
+  "deck.viewGallery": "Galeri",
+  "deck.viewDetailed": "Detail",
+  "deck.viewPerformance": "Performa",
+  "deck.performance.matches": "Pertandingan",
+  "deck.performance.winRate": "Tingkat kemenangan",
+  "deck.performance.empty": "Belum ada pertandingan melawan pemain.",
+  "deck.performance.signedOut": "Masuk untuk melacak kemenangan dan kekalahan setiap deck.",
   "deck.openCard": "{name}, {count} di deck",
   "deck.copiesInDeck": "{count} di deck",
   "deck.side": "Deck cadangan",
@@ -2908,6 +2916,7 @@ const interfaceMessages = {
   "community.comments.notAllowed": "Komentar ini berisi kata yang tidak diizinkan.",
   "community.comments.tooMany": "Anda berkomentar terlalu cepat. Tunggu sebentar lalu coba lagi.",
   "community.comments.error": "Komentar tidak dapat disimpan. Coba lagi.",
+  "community.comments.notification": "{name} mengomentari deck Anda {deck}.",
   "community.playerDecks": "Deck publik",
   "community.playerNoDecks": "Pemain ini belum punya deck publik.",
   "community.playerNotFound": "Pemain ini tidak ditemukan.",
@@ -3253,6 +3262,7 @@ const interfaceMessages = {
   ...connectionSignalId,
   ...staffRolesId,
   ...achievementsId,
+  ...publicProfileId,
   "profile.filter.deck": "Deck",
   "profile.filter.allDecks": "Semua deck",
   "profile.deckStats.total": "Kemenangan deck",

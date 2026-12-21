@@ -1,4 +1,5 @@
 import type { CommunityPlayer } from "@aegis/shared/decks/CommunityPlayer";
+import type { CommunityProfileCustomization } from "@aegis/shared/decks/CommunityProfileCustomization";
 import type { CommunityDeckComment } from "@aegis/shared/decks/CommunityDeckComment";
 import type { DeckFormat } from "@aegis/shared/deckFormat";
 import type { CommunityRandomResult } from "@aegis/shared/decks/CommunityRandomResult";
@@ -59,6 +60,11 @@ export const communityApi = {
   },
   deck: (id: string) => request<CommunityDeck>(`/community/decks/${encodeURIComponent(id)}`),
   player: (accountId: string) => request<CommunityPlayer>(`/community/players/${encodeURIComponent(accountId)}`),
+  customizeProfile: (customization: CommunityProfileCustomization) =>
+    request<CommunityProfileCustomization>("/community/profile", {
+      method: "PUT",
+      body: JSON.stringify(customization),
+    }),
   updateGuide: (id: string, guide: string | null) =>
     request<{ guide: string | null }>(`/community/decks/${encodeURIComponent(id)}/guide`, {
       method: "PUT",
