@@ -15,6 +15,7 @@ export const compiled: CompiledCard = {
         if (action.kind === "PlaceUnder") {
           return {
             ...action,
+            position: "bottom",
             target: { ...action.target, distinctNames: true },
             trackCount: placedCountSource,
             trackDistinctNames: placedCountSource,

@@ -30,6 +30,7 @@ const compiled: CompiledCard = {
         },
         {
           kind: "PlaceUnder",
+          position: "bottom",
           target: {
             filter: {
               zone: "hand",
@@ -77,6 +78,7 @@ const compiled: CompiledCard = {
         },
         {
           kind: "PlaceUnder",
+          position: "bottom",
           target: {
             filter: {
               zone: "hand",

@@ -39,6 +39,7 @@ export const compiled: CompiledCard = {
           effectTextPart:
             "[Main] You may place 1 Digimon card with the [Legend-Arms] trait from your trash as 1 of your Digimon’s bottom digivolution card.",
           kind: "PlaceUnder",
+          position: "bottom",
           target: {
             filter: {
               zone: "trash",

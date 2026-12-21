@@ -341,7 +341,7 @@ describe("EX10-042 GulusGammamon", () => {
     await answerOptional(s, false, /digivolve/i);
     await settle(() => s.perm("gulus").stack.length === 2 && s.state.pendingDecision === undefined);
 
-    expect(stackCardIds(s, "gulus")).toEqual(["BT9-109", "P-097"]);
+    expect(stackCardIds(s, "gulus")).toEqual(["P-097", "BT9-109"]);
     expect(
       s.decisions
         .slice(decisionsBefore)
@@ -362,7 +362,7 @@ describe("EX10-042 GulusGammamon", () => {
     await answerOptional(s, false, /digivolve/i);
     await settle(() => s.perm("gulus").stack.length === 3 && s.state.pendingDecision === undefined);
 
-    expect(stackCardIds(s, "gulus")).toEqual(["BT9-109", "P-097", "ST13-02"]);
+    expect(stackCardIds(s, "gulus")).toEqual(["ST13-02", "P-097", "BT9-109"]);
     expect(s.perm("gulus").topCard.cardId).toBe(CARD_ID);
     expect(s.state.players[0]!.trash.map((card) => card.instanceId)).toContain(s.inst("regulus").instanceId);
     expect(s.state.pendingDecision).toBeUndefined();
