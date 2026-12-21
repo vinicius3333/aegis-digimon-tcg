@@ -1,35 +1,89 @@
-import type { MatchWinRate } from "@aegis/shared/replays";
+import type { DeckPerformanceRecord } from "@aegis/shared/decks/DeckPerformanceRecord";
+import { CoverThumb } from "@/design/cards";
+import { Icons } from "@/design/icons";
+import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 import { useTranslation } from "@/i18n/useTranslation";
 
-type Params = { stats: MatchWinRate | undefined };
+type Params = { record: DeckPerformanceRecord | undefined; loaded: boolean };
 
-export function DeckPerformanceSummary({ stats }: Params) {
+export function DeckPerformanceSummary({ record, loaded }: Params) {
   const { t, locale } = useTranslation();
-  if (!stats?.matches) {
-    return <p className="deck-performance-summary__empty">{t("deck.performance.empty")}</p>;
+  const getCardName = useTranslatedCardName();
+  if (!record?.stats.matches) {
+    return (
+      <>
+        <div role="cell" className="deck-performance-empty">
+          {loaded ? t("deck.performance.empty") : "—"}
+        </div>
+        <div role="cell" className="deck-performance-missing">
+          —
+        </div>
+      </>
+    );
   }
-  const winRate = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(
-    (stats.wins / stats.matches) * 100,
+  const { stats, mvp } = record;
+  const winRate = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 }).format(
+    stats.wins / stats.matches,
   );
-  const items = [
-    { key: "matches", label: t("deck.performance.matches"), value: stats.matches },
-    { key: "wins", label: t("profile.filter.win"), value: stats.wins },
-    { key: "losses", label: t("profile.filter.loss"), value: stats.losses },
-    { key: "winRate", label: t("deck.performance.winRate"), value: `${winRate}%` },
-  ];
   return (
-    <div className="deck-performance-summary">
-      <dl className="deck-performance-summary__stats">
-        {items.map((item) => (
-          <div key={item.key} className="deck-performance-summary__item" data-stat={item.key}>
-            <dt>{item.label}</dt>
-            <dd>{item.value}</dd>
+    <>
+      <div className="deck-performance-record" role="cell">
+        <dl className="deck-performance-record__totals">
+          <div className="deck-performance-record__rate">
+            <dt className="aegis-sr-only">{t("deck.performance.winRate")}</dt>
+            <dd>{winRate}</dd>
           </div>
-        ))}
-      </dl>
-      <div className="deck-performance-summary__bar" aria-hidden="true">
-        <span style={{ width: `${(stats.wins / stats.matches) * 100}%` }} />
+          <div>
+            <dt>{t("deck.performance.matches")}</dt>
+            <dd>{stats.matches}</dd>
+          </div>
+        </dl>
+        <div className="deck-performance-record__bar" aria-hidden="true">
+          <span style={{ flexGrow: stats.wins }} />
+          {stats.draws > 0 ? <span style={{ flexGrow: stats.draws }} /> : null}
+          <span style={{ flexGrow: stats.losses }} />
+        </div>
+        <dl className="deck-performance-record__outcomes">
+          <div>
+            <dt>{t("profile.filter.win")}</dt>
+            <dd>{stats.wins}</dd>
+          </div>
+          {stats.draws > 0 ? (
+            <div>
+              <dt>{t("profile.filter.draw")}</dt>
+              <dd>{stats.draws}</dd>
+            </div>
+          ) : null}
+          <div>
+            <dt>{t("profile.filter.loss")}</dt>
+            <dd>{stats.losses}</dd>
+          </div>
+        </dl>
       </div>
-    </div>
+      {mvp ? (
+        <div className="deck-performance-mvp" role="cell">
+          <span className="deck-performance-mvp__art" aria-hidden="true">
+            <CoverThumb coverCardId={mvp.cardId} sigilSize={24} objectPosition="50% 20%" />
+          </span>
+          <div className="deck-performance-mvp__info">
+            <span className="deck-performance-mvp__badge">
+              <Icons.Trophy size={14} />
+              MVP
+            </span>
+            <span className="deck-performance-mvp__code">{mvp.cardId}</span>
+            <strong>{getCardName(mvp.cardId)}</strong>
+            <span className="deck-performance-mvp__count">
+              {mvp.winningAttacks === 1
+                ? t("deck.performance.oneWinningAttack")
+                : t("deck.performance.winningAttacks", { count: mvp.winningAttacks.toLocaleString(locale) })}
+            </span>
+          </div>
+        </div>
+      ) : (
+        <div className="deck-performance-empty" role="cell">
+          {t("deck.performance.mvpHint")}
+        </div>
+      )}
+    </>
   );
 }

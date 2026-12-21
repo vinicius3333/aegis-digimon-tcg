@@ -4,4 +4,5 @@ export interface DeckPerformanceRecord {
   deckId: string;
   name: string;
   stats: MatchWinRate;
+  mvp?: { cardId: string; winningAttacks: number };
 }

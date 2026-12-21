@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import type { MatchWinRate } from "@aegis/shared/replays";
+import type { DeckPerformanceRecord } from "@aegis/shared/decks/DeckPerformanceRecord";
 import { accountApi } from "@/account/client";
 
-export type SavedDeckPerformance = ReadonlyMap<string, MatchWinRate>;
+export type SavedDeckPerformance = ReadonlyMap<string, DeckPerformanceRecord>;
 
 type Params = { enabled: boolean };
 
@@ -18,7 +18,7 @@ export function useSavedDeckPerformance({ enabled }: Params): SavedDeckPerforman
       .savedDeckPerformance()
       .then((records) => {
         if (current) {
-          setPerformance(new Map(records.map((record) => [record.deckId, record.stats])));
+          setPerformance(new Map(records.map((record) => [record.deckId, record])));
         }
       })
       .catch(() => undefined);
