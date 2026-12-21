@@ -1,6 +1,7 @@
 import { reviewDeckGuide } from "#api/community/reviewDeckGuide";
 import { reviewDeckComment } from "#api/community/reviewDeckComment";
 import type { DeckCommentStore } from "#api/community/DeckCommentStore";
+import { installCommunityLinkPreviewRoutes } from "#api/community/installCommunityLinkPreviewRoutes";
 import { isDeckFormat } from "@aegis/shared/deckFormat";
 import type { CommunitySearchScope } from "@aegis/shared/decks/CommunitySearchScope";
 import type { CommunityProfileCustomization } from "@aegis/shared/decks/CommunityProfileCustomization";
@@ -416,6 +417,8 @@ export function installCommunityDeckRoutes({
       if (current) res.sendStatus((await store.unpublish(current.account.id, req.params.deckId!)) ? 204 : 404);
     }),
   );
+
+  installCommunityLinkPreviewRoutes({ app, store });
 }
 
 function parseModeration(body: unknown): CommunityModerationInput | undefined {

@@ -163,6 +163,14 @@ export function isApiPath(path, headers) {
   );
 }
 
+const LINK_PREVIEW_PATH = /^\/community\/(decks|players)\/[^/]+$/;
+const LINK_PREVIEW_CRAWLER =
+  /discordbot|twitterbot|facebookexternalhit|facebot|whatsapp|telegrambot|slackbot|linkedinbot|redditbot|skypeuripreview|mastodon|bluesky|embedly|iframely|pinterest|vkshare/i;
+
+function isLinkPreviewRequest(path, headers) {
+  return LINK_PREVIEW_PATH.test(path) && LINK_PREVIEW_CRAWLER.test(headers["user-agent"] ?? "");
+}
+
 async function loadManifest(state) {
   return validateManifest(JSON.parse(await readFile(`${state}/routing/manifest.json`, "utf8")));
 }
@@ -267,11 +275,14 @@ export function createGateway({
     const slotRoute = /^\/api\/(blue|red|green|g-[a-f0-9]{12})(?:\/p([123]))?(?=\/|$)/.exec(url.pathname);
     const legacyOwner = /^\/p([123])(?=\/|$)/.exec(url.pathname);
     const slot = slotRoute?.[1] ?? manifest.active.slot;
-    if (!isApiPath(url.pathname, request.headers) && !slotRoute && !legacyOwner) return undefined;
+    const linkPreview = !slotRoute && !legacyOwner && isLinkPreviewRequest(url.pathname, request.headers);
+    if (!linkPreview && !isApiPath(url.pathname, request.headers) && !slotRoute && !legacyOwner) return undefined;
     if (![manifest.active, ...manifest.draining].some((entry) => entry.slot === slot)) {
       return { error: 410 };
     }
-    const path = url.pathname.slice(slotRoute?.[0].length ?? legacyOwner?.[0].length ?? 0) || "/";
+    const path = linkPreview
+      ? `/link-preview${url.pathname}`
+      : url.pathname.slice(slotRoute?.[0].length ?? legacyOwner?.[0].length ?? 0) || "/";
     // Administration remains reachable only directly inside the private Docker network.
     if (/^\/deployment(\/|$)/.test(path)) return { error: 404 };
     if (
