@@ -8,6 +8,7 @@ import { CoverThumb } from "@/design/cards";
 import { Avatar } from "@/design/primitives";
 import { Panel } from "@/design/surfaces";
 import { useTranslation } from "@/i18n/useTranslation";
+import "@/ranked/ranked.css";
 import { CopyLinkButton } from "@/screens/CopyLinkButton";
 import { CommunityDeckTile } from "@/screens/community/CommunityDeckTile";
 import { CommunityPlayerStatsPanel } from "@/screens/community/CommunityPlayerStatsPanel";
@@ -97,7 +98,10 @@ export function CommunityPlayerPage({
           ) : null}
         </div>
         <div className="community-player-hero__identity">
-          <span className="community-player-hero__avatar">
+          <span
+            className={`community-player-hero__avatar${player.equippedRankedTier ? " ranked-equipped" : ""}`}
+            data-tier={player.equippedRankedTier ?? undefined}
+          >
             <Avatar name={player.displayName} avatarId={player.avatarId} avatarUrl={player.avatarUrl} size={88} />
           </span>
           <div className="community-player-hero__name">

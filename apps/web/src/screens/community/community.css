@@ -1297,6 +1297,19 @@ button.community-report-link:hover {
     var(--ds-shadow-raise);
 }
 
+.community-player-hero__avatar.ranked-equipped {
+  padding: 4px;
+  border-width: 4px;
+  border-radius: 34px;
+  box-shadow:
+    0 0 14px color-mix(in srgb, var(--ranked-equipped-tier) 35%, transparent),
+    var(--ds-shadow-raise);
+}
+
+.community-player-hero__avatar.ranked-equipped > * {
+  box-shadow: none;
+}
+
 .community-player-hero__name {
   flex: 1 1 12rem;
   min-width: 0;

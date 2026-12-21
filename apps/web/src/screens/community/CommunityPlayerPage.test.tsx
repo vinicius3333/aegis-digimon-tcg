@@ -18,6 +18,7 @@ const player: CommunityPlayer = {
   avatarUrl: null,
   avatarId: null,
   memberSince: Date.UTC(2025, 2, 15),
+  equippedRankedTier: null,
   totals: { likes: 12, copies: 3 },
   favoriteCardId: null,
   showcaseDeck: null,
@@ -75,6 +76,24 @@ describe("CommunityPlayerPage", () => {
     expect(screen.queryByRole("heading", { name: en["publicProfile.statsTitle"] })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Showcase Pick" }));
     expect(onOpenDeck).toHaveBeenCalledWith("deck-2");
+  });
+
+  it("frames the avatar with the equipped ranked reward", async () => {
+    vi.spyOn(communityApi, "player").mockResolvedValue({ ...player, equippedRankedTier: "gold" });
+    renderPage();
+    await screen.findByRole("heading", { name: "Gotsumon" });
+    const frame = document.querySelector(".community-player-hero__avatar");
+    expect(frame?.classList.contains("ranked-equipped")).toBe(true);
+    expect(frame?.getAttribute("data-tier")).toBe("gold");
+  });
+
+  it("keeps the plain avatar ring without a ranked reward", async () => {
+    vi.spyOn(communityApi, "player").mockResolvedValue(player);
+    renderPage();
+    await screen.findByRole("heading", { name: "Gotsumon" });
+    const frame = document.querySelector(".community-player-hero__avatar");
+    expect(frame?.classList.contains("ranked-equipped")).toBe(false);
+    expect(frame?.hasAttribute("data-tier")).toBe(false);
   });
 
   it("shows stats when the player made them public", async () => {

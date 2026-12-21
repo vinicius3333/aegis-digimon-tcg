@@ -35,6 +35,7 @@ const player: CommunityPlayer = {
   avatarUrl: null,
   avatarId: null,
   memberSince: 1,
+  equippedRankedTier: null,
   totals: { likes: 0, copies: 0 },
   favoriteCardId: null,
   showcaseDeck: null,
