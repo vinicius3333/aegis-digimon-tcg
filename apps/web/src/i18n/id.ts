@@ -728,17 +728,13 @@ const interfaceMessages = {
   "settings.sortHandDesc":
     "Urutkan tangan saat ini dalam urutan yang dipilih. Kartu yang baru di-draw tetap di akhir sampai Anda mengurutkannya lagi.",
   "settings.autoHatch": "Hatch otomatis",
-  "settings.autoHatchDesc":
-    "Otomatis hatch Digi-Egg saat breeding phase jika breeding area kosong. Disimpan ke akun Anda.",
+  "settings.autoHatchDesc": "Tetaskan Digi-Egg saat fase breeding jika areanya kosong.",
   "settings.skipNothingToDo": "Lewati efek yang tidak bisa melakukan apa pun",
-  "settings.skipNothingToDoDesc":
-    "Tolak otomatis “Anda boleh” dari efek terpicu saat tidak ada target atau hasil yang sah. Matikan untuk melihat setiap prompt. Disimpan ke akun Anda.",
+  "settings.skipNothingToDoDesc": "Tolak efek opsional tanpa target atau hasil yang valid.",
   "settings.handAutoSort": "Jaga tangan tetap terurut",
-  "settings.handAutoSortDesc":
-    "Urutkan ulang tangan Anda sesuai urutan yang dipilih di tombol urutkan tangan setiap kali ada kartu masuk atau keluar. Kartu yang Anda seret tetap di tempatnya sampai isi tangan berubah.",
+  "settings.handAutoSortDesc": "Terapkan urutan yang dipilih saat kartu masuk atau keluar dari tangan.",
   "settings.customMusic": "File musik lokal",
-  "settings.customMusicDesc":
-    "Pilih file audio hingga 50 MB. File tetap ada di perangkat Anda selama sesi ini; pilih lagi setelah memuat ulang.",
+  "settings.customMusicDesc": "Audio lokal hingga 50 MB. Pilih kembali setelah memuat ulang.",
   "settings.customMusicClear": "Gunakan musik bawaan",
   "settings.customMusicChoose": "Pilih file audio",
   "settings.customMusicError": "Pilih file audio yang tidak kosong, maksimal 50 MB.",
@@ -1196,7 +1192,7 @@ const interfaceMessages = {
     "Jaga layar tetap menyala selama pertandingan terbuka, agar perangkat tidak tidur di antara giliran",
   "settings.cardConfirmation": "Konfirmasi kartu",
   "settings.cardConfirmationDesc":
-    "Tanya sebelum memainkan, memakai, atau melakukan digivolve kartu. “Lewati kartu yang hanya bisa dimainkan” langsung memainkan kartu jika tidak ada aksi legal lain. Pilihan target, material, biaya, dan mode tetap muncul.",
+    "Lewati konfirmasi jika memainkan kartu adalah satu-satunya aksi. Pilihan lain tetap muncul.",
   "settings.cardConfirmationAlways": "Selalu tanya",
   "settings.cardConfirmationSkipPlayOnly": "Lewati kartu yang hanya bisa dimainkan",
   "settings.cardConfirmationNever": "Jangan pernah tanya",
@@ -1205,33 +1201,28 @@ const interfaceMessages = {
   "overlay.moveEffectPromptHelp":
     "Seret untuk memindahkan, atau gunakan tombol panah. Tekan Home untuk mereset posisi.",
   "settings.effectPromptPosition": "Posisi prompt efek",
-  "settings.effectPromptPositionDesc":
-    "Pilih tempat prompt aktivasi dan konfirmasi muncul. Target di field tetap berada di papan.",
+  "settings.effectPromptPositionDesc": "Pindahkan konfirmasi. Target tetap di arena.",
   "settings.effectPromptCenter": "Tengah",
   "settings.effectPromptLeft": "Kiri bawah (default)",
   "settings.effectSpeed": "Kecepatan efek",
-  "settings.effectSpeedDesc":
-    "Berapa lama setiap efek kartu tampil di layar sebelum efek berikutnya. Lambat juga menahan kartu yang baru saja dimainkan atau di-digivolve lawan selama beberapa detik.",
+  "settings.effectSpeedDesc": "Mode lambat juga menampilkan kartu yang dimainkan atau di-Digivolve lawan lebih lama.",
   "settings.effectSpeedSlow": "Lambat",
   "settings.effectSpeedNormal": "Biasa",
   "settings.effectSpeedFast": "Cepat",
   "settings.noticeDuration": "Durasi notifikasi",
-  "settings.noticeDurationDesc":
-    "Berapa lama notifikasi efek dan panel kartu tampil di layar. Arahkan kursor ke notifikasi agar tetap terbuka.",
+  "settings.noticeDurationDesc": "Arahkan kursor ke notifikasi agar tetap terbuka.",
   "settings.noticeDurationShort": "Singkat",
   "settings.noticeDurationNormal": "Biasa",
   "settings.noticeDurationLong": "Panjang",
   "settings.noticeDurationLongest": "Terpanjang",
   "settings.noticeSize": "Ukuran notifikasi",
-  "settings.noticeSizeDesc": "Seberapa besar notifikasi efek dan panel kartu. Ringkas menutupi lebih sedikit papan.",
+  "settings.noticeSizeDesc": "Mode ringkas menutupi lebih sedikit area papan.",
   "settings.noticeSizeNormal": "Biasa",
   "settings.noticeSizeCompact": "Ringkas",
   "settings.groupIdenticalTamers": "Kelompokkan Tamer identik",
-  "settings.groupIdenticalTamersDesc":
-    "Tampilkan Tamer identik bersama di field tertata. Nonaktifkan untuk menampilkan setiap salinan secara terpisah.",
+  "settings.groupIdenticalTamersDesc": "Gabungkan salinan di arena tertata.",
   "settings.groupIdenticalOptions": "Kelompokkan Option identik",
-  "settings.groupIdenticalOptionsDesc":
-    "Tampilkan kartu Option identik bersama di area yang tertata. Matikan untuk menampilkan setiap salinan secara terpisah.",
+  "settings.groupIdenticalOptionsDesc": "Gabungkan salinan di arena tertata.",
   "game.fieldReference": "Referensi field {reference}",
   "log.cardsMovedNamed": "Memindahkan {cards} dari {from} ke {to}",
   "log.returnedCardsInOrder": "Mengembalikan {cards} ke {to}. Dari atas ke bawah",
@@ -1243,8 +1234,7 @@ const interfaceMessages = {
   "settings.hoverZoom": "Perbesar kartu saat kursor di atasnya",
   "settings.hoverZoomDesc": "Tampilkan pratinjau kartu besar di samping kursor saat berada di atas kartu",
   "settings.fieldScrollArrows": "Panah gulir arena",
-  "settings.fieldScrollArrowsDesc":
-    "Tampilkan panah di samping area pertarungan saat sebagian kartunya di luar layar. Tanpa panah, Anda tetap dapat menggeser area tersebut",
+  "settings.fieldScrollArrowsDesc": "Arena tetap bisa digeser tanpa panah.",
   "settings.motion": "Animasi",
   "settings.motionDesc": "Ikuti perangkat, atau timpa pengaturan kurangi gerakan khusus untuk Aegis",
   "settings.motionSystem": "Ikuti perangkat",
@@ -1468,8 +1458,7 @@ const interfaceMessages = {
   "game.matchLogExpand": "Perbesar log pertandingan",
   "game.matchLogDrag": "Seret untuk memindahkan",
   "settings.matchLogDisplay": "Tampilan log pertandingan",
-  "settings.matchLogDisplayDesc":
-    "Pilih cara pertandingan menampilkan apa yang terjadi: disembunyikan, popup singkat di atas papan, log tetap di tepi papan, atau keduanya. Di ponsel tidak ada log tetap; buka log dari tombol log.",
+  "settings.matchLogDisplayDesc": "Di ponsel, buka log lewat tombol. Log tidak bisa disematkan.",
   "settings.matchLogDisplayHidden": "Tersembunyi",
   "settings.matchLogDisplayPopups": "Popup",
   "settings.matchLogDisplayPanel": "Log tetap",
@@ -1562,16 +1551,14 @@ const interfaceMessages = {
   "game.protectionBadge.protectedFromDpReduction": "Perlindungan DP",
   "game.restriction.protectedFromDeDigivolve": "Terlindungi dari De-Digivolve oleh efek lawan",
   "game.protectionBadge.protectedFromDeDigivolve": "Perlindungan De-Digivolve",
-  "settings.fieldCardAlignment": "Perataan kartu di arena",
+  "settings.fieldCardAlignment": "Perataan kartu",
   "settings.fieldCardAlignmentLeft": "Kiri",
   "settings.fieldCardAlignmentCenter": "Tengah",
   "settings.fieldCardAlignmentRight": "Kanan",
-  "settings.boardScale": "Ukuran papan dan kontrol",
-  "settings.boardScaleDescription":
-    "Memperbesar kartu, tumpukan dan kontrol. Gulir papan bila perlu. Ukuran teks tetap terpisah.",
-  "settings.promptTransparency": "Transparansi jendela efek",
-  "settings.promptTransparencyDescription":
-    "Mencerahkan latar. Teks, kartu dan tindakan tetap buram. Mengikuti preferensi pengurangan transparansi.",
+  "settings.boardScale": "Ukuran papan",
+  "settings.boardScaleDescription": "Ubah ukuran kartu, tumpukan, dan kontrol tanpa mengubah teks.",
+  "settings.promptTransparency": "Transparansi efek",
+  "settings.promptTransparencyDescription": "Hanya latar jendela yang berubah.",
   "settings.transparencyOpaque": "Buram (bawaan)",
   "settings.transparencySubtle": "Halus",
   "settings.transparencyClear": "Transparan",

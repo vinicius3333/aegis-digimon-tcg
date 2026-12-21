@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import fixture from "@api-fixtures/field-card-size-by-viewport.fixture";
 import { stubCardArtwork } from "@e2e/card-artwork";
 import { expect, test } from "@e2e/scenario-page";
@@ -7,6 +7,27 @@ type AlignmentParams = {
   page: Page;
   alignment: string;
 };
+
+async function expectRowAlignment(groups: Locator, alignment: string) {
+  await expect
+    .poll(() =>
+      groups.evaluateAll((cards) =>
+        cards.map((card) => {
+          const rect = card.getBoundingClientRect();
+          const lane = card.closest(".game-battle-lane, .arena-alignment-preview__lane")!.getBoundingClientRect();
+          const share = (rect.left + rect.width / 2 - lane.left) / lane.width;
+          if (share < 0.3) {
+            return "left";
+          }
+          if (share > 0.7) {
+            return "right";
+          }
+          return "center";
+        }),
+      ),
+    )
+    .toEqual([alignment, alignment]);
+}
 
 async function chooseAlignment({ page, alignment }: AlignmentParams) {
   const menu = page.getByLabel("Match menu", { exact: true });
@@ -18,6 +39,9 @@ async function chooseAlignment({ page, alignment }: AlignmentParams) {
   const setting = dialog.getByRole("combobox", { name: "Field card alignment" });
   await setting.selectOption(alignment);
   await expect(setting).toHaveValue(alignment);
+  const preview = dialog.locator(".arena-alignment-preview");
+  await expect(preview).toBeVisible();
+  await expectRowAlignment(preview.locator(".arena-alignment-preview__cards"), alignment);
   await dialog.getByRole("button", { name: "Close", exact: true }).first().click();
   await expect(dialog).toBeHidden();
 }
@@ -46,24 +70,7 @@ for (const dark of [false, true]) {
       }
       for (const alignment of ["left", "right", "center"]) {
         await chooseAlignment({ page, alignment });
-        await expect
-          .poll(() =>
-            supports.evaluateAll((cards) =>
-              cards.map((card) => {
-                const rect = card.getBoundingClientRect();
-                const lane = card.closest(".game-battle-lane")!.getBoundingClientRect();
-                const share = (rect.left + rect.width / 2 - lane.left) / lane.width;
-                if (share < 0.3) {
-                  return "left";
-                }
-                if (share > 0.7) {
-                  return "right";
-                }
-                return "center";
-              }),
-            ),
-          )
-          .toEqual([alignment, alignment]);
+        await expectRowAlignment(supports, alignment);
       }
     }
     await scenario.healthy();

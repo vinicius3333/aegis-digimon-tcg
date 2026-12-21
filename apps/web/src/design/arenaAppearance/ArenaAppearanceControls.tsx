@@ -7,6 +7,41 @@ import { getFieldCardAlignment } from "@/design/arenaAppearance/getFieldCardAlig
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/design/arenaAppearance/arenaAppearance.css";
 
+const ALIGNMENT_PREVIEW_LANES = [
+  { id: "front", count: 3 },
+  { id: "support", count: 2 },
+] as const;
+
+type FieldCardAlignmentPreviewParams = {
+  alignment: FieldCardAlignment;
+};
+
+function FieldCardAlignmentPreview({ alignment }: FieldCardAlignmentPreviewParams) {
+  return (
+    <div className="arena-alignment-preview" data-alignment={alignment} aria-hidden="true">
+      <div className="arena-alignment-preview__stage">
+        {Object.values(FieldCardAlignment).map(({ value: anchor }) => (
+          <span
+            key={anchor}
+            className="arena-alignment-preview__guide"
+            data-anchor={anchor}
+            data-active={anchor === alignment ? "" : undefined}
+          />
+        ))}
+        {ALIGNMENT_PREVIEW_LANES.map((lane) => (
+          <div key={lane.id} className="arena-alignment-preview__lane" data-lane={lane.id}>
+            <div className="arena-alignment-preview__cards">
+              {Array.from({ length: lane.count }, (_, index) => (
+                <span key={index} className="arena-alignment-preview__card" />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function ArenaAppearanceControls() {
   const id = useId();
   const { t } = useTranslation();
@@ -47,6 +82,7 @@ export function ArenaAppearanceControls() {
           </option>
         ))}
       </select>
+      <FieldCardAlignmentPreview alignment={appearance.alignment} />
       <label htmlFor={`${id}-transparency`}>{t("settings.promptTransparency")}</label>
       <select
         id={`${id}-transparency`}

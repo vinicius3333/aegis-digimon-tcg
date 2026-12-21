@@ -2,7 +2,7 @@ import type { arenaEn } from "./arena.en";
 
 export const arenaPtBR: Record<keyof typeof arenaEn, string> = {
   "settings.arenaInput": "Teclado e controle",
-  "settings.arenaInputDesc": "Mova um cursor com as setas ou um controle e veja o botão de cada ação.",
+  "settings.arenaInputDesc": "Mova com as setas ou controle e veja as teclas de cada ação.",
   "game.input.controls": "Teclado e controle",
   "game.input.navigate": "Navegar",
   "game.input.select": "Selecionar",
@@ -13,7 +13,7 @@ export const arenaPtBR: Record<keyof typeof arenaEn, string> = {
 
   "redesign.arena.look.open": "Configurações da partida",
   "redesign.arena.look.title": "Configurações da partida",
-  "redesign.arena.look.description": "Cores do tabuleiro, cenário e som. As mudanças valem na hora.",
+  "redesign.arena.look.description": "As mudanças valem na hora.",
   "redesign.arena.audio.title": "Som",
   "redesign.arena.audio.music": "Música",
   "redesign.arena.audio.musicVolume": "Volume da música",
