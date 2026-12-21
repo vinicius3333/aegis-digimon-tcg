@@ -258804,5 +258804,278 @@
     "assemblyRequirement": [
       { "materials": [{ "traits": ["Lust"], "count": 3, "differentLevels": true }], "reduceCost": 5 }
     ]
+  },
+  "EX14-002": {
+    "effects": [
+      {
+        "trigger": "OpponentsTurn",
+        "isInherited": true,
+        "frequency": "OncePerTurn",
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "whenOpponentAttacks",
+            "actions": [
+              {
+                "kind": "RedirectAttack",
+                "effectTextPart": "You may change the attack target to 1 of your suspended [Beast], [Beastkin] or [Royal Knight] trait Digimon.",
+                "target": {
+                  "filter": {
+                    "controller": "mine",
+                    "suspended": true,
+                    "kind": ["Digimon"],
+                    "nameOrTrait": [{ "tokens": ["Beast", "Beastkin", "Royal Knight"], "match": "trait" }]
+                  },
+                  "count": 1
+                },
+                "optional": true
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "coverage": "full",
+    "residual": []
+  },
+  "EX14-026": {
+    "effects": [
+      {
+        "trigger": "YourTurn",
+        "actions": [
+          {
+            "kind": "Replacement",
+            "event": "wouldDigivolve",
+            "sourceFilter": { "isSelfRef": true },
+            "into": { "controllerDefault": "mine", "kind": ["Digimon"], "traits": ["Beast"] },
+            "actions": [
+              {
+                "kind": "Replacement",
+                "event": "wouldDigivolve",
+                "mode": "reduceCost",
+                "amount": 1,
+                "raw": "reduce the cost by 1"
+              }
+            ],
+            "raw": "When this Digimon would digivolve into a Digimon card with the [Beast] trait, reduce the cost by 1"
+          }
+        ]
+      },
+      {
+        "trigger": "Rule",
+        "actions": [
+          {
+            "kind": "GrantStatic",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "grant": "trait",
+            "tokens": ["Beast"]
+          }
+        ]
+      },
+      {
+        "trigger": "AllTurns",
+        "isInherited": true,
+        "actions": [
+          {
+            "kind": "Aura",
+            "target": { "filter": { "controller": "mine", "kind": ["Digimon"], "suspended": true }, "count": "all" },
+            "effect": { "kind": "modifyDP", "amount": 1000 },
+            "raw": "All of your suspended Digimon get +1000 DP"
+          }
+        ]
+      }
+    ],
+    "coverage": "full",
+    "residual": [],
+    "digivolutionRequirement": [{ "namesExact": ["Tsunomon"], "cost": 0, "isAlternate": true }]
+  },
+  "EX14-028": {
+    "effects": [
+      { "trigger": "Static", "actions": [], "keywords": [{ "keyword": "Jamming" }] },
+      {
+        "trigger": "AllTurns",
+        "actions": [
+          {
+            "kind": "Aura",
+            "target": {
+              "filter": { "controller": "mine", "kind": ["Digimon"], "suspended": true, "excludeSelf": true },
+              "count": "all"
+            },
+            "effect": { "kind": "modifyDP", "amount": 2000 },
+            "raw": "All of your other suspended Digimon get +2000 DP"
+          }
+        ]
+      },
+      {
+        "trigger": "AllTurns",
+        "isInherited": true,
+        "actions": [
+          {
+            "kind": "Aura",
+            "target": { "filter": { "controller": "mine", "kind": ["Digimon"], "suspended": true }, "count": "all" },
+            "effect": { "kind": "modifyDP", "amount": 1000 },
+            "raw": "All of your suspended Digimon get +1000 DP"
+          }
+        ]
+      }
+    ],
+    "coverage": "full",
+    "residual": [],
+    "digivolutionRequirement": [{ "level": 3, "names": ["Gabumon"], "cost": 2, "isAlternate": true }]
+  },
+  "EX14-032": {
+    "effects": [
+      { "trigger": "Static", "actions": [], "keywords": [{ "keyword": "Vortex" }] },
+      {
+        "trigger": "OnPlay",
+        "actions": [
+          {
+            "kind": "Suspend",
+            "effectTextPart": "You may suspend 1 Digimon.",
+            "target": { "filter": { "controllerDefault": "any", "kind": ["Digimon"] }, "count": 1 },
+            "optional": true
+          },
+          {
+            "kind": "ModifyDP",
+            "effectTextPart": "Then, 1 of your Digimon gets +3000 DP until your opponent's turn ends.",
+            "target": { "filter": { "controller": "mine", "kind": ["Digimon"] }, "count": 1 },
+            "amount": 3000,
+            "duration": "untilOpponentTurnEnd"
+          }
+        ]
+      },
+      {
+        "trigger": "WhenDigivolving",
+        "actions": [
+          {
+            "kind": "Suspend",
+            "effectTextPart": "You may suspend 1 Digimon.",
+            "target": { "filter": { "controllerDefault": "any", "kind": ["Digimon"] }, "count": 1 },
+            "optional": true
+          },
+          {
+            "kind": "ModifyDP",
+            "effectTextPart": "Then, 1 of your Digimon gets +3000 DP until your opponent's turn ends.",
+            "target": { "filter": { "controller": "mine", "kind": ["Digimon"] }, "count": 1 },
+            "amount": 3000,
+            "duration": "untilOpponentTurnEnd"
+          }
+        ]
+      },
+      { "trigger": "Static", "isInherited": true, "actions": [], "keywords": [{ "keyword": "Alliance" }] }
+    ],
+    "coverage": "full",
+    "residual": [],
+    "digivolutionRequirement": [{ "level": 4, "names": ["Garurumon"], "cost": 3, "isAlternate": true }]
+  },
+  "EX14-033": {
+    "effects": [
+      {
+        "trigger": "Static",
+        "actions": [],
+        "keywords": [{ "keyword": "Rush" }, { "keyword": "Piercing" }, { "keyword": "Vortex" }]
+      },
+      {
+        "trigger": "WhenDigivolving",
+        "frequency": "OncePerTurn",
+        "sharedUseKey": "return-leopardmon-unsuspend",
+        "actions": [
+          {
+            "kind": "Unsuspend",
+            "effectTextPart": "By returning 1 Digimon card with [Leopardmon] in its name from this Digimon's digivolution cards to the hand, 1 of your Digimon may unsuspend.",
+            "target": { "filter": { "controller": "mine", "kind": ["Digimon"] }, "count": 1 },
+            "cost": {
+              "kind": "return",
+              "target": {
+                "filter": {
+                  "controller": "mine",
+                  "zone": "digivolutionCards",
+                  "hostFilter": { "isSelfRef": true },
+                  "kind": ["Digimon"],
+                  "nameOrTrait": [{ "tokens": ["Leopardmon"], "match": "name" }]
+                },
+                "count": 1
+              },
+              "raw": "By returning 1 Digimon card with [Leopardmon] in its name from this Digimon's digivolution cards to the hand"
+            },
+            "optional": true,
+            "abortOnDecline": true
+          }
+        ]
+      },
+      {
+        "trigger": "WhenAttacking",
+        "frequency": "OncePerTurn",
+        "sharedUseKey": "return-leopardmon-unsuspend",
+        "actions": [
+          {
+            "kind": "Unsuspend",
+            "effectTextPart": "By returning 1 Digimon card with [Leopardmon] in its name from this Digimon's digivolution cards to the hand, 1 of your Digimon may unsuspend.",
+            "target": { "filter": { "controller": "mine", "kind": ["Digimon"] }, "count": 1 },
+            "cost": {
+              "kind": "return",
+              "target": {
+                "filter": {
+                  "controller": "mine",
+                  "zone": "digivolutionCards",
+                  "hostFilter": { "isSelfRef": true },
+                  "kind": ["Digimon"],
+                  "nameOrTrait": [{ "tokens": ["Leopardmon"], "match": "name" }]
+                },
+                "count": 1
+              },
+              "raw": "By returning 1 Digimon card with [Leopardmon] in its name from this Digimon's digivolution cards to the hand"
+            },
+            "optional": true,
+            "abortOnDecline": true
+          }
+        ]
+      },
+      {
+        "trigger": "EndOfAttack",
+        "actions": [
+          {
+            "kind": "Digivolve",
+            "effectTextPart": "This Digimon may digivolve into a Digimon card with [Leopardmon] in its name in the hand.",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "into": {
+              "controllerDefault": "mine",
+              "kind": ["Digimon"],
+              "nameOrTrait": [{ "tokens": ["Leopardmon"], "match": "name" }]
+            },
+            "from": ["hand"],
+            "payCost": true,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "trigger": "Main",
+        "actions": [
+          {
+            "kind": "Suspend",
+            "effectTextPart": "Suspend all of your opponent's Digimon and Tamers.",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon", "Tamer"] }, "count": "all" }
+          },
+          {
+            "kind": "Return",
+            "effectTextPart": "Then, for every 2 suspended Digimon and Tamers, you may return 1 of their Digimon to the top of the deck.",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1, "upTo": true },
+            "to": "deckTop",
+            "optional": true,
+            "scaling": {
+              "per": 2,
+              "unit": "cards",
+              "filter": { "controllerDefault": "any", "suspended": true, "kind": ["Digimon", "Tamer"] }
+            }
+          }
+        ]
+      }
+    ],
+    "coverage": "full",
+    "residual": [],
+    "digivolutionRequirement": [
+      { "namesExact": ["Leopardmon", "Leopardmon (X Antibody)"], "cost": 2, "isAlternate": true }
+    ]
   }
 }
