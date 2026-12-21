@@ -1,6 +1,7 @@
 import type { AccountRole } from "@aegis/shared/account/AccountRole";
 import type { SpectatorAccess } from "@aegis/shared/account/SpectatorAccess";
 import type { UsedDeck } from "@aegis/shared/decks/UsedDeck";
+import type { DeckPerformanceRecord } from "@aegis/shared/decks/DeckPerformanceRecord";
 import type { CardImageLanguage } from "@aegis/shared/cards/CardImageLanguage";
 import type { DeckListing } from "../game/decks";
 import { dominantColor } from "../game/decks";
@@ -134,6 +135,7 @@ export const accountApi = {
       })}`,
     ),
   matchHistoryExport: () => request<MatchHistoryExport>("/account/matches/export"),
+  savedDeckPerformance: () => request<DeckPerformanceRecord[]>("/account/decks/performance"),
   updateProfile: (changes: { displayName: string; avatarId: AvatarChoice }) =>
     request<RemoteAccount>("/account/profile", { method: "PUT", body: JSON.stringify(changes) }),
   updateAvatar: (avatarId: AvatarChoice) =>

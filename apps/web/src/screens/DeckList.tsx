@@ -1,6 +1,6 @@
 import { deckFormatLabel } from "@/screens/deckFormatLabel";
 import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { deckLegality, formatRestrictionLabel, deckFormat, type CommunityPublication } from "@aegis/shared";
 import { useCommunityPublications } from "@/community/useCommunityPublications";
 import { Badge, Button, ColorDot, Field } from "@/design/primitives";
@@ -22,7 +22,8 @@ import { DeckDeleteModal, DeckImportModal } from "@/screens/DeckTextModals";
 import { DeckImageButton } from "@/screens/DeckImageButton";
 import { FamousDeckListDialog } from "@/screens/FamousDeckListDialog";
 import { DeckPublishModal, type PublishMode } from "@/screens/DeckPublishModal";
-import { EGG_TARGET, MAIN_TARGET } from "@/screens/deckCounts";
+import { EGG_TARGET, MAIN_TARGET, toCountMap } from "@/screens/deckCounts";
+import { DeckTypeBreakdown } from "@/screens/DeckTypeBreakdown";
 import {
   DECK_LIST_SORTS,
   deckColors,
@@ -42,6 +43,9 @@ import { DeckFolderDialog } from "@/screens/deckFolders/DeckFolderDialog";
 import { DeckListLayout } from "@/screens/deckListLayout/DeckListLayout";
 import { setDeckListLayout } from "@/screens/deckListLayout/setDeckListLayout";
 import { useDeckListLayout } from "@/screens/deckListLayout/useDeckListLayout";
+import { DeckGallery } from "@/screens/deckListLayout/DeckGallery";
+import { DeckPerformanceSummary } from "@/screens/deckPerformance/DeckPerformanceSummary";
+import { useSavedDeckPerformance, type SavedDeckPerformance } from "@/screens/deckPerformance/useSavedDeckPerformance";
 import "@/screens/deckList.css";
 
 const SORT_LABELS: Record<DeckListSort, TranslationKey> = {
@@ -107,6 +111,7 @@ export function DeckList({
   const shownDecks = placeFavoriteDecksFirst({ decks: orderDecks(folderDecks, sort, query), favoriteDeckIds });
   const [publishing, setPublishing] = useState<{ deck: DeckListing; mode: PublishMode } | null>(null);
   const { publications, publish, requestReview, unpublish } = useCommunityPublications(signedIn);
+  const performance = useSavedDeckPerformance({ enabled: signedIn && layout === DeckListLayout.PERFORMANCE.value });
 
   const handleImport = (text: string) => {
     const result = parseDeckList(text);
@@ -319,6 +324,7 @@ export function DeckList({
               favoriteDeckIds={favoriteDeckIds}
               signedIn={signedIn}
               publications={publications}
+              performance={performance}
               onNew={onNew}
               onEdit={onEdit}
               onView={setViewing}
@@ -345,6 +351,7 @@ type DeckListContentParams = {
   favoriteDeckIds: readonly string[];
   signedIn: boolean;
   publications: ReadonlyMap<string, CommunityPublication>;
+  performance: SavedDeckPerformance | undefined;
   onNew: () => void;
   onEdit: (deck: DeckListing) => void;
   onView: (deck: DeckListing) => void;
@@ -365,6 +372,7 @@ function DeckListContent({
   favoriteDeckIds,
   signedIn,
   publications,
+  performance,
   onNew,
   onEdit,
   onView,
@@ -393,43 +401,69 @@ function DeckListContent({
       </div>
     );
   }
+  if (layout === DeckListLayout.GALLERY.value) {
+    return <DeckGallery decks={shownDecks} activeDeckId={activeDeckId} onEdit={onEdit} />;
+  }
   return (
-    <div className="deck-list-table" data-layout={layout} role="table" aria-labelledby="deck-list-saved-title">
-      <div className="deck-list-table__head" role="rowgroup">
-        <div className="deck-list-table__row" role="row">
-          <span role="columnheader">{t("redesign.decks.list.columnDeck")}</span>
-          <span role="columnheader">{t("redesign.decks.list.columnColors")}</span>
-          <span role="columnheader">
-            <span className="aegis-sr-only">{t("redesign.decks.list.columnActions")}</span>
-          </span>
+    <>
+      {layout === DeckListLayout.PERFORMANCE.value && !signedIn ? (
+        <p className="deck-list-performance-note">{t("deck.performance.signedOut")}</p>
+      ) : null}
+      <div className="deck-list-table" data-layout={layout} role="table" aria-labelledby="deck-list-saved-title">
+        <div className="deck-list-table__head" role="rowgroup">
+          <div className="deck-list-table__row" role="row">
+            <span role="columnheader">{t("redesign.decks.list.columnDeck")}</span>
+            <span role="columnheader">{t("redesign.decks.list.columnColors")}</span>
+            <span role="columnheader">
+              <span className="aegis-sr-only">{t("redesign.decks.list.columnActions")}</span>
+            </span>
+          </div>
+        </div>
+        <div className="deck-list-grid" role="rowgroup">
+          {shownDecks.map((deck) => (
+            <DeckListRow
+              key={deck.id}
+              deck={deck}
+              active={deck.id === activeDeckId}
+              favorite={favoriteDeckIds.includes(deck.id)}
+              onEdit={() => onEdit(deck)}
+              onView={() => onView(deck)}
+              onSelect={() => onSelectDeck(deck.id)}
+              onPlay={() => {
+                onSelectDeck(deck.id);
+                onPlay();
+              }}
+              onDelete={() => onDelete(deck)}
+              signedIn={signedIn}
+              publication={publications.get(deck.id)}
+              onPublishAction={(mode) => onPublishAction(deck, mode)}
+              onTest={() => onTest(deck)}
+              onMoveToFolder={onMoveToFolder ? () => onMoveToFolder(deck) : undefined}
+              compact={layout === DeckListLayout.CARDS.value}
+              details={<DeckDetails deck={deck} layout={layout} signedIn={signedIn} performance={performance} />}
+            />
+          ))}
         </div>
       </div>
-      <div className="deck-list-grid" role="rowgroup">
-        {shownDecks.map((deck) => (
-          <DeckListRow
-            key={deck.id}
-            deck={deck}
-            active={deck.id === activeDeckId}
-            favorite={favoriteDeckIds.includes(deck.id)}
-            onEdit={() => onEdit(deck)}
-            onView={() => onView(deck)}
-            onSelect={() => onSelectDeck(deck.id)}
-            onPlay={() => {
-              onSelectDeck(deck.id);
-              onPlay();
-            }}
-            onDelete={() => onDelete(deck)}
-            signedIn={signedIn}
-            publication={publications.get(deck.id)}
-            onPublishAction={(mode) => onPublishAction(deck, mode)}
-            onTest={() => onTest(deck)}
-            onMoveToFolder={onMoveToFolder ? () => onMoveToFolder(deck) : undefined}
-            compact={layout === DeckListLayout.CARDS.value}
-          />
-        ))}
-      </div>
-    </div>
+    </>
   );
+}
+
+type DeckDetailsParams = {
+  deck: DeckListing;
+  layout: DeckListLayout;
+  signedIn: boolean;
+  performance: SavedDeckPerformance | undefined;
+};
+
+function DeckDetails({ deck, layout, signedIn, performance }: DeckDetailsParams) {
+  if (layout === DeckListLayout.DETAILED.value) {
+    return <DeckTypeBreakdown main={toCountMap(deck.mainDeck)} egg={toCountMap(deck.eggDeck)} />;
+  }
+  if (layout === DeckListLayout.PERFORMANCE.value && signedIn && performance) {
+    return <DeckPerformanceSummary stats={performance.get(deck.id)} />;
+  }
+  return null;
 }
 
 type DeckListRowParams = {
@@ -447,6 +481,7 @@ type DeckListRowParams = {
   onTest: () => void;
   onMoveToFolder?: () => void;
   compact: boolean;
+  details: ReactNode;
 };
 
 function DeckListRow({
@@ -464,6 +499,7 @@ function DeckListRow({
   onTest,
   onMoveToFolder,
   compact,
+  details,
 }: DeckListRowParams) {
   const getCardName = useTranslatedCardName();
   const { t } = useTranslation();
@@ -577,6 +613,7 @@ function DeckListRow({
           ) : null}
           {blurb ? <p className="deck-list-row__blurb">{blurb}</p> : null}
           {showFinishHint ? <p className="deck-list-row__hint">{t("deck.finishToUse")}</p> : null}
+          <div className="deck-list-row__details">{details}</div>
           {banViolations.length > 0 ? (
             <p className="deck-list-row__violation">
               {banViolations.map(([id]) => (
