@@ -131,10 +131,14 @@ export function useArenaLayout(): ArenaLayout {
   // Eggs and raising remain readable when a crowded battle row narrows its cards.
   // Its height-fitted width already accounts for the space in both battle lanes.
   const heightFittedFieldWidth = fieldCardWidth?.heightFitted ?? arenaPermanentWidth;
+  const classicSidelineWidth = largeDesktop ? 160 : spaciousDesktop ? 112 : tightArena ? 58 : compactArena ? 76 : 96;
+  const sidelineWidth = organized ? heightFittedFieldWidth : classicSidelineWidth;
   const sharedPileWidth =
-    organized && !portraitArena && !landscapePhone && !shortNarrowDock
-      ? Math.max(MIN_PILE_WIDTH, heightFittedFieldWidth)
-      : arenaPileWidth;
+    sidelineArena && !organized
+      ? classicSidelineWidth
+      : organized && !portraitArena && !landscapePhone && !shortNarrowDock
+        ? Math.max(MIN_PILE_WIDTH, heightFittedFieldWidth)
+        : arenaPileWidth;
   const coarsePointer = useMediaQuery(COARSE_POINTER_QUERY);
   const collapseNotices = narrowGameLayout && !landscapePhone;
   const layout: ArenaLayout = {
@@ -160,11 +164,11 @@ export function useArenaLayout(): ArenaLayout {
                 ? 48
                 : TALL_PHONE_RAISING_WIDTH
         : sidelineArena
-          ? heightFittedFieldWidth
+          ? sidelineWidth
           : organized
             ? Math.max(MIN_PILE_WIDTH, heightFittedFieldWidth)
             : arenaPileWidth,
-    arenaSidelineBasisWidth: sidelineArena ? (fieldCardWidth?.heightFitted ?? arenaPermanentWidth) : arenaPileWidth,
+    arenaSidelineBasisWidth: sidelineArena ? sidelineWidth : arenaPileWidth,
     handCardWidth: portraitArena
       ? tabletPortraitArena && !organizedFoldable
         ? 104
