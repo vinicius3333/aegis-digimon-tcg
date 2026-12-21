@@ -98,6 +98,7 @@ export type AccountPreferences = {
   profileStats?: boolean;
   profileTrophies?: boolean;
   shareProfileStats?: boolean;
+  publicProfileStats?: boolean;
   shareDeckAfterMatch?: boolean;
   hideRankedDecks?: boolean;
   listLiveMatches?: boolean;
