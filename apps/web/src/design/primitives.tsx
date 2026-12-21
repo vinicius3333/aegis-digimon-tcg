@@ -25,6 +25,7 @@ import { AccountRoleBadge } from "@/account/roles/AccountRoleBadge";
 import { AccountRoleTooltip } from "@/account/roles/AccountRoleTooltip";
 import type { AccountRoleDefinition } from "@/account/roles/highestAccountRole";
 import { BrowserSupportNotice } from "./BrowserSupportNotice";
+import { useFullscreen } from "@/game/screen/hooks/useFullscreen";
 import type { TranslationKey } from "@/i18n/translationTypes";
 
 /** The lightweight identity carried across screens (name + accent color). */
@@ -670,6 +671,20 @@ export function TopNav({
       </button>
     ) : null;
 
+  const fullscreen = useFullscreen();
+  const fullscreenLabel = fullscreen.active ? t("game.fullscreen.exit") : t("game.fullscreen.enter");
+  const FullscreenIcon = fullscreen.active ? Icons.Minimize : Icons.Maximize;
+  const fullscreenToggle = fullscreen.supported ? (
+    <button
+      className="aegis-icon-button aegis-fullscreen-toggle"
+      onClick={fullscreen.toggle}
+      aria-label={fullscreenLabel}
+      title={fullscreenLabel}
+    >
+      <FullscreenIcon size={18} />
+    </button>
+  ) : null;
+
   const feedback = onSendFeedback ? (
     <button
       className="aegis-icon-button aegis-feedback-button"
@@ -729,6 +744,7 @@ export function TopNav({
           {feedback}
           {music}
           {themeToggle}
+          {fullscreenToggle}
           {signIn}
           {portrait(32)}
         </div>
@@ -752,6 +768,7 @@ export function TopNav({
           {feedback}
           {music}
           {themeToggle}
+          {fullscreenToggle}
           {signIn}
           {portrait(30)}
         </div>

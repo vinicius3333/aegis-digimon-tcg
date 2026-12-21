@@ -229,4 +229,25 @@ describe("design primitives", () => {
     buttons.forEach((button) => fireEvent.click(button));
     expect(onSendFeedback).toHaveBeenCalledTimes(2);
   });
+  it("toggles full screen from the header outside a match", () => {
+    const requestFullscreen = vi.fn<(options?: FullscreenOptions) => Promise<void>>(() => Promise.resolve());
+    Object.defineProperty(document, "fullscreenEnabled", { configurable: true, value: true });
+    Object.defineProperty(document, "fullscreenElement", { configurable: true, value: null });
+    document.documentElement.requestFullscreen = requestFullscreen;
+    render(
+      <I18nProvider>
+        <TopNav
+          screen="home"
+          onNav={vi.fn<(screen: Screen) => void>()}
+          player={{ name: "Tai Kamiya", color: "Blue", shards: 0, avatarId: "tyrannomon" }}
+        />
+      </I18nProvider>,
+    );
+
+    const buttons = screen.getAllByRole("button", { name: "Full screen" });
+    expect(buttons).toHaveLength(2);
+    fireEvent.click(buttons[0]!);
+    expect(requestFullscreen).toHaveBeenCalledWith({ navigationUI: "hide" });
+    Object.defineProperty(document, "fullscreenEnabled", { configurable: true, value: false });
+  });
 });
