@@ -83,15 +83,16 @@ for (const through of [null, "056", "057", "060", "063", "066", "073"]) {
           ...upstreamIds,
           ...developIds,
           ...sealedIds,
+          ...laterIds,
         ];
       } else if (through === "060") {
-        expectedApplied = [...forumIds, ...upstreamIds, ...developIds, ...sealedIds];
+        expectedApplied = [...forumIds, ...upstreamIds, ...developIds, ...sealedIds, ...laterIds];
       } else if (through === "063") {
-        expectedApplied = [...upstreamIds, ...developIds, ...sealedIds];
+        expectedApplied = [...upstreamIds, ...developIds, ...sealedIds, ...laterIds];
       } else if (through === "066") {
-        expectedApplied = [...developIds, ...sealedIds];
+        expectedApplied = [...developIds, ...sealedIds, ...laterIds];
       } else if (through === "073") {
-        expectedApplied = sealedIds;
+        expectedApplied = [...sealedIds, ...laterIds];
       }
       expect(await runMigrations(pool, migrations)).toEqual(expectedApplied);
       expect((await pool.query("SELECT id FROM schema_migrations ORDER BY id")).rows.map((row) => row.id)).toEqual(

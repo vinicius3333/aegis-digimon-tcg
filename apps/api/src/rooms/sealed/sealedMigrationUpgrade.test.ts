@@ -22,7 +22,7 @@ for (const missing of [null, "058-optional-ranked-region"]) {
     const privateTables = ["private_sealed_series", "private_sealed_results", "private_sealed_room_grants"];
     try {
       await admin.query(`CREATE SCHEMA ${schema}`);
-      const privateRegistry = migrations.slice(0, -1).filter((migration) => migration.id !== missing);
+      const privateRegistry = migrations.filter((migration) => migration.id < "076" && migration.id !== missing);
       expect(privateRegistry.at(-1)?.id).toBe("075-private-sealed-results");
       expect(await runMigrations(pool, privateRegistry)).toEqual(privateRegistry.map((migration) => migration.id));
       const seriesId = randomUUID();
@@ -60,7 +60,7 @@ for (const missing of [null, "058-optional-ranked-region"]) {
         expect(table.count).toEqual([{ count: "1" }]);
       }
       expect(await runMigrations(pool, migrations)).toEqual(
-        missing ? ["058-optional-ranked-region", "076-sealed-tournaments"] : ["076-sealed-tournaments"],
+        [...(missing ? ["058-optional-ranked-region"] : []), "076-sealed-tournaments", "077-public-profile-customization"],
       );
       expect(
         (
