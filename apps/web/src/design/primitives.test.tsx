@@ -229,4 +229,55 @@ describe("design primitives", () => {
     buttons.forEach((button) => fireEvent.click(button));
     expect(onSendFeedback).toHaveBeenCalledTimes(2);
   });
+  it("toggles full screen from both headers outside a match", () => {
+    const requestFullscreen = vi.fn<(options?: FullscreenOptions) => Promise<void>>(() => Promise.resolve());
+    Object.defineProperty(document, "fullscreenEnabled", { configurable: true, value: true });
+    Object.defineProperty(document, "fullscreenElement", { configurable: true, value: null });
+    document.documentElement.requestFullscreen = requestFullscreen;
+    render(
+      <I18nProvider>
+        <TopNav
+          screen="home"
+          onNav={vi.fn<(screen: Screen) => void>()}
+          player={{ name: "Tai Kamiya", color: "Blue", shards: 0, avatarId: "tyrannomon" }}
+        />
+      </I18nProvider>,
+    );
+
+    const buttons = screen.getAllByRole("button", { name: "Full screen" });
+    expect(buttons).toHaveLength(2);
+    fireEvent.click(buttons[0]!);
+    expect(requestFullscreen).toHaveBeenCalledWith({ navigationUI: "hide" });
+    Object.defineProperty(document, "fullscreenEnabled", { configurable: true, value: false });
+  });
+
+  it("swaps the phone music button for full screen only when the browser supports it", () => {
+    const player = { name: "Tai Kamiya", color: "Blue", shards: 0, avatarId: "tyrannomon" as const };
+    const music = <button type="button">Music</button>;
+    Object.defineProperty(document, "fullscreenElement", { configurable: true, value: null });
+    Object.defineProperty(document, "fullscreenEnabled", { configurable: true, value: true });
+    const { rerender } = render(
+      <I18nProvider>
+        <TopNav screen="home" onNav={vi.fn<(screen: Screen) => void>()} player={player} music={music} />
+      </I18nProvider>,
+    );
+    const phoneBar = () => document.querySelector(".aegis-mobile-bar")!;
+    expect(phoneBar().textContent).not.toContain("Music");
+    expect(phoneBar().querySelector(".aegis-fullscreen-toggle")).not.toBeNull();
+    expect(document.querySelector(".aegis-top-nav")!.textContent).toContain("Music");
+
+    Object.defineProperty(document, "fullscreenEnabled", { configurable: true, value: false });
+    rerender(
+      <I18nProvider>
+        <TopNav
+          screen="home"
+          onNav={vi.fn<(screen: Screen) => void>()}
+          player={player}
+          music={<button type="button">Music</button>}
+        />
+      </I18nProvider>,
+    );
+    expect(phoneBar().textContent).toContain("Music");
+    expect(phoneBar().querySelector(".aegis-fullscreen-toggle")).toBeNull();
+  });
 });

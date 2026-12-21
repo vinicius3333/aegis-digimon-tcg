@@ -97,6 +97,7 @@ describe("EX6-069 Rise of the Seven Great Demon Lords", () => {
   });
 
   it("arms Delay on deletion and plays from the owned Gate breeding stack", async () => {
+    const preferred: string[] = [];
     const s = setupEngine(
       {
         0: {
@@ -109,8 +110,9 @@ describe("EX6-069 Rise of the Seven Great Demon Lords", () => {
         },
         1: { deck: Array.from({ length: 10 }, () => "BT1-009") },
       },
-      { autoAcceptOptional: true, autoSelectCards: true },
+      { autoAcceptOptional: true, autoSelectCards: true, preferInstanceIds: preferred },
     );
+    preferred.push(s.inst("stackLord").instanceId);
     s.perm("option").placedByEffect = true;
     await s.ready();
     s.state.turnSeat = 0;

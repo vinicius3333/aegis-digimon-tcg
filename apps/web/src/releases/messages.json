@@ -1,4 +1,46 @@
 {
+  "releases.1.94.0-beta.summary": {
+    "en": "New EX14 Gabumon line cards, a larger match field with full screen and card fixes.",
+    "pt-BR": "Novas cartas da linha Gabumon de EX14, um campo de partida maior com tela cheia e correções de cartas.",
+    "es": "Nuevas cartas de la línea Gabumon de EX14, un campo de partida más grande con pantalla completa y correcciones de cartas.",
+    "it": "Nuove carte della linea Gabumon di EX14, un campo di gioco più grande con schermo intero e correzioni alle carte."
+  },
+  "releases.1.94.0-beta.feature.ex14Gabumon": {
+    "en": "New EX14 cards: Tsunomon, Gabumon, Garurumon, WereGarurumon and Leopardmon: Leopard Mode.",
+    "pt-BR": "Novas cartas de EX14: Tsunomon, Gabumon, Garurumon, WereGarurumon e Leopardmon: Leopard Mode.",
+    "es": "Nuevas cartas de EX14: Tsunomon, Gabumon, Garurumon, WereGarurumon y Leopardmon: Leopard Mode.",
+    "it": "Nuove carte di EX14: Tsunomon, Gabumon, Garurumon, WereGarurumon e Leopardmon: Leopard Mode."
+  },
+  "releases.1.94.0-beta.feature.fieldLayout": {
+    "en": "The 2D field matches the 3D board layout, with larger cards and hand on desktop.",
+    "pt-BR": "O campo 2D segue o layout do tabuleiro 3D, com cartas e mão maiores no computador.",
+    "es": "El campo 2D sigue la disposición del tablero 3D, con cartas y mano más grandes en el ordenador.",
+    "it": "Il campo 2D segue la disposizione del tabellone 3D, con carte e mano più grandi su desktop."
+  },
+  "releases.1.94.0-beta.feature.fullScreen": {
+    "en": "A full screen button in the top bar and, on supported phones, in place of the music button.",
+    "pt-BR": "Um botão de tela cheia na barra superior e, nos celulares compatíveis, no lugar do botão de música.",
+    "es": "Un botón de pantalla completa en la barra superior y, en los móviles compatibles, en lugar del botón de música.",
+    "it": "Un pulsante schermo intero nella barra superiore e, sui telefoni compatibili, al posto del pulsante della musica."
+  },
+  "releases.1.94.0-beta.fix.bottomSources": {
+    "en": "Seventeen cards that place a card as the bottom digivolution card now put it at the bottom.",
+    "pt-BR": "Dezessete cartas que colocam uma carta como a carta de digivolução de baixo agora a colocam embaixo.",
+    "es": "Diecisiete cartas que colocan una carta como la carta de digievolución inferior ahora la colocan abajo.",
+    "it": "Diciassette carte che mettono una carta come carta di digievoluzione in fondo ora la mettono davvero in fondo."
+  },
+  "releases.1.94.0-beta.fix.handEffectDrop": {
+    "en": "Dropping a card with a [Hand] effect on an empty battle area offers the effect instead of playing it at full cost.",
+    "pt-BR": "Soltar uma carta com efeito [Mão] em uma área de batalha vazia oferece o efeito em vez de jogá-la pelo custo total.",
+    "es": "Soltar una carta con efecto [Mano] en un área de batalla vacía ofrece el efecto en lugar de jugarla al coste completo.",
+    "it": "Rilasciare una carta con effetto [Mano] in un'area di battaglia vuota offre l'effetto invece di giocarla a costo pieno."
+  },
+  "releases.1.94.0-beta.fix.fieldScroll": {
+    "en": "Field scroll arrows update after animations, and bot avatars match player avatars.",
+    "pt-BR": "As setas de rolagem do campo se atualizam após as animações, e os avatares dos bots seguem o formato dos jogadores.",
+    "es": "Las flechas de desplazamiento del campo se actualizan tras las animaciones, y los avatares de los bots siguen el formato de los jugadores.",
+    "it": "Le frecce di scorrimento del campo si aggiornano dopo le animazioni, e gli avatar dei bot hanno la stessa forma di quelli dei giocatori."
+  },
   "releases.1.93.0-beta.summary": {
     "en": "Card, effect and 3D arena fixes.",
     "pt-BR": "Correções de cartas, efeitos e da arena 3D.",

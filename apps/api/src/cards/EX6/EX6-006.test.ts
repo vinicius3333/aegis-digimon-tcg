@@ -98,8 +98,8 @@ describe("EX6-006 Gate of Deadly Sins", () => {
 
     expect(s.state.players[0]!.battleArea).toHaveLength(0);
     expect(s.perm("gate").stack.map(({ instanceId }) => instanceId)).toEqual([
-      s.inst("egg").instanceId,
       s.inst("lord").instanceId,
+      s.inst("egg").instanceId,
     ]);
     expect(s.perm("gate").stack.map(({ faceUp }) => faceUp)).toEqual([true, true]);
     expect(additions).toEqual(

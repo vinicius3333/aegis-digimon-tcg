@@ -52,7 +52,7 @@ describe("EX6-073 [When Attacking] security trash is reduced by each card delete
     await settle();
     expect(s.perm("ogudomon").stack).toHaveLength(0);
     expect(s.state.players[0]!.trash).toHaveLength(0);
-    expect(s.state.players[0]!.deck.slice(-7).map((card) => card.cardId)).toEqual([...SGDL_IDS].reverse());
+    expect(s.state.players[0]!.deck.slice(-7).map((card) => card.cardId)).toEqual([...SGDL_IDS]);
     expect(s.state.players[1]!.battleArea).toHaveLength(0);
     expect(s.state.players[1]!.security).toHaveLength(1);
     expect(s.state.pendingDecision).toBeUndefined();

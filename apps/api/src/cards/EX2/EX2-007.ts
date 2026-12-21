@@ -25,6 +25,7 @@ export const compiled: CompiledCard = {
       actions: [
         {
           kind: "PlaceUnder",
+          position: "bottom",
           target: {
             filter: {
               controller: "mine",

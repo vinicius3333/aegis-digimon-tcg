@@ -54,6 +54,7 @@ const compiled: CompiledCard = {
         {
           effectTextPart: "[Main] Place this card as 1 of your non-white Digimon's bottom digivolution card.",
           kind: "PlaceUnder",
+          position: "bottom",
           target: {
             filter: {
               isSelfRef: true,

@@ -10,6 +10,7 @@ export const compiled: CompiledCard = {
           effectTextPart:
             "[On Play] [When Digivolving] You may place up to 4 level 5 or lower [Argomon] from your trash as this Digimon's bottom digivolution cards.",
           kind: "PlaceUnder",
+          position: "bottom",
           target: {
             filter: {
               zone: "trash",
@@ -55,6 +56,7 @@ export const compiled: CompiledCard = {
           effectTextPart:
             "[On Play] [When Digivolving] You may place up to 4 level 5 or lower [Argomon] from your trash as this Digimon's bottom digivolution cards.",
           kind: "PlaceUnder",
+          position: "bottom",
           target: {
             filter: {
               zone: "trash",

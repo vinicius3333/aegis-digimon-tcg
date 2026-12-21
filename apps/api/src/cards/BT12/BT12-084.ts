@@ -23,6 +23,7 @@ for (const trigger of ["OnPlay", "WhenDigivolving"] as const) {
   const placement = effect?.actions[0];
   if (placement?.kind === "PlaceUnder") {
     placement.underFilter = undefined;
+    placement.position = "bottom";
     placement.effectTextPart =
       "[On Play][When Digivolving] You may place 1 Digimon card with a [Xros Heart] trait from your hand or from under one of your Tamers under this Digimon as its bottom digivolution card.";
   }

@@ -41,6 +41,7 @@ export const compiled: CompiledCard = {
         {
           effectTextPart: "Then, place this Digimon as the played Digimon's bottom digivolution card.",
           kind: "PlaceUnder",
+          position: "bottom",
           target: {
             filter: {
               isSelfRef: true,

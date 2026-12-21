@@ -114959,6 +114959,131 @@
     "imageId": "EX14-059"
   },
   {
+    "cardId": "EX14-002",
+    "set": "EX14",
+    "rarity": "C",
+    "maxCountInDeck": 4,
+    "nameEn": "Tsunomon",
+    "nameJp": "ツノモン",
+    "colors": ["Green"],
+    "kinds": ["DigiEgg"],
+    "level": 2,
+    "playCost": -1,
+    "dp": 0,
+    "evoCosts": [],
+    "forms": ["In-Training"],
+    "types": ["Lesser"],
+    "inheritedEffectText": "[Opponent's Turn] [Once Per Turn] When one of your opponent's Digimon attacks, you may change the attack target to 1 of your suspended [Beast], [Beastkin] or [Royal Knight] trait Digimon.",
+    "imageId": "EX14-002"
+  },
+  {
+    "cardId": "EX14-026",
+    "set": "EX14",
+    "rarity": "C",
+    "maxCountInDeck": 4,
+    "nameEn": "Gabumon",
+    "nameJp": "ガブモン",
+    "colors": ["Green"],
+    "kinds": ["Digimon"],
+    "level": 3,
+    "playCost": 3,
+    "dp": 2000,
+    "evoCosts": [
+      {
+        "color": "Green",
+        "level": 2,
+        "memoryCost": 0
+      }
+    ],
+    "forms": ["Rookie"],
+    "attributes": ["Data"],
+    "types": ["Reptile"],
+    "effectText": "[Digivolve] [Tsunomon]: Cost 0\n[Your Turn] When this Digimon would digivolve into a Digimon card with the [Beast] trait, reduce the cost by 1.\n[Rule] Trait: Has [Beast] Type.",
+    "inheritedEffectText": "[All Turns] All of your suspended Digimon get +1000 DP.",
+    "imageId": "EX14-026"
+  },
+  {
+    "cardId": "EX14-028",
+    "set": "EX14",
+    "rarity": "C",
+    "maxCountInDeck": 4,
+    "nameEn": "Garurumon",
+    "nameJp": "ガルルモン",
+    "colors": ["Green"],
+    "kinds": ["Digimon"],
+    "level": 4,
+    "playCost": 4,
+    "dp": 4000,
+    "evoCosts": [
+      {
+        "color": "Green",
+        "level": 3,
+        "memoryCost": 2
+      }
+    ],
+    "forms": ["Champion"],
+    "attributes": ["Vaccine"],
+    "types": ["Beast"],
+    "effectText": "[Digivolve] Lv.3 w/[Gabumon] in name: Cost 2\n＜Jamming＞\n[All Turns] All of your other suspended Digimon get +2000 DP.",
+    "inheritedEffectText": "[All Turns] All of your suspended Digimon get +1000 DP.",
+    "imageId": "EX14-028"
+  },
+  {
+    "cardId": "EX14-032",
+    "set": "EX14",
+    "rarity": "U",
+    "maxCountInDeck": 4,
+    "nameEn": "WereGarurumon",
+    "nameJp": "ワーガルルモン",
+    "colors": ["Green"],
+    "kinds": ["Digimon"],
+    "level": 5,
+    "playCost": 7,
+    "dp": 7000,
+    "evoCosts": [
+      {
+        "color": "Green",
+        "level": 4,
+        "memoryCost": 3
+      }
+    ],
+    "forms": ["Ultimate"],
+    "attributes": ["Vaccine"],
+    "types": ["Beastkin"],
+    "effectText": "[Digivolve] Lv.4 w/[Garurumon] in name: Cost 3\n＜Vortex＞\n[On Play] [When Digivolving] You may suspend 1 Digimon. Then, 1 of your Digimon gets +3000 DP until your opponent's turn ends.",
+    "inheritedEffectText": "＜Alliance＞ (When this Digimon attacks, by suspending 1 of your other Digimon, this Digimon gains ＜Security Attack +1＞ and the suspended Digimon's DP for the attack.)",
+    "imageId": "EX14-032"
+  },
+  {
+    "cardId": "EX14-033",
+    "set": "EX14",
+    "rarity": "SR",
+    "maxCountInDeck": 4,
+    "nameEn": "Leopardmon: Leopard Mode",
+    "nameJp": "ドゥフトモン：レオパルドモード/ヴォルケンクラッツァー",
+    "colors": ["Green"],
+    "kinds": ["Digimon", "Option"],
+    "level": 6,
+    "playCost": 5,
+    "dp": 13000,
+    "evoCosts": [
+      {
+        "color": "Green",
+        "level": 5,
+        "memoryCost": 4
+      }
+    ],
+    "forms": ["Mega"],
+    "attributes": ["Data"],
+    "types": ["Holy Warrior", "Royal Knight"],
+    "dualEffect": "Vulcan Crusher",
+    "effectText": "[Digivolve] [Leopardmon]/[Leopardmon (X Antibody)]: Cost 2\n＜Rush＞ ＜Piercing＞ ＜Vortex＞\n[When Digivolving] [When Attacking] [Once Per Turn] By returning 1 Digimon card with [Leopardmon] in its name from this Digimon's digivolution cards to the hand, 1 of your Digimon may unsuspend.\n[End of Attack] This Digimon may digivolve into a Digimon card with [Leopardmon] in its name in the hand.",
+    "optionEffect": "[Main] Suspend all of your opponent's Digimon and Tamers. Then, for every 2 suspended Digimon and Tamers, you may return 1 of their Digimon to the top of the deck.\n＜Arts Digivolve＞",
+    "imageId": "EX14-033",
+    "isDualCard": true,
+    "optionColorRequirements": ["Green"]
+  },
+  {
     "cardId": "BT28-039",
     "set": "BT28",
     "rarity": "SR",
