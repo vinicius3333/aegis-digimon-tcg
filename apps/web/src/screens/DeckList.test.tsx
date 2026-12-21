@@ -10,12 +10,15 @@ import { DeckListLayout } from "@/screens/deckListLayout/DeckListLayout";
 import { setDeckListLayout } from "@/screens/deckListLayout/setDeckListLayout";
 import { getFavoriteDeckIds } from "@/screens/favoriteDecks/getFavoriteDeckIds";
 import { setFavoriteDeckIds } from "@/screens/favoriteDecks/setFavoriteDeckIds";
+import { accountApi } from "@/account/client";
+import { communityApi } from "@/community/client";
 
 afterEach(() => {
   cleanup();
   setDeckListSort("recent");
   setDeckListLayout(DeckListLayout.ROWS.value);
   setFavoriteDeckIds([]);
+  vi.restoreAllMocks();
 });
 
 const deck = (id: string, name: string, cardId: string, updatedAt: number): DeckListing => ({
@@ -35,6 +38,7 @@ function renderList(
     deck("c", "Gamma", "BT1-009", 3),
   ],
   onMoveToFolder?: (deck: DeckListing, folder: string | undefined) => void,
+  signedIn = false,
 ) {
   render(
     <I18nProvider>
@@ -48,6 +52,7 @@ function renderList(
         onPlay={() => undefined}
         onTest={() => undefined}
         onMoveToFolder={onMoveToFolder}
+        signedIn={signedIn}
       />
     </I18nProvider>,
   );
@@ -88,6 +93,73 @@ describe("DeckList layout", () => {
     fireEvent.click(screen.getByRole("button", { name: en["deck.viewGrid"] }));
     expect(table.getAttribute("data-layout")).toBe(DeckListLayout.CARDS.value);
     expect(localStorage.getItem("aegis:deckListLayout")).toBe(DeckListLayout.CARDS.value);
+  });
+});
+
+describe("DeckList views", () => {
+  it("shows large covers with only deck names in the gallery and opens the editor from a cover", () => {
+    const onEdit = vi.fn<(deck: DeckListing) => void>();
+    render(
+      <I18nProvider>
+        <DeckList
+          decks={[deck("a", "Beta", "BT1-027", 1)]}
+          activeDeckId="a"
+          onEdit={onEdit}
+          onNew={() => undefined}
+          onSelectDeck={() => undefined}
+          onDelete={() => undefined}
+          onPlay={() => undefined}
+          onTest={() => undefined}
+        />
+      </I18nProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: en["deck.viewGallery"] }));
+    expect(localStorage.getItem("aegis:deckListLayout")).toBe(DeckListLayout.GALLERY.value);
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.queryByRole("button", { name: en["deck.delete"] })).toBeNull();
+    expect(names()).toEqual(["Beta"]);
+    fireEvent.click(screen.getByRole("button", { name: `${en["common.edit"]}: Beta` }));
+    expect(onEdit).toHaveBeenCalledWith(expect.objectContaining({ id: "a" }));
+  });
+
+  it("breaks each deck down into Digi-Eggs, Digimon, Tamers and Options in the detailed view", () => {
+    renderList([
+      {
+        ...deck("a", "Beta", "BT1-009", 1),
+        mainDeck: ["BT1-009", "BT1-009", "BT1-085", "BT1-090"],
+        eggDeck: ["BT1-001"],
+      },
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: en["deck.viewDetailed"] }));
+    const countOf = (label: string) => screen.getByText(label, { selector: "dt" }).nextElementSibling?.textContent;
+    expect(countOf(en["library.kind.DigiEgg"])).toBe("1");
+    expect(countOf(en["library.kind.Digimon"])).toBe("2");
+    expect(countOf(en["library.kind.Tamer"])).toBe("1");
+    expect(countOf(en["library.kind.Option"])).toBe("1");
+  });
+
+  it("asks a signed-out player to sign in before showing deck performance", () => {
+    const savedDeckPerformance = vi.spyOn(accountApi, "savedDeckPerformance");
+    renderList();
+    fireEvent.click(screen.getByRole("button", { name: en["deck.viewPerformance"] }));
+    expect(screen.getByText(en["deck.performance.signedOut"])).toBeTruthy();
+    expect(savedDeckPerformance).not.toHaveBeenCalled();
+  });
+
+  it("shows each saved deck's record and marks decks without games", async () => {
+    vi.spyOn(communityApi, "publications").mockResolvedValue([]);
+    vi.spyOn(accountApi, "savedDeckPerformance").mockResolvedValue([
+      { deckId: "b", name: "Alpha", stats: { matches: 4, wins: 3, losses: 1, draws: 0 } },
+    ]);
+    renderList(undefined, undefined, true);
+    fireEvent.click(screen.getByRole("button", { name: en["deck.viewPerformance"] }));
+    const rows = screen.getAllByRole("row").slice(1);
+    const alpha = within(rows[1]!);
+    expect((await alpha.findByText(en["deck.performance.winRate"])).nextElementSibling?.textContent).toBe("75%");
+    expect(alpha.getByText(en["deck.performance.matches"]).nextElementSibling?.textContent).toBe("4");
+    expect(alpha.getByText(en["profile.filter.win"]).nextElementSibling?.textContent).toBe("3");
+    expect(alpha.getByText(en["profile.filter.loss"]).nextElementSibling?.textContent).toBe("1");
+    expect(within(rows[0]!).getByText(en["deck.performance.empty"])).toBeTruthy();
   });
 });
 
