@@ -97,7 +97,9 @@ export function CommunityPlayerPage({
           ) : null}
         </div>
         <div className="community-player-hero__identity">
-          <Avatar name={player.displayName} avatarId={player.avatarId} avatarUrl={player.avatarUrl} size={64} />
+          <span className="community-player-hero__avatar">
+            <Avatar name={player.displayName} avatarId={player.avatarId} avatarUrl={player.avatarUrl} size={88} />
+          </span>
           <div className="community-player-hero__name">
             <h2 className="aegis-page-title">{player.displayName}</h2>
             <p>{t("publicProfile.memberSince", { date: memberSince })}</p>
@@ -113,17 +115,21 @@ export function CommunityPlayerPage({
           ))}
         </dl>
       </Panel>
-      {player.stats ? <CommunityPlayerStatsPanel stats={player.stats} /> : null}
+      {player.stats || player.showcaseDeck ? (
+        <div className="community-player-page__overview">
+          {player.stats ? <CommunityPlayerStatsPanel stats={player.stats} /> : null}
+          {player.showcaseDeck ? (
+            <section className="community-player-page__showcase" aria-labelledby="community-player-showcase">
+              <h3 id="community-player-showcase" className="community-player-page__title">
+                {t("publicProfile.showcase")}
+              </h3>
+              {renderTile(player.showcaseDeck)}
+            </section>
+          ) : null}
+        </div>
+      ) : null}
       {player.trophies && player.trophies.length > 0 ? (
         <TrophyCabinet accountId={player.id} items={player.trophies} />
-      ) : null}
-      {player.showcaseDeck ? (
-        <section aria-labelledby="community-player-showcase">
-          <h3 id="community-player-showcase" className="community-player-page__title">
-            {t("publicProfile.showcase")}
-          </h3>
-          <div className="community-deck-grid community-player-page__showcase">{renderTile(player.showcaseDeck)}</div>
-        </section>
       ) : null}
       <section aria-labelledby="community-player-decks">
         <h3 id="community-player-decks" className="community-player-page__title">
