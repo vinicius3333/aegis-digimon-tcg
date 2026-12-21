@@ -1,4 +1,22 @@
 {
+  "releases.1.96.0-beta.summary": {
+    "en": "See which card lands the most winning attacks in each of your saved decks.",
+    "pt-BR": "Descubra qual carta dá mais ataques decisivos em cada um dos seus decks salvos.",
+    "es": "Descubre qué carta realiza más ataques decisivos en cada uno de tus mazos guardados.",
+    "it": "Scopri quale carta sferra più attacchi decisivi in ciascuno dei tuoi mazzi salvati."
+  },
+  "releases.1.96.0-beta.feature.deckMvp": {
+    "en": "Open Decks → Performance to see your MVP card and how many times it won the game with a direct attack. The count starts with new matches against other players.",
+    "pt-BR": "Em Decks → Desempenho, veja sua carta MVP e quantas vezes ela venceu a partida com um ataque direto. A contagem começa nas novas partidas contra outros jogadores.",
+    "es": "En Mazos → Rendimiento, consulta tu carta MVP y cuántas veces ganó la partida con un ataque directo. El recuento empieza con las nuevas partidas contra otros jugadores.",
+    "it": "In Mazzi → Rendimento puoi vedere la tua carta MVP e quante volte ha vinto la partita con un attacco diretto. Il conteggio parte dalle nuove partite contro altri giocatori."
+  },
+  "releases.1.96.0-beta.fix.deckPerformance": {
+    "en": "Compare win rates and match records at a glance. On phones, Edit and Play now share a full row below the MVP card.",
+    "pt-BR": "Compare as taxas de vitória e os resultados dos seus decks. No celular, os botões Editar e Jogar agora ficam lado a lado em uma linha própria abaixo da carta MVP.",
+    "es": "Compara los porcentajes de victorias y los resultados de tus mazos. En el móvil, los botones Editar y Jugar comparten una fila debajo de la carta MVP.",
+    "it": "Confronta le percentuali di vittoria e i risultati dei tuoi mazzi. Su smartphone, i pulsanti Modifica e Gioca sono affiancati sotto la carta MVP."
+  },
   "releases.1.95.0-beta.summary": {
     "en": "Richer public player profiles, deck comment notifications, link previews and match field settings.",
     "pt-BR": "Perfis públicos de jogador mais completos, notificações de comentários em decks, prévias de links e ajustes do campo de partida.",
