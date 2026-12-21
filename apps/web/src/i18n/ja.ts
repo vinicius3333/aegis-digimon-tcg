@@ -1335,6 +1335,9 @@ const interfaceMessages = {
   "game.guestApproval.declined": "ホストがこのルームへの参加リクエストを拒否しました。",
   "game.guestApproval.hostLeftTitle": "ルームが閉じられました",
   "game.guestApproval.hostLeft": "対戦開始前にホストがルームを退出しました。",
+  "game.tournamentDeadlineTitle": "制限時間終了",
+  "game.tournamentDeadline":
+    "延長時間が終了しました。このゲームはスコアに含まれません。公式結果は大会ページでご確認ください。",
   "game.tournamentCancelledTitle": "大会が中止されました",
   "game.tournamentCancelled": "主催者がこの大会を中止したため、この対戦は結果なしで終了しました。",
   "lobby.turnOrder.label": "先攻・後攻",
@@ -2265,6 +2268,7 @@ const interfaceMessages = {
   "tournaments.matchState.awaitingPlayers": "プレイヤーを待っています",
   "tournaments.matchState.playing": "対戦中",
   "tournaments.matchState.overtime": "延長戦",
+  "tournaments.matchState.needsOrganizerDecision": "主催者の判定待ち",
   "tournaments.matchState.resolved": "決着",
   "tournaments.restriction.restricted": "制限",
   "tournaments.restriction.banned": "禁止",

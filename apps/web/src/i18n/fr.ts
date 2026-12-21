@@ -1363,6 +1363,9 @@ const interfaceMessages = {
   "game.guestApproval.declined": "L'hôte a refusé votre demande pour rejoindre cette salle.",
   "game.guestApproval.hostLeftTitle": "Salle fermée",
   "game.guestApproval.hostLeft": "L'hôte a quitté la salle avant le début du match.",
+  "game.tournamentDeadlineTitle": "Temps écoulé",
+  "game.tournamentDeadline":
+    "La prolongation est terminée. Cette partie ne compte pas pour le score. Consultez le tournoi pour connaître le résultat officiel.",
   "game.tournamentCancelledTitle": "Tournoi annulé",
   "game.tournamentCancelled": "L'organisateur a annulé ce tournoi : cette partie s'est terminée sans résultat.",
   "lobby.turnOrder.label": "Ordre de jeu",
@@ -2311,6 +2314,7 @@ const interfaceMessages = {
   "tournaments.matchState.awaitingPlayers": "En attente des joueurs",
   "tournaments.matchState.playing": "En cours",
   "tournaments.matchState.overtime": "Prolongation",
+  "tournaments.matchState.needsOrganizerDecision": "En attente de la décision de l’organisation",
   "tournaments.matchState.resolved": "Décidé",
   "tournaments.restriction.restricted": "Restreint",
   "tournaments.restriction.banned": "Interdit",

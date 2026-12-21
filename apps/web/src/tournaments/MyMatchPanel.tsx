@@ -59,6 +59,7 @@ export function MyMatchPanel({
   );
   const own = detail.participants.find((participant) => participant.accountId === accountId);
   const opponentName = getOpponentName({ match, opponent, opponentAccountId, t });
+  const statusKey = series ? matchStateKey(series.status) : "tournaments.myMatch.presencePending";
   const showActions = Boolean(onJoinGame) && match.status === "pending" && series?.status !== "resolved";
 
   return (
@@ -105,7 +106,7 @@ export function MyMatchPanel({
         ) : null}
 
         <dt>{t("tournaments.myMatch.presence")}</dt>
-        <dd>{series ? t(matchStateKey(series.status)) : t("tournaments.myMatch.presencePending")}</dd>
+        <dd>{t(series?.needsOrganizerDecision ? "tournaments.matchState.needsOrganizerDecision" : statusKey)}</dd>
 
         {series?.presentAt && match.status !== "bye" ? (
           <>
@@ -131,11 +132,15 @@ export function MyMatchPanel({
           </>
         )}
 
-        <dt>{t("tournaments.myMatch.joinDeadline")}</dt>
-        <dd>
-          <Badge tone={getCountdownTone(countdown.level)}>{t(countdownLevelKey(countdown.level))}</Badge>
-          {joinDeadlineAt === null ? null : <span className="tournaments-my-match__clock">{countdown.text}</span>}
-        </dd>
+        {series?.status !== "resolved" ? (
+          <>
+            <dt>{t("tournaments.myMatch.joinDeadline")}</dt>
+            <dd>
+              <Badge tone={getCountdownTone(countdown.level)}>{t(countdownLevelKey(countdown.level))}</Badge>
+              {joinDeadlineAt === null ? null : <span className="tournaments-my-match__clock">{countdown.text}</span>}
+            </dd>
+          </>
+        ) : null}
       </dl>
       {showActions && onJoinGame ? (
         <div className="tournaments-my-match__bar">

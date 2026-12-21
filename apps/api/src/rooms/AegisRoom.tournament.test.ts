@@ -9,6 +9,7 @@ import { snapshotFixtures } from "../db/snapshotFixture.js";
 import { inProcessTournamentLock } from "../tournaments/participants/index.js";
 import { SeriesStore, type SeriesRecord } from "../tournaments/series/index.js";
 import { BLUE_DECK, RED_DECK } from "../engine/testDecks.js";
+import { TOURNAMENT_DEADLINE_CLOSE_CODE } from "@aegis/shared/protocol/tournamentDeadlineCloseCode";
 import { TOURNAMENT_CANCELLED_CLOSE_CODE } from "@aegis/shared/protocol/tournamentCancelledCloseCode";
 import { addLogSink } from "../logger.js";
 import { ParticipantStore } from "../tournaments/participants/ParticipantStore.js";
@@ -558,6 +559,17 @@ describe("reporting one game's result", () => {
     const disconnect = vi.spyOn(room, "disconnect").mockResolvedValue(undefined);
     expect(room.closeForCancelledTournament()).toBe(true);
     expect(disconnect).toHaveBeenCalledWith(TOURNAMENT_CANCELLED_CLOSE_CODE);
+  });
+
+  it("closes only the tournament game whose deadline expired", async () => {
+    const series = await startSeries();
+    const room = makeRoom("room-1");
+    const { gameId } = await seatBoth(room, series.id);
+    const disconnect = vi.spyOn(room, "disconnect").mockResolvedValue(undefined);
+    expect(room.closeForTournamentDeadline("other-game")).toBe(false);
+    expect(disconnect).not.toHaveBeenCalled();
+    expect(room.closeForTournamentDeadline(gameId)).toBe(true);
+    expect(disconnect).toHaveBeenCalledExactlyOnceWith(TOURNAMENT_DEADLINE_CLOSE_CODE);
   });
 
   it("does not close a room that holds no tournament game", () => {

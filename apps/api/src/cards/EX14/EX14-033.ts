@@ -12,6 +12,7 @@ const returnSourceToUnsuspend: Action[] = [
     target: { filter: { controller: "mine", kind: ["Digimon"] }, count: 1 },
     cost: {
       kind: "return",
+      optional: true,
       target: {
         filter: {
           controller: "mine",

@@ -10,7 +10,7 @@ it("Leopard Mode returns a Leopardmon source to unsuspend 1 Digimon once per tur
     {
       0: {
         battleArea: [
-          { card: "EX14-033", as: "leopard", under: ["BT1-071", "BT13-056"] },
+          { card: "EX14-033", as: "leopard", under: ["BT1-071", "BT13-056", "BT13-056"] },
           { card: "EX14-028", as: "tired", suspended: true },
         ],
       },
@@ -30,6 +30,7 @@ it("Leopard Mode returns a Leopardmon source to unsuspend 1 Digimon once per tur
   });
   await settle(() => s.state.pendingDecision === undefined);
   expect(s.perm("tired").isSuspended).toBe(true);
+  expect(s.state.players[0]!.hand.map((card) => card.cardId)).toEqual(["BT13-056"]);
 });
 
 it("Leopard Mode has Rush, Piercing and Vortex", async () => {
