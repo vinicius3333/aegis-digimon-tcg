@@ -1555,6 +1555,10 @@ const interfaceMessages = {
   "game.protectionBadge.protectedFromDpReduction": "DP低下耐性",
   "game.restriction.protectedFromDeDigivolve": "相手の効果で退化しない",
   "game.protectionBadge.protectedFromDeDigivolve": "退化耐性",
+  "settings.fieldCardAlignment": "フィールドのカード配置",
+  "settings.fieldCardAlignmentLeft": "左寄せ",
+  "settings.fieldCardAlignmentCenter": "中央揃え",
+  "settings.fieldCardAlignmentRight": "右寄せ",
   "settings.boardScale": "盤面と操作ボタンのサイズ",
   "settings.boardScaleDescription":
     "カード、山札、操作ボタンを拡大します。必要に応じて盤面をスクロールしてください。文字サイズは別に設定できます。",

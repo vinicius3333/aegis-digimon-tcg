@@ -1595,6 +1595,10 @@ const interfaceMessages = {
   "game.protectionBadge.protectedFromDpReduction": "DP-Schutz",
   "game.restriction.protectedFromDeDigivolve": "Durch gegnerische Effekte vor De-Digivolve geschützt",
   "game.protectionBadge.protectedFromDeDigivolve": "De-Digivolve-Schutz",
+  "settings.fieldCardAlignment": "Kartenausrichtung auf dem Spielfeld",
+  "settings.fieldCardAlignmentLeft": "Links",
+  "settings.fieldCardAlignmentCenter": "Mittig",
+  "settings.fieldCardAlignmentRight": "Rechts",
   "settings.boardScale": "Größe von Spielfeld und Steuerung",
   "settings.boardScaleDescription":
     "Vergrößert Karten, Stapel und Steuerung. Bei Bedarf das Spielfeld scrollen. Die Textgröße bleibt unabhängig.",

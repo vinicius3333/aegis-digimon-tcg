@@ -1,4 +1,6 @@
 import type { Permanent } from "@aegis/shared";
+import type { FieldCardAlignment } from "@/design/arenaAppearance/FieldCardAlignment";
+import { getFieldCardAlignment } from "@/design/arenaAppearance/getFieldCardAlignment";
 import { BattleLanes } from "@/design/battleLanes";
 import { CARD_DIMENSIONS } from "@/design/webglCard/cardDimensions";
 import { ARENA_ROW_LAYOUT, type ArenaLaneLayout } from "@/game/arena3d/field/arenaWorldLayout";
@@ -9,6 +11,7 @@ import type { FieldArrangement } from "@/game/screen/model/fieldArrangement";
 import { Side } from "@/game/side";
 
 type Params = {
+  alignment?: FieldCardAlignment;
   side: Side;
   lanes: ArenaLaneLayout;
   arrangement: FieldArrangement;
@@ -31,6 +34,7 @@ type Footprint = {
 };
 
 type LaneParams = {
+  alignmentShare: number;
   cards: readonly LaneCard[];
   side: Side;
   lanes: ArenaLaneLayout;
@@ -47,11 +51,6 @@ function measureFootprint(card: LaneCard, width: number): Footprint {
   return { body, before, after };
 }
 
-function getStartColumn(count: number, side: Side): number {
-  const spare = ARENA_ROW_LAYOUT.columns - count;
-  return side === Side.Viewer ? Math.floor(spare / 2) : Math.ceil(spare / 2);
-}
-
 function fitsColumns(cards: readonly LaneCard[], lanes: ArenaLaneLayout): boolean {
   const width = ARENA_ROW_LAYOUT.cardWidth;
   return cards.every((card, index) => {
@@ -66,8 +65,9 @@ function fitsColumns(cards: readonly LaneCard[], lanes: ArenaLaneLayout): boolea
   });
 }
 
-function placeOnColumns({ cards, side, lanes, depth }: LaneParams): ArenaRowSlot[] {
-  const start = getStartColumn(cards.length, side);
+function placeOnColumns({ cards, side, lanes, depth, alignmentShare }: LaneParams): ArenaRowSlot[] {
+  const offset = (ARENA_ROW_LAYOUT.columns - cards.length) * alignmentShare;
+  const start = side === Side.Viewer ? Math.floor(offset) : Math.ceil(offset);
   const z = side === Side.Viewer ? depth : -depth;
   return cards.map((card, index) => ({
     ...card,
@@ -79,7 +79,7 @@ function placeOnColumns({ cards, side, lanes, depth }: LaneParams): ArenaRowSlot
   }));
 }
 
-function placePacked({ cards, side, lanes, depth }: LaneParams): ArenaRowSlot[] {
+function placePacked({ cards, side, lanes, depth, alignmentShare }: LaneParams): ArenaRowSlot[] {
   const naturalTotal =
     cards.reduce((sum, card) => {
       const footprint = measureFootprint(card, ARENA_ROW_LAYOUT.cardWidth);
@@ -89,7 +89,10 @@ function placePacked({ cards, side, lanes, depth }: LaneParams): ArenaRowSlot[] 
   const scale = Math.min(1, (lanes.halfWidth * 2) / naturalTotal);
   const width = ARENA_ROW_LAYOUT.cardWidth * scale;
   const gap = ARENA_ROW_LAYOUT.gap * scale;
-  let cursor = -(naturalTotal * scale) / 2;
+  const gridEdge = getArenaColumnX(ARENA_ROW_LAYOUT.columns - 1, lanes) + ARENA_ROW_LAYOUT.cardWidth / 2;
+  const packedWidth = naturalTotal * scale;
+  const freeSpace = Math.max(0, Math.min(gridEdge, lanes.halfWidth) * 2 - packedWidth);
+  let cursor = -packedWidth / 2 + freeSpace * (alignmentShare - 0.5);
   const z = side === Side.Viewer ? depth : -depth;
   return cards.map((card) => {
     const footprint = measureFootprint(card, width);
@@ -125,7 +128,8 @@ function buildLaneCard(
   };
 }
 
-export function computeArenaRowSlots({ side, lanes, arrangement, isSuspended }: Params): ArenaRowSlot[] {
+export function computeArenaRowSlots({ side, lanes, arrangement, isSuspended, alignment }: Params): ArenaRowSlot[] {
+  const placement = { side, lanes, alignmentShare: getFieldCardAlignment(alignment).share };
   const digimon = arrangement.digimon.map((permanent) =>
     buildLaneCard(permanent, [permanent], permanent.permanentId, isSuspended),
   );
@@ -133,10 +137,10 @@ export function computeArenaRowSlots({ side, lanes, arrangement, isSuspended }: 
     buildLaneCard(group.members[0]!, group.members, group.key, isSuspended),
   );
   if (lanes.count === BattleLanes.One) {
-    return placeLane({ cards: [...digimon, ...support], side, lanes, depth: lanes.digimonDepth });
+    return placeLane({ cards: [...digimon, ...support], ...placement, depth: lanes.digimonDepth });
   }
   return [
-    ...placeLane({ cards: digimon, side, lanes, depth: lanes.digimonDepth }),
-    ...placeLane({ cards: support, side, lanes, depth: lanes.supportDepth }),
+    ...placeLane({ cards: digimon, ...placement, depth: lanes.digimonDepth }),
+    ...placeLane({ cards: support, ...placement, depth: lanes.supportDepth }),
   ];
 }

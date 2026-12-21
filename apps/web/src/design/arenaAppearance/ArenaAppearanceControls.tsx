@@ -2,7 +2,9 @@ import { useId } from "react";
 import { ArenaUiScale } from "@/design/arenaAppearance/ArenaUiScale";
 import { EffectTransparency } from "@/design/arenaAppearance/EffectTransparency";
 import { arenaAppearancePreference } from "@/design/arenaAppearance/arenaAppearancePreference";
-import { useTranslation } from "@/i18n";
+import { FieldCardAlignment } from "@/design/arenaAppearance/FieldCardAlignment";
+import { getFieldCardAlignment } from "@/design/arenaAppearance/getFieldCardAlignment";
+import { useTranslation } from "@/i18n/useTranslation";
 import "@/design/arenaAppearance/arenaAppearance.css";
 
 export function ArenaAppearanceControls() {
@@ -30,6 +32,21 @@ export function ArenaAppearanceControls() {
         ))}
       </select>
       <small id={`${id}-scale-help`}>{t("settings.boardScaleDescription")}</small>
+      <label htmlFor={`${id}-alignment`}>{t("settings.fieldCardAlignment")}</label>
+      <select
+        id={`${id}-alignment`}
+        value={appearance.alignment}
+        onChange={(event) => {
+          const alignment = getFieldCardAlignment(event.target.value).value;
+          arenaAppearancePreference.setAppearance({ ...appearance, alignment });
+        }}
+      >
+        {Object.values(FieldCardAlignment).map((entry) => (
+          <option key={entry.value} value={entry.value}>
+            {t(entry.labelKey)}
+          </option>
+        ))}
+      </select>
       <label htmlFor={`${id}-transparency`}>{t("settings.promptTransparency")}</label>
       <select
         id={`${id}-transparency`}

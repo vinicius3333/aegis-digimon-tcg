@@ -1297,6 +1297,10 @@ export const es: Record<keyof typeof en, string> = {
   "game.protectionBadge.protectedFromDpReduction": "Protección: DP",
   "game.restriction.protectedFromDeDigivolve": "Protegido de De-Digivolve por efectos rivales",
   "game.protectionBadge.protectedFromDeDigivolve": "Protección: De-Digivolve",
+  "settings.fieldCardAlignment": "Alineación de las cartas en el campo",
+  "settings.fieldCardAlignmentLeft": "Izquierda",
+  "settings.fieldCardAlignmentCenter": "Centro",
+  "settings.fieldCardAlignmentRight": "Derecha",
   "settings.boardScale": "Tamaño del tablero y controles",
   "settings.boardScaleDescription":
     "Amplía cartas, pilas y controles. Desplaza el tablero si necesitas espacio. El tamaño del texto es independiente.",

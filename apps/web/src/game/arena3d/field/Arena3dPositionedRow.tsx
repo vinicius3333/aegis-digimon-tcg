@@ -1,6 +1,7 @@
 import { useContext, useLayoutEffect, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
 import type { Permanent } from "@aegis/shared";
 import type { PerspectiveCamera } from "three";
+import { arenaAppearancePreference } from "@/design/arenaAppearance/arenaAppearancePreference";
 import { CARD_DIMENSIONS } from "@/design/webglCard/cardDimensions";
 import { Arena3dFieldContext } from "@/game/arena3d/field/Arena3dFieldContext";
 import type { ArenaCameraFrame, ArenaScreenRect } from "@/game/arena3d/field/ArenaCameraFrame";
@@ -61,8 +62,9 @@ function measureSlotBox({ frame, camera, slot }: SlotBoxParams): SlotBox {
 
 export function Arena3dPositionedRow({ side, arrangement, isSuspended, renderCard, rowProps, emptyLabel }: Props) {
   const arena = useContext(Arena3dFieldContext);
+  const { alignment } = arenaAppearancePreference.useAppearance();
   const lanes = arena?.frame.lanes;
-  const slots = lanes ? computeArenaRowSlots({ side, lanes, arrangement, isSuspended }) : [];
+  const slots = lanes ? computeArenaRowSlots({ side, lanes, arrangement, isSuspended, alignment }) : [];
 
   useLayoutEffect(() => {
     arena?.store.setRow(side, slots);

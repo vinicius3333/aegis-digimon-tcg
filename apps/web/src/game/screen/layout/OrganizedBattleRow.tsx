@@ -1,4 +1,5 @@
 import { arenaAppearancePreference } from "@/design/arenaAppearance/arenaAppearancePreference";
+import type { FieldCardAlignment } from "@/design/arenaAppearance/FieldCardAlignment";
 import { ArenaUiScale } from "@/design/arenaAppearance/ArenaUiScale";
 /* One side's battle area as two lanes: Digimon, and a lane of grouped Tamers and
    Options. A player who chooses one lane, and every phone, gets a single lane with
@@ -200,6 +201,7 @@ function useFieldMotion(
   cards: readonly OrganizedCard[],
   isSuspended: (permanent: Permanent) => boolean,
   rowSize: { width: number; height: number },
+  alignment: FieldCardAlignment,
 ) {
   const drawnBefore = useRef(new Map<string, DrawnCard>());
   const sizeBefore = useRef({ width: 0, height: 0 });
@@ -242,6 +244,7 @@ function useFieldMotion(
   }, [rowRef]);
   const signature = JSON.stringify([
     rowSize,
+    alignment,
     cards.map((card) => [
       card.fieldKey,
       card.width,
@@ -956,7 +959,7 @@ export function OrganizedBattleRow({
   isSuspended: (permanent: Permanent) => boolean;
 }) {
   const { ref, size } = useRowSize();
-  const { scale } = arenaAppearancePreference.useAppearance();
+  const { scale, alignment } = arenaAppearancePreference.useAppearance();
   const scaleFactor = Object.values(ArenaUiScale).find((entry) => entry.value === scale)!.factor;
   const singleLane = useBattleLanePreference() === BattleLanes.One;
   const previous = useRef<PreviousPlacement>(new Map());
@@ -1065,7 +1068,8 @@ export function OrganizedBattleRow({
       : ownLanes;
   const merged = lanes.placement === LanePlacement.Merged;
   const metrics = laneMetrics(lanes.placement, merged ? mergedContent(content) : content, lanes);
-  const edge = (width: number, sources: number) => laneEdge(width, sources, size.sourceStep, size.preferStacked);
+  const compactEdges = size.preferStacked && lanes.placement !== LanePlacement.SideBySide;
+  const edge = (width: number, sources: number) => laneEdge(width, sources, size.sourceStep, compactEdges);
   const digimonCards = arrangement.digimon.map((permanent) => card([permanent], permanent.permanentId, lanes.digimon));
   const supportCards = carryGroupKeys(arrangement.support, previous.current, isSuspended).map((group) =>
     card(group.members, group.key, lanes.support),
@@ -1091,14 +1095,13 @@ export function OrganizedBattleRow({
   const drawsSupportLane = !merged && (hasSupport || content.reserveSupport);
   const supportGapShare = getSupportGapShare(lanes.digimon, lanes.support);
   const supportSlots = emptySlots(supportCards, lanes.support, supportGapShare);
-  useFieldMotion(ref, previous, cards, isSuspended, size);
+  useFieldMotion(ref, previous, cards, isSuspended, size, alignment);
   useLayoutEffect(() => {
     splitKeys.current = new Set(cards.filter((drawn) => drawn.splitOff).map((drawn) => drawn.fieldKey));
   });
 
   // A reserved Digimon lane stays drawn while empty, so the support lane never moves into it.
   const keepsDigimonSlot = content.reserveSupport && lanes.placement === LanePlacement.Stacked;
-  const centersCards = lanes.placement !== LanePlacement.SideBySide;
   const digimonLane = (
     <BattleRow
       key="digimon"
@@ -1107,7 +1110,6 @@ export function OrganizedBattleRow({
       aria-label={digimonLabel}
       cardWidth={lanes.digimon}
       emptySlotCount={digimonSlots}
-      centerCards={centersCards}
       emptyLabel={arrangement.digimon.length === 0 && !hasSupport ? emptyLabel : null}
       edgeClearance={edge(
         lanes.digimon,
@@ -1118,7 +1120,6 @@ export function OrganizedBattleRow({
         minHeight: keepsDigimonSlot ? laneHeight(lanes.digimon, metrics.digimonPadding) : 0,
         display: "flex",
         gap: laneGap(lanes.digimon, size.preferStacked, DIGIMON_GAP_SHARE),
-        justifyContent: centersCards ? "center" : "flex-start",
         alignItems: "center",
         ...({
           "--field-lane-top": `${metrics.digimonPadding.top}px`,
@@ -1140,7 +1141,6 @@ export function OrganizedBattleRow({
       aria-label={supportLabel}
       cardWidth={lanes.support}
       emptySlotCount={supportSlots}
-      centerCards={centersCards}
       edgeClearance={edge(lanes.support, content.supportSources)}
       style={{
         flex: "0 1 auto",
@@ -1150,7 +1150,6 @@ export function OrganizedBattleRow({
             : undefined,
         display: "flex",
         gap: laneGap(lanes.support, size.preferStacked, supportGapShare),
-        justifyContent: centersCards ? "center" : "flex-start",
         alignItems: "center",
         ...({
           "--field-lane-top": `${metrics.supportPadding.top}px`,

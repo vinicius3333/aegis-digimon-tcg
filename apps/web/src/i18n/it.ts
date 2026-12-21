@@ -1461,6 +1461,10 @@ const interfaceMessages = {
   "game.protectionBadge.protectedFromDpReduction": "Protezione DP",
   "game.restriction.protectedFromDeDigivolve": "Protetto da De-Digivolve tramite effetti avversari",
   "game.protectionBadge.protectedFromDeDigivolve": "Protezione De-Digivolve",
+  "settings.fieldCardAlignment": "Allineamento delle carte in campo",
+  "settings.fieldCardAlignmentLeft": "Sinistra",
+  "settings.fieldCardAlignmentCenter": "Centro",
+  "settings.fieldCardAlignmentRight": "Destra",
   "settings.boardScale": "Dimensioni del campo e dei controlli",
   "settings.boardScaleDescription":
     "Ingrandisce carte, pile e controlli. Scorri il campo se necessario. La dimensione del testo resta indipendente.",

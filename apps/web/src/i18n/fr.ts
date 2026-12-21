@@ -1588,6 +1588,10 @@ const interfaceMessages = {
   "game.protectionBadge.protectedFromDpReduction": "Protection DP",
   "game.restriction.protectedFromDeDigivolve": "Protégé de la Dé-digivolution par des effets adverses",
   "game.protectionBadge.protectedFromDeDigivolve": "Protection Dé-digivolution",
+  "settings.fieldCardAlignment": "Alignement des cartes en jeu",
+  "settings.fieldCardAlignmentLeft": "Gauche",
+  "settings.fieldCardAlignmentCenter": "Centre",
+  "settings.fieldCardAlignmentRight": "Droite",
   "settings.boardScale": "Taille du plateau et des commandes",
   "settings.boardScaleDescription":
     "Agrandit les cartes, piles et commandes. Faites défiler le plateau si nécessaire. La taille du texte reste indépendante.",

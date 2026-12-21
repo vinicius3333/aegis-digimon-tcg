@@ -1312,6 +1312,10 @@ export const ptBR: Record<keyof typeof en, string> = {
   "game.protectionBadge.protectedFromDpReduction": "Proteção: DP",
   "game.restriction.protectedFromDeDigivolve": "Protegido contra De-Digivolve por efeitos adversários",
   "game.protectionBadge.protectedFromDeDigivolve": "Proteção: De-Digivolve",
+  "settings.fieldCardAlignment": "Alinhamento das cartas em campo",
+  "settings.fieldCardAlignmentLeft": "Esquerda",
+  "settings.fieldCardAlignmentCenter": "Centro",
+  "settings.fieldCardAlignmentRight": "Direita",
   "settings.boardScale": "Tamanho do tabuleiro e controles",
   "settings.boardScaleDescription":
     "Amplia cartas, pilhas e controles. Role o tabuleiro quando necessário. O tamanho do texto é independente.",

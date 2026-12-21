@@ -20,7 +20,7 @@
 }
 
 .aegis-arena-look__preview {
-  height: 176px;
+  height: 208px;
 }
 
 .aegis-arena-look__art,
@@ -57,7 +57,10 @@
 
 .aegis-arena-look__lane {
   display: flex;
-  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  padding-inline: var(--ds-space-3);
+  justify-content: safe var(--arena-card-alignment, center);
   gap: var(--ds-space-2);
 }
 

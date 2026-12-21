@@ -1299,6 +1299,10 @@ export const en = {
   "game.protectionBadge.protectedFromDpReduction": "DP protection",
   "game.restriction.protectedFromDeDigivolve": "Protected from De-Digivolve by opposing effects",
   "game.protectionBadge.protectedFromDeDigivolve": "De-Digivolve protection",
+  "settings.fieldCardAlignment": "Field card alignment",
+  "settings.fieldCardAlignmentLeft": "Left",
+  "settings.fieldCardAlignmentCenter": "Center",
+  "settings.fieldCardAlignmentRight": "Right",
   "settings.boardScale": "Board and controls size",
   "settings.boardScaleDescription":
     "Enlarges cards, piles and match controls. Scroll the board when extra space is needed. Text size stays independent.",

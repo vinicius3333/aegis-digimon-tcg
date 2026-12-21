@@ -1540,6 +1540,10 @@ const interfaceMessages = {
   "game.protectionBadge.protectedFromDpReduction": "DP 보호",
   "game.restriction.protectedFromDeDigivolve": "상대의 효과로 퇴화하지 않음",
   "game.protectionBadge.protectedFromDeDigivolve": "퇴화 내성",
+  "settings.fieldCardAlignment": "필드 카드 정렬",
+  "settings.fieldCardAlignmentLeft": "왼쪽",
+  "settings.fieldCardAlignmentCenter": "가운데",
+  "settings.fieldCardAlignmentRight": "오른쪽",
   "settings.boardScale": "게임판 및 조작 크기",
   "settings.boardScaleDescription":
     "카드, 더미 및 조작 버튼을 확대합니다. 필요하면 게임판을 스크롤하세요. 글자 크기는 별도로 설정됩니다.",

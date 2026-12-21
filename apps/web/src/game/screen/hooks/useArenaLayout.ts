@@ -83,7 +83,7 @@ export function useArenaLayout(): ArenaLayout {
   const largeDesktop = useMediaQuery("(min-width: 2560px) and (min-height: 1600px)");
   const compactArena = useMediaQuery("(height < 950px)");
   const tightArena = useMediaQuery("(height < 875px)");
-  const stackedTwoLanes = organized && battleLanes === BattleLanes.Two && !compactArena;
+  const twoLaneField = organized && battleLanes === BattleLanes.Two;
   // Just above the phone layout, full-size hand cards leave the field too short for both battle rows.
   const shortDock = useMediaQuery("(min-height: 520px) and (max-height: 559px) and (orientation: landscape)");
   const landscapePhone = useMediaQuery(LANDSCAPE_PHONE_QUERY);
@@ -181,7 +181,7 @@ export function useArenaLayout(): ArenaLayout {
         ? 76
         : compactPiles
           ? HAND_CARD_WIDTH_COMPACT
-          : tightArena || (stackedTwoLanes && !largeDesktop)
+          : tightArena || (twoLaneField && !largeDesktop)
             ? 112
             : spaciousDesktop
               ? 156

@@ -1562,6 +1562,10 @@ const interfaceMessages = {
   "game.protectionBadge.protectedFromDpReduction": "Perlindungan DP",
   "game.restriction.protectedFromDeDigivolve": "Terlindungi dari De-Digivolve oleh efek lawan",
   "game.protectionBadge.protectedFromDeDigivolve": "Perlindungan De-Digivolve",
+  "settings.fieldCardAlignment": "Perataan kartu di arena",
+  "settings.fieldCardAlignmentLeft": "Kiri",
+  "settings.fieldCardAlignmentCenter": "Tengah",
+  "settings.fieldCardAlignmentRight": "Kanan",
   "settings.boardScale": "Ukuran papan dan kontrol",
   "settings.boardScaleDescription":
     "Memperbesar kartu, tumpukan dan kontrol. Gulir papan bila perlu. Ukuran teks tetap terpisah.",
