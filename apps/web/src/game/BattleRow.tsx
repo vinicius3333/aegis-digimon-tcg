@@ -110,12 +110,26 @@ export function BattleRow({
           : next,
       );
     }
-    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measure);
+    let awaitingAnimations = false;
+    function measureAfterAnimations() {
+      measure();
+      const running = (row!.getAnimations?.({ subtree: true }) ?? []).filter(
+        (animation) =>
+          animation.playState === "running" && animation.effect?.getTiming().iterations !== Number.POSITIVE_INFINITY,
+      );
+      if (awaitingAnimations || running.length === 0) return;
+      awaitingAnimations = true;
+      void Promise.allSettled(running.map((animation) => animation.finished)).then(() => {
+        awaitingAnimations = false;
+        measureRef.current?.();
+      });
+    }
+    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measureAfterAnimations);
     const observeChildren = () => {
       observer?.disconnect();
       observer?.observe(row);
       for (const child of row.children) observer?.observe(child);
-      measure();
+      measureAfterAnimations();
     };
     // Set up once rather than on every render: a crowded board re-rendered every
     // lane's observers and listeners on each state change. Cards entering or
@@ -123,7 +137,7 @@ export function BattleRow({
     const childObserver = typeof MutationObserver === "undefined" ? undefined : new MutationObserver(observeChildren);
     childObserver?.observe(row, { childList: true });
     observeChildren();
-    measureRef.current = measure;
+    measureRef.current = measureAfterAnimations;
     row.addEventListener("scroll", measure, { passive: true });
     // The classic row animates suspension margins, which ResizeObserver cannot see.
     row.addEventListener("transitionend", measure);
