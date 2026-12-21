@@ -21,15 +21,19 @@ type ClockRow = {
  * A match with no phase — the legacy single-elimination bracket, which predates phases — reports
  * `phaseKind: null`, and the caller's structure fallback decides for it, exactly as before.
  */
-export async function matchClockContext(db: Queryable, matchId: string): Promise<MatchClockContext | undefined> {
+export async function matchClockContext(
+  db: Queryable,
+  subject: string | { seriesId: string },
+): Promise<MatchClockContext | undefined> {
+  const byMatch = typeof subject === "string";
   const row = (
     await db.query<ClockRow>(
       `SELECT t.structure, p.kind phase_kind, p.planned_rounds, p.round_offset, m.round
        FROM tournament_matches m
        JOIN tournaments t ON t.id = m.tournament_id
        LEFT JOIN tournament_phases p ON p.id = m.phase_id
-       WHERE m.id=$1`,
-      [matchId],
+       ${byMatch ? "WHERE m.id=$1" : "JOIN match_series s ON s.tournament_match_id=m.id WHERE s.id=$1"}`,
+      [byMatch ? subject : subject.seriesId],
     )
   ).rows[0];
   if (!row) return undefined;

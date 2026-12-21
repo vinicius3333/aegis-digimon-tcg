@@ -91,11 +91,11 @@ describe("VictoryGreymon evolution and reuse", () => {
     expect(s.perm("base").stack.map((c) => c.cardId)).toEqual(["BT1-009", "BT1-020"]);
     expect(s.state.memory).toBe(0);
   });
-  it("uses the exact deleted card at no memory cost and does not consume another copy", async () => {
+  it.each(["BT1-009", "EX14-067"])("uses the exact deleted copy for free with %s", async (support) => {
     const s = setupEngine(
       {
         0: {
-          battleArea: [{ card: "EX14-012", as: "source" }, { card: "BT1-009" }],
+          battleArea: [{ card: "EX14-012", as: "source" }, { card: support }],
           trash: [{ card: "EX14-012", as: "other" }],
         },
         1: { battleArea: [{ card: "BT1-009" }] },
@@ -359,7 +359,12 @@ describe("VictoryGreymon costs and turn duration", () => {
 });
 
 describe("VictoryGreymon checked-card lifecycle", () => {
-  it.each([true, false])("resolves the actually checked copy through a real attack (use: %s)", async (use) => {
+  it.each([
+    { support: "BT1-009", accept: true, use: true },
+    { support: "BT1-009", accept: false, use: false },
+    { support: "EX14-067", accept: true, use: true },
+    { support: "BT1-086", accept: true, use: false },
+  ])("resolves the checked copy with $support (use: $use)", async ({ support, use, accept }) => {
     const preferInstanceIds: string[] = [];
     const declinePrompts = ["Arts Digivolve"];
     const s = setupEngine(
@@ -371,7 +376,7 @@ describe("VictoryGreymon checked-card lifecycle", () => {
           ],
         },
         1: {
-          battleArea: [{ card: "BT1-009" }],
+          battleArea: [{ card: support }],
           security: [
             { card: "EX14-012", as: "checked" },
             { card: "EX14-012", as: "remaining" },
@@ -381,8 +386,8 @@ describe("VictoryGreymon checked-card lifecycle", () => {
       },
       {
         autoSelectCards: true,
-        autoAcceptOptional: use,
-        autoDeclineOptional: !use,
+        autoAcceptOptional: accept,
+        autoDeclineOptional: !accept,
         declinePrompts,
         preferInstanceIds,
       },

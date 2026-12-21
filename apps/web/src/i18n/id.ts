@@ -1338,6 +1338,9 @@ const interfaceMessages = {
   "game.guestApproval.declined": "Tuan rumah menolak permintaan Anda untuk bergabung ke ruangan ini.",
   "game.guestApproval.hostLeftTitle": "Ruangan ditutup",
   "game.guestApproval.hostLeft": "Tuan rumah keluar dari ruangan sebelum pertandingan dimulai.",
+  "game.tournamentDeadlineTitle": "Waktu habis",
+  "game.tournamentDeadline":
+    "Perpanjangan waktu berakhir. Game ini tidak dihitung dalam skor. Lihat hasil resmi di halaman turnamen.",
   "game.tournamentCancelledTitle": "Turnamen dibatalkan",
   "game.tournamentCancelled": "Penyelenggara membatalkan turnamen ini, jadi permainan ini berakhir tanpa hasil.",
   "lobby.turnOrder.label": "Urutan giliran",
@@ -2278,6 +2281,7 @@ const interfaceMessages = {
   "tournaments.matchState.awaitingPlayers": "Menunggu pemain",
   "tournaments.matchState.playing": "Sedang bermain",
   "tournaments.matchState.overtime": "Overtime",
+  "tournaments.matchState.needsOrganizerDecision": "Menunggu keputusan penyelenggara",
   "tournaments.matchState.resolved": "Sudah diputuskan",
   "tournaments.restriction.restricted": "Terbatas",
   "tournaments.restriction.banned": "Dilarang",

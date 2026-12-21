@@ -1,3 +1,4 @@
+import { MyMatchPanel } from "@/tournaments/MyMatchPanel";
 import { getSealedConfiguration } from "@aegis/shared/sealed/getSealedConfiguration";
 import { TournamentRegisteredDeck } from "@/tournaments/TournamentRegisteredDeck";
 import { TournamentRuntimeControls } from "@/tournaments/TournamentRuntimeControls";
@@ -1429,4 +1430,48 @@ it("identifies sealed pools while retaining the current Swiss format details", a
   expect(screen.getByText("Swiss rounds")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "What does Card pool mean?" }));
   expect(await screen.findByText("Choose exactly 40 main cards and up to 5 eggs.")).toBeTruthy();
+});
+
+it("shows a tied elimination match awaiting a ruling in both player and history views", () => {
+  const detail: TournamentDetailPayload = {
+    ...DETAIL,
+    matches: [
+      {
+        id: "semifinal",
+        round: 5,
+        position: 0,
+        player0AccountId: "acc-player",
+        player1AccountId: "acc-other",
+        winnerAccountId: null,
+        status: "pending",
+      },
+    ],
+    series: [
+      {
+        matchId: "semifinal",
+        seriesId: "series",
+        status: "resolved",
+        needsOrganizerDecision: true,
+        participant0Id: "acc-player",
+        participant1Id: "acc-other",
+        wins0: 0,
+        wins1: 0,
+        currentGameIndex: null,
+        joinDeadlineAt: 1000,
+        seriesDeadlineAt: 2000,
+        winnerParticipantId: null,
+        presentAt: [10, 20],
+      },
+    ],
+  };
+  render(
+    <I18nProvider>
+      <MyMatchPanel detail={detail} accountId="acc-player" onJoinGame={vi.fn<() => void>()} />
+      <TournamentMatchHistory detail={detail} />
+    </I18nProvider>,
+  );
+  expect(screen.getAllByText("Awaiting organizer decision")).toHaveLength(2);
+  expect(screen.queryByText("Coming up")).toBeNull();
+  expect(screen.queryByText("Decided")).toBeNull();
+  expect(screen.queryByRole("button")).toBeNull();
 });

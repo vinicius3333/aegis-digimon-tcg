@@ -1243,6 +1243,7 @@ function toScoreView(match: MatchDetails, series: SeriesRecord | undefined): Ser
     matchId: match.matchId,
     seriesId: series?.id ?? null,
     status: matchStatusOf(match, series),
+    ...(series?.status === "needs_organizer_decision" ? { needsOrganizerDecision: true } : {}),
     participantIds: series?.participantIds ?? match.participantIds,
     winnerSeat: series?.officialResult === "participant0" ? 0 : series?.officialResult === "participant1" ? 1 : null,
     participant0Id: match.participantAccountIds[0],

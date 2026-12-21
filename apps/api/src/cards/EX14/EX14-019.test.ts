@@ -112,3 +112,34 @@ it("uses the revealed security copy for free", async () => {
   expect(s.state.players[1]!.battleArea).toHaveLength(0);
   expect(s.state.memory).toBe(9);
 });
+
+it("uses Zeed Cannon from security with only a yellow TERMINAL Tamer", async () => {
+  const s = prepare({
+    0: { deck: ["BT1-009", "BT1-009"], battleArea: [{ card: "BT1-009", as: "attacker", under: ["BT1-010"] }] },
+    1: { battleArea: ["EX14-069"], security: ["EX14-019"] },
+  });
+  const turn = s.engine.runOneTurn();
+  await advance(s.engine).waitForMainPhase(0);
+  expect(
+    s.engine.applyIntent(0, {
+      type: "attack",
+      attackerPermanentId: s.perm("attacker").permanentId,
+      target: { kind: "player" },
+    }),
+  ).toEqual({ ok: true });
+  await settle(() => s.events.some((event) => event.kind === "attackEnded") && !s.state.pendingDecision);
+  expect(s.state.players[0]!.deck.at(-1)?.instanceId).toBe(s.inst("attacker").instanceId);
+  expect(s.state.players[0]!.trash.map((card) => card.cardId)).toEqual(["BT1-010"]);
+  s.engine.applyIntent(0, { type: "surrender" });
+  await turn;
+});
+
+it("uses Zeed Cannon on deletion with only a yellow TERMINAL Tamer", async () => {
+  const s = prepare({
+    0: { battleArea: [{ card: "EX14-019", as: "zeed" }, "EX14-069"] },
+    1: { battleArea: [{ card: "BT1-009", as: "target" }] },
+  });
+  await s.ready();
+  await advance(s.engine).verb.deletePermanent([s.perm("zeed").permanentId]);
+  expect(s.state.players[1]!.deck.at(-1)?.instanceId).toBe(s.inst("target").instanceId);
+});

@@ -1,8 +1,9 @@
 import { buildTournamentRules } from "#api/tournaments/rules/buildTournamentRules";
+import type { closeExpiredTournamentRoom } from "#api/tournaments/lifecycle/closeExpiredTournamentRoom";
 import { LIVE_GAME_GRACE_MS } from "#api/tournaments/rules/liveGameGraceMs";
 import { randomUUID } from "node:crypto";
 import type { TournamentRules, TournamentStructure } from "@aegis/shared";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AccountStore } from "../../accounts/AccountStore.js";
 import { createMemoryPool } from "../../db/memoryPool.fixture.js";
 import type { Pool } from "pg";
@@ -387,6 +388,45 @@ describe("the attendance ladder", () => {
     const pending = await fixture.queue.pending(GAME_LOSS_AT);
     expect(pending.map((row) => row.id)).toEqual([rung.id]);
     expect(pending[0]?.leaseExpiresAt).toBeNull();
+  });
+});
+
+describe("Top Cut after Swiss rounds", () => {
+  beforeEach(async () => {
+    const phaseId = randomUUID();
+    await fixture.accounts.pool.query(
+      "INSERT INTO tournament_phases (id,tournament_id,kind,phase_order,status,planned_rounds,created_at) VALUES ($1,$2,'top_cut',2,'running',2,$3)",
+      [phaseId, fixture.tournamentId, PUBLISHED_AT],
+    );
+    await fixture.accounts.pool.query("UPDATE tournament_matches SET phase_id=$1 WHERE id=$2", [
+      phaseId,
+      fixture.matchId,
+    ]);
+  });
+
+  it("leaves a tied semifinal to the organizer and closes only the game voided after overtime", async () => {
+    const closeRoom = vi.fn<typeof closeExpiredTournamentRoom>().mockResolvedValue(undefined);
+    const scheduler = new DeadlineScheduler(fixture.accounts, fixture.series, fixture.queue, closeRoom);
+    await arrive(fixture.alice, PUBLISHED_AT, 1);
+    await arrive(fixture.bob, PUBLISHED_AT + 1_000, 1);
+    const series = (await fixture.series.seriesForMatch(fixture.matchId))!;
+    const gameId = await startPlaying(series.id, "semifinal", PUBLISHED_AT + 2_000);
+    await scheduler.processDueDeadlines(series.seriesDeadlineAt!);
+    expect(closeRoom).not.toHaveBeenCalled();
+    await scheduler.processDueDeadlines(series.seriesDeadlineAt! + LIVE_GAME_GRACE_MS);
+    const parked = await fixture.series.series(series.id);
+    expect(parked).toMatchObject({ status: "needs_organizer_decision", officialResult: null });
+    expect(parked?.games[0]).toMatchObject({ status: "voided", resultReason: "series_deadline" });
+    expect(closeRoom).toHaveBeenCalledExactlyOnceWith({ gameId, roomId: "semifinal" });
+    expect(await fixture.series.scoreViews(fixture.tournamentId)).toMatchObject([{ needsOrganizerDecision: true }]);
+  });
+
+  it("requires a decision when neither semifinalist arrives", async () => {
+    await publishRound();
+    await fixture.scheduler.processDueDeadlines(GAME_LOSS_AT);
+    await fixture.scheduler.processDueDeadlines(MATCH_LOSS_AT);
+    expect(await resultOf("join_match_loss")).toBe("double_no_show_needs_organizer_decision");
+    expect((await fixture.series.seriesForMatch(fixture.matchId))?.officialResult).toBeNull();
   });
 });
 

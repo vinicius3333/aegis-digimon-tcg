@@ -175,6 +175,7 @@ import { GUEST_APPROVAL_CHANNEL } from "@aegis/shared/protocol/GuestApprovalMess
 import { PrivateTurnOrder } from "@aegis/shared/protocol/PrivateTurnOrder";
 import { getPrivateTurnOrderEntry } from "@aegis/shared/protocol/getPrivateTurnOrderEntry";
 import { GUEST_DECLINED_CLOSE_CODE, HOST_LEFT_CLOSE_CODE } from "@aegis/shared/protocol/closeCodes";
+import { TOURNAMENT_DEADLINE_CLOSE_CODE } from "@aegis/shared/protocol/tournamentDeadlineCloseCode";
 import { TOURNAMENT_CANCELLED_CLOSE_CODE } from "@aegis/shared/protocol/tournamentCancelledCloseCode";
 import { REMATCH_BEST_OF } from "@aegis/shared/protocol/RematchStatus";
 import { parsePresentationReport } from "./presentationReport.js";
@@ -4306,6 +4307,17 @@ export class AegisRoom extends Room<{
     void this.disconnect(MATCH_EXPIRED_CLOSE_CODE).catch((error: unknown) =>
       this.debugError("[AegisRoom] failed to close an expired match", error),
     );
+  }
+
+  closeForTournamentDeadline(gameId: string): boolean {
+    if (!this.tournamentGameId || this.tournamentGameId !== gameId || this.state.gameOver) {
+      return false;
+    }
+    this.matchLimitInterval?.clear();
+    void this.disconnect(TOURNAMENT_DEADLINE_CLOSE_CODE).catch((error: unknown) =>
+      this.debugError("[AegisRoom] failed to close an expired tournament game", error),
+    );
+    return true;
   }
 
   closeForCancelledTournament(): boolean {

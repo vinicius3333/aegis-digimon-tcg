@@ -2,7 +2,9 @@ import { LIVE_GAME_GRACE_MS } from "#api/tournaments/rules/liveGameGraceMs";
 import { randomUUID } from "node:crypto";
 import type { TournamentRules } from "@aegis/shared";
 import type { AccountStore, Tournament } from "../../accounts/AccountStore.js";
-import type { Queryable } from "../../db/migrator.js";
+import { playsScoredRounds } from "@aegis/shared/tournaments/playsScoredRounds";
+import type { MatchClockContext } from "#api/tournaments/rules/clocks";
+import type { closeExpiredTournamentRoom } from "#api/tournaments/lifecycle/closeExpiredTournamentRoom";
 import { log, logError } from "../../logger.js";
 import { appendTournamentEvent } from "../audit/index.js";
 import { seriesDurationFor } from "../rules/clocks.js";
@@ -111,6 +113,7 @@ export class DeadlineScheduler {
     private readonly accounts: AccountStore,
     private readonly series: SeriesStore,
     queue?: DeadlineQueue,
+    private readonly closeExpiredRoom?: typeof closeExpiredTournamentRoom,
   ) {
     this.queue = queue ?? new DeadlineQueue(accounts);
   }
@@ -319,9 +322,13 @@ export class DeadlineScheduler {
    * snapshot's timeout policy, and an elimination tie reaches nobody — it parks for a judge.
    */
   private async runSeriesDeadline(deadline: DeadlineRecord, tournament: Tournament, now: number): Promise<Outcome> {
+    const clock = await matchClockContext(this.accounts.pool, { seriesId: deadline.subjectId });
+    if (!clock) {
+      return TERMINAL("skipped_subject_missing");
+    }
     const resolved = await this.series.resolveSeriesByDeadline({
       seriesId: deadline.subjectId,
-      policy: timeoutPolicyOf(tournament),
+      policy: getTimeoutPolicy({ tournament, clock }),
       commandId: deadline.id,
       now,
       liveGameGraceMs: LIVE_GAME_GRACE_MS,
@@ -334,6 +341,11 @@ export class DeadlineScheduler {
         : TERMINAL("skipped_subject_missing");
     if (resolved.value.status === "overtime" && resolved.value.seriesDeadlineAt !== null)
       return POSTPONE("postponed_game_in_progress", resolved.value.seriesDeadlineAt + LIVE_GAME_GRACE_MS);
+    for (const game of resolved.value.games) {
+      if (game.status === "voided" && game.resultReason === "series_deadline" && game.roomId) {
+        await this.closeExpiredRoom?.({ gameId: game.id, roomId: game.roomId });
+      }
+    }
     return TERMINAL(this.reportSeries(deadline, resolved.value, "series_resolved", "series_needs_organizer_decision"));
   }
 
@@ -368,12 +380,16 @@ export class DeadlineScheduler {
     const absent = absentSeats(presence.presentAt, alwaysPresent);
     if (absent.length === 0) return TERMINAL("cancelled_both_present");
 
+    const clock = await matchClockContext(this.accounts.pool, deadline.subjectId);
+    if (!clock) {
+      return TERMINAL("skipped_subject_missing");
+    }
     const base = presence.joinDeadlineAt - rules.attendance.joinGraceMs;
     const command = {
       tournamentId: tournament.id,
       matchId: deadline.subjectId,
       winsRequired: rules.match.winsRequired,
-      seriesDurationMs: await seriesDurationOf(this.accounts.pool, rules, deadline.subjectId),
+      seriesDurationMs: seriesDurationFor(rules, clock),
       expectedAbsentSeats: absent,
       alwaysPresentSeats: alwaysPresent,
       commandId: deadline.id,
@@ -391,7 +407,7 @@ export class DeadlineScheduler {
           base,
           now,
         })
-      : this.runMatchLossRung(tournament, command, absent, presence.participantAccountIds);
+      : this.runMatchLossRung(getTimeoutPolicy({ tournament, clock }), command, absent, presence.participantAccountIds);
   }
 
   /**
@@ -447,13 +463,13 @@ export class DeadlineScheduler {
 
   /** The last rung: the absentee forfeits the confrontation, or two empty seats end it by policy. */
   private async runMatchLossRung(
-    tournament: Tournament,
+    policy: SeriesTimeoutPolicy,
     command: AdministrativeInput,
     absent: readonly (0 | 1)[],
     participantAccountIds: readonly (string | null)[],
   ): Promise<Outcome> {
     if (absent.length === 2) {
-      const { reason, ...outcome } = doubleNoShowOutcome(timeoutPolicyOf(tournament));
+      const { reason, ...outcome } = doubleNoShowOutcome(policy);
       const resolved = await this.series.resolveSeriesAdministratively({ ...command, outcome, reason });
       if (!resolved.ok)
         return resolved.reason === "presence_changed"
@@ -557,16 +573,12 @@ function firstRung(rules: TournamentRules, base: number): { kind: DeadlineKind; 
     : { kind: "join_game_loss", dueAt: base + rules.attendance.gameLossAtMs };
 }
 
-/**
- * Which timeout rules govern this event's confrontations.
- *
- * Read off the tournament's structure, which is as far as this slice can see: distinguishing a Top
- * Cut round from the Swiss rounds that preceded it needs the phase layer, which lands with Top Cut
- * itself. A single-elimination event is elimination throughout, and that is the case where getting
- * it wrong would matter most — it is the one that must never be settled by a coin.
- */
-function timeoutPolicyOf(tournament: Tournament): SeriesTimeoutPolicy {
-  if (tournament.structure === "single_elimination" || !tournament.rules) return { kind: "elimination" };
+type TimeoutPolicyParams = { tournament: Tournament; clock: MatchClockContext };
+
+function getTimeoutPolicy({ tournament, clock }: TimeoutPolicyParams): SeriesTimeoutPolicy {
+  if (!tournament.rules || !playsScoredRounds(clock.phaseKind ?? clock.structure)) {
+    return { kind: "elimination" };
+  }
   return { kind: "swiss", onTie: tournament.rules.timeout.swiss };
 }
 
@@ -592,23 +604,6 @@ function doubleNoShowOutcome(policy: SeriesTimeoutPolicy): {
   if (policy.onTie === "double_loss")
     return { status: "resolved", officialResult: "double_loss", reason: "double_no_show_double_loss" };
   return { status: "resolved", officialResult: "draw", reason: "double_no_show_draw" };
-}
-
-/**
- * The clock an administratively created series runs on, chosen by the match's PHASE.
- *
- * A confrontation that has to be created by a deadline — a double no-show has no presence to have
- * started one — must run under the same clock the players would have started it under. Reading the
- * phase is what makes a Top Cut match 55 minutes and the final untimed instead of everything
- * silently taking the Swiss round clock.
- *
- * A match that cannot be read at all falls back to the base round duration: the caller is about to
- * refuse the row as a missing subject anyway, and inventing an untimed series in the meantime would
- * be the worse guess.
- */
-async function seriesDurationOf(db: Queryable, rules: TournamentRules, matchId: string): Promise<number | null> {
-  const clock = await matchClockContext(db, matchId);
-  return clock ? seriesDurationFor(rules, clock) : rules.match.swissDurationMs;
 }
 
 function context(deadline: DeadlineRecord): Record<string, unknown> {
