@@ -124,39 +124,43 @@ export function PublicProfileEditor({ accountId }: PublicProfileEditorParams) {
               </label>
               <fieldset className="profile-public__banner">
                 <legend>{t("publicProfile.bannerLabel")}</legend>
-                <span>{editor.favoriteCardId ? getCardName(editor.favoriteCardId) : t("publicProfile.noBanner")}</span>
-                <label>
-                  {t("publicProfile.bannerSource")}
-                  <select
-                    disabled={busy}
-                    value={editor.sourceDeckId ?? ""}
-                    onChange={(event) => setEditor({ ...editor, sourceDeckId: event.target.value })}
-                  >
-                    {editor.decks.map((deck) => (
-                      <option key={deck.id} value={deck.id}>
-                        {deck.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={busy || !editor.sourceDeckId}
-                  onClick={() => editor.sourceDeckId && openPicker(editor.sourceDeckId)}
-                >
-                  {t("publicProfile.chooseBanner")}
-                </Button>
-                {editor.favoriteCardId ? (
+                <span className="profile-public__current">
+                  {editor.favoriteCardId ? getCardName(editor.favoriteCardId) : t("publicProfile.noBanner")}
+                </span>
+                <div className="profile-public__banner-actions">
+                  <label>
+                    {t("publicProfile.bannerSource")}
+                    <select
+                      disabled={busy}
+                      value={editor.sourceDeckId ?? ""}
+                      onChange={(event) => setEditor({ ...editor, sourceDeckId: event.target.value })}
+                    >
+                      {editor.decks.map((deck) => (
+                        <option key={deck.id} value={deck.id}>
+                          {deck.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
                   <Button
                     size="sm"
-                    variant="ghost"
-                    disabled={busy}
-                    onClick={() => void saveCustomization(editor, { favoriteCardId: null })}
+                    variant="secondary"
+                    disabled={busy || !editor.sourceDeckId}
+                    onClick={() => editor.sourceDeckId && openPicker(editor.sourceDeckId)}
                   >
-                    {t("publicProfile.clearBanner")}
+                    {t("publicProfile.chooseBanner")}
                   </Button>
-                ) : null}
+                  {editor.favoriteCardId ? (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={busy}
+                      onClick={() => void saveCustomization(editor, { favoriteCardId: null })}
+                    >
+                      {t("publicProfile.clearBanner")}
+                    </Button>
+                  ) : null}
+                </div>
               </fieldset>
             </div>
           )}
