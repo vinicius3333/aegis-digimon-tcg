@@ -74,3 +74,25 @@ describe("tournament player notifications", () => {
     expect(screen.getByRole("button").textContent).toContain("Round 2 of AEGIS CUP is ready. Join your table now.");
   });
 });
+
+describe("community deck notifications", () => {
+  it("tells the owner who commented on their deck and what they said", () => {
+    renderItem({
+      id: 5,
+      kind: "public_deck_comment",
+      payload: {
+        publicDeckId: "00000000-0000-4000-8000-000000000000",
+        deckName: "Royal Knights",
+        commenterId: "reader",
+        commenterName: "Reader",
+        excerpt: "Great curve!",
+      },
+      createdAt,
+      readAt: null,
+    });
+
+    const text = screen.getByRole("button").textContent;
+    expect(text).toContain("Reader commented on your deck Royal Knights.");
+    expect(text).toContain("Great curve!");
+  });
+});

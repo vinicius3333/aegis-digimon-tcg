@@ -2909,6 +2909,7 @@ const interfaceMessages = {
   "community.comments.notAllowed": "Komentar ini berisi kata yang tidak diizinkan.",
   "community.comments.tooMany": "Anda berkomentar terlalu cepat. Tunggu sebentar lalu coba lagi.",
   "community.comments.error": "Komentar tidak dapat disimpan. Coba lagi.",
+  "community.comments.notification": "{name} mengomentari deck Anda {deck}.",
   "community.playerDecks": "Deck publik",
   "community.playerNoDecks": "Pemain ini belum punya deck publik.",
   "community.playerNotFound": "Pemain ini tidak ditemukan.",

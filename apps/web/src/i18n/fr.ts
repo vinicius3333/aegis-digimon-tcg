@@ -2956,6 +2956,7 @@ const interfaceMessages = {
   "community.comments.notAllowed": "Ce commentaire contient des mots interdits.",
   "community.comments.tooMany": "Vous commentez trop vite. Patientez un instant puis réessayez.",
   "community.comments.error": "Impossible d'enregistrer le commentaire. Réessayez.",
+  "community.comments.notification": "{name} a commenté votre deck {deck}.",
   "community.playerDecks": "Decks publics",
   "community.playerNoDecks": "Ce joueur n'a pas encore de deck public.",
   "community.playerNotFound": "Ce joueur est introuvable.",

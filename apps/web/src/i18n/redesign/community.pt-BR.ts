@@ -66,6 +66,7 @@ export const communityPtBR: Record<keyof typeof communityEn, string> = {
   "community.comments.notAllowed": "Este comentário contém palavras não permitidas.",
   "community.comments.tooMany": "Você está comentando rápido demais. Espere um pouco e tente de novo.",
   "community.comments.error": "Não foi possível salvar o comentário. Tente de novo.",
+  "community.comments.notification": "{name} comentou no seu deck {deck}.",
   "community.playerDecks": "Decks públicos",
   "community.playerNoDecks": "Este jogador ainda não tem decks públicos.",
   "community.playerNotFound": "Não encontramos este jogador.",

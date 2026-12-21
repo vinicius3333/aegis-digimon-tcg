@@ -2866,6 +2866,7 @@ const interfaceMessages = {
   "community.comments.notAllowed": "이 댓글에는 허용되지 않는 단어가 있습니다.",
   "community.comments.tooMany": "댓글을 너무 빠르게 작성하고 있습니다. 잠시 후 다시 시도하세요.",
   "community.comments.error": "댓글을 저장하지 못했습니다. 다시 시도하세요.",
+  "community.comments.notification": "{name}님이 내 덱 {deck}에 댓글을 남겼습니다.",
   "community.playerDecks": "공개 덱",
   "community.playerNoDecks": "이 플레이어는 아직 공개 덱이 없습니다.",
   "community.playerNotFound": "이 플레이어를 찾을 수 없습니다.",

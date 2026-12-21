@@ -2962,6 +2962,7 @@ const interfaceMessages = {
   "community.comments.notAllowed": "Dieser Kommentar enthält nicht erlaubte Wörter.",
   "community.comments.tooMany": "Sie kommentieren zu schnell. Warten Sie kurz und versuchen Sie es erneut.",
   "community.comments.error": "Der Kommentar konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+  "community.comments.notification": "{name} hat Ihr Deck {deck} kommentiert.",
   "community.playerDecks": "Öffentliche Decks",
   "community.playerNoDecks": "Dieser Spieler hat noch keine öffentlichen Decks.",
   "community.playerNotFound": "Dieser Spieler wurde nicht gefunden.",
