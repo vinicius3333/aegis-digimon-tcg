@@ -4,6 +4,7 @@ type Params = {
   title: string;
   description: string;
   imagePath: string;
+  themeColor?: string;
 };
 
 export const SITE_NAME = "Aegis";
@@ -12,7 +13,7 @@ export const SITE_DESCRIPTION = "Play the Digimon Card Game online. Build decks,
 
 export const SITE_IMAGE_PATH = "/branding/aegis-app-icon-512.png";
 
-export function buildLinkPreviewPage({ origin, path, title, description, imagePath }: Params): string {
+export function buildLinkPreviewPage({ origin, path, title, description, imagePath, themeColor }: Params): string {
   const url = escapeHtmlAttribute(new URL(path, origin).href);
   const image = escapeHtmlAttribute(new URL(imagePath, origin).href);
   const safeTitle = escapeHtmlAttribute(title);
@@ -34,7 +35,7 @@ export function buildLinkPreviewPage({ origin, path, title, description, imagePa
 <meta name="twitter:title" content="${safeTitle}">
 <meta name="twitter:description" content="${safeDescription}">
 <meta name="twitter:image" content="${image}">
-</head>
+${themeColor ? `<meta name="theme-color" content="${escapeHtmlAttribute(themeColor)}">\n` : ""}</head>
 <body>
 <a href="${url}">${safeTitle}</a>
 </body>

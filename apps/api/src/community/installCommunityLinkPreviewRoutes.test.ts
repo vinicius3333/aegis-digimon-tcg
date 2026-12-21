@@ -81,7 +81,13 @@ describe("public deck link preview", () => {
     expect(response.headers.get("content-type")).toContain("text/html");
     expect(response.headers.get("cache-control")).toBe("private, max-age=300");
     expect(html).toContain('<meta property="og:title" content="Jesmon Blitz by Author">');
-    expect(html).toMatch(/<meta property="og:description" content="[^"]+ deck by Author\. Standard legal\. 0 likes/);
+    const description = /<meta property="og:description" content="([^"]+)">/.exec(html)?.[1] ?? "";
+    const lines = description.split("\n");
+    expect(lines[0]).toMatch(/^[A-Za-z/]+ deck · Standard legal · 50 cards \+ \d+ eggs?$/);
+    expect(lines[1]).toMatch(/^Key Digimon: [^,]+(, [^,]+){0,2}$/);
+    expect(lines[2]).toMatch(/^\d+ Digimon · \d+ Tamers? · \d+ Options?$/);
+    expect(lines.at(-1)).toBe("0 likes · 0 copies");
+    expect(html).toMatch(/<meta name="theme-color" content="#[0-9a-f]{6}">/);
     expect(html).toContain(`<link rel="canonical" href="${WEB_ORIGIN}/community/decks/${id}">`);
     expect(html).toMatch(
       new RegExp(`<meta property="og:image" content="${WEB_ORIGIN}/assets/card-images/[^"]+\\.webp\\?v=[^"]+">`),
@@ -128,8 +134,36 @@ describe("public player link preview", () => {
     await publishDeck(author, "Jesmon Blitz");
     const { html } = await readPreview(`/community/players/${author.id}`);
     expect(html).toContain('<meta property="og:title" content="Tamer on Aegis">');
-    expect(html).toContain('<meta property="og:description" content="Tamer shares 1 public deck on Aegis.">');
+    const description = /<meta property="og:description" content="([^"]+)">/.exec(html)?.[1] ?? "";
+    expect(description.split("\n")).toEqual([
+      "1 public deck · 0 likes · 0 copies",
+      expect.stringMatching(/^Member since \w+ \d{4}$/),
+    ]);
     expect(html).toMatch(new RegExp(`<meta property="og:image" content="${WEB_ORIGIN}/assets/card-images/`));
+  });
+
+  it("adds the showcase, public stats, and ranked reward, and uses the banner card", async () => {
+    const author = await signIn("Tamer");
+    const deckId = await publishDeck(author, "Jesmon Blitz");
+    await store.pool.query("UPDATE accounts SET showcase_deck_id=$2, favorite_card_id='BT4-104' WHERE id=$1", [
+      author.id,
+      deckId,
+    ]);
+    await store.pool.query("INSERT INTO ranked_seasons (id, starts_at, ends_at) VALUES (1, 0, 1000)");
+    await store.pool.query(
+      "INSERT INTO ranked_rewards (season_id,account_id,tier,equipped,granted_at) VALUES (1,$1,'gold',true,1)",
+      [author.id],
+    );
+    const { html } = await readPreview(`/community/players/${author.id}`);
+    const description = /<meta property="og:description" content="([^"]+)">/.exec(html)?.[1] ?? "";
+    expect(description).toContain("1 public deck · 0 likes · 0 copies");
+    expect(description).toContain("Showcase: Jesmon Blitz");
+    expect(description).toContain("Ranked season reward: Gold");
+    expect(description).not.toContain("win rate");
+    expect(html).toContain('<meta name="theme-color" content="#e8c15a">');
+    expect(html).toMatch(
+      new RegExp(`<meta property="og:image" content="${WEB_ORIGIN}/assets/card-images/BT4-104\\.webp`),
+    );
   });
 
   it("uses an uploaded or linked avatar as an absolute image url", async () => {
