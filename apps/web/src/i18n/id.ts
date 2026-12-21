@@ -14,6 +14,7 @@ import { tournamentSpectatorsId } from "@/i18n/tournamentSpectators.id";
 import { publicReplaysId } from "@/i18n/publicReplays.id";
 import { replayAnnotationsId } from "@/i18n/replayAnnotations.id";
 import { achievementsId } from "@/i18n/achievements.id";
+import { publicProfileId } from "@/i18n/publicProfile.id";
 import { rankedId } from "@/i18n/ranked.id";
 import { friendsEn } from "@/i18n/friends.en";
 import { advancedBattlesId } from "@/i18n/learn/advancedBattles.id";
@@ -3253,6 +3254,7 @@ const interfaceMessages = {
   ...connectionSignalId,
   ...staffRolesId,
   ...achievementsId,
+  ...publicProfileId,
   "profile.filter.deck": "Deck",
   "profile.filter.allDecks": "Semua deck",
   "profile.deckStats.total": "Kemenangan deck",

@@ -14,6 +14,7 @@ import { tournamentSpectatorsIt } from "@/i18n/tournamentSpectators.it";
 import { publicReplaysIt } from "@/i18n/publicReplays.it";
 import { replayAnnotationsIt } from "@/i18n/replayAnnotations.it";
 import { achievementsIt } from "@/i18n/achievements.it";
+import { publicProfileIt } from "@/i18n/publicProfile.it";
 import { rankedIt } from "@/i18n/ranked.it";
 import { friendsEn } from "@/i18n/friends.en";
 import { advancedBattlesIt } from "@/i18n/learn/advancedBattles.it";
@@ -2999,6 +3000,7 @@ const interfaceMessages = {
   ...connectionSignalIt,
   ...staffRolesIt,
   ...achievementsIt,
+  ...publicProfileIt,
   ...bugForumIt,
   ...ideaForumIt,
   "sealed.breedingHint": "Scegli un’azione di allevamento o termina l’allevamento.",

@@ -14,6 +14,7 @@ import { tournamentSpectatorsKo } from "@/i18n/tournamentSpectators.ko";
 import { publicReplaysKo } from "@/i18n/publicReplays.ko";
 import { replayAnnotationsKo } from "@/i18n/replayAnnotations.ko";
 import { achievementsKo } from "@/i18n/achievements.ko";
+import { publicProfileKo } from "@/i18n/publicProfile.ko";
 import { rankedKo } from "@/i18n/ranked.ko";
 import { friendsEn } from "@/i18n/friends.en";
 import { advancedBattlesKo } from "@/i18n/learn/advancedBattles.ko";
@@ -3197,6 +3198,7 @@ const interfaceMessages = {
   ...connectionSignalKo,
   ...staffRolesKo,
   ...achievementsKo,
+  ...publicProfileKo,
   "profile.filter.deck": "덱",
   "profile.filter.allDecks": "모든 덱",
   "profile.deckStats.total": "덱 승률",
