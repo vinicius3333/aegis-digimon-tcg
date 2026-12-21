@@ -575,25 +575,11 @@ button.game-player-line__name {
     }
   }
 
-  /* Boards under 1240px keep the hand wide: the viewer's plate shrinks to an avatar
-     tile like the counters, and the acting label to a dot on its corner. */
+  /* Boards under 1240px keep the hand wide: the viewer's plate keeps its name like the
+     opponent's, in a narrower plate, and the acting label shrinks to a dot on its corner. */
   @media (max-width: 1239px) {
     .aegis-arena .game-board .game-player-dock > .game-player-line {
-      justify-content: center;
-      width: 2.75rem;
-      padding: 0;
-    }
-
-    .aegis-arena .game-board .game-player-dock > .game-player-line > .game-player-line__avatar {
-      zoom: 1.5;
-    }
-
-    .aegis-arena .game-board .game-player-dock > .game-player-line > .game-player-line__name {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
+      max-width: 9rem;
     }
 
     .aegis-arena .game-board .game-player-dock > .game-player-line > .game-player-line__acting {
@@ -625,7 +611,7 @@ button.game-player-line__name {
       .game-board
       .game-player-dock:has(> .game-arena-counters[data-side="you"]):has(> .game-player-line)
       .game-hand-dock {
-      padding-right: 19rem !important;
+      padding-right: 25rem !important;
     }
 
     .aegis-arena
