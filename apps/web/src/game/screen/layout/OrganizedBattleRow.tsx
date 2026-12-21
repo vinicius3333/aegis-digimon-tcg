@@ -1098,6 +1098,7 @@ export function OrganizedBattleRow({
 
   // A reserved Digimon lane stays drawn while empty, so the support lane never moves into it.
   const keepsDigimonSlot = content.reserveSupport && lanes.placement === LanePlacement.Stacked;
+  const centersCards = lanes.placement !== LanePlacement.SideBySide;
   const digimonLane = (
     <BattleRow
       key="digimon"
@@ -1106,6 +1107,7 @@ export function OrganizedBattleRow({
       aria-label={digimonLabel}
       cardWidth={lanes.digimon}
       emptySlotCount={digimonSlots}
+      centerCards={centersCards}
       emptyLabel={arrangement.digimon.length === 0 && !hasSupport ? emptyLabel : null}
       edgeClearance={edge(
         lanes.digimon,
@@ -1116,7 +1118,7 @@ export function OrganizedBattleRow({
         minHeight: keepsDigimonSlot ? laneHeight(lanes.digimon, metrics.digimonPadding) : 0,
         display: "flex",
         gap: laneGap(lanes.digimon, size.preferStacked, DIGIMON_GAP_SHARE),
-        justifyContent: "flex-start",
+        justifyContent: centersCards ? "center" : "flex-start",
         alignItems: "center",
         ...({
           "--field-lane-top": `${metrics.digimonPadding.top}px`,
@@ -1138,6 +1140,7 @@ export function OrganizedBattleRow({
       aria-label={supportLabel}
       cardWidth={lanes.support}
       emptySlotCount={supportSlots}
+      centerCards={centersCards}
       edgeClearance={edge(lanes.support, content.supportSources)}
       style={{
         flex: "0 1 auto",
@@ -1147,7 +1150,7 @@ export function OrganizedBattleRow({
             : undefined,
         display: "flex",
         gap: laneGap(lanes.support, size.preferStacked, supportGapShare),
-        justifyContent: "flex-start",
+        justifyContent: centersCards ? "center" : "flex-start",
         alignItems: "center",
         ...({
           "--field-lane-top": `${metrics.supportPadding.top}px`,
@@ -1173,7 +1176,7 @@ export function OrganizedBattleRow({
         } as React.CSSProperties),
       }}
     >
-      {supportFirst && !size.preferStacked
+      {supportFirst && lanes.placement === LanePlacement.Stacked
         ? [supportLane, showsDigimonLane ? digimonLane : null]
         : [showsDigimonLane ? digimonLane : null, supportLane]}
     </div>
