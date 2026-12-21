@@ -1,4 +1,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
+import { arenaAppearancePreference } from "@/design/arenaAppearance/arenaAppearancePreference";
+import { getFieldCardAlignment } from "@/design/arenaAppearance/getFieldCardAlignment";
 import { createPortal } from "react-dom";
 import { Icons } from "../design/icons";
 import { useFieldScrollArrows } from "@/game/fieldScrollArrows/useFieldScrollArrows";
@@ -34,7 +36,6 @@ export function BattleRow({
   cardWidth,
   emptySlotCount,
   emptyLabel,
-  centerCards = false,
   ...props
 }: HTMLAttributes<HTMLDivElement> & {
   edgeClearance?: number;
@@ -42,7 +43,6 @@ export function BattleRow({
   /** An animated parent supplies the final slot layout before measuring card motion. */
   emptySlotCount?: number;
   emptyLabel?: ReactNode;
-  centerCards?: boolean;
 }) {
   const { t } = useTranslation();
   const arrowsShown = useFieldScrollArrows();
@@ -166,7 +166,8 @@ export function BattleRow({
   }
 
   const slotCount = emptySlotCount ?? emptySlots;
-  const leadingSlots = centerCards ? Math.floor(slotCount / 2) : 0;
+  const { alignment } = arenaAppearancePreference.useAppearance();
+  const leadingSlots = Math.floor(slotCount * getFieldCardAlignment(alignment).share);
   const slots = Array.from({ length: slotCount }, (_, index) => (
     <div key={`empty-slot-${index}`} className="game-field-card-slot" aria-hidden={emptyLabel ? undefined : true}>
       <span className="game-field-card-slot__shape" aria-hidden="true" />

@@ -1,5 +1,6 @@
 .arena-appearance-controls {
   display: grid;
+  container-type: inline-size;
   grid-template-columns: minmax(0, 1fr) minmax(6rem, auto);
   gap: var(--ds-space-2);
   align-items: center;
@@ -32,6 +33,101 @@
 .arena-appearance-controls :is(button, select):focus-visible {
   outline: 2px solid var(--ds-accent);
   outline-offset: 2px;
+}
+@container (max-width: 23rem) {
+  .arena-appearance-controls :is(label, select) {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .arena-appearance-controls label {
+    margin-top: var(--ds-space-1);
+  }
+}
+.arena-alignment-preview {
+  display: grid;
+  gap: 6px;
+  grid-column: 1 / -1;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: var(--ds-space-1);
+  margin-bottom: var(--ds-space-3);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-paper);
+  overflow: hidden;
+}
+.arena-alignment-preview__lane {
+  padding: 4px 6px;
+  border-radius: var(--ds-radius-sm);
+  background: color-mix(in srgb, var(--ds-line) 24%, transparent);
+  overflow: hidden;
+}
+.arena-alignment-preview__cards {
+  position: relative;
+  display: flex;
+  width: max-content;
+  gap: 5px;
+  left: var(--alignment-offset, 50%);
+  transform: translateX(calc(-1 * var(--alignment-offset, 50%)));
+  transition:
+    left var(--ds-motion-base) var(--ds-ease-standard),
+    transform var(--ds-motion-base) var(--ds-ease-standard);
+}
+.arena-alignment-preview[data-alignment="left"] {
+  --alignment-offset: 0%;
+}
+.arena-alignment-preview[data-alignment="right"] {
+  --alignment-offset: 100%;
+}
+.arena-alignment-preview__card {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 30px;
+  flex: none;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--ds-accent) 72%, var(--ds-line-strong));
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ds-accent) 8%, var(--ds-sheet));
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ds-ink) 14%, transparent);
+}
+.arena-alignment-preview__card::before,
+.arena-alignment-preview__card::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  border-radius: 1px;
+}
+.arena-alignment-preview__card::before {
+  top: 3px;
+  right: 3px;
+  height: 12px;
+  background: color-mix(in srgb, var(--ds-accent) 28%, var(--ds-fill));
+}
+.arena-alignment-preview__card::after {
+  right: 5px;
+  bottom: 3px;
+  height: 2px;
+  background: color-mix(in srgb, var(--ds-text-3) 40%, transparent);
+}
+.arena-alignment-preview__lane[data-lane="support"] .arena-alignment-preview__card {
+  width: 20px;
+  height: 27px;
+  border-color: var(--ds-line-strong);
+  background: var(--ds-sheet);
+}
+.arena-alignment-preview__lane[data-lane="support"] .arena-alignment-preview__card::before {
+  height: 10px;
+  background: color-mix(in srgb, var(--ds-text-3) 20%, var(--ds-fill));
+}
+.arena-alignment-preview__lane[data-lane="support"] .arena-alignment-preview__card::after {
+  background: color-mix(in srgb, var(--ds-text-3) 30%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .arena-alignment-preview__cards {
+    transition-duration: 1ms;
+  }
 }
 .game-layout[data-arena-enlarged] {
   overflow: auto !important;

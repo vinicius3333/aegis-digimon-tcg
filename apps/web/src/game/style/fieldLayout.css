@@ -78,6 +78,7 @@
 /* A row too short for two lanes, like a phone on its side, lays them side by side. */
 .game-board .game-field .game-battle-zones > .game-battle-row[data-lanes="side-by-side"] {
   flex-direction: row;
+  justify-content: safe var(--arena-card-alignment, center) !important;
 }
 
 .game-board .game-battle-row[data-lanes="side-by-side"] > .game-battle-lane {
@@ -343,12 +344,8 @@
   }
 }
 
-.game-board .game-battle-row[data-field-layout="organized"] > .game-battle-lane > :first-child {
-  margin-left: auto;
-}
-
-.game-board .game-battle-row[data-field-layout="organized"] > .game-battle-lane > :last-child {
-  margin-right: auto;
+.game-board .game-field .game-battle-zones .game-battle-row[data-card-slots] {
+  justify-content: safe var(--arena-card-alignment, center) !important;
 }
 
 .sealed-breeding-actions {

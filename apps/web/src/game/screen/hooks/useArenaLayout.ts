@@ -83,7 +83,7 @@ export function useArenaLayout(): ArenaLayout {
   const largeDesktop = useMediaQuery("(min-width: 2560px) and (min-height: 1600px)");
   const compactArena = useMediaQuery("(height < 950px)");
   const tightArena = useMediaQuery("(height < 875px)");
-  const stackedTwoLanes = organized && battleLanes === BattleLanes.Two && !compactArena;
+  const twoLaneField = organized && battleLanes === BattleLanes.Two;
   // Just above the phone layout, full-size hand cards leave the field too short for both battle rows.
   const shortDock = useMediaQuery("(min-height: 520px) and (max-height: 559px) and (orientation: landscape)");
   const landscapePhone = useMediaQuery(LANDSCAPE_PHONE_QUERY);
@@ -131,10 +131,14 @@ export function useArenaLayout(): ArenaLayout {
   // Eggs and raising remain readable when a crowded battle row narrows its cards.
   // Its height-fitted width already accounts for the space in both battle lanes.
   const heightFittedFieldWidth = fieldCardWidth?.heightFitted ?? arenaPermanentWidth;
+  const classicSidelineWidth = largeDesktop ? 160 : spaciousDesktop ? 112 : tightArena ? 58 : compactArena ? 76 : 96;
+  const sidelineWidth = organized ? heightFittedFieldWidth : classicSidelineWidth;
   const sharedPileWidth =
-    organized && !portraitArena && !landscapePhone && !shortNarrowDock
-      ? Math.max(MIN_PILE_WIDTH, heightFittedFieldWidth)
-      : arenaPileWidth;
+    sidelineArena && !organized
+      ? classicSidelineWidth
+      : organized && !portraitArena && !landscapePhone && !shortNarrowDock
+        ? Math.max(MIN_PILE_WIDTH, heightFittedFieldWidth)
+        : arenaPileWidth;
   const coarsePointer = useMediaQuery(COARSE_POINTER_QUERY);
   const collapseNotices = narrowGameLayout && !landscapePhone;
   const layout: ArenaLayout = {
@@ -160,11 +164,11 @@ export function useArenaLayout(): ArenaLayout {
                 ? 48
                 : TALL_PHONE_RAISING_WIDTH
         : sidelineArena
-          ? heightFittedFieldWidth
+          ? sidelineWidth
           : organized
             ? Math.max(MIN_PILE_WIDTH, heightFittedFieldWidth)
             : arenaPileWidth,
-    arenaSidelineBasisWidth: sidelineArena ? (fieldCardWidth?.heightFitted ?? arenaPermanentWidth) : arenaPileWidth,
+    arenaSidelineBasisWidth: sidelineArena ? sidelineWidth : arenaPileWidth,
     handCardWidth: portraitArena
       ? tabletPortraitArena && !organizedFoldable
         ? 104
@@ -177,7 +181,7 @@ export function useArenaLayout(): ArenaLayout {
         ? 76
         : compactPiles
           ? HAND_CARD_WIDTH_COMPACT
-          : tightArena || stackedTwoLanes
+          : tightArena || (twoLaneField && !largeDesktop)
             ? 112
             : spaciousDesktop
               ? 156

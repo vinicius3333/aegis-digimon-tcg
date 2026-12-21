@@ -422,6 +422,14 @@ export function installAccountRoutes(
     const session = await requireSession(req, res, store);
     if (session) res.json(await store.decks(session.account.id));
   });
+  get("/account/decks/performance", async (req, res) => {
+    const session = await requireSession(req, res, store);
+    if (!session) {
+      return;
+    }
+    res.setHeader("Cache-Control", "private, no-store");
+    res.json(await store.savedDeckPerformance(session.account.id));
+  });
   put("/account/decks{/:id}", async (req, res) => {
     const session = await requireSession(req, res, store);
     if (!session) return;
@@ -1300,6 +1308,7 @@ function parsePreferences(value: unknown): AccountPreferences | undefined {
     profileStats,
     profileTrophies,
     shareProfileStats,
+    publicProfileStats,
     shareDeckAfterMatch,
     hideRankedDecks,
     listLiveMatches,
@@ -1342,6 +1351,9 @@ function parsePreferences(value: unknown): AccountPreferences | undefined {
   if (shareProfileStats !== undefined && typeof shareProfileStats !== "boolean") {
     return undefined;
   }
+  if (publicProfileStats !== undefined && typeof publicProfileStats !== "boolean") {
+    return undefined;
+  }
   if (hideIdentityFromSpectators !== undefined && typeof hideIdentityFromSpectators !== "boolean") {
     return undefined;
   }
@@ -1367,6 +1379,7 @@ function parsePreferences(value: unknown): AccountPreferences | undefined {
     ...(profileStats !== undefined && { profileStats }),
     ...(profileTrophies !== undefined && { profileTrophies }),
     ...(shareProfileStats !== undefined && { shareProfileStats }),
+    ...(publicProfileStats !== undefined && { publicProfileStats }),
     ...(shareDeckAfterMatch !== undefined && { shareDeckAfterMatch }),
     ...(hideRankedDecks !== undefined && { hideRankedDecks }),
     ...(listLiveMatches !== undefined && { listLiveMatches }),

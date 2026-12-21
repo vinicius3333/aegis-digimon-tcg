@@ -1,10 +1,16 @@
 import { useSyncExternalStore } from "react";
 import { ArenaUiScale } from "@/design/arenaAppearance/ArenaUiScale";
 import { EffectTransparency } from "@/design/arenaAppearance/EffectTransparency";
+import { FieldCardAlignment } from "@/design/arenaAppearance/FieldCardAlignment";
+import { getFieldCardAlignment } from "@/design/arenaAppearance/getFieldCardAlignment";
 
-type Appearance = { scale: ArenaUiScale; transparency: EffectTransparency };
+type Appearance = { scale: ArenaUiScale; transparency: EffectTransparency; alignment: FieldCardAlignment };
 const STORAGE_KEY = "aegis.arena-appearance";
-const defaults: Appearance = { scale: ArenaUiScale.DEFAULT.value, transparency: EffectTransparency.OPAQUE.value };
+const defaults: Appearance = {
+  alignment: FieldCardAlignment.CENTER.value,
+  scale: ArenaUiScale.DEFAULT.value,
+  transparency: EffectTransparency.OPAQUE.value,
+};
 const listeners = new Set<() => void>();
 
 function readAppearance(): Appearance {
@@ -17,7 +23,12 @@ function readAppearance(): Appearance {
     const transparency = Object.values(EffectTransparency).find(
       (entry) => entry.value === Reflect.get(stored, "transparency"),
     );
-    return { scale: scale?.value ?? defaults.scale, transparency: transparency?.value ?? defaults.transparency };
+    const alignment = getFieldCardAlignment(Reflect.get(stored, "alignment")).value;
+    return {
+      alignment,
+      scale: scale?.value ?? defaults.scale,
+      transparency: transparency?.value ?? defaults.transparency,
+    };
   } catch {
     return defaults;
   }
@@ -33,6 +44,7 @@ function applyAppearance() {
   const transparency =
     Object.values(EffectTransparency).find((entry) => entry.value === current.transparency) ??
     EffectTransparency.OPAQUE;
+  document.documentElement.style.setProperty("--arena-card-alignment", current.alignment);
   document.documentElement.dataset.arenaUiScale = scale.value;
   document.documentElement.dataset.effectTransparency = transparency.value;
   document.documentElement.style.setProperty("--arena-ui-scale", String(scale.factor));
@@ -46,6 +58,7 @@ function getAppearance() {
 
 function setAppearance(next: Appearance) {
   current = {
+    alignment: getFieldCardAlignment(next.alignment).value,
     scale: Object.values(ArenaUiScale).find((entry) => entry.value === next.scale)?.value ?? defaults.scale,
     transparency:
       Object.values(EffectTransparency).find((entry) => entry.value === next.transparency)?.value ??

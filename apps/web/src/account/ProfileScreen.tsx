@@ -18,6 +18,7 @@ import { PlaytestPanel } from "./PlaytestPanel";
 import { DriveConnectCard } from "../replays/cloud/DriveOnboarding";
 import { CloudReplayLibrary } from "../replays/cloud/CloudReplayLibrary";
 import { CopyLinkButton } from "@/screens/CopyLinkButton";
+import { PublicProfileEditor } from "@/account/PublicProfileEditor";
 import "./profile.css";
 
 export function ProfileScreen({
@@ -105,6 +106,7 @@ export function ProfileScreen({
             </div>
             <CopyLinkButton route={{ screen: "community", communityPlayerId: account.id }} size="sm" />
           </section>
+          <PublicProfileEditor key={account.id} accountId={account.id} />
           <ProfileRankedSection key={account.id} />
           {trophiesShown ? <TrophyCabinet accountId={account.id} /> : null}
           <DriveConnectCard signedIn />

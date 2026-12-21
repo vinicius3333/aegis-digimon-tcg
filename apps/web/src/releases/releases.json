@@ -1,5 +1,32 @@
 [
   {
+    "version": "1.95.0-beta",
+    "releasedAt": "2026-12-21",
+    "summaryKey": "releases.1.95.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.95.0-beta.feature.publicProfile"
+      },
+      {
+        "textKey": "releases.1.95.0-beta.feature.deckViews"
+      },
+      {
+        "textKey": "releases.1.95.0-beta.feature.deckComments"
+      },
+      {
+        "textKey": "releases.1.95.0-beta.feature.linkPreviews"
+      },
+      {
+        "textKey": "releases.1.95.0-beta.feature.fieldAlignment"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.95.0-beta.fix.fieldLayout"
+      }
+    ]
+  },
+  {
     "version": "1.94.0-beta",
     "releasedAt": "2026-12-21",
     "summaryKey": "releases.1.94.0-beta.summary",

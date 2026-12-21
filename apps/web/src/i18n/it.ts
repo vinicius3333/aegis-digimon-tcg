@@ -14,6 +14,7 @@ import { tournamentSpectatorsIt } from "@/i18n/tournamentSpectators.it";
 import { publicReplaysIt } from "@/i18n/publicReplays.it";
 import { replayAnnotationsIt } from "@/i18n/replayAnnotations.it";
 import { achievementsIt } from "@/i18n/achievements.it";
+import { publicProfileIt } from "@/i18n/publicProfile.it";
 import { rankedIt } from "@/i18n/ranked.it";
 import { friendsEn } from "@/i18n/friends.en";
 import { advancedBattlesIt } from "@/i18n/learn/advancedBattles.it";
@@ -631,17 +632,13 @@ const interfaceMessages = {
   "settings.sortHandDesc":
     "Ordina la mano attuale nell'ordine scelto. Le nuove carte restano in fondo finché non ordini di nuovo.",
   "settings.autoHatch": "Schiusa automatica",
-  "settings.autoHatchDesc":
-    "Schiude automaticamente un Digi-Uovo durante la tua fase di allevamento quando l’area è vuota. Salvato nel tuo account.",
+  "settings.autoHatchDesc": "Schiude un Digi-Uovo nella fase di allevamento se l’area è vuota.",
   "settings.skipNothingToDo": "Salta gli effetti che non possono fare nulla",
-  "settings.skipNothingToDoDesc":
-    "Rifiuta automaticamente il “puoi” di un effetto attivato quando non ha bersagli o risultati validi. Disattiva per vedere ogni richiesta. Salvato nel tuo account.",
+  "settings.skipNothingToDoDesc": "Rifiuta gli effetti facoltativi senza bersaglio o risultato valido.",
   "settings.handAutoSort": "Mantieni la mano ordinata",
-  "settings.handAutoSortDesc":
-    "Riordina la mano nell'ordine scelto sul pulsante di ordinamento ogni volta che una carta entra o esce. Le carte che trascini restano al loro posto finché la mano non cambia.",
+  "settings.handAutoSortDesc": "Ripristina l’ordine scelto quando una carta entra o esce dalla mano.",
   "settings.customMusic": "File musicale locale",
-  "settings.customMusicDesc":
-    "Scegli un file audio fino a 50 MB. Rimane sul tuo dispositivo per questa sessione; selezionalo di nuovo dopo aver ricaricato.",
+  "settings.customMusicDesc": "Audio locale fino a 50 MB. Selezionalo di nuovo dopo aver ricaricato.",
   "settings.customMusicClear": "Usa la musica del gioco",
   "settings.customMusicChoose": "Scegli file audio",
   "settings.customMusicError": "Scegli un file audio non vuoto fino a 50 MB.",
@@ -1098,7 +1095,7 @@ const interfaceMessages = {
     "Tenere acceso lo schermo mentre una partita è aperta, invece di lasciare che il dispositivo si addormenti tra i turni",
   "settings.cardConfirmation": "Conferme delle carte",
   "settings.cardConfirmationDesc":
-    "Chiedi prima di giocare, usare o digievolvere una carta. «Salta le carte solo giocabili» gioca subito quando la carta non ha altre azioni legali. Le scelte di bersaglio, materiali, costo e modalità restano.",
+    "Puoi saltare la conferma se giocare la carta è l’unica azione. Le altre scelte restano attive.",
   "settings.cardConfirmationAlways": "Chiedi sempre",
   "settings.cardConfirmationSkipPlayOnly": "Salta le carte solo giocabili",
   "settings.cardConfirmationNever": "Non chiedere mai",
@@ -1106,34 +1103,29 @@ const interfaceMessages = {
   "overlay.moveEffectPrompt": "Sposta il pannello dell’effetto",
   "overlay.moveEffectPromptHelp": "Trascina per spostare o usa le frecce. Premi Home per ripristinare la posizione.",
   "settings.effectPromptPosition": "Posizione degli effetti",
-  "settings.effectPromptPositionDesc":
-    "Scegli dove visualizzare le richieste di attivazione e conferma. I bersagli restano sul campo.",
+  "settings.effectPromptPositionDesc": "Sposta le richieste di conferma. I bersagli restano in campo.",
   "settings.effectPromptCenter": "Centro",
   "settings.effectPromptLeft": "Angolo inferiore sinistro (predefinito)",
   "settings.effectSpeed": "Velocità degli effetti",
   "settings.effectSpeedDesc":
-    "Quanto tempo rimane visibile ogni effetto prima del successivo. Lenta mostra anche per qualche secondo la carta che l'avversario ha appena giocato o digievoluto.",
+    "La modalità lenta mostra più a lungo anche le carte giocate o digievolute dall’avversario.",
   "settings.effectSpeedSlow": "Lenta",
   "settings.effectSpeedNormal": "Normale",
   "settings.effectSpeedFast": "Rapida",
   "settings.noticeDuration": "Durata degli avvisi",
-  "settings.noticeDurationDesc":
-    "Quanto restano sullo schermo gli avvisi degli effetti e i pannelli delle carte. Passa il mouse su un avviso per tenerlo aperto.",
+  "settings.noticeDurationDesc": "Passa il puntatore su un avviso per tenerlo aperto.",
   "settings.noticeDurationShort": "Breve",
   "settings.noticeDurationNormal": "Normale",
   "settings.noticeDurationLong": "Lunga",
   "settings.noticeDurationLongest": "Più lunga",
   "settings.noticeSize": "Dimensione degli avvisi",
-  "settings.noticeSizeDesc":
-    "Quanto sono grandi gli avvisi degli effetti e i pannelli delle carte. Compatta copre meno il campo.",
+  "settings.noticeSizeDesc": "Gli avvisi compatti coprono meno spazio.",
   "settings.noticeSizeNormal": "Normale",
   "settings.noticeSizeCompact": "Compatta",
   "settings.groupIdenticalTamers": "Raggruppa i Tamer identici",
-  "settings.groupIdenticalTamersDesc":
-    "Mostra insieme i Tamer identici nel campo ordinato. Disattiva per mostrare ogni copia separatamente.",
+  "settings.groupIdenticalTamersDesc": "Riunisce le copie nel campo ordinato.",
   "settings.groupIdenticalOptions": "Raggruppa le Option identiche",
-  "settings.groupIdenticalOptionsDesc":
-    "Mostra insieme le carte Option identiche nel campo ordinato. Disattiva per mostrare ogni copia separatamente.",
+  "settings.groupIdenticalOptionsDesc": "Riunisce le copie nel campo ordinato.",
   "game.fieldReference": "Riferimento sul campo {reference}",
   "log.cardsMovedNamed": "Spostate {cards} da {from} a {to}",
   "log.returnedCardsInOrder": "Rimesse {cards} in {to}. Dall’alto verso il basso",
@@ -1145,8 +1137,7 @@ const interfaceMessages = {
   "settings.hoverZoom": "Ingrandisci le carte al passaggio del mouse",
   "settings.hoverZoomDesc": "Mostra un'anteprima grande della carta accanto al puntatore mentre è sopra la carta",
   "settings.fieldScrollArrows": "Frecce di scorrimento del campo",
-  "settings.fieldScrollArrowsDesc":
-    "Mostra le frecce accanto a un'area di battaglia quando alcune carte sono fuori vista. Senza di esse puoi comunque scorrere l'area",
+  "settings.fieldScrollArrowsDesc": "Puoi scorrere il campo anche senza frecce.",
   "settings.motion": "Animazioni",
   "settings.motionDesc": "Segui il dispositivo o ignora la sua impostazione di movimento ridotto solo in Aegis",
   "settings.motionSystem": "Segui il dispositivo",
@@ -1370,8 +1361,7 @@ const interfaceMessages = {
   "game.matchLogExpand": "Espandi registro della partita",
   "game.matchLogDrag": "Trascina per spostare",
   "settings.matchLogDisplay": "Visualizzazione del registro",
-  "settings.matchLogDisplayDesc":
-    "Scegli come la partita mostra cosa è successo: niente, avvisi brevi sul tabellone, un registro fisso sul bordo del tabellone o entrambi. Sul telefono non c'è un registro fisso: aprilo dal pulsante del registro.",
+  "settings.matchLogDisplayDesc": "Sul telefono apri il registro con il pulsante. Non puoi fissarlo.",
   "settings.matchLogDisplayHidden": "Nascosto",
   "settings.matchLogDisplayPopups": "Avvisi",
   "settings.matchLogDisplayPanel": "Registro fisso",
@@ -1461,12 +1451,14 @@ const interfaceMessages = {
   "game.protectionBadge.protectedFromDpReduction": "Protezione DP",
   "game.restriction.protectedFromDeDigivolve": "Protetto da De-Digivolve tramite effetti avversari",
   "game.protectionBadge.protectedFromDeDigivolve": "Protezione De-Digivolve",
-  "settings.boardScale": "Dimensioni del campo e dei controlli",
-  "settings.boardScaleDescription":
-    "Ingrandisce carte, pile e controlli. Scorri il campo se necessario. La dimensione del testo resta indipendente.",
-  "settings.promptTransparency": "Trasparenza delle finestre effetto",
-  "settings.promptTransparencyDescription":
-    "Schiarisce gli sfondi. Testo, carte e azioni restano opachi. Rispetta la trasparenza ridotta.",
+  "settings.fieldCardAlignment": "Allineamento carte",
+  "settings.fieldCardAlignmentLeft": "Sinistra",
+  "settings.fieldCardAlignmentCenter": "Centro",
+  "settings.fieldCardAlignmentRight": "Destra",
+  "settings.boardScale": "Dimensioni campo",
+  "settings.boardScaleDescription": "Ridimensiona carte, pile e comandi senza modificare il testo.",
+  "settings.promptTransparency": "Trasparenza effetti",
+  "settings.promptTransparencyDescription": "Cambia solo lo sfondo della finestra.",
   "settings.transparencyOpaque": "Opaco (predefinito)",
   "settings.transparencySubtle": "Leggera",
   "settings.transparencyClear": "Trasparente",
@@ -2546,6 +2538,13 @@ const interfaceMessages = {
   "deck.viewLabel": "Vista del mazzo",
   "deck.viewGrid": "Griglia",
   "deck.viewList": "Lista",
+  "deck.viewGallery": "Galleria",
+  "deck.viewDetailed": "Dettagliata",
+  "deck.viewPerformance": "Rendimento",
+  "deck.performance.matches": "Partite",
+  "deck.performance.winRate": "Percentuale di vittorie",
+  "deck.performance.empty": "Ancora nessuna partita contro giocatori.",
+  "deck.performance.signedOut": "Accedi per seguire vittorie e sconfitte di ogni mazzo.",
   "deck.openCard": "{name}, {count} nel mazzo",
   "deck.copiesInDeck": "{count} nel mazzo",
   "deck.side": "Side deck",
@@ -2761,6 +2760,7 @@ const interfaceMessages = {
   "community.comments.notAllowed": "Questo commento contiene parole non consentite.",
   "community.comments.tooMany": "Stai commentando troppo in fretta. Attendi un momento e riprova.",
   "community.comments.error": "Impossibile salvare il commento. Riprova.",
+  "community.comments.notification": "{name} ha commentato il tuo mazzo {deck}.",
   "community.playerDecks": "Mazzi pubblici",
   "community.playerNoDecks": "Questo giocatore non ha ancora mazzi pubblici.",
   "community.playerNotFound": "Impossibile trovare questo giocatore.",
@@ -2999,6 +2999,7 @@ const interfaceMessages = {
   ...connectionSignalIt,
   ...staffRolesIt,
   ...achievementsIt,
+  ...publicProfileIt,
   ...bugForumIt,
   ...ideaForumIt,
   "sealed.breedingHint": "Scegli un’azione di allevamento o termina l’allevamento.",

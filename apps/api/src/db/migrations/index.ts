@@ -1,3 +1,4 @@
+import { publicProfileCustomization } from "#api/db/migrations/077-public-profile-customization";
 import { sealedTournaments } from "#api/db/migrations/076-sealed-tournaments";
 import { privateSealedResults } from "#api/db/migrations/075-private-sealed-results";
 import { privateSealed } from "#api/db/migrations/074-private-sealed";
@@ -157,4 +158,5 @@ export const migrations: readonly Migration[] = [
   privateSealed,
   privateSealedResults,
   sealedTournaments,
+  publicProfileCustomization,
 ];

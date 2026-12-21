@@ -4,13 +4,12 @@ export const foundationEs: Record<keyof typeof foundationEn, string> = {
   "redesign.foundation.arena.preview": "Vista previa del tablero con tus colores y campo de batalla",
   "redesign.foundation.arena.opponent": "Oponente",
   "redesign.foundation.arena.you": "Tú",
-  "redesign.foundation.arena.themeNote":
-    "El tablero sigue el tema de la app: el modo oscuro muestra el tablero consola y el modo claro, el tablero plano técnico.",
+  "redesign.foundation.arena.themeNote": "Usa el tema de la aplicación (oscuro o claro).",
   "redesign.foundation.arena.theme": "Tema",
   "redesign.foundation.arena.boardColors": "Colores del tablero",
   "redesign.foundation.arena.battlefield": "Campo de batalla",
   "redesign.foundation.arena.lanes": "Carriles de batalla",
-  "redesign.foundation.arena.lanes.two": "Dos carriles: Digimon y, después, Tamers y Options",
+  "redesign.foundation.arena.lanes.two": "Dos carriles · Digimon separados de Tamers y Options",
   "redesign.foundation.arena.lanes.one": "Un carril con todas las cartas",
   "redesign.foundation.arena.replaceImage": "Cambiar imagen",
   "redesign.foundation.arena.randomNote": "Cada partida elige un campo de batalla al azar.",
@@ -66,6 +65,5 @@ export const foundationEs: Record<keyof typeof foundationEn, string> = {
   "redesign.foundation.arena3dQuality.medium": "Media",
   "redesign.foundation.arena3dQuality.high": "Alta",
   "redesign.foundation.cardViewer3d.title": "Vista de carta en 3D",
-  "redesign.foundation.cardViewer3d.description":
-    "Muestra las cartas ampliadas en 3D. Arrastra una carta para darle la vuelta.",
+  "redesign.foundation.cardViewer3d.description": "Arrastra las cartas ampliadas en 3D para girarlas.",
 };

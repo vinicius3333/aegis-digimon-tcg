@@ -1,8 +1,10 @@
 import { reviewDeckGuide } from "#api/community/reviewDeckGuide";
 import { reviewDeckComment } from "#api/community/reviewDeckComment";
 import type { DeckCommentStore } from "#api/community/DeckCommentStore";
+import { installCommunityLinkPreviewRoutes } from "#api/community/installCommunityLinkPreviewRoutes";
 import { isDeckFormat } from "@aegis/shared/deckFormat";
 import type { CommunitySearchScope } from "@aegis/shared/decks/CommunitySearchScope";
+import type { CommunityProfileCustomization } from "@aegis/shared/decks/CommunityProfileCustomization";
 import { parseCommunitySearchScope } from "@aegis/shared/decks/parseCommunitySearchScope";
 import {
   CardColor,
@@ -39,6 +41,7 @@ const REVIEW_ERROR_STATUS: Record<CommunityReviewError, number> = {
   name_not_allowed: 422,
 };
 const MAX_SEARCH = 120;
+const MAX_ID_LENGTH = 64;
 const MAX_PAGE = 200;
 const DECK_COLORS: readonly string[] = Object.values(CardColor).filter((color) => color !== CardColor.None);
 
@@ -122,6 +125,31 @@ export function installCommunityDeckRoutes({
       const player = await store.player(req.params.accountId!, viewer?.account.id);
       if (player) res.json(player);
       else res.sendStatus(404);
+    }),
+  );
+
+  app.put(
+    "/community/profile",
+    route(async (req, res) => {
+      const current = await requireSession(req, res);
+      if (!current) {
+        return;
+      }
+      const input = parseCustomization(req.body);
+      if (!input) {
+        res.status(400).json({ error: "invalid_customization" });
+        return;
+      }
+      if (!limitPublish(current.account.id)) {
+        res.status(429).json({ error: "too_many_requests" });
+        return;
+      }
+      const result = await store.customizeProfile({ accountId: current.account.id, ...input });
+      if (result.ok) {
+        res.json(result.customization);
+      } else {
+        res.status(422).json({ error: result.error });
+      }
     }),
   );
 
@@ -389,6 +417,8 @@ export function installCommunityDeckRoutes({
       if (current) res.sendStatus((await store.unpublish(current.account.id, req.params.deckId!)) ? 204 : 404);
     }),
   );
+
+  installCommunityLinkPreviewRoutes({ app, store });
 }
 
 function parseModeration(body: unknown): CommunityModerationInput | undefined {
@@ -403,6 +433,21 @@ function parseModeration(body: unknown): CommunityModerationInput | undefined {
   const knownReason = COMMUNITY_REPORT_REASONS.find((value) => value === reason);
   if (knownAction === "hide" && knownReason) return { action: knownAction, reason: knownReason, ...withNote };
   return undefined;
+}
+
+function parseCustomization(body: unknown): CommunityProfileCustomization | undefined {
+  if (typeof body !== "object" || body === null) {
+    return undefined;
+  }
+  const { showcaseDeckId, favoriteCardId } = body as Record<string, unknown>;
+  if (!isOptionalId(showcaseDeckId) || !isOptionalId(favoriteCardId)) {
+    return undefined;
+  }
+  return { showcaseDeckId, favoriteCardId };
+}
+
+function isOptionalId(value: unknown): value is string | null {
+  return value === null || (typeof value === "string" && value.length > 0 && value.length <= MAX_ID_LENGTH);
 }
 
 function parseNote(note: unknown): string | null | undefined {

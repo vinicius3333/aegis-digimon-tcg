@@ -14,6 +14,7 @@ import { tournamentSpectatorsEs } from "@/i18n/tournamentSpectators.es";
 import { publicReplaysEs } from "@/i18n/publicReplays.es";
 import { replayAnnotationsEs } from "@/i18n/replayAnnotations.es";
 import { achievementsEs } from "@/i18n/achievements.es";
+import { publicProfileEs } from "@/i18n/publicProfile.es";
 import { rankedEs } from "@/i18n/ranked.es";
 import { friendsEs } from "@/i18n/friends.es";
 import { advancedBattlesEs } from "@/i18n/learn/advancedBattles.es";
@@ -447,17 +448,13 @@ export const es: Record<keyof typeof en, string> = {
   "settings.sortHandDesc":
     "Ordena la mano actual en el orden elegido. Las nuevas cartas quedan al final hasta que vuelvas a ordenar.",
   "settings.autoHatch": "Eclosión automática",
-  "settings.autoHatchDesc":
-    "Eclosiona un Digi-Huevo automáticamente durante tu fase de crianza cuando el área está vacía. Se guarda en tu cuenta.",
+  "settings.autoHatchDesc": "Eclosiona un Digi-Huevo si el área de crianza está vacía en tu fase de crianza.",
   "settings.skipNothingToDo": "Omitir efectos que no pueden hacer nada",
-  "settings.skipNothingToDoDesc":
-    "Rechaza automáticamente el “puedes” de un efecto activado cuando no tiene objetivo ni resultado válido. Desactívalo para ver todos los avisos. Se guarda en tu cuenta.",
+  "settings.skipNothingToDoDesc": "Rechaza efectos opcionales sin objetivo ni resultado válido.",
   "settings.handAutoSort": "Mantener la mano ordenada",
-  "settings.handAutoSortDesc":
-    "Reordena la mano en el orden elegido en el botón de ordenar cada vez que entra o sale una carta. Las cartas que arrastras se quedan en su sitio hasta que cambie la mano.",
+  "settings.handAutoSortDesc": "Aplica el orden elegido al entrar o salir cartas de tu mano.",
   "settings.customMusic": "Archivo de música local",
-  "settings.customMusicDesc":
-    "Elige un archivo de audio de hasta 50 MB. Permanece en tu dispositivo durante esta sesión; vuelve a elegirlo después de recargar.",
+  "settings.customMusicDesc": "Audio local de hasta 50 MB. Vuelve a elegirlo al recargar.",
   "settings.customMusicClear": "Usar música del juego",
   "settings.customMusicChoose": "Elegir archivo de audio",
   "settings.customMusicError": "Elige un archivo de audio no vacío de hasta 50 MB.",
@@ -932,7 +929,7 @@ export const es: Record<keyof typeof en, string> = {
     "Mantener la pantalla encendida mientras hay un combate abierto, en lugar de dejar que el dispositivo se duerma entre turnos",
   "settings.cardConfirmation": "Confirmaciones de cartas",
   "settings.cardConfirmationDesc":
-    "Preguntar antes de jugar, usar o digievolucionar una carta. «Omitir cartas solo jugables» juega al instante cuando la carta no tiene otra acción legal. Las elecciones de objetivo, materiales, coste y modo se mantienen.",
+    "Puedes omitir la confirmación si jugar es la única acción. Las demás decisiones se mantienen.",
   "settings.cardConfirmationAlways": "Preguntar siempre",
   "settings.cardConfirmationSkipPlayOnly": "Omitir cartas solo jugables",
   "settings.cardConfirmationNever": "No preguntar nunca",
@@ -941,33 +938,28 @@ export const es: Record<keyof typeof en, string> = {
   "overlay.moveEffectPromptHelp": "Arrastra para mover o usa las flechas. Pulsa Inicio para restaurar la posición.",
   "settings.effectPromptPosition": "Posición de los efectos",
   "settings.effectPromptPositionDesc":
-    "Elige dónde aparecen las preguntas de activación y confirmación. Los objetivos siguen en el campo.",
+    "Mueve los avisos de activación y confirmación. Los objetivos siguen en el campo.",
   "settings.effectPromptCenter": "Centro",
   "settings.effectPromptLeft": "Esquina inferior izquierda (predeterminada)",
   "settings.effectSpeed": "Velocidad de efectos",
-  "settings.effectSpeedDesc":
-    "Cuánto tiempo se muestra cada efecto de carta antes del siguiente. Lenta también mantiene unos segundos la carta que tu oponente acaba de jugar o digievolucionar.",
+  "settings.effectSpeedDesc": "En modo lento también verás más tiempo las cartas que juega o digievoluciona tu rival.",
   "settings.effectSpeedSlow": "Lenta",
   "settings.effectSpeedNormal": "Normal",
   "settings.effectSpeedFast": "Rápida",
   "settings.noticeDuration": "Duración de los avisos",
-  "settings.noticeDurationDesc":
-    "Cuánto tiempo permanecen en pantalla los avisos de efecto y los paneles de cartas. Pasa el ratón sobre un aviso para mantenerlo abierto.",
+  "settings.noticeDurationDesc": "Pasa el cursor sobre un aviso para mantenerlo abierto.",
   "settings.noticeDurationShort": "Corta",
   "settings.noticeDurationNormal": "Normal",
   "settings.noticeDurationLong": "Larga",
   "settings.noticeDurationLongest": "Más larga",
   "settings.noticeSize": "Tamaño de los avisos",
-  "settings.noticeSizeDesc":
-    "El tamaño de los avisos de efecto y de los paneles de cartas. Compacto tapa menos el campo.",
+  "settings.noticeSizeDesc": "El modo compacto deja más tablero visible.",
   "settings.noticeSizeNormal": "Normal",
   "settings.noticeSizeCompact": "Compacto",
   "settings.groupIdenticalTamers": "Agrupar Tamers idénticos",
-  "settings.groupIdenticalTamersDesc":
-    "Muestra juntos los Tamers idénticos en el campo ordenado. Desactívalo para mostrar cada copia por separado.",
+  "settings.groupIdenticalTamersDesc": "Junta las copias en el campo ordenado.",
   "settings.groupIdenticalOptions": "Agrupar Options idénticas",
-  "settings.groupIdenticalOptionsDesc":
-    "Muestra juntas las cartas Option idénticas en el campo organizado. Desactívalo para mostrar cada copia por separado.",
+  "settings.groupIdenticalOptionsDesc": "Junta las copias en el campo ordenado.",
   "game.fieldReference": "Referencia de campo {reference}",
   "log.cardsMovedNamed": "Movió {cards} de {from} a {to}",
   "log.returnedCardsInOrder": "Devolvió {cards} a {to}. De arriba hacia abajo",
@@ -979,8 +971,7 @@ export const es: Record<keyof typeof en, string> = {
   "settings.hoverZoom": "Ampliar cartas al pasar el ratón",
   "settings.hoverZoomDesc": "Muestra una vista previa grande de la carta junto al puntero mientras está sobre ella",
   "settings.fieldScrollArrows": "Flechas de desplazamiento del campo",
-  "settings.fieldScrollArrowsDesc":
-    "Muestra flechas junto a un área de batalla cuando algunas cartas quedan fuera de la vista. Sin ellas, aún puedes deslizar el área",
+  "settings.fieldScrollArrowsDesc": "Puedes deslizar el campo incluso sin flechas.",
   "settings.motion": "Animaciones",
   "settings.motionDesc": "Sigue tu dispositivo o ignora su ajuste de movimiento reducido solo en Aegis",
   "settings.motionSystem": "Seguir el dispositivo",
@@ -1196,8 +1187,7 @@ export const es: Record<keyof typeof en, string> = {
   "game.matchLogExpand": "Ampliar registro de la partida",
   "game.matchLogDrag": "Arrastra para mover",
   "settings.matchLogDisplay": "Visualización del registro",
-  "settings.matchLogDisplayDesc":
-    "Elige cómo muestra la partida lo que pasó: nada, avisos breves sobre el tablero, un registro fijo en el borde del tablero o ambos. En el móvil no hay registro fijo; ábrelo con el botón del registro.",
+  "settings.matchLogDisplayDesc": "En el móvil, abre el registro con su botón. No se puede fijar.",
   "settings.matchLogDisplayHidden": "Oculto",
   "settings.matchLogDisplayPopups": "Avisos",
   "settings.matchLogDisplayPanel": "Registro fijo",
@@ -1297,12 +1287,14 @@ export const es: Record<keyof typeof en, string> = {
   "game.protectionBadge.protectedFromDpReduction": "Protección: DP",
   "game.restriction.protectedFromDeDigivolve": "Protegido de De-Digivolve por efectos rivales",
   "game.protectionBadge.protectedFromDeDigivolve": "Protección: De-Digivolve",
-  "settings.boardScale": "Tamaño del tablero y controles",
-  "settings.boardScaleDescription":
-    "Amplía cartas, pilas y controles. Desplaza el tablero si necesitas espacio. El tamaño del texto es independiente.",
-  "settings.promptTransparency": "Transparencia de ventanas de efectos",
-  "settings.promptTransparencyDescription":
-    "Aclara los fondos. El texto, las cartas y las acciones siguen opacos. Respeta la transparencia reducida.",
+  "settings.fieldCardAlignment": "Alineación de cartas",
+  "settings.fieldCardAlignmentLeft": "Izquierda",
+  "settings.fieldCardAlignmentCenter": "Centro",
+  "settings.fieldCardAlignmentRight": "Derecha",
+  "settings.boardScale": "Tamaño del tablero",
+  "settings.boardScaleDescription": "Ajusta cartas, pilas y controles sin cambiar el texto.",
+  "settings.promptTransparency": "Transparencia de efectos",
+  "settings.promptTransparencyDescription": "Solo cambia el fondo de la ventana.",
   "settings.transparencyOpaque": "Opaco (predeterminado)",
   "settings.transparencySubtle": "Sutil",
   "settings.transparencyClear": "Transparente",
@@ -2361,6 +2353,13 @@ export const es: Record<keyof typeof en, string> = {
   "deck.viewLabel": "Vista del deck",
   "deck.viewGrid": "Cuadrícula",
   "deck.viewList": "Lista",
+  "deck.viewGallery": "Galería",
+  "deck.viewDetailed": "Detallada",
+  "deck.viewPerformance": "Rendimiento",
+  "deck.performance.matches": "Partidas",
+  "deck.performance.winRate": "Tasa de victorias",
+  "deck.performance.empty": "Aún no hay partidas contra jugadores.",
+  "deck.performance.signedOut": "Inicia sesión para seguir las victorias y derrotas de cada deck.",
   "deck.openCard": "{name}, {count} en el deck",
   "deck.copiesInDeck": "{count} en el deck",
   "deck.side": "Deck auxiliar",
@@ -2472,6 +2471,7 @@ export const es: Record<keyof typeof en, string> = {
   "community.comments.notAllowed": "Este comentario contiene palabras no permitidas.",
   "community.comments.tooMany": "Estás comentando demasiado rápido. Espera un momento e inténtalo de nuevo.",
   "community.comments.error": "No se pudo guardar el comentario. Inténtalo de nuevo.",
+  "community.comments.notification": "{name} comentó en tu mazo {deck}.",
   "community.playerDecks": "Mazos públicos",
   "community.playerNoDecks": "Este jugador aún no tiene mazos públicos.",
   "community.playerNotFound": "No se encontró a este jugador.",
@@ -2681,6 +2681,7 @@ export const es: Record<keyof typeof en, string> = {
   ...connectionSignalEs,
   ...staffRolesEs,
   ...achievementsEs,
+  ...publicProfileEs,
   ...learnEs,
   ...learnDrillsEs,
   ...battleLessonsEs,

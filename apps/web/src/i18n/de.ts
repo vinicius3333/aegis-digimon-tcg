@@ -14,6 +14,7 @@ import { tournamentSpectatorsDe } from "@/i18n/tournamentSpectators.de";
 import { publicReplaysDe } from "@/i18n/publicReplays.de";
 import { replayAnnotationsDe } from "@/i18n/replayAnnotations.de";
 import { achievementsDe } from "@/i18n/achievements.de";
+import { publicProfileDe } from "@/i18n/publicProfile.de";
 import { rankedDe } from "@/i18n/ranked.de";
 import { friendsEn } from "@/i18n/friends.en";
 import { advancedBattlesDe } from "@/i18n/learn/advancedBattles.de";
@@ -747,17 +748,13 @@ const interfaceMessages = {
   "settings.sortHandDesc":
     "Sortiert die aktuelle Hand in der gewählten Reihenfolge. Neu gezogene Karten bleiben am Ende, bis Sie erneut sortieren.",
   "settings.autoHatch": "Automatisch ausbrüten",
-  "settings.autoHatchDesc":
-    "Brütet in Ihrer Aufzuchtphase automatisch ein Digi-Ei aus, wenn der Aufzuchtbereich leer ist. Wird in Ihrem Konto gespeichert.",
+  "settings.autoHatchDesc": "Brütet in der Aufzuchtphase ein Digi-Ei aus, wenn der Bereich leer ist.",
   "settings.skipNothingToDo": "Effekte ohne mögliche Wirkung überspringen",
-  "settings.skipNothingToDoDesc":
-    "Lehnt das „Sie können“ eines ausgelösten Effekts automatisch ab, wenn er kein gültiges Ziel und kein Ergebnis hat. Ausschalten, um jede Abfrage zu sehen. Wird in Ihrem Konto gespeichert.",
+  "settings.skipNothingToDoDesc": "Lehnt optionale Effekte ohne gültiges Ziel oder Ergebnis ab.",
   "settings.handAutoSort": "Hand sortiert halten",
-  "settings.handAutoSortDesc":
-    "Sortiert Ihre Hand in der über die Sortierschaltfläche der Hand gewählten Reihenfolge neu, sobald eine Karte hinzukommt oder sie verlässt. Karten, die Sie verschieben, bleiben liegen, bis sich die Hand ändert.",
+  "settings.handAutoSortDesc": "Sortiert die Hand bei jeder Änderung in der gewählten Reihenfolge.",
   "settings.customMusic": "Lokale Musikdatei",
-  "settings.customMusicDesc":
-    "Wählen Sie eine Audiodatei mit bis zu 50 MB. Sie bleibt für diese Sitzung auf Ihrem Gerät; wählen Sie sie nach dem Neuladen erneut aus.",
+  "settings.customMusicDesc": "Lokale Audiodatei bis 50 MB. Nach dem Neuladen erneut auswählen.",
   "settings.customMusicClear": "Integrierte Musik verwenden",
   "settings.customMusicChoose": "Audiodatei auswählen",
   "settings.customMusicError": "Wählen Sie eine nicht leere Audiodatei mit bis zu 50 MB.",
@@ -1221,7 +1218,7 @@ const interfaceMessages = {
     "Den Bildschirm eingeschaltet lassen, solange ein Match läuft, statt das Gerät zwischen den Zügen in den Ruhezustand gehen zu lassen",
   "settings.cardConfirmation": "Kartenbestätigungen",
   "settings.cardConfirmationDesc":
-    "Vor dem Ausspielen, Nutzen oder Digitieren einer Karte fragen. „Nur ausspielbare überspringen“ spielt sofort aus, wenn die Karte keine andere legale Aktion hat. Ziel-, Material-, Kosten- und Modusauswahl bleiben.",
+    "Ist Ausspielen die einzige Aktion, lässt sich die Bestätigung überspringen. Weitere Abfragen bleiben.",
   "settings.cardConfirmationAlways": "Immer fragen",
   "settings.cardConfirmationSkipPlayOnly": "Nur ausspielbare überspringen",
   "settings.cardConfirmationNever": "Nie fragen",
@@ -1230,33 +1227,28 @@ const interfaceMessages = {
   "overlay.moveEffectPromptHelp":
     "Zum Verschieben ziehen oder die Pfeiltasten verwenden. Pos1 setzt die Position zurück.",
   "settings.effectPromptPosition": "Position der Effektabfrage",
-  "settings.effectPromptPositionDesc":
-    "Wählen Sie, wo Aktivierungs- und Bestätigungsabfragen erscheinen. Ziele auf dem Feld bleiben auf dem Spielfeld.",
+  "settings.effectPromptPositionDesc": "Verschiebt Rückfragen. Ziele bleiben auf dem Spielfeld.",
   "settings.effectPromptCenter": "Mitte",
   "settings.effectPromptLeft": "Unten links (Standard)",
   "settings.effectSpeed": "Effektgeschwindigkeit",
-  "settings.effectSpeedDesc":
-    "Wie lange jeder Karteneffekt auf dem Bildschirm bleibt, bevor der nächste folgt. „Langsam“ zeigt außerdem die Karte, die Ihr Gegner gerade ausgespielt oder digitiert hat, einige Sekunden lang an.",
+  "settings.effectSpeedDesc": "„Langsam“ zeigt auch gespielte und digivolvierte Karten des Gegners länger an.",
   "settings.effectSpeedSlow": "Langsam",
   "settings.effectSpeedNormal": "Normal",
   "settings.effectSpeedFast": "Schnell",
   "settings.noticeDuration": "Anzeigedauer von Hinweisen",
-  "settings.noticeDurationDesc":
-    "Wie lange Effekthinweise und Kartenfenster auf dem Bildschirm bleiben. Bewegen Sie den Mauszeiger über einen Hinweis, um ihn offen zu halten.",
+  "settings.noticeDurationDesc": "Mit dem Mauszeiger bleibt ein Hinweis geöffnet.",
   "settings.noticeDurationShort": "Kurz",
   "settings.noticeDurationNormal": "Normal",
   "settings.noticeDurationLong": "Lang",
   "settings.noticeDurationLongest": "Am längsten",
   "settings.noticeSize": "Größe von Hinweisen",
-  "settings.noticeSizeDesc": "Wie groß Effekthinweise und Kartenfenster sind. Kompakt verdeckt weniger vom Spielfeld.",
+  "settings.noticeSizeDesc": "Kompakte Hinweise lassen mehr vom Spielfeld frei.",
   "settings.noticeSizeNormal": "Normal",
   "settings.noticeSizeCompact": "Kompakt",
   "settings.groupIdenticalTamers": "Identische Tamer gruppieren",
-  "settings.groupIdenticalTamersDesc":
-    "Zeigt identische Tamer im geordneten Feld zusammen. Ausschalten, um jede Kopie einzeln anzuzeigen.",
+  "settings.groupIdenticalTamersDesc": "Fasst Kopien im geordneten Feld zusammen.",
   "settings.groupIdenticalOptions": "Identische Options gruppieren",
-  "settings.groupIdenticalOptionsDesc":
-    "Zeigt identische Option-Karten im geordneten Feld zusammen an. Deaktivieren, um jede Kopie einzeln anzuzeigen.",
+  "settings.groupIdenticalOptionsDesc": "Fasst Kopien im geordneten Feld zusammen.",
   "game.fieldReference": "Feldreferenz {reference}",
   "log.cardsMovedNamed": "{cards} von {from} nach {to} verschoben",
   "log.returnedCardsInOrder": "{cards} nach {to} zurückgelegt. Von oben nach unten",
@@ -1269,8 +1261,7 @@ const interfaceMessages = {
   "settings.hoverZoom": "Karten beim Überfahren vergrößern",
   "settings.hoverZoomDesc": "Zeigt eine große Kartenvorschau neben dem Mauszeiger, solange er über einer Karte liegt",
   "settings.fieldScrollArrows": "Scrollpfeile auf dem Feld",
-  "settings.fieldScrollArrowsDesc":
-    "Zeigt Pfeile neben einem Kampfbereich, wenn einige Karten außerhalb der Ansicht liegen. Ohne sie können Sie den Bereich weiterhin wischen",
+  "settings.fieldScrollArrowsDesc": "Wischen funktioniert auch ohne Pfeile.",
   "settings.motion": "Animationen",
   "settings.motionDesc": "Dem Gerät folgen oder dessen Einstellung für reduzierte Bewegung nur in Aegis überschreiben",
   "settings.motionSystem": "Gerät folgen",
@@ -1500,8 +1491,7 @@ const interfaceMessages = {
   "game.matchLogExpand": "Match-Protokoll vergrößern",
   "game.matchLogDrag": "Zum Verschieben ziehen",
   "settings.matchLogDisplay": "Anzeige des Match-Protokolls",
-  "settings.matchLogDisplayDesc":
-    "Wählen Sie, wie das Match zeigt, was passiert ist: gar nicht, kurze Einblendungen über dem Spielfeld, ein festes Protokoll am Spielfeldrand oder beides. Auf dem Handy gibt es kein festes Protokoll; öffnen Sie es über die Protokoll-Schaltfläche.",
+  "settings.matchLogDisplayDesc": "Auf dem Handy lässt sich das Protokoll nur per Taste öffnen, nicht anheften.",
   "settings.matchLogDisplayHidden": "Ausgeblendet",
   "settings.matchLogDisplayPopups": "Einblendungen",
   "settings.matchLogDisplayPanel": "Festes Protokoll",
@@ -1595,12 +1585,14 @@ const interfaceMessages = {
   "game.protectionBadge.protectedFromDpReduction": "DP-Schutz",
   "game.restriction.protectedFromDeDigivolve": "Durch gegnerische Effekte vor De-Digivolve geschützt",
   "game.protectionBadge.protectedFromDeDigivolve": "De-Digivolve-Schutz",
-  "settings.boardScale": "Größe von Spielfeld und Steuerung",
-  "settings.boardScaleDescription":
-    "Vergrößert Karten, Stapel und Steuerung. Bei Bedarf das Spielfeld scrollen. Die Textgröße bleibt unabhängig.",
-  "settings.promptTransparency": "Transparenz der Effektfenster",
-  "settings.promptTransparencyDescription":
-    "Hellt die Hintergründe auf. Text, Karten und Aktionen bleiben undurchsichtig. Reduzierte Transparenz wird beachtet.",
+  "settings.fieldCardAlignment": "Kartenausrichtung",
+  "settings.fieldCardAlignmentLeft": "Links",
+  "settings.fieldCardAlignmentCenter": "Mittig",
+  "settings.fieldCardAlignmentRight": "Rechts",
+  "settings.boardScale": "Spielfeldgröße",
+  "settings.boardScaleDescription": "Skaliert Karten, Stapel und Steuerung. Die Textgröße bleibt gleich.",
+  "settings.promptTransparency": "Effektfenster-Transparenz",
+  "settings.promptTransparencyDescription": "Nur der Fensterhintergrund wird transparent.",
   "settings.transparencyOpaque": "Undurchsichtig (Standard)",
   "settings.transparencySubtle": "Dezent",
   "settings.transparencyClear": "Transparent",
@@ -2682,6 +2674,13 @@ const interfaceMessages = {
   "deck.viewLabel": "Deckansicht",
   "deck.viewGrid": "Raster",
   "deck.viewList": "Liste",
+  "deck.viewGallery": "Galerie",
+  "deck.viewDetailed": "Detailliert",
+  "deck.viewPerformance": "Leistung",
+  "deck.performance.matches": "Partien",
+  "deck.performance.winRate": "Siegquote",
+  "deck.performance.empty": "Noch keine Partien gegen Spieler.",
+  "deck.performance.signedOut": "Melden Sie sich an, um Siege und Niederlagen jedes Decks zu verfolgen.",
   "deck.openCard": "{name}, {count} im Deck",
   "deck.copiesInDeck": "{count} im Deck",
   "deck.side": "Sideboard",
@@ -2961,6 +2960,7 @@ const interfaceMessages = {
   "community.comments.notAllowed": "Dieser Kommentar enthält nicht erlaubte Wörter.",
   "community.comments.tooMany": "Sie kommentieren zu schnell. Warten Sie kurz und versuchen Sie es erneut.",
   "community.comments.error": "Der Kommentar konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+  "community.comments.notification": "{name} hat Ihr Deck {deck} kommentiert.",
   "community.playerDecks": "Öffentliche Decks",
   "community.playerNoDecks": "Dieser Spieler hat noch keine öffentlichen Decks.",
   "community.playerNotFound": "Dieser Spieler wurde nicht gefunden.",
@@ -3316,6 +3316,7 @@ const interfaceMessages = {
   ...connectionSignalDe,
   ...staffRolesDe,
   ...achievementsDe,
+  ...publicProfileDe,
   "profile.filter.deck": "Deck",
   "profile.filter.allDecks": "Alle Decks",
   "profile.deckStats.total": "Deck-Siegquote",

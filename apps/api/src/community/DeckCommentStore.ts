@@ -1,6 +1,11 @@
 import { COMMUNITY_DECK_COMMENT_LIMIT, type CommunityDeckComment } from "@aegis/shared/decks/CommunityDeckComment";
 import type { AccountStore } from "#api/accounts/AccountStore";
 import { isUuid } from "#api/community/CommunityDeckStore";
+import { notify } from "#api/notifications/NotificationStore";
+import { publishSocialChange } from "#api/social/publishSocialChange";
+import type { PoolClient } from "pg";
+
+const EXCERPT_LENGTH = 160;
 
 type Viewer = { accountId: string; isAdmin: boolean };
 
@@ -40,11 +45,25 @@ export class DeckCommentStore {
     body: string,
     at = Date.now(),
   ): Promise<CommunityDeckComment[] | undefined> {
-    if ((await this.publicDeckOwner(deckId)) === undefined) return undefined;
-    await this.accounts.pool.query(
-      "INSERT INTO community_deck_comments (public_deck_id, account_id, body, created_at) VALUES ($1,$2,$3,$4)",
-      [deckId, viewer.accountId, body, at],
-    );
+    if (!isUuid(deckId)) return undefined;
+    await this.accounts.ensureReady();
+    const posted = await this.runTransaction(async (db) => {
+      const { rows } = await db.query<{ account_id: string; name: string }>(
+        "SELECT account_id, name FROM public_decks WHERE id=$1 AND status='public'",
+        [deckId],
+      );
+      const deck = rows[0];
+      if (!deck) return undefined;
+      await db.query(
+        "INSERT INTO community_deck_comments (public_deck_id, account_id, body, created_at) VALUES ($1,$2,$3,$4)",
+        [deckId, viewer.accountId, body, at],
+      );
+      const ownerId = deck.account_id;
+      const notified = await notifyDeckOwner({ db, deckId, deckName: deck.name, ownerId, viewer, body, at });
+      return { ownerId, notified };
+    });
+    if (!posted) return undefined;
+    if (posted.notified) await publishSocialChange([posted.ownerId]);
     return this.list(deckId, viewer);
   }
 
@@ -59,6 +78,21 @@ export class DeckCommentStore {
     return rowCount ? this.list(deckId, viewer) : undefined;
   }
 
+  private async runTransaction<T>(work: (db: PoolClient) => Promise<T>): Promise<T> {
+    const db = await this.accounts.pool.connect();
+    try {
+      await db.query("BEGIN");
+      const result = await work(db);
+      await db.query("COMMIT");
+      return result;
+    } catch (error) {
+      await db.query("ROLLBACK");
+      throw error;
+    } finally {
+      db.release();
+    }
+  }
+
   private async publicDeckOwner(deckId: string): Promise<string | undefined> {
     if (!isUuid(deckId)) return undefined;
     await this.accounts.ensureReady();
@@ -68,4 +102,57 @@ export class DeckCommentStore {
     );
     return rows[0]?.account_id;
   }
+}
+
+type NotifyDeckOwnerParams = {
+  db: PoolClient;
+  deckId: string;
+  deckName: string;
+  ownerId: string;
+  viewer: Viewer;
+  body: string;
+  at: number;
+};
+
+async function notifyDeckOwner({
+  db,
+  deckId,
+  deckName,
+  ownerId,
+  viewer,
+  body,
+  at,
+}: NotifyDeckOwnerParams): Promise<boolean> {
+  if (ownerId === viewer.accountId) return false;
+  const blocked = await db.query("SELECT 1 FROM account_blocks WHERE blocker_id=$1 AND blocked_id=$2", [
+    ownerId,
+    viewer.accountId,
+  ]);
+  if (blocked.rows.length) return false;
+  const { rows } = await db.query<{ display_name: string }>("SELECT display_name FROM accounts WHERE id=$1", [
+    viewer.accountId,
+  ]);
+  await notify(db, {
+    accountId: ownerId,
+    kind: "public_deck_comment",
+    subject: `deck:${deckId}`,
+    payload: {
+      publicDeckId: deckId,
+      deckName,
+      commenterId: viewer.accountId,
+      commenterName: rows[0]?.display_name ?? "",
+      excerpt: toExcerpt(body),
+    },
+    at,
+  });
+  return true;
+}
+
+function toExcerpt(body: string): string {
+  const characters = Array.from(body);
+  if (characters.length <= EXCERPT_LENGTH) return body;
+  return `${characters
+    .slice(0, EXCERPT_LENGTH - 1)
+    .join("")
+    .trimEnd()}…`;
 }

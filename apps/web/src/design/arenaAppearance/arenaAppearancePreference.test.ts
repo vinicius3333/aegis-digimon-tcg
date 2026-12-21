@@ -15,13 +15,25 @@ afterEach(() => vi.unstubAllGlobals());
 
 it("remembers valid appearance choices across reloads and restores the original defaults", async () => {
   const { arenaAppearancePreference } = await import("@/design/arenaAppearance/arenaAppearancePreference");
-  expect(arenaAppearancePreference.getAppearance()).toEqual({ scale: "default", transparency: "opaque" });
-  arenaAppearancePreference.setAppearance({ scale: "larger", transparency: "clear" });
+  expect(arenaAppearancePreference.getAppearance()).toEqual({
+    scale: "default",
+    transparency: "opaque",
+    alignment: "center",
+  });
+  arenaAppearancePreference.setAppearance({ scale: "larger", transparency: "clear", alignment: "right" });
   vi.resetModules();
   const reloaded = await import("@/design/arenaAppearance/arenaAppearancePreference");
-  expect(reloaded.arenaAppearancePreference.getAppearance()).toEqual({ scale: "larger", transparency: "clear" });
+  expect(reloaded.arenaAppearancePreference.getAppearance()).toEqual({
+    scale: "larger",
+    transparency: "clear",
+    alignment: "right",
+  });
   reloaded.arenaAppearancePreference.resetAppearance();
-  expect(JSON.parse(values.get("aegis.arena-appearance")!)).toEqual({ scale: "default", transparency: "opaque" });
+  expect(JSON.parse(values.get("aegis.arena-appearance")!)).toEqual({
+    scale: "default",
+    transparency: "opaque",
+    alignment: "center",
+  });
 });
 
 it.each(["not json", JSON.stringify({ scale: "constructor", transparency: "__proto__" }), "42", "null"])(
@@ -29,7 +41,24 @@ it.each(["not json", JSON.stringify({ scale: "constructor", transparency: "__pro
   async (stored) => {
     values.set("aegis.arena-appearance", stored);
     const { arenaAppearancePreference } = await import("@/design/arenaAppearance/arenaAppearancePreference");
-    expect(arenaAppearancePreference.getAppearance()).toEqual({ scale: "default", transparency: "opaque" });
+    expect(arenaAppearancePreference.getAppearance()).toEqual({
+      scale: "default",
+      transparency: "opaque",
+      alignment: "center",
+    });
+  },
+);
+
+it.each([undefined, "constructor", 1])(
+  "keeps existing settings with an absent or invalid alignment %s",
+  async (alignment) => {
+    values.set("aegis.arena-appearance", JSON.stringify({ scale: "large", transparency: "clear", alignment }));
+    const { arenaAppearancePreference } = await import("@/design/arenaAppearance/arenaAppearancePreference");
+    expect(arenaAppearancePreference.getAppearance()).toEqual({
+      scale: "large",
+      transparency: "clear",
+      alignment: "center",
+    });
   },
 );
 
@@ -43,6 +72,10 @@ it("applies preferences in memory when device storage is blocked", async () => {
     },
   });
   const { arenaAppearancePreference } = await import("@/design/arenaAppearance/arenaAppearancePreference");
-  arenaAppearancePreference.setAppearance({ scale: "large", transparency: "subtle" });
-  expect(arenaAppearancePreference.getAppearance()).toEqual({ scale: "large", transparency: "subtle" });
+  arenaAppearancePreference.setAppearance({ scale: "large", transparency: "subtle", alignment: "left" });
+  expect(arenaAppearancePreference.getAppearance()).toEqual({
+    scale: "large",
+    transparency: "subtle",
+    alignment: "left",
+  });
 });

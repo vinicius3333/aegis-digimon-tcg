@@ -2,8 +2,35 @@ import { useId } from "react";
 import { ArenaUiScale } from "@/design/arenaAppearance/ArenaUiScale";
 import { EffectTransparency } from "@/design/arenaAppearance/EffectTransparency";
 import { arenaAppearancePreference } from "@/design/arenaAppearance/arenaAppearancePreference";
-import { useTranslation } from "@/i18n";
+import { FieldCardAlignment } from "@/design/arenaAppearance/FieldCardAlignment";
+import { getFieldCardAlignment } from "@/design/arenaAppearance/getFieldCardAlignment";
+import { useTranslation } from "@/i18n/useTranslation";
 import "@/design/arenaAppearance/arenaAppearance.css";
+
+const ALIGNMENT_PREVIEW_LANES = [
+  { id: "front", count: 3 },
+  { id: "support", count: 2 },
+] as const;
+
+type FieldCardAlignmentPreviewParams = {
+  alignment: FieldCardAlignment;
+};
+
+function FieldCardAlignmentPreview({ alignment }: FieldCardAlignmentPreviewParams) {
+  return (
+    <div className="arena-alignment-preview" data-alignment={alignment} aria-hidden="true">
+      {ALIGNMENT_PREVIEW_LANES.map((lane) => (
+        <div key={lane.id} className="arena-alignment-preview__lane" data-lane={lane.id}>
+          <div className="arena-alignment-preview__cards">
+            {Array.from({ length: lane.count }, (_, index) => (
+              <span key={index} className="arena-alignment-preview__card" />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export function ArenaAppearanceControls() {
   const id = useId();
@@ -30,6 +57,22 @@ export function ArenaAppearanceControls() {
         ))}
       </select>
       <small id={`${id}-scale-help`}>{t("settings.boardScaleDescription")}</small>
+      <label htmlFor={`${id}-alignment`}>{t("settings.fieldCardAlignment")}</label>
+      <select
+        id={`${id}-alignment`}
+        value={appearance.alignment}
+        onChange={(event) => {
+          const alignment = getFieldCardAlignment(event.target.value).value;
+          arenaAppearancePreference.setAppearance({ ...appearance, alignment });
+        }}
+      >
+        {Object.values(FieldCardAlignment).map((entry) => (
+          <option key={entry.value} value={entry.value}>
+            {t(entry.labelKey)}
+          </option>
+        ))}
+      </select>
+      <FieldCardAlignmentPreview alignment={appearance.alignment} />
       <label htmlFor={`${id}-transparency`}>{t("settings.promptTransparency")}</label>
       <select
         id={`${id}-transparency`}

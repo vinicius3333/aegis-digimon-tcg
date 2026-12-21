@@ -2,7 +2,7 @@ import type { arenaEn } from "./arena.en";
 
 export const arenaEs: Record<keyof typeof arenaEn, string> = {
   "settings.arenaInput": "Teclado y mando",
-  "settings.arenaInputDesc": "Mueve un cursor con las flechas o un mando y muestra el botón de cada acción.",
+  "settings.arenaInputDesc": "Usa las flechas o un mando y consulta los botones de cada acción.",
   "game.input.controls": "Teclado y mando",
   "game.input.navigate": "Navegar",
   "game.input.select": "Seleccionar",
@@ -13,8 +13,7 @@ export const arenaEs: Record<keyof typeof arenaEn, string> = {
 
   "redesign.arena.look.open": "Configuración de la partida",
   "redesign.arena.look.title": "Configuración de la partida",
-  "redesign.arena.look.description":
-    "Colores del tablero, campo de batalla y sonido. Los cambios se aplican al instante.",
+  "redesign.arena.look.description": "Los cambios se aplican al instante.",
   "redesign.arena.audio.title": "Sonido",
   "redesign.arena.board.title": "Tablero",
   "redesign.arena.audio.music": "Música",
