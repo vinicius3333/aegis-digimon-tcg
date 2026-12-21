@@ -1283,14 +1283,18 @@ button.community-report-link:hover {
 .community-player-hero__avatar {
   display: inline-flex;
   margin-top: calc(-1 * var(--ds-space-12));
-  padding: 4px;
-  border-radius: var(--ds-radius-pill);
-  background: var(--ds-sheet);
-  box-shadow: var(--ds-shadow-raise);
 }
 
-.dark .community-player-hero__avatar {
-  background: var(--ds-ink-raised);
+.community-player-hero__avatar > * {
+  box-shadow:
+    0 0 0 4px var(--ds-sheet),
+    var(--ds-shadow-raise);
+}
+
+.dark .community-player-hero__avatar > * {
+  box-shadow:
+    0 0 0 4px var(--ds-ink-raised),
+    var(--ds-shadow-raise);
 }
 
 .community-player-hero__name {
