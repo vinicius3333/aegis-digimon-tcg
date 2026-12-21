@@ -1075,6 +1075,9 @@ export const ptBR: Record<keyof typeof en, string> = {
   "game.guestApproval.declined": "O anfitrião recusou seu pedido para entrar nesta sala.",
   "game.guestApproval.hostLeftTitle": "Sala fechada",
   "game.guestApproval.hostLeft": "O anfitrião saiu da sala antes de a partida começar.",
+  "game.tournamentDeadlineTitle": "Tempo esgotado",
+  "game.tournamentDeadline":
+    "A prorrogação acabou. Esta partida não conta para o placar. Consulte o resultado oficial no torneio.",
   "game.tournamentCancelledTitle": "Torneio cancelado",
   "game.tournamentCancelled": "O organizador cancelou este torneio, então esta partida terminou sem resultado.",
   "lobby.turnOrder.label": "Ordem dos turnos",
@@ -2028,6 +2031,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   "tournaments.matchState.awaitingPlayers": "Esperando os jogadores",
   "tournaments.matchState.playing": "Em jogo",
   "tournaments.matchState.overtime": "Prorrogação",
+  "tournaments.matchState.needsOrganizerDecision": "Aguardando decisão do organizador",
   "tournaments.matchState.resolved": "Decidido",
   "tournaments.restriction.restricted": "Restrita",
   "tournaments.restriction.banned": "Banida",

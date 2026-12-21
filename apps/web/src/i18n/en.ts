@@ -1076,6 +1076,9 @@ export const en = {
   "game.guestApproval.declined": "The host declined your request to join this room.",
   "game.guestApproval.hostLeftTitle": "Room closed",
   "game.guestApproval.hostLeft": "The host left the room before the match started.",
+  "game.tournamentDeadlineTitle": "Time limit reached",
+  "game.tournamentDeadline":
+    "Overtime ended. This game does not count toward the score. Check the tournament for the official result.",
   "game.tournamentCancelledTitle": "Tournament cancelled",
   "game.tournamentCancelled": "The organizer cancelled this tournament, so this game ended without a result.",
   "lobby.turnOrder.label": "Turn order",
@@ -2017,6 +2020,7 @@ export const en = {
   "tournaments.matchState.awaitingPlayers": "Waiting for players",
   "tournaments.matchState.playing": "Playing",
   "tournaments.matchState.overtime": "Overtime",
+  "tournaments.matchState.needsOrganizerDecision": "Awaiting organizer decision",
   "tournaments.matchState.resolved": "Decided",
   "tournaments.restriction.restricted": "Restricted",
   "tournaments.restriction.banned": "Banned",

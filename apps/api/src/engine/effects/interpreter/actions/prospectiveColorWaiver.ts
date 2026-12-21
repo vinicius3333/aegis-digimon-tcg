@@ -20,7 +20,7 @@ export function prospectiveColorWaiver(ctx: EffectContext, card: CardInstance): 
   const source = createCardSource(card, {
     permanentOf: () => undefined,
     isOnBattleArea: () => false,
-    isInHand: () => true,
+    isInHand: () => ctx.game.player(card.ownerSeat).hand.some((entry) => entry.instanceId === card.instanceId),
     isSeatsTurn: (seat) => ctx.game.state.turnSeat === seat,
   });
   const cardCtx = { ...ctx, source };

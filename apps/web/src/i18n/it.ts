@@ -1240,6 +1240,9 @@ const interfaceMessages = {
   "game.guestApproval.declined": "L'host ha rifiutato la tua richiesta di entrare in questa stanza.",
   "game.guestApproval.hostLeftTitle": "Stanza chiusa",
   "game.guestApproval.hostLeft": "L'host ha lasciato la stanza prima dell'inizio della partita.",
+  "game.tournamentDeadlineTitle": "Tempo scaduto",
+  "game.tournamentDeadline":
+    "I tempi supplementari sono terminati. Questa partita non conta per il punteggio. Consulta il risultato ufficiale nel torneo.",
   "game.tournamentCancelledTitle": "Torneo annullato",
   "game.tournamentCancelled":
     "L'organizzatore ha annullato questo torneo, quindi questa partita è terminata senza risultato.",
@@ -2179,6 +2182,7 @@ const interfaceMessages = {
   "tournaments.matchState.awaitingPlayers": "In attesa dei giocatori",
   "tournaments.matchState.playing": "In gioco",
   "tournaments.matchState.overtime": "Tempo supplementare",
+  "tournaments.matchState.needsOrganizerDecision": "In attesa della decisione degli organizzatori",
   "tournaments.matchState.resolved": "Deciso",
   "tournaments.restriction.restricted": "Limitata",
   "tournaments.restriction.banned": "Vietata",

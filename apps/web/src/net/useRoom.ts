@@ -5,6 +5,7 @@ import { SPECTATOR_ACCESS_REVOKED_CLOSE_CODE } from "@aegis/shared/protocol/spec
 import { GUEST_DECLINED_CLOSE_CODE, HOST_LEFT_CLOSE_CODE } from "@aegis/shared/protocol/closeCodes";
 import { PAGE_EXIT_CLOSE_CODE } from "@aegis/shared/protocol/pageExitCloseCode";
 import { SEAT_TRANSFERRED_CLOSE_CODE } from "@aegis/shared/protocol/seatTransferredCloseCode";
+import { TOURNAMENT_DEADLINE_CLOSE_CODE } from "@aegis/shared/protocol/tournamentDeadlineCloseCode";
 import { TOURNAMENT_CANCELLED_CLOSE_CODE } from "@aegis/shared/protocol/tournamentCancelledCloseCode";
 import { ClientErrorKind } from "@aegis/shared/clientErrors/ClientErrorKind";
 import { ConnectionErrorCode } from "@aegis/shared/protocol/ConnectionErrorCode";
@@ -80,6 +81,7 @@ const FINAL_CLOSE_CODES = new Set([
   HOST_LEFT_CLOSE_CODE,
   SEAT_TRANSFERRED_CLOSE_CODE,
   TOURNAMENT_CANCELLED_CLOSE_CODE,
+  TOURNAMENT_DEADLINE_CLOSE_CODE,
 ]);
 /** Grace runs from the drop, not the join, so a live seat keeps its saved session fresh. */
 const SESSION_HEARTBEAT_MS = 5_000;

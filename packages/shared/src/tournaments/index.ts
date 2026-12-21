@@ -222,6 +222,7 @@ export type TournamentSummary = {
 };
 
 export type SeriesScoreView = {
+  needsOrganizerDecision?: boolean;
   participantIds?: readonly [string | null, string | null];
   winnerSeat?: 0 | 1 | null;
   matchId: string;

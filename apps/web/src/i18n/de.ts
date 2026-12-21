@@ -1371,6 +1371,9 @@ const interfaceMessages = {
   "game.guestApproval.declined": "Der Gastgeber hat Ihre Beitrittsanfrage für diesen Raum abgelehnt.",
   "game.guestApproval.hostLeftTitle": "Raum geschlossen",
   "game.guestApproval.hostLeft": "Der Gastgeber hat den Raum vor Matchbeginn verlassen.",
+  "game.tournamentDeadlineTitle": "Zeit abgelaufen",
+  "game.tournamentDeadline":
+    "Die Nachspielzeit ist abgelaufen. Dieses Spiel wird nicht gewertet. Das offizielle Ergebnis finden Sie im Turnier.",
   "game.tournamentCancelledTitle": "Turnier abgesagt",
   "game.tournamentCancelled": "Der Veranstalter hat dieses Turnier abgesagt. Dieses Spiel endet ohne Ergebnis.",
   "lobby.turnOrder.label": "Zugreihenfolge",
@@ -2317,6 +2320,7 @@ const interfaceMessages = {
   "tournaments.matchState.awaitingPlayers": "Warten auf Spieler",
   "tournaments.matchState.playing": "Läuft",
   "tournaments.matchState.overtime": "Nachspielzeit",
+  "tournaments.matchState.needsOrganizerDecision": "Entscheidung der Turnierleitung steht aus",
   "tournaments.matchState.resolved": "Entschieden",
   "tournaments.restriction.restricted": "Eingeschränkt",
   "tournaments.restriction.banned": "Verboten",

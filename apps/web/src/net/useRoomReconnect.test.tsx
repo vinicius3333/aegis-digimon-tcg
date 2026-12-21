@@ -3,6 +3,7 @@ import { Room, CloseCode, Protocol } from "@colyseus/sdk";
 import { OPPONENT_DECK_CHANNEL } from "@aegis/shared/decks/OPPONENT_DECK_CHANNEL";
 import { USED_DECK_CHANNEL, type UsedDeck } from "@aegis/shared/decks/UsedDeck";
 import { GUEST_DECLINED_CLOSE_CODE, HOST_LEFT_CLOSE_CODE } from "@aegis/shared/protocol/closeCodes";
+import { TOURNAMENT_DEADLINE_CLOSE_CODE } from "@aegis/shared/protocol/tournamentDeadlineCloseCode";
 import { TOURNAMENT_CANCELLED_CLOSE_CODE } from "@aegis/shared/protocol/tournamentCancelledCloseCode";
 import { ConnectionErrorCode } from "@aegis/shared/protocol/ConnectionErrorCode";
 // @vitest-environment jsdom
@@ -445,6 +446,11 @@ describe("useRoom reconnection token persistence", () => {
   it.each([
     ["the host declines the guest", GUEST_DECLINED_CLOSE_CODE, ConnectionErrorCode.GUEST_DECLINED.value],
     ["the host leaves before the match starts", HOST_LEFT_CLOSE_CODE, ConnectionErrorCode.HOST_LEFT.value],
+    [
+      "the tournament time limit expires",
+      TOURNAMENT_DEADLINE_CLOSE_CODE,
+      ConnectionErrorCode.TOURNAMENT_DEADLINE.value,
+    ],
     ["the tournament is cancelled", TOURNAMENT_CANCELLED_CLOSE_CODE, ConnectionErrorCode.TOURNAMENT_CANCELLED.value],
   ])("closes without reconnecting when %s", async (_case, code, error) => {
     const joined = fakeRoom("approval");

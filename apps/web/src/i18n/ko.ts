@@ -1322,6 +1322,9 @@ const interfaceMessages = {
   "game.guestApproval.declined": "방장이 이 방의 참가 요청을 거절했습니다.",
   "game.guestApproval.hostLeftTitle": "방이 닫혔습니다",
   "game.guestApproval.hostLeft": "대전이 시작되기 전에 방장이 방을 나갔습니다.",
+  "game.tournamentDeadlineTitle": "제한 시간 종료",
+  "game.tournamentDeadline":
+    "연장 시간이 끝났습니다. 이 게임은 점수에 반영되지 않습니다. 공식 결과는 대회 페이지에서 확인하세요.",
   "game.tournamentCancelledTitle": "대회가 취소되었습니다",
   "game.tournamentCancelled": "주최자가 이 대회를 취소하여 이 대전은 결과 없이 종료되었습니다.",
   "lobby.turnOrder.label": "선공·후공",
@@ -2244,6 +2247,7 @@ const interfaceMessages = {
   "tournaments.matchState.awaitingPlayers": "플레이어 대기 중",
   "tournaments.matchState.playing": "대전 중",
   "tournaments.matchState.overtime": "연장전",
+  "tournaments.matchState.needsOrganizerDecision": "주최 측의 판정 대기 중",
   "tournaments.matchState.resolved": "결과 확정",
   "tournaments.restriction.restricted": "제한",
   "tournaments.restriction.banned": "금지",

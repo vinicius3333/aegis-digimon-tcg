@@ -156,6 +156,15 @@ describe("private room guest approval notice", () => {
     });
   });
 
+  it("explains why the unfinished tournament game no longer counts", () => {
+    expect(getNotice({ status: "closed", error: "AEGIS_TOURNAMENT_DEADLINE" })).toMatchObject({
+      title: "Time limit reached",
+      detail:
+        "Overtime ended. This game does not count toward the score. Check the tournament for the official result.",
+      exitTo: "lobby",
+    });
+  });
+
   it("explains a game the tournament cancellation ended", () => {
     expect(getNotice({ status: "closed", error: "AEGIS_TOURNAMENT_CANCELLED" })).toMatchObject({
       title: "Tournament cancelled",

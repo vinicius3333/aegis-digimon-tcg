@@ -44,6 +44,9 @@ export function TournamentMatchHistory({ detail, onWatchMatch, onOpenReplay }: P
                 : undefined;
             const winnerAccountId = series?.winnerParticipantId ?? match.winnerAccountId;
             const live = isTournamentSeriesLive(series);
+            const statusKey = series?.needsOrganizerDecision
+              ? "tournaments.matchState.needsOrganizerDecision"
+              : matchStatusKey(match.status);
             const presentAt = match.status === "bye" ? undefined : series?.presentAt;
             const winner = detail.participants.find(
               (participant) =>
@@ -60,11 +63,7 @@ export function TournamentMatchHistory({ detail, onWatchMatch, onOpenReplay }: P
                     {series.wins0} - {series.wins1}
                   </span>
                 ) : null}
-                {live ? (
-                  <Badge tone="danger">{t("tournaments.spectators.live")}</Badge>
-                ) : (
-                  <Badge>{t(matchStatusKey(match.status))}</Badge>
-                )}
+                {live ? <Badge tone="danger">{t("tournaments.spectators.live")}</Badge> : <Badge>{t(statusKey)}</Badge>}
                 {winner ? <strong>{t("tournaments.history.winner", { player: winner.displayName })}</strong> : null}
                 {presentAt?.some((at) => at !== null) ? (
                   <small className="tournaments-match-presence">

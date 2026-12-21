@@ -1,3 +1,4 @@
+import { closeExpiredTournamentRoom } from "#api/tournaments/lifecycle/closeExpiredTournamentRoom";
 import { accountStore } from "../accounts/runtime.js";
 import { ArbitrationService } from "./arbitration/index.js";
 import { BotMatchDriver, type BotMatchDriverOptions, BotSeatingStore, createBotMatchSweep } from "./bots/index.js";
@@ -12,7 +13,12 @@ import { TopCutProgram } from "./topcut/index.js";
 export const participantStore = new ParticipantStore(accountStore);
 export const seriesStore = new SeriesStore(accountStore);
 export const swissProgram = new SwissProgram(accountStore, seriesStore);
-export const deadlineScheduler = new DeadlineScheduler(accountStore, seriesStore);
+export const deadlineScheduler = new DeadlineScheduler(
+  accountStore,
+  seriesStore,
+  undefined,
+  closeExpiredTournamentRoom,
+);
 export const eliminationStore = new EliminationStore(accountStore);
 export const botSeatingStore = new BotSeatingStore(accountStore);
 export const topCutProgram = new TopCutProgram(accountStore, eliminationStore);
