@@ -1274,6 +1274,14 @@ export class AccountStore {
     };
   }
 
+  async savedDeckPerformance(accountId: string): Promise<DeckPerformanceRecord[]> {
+    await this.ensureReady();
+    const decks = await this.decks(accountId);
+    const savedDeckIds = new Set(decks.map((deck) => deck.id));
+    const records = await getDeckPerformanceRecords({ db: this.pool, accountId, filter: {}, decks });
+    return records.filter((record) => savedDeckIds.has(record.deckId));
+  }
+
   async getMatchOwnDeck({ accountId, matchId }: MatchDeckParams): Promise<UsedDeck | undefined> {
     await this.ensureReady();
     const result = await this.pool.query<{ record: StoredMatchRecord }>(

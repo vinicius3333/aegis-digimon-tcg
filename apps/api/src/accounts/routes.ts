@@ -422,6 +422,14 @@ export function installAccountRoutes(
     const session = await requireSession(req, res, store);
     if (session) res.json(await store.decks(session.account.id));
   });
+  get("/account/decks/performance", async (req, res) => {
+    const session = await requireSession(req, res, store);
+    if (!session) {
+      return;
+    }
+    res.setHeader("Cache-Control", "private, no-store");
+    res.json(await store.savedDeckPerformance(session.account.id));
+  });
   put("/account/decks{/:id}", async (req, res) => {
     const session = await requireSession(req, res, store);
     if (!session) return;
