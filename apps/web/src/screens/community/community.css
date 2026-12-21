@@ -861,7 +861,7 @@ button.community-report-link:hover {
 
 .community-deck-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: var(--ds-space-4);
 }
 
@@ -992,8 +992,16 @@ button.community-report-link:hover {
   padding: 12px 14px 14px;
 }
 
+.community-deck-tile__foot > * {
+  flex: none;
+}
+
 .community-deck-tile__foot > .aegis-button:first-child {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .community-trend {
