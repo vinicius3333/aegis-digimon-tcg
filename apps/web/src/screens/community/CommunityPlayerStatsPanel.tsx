@@ -1,6 +1,5 @@
 import { MATCH_HISTORY_LIMIT } from "@aegis/shared";
 import type { CommunityPlayerStats } from "@aegis/shared/decks/CommunityPlayerStats";
-import { Panel } from "@/design/surfaces";
 import { useTranslation } from "@/i18n/useTranslation";
 import type { TranslationKey } from "@/i18n/translationTypes";
 
@@ -23,8 +22,8 @@ export function CommunityPlayerStatsPanel({ stats }: CommunityPlayerStatsPanelPa
     { key: "publicProfile.tournamentsWon", value: count(stats.tournamentsWon) },
   ];
   return (
-    <Panel as="section" className="community-player-stats" aria-labelledby="community-player-stats-title">
-      <h3 id="community-player-stats-title" className="community-player-page__title">
+    <section className="community-player-stats" aria-labelledby="community-player-stats-title">
+      <h3 id="community-player-stats-title" className="aegis-sr-only">
         {t("publicProfile.statsTitle")}
       </h3>
       <dl className="community-player-stats__list">
@@ -36,6 +35,6 @@ export function CommunityPlayerStatsPanel({ stats }: CommunityPlayerStatsPanelPa
         ))}
       </dl>
       <p className="community-player-stats__scope">{t("publicProfile.statsScope", { limit: MATCH_HISTORY_LIMIT })}</p>
-    </Panel>
+    </section>
   );
 }

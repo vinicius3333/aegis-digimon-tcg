@@ -106,28 +106,18 @@ export function CommunityPlayerPage({
           </div>
           <CopyLinkButton route={{ screen: "community", communityPlayerId: player.id }} size="sm" />
         </div>
-        <dl className="community-player-hero__totals">
-          {totals.map((total) => (
-            <div key={total.key}>
-              <dt>{t(total.key)}</dt>
-              <dd>{total.value.toLocaleString(locale)}</dd>
-            </div>
-          ))}
-        </dl>
-      </Panel>
-      {player.stats || player.showcaseDeck ? (
-        <div className="community-player-page__overview">
+        <div className="community-player-hero__stats">
+          <dl className="community-player-hero__totals">
+            {totals.map((total) => (
+              <div key={total.key}>
+                <dt>{t(total.key)}</dt>
+                <dd>{total.value.toLocaleString(locale)}</dd>
+              </div>
+            ))}
+          </dl>
           {player.stats ? <CommunityPlayerStatsPanel stats={player.stats} /> : null}
-          {player.showcaseDeck ? (
-            <section className="community-player-page__showcase" aria-labelledby="community-player-showcase">
-              <h3 id="community-player-showcase" className="community-player-page__title">
-                {t("publicProfile.showcase")}
-              </h3>
-              {renderTile(player.showcaseDeck)}
-            </section>
-          ) : null}
         </div>
-      ) : null}
+      </Panel>
       {player.trophies && player.trophies.length > 0 ? (
         <TrophyCabinet accountId={player.id} items={player.trophies} />
       ) : null}
@@ -140,7 +130,18 @@ export function CommunityPlayerPage({
             {t("community.playerNoDecks")}
           </p>
         ) : (
-          <div className="community-deck-grid">{player.decks.map(renderTile)}</div>
+          <div className="community-deck-grid">
+            {player.showcaseDeck ? (
+              <section className="community-player-page__showcase" aria-labelledby="community-player-showcase">
+                <h4 id="community-player-showcase" className="community-player-page__showcase-label">
+                  <Icons.Star size={14} />
+                  {t("publicProfile.showcase")}
+                </h4>
+                {renderTile(player.showcaseDeck)}
+              </section>
+            ) : null}
+            {player.decks.map(renderTile)}
+          </div>
         )}
       </section>
     </div>
