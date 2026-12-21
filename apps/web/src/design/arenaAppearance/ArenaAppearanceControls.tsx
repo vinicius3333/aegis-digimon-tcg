@@ -19,25 +19,15 @@ type FieldCardAlignmentPreviewParams = {
 function FieldCardAlignmentPreview({ alignment }: FieldCardAlignmentPreviewParams) {
   return (
     <div className="arena-alignment-preview" data-alignment={alignment} aria-hidden="true">
-      <div className="arena-alignment-preview__stage">
-        {Object.values(FieldCardAlignment).map(({ value: anchor }) => (
-          <span
-            key={anchor}
-            className="arena-alignment-preview__guide"
-            data-anchor={anchor}
-            data-active={anchor === alignment ? "" : undefined}
-          />
-        ))}
-        {ALIGNMENT_PREVIEW_LANES.map((lane) => (
-          <div key={lane.id} className="arena-alignment-preview__lane" data-lane={lane.id}>
-            <div className="arena-alignment-preview__cards">
-              {Array.from({ length: lane.count }, (_, index) => (
-                <span key={index} className="arena-alignment-preview__card" />
-              ))}
-            </div>
+      {ALIGNMENT_PREVIEW_LANES.map((lane) => (
+        <div key={lane.id} className="arena-alignment-preview__lane" data-lane={lane.id}>
+          <div className="arena-alignment-preview__cards">
+            {Array.from({ length: lane.count }, (_, index) => (
+              <span key={index} className="arena-alignment-preview__card" />
+            ))}
           </div>
-        ))}
-      </div>
+        </div>
+      ))}
     </div>
   );
 }
