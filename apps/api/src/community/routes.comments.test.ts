@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { AccountStore } from "#api/accounts/AccountStore";
 import { installAccountRoutes } from "#api/accounts/routes";
 import { createMemoryPool } from "#api/db/memoryPool.fixture";
+import { BlockStore } from "#api/blocks/BlockStore";
+import { NotificationStore } from "#api/notifications/NotificationStore";
 
 type Player = { id: string; cookie: string };
 
@@ -113,5 +115,49 @@ describe("community deck comments", () => {
     const reader = await signIn("Reader");
     expect((await call("/community/decks/not-a-deck/comments")).status).toBe(404);
     expect((await comment("00000000-0000-4000-8000-000000000000", reader, "Hello")).status).toBe(404);
+  });
+
+  it("notifies the deck owner when another player comments", async () => {
+    const author = await signIn("Author");
+    const reader = await signIn("Reader");
+    const deckId = await publish(author);
+
+    await comment(deckId, reader, "Great curve!");
+
+    const { items, unread } = await new NotificationStore(store).list(author.id);
+    expect(unread).toBe(1);
+    expect(items).toMatchObject([
+      {
+        kind: "public_deck_comment",
+        payload: {
+          publicDeckId: deckId,
+          deckName: "Commented deck",
+          commenterId: reader.id,
+          commenterName: "Reader",
+          excerpt: "Great curve!",
+        },
+      },
+    ]);
+    expect((await new NotificationStore(store).list(reader.id)).items).toEqual([]);
+  });
+
+  it("does not notify the deck owner about their own comments", async () => {
+    const author = await signIn("Author");
+    const deckId = await publish(author);
+
+    expect((await comment(deckId, author, "Thanks for reading")).status).toBe(201);
+
+    expect((await new NotificationStore(store).list(author.id)).items).toEqual([]);
+  });
+
+  it("does not notify the deck owner about comments from players they blocked", async () => {
+    const author = await signIn("Author");
+    const reader = await signIn("Reader");
+    const deckId = await publish(author);
+    await new BlockStore(store).block({ accountId: author.id, otherId: reader.id });
+
+    expect((await comment(deckId, reader, "Still here")).status).toBe(201);
+
+    expect((await new NotificationStore(store).list(author.id)).items).toEqual([]);
   });
 });
