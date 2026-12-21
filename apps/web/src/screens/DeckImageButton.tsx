@@ -1,6 +1,7 @@
 /* One button that renders the deck to a PNG and downloads it, showing progress
    and a short-lived error state inline. */
 
+import { DropdownMenu } from "radix-ui";
 import { useEffect, useRef, useState } from "react";
 import { Button, type ButtonSize, type ButtonVariant } from "../design/primitives";
 import { Icons } from "../design/icons";
@@ -17,6 +18,7 @@ export function DeckImageButton({
   variant = "secondary",
   size = "md",
   iconOnly = false,
+  menuItem = false,
   label: idleLabel,
   className,
 }: {
@@ -26,6 +28,7 @@ export function DeckImageButton({
   variant?: ButtonVariant;
   size?: ButtonSize;
   iconOnly?: boolean;
+  menuItem?: boolean;
   label?: string;
   className?: string;
 }) {
@@ -52,12 +55,28 @@ export function DeckImageButton({
         ? t("deck.exportImageFailed")
         : (idleLabel ?? t("deck.exportImage"));
 
+  const Icon = state === "failed" ? Icons.CircleAlert : Icons.Download;
+  if (menuItem) {
+    return (
+      <DropdownMenu.Item
+        disabled={state === "rendering"}
+        onSelect={(event) => {
+          event.preventDefault();
+          void exportImage();
+        }}
+      >
+        <Icon size={16} />
+        {label}
+      </DropdownMenu.Item>
+    );
+  }
+
   return (
     <Button
       className={className}
       variant={variant}
       size={size}
-      icon={state === "failed" ? Icons.CircleAlert : Icons.Download}
+      icon={Icon}
       disabled={state === "rendering"}
       aria-label={iconOnly ? label : undefined}
       title={iconOnly ? label : undefined}

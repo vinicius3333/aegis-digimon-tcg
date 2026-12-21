@@ -1,13 +1,14 @@
 import { deckFormatLabel } from "@/screens/deckFormatLabel";
 import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
+import { DropdownMenu } from "radix-ui";
 import { deckLegality, formatRestrictionLabel, deckFormat, type CommunityPublication } from "@aegis/shared";
 import { useCommunityPublications } from "@/community/useCommunityPublications";
 import { Badge, Button, ColorDot, Field } from "@/design/primitives";
 import { PageHeader } from "@/design/PageHeader";
 import { StatStrip } from "@/design/surfaces";
 import { CoverThumb } from "@/design/cards";
-import { Icons } from "@/design/icons";
+import { Icons, type IconComponent } from "@/design/icons";
 import {
   createBlankDeck,
   deckBlurbLabel,
@@ -44,9 +45,11 @@ import { DeckListLayout } from "@/screens/deckListLayout/DeckListLayout";
 import { setDeckListLayout } from "@/screens/deckListLayout/setDeckListLayout";
 import { useDeckListLayout } from "@/screens/deckListLayout/useDeckListLayout";
 import { DeckGallery } from "@/screens/deckListLayout/DeckGallery";
+import { DeckPerformanceActions } from "@/screens/deckPerformance/DeckPerformanceActions";
 import { DeckPerformanceSummary } from "@/screens/deckPerformance/DeckPerformanceSummary";
 import { useSavedDeckPerformance, type SavedDeckPerformance } from "@/screens/deckPerformance/useSavedDeckPerformance";
 import "@/screens/deckList.css";
+import "@/screens/deckPerformance/deckPerformance.css";
 
 const SORT_LABELS: Record<DeckListSort, TranslationKey> = {
   recent: "redesign.decks.list.sortRecent",
@@ -401,21 +404,31 @@ function DeckListContent({
       </div>
     );
   }
+  const showPerformance = layout === DeckListLayout.PERFORMANCE.value;
   if (layout === DeckListLayout.GALLERY.value) {
     return <DeckGallery decks={shownDecks} activeDeckId={activeDeckId} onEdit={onEdit} />;
   }
   return (
     <>
-      {layout === DeckListLayout.PERFORMANCE.value && !signedIn ? (
+      {showPerformance && !signedIn ? (
         <p className="deck-list-performance-note">{t("deck.performance.signedOut")}</p>
       ) : null}
       <div className="deck-list-table" data-layout={layout} role="table" aria-labelledby="deck-list-saved-title">
         <div className="deck-list-table__head" role="rowgroup">
           <div className="deck-list-table__row" role="row">
             <span role="columnheader">{t("redesign.decks.list.columnDeck")}</span>
-            <span role="columnheader">{t("redesign.decks.list.columnColors")}</span>
+            {showPerformance ? (
+              <>
+                <span role="columnheader">{t("deck.viewPerformance")}</span>
+                <span role="columnheader">{t("deck.performance.mvp")}</span>
+              </>
+            ) : (
+              <span role="columnheader">{t("redesign.decks.list.columnColors")}</span>
+            )}
             <span role="columnheader">
-              <span className="aegis-sr-only">{t("redesign.decks.list.columnActions")}</span>
+              <span className={showPerformance ? undefined : "aegis-sr-only"}>
+                {t("redesign.decks.list.columnActions")}
+              </span>
             </span>
           </div>
         </div>
@@ -439,31 +452,14 @@ function DeckListContent({
               onPublishAction={(mode) => onPublishAction(deck, mode)}
               onTest={() => onTest(deck)}
               onMoveToFolder={onMoveToFolder ? () => onMoveToFolder(deck) : undefined}
-              compact={layout === DeckListLayout.CARDS.value}
-              details={<DeckDetails deck={deck} layout={layout} signedIn={signedIn} performance={performance} />}
+              layout={layout}
+              performance={performance}
             />
           ))}
         </div>
       </div>
     </>
   );
-}
-
-type DeckDetailsParams = {
-  deck: DeckListing;
-  layout: DeckListLayout;
-  signedIn: boolean;
-  performance: SavedDeckPerformance | undefined;
-};
-
-function DeckDetails({ deck, layout, signedIn, performance }: DeckDetailsParams) {
-  if (layout === DeckListLayout.DETAILED.value) {
-    return <DeckTypeBreakdown main={toCountMap(deck.mainDeck)} egg={toCountMap(deck.eggDeck)} />;
-  }
-  if (layout === DeckListLayout.PERFORMANCE.value && signedIn && performance) {
-    return <DeckPerformanceSummary record={performance.get(deck.id)} />;
-  }
-  return null;
 }
 
 type DeckListRowParams = {
@@ -480,8 +476,8 @@ type DeckListRowParams = {
   onPublishAction: (mode: PublishMode) => void;
   onTest: () => void;
   onMoveToFolder?: () => void;
-  compact: boolean;
-  details: ReactNode;
+  layout: DeckListLayout;
+  performance: SavedDeckPerformance | undefined;
 };
 
 function DeckListRow({
@@ -498,13 +494,26 @@ function DeckListRow({
   onPublishAction,
   onTest,
   onMoveToFolder,
-  compact,
-  details,
+  layout,
+  performance,
 }: DeckListRowParams) {
+  const compact = layout === DeckListLayout.CARDS.value;
+  const showPerformance = layout === DeckListLayout.PERFORMANCE.value;
   const getCardName = useTranslatedCardName();
   const { t } = useTranslation();
   const { legal, banViolations, pairViolations } = deckLegality(deck, { format: deck.format });
   const colors = deckColors(deck);
+  const colorDots = (
+    <span
+      className="deck-list-row__swatches"
+      role="img"
+      aria-label={t("redesign.decks.list.colors", { colors: colors.join(", ") })}
+    >
+      {colors.map((color) => (
+        <ColorDot key={color} color={color} size={10} />
+      ))}
+    </span>
+  );
   const blurb = deckBlurbLabel(t, deck.blurb);
   const moderation = publication?.status === "hidden" ? publication.moderation : undefined;
   const reviewPending = moderation?.reviewRequestedAt != null;
@@ -526,6 +535,7 @@ function DeckListRow({
         </span>
         <div className="deck-list-row__identity">
           <div className="deck-list-row__name">
+            {showPerformance ? colorDots : null}
             <button
               type="button"
               className="deck-list-row__favorite"
@@ -539,24 +549,35 @@ function DeckListRow({
             <h3 className="deck-list-row__title">{deck.name}</h3>
           </div>
           <div className="deck-list-row__meta">
-            <span className="deck-list-row__counts">
-              <span data-complete={deck.mainDeck.length === MAIN_TARGET}>
-                {t("deck.main")} {deck.mainDeck.length}/{MAIN_TARGET}
+            {showPerformance && legal ? (
+              <span className="deck-performance-counts">
+                {t("common.cards", { count: deck.mainDeck.length })} ·{" "}
+                {deck.eggDeck.length === 1
+                  ? t("deck.performance.oneEgg")
+                  : t("deck.performance.eggs", { count: deck.eggDeck.length })}
               </span>
-              <span aria-hidden="true">·</span>
-              <span data-complete={deck.eggDeck.length === EGG_TARGET}>
-                {t("deck.egg")} {deck.eggDeck.length}/{EGG_TARGET}
+            ) : (
+              <span className="deck-list-row__counts">
+                <span data-complete={deck.mainDeck.length === MAIN_TARGET}>
+                  {t("deck.main")} {deck.mainDeck.length}/{MAIN_TARGET}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span data-complete={deck.eggDeck.length === EGG_TARGET}>
+                  {t("deck.egg")} {deck.eggDeck.length}/{EGG_TARGET}
+                </span>
               </span>
-            </span>
+            )}
             {active ? (
               <Badge tone="primary">
                 <Icons.Check size={12} />
                 {t("deck.active")}
               </Badge>
             ) : null}
-            <Badge tone={legal ? "success" : "neutral"}>
-              {legal ? t("redesign.decks.list.legal") : t("redesign.decks.list.draft")}
-            </Badge>
+            {!showPerformance || !legal ? (
+              <Badge tone={legal ? "success" : "neutral"}>
+                {legal ? t("redesign.decks.list.legal") : t("redesign.decks.list.draft")}
+              </Badge>
+            ) : null}
             {deck.format && deck.format !== "standard" ? <Badge>{deckFormatLabel(deck.format, t)}</Badge> : null}
             {deckHasBetaCards(deck) ? <Badge tone="primary">{t("beta.tag")}</Badge> : null}
             {reviewPending ? (
@@ -571,15 +592,18 @@ function DeckListRow({
               </Badge>
             ) : publication ? (
               <Badge tone="primary" className="deck-list-row__visibility">
-                <Icons.Users size={12} />
+                {showPerformance ? <Icons.Globe size={12} /> : <Icons.Users size={12} />}
                 {t("community.publish.public")}
                 <Icons.Heart size={12} />
                 {publication.likeCount}
               </Badge>
             ) : signedIn ? (
-              <Badge className="deck-list-row__visibility">{t("community.publish.private")}</Badge>
+              <Badge className="deck-list-row__visibility">
+                {showPerformance ? <Icons.Lock size={12} /> : null}
+                {t("community.publish.private")}
+              </Badge>
             ) : null}
-            {onMoveToFolder ? (
+            {onMoveToFolder && !showPerformance ? (
               <button
                 type="button"
                 className="deck-list-row__folder"
@@ -611,9 +635,13 @@ function DeckListRow({
           {moderation?.note ? (
             <p className="deck-list-row__blurb">{t("community.moderation.ownerNote", { note: moderation.note })}</p>
           ) : null}
-          {blurb ? <p className="deck-list-row__blurb">{blurb}</p> : null}
+          {blurb && !showPerformance ? <p className="deck-list-row__blurb">{blurb}</p> : null}
           {showFinishHint ? <p className="deck-list-row__hint">{t("deck.finishToUse")}</p> : null}
-          <div className="deck-list-row__summary">{details}</div>
+          {layout === DeckListLayout.DETAILED.value ? (
+            <div className="deck-list-row__summary">
+              <DeckTypeBreakdown main={toCountMap(deck.mainDeck)} egg={toCountMap(deck.eggDeck)} />
+            </div>
+          ) : null}
           {banViolations.length > 0 ? (
             <p className="deck-list-row__violation">
               {banViolations.map(([id]) => (
@@ -638,84 +666,114 @@ function DeckListRow({
           ) : null}
         </div>
       </div>
-      <div className="deck-list-row__colors" role="cell">
-        <span role="img" aria-label={t("redesign.decks.list.colors", { colors: colors.join(", ") })}>
-          {colors.map((color) => (
-            <ColorDot key={color} color={color} size={10} />
-          ))}
-        </span>
-      </div>
-      <div className="deck-list-row__actions" role="cell">
-        {legal && !active ? (
-          <Button
-            size="sm"
-            variant="ghost"
-            className="deck-list-row__activate"
-            icon={compact ? Icons.Check : undefined}
-            onClick={onSelect}
-            {...label(t("deck.setActive"))}
-          />
-        ) : null}
-        <Button
-          size="sm"
-          variant="ghost"
-          icon={Icons.Eye}
-          aria-label={t("lobby.viewList")}
-          title={t("lobby.viewList")}
-          onClick={onView}
-        />
-        <Button
-          size="sm"
-          variant={legal ? "secondary" : "primary"}
-          className="deck-list-row__main-action"
-          icon={Icons.Pencil}
-          onClick={onEdit}
-        >
-          {t("common.edit")}
-        </Button>
-        {legal ? (
-          <Button size="sm" className="deck-list-row__main-action" icon={Icons.Swords} onClick={onPlay}>
-            {t("common.play")}
-          </Button>
-        ) : null}
-        {signedIn && legal ? (
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={Icons.Bot}
-            aria-label={t("deckMatchup.openLabel", { name: deck.name })}
-            title={compact ? t("deckMatchup.open") : undefined}
-            onClick={onTest}
+      {showPerformance ? (
+        <>
+          <DeckPerformanceSummary record={performance?.get(deck.id)} loaded={performance !== undefined} />
+          <DeckPerformanceActions
+            deck={deck}
+            active={active}
+            legal={legal}
+            signedIn={signedIn}
+            onEdit={onEdit}
+            onView={onView}
+            onSelect={onSelect}
+            onPlay={onPlay}
+            onTest={onTest}
+            onDelete={onDelete}
+            onMoveToFolder={onMoveToFolder}
           >
-            {compact ? null : t("deckMatchup.open")}
-          </Button>
-        ) : null}
-        {signedIn ? (
-          <DeckPublishActions deck={deck} publication={publication} compact={compact} onAction={onPublishAction} />
-        ) : null}
-        <DeckImageButton deck={deck} size="sm" variant="ghost" iconOnly label={t("common.export")} />
-        <Button
-          size="sm"
-          variant="ghost"
-          className="deck-list-row__delete"
-          icon={Icons.Trash}
-          aria-label={t("deck.delete")}
-          title={t("deck.delete")}
-          onClick={onDelete}
-        />
-      </div>
+            {signedIn ? (
+              <DeckPublishActions
+                deck={deck}
+                publication={publication}
+                compact={false}
+                menuItem
+                onAction={onPublishAction}
+              />
+            ) : null}
+          </DeckPerformanceActions>
+        </>
+      ) : (
+        <>
+          <div className="deck-list-row__colors" role="cell">
+            {colorDots}
+          </div>
+          <div className="deck-list-row__actions" role="cell">
+            {legal && !active ? (
+              <Button
+                size="sm"
+                variant="ghost"
+                className="deck-list-row__activate"
+                icon={compact ? Icons.Check : undefined}
+                onClick={onSelect}
+                {...label(t("deck.setActive"))}
+              />
+            ) : null}
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={Icons.Eye}
+              aria-label={t("lobby.viewList")}
+              title={t("lobby.viewList")}
+              onClick={onView}
+            />
+            <Button
+              size="sm"
+              variant={legal ? "secondary" : "primary"}
+              className="deck-list-row__main-action"
+              icon={Icons.Pencil}
+              onClick={onEdit}
+            >
+              {t("common.edit")}
+            </Button>
+            {legal ? (
+              <Button size="sm" className="deck-list-row__main-action" icon={Icons.Swords} onClick={onPlay}>
+                {t("common.play")}
+              </Button>
+            ) : null}
+            {signedIn && legal ? (
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={Icons.Bot}
+                aria-label={t("deckMatchup.openLabel", { name: deck.name })}
+                title={compact ? t("deckMatchup.open") : undefined}
+                onClick={onTest}
+              >
+                {compact ? null : t("deckMatchup.open")}
+              </Button>
+            ) : null}
+            {signedIn ? (
+              <DeckPublishActions deck={deck} publication={publication} compact={compact} onAction={onPublishAction} />
+            ) : null}
+            <DeckImageButton deck={deck} size="sm" variant="ghost" iconOnly label={t("common.export")} />
+            <Button
+              size="sm"
+              variant="ghost"
+              className="deck-list-row__delete"
+              icon={Icons.Trash}
+              aria-label={t("deck.delete")}
+              title={t("deck.delete")}
+              onClick={onDelete}
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 }
+
+type PublishActionParams = { mode: PublishMode; icon: IconComponent; text: string };
 
 type DeckPublishActionsParams = {
   deck: DeckListing;
   publication: CommunityPublication | undefined;
   compact: boolean;
+  menuItem?: boolean;
   onAction: (mode: PublishMode) => void;
 };
 
-function DeckPublishActions({ deck, publication, compact, onAction }: DeckPublishActionsParams) {
+function DeckPublishActions({ deck, publication, compact, menuItem, onAction }: DeckPublishActionsParams) {
   const { t } = useTranslation();
   const label = (text: string) => (compact ? { "aria-label": text, title: text } : { children: text });
   const publicationLabel = (text: string) => {
@@ -733,53 +791,37 @@ function DeckPublishActions({ deck, publication, compact, onAction }: DeckPublis
       ),
     };
   };
+  function renderAction({ mode, icon: Icon, text }: PublishActionParams) {
+    if (menuItem) {
+      return (
+        <DropdownMenu.Item onSelect={() => onAction(mode)}>
+          <Icon size={16} />
+          {text}
+        </DropdownMenu.Item>
+      );
+    }
+    const props = mode === "publish" || mode === "unpublish" ? publicationLabel(text) : label(text);
+    return <Button size="sm" variant="ghost" icon={Icon} onClick={() => onAction(mode)} {...props} />;
+  }
   const legal = deckLegality(deck).legal;
   if (publication?.status === "hidden") {
     if (publication.moderation?.reviewRequestedAt != null || !legal) {
       return null;
     }
-    return (
-      <Button
-        size="sm"
-        variant="ghost"
-        icon={Icons.Send}
-        onClick={() => onAction("review")}
-        {...label(t("community.review.action"))}
-      />
-    );
+    return renderAction({ mode: "review", icon: Icons.Send, text: t("community.review.action") });
   }
   if (publication) {
     return (
       <>
-        {publication.outdated && legal ? (
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={Icons.Users}
-            onClick={() => onAction("update")}
-            {...label(t("community.publish.update"))}
-          />
-        ) : null}
-        <Button
-          size="sm"
-          variant="ghost"
-          icon={Icons.Lock}
-          onClick={() => onAction("unpublish")}
-          {...publicationLabel(t("community.publish.unpublish"))}
-        />
+        {publication.outdated && legal
+          ? renderAction({ mode: "update", icon: Icons.Users, text: t("community.publish.update") })
+          : null}
+        {renderAction({ mode: "unpublish", icon: Icons.Lock, text: t("community.publish.unpublish") })}
       </>
     );
   }
   if (!legal) {
     return null;
   }
-  return (
-    <Button
-      size="sm"
-      variant="ghost"
-      icon={Icons.Users}
-      onClick={() => onAction("publish")}
-      {...publicationLabel(t("community.publish.action"))}
-    />
-  );
+  return renderAction({ mode: "publish", icon: Icons.Users, text: t("community.publish.action") });
 }

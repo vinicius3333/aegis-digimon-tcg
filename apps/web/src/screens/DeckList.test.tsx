@@ -146,6 +146,65 @@ describe("DeckList views", () => {
     expect(savedDeckPerformance).not.toHaveBeenCalled();
   });
 
+  it("keeps play and edit accessible and moves secondary performance actions into the deck menu", async () => {
+    const ready = {
+      ...deck("b", "Royale", "BT6-085", 1),
+      mainDeck: Array<string>(50).fill("BT6-085"),
+      eggDeck: ["BT1-002"],
+    };
+    const onSelectDeck = vi.fn<(id: string) => void>();
+    const onPlay = vi.fn<() => void>();
+    const onEdit = vi.fn<(deck: DeckListing) => void>();
+    vi.spyOn(communityApi, "publications").mockResolvedValue([]);
+    vi.spyOn(accountApi, "savedDeckPerformance").mockResolvedValue([]);
+    setDeckListLayout(DeckListLayout.PERFORMANCE.value);
+    render(
+      <I18nProvider>
+        <DeckList
+          decks={[ready]}
+          activeDeckId="a"
+          onEdit={onEdit}
+          onNew={() => undefined}
+          onSelectDeck={onSelectDeck}
+          onDelete={() => undefined}
+          onPlay={onPlay}
+          onTest={() => undefined}
+          signedIn
+        />
+      </I18nProvider>,
+    );
+    await screen.findByText(en["deck.performance.empty"]);
+    expect(screen.getByText(/1 egg$/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: en["common.edit"] }));
+    expect(onEdit).toHaveBeenCalledWith(ready);
+    fireEvent.click(screen.getByRole("button", { name: en["common.play"] }));
+    expect(onSelectDeck).toHaveBeenCalledWith(ready.id);
+    expect(onSelectDeck).toHaveBeenCalledBefore(onPlay);
+    fireEvent.keyDown(screen.getByRole("button", { name: "More actions for Royale" }), { key: "ArrowDown" });
+    const menu = within(await screen.findByRole("menu"));
+    expect(menu.getByRole("menuitem", { name: en["deckMatchup.open"] })).toBeTruthy();
+    expect(menu.getByRole("menuitem", { name: en["community.publish.action"] })).toBeTruthy();
+    fireEvent.click(menu.getByRole("menuitem", { name: en["deck.setActive"] }));
+    expect(onSelectDeck).toHaveBeenCalledTimes(2);
+    expect(onPlay).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps drafts editable without offering play, activation, testing or publication", async () => {
+    vi.spyOn(communityApi, "publications").mockResolvedValue([]);
+    vi.spyOn(accountApi, "savedDeckPerformance").mockResolvedValue([]);
+    setDeckListLayout(DeckListLayout.PERFORMANCE.value);
+    renderList([deck("b", "Draft", "BT1-009", 1)], undefined, true);
+    await screen.findByText(en["deck.performance.empty"]);
+    expect(screen.getByRole("button", { name: en["common.edit"] })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: en["common.play"] })).toBeNull();
+    fireEvent.keyDown(screen.getByRole("button", { name: "More actions for Draft" }), { key: "Enter" });
+    const menu = within(await screen.findByRole("menu"));
+    expect(menu.getByRole("menuitem", { name: en["lobby.viewList"] })).toBeTruthy();
+    expect(menu.queryByRole("menuitem", { name: en["deck.setActive"] })).toBeNull();
+    expect(menu.queryByRole("menuitem", { name: en["deckMatchup.open"] })).toBeNull();
+    expect(menu.queryByRole("menuitem", { name: en["community.publish.action"] })).toBeNull();
+  });
+
   it("shows each saved deck's record and marks decks without games", async () => {
     vi.spyOn(communityApi, "publications").mockResolvedValue([]);
     vi.spyOn(accountApi, "savedDeckPerformance").mockResolvedValue([
@@ -167,7 +226,8 @@ describe("DeckList views", () => {
     expect(alpha.getByText(en["profile.filter.loss"]).nextElementSibling?.textContent).toBe("1");
     expect(alpha.getByText("MVP")).toBeTruthy();
     expect(alpha.getByText("Monodramon")).toBeTruthy();
-    expect(alpha.getByText("BT1-009 · 2 winning attacks")).toBeTruthy();
+    expect(alpha.getByText("BT1-009")).toBeTruthy();
+    expect(alpha.getByText("2 winning attacks")).toBeTruthy();
     expect(within(rows[2]!).getByText(en["deck.performance.mvpHint"])).toBeTruthy();
     expect(within(rows[2]!).queryByText("MVP")).toBeNull();
     expect(within(rows[0]!).getByText(en["deck.performance.empty"])).toBeTruthy();
