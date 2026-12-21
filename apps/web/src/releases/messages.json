@@ -1,4 +1,28 @@
 {
+  "releases.1.97.0-beta.summary": {
+    "en": "This update fixes two EX14 card interactions and how tournament rooms handle overtime.",
+    "pt-BR": "Esta atualização corrige duas interações de cartas de EX14 e o encerramento das salas de torneio após a prorrogação.",
+    "es": "Esta actualización corrige dos interacciones de cartas de EX14 y el cierre de las salas de torneo al terminar la prórroga.",
+    "it": "Questo aggiornamento corregge due interazioni delle carte di EX14 e la chiusura delle stanze dei tornei al termine dei tempi supplementari."
+  },
+  "releases.1.97.0-beta.fix.terminal": {
+    "en": "When a security check reveals VictoryGreymon or ZeedGarurumon, you can use its Option side without meeting the color requirement if you have a card with the TERMINAL trait in play.",
+    "pt-BR": "Quando uma verificação de segurança revela VictoryGreymon ou ZeedGarurumon, você pode usar o lado Option sem cumprir o requisito de cor se tiver uma carta com o traço TERMINAL em jogo.",
+    "es": "Si una comprobación de seguridad revela a VictoryGreymon o ZeedGarurumon, puedes usar su lado de Opción sin cumplir el requisito de color si tienes una carta con el rasgo TERMINAL en juego.",
+    "it": "Se una verifica di sicurezza rivela VictoryGreymon o ZeedGarurumon, puoi usare il lato Opzione senza soddisfare il requisito di colore se hai in gioco una carta con il tratto TERMINAL."
+  },
+  "releases.1.97.0-beta.fix.leopardMode": {
+    "en": "When digivolving into Leopardmon: Leopard Mode, you can decline to return Leopardmon to your hand and save the once-per-turn effect for a Vortex attack.",
+    "pt-BR": "Ao digievoluir para Leopardmon: Leopard Mode, você pode recusar a devolução de Leopardmon à mão e guardar o efeito de uma vez por turno para um ataque de Vortex.",
+    "es": "Al digievolucionar a Leopardmon: Leopard Mode, puedes optar por no devolver a Leopardmon a la mano y reservar el efecto de una vez por turno para un ataque de Vortex.",
+    "it": "Quando digievolvi in Leopardmon: Leopard Mode, puoi scegliere di non riprendere Leopardmon in mano e conservare l’effetto utilizzabile una volta per turno per un attacco con Vortex."
+  },
+  "releases.1.97.0-beta.fix.topCut": {
+    "en": "Tournament rooms now close with a notice when overtime expires. A tied Top Cut series awaits an organizer’s decision, even after Swiss rounds.",
+    "pt-BR": "Quando a prorrogação acaba, a sala do torneio fecha e avisa os jogadores. Uma série empatada no Top Cut aguarda a decisão do organizador, mesmo após rodadas suíças.",
+    "es": "Al terminar la prórroga, la sala del torneo se cierra y avisa a los jugadores. Si la serie de Top Cut queda empatada, el organizador decide el resultado, incluso después de rondas suizas.",
+    "it": "Al termine dei tempi supplementari, la stanza del torneo si chiude e avvisa i giocatori. In caso di parità nel Top Cut, la serie resta in attesa della decisione dell’organizzatore, anche dopo i turni di svizzera."
+  },
   "releases.1.96.0-beta.summary": {
     "en": "See which card lands the most winning attacks in each of your saved decks.",
     "pt-BR": "Descubra qual carta dá mais ataques decisivos em cada um dos seus decks salvos.",
