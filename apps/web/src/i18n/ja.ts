@@ -2889,6 +2889,7 @@ const interfaceMessages = {
   "community.comments.notAllowed": "このコメントには使用できない言葉が含まれています。",
   "community.comments.tooMany": "コメントの間隔が短すぎます。少し待ってから再試行してください。",
   "community.comments.error": "コメントを保存できませんでした。もう一度お試しください。",
+  "community.comments.notification": "{name}さんがあなたのデッキ「{deck}」にコメントしました。",
   "community.playerDecks": "公開デッキ",
   "community.playerNoDecks": "このプレイヤーにはまだ公開デッキがありません。",
   "community.playerNotFound": "このプレイヤーは見つかりませんでした。",

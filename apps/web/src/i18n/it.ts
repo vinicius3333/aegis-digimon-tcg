@@ -2761,6 +2761,7 @@ const interfaceMessages = {
   "community.comments.notAllowed": "Questo commento contiene parole non consentite.",
   "community.comments.tooMany": "Stai commentando troppo in fretta. Attendi un momento e riprova.",
   "community.comments.error": "Impossibile salvare il commento. Riprova.",
+  "community.comments.notification": "{name} ha commentato il tuo mazzo {deck}.",
   "community.playerDecks": "Mazzi pubblici",
   "community.playerNoDecks": "Questo giocatore non ha ancora mazzi pubblici.",
   "community.playerNotFound": "Impossibile trovare questo giocatore.",

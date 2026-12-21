@@ -27,6 +27,10 @@ export function openNotification({ notification, onOpenFeedback }: OpenNotificat
     );
     return;
   }
+  if (notification.kind === "public_deck_comment") {
+    window.location.assign(pathForRoute({ screen: "community", communityDeckId: notification.payload.publicDeckId }));
+    return;
+  }
   if (notification.kind === "friend_request" || notification.kind === "friend_accepted") {
     window.location.assign("/friends");
     return;

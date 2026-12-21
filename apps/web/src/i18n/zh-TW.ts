@@ -2789,6 +2789,7 @@ const interfaceMessages = {
   "community.comments.notAllowed": "此留言包含不允許的詞語。",
   "community.comments.tooMany": "留言太頻繁了，請稍後再試。",
   "community.comments.error": "無法儲存留言，請重試。",
+  "community.comments.notification": "{name} 在你的卡組 {deck} 留言了。",
   "community.playerDecks": "公開卡組",
   "community.playerNoDecks": "該玩家還沒有公開卡組。",
   "community.playerNotFound": "找不到該玩家。",
