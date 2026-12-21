@@ -365,9 +365,9 @@
 
 .deck-performance-summary {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
   gap: var(--ds-space-2);
-  max-width: 420px;
+  max-width: 480px;
   margin: 0;
 }
 
@@ -382,13 +382,10 @@
 }
 
 .deck-performance-summary__item > dt {
-  overflow: hidden;
   color: var(--ds-text-3);
   font: 600 10px / 1.3 var(--ds-font-display);
   letter-spacing: var(--ds-tracking-label);
-  text-overflow: ellipsis;
   text-transform: uppercase;
-  white-space: nowrap;
 }
 
 .deck-performance-summary__item > dd {

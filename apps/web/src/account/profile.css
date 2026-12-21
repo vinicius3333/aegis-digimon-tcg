@@ -1024,9 +1024,8 @@
   font-size: var(--ds-text-sm);
 }
 .profile-public__fields {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
+  display: grid;
+  justify-items: start;
   gap: var(--ds-space-4);
 }
 .profile-public__fields label {
@@ -1046,6 +1045,10 @@
 .profile-public__banner legend {
   margin-bottom: var(--ds-space-1);
   font-size: var(--ds-text-sm);
+}
+.profile-public__banner > span {
+  align-self: center;
+  min-width: 120px;
   font-weight: 600;
 }
 .profile-guest-hint {
