@@ -141,9 +141,15 @@ async function notifyDeckOwner({
       deckName,
       commenterId: viewer.accountId,
       commenterName: rows[0]?.display_name ?? "",
-      excerpt: body.length > EXCERPT_LENGTH ? `${body.slice(0, EXCERPT_LENGTH - 1).trimEnd()}…` : body,
+      excerpt: toExcerpt(body),
     },
     at,
   });
   return true;
+}
+
+function toExcerpt(body: string): string {
+  const characters = Array.from(body);
+  if (characters.length <= EXCERPT_LENGTH) return body;
+  return `${characters.slice(0, EXCERPT_LENGTH - 1).join("").trimEnd()}…`;
 }

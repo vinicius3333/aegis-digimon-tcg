@@ -160,4 +160,15 @@ describe("community deck comments", () => {
 
     expect((await new NotificationStore(store).list(author.id)).items).toEqual([]);
   });
+
+  it("shortens a long comment without splitting an emoji", async () => {
+    const author = await signIn("Author");
+    const reader = await signIn("Reader");
+    const deckId = await publish(author);
+
+    expect((await comment(deckId, reader, `${"a".repeat(158)}😀 and more`)).status).toBe(201);
+
+    const { items } = await new NotificationStore(store).list(author.id);
+    expect(items).toMatchObject([{ payload: { excerpt: `${"a".repeat(158)}😀…` } }]);
+  });
 });
