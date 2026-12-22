@@ -39,7 +39,13 @@ function open(): Promise<IDBDatabase> {
       store.createIndex("indexId", "indexId");
       store.createIndex("savedAt", "savedAt");
     };
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      const db = request.result;
+      db.onclose = () => {
+        database = undefined;
+      };
+      resolve(db);
+    };
     request.onerror = () => reject(new LocalReplayUnavailable(request.error?.message));
     request.onblocked = () => reject(new LocalReplayUnavailable("blocked"));
   }).catch((error: unknown) => {
@@ -47,6 +53,20 @@ function open(): Promise<IDBDatabase> {
     throw error;
   });
   return database;
+}
+
+async function beginTransaction(mode: IDBTransactionMode): Promise<IDBTransaction> {
+  const db = await open();
+  try {
+    return db.transaction(STORE, mode);
+  } catch (error) {
+    if (!(error instanceof DOMException) || error.name !== "InvalidStateError") {
+      throw error;
+    }
+    database = undefined;
+    const reopened = await open();
+    return reopened.transaction(STORE, mode);
+  }
 }
 
 function settle<T>(request: IDBRequest<T>): Promise<T> {
@@ -74,9 +94,9 @@ export function localReplayKey(replay: Pick<ReadyReplay, "summary" | "viewerSeat
 
 /** Keeps the replay, then drops the oldest copies past the limit. Saving the same match again keeps its Drive link. */
 export async function saveLocalReplay(replay: ReadyReplay): Promise<LocalReplay> {
-  const db = await open();
   const key = localReplayKey(replay);
-  const existing = await settle<LocalReplay | undefined>(db.transaction(STORE).objectStore(STORE).get(key));
+  const reading = await beginTransaction("readonly");
+  const existing = await settle<LocalReplay | undefined>(reading.objectStore(STORE).get(key));
   const entry: LocalReplay = {
     key,
     matchId: replay.summary.id,
@@ -87,7 +107,7 @@ export async function saveLocalReplay(replay: ReadyReplay): Promise<LocalReplay>
     savedAt: existing?.savedAt ?? Date.now(),
     ...(existing?.driveFileId ? { driveFileId: existing.driveFileId } : {}),
   };
-  const transaction = db.transaction(STORE, "readwrite");
+  const transaction = await beginTransaction("readwrite");
   const store = transaction.objectStore(STORE);
   store.put(entry);
   // Requests queue inside the success callback, while the transaction is certainly still active.
@@ -102,8 +122,7 @@ export async function saveLocalReplay(replay: ReadyReplay): Promise<LocalReplay>
 }
 
 export async function markLocalReplaySynced(replay: ReadyReplay, driveFileId: string): Promise<void> {
-  const db = await open();
-  const transaction = db.transaction(STORE, "readwrite");
+  const transaction = await beginTransaction("readwrite");
   const store = transaction.objectStore(STORE);
   const request = store.get(localReplayKey(replay)) as IDBRequest<LocalReplay | undefined>;
   request.onsuccess = () => {
@@ -130,9 +149,9 @@ export function keepLocalReplay(replay: ReadyReplay): Promise<LocalReplay> {
 
 /** Finds a copy by match id or by the account library id, the two ids a replay link can carry. */
 export async function findLocalReplay(id: string): Promise<LocalReplay | undefined> {
-  const db = await open().catch(() => undefined);
-  if (!db) return undefined;
-  const store = db.transaction(STORE).objectStore(STORE);
+  const transaction = await beginTransaction("readonly").catch(() => undefined);
+  if (!transaction) return undefined;
+  const store = transaction.objectStore(STORE);
   return (
     (await settle<LocalReplay | undefined>(store.index("matchId").get(id))) ??
     (await settle<LocalReplay | undefined>(store.index("indexId").get(id)))
@@ -141,16 +160,16 @@ export async function findLocalReplay(id: string): Promise<LocalReplay | undefin
 
 /** Every copy on this device, keyed by match id. */
 export async function localReplaysByMatch(): Promise<Map<string, LocalReplay>> {
-  const db = await open().catch(() => undefined);
-  if (!db) return new Map();
-  const entries = await settle<LocalReplay[]>(db.transaction(STORE).objectStore(STORE).getAll());
+  const transaction = await beginTransaction("readonly").catch(() => undefined);
+  if (!transaction) return new Map();
+  const entries = await settle<LocalReplay[]>(transaction.objectStore(STORE).getAll());
   return new Map(entries.map((entry) => [entry.matchId, entry]));
 }
 
 /** Copies on this device that never reached Google Drive, oldest first. */
 export async function unsyncedLocalReplays(): Promise<LocalReplay[]> {
-  const db = await open();
-  const entries = await settle<LocalReplay[]>(db.transaction(STORE).objectStore(STORE).index("savedAt").getAll());
+  const transaction = await beginTransaction("readonly");
+  const entries = await settle<LocalReplay[]>(transaction.objectStore(STORE).index("savedAt").getAll());
   return entries.filter((entry) => !entry.driveFileId);
 }
 
