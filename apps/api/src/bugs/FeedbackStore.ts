@@ -505,6 +505,24 @@ export class FeedbackStore {
     return typeof record === "string" ? (JSON.parse(record) as ReplayRecord) : record;
   }
 
+  async playback(reportId: number): Promise<Buffer | undefined> {
+    await this.accounts.ensureReady();
+    await this.pruneReplays();
+    const { rows } = await this.accounts.pool.query<{ playback: string | null }>(
+      "SELECT encode(playback,'base64') AS playback FROM feedback_report_replays WHERE report_id=$1",
+      [reportId],
+    );
+    const playback = rows[0]?.playback;
+    return playback ? Buffer.from(playback, "base64") : undefined;
+  }
+
+  async savePlayback(reportId: number, playback: Uint8Array): Promise<void> {
+    await this.accounts.pool.query(
+      "UPDATE feedback_report_replays SET playback=decode($2,'base64') WHERE report_id=$1::integer",
+      [reportId, Buffer.from(playback).toString("base64")],
+    );
+  }
+
   async saveReplayFile(reportId: number, accountId: string, archive: Buffer): Promise<boolean> {
     await this.accounts.ensureReady();
     const now = this.now();

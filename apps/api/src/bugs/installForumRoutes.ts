@@ -10,13 +10,11 @@ import type { ForumStore } from "#api/bugs/ForumStore";
 import { hasBlockedCommunityText } from "#api/community/hasBlockedCommunityText";
 import { parseId } from "#api/http/parseId";
 import { tokenBucketLimiter, type TokenBucketOptions } from "#api/http/rateLimit";
-import type { ReplayRecord } from "#api/replays/inputs/types";
 
 const ACCOUNT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type ForumReplaySource = {
-  load: (id: number) => Promise<ReplayRecord | undefined>;
-  render: (id: number, record: ReplayRecord) => Promise<Uint8Array>;
+  playback: (id: number) => Promise<Uint8Array | undefined>;
   file?: (id: number) => Promise<Buffer | undefined>;
 };
 
@@ -192,16 +190,18 @@ export function installForumRoutes({ app, board, store, session, replays }: Foru
         return;
       }
       if (!(await store.exists(id))) return reply(res, { error: "not_found" });
-      const record = await replays.load(id);
-      const attached = record ? undefined : await replays.file?.(id);
-      if (!record && !attached) return reply(res, { error: "replay_not_found" });
-      let file: Uint8Array;
+      let file: Uint8Array | undefined;
       try {
-        file = record ? await replays.render(id, record) : anonymizeReplayArchive(attached!);
+        file = await replays.playback(id);
+        if (!file) {
+          const attached = await replays.file?.(id);
+          file = attached ? anonymizeReplayArchive(attached) : undefined;
+        }
       } catch (failure) {
         console.error("[forum] could not render replay", id, failure);
         return reply(res, { error: "replay_unavailable" });
       }
+      if (!file) return reply(res, { error: "replay_not_found" });
       res.type("application/gzip").send(Buffer.from(file));
     }),
   );
