@@ -254,6 +254,81 @@ describe("Alphamon: Ouryuken interaction coverage", () => {
     expect(s.state.players[1]!.battleArea).toHaveLength(1);
     expect(s.state.players[0]!.security).toHaveLength(0);
   });
+  it("keeps the deletion for the attack when a normal digivolution had nothing to delete (Q1818, Q6946)", async () => {
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [{ card: "BT13-077", as: "base" }],
+          hand: [{ card: "BT27-103", as: "result" }],
+          deck: ["BT1-009", "BT1-009", "BT1-009"],
+        },
+        1: { hand: [{ card: "BT1-009", as: "blocker" }], security: ["BT1-009", "BT1-009", "BT1-009"] },
+      },
+      { autoAcceptOptional: true, autoSelectCards: true },
+    );
+    await s.ready();
+    s.state.memory = 10;
+    expect(
+      s.engine.applyIntent(0, {
+        type: "digivolve",
+        permanentId: s.perm("base").permanentId,
+        instanceId: s.inst("result").instanceId,
+      }),
+    ).toEqual({ ok: true });
+    await settle(
+      () => s.state.players[0]!.hand.some((card) => card.cardId === "BT1-009") && s.state.pendingDecision === undefined,
+    );
+    await advance(s.engine).verb.playInstances([s.inst("blocker").instanceId], "BT1-009");
+    expect(s.state.players[1]!.battleArea).toHaveLength(1);
+    const attacker = s.state.players[0]!.battleArea.find(({ topCard }) => topCard.cardId === "BT27-103")!;
+    expect(
+      s.engine.applyIntent(0, {
+        type: "attack",
+        attackerPermanentId: attacker.permanentId,
+        target: { kind: "player" },
+      }),
+    ).toEqual({ ok: true });
+    await advance(s.engine).finishAttack();
+    expect(s.state.players[1]!.battleArea).toHaveLength(0);
+  });
+  it("spends the deletion on a DNA digivolution without targets because Recovery still resolved (Q6946)", async () => {
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [
+            { card: "BT13-075", as: "base" },
+            { card: "BT8-069", as: "partner" },
+          ],
+          hand: [{ card: "BT27-103", as: "result" }],
+          deck: ["BT1-009", "BT1-009", "BT1-009"],
+        },
+        1: { hand: [{ card: "BT1-009", as: "blocker" }], security: ["BT1-009", "BT1-009", "BT1-009"] },
+      },
+      { autoAcceptOptional: true, autoSelectCards: true },
+    );
+    await s.ready();
+    s.state.memory = 10;
+    expect(
+      s.engine.applyIntent(0, {
+        type: "dnaDigivolve",
+        materialPermanentIds: [s.perm("base").permanentId, s.perm("partner").permanentId],
+        instanceId: s.inst("result").instanceId,
+      }),
+    ).toEqual({ ok: true });
+    await settle(() => s.state.players[0]!.security.length === 2 && s.state.pendingDecision === undefined);
+    await advance(s.engine).verb.playInstances([s.inst("blocker").instanceId], "BT1-009");
+    expect(s.state.players[1]!.battleArea).toHaveLength(1);
+    const attacker = s.state.players[0]!.battleArea.find(({ topCard }) => topCard.cardId === "BT27-103")!;
+    expect(
+      s.engine.applyIntent(0, {
+        type: "attack",
+        attackerPermanentId: attacker.permanentId,
+        target: { kind: "player" },
+      }),
+    ).toEqual({ ok: true });
+    await advance(s.engine).finishAttack();
+    expect(s.state.players[1]!.battleArea).toHaveLength(1);
+  });
   it("deletes using the Option even when its optional DNA and Arts digivolution are declined", async () => {
     const s = setupEngine(
       {
