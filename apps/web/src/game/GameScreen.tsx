@@ -133,6 +133,7 @@ import { singleServerBatch, type ServerBatch } from "../net/serverBatches";
 import { selectPresentedState, type StateSnapshot } from "../net/presentedState";
 import { joinWithBot } from "../net/client";
 import type { StartMode } from "../screens/Lobby";
+import { getRoomStartMode } from "@/game/getRoomStartMode";
 import type { AegisJoinOptions } from "../net/types";
 import { type Screen } from "../design/primitives";
 import type { DigimonWorldAvatarId } from "../account/avatars";
@@ -314,6 +315,7 @@ function GameScreenSession({
     privateHost?: boolean,
     format?: import("@aegis/shared").DeckFormat,
     gameMode?: GameMode,
+    startMode?: StartMode,
   ) => void;
   /** Only shapes what the report dialog says about follow-up questions; reporting needs no account. */
   signedIn?: boolean;
@@ -2021,6 +2023,7 @@ function GameScreenSession({
                   isPrivateMatch ? viewerSeat === 0 : undefined,
                   state?.format as import("@aegis/shared").DeckFormat | undefined,
                   state?.gameMode,
+                  getRoomStartMode({ roomName: connectedRoom?.name }),
                 )
             : () => onExit("lobby")
       }

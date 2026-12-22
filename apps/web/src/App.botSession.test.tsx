@@ -48,7 +48,7 @@ vi.mock("./game/GameScreen", () => ({
     onRematch,
   }: {
     startMode: StartMode;
-    joinOptions: { deckId?: string };
+    joinOptions: { deckId?: string; format?: string };
     unlimited?: boolean;
     botDeckId?: string;
     onRematch?: (
@@ -57,13 +57,14 @@ vi.mock("./game/GameScreen", () => ({
       privateHost?: boolean,
       format?: string,
       gameMode?: string,
-      seatedBotDeckId?: string,
+      roomStartMode?: StartMode,
     ) => void;
   }) => (
     <div
       data-testid="match"
       data-deck-id={joinOptions.deckId}
       data-unlimited={String(unlimited)}
+      data-format={joinOptions.format}
       data-bot-deck-id={botDeckId ?? "random"}
     >
       <span data-testid="match-status">
@@ -71,8 +72,8 @@ vi.mock("./game/GameScreen", () => ({
       </span>
       <button onClick={() => onRematch?.()}>Find rematch</button>
       <button onClick={() => onRematch?.("ABC234", true, true)}>Return to private lobby</button>
-      <button onClick={() => onRematch?.(undefined, undefined, undefined, undefined, undefined, "seated-preset")}>
-        Rematch the seated bot
+      <button onClick={() => onRematch?.(undefined, false, undefined, "bt27", undefined, "beta")}>
+        Find rematch in the beta queue
       </button>
     </div>
   ),
@@ -253,9 +254,38 @@ it.each([
   const firstMatch = await screen.findByTestId("match");
   expect(firstMatch.getAttribute("data-bot-deck-id")).toBe(expected);
 
-  fireEvent.click(screen.getByRole("button", { name: "Rematch the seated bot" }));
+  fireEvent.click(screen.getByRole("button", { name: "Find rematch" }));
 
   const rematch = await screen.findByTestId("match");
   expect(rematch).not.toBe(firstMatch);
   expect(rematch.getAttribute("data-bot-deck-id")).toBe(expected);
+});
+
+it("searches the queue of the finished match when a reloaded match asks for a rematch", async () => {
+  window.history.replaceState(null, "", "/play/game");
+  saveReconnectSession({
+    roomId: "beta-room",
+    reconnectionToken: "beta-room:token",
+    slot: "legacy",
+    savedAt: Date.now(),
+  });
+  render(
+    <I18nProvider>
+      <AegisClient
+        player={{ name: "Tamer", color: "Blue", shards: 0 }}
+        setPlayer={() => undefined}
+        decks={[DECKS[0]!]}
+        activeDeckId={DECKS[0]!.id}
+        setActiveDeckId={() => undefined}
+        saveDeck={() => undefined}
+        deleteDeck={() => undefined}
+        dark={false}
+        setDark={() => undefined}
+      />
+    </I18nProvider>,
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "Find rematch in the beta queue" }));
+
+  expect((await screen.findByTestId("match-status")).textContent).toBe("beta:fresh");
+  expect(screen.getByTestId("match").getAttribute("data-format")).toBe("bt27");
 });
