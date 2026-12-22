@@ -1,14 +1,18 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { ClientErrorKind } from "@aegis/shared/clientErrors/ClientErrorKind";
 
+const send = vi.fn<typeof fetch>(async () => new Response("{}"));
+
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
   vi.resetModules();
 });
 
 it("only sends code locations, match context and typed connectivity details", async () => {
-  const send = vi.fn<typeof fetch>(async () => new Response("{}"));
+  vi.spyOn(Math, "random").mockReturnValue(0);
+  send.mockClear();
   vi.stubGlobal("fetch", send);
   vi.stubEnv("VITE_SENTRY_DSN", "https://example@127.0.0.1/1");
   const { webSentry } = await import("@/diagnostics/webSentry");
@@ -136,9 +140,58 @@ it("only sends code locations, match context and typed connectivity details", as
   expect(send.mock.calls[0]?.[1]).toMatchObject({ credentials: "omit", referrerPolicy: "no-referrer" });
 });
 
+it("drops cancelled requests and names known failure reasons", async () => {
+  send.mockClear();
+  vi.stubGlobal("fetch", send);
+  vi.stubEnv("VITE_SENTRY_DSN", "https://example@127.0.0.1/1");
+  const { webSentry } = await import("@/diagnostics/webSentry");
+  const report = { signature: "", userAgent: "", route: "", occurredAt: "", release: "" };
+  const stack = "Error\n    at run (https://example.org/assets/main.js:21:4)";
+  webSentry.capture({
+    ...report,
+    kind: ClientErrorKind.UNHANDLED_REJECTION.value,
+    message: "AbortError: signal is aborted without reason",
+    stack,
+  });
+  webSentry.capture({
+    ...report,
+    kind: ClientErrorKind.ARENA_3D_FALLBACK.value,
+    message: "Error: Arena 3D fallback: contextLost",
+    stack,
+  });
+  webSentry.capture({
+    ...report,
+    kind: ClientErrorKind.ERROR.value,
+    message: "Error: Bot match did not start before the deadline (status connected)",
+    stack,
+  });
+  await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(2), { timeout: 5000 });
+  const bodies = send.mock.calls.map(([, options]) => String(options?.body)).join("\n");
+  expect(bodies).not.toContain("AbortError");
+  expect(bodies).toContain('"reason":"contextLost"');
+  expect(bodies).toContain('"reason":"connected"');
+});
+
+it("samples slow connections and long reconnections", async () => {
+  const random = vi.spyOn(Math, "random").mockReturnValue(0.5);
+  send.mockClear();
+  vi.stubGlobal("fetch", send);
+  vi.stubEnv("VITE_SENTRY_DSN", "https://example@127.0.0.1/1");
+  const { webSentry } = await import("@/diagnostics/webSentry");
+  const slowConnection = { pingCount: 12, medianMs: 180, p95Ms: 7_200, maxMs: 9_000, slowReplyCount: 2 };
+  webSentry.connectionLatency(slowConnection);
+  webSentry.reconnectSucceeded({ source: "socket", attempts: 3, offlineMs: 7_000 });
+  random.mockReturnValue(0.05);
+  webSentry.connectionLatency({ ...slowConnection, slowReplyCount: 0 });
+  webSentry.connectionLatency({ ...slowConnection, roomId: "room-sampled" });
+  await vi.waitFor(() => expect(send).toHaveBeenCalled(), { timeout: 5000 });
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(String(send.mock.calls[0]?.[1]?.body)).toContain("room-sampled");
+});
+
 it("makes no request without a DSN", async () => {
   vi.stubEnv("VITE_SENTRY_DSN", "");
-  const send = vi.fn<typeof fetch>();
+  send.mockClear();
   vi.stubGlobal("fetch", send);
   const { webSentry } = await import("@/diagnostics/webSentry");
   webSentry.capture({
