@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useSyncExternalStore, type RefObject } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useThree } from "@react-three/fiber";
 import { PerspectiveCamera, Vector3 } from "three";
 import { Side } from "@/game/side";
 import { createCardTextureCache } from "@/design/webglCard/createCardTextureCache";
@@ -65,17 +65,6 @@ type Props = {
   onContextLost: () => void;
 };
 
-type EnergyProps = {
-  energy: { current: number };
-};
-
-function EnergyDecay({ energy }: EnergyProps) {
-  useFrame((_, delta) => {
-    energy.current = Math.max(0, energy.current - delta * 0.8);
-  });
-  return null;
-}
-
 function ArenaLiveBoardMarker() {
   const canvas = useThree((state) => state.gl.domElement);
   useEffect(() => {
@@ -116,7 +105,6 @@ function ArenaSceneContents(props: Props) {
   const motions = useMemo(createArenaCardMotionRegistry, []);
   const ripples = useMemo(createArenaRippleBuffer, []);
   const impulse = useRef<ArenaCameraImpulse>({ strength: 0, startedAt: -100 });
-  const energy = useRef(0);
   const activity = useRef<ArenaActivity>({
     busyUntil: 0,
     pacedUntil: 0,
@@ -140,15 +128,7 @@ function ArenaSceneContents(props: Props) {
         activity={activity}
         reducedMotion={reducedMotion}
       />
-      <EnvironmentScene
-        colors={colors}
-        ripples={ripples}
-        activeSide={activeSide}
-        energy={energy}
-        artSrc={artSrc}
-        reducedMotion={reducedMotion}
-        quality={quality}
-      />
+      <EnvironmentScene colors={colors} ripples={ripples} activeSide={activeSide} artSrc={artSrc} quality={quality} />
       <ArenaActiveSideAura
         colors={colors}
         layout={layout}
@@ -240,7 +220,6 @@ function ArenaSceneContents(props: Props) {
         projectionCamera={referenceCamera}
         ripples={ripples}
         impulse={impulse}
-        energy={energy}
         activity={activity}
         isLight={colors.isLight}
         shardCount={quality.shardCount}
@@ -256,7 +235,6 @@ function ArenaSceneContents(props: Props) {
         reducedMotion={reducedMotion}
       />
       <Arena3dCameraRig base={cameraBase} impulse={impulse} store={props.store} reducedMotion={reducedMotion} />
-      <EnergyDecay energy={energy} />
       <ArenaFrameDriver activity={activity} frameRate={quality.frameRate} reducedMotion={reducedMotion} />
       <ArenaQualityGovernor
         automatic={props.automaticQuality}

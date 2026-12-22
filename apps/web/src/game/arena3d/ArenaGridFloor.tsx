@@ -33,13 +33,13 @@ const FRAGMENT_SHADER = `
     float radius = length(point * vec2(0.8, 1.0));
     float fade = 1.0 - smoothstep(5.0, 24.0, radius);
     float hex = hexEdge(point, 0.85);
-    float breathing = 0.16 + 0.1 * sin(uTime * 0.9 - radius * 0.55);
-    float activeBoost = 1.0 + 1.1 * clamp(uActive * (viewerHalf * 2.0 - 1.0), 0.0, 1.0);
-    float grid = hex * breathing * activeBoost;
-    float divider = exp(-abs(point.y) * 7.0) * (0.55 + 0.45 * sin(uTime * 2.4 + point.x * 0.9));
+    float gridStrength = 0.035;
+    float activeBoost = 1.0 + 0.5 * clamp(uActive * (viewerHalf * 2.0 - 1.0), 0.0, 1.0);
+    float grid = hex * gridStrength * activeBoost;
+    float divider = exp(-abs(point.y) * 7.0) * 0.35;
     vec4 ripple = getArenaRipple(point);
     vec3 light = ripple.rgb;
-    grid += hex * ripple.a * 2.2;
+    grid += hex * ripple.a * 0.8;
 
     vec3 color;
     if (uLight > 0.5) {

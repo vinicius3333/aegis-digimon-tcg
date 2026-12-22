@@ -14,7 +14,6 @@ export const ARENA_3D_TOUCH_QUALITY: Readonly<Record<Arena3dQuality, Arena3dQual
     antialias: false,
     textureBudgetBytes: 64 * MEGABYTE,
     floorSegments: 64,
-    moteCount: 60,
     shardCount: 4,
   },
   [Arena3dQuality.HIGH.value]: {
@@ -22,7 +21,6 @@ export const ARENA_3D_TOUCH_QUALITY: Readonly<Record<Arena3dQuality, Arena3dQual
     maxDpr: 3,
     textureBudgetBytes: 112 * MEGABYTE,
     floorSegments: 96,
-    moteCount: 140,
     shardCount: 6,
   },
 };
