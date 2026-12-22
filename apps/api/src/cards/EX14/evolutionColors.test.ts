@@ -16,7 +16,10 @@ const printed = [
   { card: "EX14-016", colors: [Blue, Purple], level: 3, cost: 3 },
   { card: "EX14-018", colors: [Blue, Purple], level: 4, cost: 4 },
   { card: "EX14-026", colors: [CardColor.Green], level: 2, cost: 0 },
+  { card: "EX14-027", colors: [CardColor.Green, Purple], level: 2, cost: 1 },
   { card: "EX14-028", colors: [CardColor.Green], level: 3, cost: 2 },
+  { card: "EX14-029", colors: [CardColor.Green, Purple], level: 3, cost: 3 },
+  { card: "EX14-030", colors: [CardColor.Green, Purple], level: 4, cost: 4 },
   { card: "EX14-032", colors: [CardColor.Green], level: 4, cost: 3 },
   { card: "EX14-033", colors: [CardColor.Green], level: 5, cost: 4 },
   { card: "EX14-037", colors: [Purple], level: 2, cost: 0 },
@@ -29,6 +32,8 @@ const printed = [
   { card: "EX14-048", colors: [Purple], level: 4, cost: 3 },
   { card: "EX14-052", colors: [Purple], level: 4, cost: 3 },
   { card: "EX14-053", colors: [Purple, Red], level: 5, cost: 4 },
+  { card: "EX14-056", colors: [Purple, CardColor.Green], level: 5, cost: 3 },
+  { card: "EX14-057", colors: [Purple, CardColor.Green], level: 5, cost: 5 },
   { card: "EX14-058", colors: [Purple, Blue], level: 5, cost: 5 },
   { card: "EX14-059", colors: [Purple, CardColor.Green], level: 5, cost: 4 },
 ] as const;
@@ -36,7 +41,7 @@ const printed = [
 it("EX14-002 is green with no evolution circle", () => {
   expect(getCardDefinition("EX14-002")).toMatchObject({ colors: [CardColor.Green], evoCosts: [] });
 });
-it.each(["EX14-004", "EX14-005", "EX14-007", "EX14-008", "EX14-070"])(
+it.each(["EX14-003", "EX14-004", "EX14-005", "EX14-007", "EX14-008", "EX14-070"])(
   "%s is purple with no evolution circle",
   (card) => {
     expect(getCardDefinition(card)).toMatchObject({ colors: [Purple], evoCosts: [] });
@@ -65,8 +70,11 @@ const alternateRoutes = [
   ["EX14-018", "EX14-016", 3],
   ["EX14-018", "BT11-063", 3],
   ["EX14-026", "EX14-002", 0],
+  ["EX14-027", "EX14-003", 0],
   ["EX14-028", "EX14-026", 2],
   ["EX14-028", "BT1-029", 2],
+  ["EX14-029", "EX14-027", 2],
+  ["EX14-030", "EX14-029", 3],
   ["EX14-032", "EX14-028", 3],
   ["EX14-032", "BT1-036", 3],
   ["EX14-033", "BT13-056", 2],
@@ -75,6 +83,10 @@ const alternateRoutes = [
   ["EX14-044", "BT1-027", 2],
   ["EX14-053", "EX14-047", 3],
   ["EX14-053", "BT11-083", 3],
+  ["EX14-056", "EX14-057", 1],
+  ["EX14-056", "BT13-091", 1],
+  ["EX14-057", "EX14-056", 2],
+  ["EX14-057", "EX10-021", 2],
   ["EX14-058", "EX14-018", 4],
   ["EX14-058", "BT10-023", 4],
   ["EX14-058", "BT15-029", 4],

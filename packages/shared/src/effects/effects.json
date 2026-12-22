@@ -259101,5 +259101,587 @@
     "digivolutionRequirement": [
       { "namesExact": ["Leopardmon", "Leopardmon (X Antibody)"], "cost": 2, "isAlternate": true }
     ]
+  },
+  "EX14-003": {
+    "effects": [
+      {
+        "trigger": "EndOfOpponentsTurn",
+        "isInherited": true,
+        "frequency": "OncePerTurn",
+        "actions": [
+          { "kind": "Draw", "controller": "mine", "amount": 1 },
+          { "kind": "Trash", "target": { "filter": { "controller": "mine", "zone": "hand" }, "count": 1 } }
+        ]
+      }
+    ],
+    "coverage": "full",
+    "residual": []
+  },
+  "EX14-027": {
+    "effects": [
+      {
+        "trigger": "WhenMoving",
+        "actions": [
+          {
+            "kind": "RevealAdd",
+            "revealCount": 3,
+            "add": [
+              {
+                "filter": {
+                  "controllerDefault": "mine",
+                  "nameOrTrait": [
+                    { "tokens": ["Belphemon"], "match": "text" },
+                    { "tokens": ["Wizard", "Dark Animal", "Puppet", "Sloth"], "match": "trait" }
+                  ]
+                },
+                "count": 1,
+                "to": "hand"
+              }
+            ],
+            "rest": "deckBottom"
+          },
+          { "kind": "Trash", "target": { "filter": { "controller": "mine", "zone": "hand" }, "count": 1 } }
+        ]
+      },
+      {
+        "trigger": "OnPlay",
+        "actions": [
+          {
+            "kind": "RevealAdd",
+            "revealCount": 3,
+            "add": [
+              {
+                "filter": {
+                  "controllerDefault": "mine",
+                  "nameOrTrait": [
+                    { "tokens": ["Belphemon"], "match": "text" },
+                    { "tokens": ["Wizard", "Dark Animal", "Puppet", "Sloth"], "match": "trait" }
+                  ]
+                },
+                "count": 1,
+                "to": "hand"
+              }
+            ],
+            "rest": "deckBottom"
+          },
+          { "kind": "Trash", "target": { "filter": { "controller": "mine", "zone": "hand" }, "count": 1 } }
+        ]
+      },
+      {
+        "trigger": "OpponentsTurn",
+        "isInherited": true,
+        "frequency": "OncePerTurn",
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "whenOpponentAttacks",
+            "actions": [
+              {
+                "kind": "RedirectAttack",
+                "target": {
+                  "filter": { "isSelfRef": true, "nameOrTrait": [{ "tokens": ["Belphemon"], "match": "text" }] },
+                  "count": 1,
+                  "isSelf": true
+                },
+                "cost": {
+                  "kind": "trash",
+                  "target": { "filter": { "controller": "mine", "zone": "hand" }, "count": 1 },
+                  "raw": "by trashing 1 card in your hand"
+                },
+                "optional": true,
+                "abortOnDecline": true
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "coverage": "full",
+    "residual": [],
+    "digivolutionRequirement": [{ "namesExact": ["Kapurimon"], "cost": 0, "isAlternate": true }]
+  },
+  "EX14-029": {
+    "effects": [
+      {
+        "trigger": "Security",
+        "isSecurity": true,
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "whenSecurityBattleEnded",
+            "once": true,
+            "actions": [
+              {
+                "kind": "PlayWithoutCost",
+                "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+                "from": ["trash"],
+                "payCost": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "trigger": "OnPlay",
+        "actions": [
+          {
+            "kind": "GainKeyword",
+            "target": { "filter": { "controller": "mine", "kind": ["Digimon"] }, "count": 1 },
+            "keyword": { "keyword": "Blocker" },
+            "duration": "untilOpponentTurnEnd",
+            "cost": {
+              "kind": "trash",
+              "target": { "filter": { "controller": "mine", "zone": "hand" }, "count": 1 },
+              "raw": "By trashing 1 card in your hand"
+            },
+            "optional": true,
+            "abortOnDecline": true
+          },
+          {
+            "kind": "GainKeyword",
+            "target": { "filter": { "controller": "mine", "kind": ["Digimon"] }, "count": 1, "sameTarget": true },
+            "keyword": { "keyword": "Retaliation" },
+            "duration": "untilOpponentTurnEnd"
+          }
+        ]
+      },
+      {
+        "trigger": "WhenDigivolving",
+        "actions": [
+          {
+            "kind": "GainKeyword",
+            "target": { "filter": { "controller": "mine", "kind": ["Digimon"] }, "count": 1 },
+            "keyword": { "keyword": "Blocker" },
+            "duration": "untilOpponentTurnEnd",
+            "cost": {
+              "kind": "trash",
+              "target": { "filter": { "controller": "mine", "zone": "hand" }, "count": 1 },
+              "raw": "By trashing 1 card in your hand"
+            },
+            "optional": true,
+            "abortOnDecline": true
+          },
+          {
+            "kind": "GainKeyword",
+            "target": { "filter": { "controller": "mine", "kind": ["Digimon"] }, "count": 1, "sameTarget": true },
+            "keyword": { "keyword": "Retaliation" },
+            "duration": "untilOpponentTurnEnd"
+          }
+        ]
+      },
+      {
+        "trigger": "OpponentsTurn",
+        "isInherited": true,
+        "frequency": "OncePerTurn",
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "whenOpponentAttacks",
+            "actions": [
+              {
+                "kind": "RedirectAttack",
+                "target": {
+                  "filter": { "isSelfRef": true, "nameOrTrait": [{ "tokens": ["Belphemon"], "match": "text" }] },
+                  "count": 1,
+                  "isSelf": true
+                },
+                "cost": {
+                  "kind": "trash",
+                  "target": { "filter": { "controller": "mine", "zone": "hand" }, "count": 1 },
+                  "raw": "by trashing 1 card in your hand"
+                },
+                "optional": true,
+                "abortOnDecline": true
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "coverage": "full",
+    "residual": [],
+    "digivolutionRequirement": [{ "namesExact": ["Phascomon"], "cost": 2, "isAlternate": true }]
+  },
+  "EX14-030": {
+    "effects": [
+      { "trigger": "Static", "actions": [], "keywords": [{ "keyword": "Fortitude" }] },
+      {
+        "trigger": "OnPlay",
+        "actions": [
+          {
+            "kind": "Suspend",
+            "effectTextPart": "Suspend 1 of your opponent's Digimon or Tamers.",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon", "Tamer"] }, "count": 1 }
+          },
+          {
+            "kind": "Restrict",
+            "effectTextPart": "Then, by trashing 1 card in your hand, 1 of their Digimon or Tamers can't unsuspend until their turn ends.",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon", "Tamer"] }, "count": 1 },
+            "restriction": "unsuspend",
+            "duration": "untilOpponentTurnEnd",
+            "cost": {
+              "kind": "trash",
+              "target": { "filter": { "controller": "mine", "zone": "hand" }, "count": 1 },
+              "raw": "by trashing 1 card in your hand"
+            },
+            "optional": true,
+            "abortOnDecline": true
+          }
+        ]
+      },
+      {
+        "trigger": "WhenDigivolving",
+        "actions": [
+          {
+            "kind": "Suspend",
+            "effectTextPart": "Suspend 1 of your opponent's Digimon or Tamers.",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon", "Tamer"] }, "count": 1 }
+          },
+          {
+            "kind": "Restrict",
+            "effectTextPart": "Then, by trashing 1 card in your hand, 1 of their Digimon or Tamers can't unsuspend until their turn ends.",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon", "Tamer"] }, "count": 1 },
+            "restriction": "unsuspend",
+            "duration": "untilOpponentTurnEnd",
+            "cost": {
+              "kind": "trash",
+              "target": { "filter": { "controller": "mine", "zone": "hand" }, "count": 1 },
+              "raw": "by trashing 1 card in your hand"
+            },
+            "optional": true,
+            "abortOnDecline": true
+          }
+        ]
+      },
+      {
+        "trigger": "OpponentsTurn",
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "whenHandTrashed",
+            "actions": [
+              {
+                "kind": "Digivolve",
+                "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+                "into": {
+                  "controllerDefault": "mine",
+                  "kind": ["Digimon"],
+                  "nameOrTrait": [{ "tokens": ["Belphemon"], "match": "name" }]
+                },
+                "from": ["trash"],
+                "payCost": false,
+                "optional": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "trigger": "OpponentsTurn",
+        "isInherited": true,
+        "frequency": "OncePerTurn",
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "whenHandTrashed",
+            "actions": [
+              {
+                "kind": "PlayWithoutCost",
+                "target": {
+                  "filter": {
+                    "controller": "mine",
+                    "zone": "trash",
+                    "kind": ["Digimon"],
+                    "colors": ["Purple"],
+                    "levelComparison": { "op": "lte", "value": 4 }
+                  },
+                  "count": 1
+                },
+                "from": ["trash"],
+                "payCost": false,
+                "optional": true
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "coverage": "full",
+    "residual": [],
+    "digivolutionRequirement": [{ "namesExact": ["Porcupamon"], "cost": 3, "isAlternate": true }]
+  },
+  "EX14-056": {
+    "effects": [
+      {
+        "trigger": "OnPlay",
+        "actions": [
+          {
+            "kind": "Restrict",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "restriction": "attack",
+            "duration": "untilOpponentTurnEnd",
+            "cost": {
+              "kind": "place",
+              "target": {
+                "filter": {
+                  "controller": "mine",
+                  "zone": "trash",
+                  "nameOrTrait": [{ "tokens": ["Belphemon: Rage Mode"], "match": "nameExact" }]
+                },
+                "count": 1,
+                "from": ["trash"]
+              },
+              "raw": "By placing 1 [Belphemon: Rage Mode] from your trash as this Digimon's top digivolution card",
+              "destination": "digivolutionStack",
+              "position": "top",
+              "host": "self"
+            },
+            "optional": true,
+            "abortOnDecline": true
+          },
+          {
+            "kind": "GrantImmunity",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "immuneFrom": "opponentEffects",
+            "duration": "untilOpponentTurnEnd"
+          }
+        ]
+      },
+      {
+        "trigger": "WhenDigivolving",
+        "actions": [
+          {
+            "kind": "Restrict",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "restriction": "attack",
+            "duration": "untilOpponentTurnEnd",
+            "cost": {
+              "kind": "place",
+              "target": {
+                "filter": {
+                  "controller": "mine",
+                  "zone": "trash",
+                  "nameOrTrait": [{ "tokens": ["Belphemon: Rage Mode"], "match": "nameExact" }]
+                },
+                "count": 1,
+                "from": ["trash"]
+              },
+              "raw": "By placing 1 [Belphemon: Rage Mode] from your trash as this Digimon's top digivolution card",
+              "destination": "digivolutionStack",
+              "position": "top",
+              "host": "self"
+            },
+            "optional": true,
+            "abortOnDecline": true
+          },
+          {
+            "kind": "GrantImmunity",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "immuneFrom": "opponentEffects",
+            "duration": "untilOpponentTurnEnd"
+          }
+        ]
+      },
+      {
+        "trigger": "AllTurns",
+        "frequency": "OncePerTurn",
+        "actions": [
+          {
+            "kind": "Replacement",
+            "event": "wouldBeDeleted",
+            "mode": "prevent",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "cost": {
+              "kind": "trash",
+              "target": { "filter": { "controller": "mine", "zone": "hand" }, "count": 2 },
+              "raw": "by trashing 2 cards in your hand"
+            },
+            "optional": true
+          }
+        ]
+      },
+      {
+        "trigger": "OpponentsTurn",
+        "frequency": "OncePerTurn",
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "whenHandTrashed",
+            "actions": [
+              {
+                "kind": "Suspend",
+                "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": "all" },
+                "optional": true
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "coverage": "full",
+    "residual": [],
+    "digivolutionRequirement": [{ "namesExact": ["Belphemon: Rage Mode"], "cost": 1, "isAlternate": true }],
+    "assemblyRequirement": [
+      { "materials": [{ "traits": ["Sloth"], "count": 3, "differentLevels": true }], "reduceCost": 5 }
+    ]
+  },
+  "EX14-057": {
+    "effects": [
+      { "trigger": "Static", "actions": [], "keywords": [{ "keyword": "Piercing" }, { "keyword": "Fortitude" }] },
+      {
+        "trigger": "StartOfYourMainPhase",
+        "actions": [
+          {
+            "kind": "GainKeyword",
+            "effectTextPart": "If your hand has 6 or fewer cards, this Digimon gains ＜Security A. +1＞ and +3000 DP until your turn ends.",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "keyword": { "keyword": "SecurityAttack", "amount": 1 },
+            "duration": "untilYourTurnEnd",
+            "condition": { "kind": "zoneCount", "seat": "mine", "zone": "hand", "op": "lte", "value": 6 }
+          },
+          {
+            "kind": "ModifyDP",
+            "effectTextPart": "If your hand has 6 or fewer cards, this Digimon gains ＜Security A. +1＞ and +3000 DP until your turn ends.",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "amount": 3000,
+            "duration": "untilYourTurnEnd",
+            "condition": { "kind": "zoneCount", "seat": "mine", "zone": "hand", "op": "lte", "value": 6 }
+          },
+          {
+            "kind": "Return",
+            "effectTextPart": "Then, return 1 of your opponent's suspended Digimon to the bottom of the deck.",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"], "suspended": true }, "count": 1 },
+            "to": "deckBottom"
+          }
+        ]
+      },
+      {
+        "trigger": "OnPlay",
+        "actions": [
+          {
+            "kind": "GainKeyword",
+            "effectTextPart": "If your hand has 6 or fewer cards, this Digimon gains ＜Security A. +1＞ and +3000 DP until your turn ends.",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "keyword": { "keyword": "SecurityAttack", "amount": 1 },
+            "duration": "untilYourTurnEnd",
+            "condition": { "kind": "zoneCount", "seat": "mine", "zone": "hand", "op": "lte", "value": 6 }
+          },
+          {
+            "kind": "ModifyDP",
+            "effectTextPart": "If your hand has 6 or fewer cards, this Digimon gains ＜Security A. +1＞ and +3000 DP until your turn ends.",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "amount": 3000,
+            "duration": "untilYourTurnEnd",
+            "condition": { "kind": "zoneCount", "seat": "mine", "zone": "hand", "op": "lte", "value": 6 }
+          },
+          {
+            "kind": "Return",
+            "effectTextPart": "Then, return 1 of your opponent's suspended Digimon to the bottom of the deck.",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"], "suspended": true }, "count": 1 },
+            "to": "deckBottom"
+          }
+        ]
+      },
+      {
+        "trigger": "WhenDigivolving",
+        "actions": [
+          {
+            "kind": "GainKeyword",
+            "effectTextPart": "If your hand has 6 or fewer cards, this Digimon gains ＜Security A. +1＞ and +3000 DP until your turn ends.",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "keyword": { "keyword": "SecurityAttack", "amount": 1 },
+            "duration": "untilYourTurnEnd",
+            "condition": { "kind": "zoneCount", "seat": "mine", "zone": "hand", "op": "lte", "value": 6 }
+          },
+          {
+            "kind": "ModifyDP",
+            "effectTextPart": "If your hand has 6 or fewer cards, this Digimon gains ＜Security A. +1＞ and +3000 DP until your turn ends.",
+            "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "amount": 3000,
+            "duration": "untilYourTurnEnd",
+            "condition": { "kind": "zoneCount", "seat": "mine", "zone": "hand", "op": "lte", "value": 6 }
+          },
+          {
+            "kind": "Return",
+            "effectTextPart": "Then, return 1 of your opponent's suspended Digimon to the bottom of the deck.",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"], "suspended": true }, "count": 1 },
+            "to": "deckBottom"
+          }
+        ]
+      },
+      {
+        "trigger": "OnPlay",
+        "actions": [
+          {
+            "kind": "Battle",
+            "attacker": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "defender": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
+            "optional": true
+          }
+        ]
+      },
+      {
+        "trigger": "WhenDigivolving",
+        "actions": [
+          {
+            "kind": "Battle",
+            "attacker": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "defender": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
+            "optional": true
+          }
+        ]
+      },
+      {
+        "trigger": "WhenAttacking",
+        "actions": [
+          {
+            "kind": "Battle",
+            "attacker": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+            "defender": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
+            "optional": true
+          }
+        ]
+      },
+      {
+        "trigger": "OpponentsTurn",
+        "isInherited": true,
+        "actions": [
+          {
+            "kind": "SubTrigger",
+            "event": "whenHandTrashed",
+            "actions": [
+              {
+                "kind": "Digivolve",
+                "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+                "into": {
+                  "controllerDefault": "mine",
+                  "kind": ["Digimon"],
+                  "nameOrTrait": [{ "tokens": ["Belphemon: Rage Mode"], "match": "nameExact" }]
+                },
+                "from": ["trash"],
+                "payCost": false,
+                "cost": {
+                  "kind": "trash",
+                  "target": {
+                    "filter": {
+                      "zone": "digivolutionCards",
+                      "hostFilter": { "isSelfRef": true },
+                      "nameOrTrait": [{ "tokens": ["Belphemon: Rage Mode"], "match": "nameExact" }]
+                    },
+                    "count": 1
+                  },
+                  "raw": "by trashing 1 [Belphemon: Rage Mode] from this Digimon's digivolution cards"
+                },
+                "optional": true,
+                "abortOnDecline": true
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "coverage": "full",
+    "residual": [],
+    "digivolutionRequirement": [{ "namesExact": ["Belphemon: Sleep Mode"], "cost": 2, "isAlternate": true }]
   }
 }
