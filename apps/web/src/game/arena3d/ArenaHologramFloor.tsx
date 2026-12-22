@@ -27,8 +27,7 @@ const WAVE_VERTEX_SHADER = `
 
 const FRAGMENT_SHADER = `
   ${ARENA_FLOOR_PRELUDE_GLSL}
-  const float TAU = 6.2831853;
-  const float ARENA_RADIUS = 8.6;
+  const vec2 FRAME = vec2(9.4, 6.7);
 
   float drawLine(float value, float width) {
     float pixel = fwidth(value);
@@ -49,7 +48,6 @@ const FRAGMENT_SHADER = `
     vec2 point = vWorld.xz;
     float radius = length(point * vec2(0.78, 1.0));
     vec4 ripple = getArenaRipple(point);
-    float arena = 1.0 - smoothstep(ARENA_RADIUS - 0.3, ARENA_RADIUS + 0.3, radius);
     float viewerHalf = smoothstep(-0.6, 0.6, point.y);
 
     vec3 darkBase = mix(vec3(0.05, 0.08, 0.17), vec3(0.015, 0.02, 0.055), smoothstep(0.0, 20.0, radius));
@@ -60,20 +58,17 @@ const FRAGMENT_SHADER = `
     vec3 sideInk = mix(opponent, player, viewerHalf);
 
     float hex = getHexDistance(point * 0.95);
-    float hexLine = (1.0 - smoothstep(0.0, 0.025 + fwidth(hex) * 1.5, hex)) * arena;
-    float outerRing = drawLine(radius - ARENA_RADIUS, 0.03);
-    float angle = atan(point.y, point.x);
-    float dashedRing = drawLine(radius - 7.3, 0.025) * step(0.4, fract(angle * 24.0 / TAU));
-    float ticks = drawLine(radius - 8.1, 0.12) * step(0.92, fract(angle * 48.0 / TAU));
+    float hexLine = (1.0 - smoothstep(0.0, 0.025 + fwidth(hex) * 1.5, hex)) * (1.0 - smoothstep(8.0, 20.0, radius));
+    vec2 edge = abs(point) - FRAME;
+    float rails = drawLine(edge.y, 0.025) + drawLine(edge.x, 0.025);
+    float dashes = drawLine(edge.y - 0.3, 0.025) * step(0.6, fract(point.x / 2.4 + 0.8));
     float centerLine = drawLine(point.y, 0.035) * (1.0 - smoothstep(7.0, 9.5, abs(point.x)));
-    float rimGlow = exp(-max(0.0, radius - ARENA_RADIUS) * 0.55) * (1.0 - arena);
 
     vec3 ink = toLinear(mix(vec3(0.45, 0.85, 1.0), vec3(0.2, 0.42, 0.85), uLight));
-    vec3 color = base + sideInk * 0.015 * arena;
+    vec3 color = base + sideInk * 0.015;
     color += ink * hexLine * (0.016 + ripple.a * 0.3);
-    color += ink * (outerRing * 0.35 + dashedRing * 0.22 + ticks * 0.14);
+    color += ink * (rails * 0.22 + dashes * 0.2);
     color += sideInk * centerLine * 0.4;
-    color += toLinear(vec3(0.25, 0.9, 0.85)) * rimGlow * mix(0.06, 0.05, uLight);
     color += ripple.rgb * mix(0.7, 0.35, uLight);
     gl_FragColor = vec4(color, 1.0);
     #include <colorspace_fragment>

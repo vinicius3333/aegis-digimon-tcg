@@ -2619,7 +2619,7 @@ const interfaceMessages = {
   "redesign.foundation.arena.environment": "Ambiente 3D",
   "redesign.foundation.environment.prism": "Prismi fluttuanti",
   "redesign.foundation.environment.grid": "Griglia cyber",
-  "redesign.foundation.environment.halo": "Anelli di alone",
+  "redesign.foundation.environment.halo": "Linee dorate",
   "redesign.foundation.environment.aurora": "Cielo bicolore",
   "redesign.foundation.environment.random": "Casuale a ogni partita",
   "redesign.foundation.environment.hologram": "Arena olografica",
