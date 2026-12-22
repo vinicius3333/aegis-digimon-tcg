@@ -15801,5 +15801,28 @@
   },
   "EX14-076": {
     "[Digivolve]Lv.6w/[DATASQUAD]trait:Cost5<Rush><Piercing><Execute>[OnPlay][WhenDigivolving]1ofyouropponent'sDigimononthefieldgets-15000DPuntiltheirturnends.[OnDeletion]Youmayhatchinyourbreedingarea.Then,1ofyourDigimoninthebreedingareamaydigivolveintoaDigimoncardwith[Agumon]or[Greymon]initsnameorthe[DATASQUAD]traitinthehandwithoutpayingthecost.<Assembly-6>[ShineGreymon]×[RizeGreymon]×[GeoGreymon]×[Agumon]": "【進化】特徴「セイバーズ」を持つLv.6：コスト5\n≪速攻≫≪貫通≫≪エグゼキュート≫\n【登場時】【進化時】相手のターン終了まで、エリアの相手のデジモン1体をDP-15000。\n【消滅時】自分の育成エリアに孵化できる。その後、育成エリアの自分のデジモン1体を手札の名称に「アグモン」/「グレイモン」を含むか特徴「セイバーズ」を持つデジモンカードにコストを支払わず進化できる。\nアセンブリ-6:「シャイングレイモン」×「ライズグレイモン」×「ジオグレイモン」×「アグモン」"
+  },
+  "EX14-003": {
+    "[EndofOpponent'sTurn][OncePerTurn]<Draw1>andtrash1cardinyourhand.": "【相手のターン終了時】［ターン1回］≪1ドロー≫し、自分の手札1枚を破棄する。"
+  },
+  "EX14-027": {
+    "[Digivolve][Kapurimon]:Cost0[WhenMoving][OnPlay]Revealthetop3cardsofyourdeck.Add1cardwith[Belphemon]initstextorthe[Wizard],[DarkAnimal],[Puppet]or[Sloth]traitamongthemtothehand.Returntheresttothebottomofthedeck.Then,trash1cardinyourhand.": "【進化】「カプリモン」：コスト0\n【移動時】【登場時】自分のデッキの上から3枚オープンする。その中の「ベルフェモン」の記述があるか特徴「魔人型」/「魔獣型」/「パペット型」/「怠惰」を持つカード1枚を手札に加える。残りはデッキの下に戻す。その後、自分の手札1枚を破棄する。",
+    "[Opponent'sTurn][OncePerTurn]Whenoneofyouropponent'sDigimonattacks,bytrashing1cardinyourhand,youmaychangetheattacktargettothisDigimonwith[Belphemon]initstext.": "【相手のターン】［ターン1回］相手のデジモンがアタックしたとき、自分の手札1枚を破棄することで、アタックの対象を「ベルフェモン」の記述があるこのデジモンに変更できる。"
+  },
+  "EX14-029": {
+    "[Digivolve][Phascomon]:Cost2[OnPlay][WhenDigivolving]Bytrashing1cardinyourhand,1ofyourDigimongains<Blocker>and<Retaliation>untilyouropponent'sturnends.[Rule]Trait:Has[DarkAnimal]Type.": "【進化】「ファスコモン」：コスト2\n【登場時】【進化時】自分の手札1枚を破棄することで、相手のターン終了まで、自分のデジモン1体は≪ブロッカー≫と≪道連れ≫を得る。\n〈ルール〉特徴:タイプ「魔獣型」を持つ。",
+    "[Opponent'sTurn][OncePerTurn]Whenoneofyouropponent'sDigimonattacks,bytrashing1cardinyourhand,youmaychangetheattacktargettothisDigimonwith[Belphemon]initstext.": "【相手のターン】［ターン1回］相手のデジモンがアタックしたとき、自分の手札1枚を破棄することで、アタックの対象を「ベルフェモン」の記述があるこのデジモンに変更できる。",
+    "[Security]Attheendofthebattle,playthiscardwithoutpayingthecost.": "【セキュリティ】バトル終了時、このカードをコストを支払わず登場させる。"
+  },
+  "EX14-030": {
+    "[Digivolve][Porcupamon]:Cost3<Fortitude>[OnPlay][WhenDigivolving]Suspend1ofyouropponent'sDigimonorTamers.Then,bytrashing1cardinyourhand,1oftheirDigimonorTamerscan'tunsuspenduntiltheirturnends.[Opponent'sTurn]Whenyourhandistrashedfrom,thisDigimonmaydigivolveintoaDigimoncardwith[Belphemon]initsnameinthetrashwithoutpayingthecost.": "【進化】「ポキュパモン」：コスト3\n≪不屈≫\n【登場時】【進化時】相手のデジモン/テイマー1体をレストさせる。その後、自分の手札1枚を破棄することで、相手のターン終了まで、相手のデジモン/テイマー1体はアクティブにならない。\n【相手のターン】自分の手札が破棄されたとき、このデジモンをトラッシュの名称に「ベルフェモン」を含むデジモンカードにコストを支払わず進化できる。",
+    "[Opponent'sTurn][OncePerTurn]Whenyourhandistrashedfrom,youmayplay1level4orlowerpurpleDigimoncardfromyourtrashwithoutpayingthecost.": "【相手のターン】［ターン1回］自分の手札が破棄されたとき、自分のトラッシュから、紫のLv.4以下のデジモンカード1枚をコストを支払わず登場できる。"
+  },
+  "EX14-056": {
+    "[Digivolve][Belphemon:RageMode]:Cost1[OnPlay][WhenDigivolving]Byplacing1[Belphemon:RageMode]fromyourtrashasthisDigimon'stopdigivolutioncard,untilyouropponent'sturnends,thisDigimoncan'tattackandtheireffectsdon'taffectit.[AllTurns][OncePerTurn]WhenthisDigimonwouldbedeleted,bytrashing2cardsinyourhand,itisn'tdeleted.[Opponent'sTurn][OncePerTurn]Whenyourhandistrashedfrom,youmaysuspendallofyouropponent'sDigimon.<Assembly-5>3[Sloth]traitcardsw/differentlevels.": "【進化】「ベルフェモン：レイジモード」：コスト1\n【登場時】【進化時】自分のトラッシュから、「ベルフェモン：レイジモード」1枚をこのデジモンの進化元の上に置くことで、相手のターン終了まで、このデジモンはアタックできず、相手の効果を受けない。\n【お互いのターン】［ターン1回］このデジモンが消滅するとき、自分の手札2枚を破棄することで、消滅しない。\n【相手のターン】［ターン1回］自分の手札が破棄されたとき、相手のデジモン全てをレストできる。\nアセンブリ-5:特徴「怠惰」を持つLv.の異なるカード3枚"
+  },
+  "EX14-057": {
+    "[Digivolve][Belphemon:SleepMode]:Cost2<Piercing><Fortitude>[StartofYourMainPhase][OnPlay][WhenDigivolving]Ifyourhandhas6orfewercards,thisDigimongains<SecurityA.+1>and+3000DPuntilyourturnends.Then,return1ofyouropponent'ssuspendedDigimontothebottomofthedeck.[OnPlay][WhenDigivolving][WhenAttacking]ThisDigimonmaybattle1ofyouropponent'sDigimon.": "【進化】「ベルフェモン：スリープモード」：コスト2\n≪貫通≫≪不屈≫\n【自分のメインフェイズ開始時】【登場時】【進化時】自分の手札が6枚以下なら、自分のターン終了まで、このデジモンは≪Sアタック+1≫を得て、DP+3000。その後、レスト状態の相手のデジモン1体をデッキの下に戻す。\n【登場時】【進化時】【アタック時】このデジモンと相手のデジモン1体でバトルできる。",
+    "[Opponent'sTurn]Whenyourhandistrashedfrom,bytrashing1[Belphemon:RageMode]fromthisDigimon'sdigivolutioncards,thisDigimonmaydigivolveinto[Belphemon:RageMode]inthetrashwithoutpayingthecost.": "【相手のターン】自分の手札が破棄されたとき、このデジモンの進化元から「ベルフェモン：レイジモード」1枚を破棄することで、このデジモンをトラッシュの「ベルフェモン：レイジモード」にコストを支払わず進化できる。"
   }
 }
