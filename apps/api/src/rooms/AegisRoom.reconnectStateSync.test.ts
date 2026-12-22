@@ -1,3 +1,4 @@
+import { INTENT_RECEIPT_CHANNEL } from "@aegis/shared/protocol/intentReceipt";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ClientState, CloseCode, Protocol, type Client } from "colyseus";
 import { $refId, Decoder, type Encoder } from "@colyseus/schema";
@@ -136,6 +137,20 @@ afterEach(() => {
 });
 
 describe("state sync for players who stay or reconnect", () => {
+  it("acknowledges a move only to its sender and keeps the receipt out of the engine", async () => {
+    const match = await startWatchedMatch(matchRollbackFixture);
+    const [player, opponent] = match.clients;
+    const apply = vi.spyOn(engine(match.room), "applyIntent");
+    await match.receive(player!, "hatchEgg", { receiptId: 17 });
+    expect(apply).toHaveBeenCalledWith(0, { type: "hatchEgg" });
+    expect(player!.send).toHaveBeenCalledWith(INTENT_RECEIPT_CHANNEL, 17);
+    expect(opponent!.send).not.toHaveBeenCalledWith(INTENT_RECEIPT_CHANNEL, 17);
+    await match.receive(player!, "attack", { receiptId: 18 });
+    expect(player!.send).toHaveBeenCalledWith(INTENT_RECEIPT_CHANNEL, 18);
+    await match.receive(player!, "attack", { receiptId: "invalid" });
+    expect(player!.send).not.toHaveBeenCalledWith(INTENT_RECEIPT_CHANNEL, "invalid");
+  });
+
   it("decodes every patch and a reconnect's full state through an accepted rollback", async () => {
     const match = await startWatchedMatch(matchRollbackFixture, { allowRollback: true });
     const { room, clients } = match;

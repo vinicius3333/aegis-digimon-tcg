@@ -942,7 +942,9 @@ function GameScreenSession({
   // A play written into a dropping socket can be lost without the server ever refusing it, so a
   // reconnect rolls the hide back: the resumed state alone says whether the card left the hand.
   useEffect(() => {
-    if (status === "reconnecting") setOptimisticPlayedInstanceId(undefined);
+    if (status === "reconnecting") {
+      setOptimisticPlayedInstanceId(undefined);
+    }
   }, [status]);
 
   useEffect(() => {
@@ -973,9 +975,12 @@ function GameScreenSession({
         event.intent === "playCard" &&
         (event.seq ?? index) > playAttemptEventSeqRef.current,
     );
-    if (rejected) setOptimisticPlayedInstanceId(undefined);
+    if (rejected || liveConnection.actionDelayed) {
+      setOptimisticPlayedInstanceId(undefined);
+    }
   }, [
     events,
+    liveConnection.actionDelayed,
     optimisticPlayedInstanceId,
     you,
     state,
@@ -2084,6 +2089,23 @@ function GameScreenSession({
     heldDeletionIds: new Set([...cues.heldDeletions.values()].map((hold) => hold.permanent.permanentId)),
   };
 
+  function getConnectionNotice() {
+    if (spectating || replayMode || demoConnection || state?.gameOver) {
+      return undefined;
+    }
+    if (liveConnection.actionDelayed) {
+      return t("connectionSignal.pendingAction");
+    }
+    if (liveConnection.unstable) {
+      return t("connectionSignal.poorHint");
+    }
+    if (liveConnection.actionUnconfirmed) {
+      return t("connectionSignal.unconfirmedAction");
+    }
+    return undefined;
+  }
+
+  const connectionNotice = getConnectionNotice();
   const board = (
     <BoardStage
       replayMode={replayMode}
@@ -2364,6 +2386,11 @@ function GameScreenSession({
         <ViewerCardArtIdsContext.Provider value={viewerCardArtIds}>{board}</ViewerCardArtIdsContext.Provider>
       </FieldReferenceForcedContext.Provider>
       {matchIntroOverlay}
+      {connectionNotice ? (
+        <div className="game-connection-notice" role="status">
+          {connectionNotice}
+        </div>
+      ) : null}
     </>
   );
 }

@@ -1,7 +1,7 @@
 import { CloseCode, type Room } from "@colyseus/sdk";
 
 const PROBE_INTERVAL_MS = 2_000;
-const SILENCE_LIMIT_MS = 12_000;
+const SILENCE_LIMIT_MS = 8_000;
 const SLOW_REPLY_MS = 6_000;
 const STALLED_CHECK_GAP_MS = PROBE_INTERVAL_MS * 2;
 const RECENT_REPLY_COUNT = 5;
@@ -20,6 +20,7 @@ export type RoomLivenessSummary = {
 type WatchRoomLivenessParams = {
   room: Room;
   report?: (summary: RoomLivenessSummary) => void;
+  onUnstable?: (unstable: boolean) => void;
   onLatency?: (latencyMs: number) => void;
 };
 
@@ -27,7 +28,7 @@ function percentile(sorted: readonly number[], fraction: number): number {
   return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * fraction))] ?? 0;
 }
 
-export function watchRoomLiveness({ room, report, onLatency }: WatchRoomLivenessParams): () => void {
+export function watchRoomLiveness({ room, report, onLatency, onUnstable }: WatchRoomLivenessParams): () => void {
   let probeSentAt: number | undefined;
   let lastCheckAt = Date.now();
   let stopped = false;
@@ -51,7 +52,10 @@ export function watchRoomLiveness({ room, report, onLatency }: WatchRoomLiveness
     const sentAt = Date.now();
     probeSentAt = sentAt;
     room.ping(() => {
-      if (probeSentAt !== sentAt) return;
+      if (stopped || probeSentAt !== sentAt) {
+        return;
+      }
+      onUnstable?.(false);
       probeSentAt = undefined;
       const now = Date.now();
       replyMs.push(now - sentAt);
@@ -75,6 +79,7 @@ export function watchRoomLiveness({ room, report, onLatency }: WatchRoomLiveness
     }
     const silenceMs = now - probeSentAt;
     if (silenceMs < SILENCE_LIMIT_MS) {
+      onUnstable?.(true);
       publishLatency(now);
       return;
     }
@@ -93,6 +98,7 @@ export function watchRoomLiveness({ room, report, onLatency }: WatchRoomLiveness
   function stop(closedSilentMs?: number) {
     if (stopped) return;
     stopped = true;
+    onUnstable?.(false);
     clearInterval(interval);
     if (typeof document !== "undefined") document.removeEventListener("visibilitychange", probeWhenVisible);
     if (typeof window !== "undefined") window.removeEventListener("online", probeWhenVisible);

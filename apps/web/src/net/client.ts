@@ -1,3 +1,4 @@
+import { IntentReceipts } from "@/net/IntentReceipts";
 import type { TournamentSpectateTarget } from "@/tournaments/TournamentSpectateTarget";
 import { connectRankedMatch } from "@/ranked/connectRankedMatch";
 import type { BotSettings } from "@aegis/shared/bot/BotSettings";
@@ -672,8 +673,12 @@ const pendingIntents: { type: string; payload: Record<string, unknown> }[] = [];
 export function sendIntent(room: AegisRoom, intent: Intent): void {
   const { type, ...fields } = intent;
   const payload = { ...fields, rollbackRevision: room.state.rollbackRevision ?? 0 };
-  if (room.connection?.isOpen) room.send(type, payload);
-  else pendingIntents.push({ type, payload });
+  const receiptId = IntentReceipts.track({ room, type });
+  if (room.connection?.isOpen) {
+    room.send(type, receiptId === undefined ? payload : { ...payload, receiptId });
+  } else if (!IntentReceipts.isTracked(type)) {
+    pendingIntents.push({ type, payload });
+  }
 }
 
 export function flushIntents(room: AegisRoom): void {

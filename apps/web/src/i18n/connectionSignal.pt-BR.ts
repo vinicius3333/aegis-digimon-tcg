@@ -6,4 +6,7 @@ export const connectionSignalPtBR = {
   "connectionSignal.disconnected": "Desconectado",
   "connectionSignal.withLatency": "{status} · {ms} ms",
   "connectionSignal.poorHint": "Conexão instável. Suas ações podem chegar com atraso.",
+  "connectionSignal.pendingAction": "Aguardando o servidor confirmar a jogada.",
+  "connectionSignal.unconfirmedAction":
+    "Sua última jogada ficou sem confirmação. Confira o tabuleiro antes de tentar de novo.",
 } as const;
