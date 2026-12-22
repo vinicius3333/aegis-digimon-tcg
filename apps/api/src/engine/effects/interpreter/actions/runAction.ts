@@ -312,6 +312,7 @@ const PICK_DECLINABLE_AFTER_YES: ReadonlySet<Action["kind"]> = new Set([
   "Link",
   "SelectBind",
   "RedirectAttack",
+  "Battle",
   "Attack",
 ]);
 

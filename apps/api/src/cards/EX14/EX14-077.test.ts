@@ -267,6 +267,35 @@ describe("Ogudomon", () => {
     expect(s.state.players[0]!.battleArea).toHaveLength(1);
   });
 
+  it("lets the player back out of the green battle at target selection and still offers the deletion", async () => {
+    const s = setupEngine(
+      {
+        0: { battleArea: [source] },
+        1: { trash: ["BT1-064"], battleArea: ["BT1-009", "BT1-027"] },
+      },
+      { autoAcceptOptional: true, autoSelectCards: false },
+    );
+    await s.ready();
+    const resolution = advance(s.engine).fire(EffectTiming.OnPlay, s.perm("source"));
+    const pickNothing = async (emphasis: string) => {
+      await settle();
+      const { req } = s.decisions.at(-1)!;
+      expect(req).toMatchObject({ kind: "chooseTargets", options: { min: 0, max: 1, effectTextEmphasis: emphasis } });
+      expect(
+        s.engine.applyIntent(0, {
+          type: "respondDecision",
+          decisionId: req.decisionId,
+          response: { kind: "chooseTargets", instanceIds: [] },
+        }),
+      ).toEqual({ ok: true });
+    };
+    await pickNothing("If green, this Digimon may battle 1 of their Digimon.");
+    await pickNothing("Then, you may delete 1 Digimon.");
+    await resolution;
+    expect(s.state.players[1]!.battleArea).toHaveLength(2);
+    expect(s.state.pendingDecision).toBeUndefined();
+  });
+
   it.each([true, false])("offers one trash selection on deletion and ignores the hand (play=%s)", async (play) => {
     const s = setupEngine(
       {
