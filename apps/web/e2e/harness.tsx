@@ -30,6 +30,7 @@ declare global {
     browserTestMode?: "casual" | "bot" | "private_host" | "private_guest" | "spectator";
     browserTestRoomCode?: string;
     browserTestBotDeckId?: string;
+    browserTestFirstPlayerName: () => string | undefined;
     browserTestSnapshot: () => BrowserSnapshot;
     browserTestPresentation: () => {
       idle: boolean;
@@ -127,6 +128,7 @@ function observeConnection<Method extends ConnectionMethod>(method: Method): voi
         decisions.push(request);
         decisionReceipts.push({ decisionId: request.decisionId, at: performance.now() });
       });
+      window.browserTestFirstPlayerName = () => room.state.players[0]?.displayName;
       window.browserTestSnapshot = (): BrowserSnapshot => {
         const snapshot = room.state.toJSON();
         const [first, second] = snapshot.players;
