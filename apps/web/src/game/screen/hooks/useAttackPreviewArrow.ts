@@ -24,7 +24,7 @@ export function useAttackPreviewArrow({
   boardRef: RefObject<HTMLDivElement | null>;
   permanentRefs: RefObject<Record<string, HTMLDivElement | null>>;
   opponentSecurityRef: RefObject<HTMLDivElement | null>;
-  /** What the attacker would hit: the shield, or the first permanent it may attack. */
+  /** What the attacker would hit: only set when it has a single legal target. */
   targetRef: RefObject<{ security: boolean; permanentId?: string }>;
 }) {
   const [arrow, setArrow] = useState<{ from: { x: number; y: number }; to: { x: number; y: number } } | null>(null);
@@ -46,6 +46,7 @@ export function useAttackPreviewArrow({
           ? permanentRefs.current[preview.permanentId]
           : null;
       if (!b || !a || !target) {
+        applied = "";
         setArrow(null);
         return;
       }
