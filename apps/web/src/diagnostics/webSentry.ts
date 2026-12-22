@@ -3,6 +3,7 @@ import { ClientErrorKind } from "@aegis/shared/clientErrors/ClientErrorKind";
 import type { ClientErrorReport } from "@aegis/shared/clientErrors/ClientErrorReport";
 import { buildSentryException } from "@aegis/shared/diagnostics/buildSentryException";
 import type { ConnectionReport } from "@aegis/shared/protocol/ConnectionReport";
+import { getJoinFailureCode } from "@/diagnostics/getJoinFailureCode";
 import { isChunkLoadError } from "@/clientErrors/isChunkLoadError";
 import type { RoomLivenessSummary } from "@/net/watchRoomLiveness";
 
@@ -13,6 +14,8 @@ type LatencyReport = RoomLivenessSummary & { roomId?: string; matchId?: string }
 type MatchContext = { roomId?: string; matchId?: string };
 
 type ReconnectSuccess = Partial<ConnectionReport> & MatchContext & { source: "socket" | "saved_session" };
+
+type JoinFailure = { error: unknown; mode: string; ranked: boolean; betaBattle: boolean; elapsedMs: number };
 
 type RoomError = MatchContext & { code: number };
 
@@ -105,6 +108,25 @@ export const webSentry = {
         sdk?.client.captureEvent(
           buildSentryException({ category: kind, stack, message, matchId, roomId, parseStack: sdk.parseStack }),
         ),
+      )
+      .catch(() => undefined);
+  },
+  joinFailed({ error, mode, ranked, betaBattle, elapsedMs }: JoinFailure) {
+    void ready
+      .then((sdk) =>
+        sdk?.client.captureEvent({
+          level: "warning",
+          message: "Could not join a match room",
+          tags: {
+            ...buildSentryTags({ category: "join_failed" }),
+            join_mode: mode,
+            ranked: String(ranked),
+            beta_battle: String(betaBattle),
+            error_code: getJoinFailureCode({ error }),
+            error_name: error instanceof Error ? error.name : "unknown",
+          },
+          extra: { elapsedMs },
+        }),
       )
       .catch(() => undefined);
   },
