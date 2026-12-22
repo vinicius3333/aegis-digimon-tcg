@@ -3,6 +3,7 @@ import { buildSentryTags } from "@aegis/shared/diagnostics/buildSentryTags";
 
 const WINDOW_MS = 60_000;
 const MAX_ERRORS_PER_WINDOW = 30;
+const CARD_ID = /\b[A-Z]{1,3}\d{0,2}-\d{2,3}\b/g;
 
 type SeatRejection = {
   reason: string;
@@ -112,6 +113,7 @@ export function createApiSentry(dsn?: string) {
               ...buildSentryTags({ category: "seat_rejected", roomId }),
               client_revision: revision,
               beta_battle_room: String(betaBattleRoom),
+              reason: cappedReason.replace(CARD_ID, "<card>").replace(/\s+/g, " "),
             },
             extra: { reason: cappedReason },
           }),
