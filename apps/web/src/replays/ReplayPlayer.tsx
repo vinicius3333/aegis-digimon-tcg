@@ -164,7 +164,8 @@ export function ReplayPlayer({
     () =>
       logLines.map(
         (line, index) =>
-          line ?? `${t("replay.turn")} ${replay.frames[index]!.state.turnCount} · ${replay.frames[index]!.state.phase}`,
+          (replay.stoppedAtRulesChange && index === logLines.length - 1 ? t("replay.finished") : line) ??
+          `${t("replay.turn")} ${replay.frames[index]!.state.turnCount} · ${replay.frames[index]!.state.phase}`,
       ),
     [logLines, replay, t],
   );
@@ -369,8 +370,12 @@ export function ReplayPlayer({
     setPlaying(true);
   }
   const currentTurn = turns.filter((turn) => turn.index <= cursor.index).at(-1)!;
-  const outcome =
-    replay.winnerSeat < 0 ? t("replay.draw") : t("replay.winner", { name: replay.players[replay.winnerSeat]! });
+  const stopped = replay.stoppedAtRulesChange === true;
+  const outcome = stopped
+    ? t("replay.finished")
+    : replay.winnerSeat < 0
+      ? t("replay.draw")
+      : t("replay.winner", { name: replay.players[replay.winnerSeat]! });
 
   return (
     <section
@@ -436,7 +441,7 @@ export function ReplayPlayer({
             onExit={onClose}
           />
         </div>
-        {resultVisible ? (
+        {resultVisible && !stopped ? (
           <div className="replay-result" role="status" data-tone={result.tone}>
             <strong>{t(result.titleKey)}</strong>
             <span>
@@ -502,6 +507,11 @@ export function ReplayPlayer({
           </aside>
         ) : null}
       </div>
+      {stopped ? (
+        <p className="replay-player__notice" role="note">
+          {t("replay.stoppedAtRulesChange")}
+        </p>
+      ) : null}
       <div className="replay-player__tools">
         <button
           ref={historyToggle}

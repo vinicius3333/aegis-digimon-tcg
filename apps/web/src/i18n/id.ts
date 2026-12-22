@@ -420,6 +420,8 @@ const interfaceMessages = {
   "replay.preparing": "Mempersiapkan replay…",
   "replay.unavailable": "Pertandingan ini melebihi batas perekaman; replay-nya tidak tersedia.",
   "replay.loading": "Membuka replay…",
+  "replay.stoppedAtRulesChange":
+    "Pertandingan ini dimainkan dengan aturan kartu lama, jadi replay berhenti di titik saat aturan sekarang akan mengubahnya. Pertandingan aslinya berlanjut.",
   "replay.error.invalid": "File ini bukan replay Aegis yang valid dan lengkap.",
   "replay.error.version": "Replay ini menggunakan format yang tidak dapat dibuka oleh versi Aegis ini.",
   "replay.error.size": "Pilih file replay yang tidak kosong hingga 32 MB, dengan konten yang diperluas hingga 128 MB.",
