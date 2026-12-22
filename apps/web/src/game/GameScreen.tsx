@@ -1,3 +1,4 @@
+import { MatchConnectionNotice } from "@/game/screen/layout/MatchConnectionNotice";
 import { GameRulesPolicy } from "@aegis/shared/sealed/GameRulesPolicy";
 import { SealedBreedingActions } from "@/game/SealedBreedingActions";
 import { useBoardStyle } from "@/game/arena3d/boardStyle/useBoardStyle";
@@ -1145,6 +1146,8 @@ function GameScreenSession({
           ? { title: t("overlay.series.joining"), detail: "", spinner: true, roomCode: undefined }
           : pendingMatchNotice({
               status,
+              offline: liveConnection.offline,
+              reconnectAttempt: liveConnection.reconnectAttempt,
               botError,
               error,
               vsBot,
@@ -1164,6 +1167,7 @@ function GameScreenSession({
             title={notice.title}
             detail={notice.detail}
             spinner={notice.spinner}
+            reconnectAttempt={"reconnectAttempt" in notice ? notice.reconnectAttempt : undefined}
             actionLabel={notice.actionLabel}
             roomCode={notice.roomCode}
             guestRequest={guestRequest}
@@ -2089,23 +2093,6 @@ function GameScreenSession({
     heldDeletionIds: new Set([...cues.heldDeletions.values()].map((hold) => hold.permanent.permanentId)),
   };
 
-  function getConnectionNotice() {
-    if (spectating || replayMode || demoConnection || state?.gameOver) {
-      return undefined;
-    }
-    if (liveConnection.actionDelayed) {
-      return t("connectionSignal.pendingAction");
-    }
-    if (liveConnection.unstable) {
-      return t("connectionSignal.poorHint");
-    }
-    if (liveConnection.actionUnconfirmed) {
-      return t("connectionSignal.unconfirmedAction");
-    }
-    return undefined;
-  }
-
-  const connectionNotice = getConnectionNotice();
   const board = (
     <BoardStage
       replayMode={replayMode}
@@ -2386,10 +2373,8 @@ function GameScreenSession({
         <ViewerCardArtIdsContext.Provider value={viewerCardArtIds}>{board}</ViewerCardArtIdsContext.Provider>
       </FieldReferenceForcedContext.Provider>
       {matchIntroOverlay}
-      {connectionNotice ? (
-        <div className="game-connection-notice" role="status">
-          {connectionNotice}
-        </div>
+      {!spectating && !replayMode && !demoConnection && !state.gameOver ? (
+        <MatchConnectionNotice connection={liveConnection} />
       ) : null}
     </>
   );

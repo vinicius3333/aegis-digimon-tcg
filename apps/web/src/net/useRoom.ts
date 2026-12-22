@@ -159,6 +159,8 @@ export interface UseRoomResult {
   opponentDeck?: UsedDeck;
   /** This client's own round-trip time to the match server, for the signal tooltip. */
   latency?: LatencyStore;
+  offline?: boolean;
+  reconnectAttempt?: number;
   unstable?: boolean;
   actionDelayed?: boolean;
   actionUnconfirmed?: boolean;
@@ -266,6 +268,15 @@ export function useRoom(options: AegisJoinOptions, match?: MatchConfig, disabled
   );
   const [patchVersion, setVersion] = useState(0);
   const [latency] = useState(createLatencyStore);
+  const [offline, setOffline] = useState(false);
+  const [reconnectAttempt, setReconnectAttempt] = useState(0);
+  useEffect(() => {
+    if (!reconnectAttempt || status !== "connected") {
+      return;
+    }
+    const timer = setTimeout(() => setReconnectAttempt(0), 3_000);
+    return () => clearTimeout(timer);
+  }, [status, reconnectAttempt]);
   const [unstable, setUnstable] = useState(false);
   const [actionDelayed, setActionDelayed] = useState(false);
   const [actionUnconfirmed, setActionUnconfirmed] = useState(false);
@@ -312,6 +323,12 @@ export function useRoom(options: AegisJoinOptions, match?: MatchConfig, disabled
       }
       room.connection.close(PAGE_EXIT_CLOSE_CODE);
     }
+    function updateNetworkStatus() {
+      setOffline(navigator.onLine === false);
+    }
+    updateNetworkStatus();
+    window.addEventListener("offline", updateNetworkStatus);
+    window.addEventListener("online", updateNetworkStatus);
     window.addEventListener("pagehide", handlePageHide);
     const queueAbort = new AbortController();
     let stopHeartbeat = () => {};
@@ -352,7 +369,10 @@ export function useRoom(options: AegisJoinOptions, match?: MatchConfig, disabled
           room,
           onDelay: setActionDelayed,
           onUnconfirmed: () => setActionUnconfirmed(true),
-          onConfirmed: () => setActionUnconfirmed(false),
+          onConfirmed: () => {
+            setActionUnconfirmed(false);
+            setReconnectAttempt(0);
+          },
         });
       }
       stopLiveness = watchRoomLiveness({
@@ -544,6 +564,7 @@ export function useRoom(options: AegisJoinOptions, match?: MatchConfig, disabled
         next = await resumeSeat({
           resume: () => {
             attempts += 1;
+            setReconnectAttempt(attempts);
             return resumeReconnectSession({ ...saved, reconnectionToken: token });
           },
           deadline,
@@ -657,6 +678,8 @@ export function useRoom(options: AegisJoinOptions, match?: MatchConfig, disabled
 
     return () => {
       cancelled = true;
+      window.removeEventListener("offline", updateNetworkStatus);
+      window.removeEventListener("online", updateNetworkStatus);
       window.removeEventListener("pagehide", handlePageHide);
       queueAbort.abort();
       receipts?.stop();
@@ -709,6 +732,8 @@ export function useRoom(options: AegisJoinOptions, match?: MatchConfig, disabled
     usedDeck,
     opponentDeck,
     latency,
+    offline,
+    reconnectAttempt,
     unstable,
     actionDelayed,
     actionUnconfirmed,

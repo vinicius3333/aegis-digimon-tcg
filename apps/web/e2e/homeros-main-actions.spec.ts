@@ -39,6 +39,7 @@ test("Patamon can attack and digivolve after reconnecting during the Main phase 
     await expect(page.getByText("Reconnecting…")).toBeVisible();
     await server.edge.start();
     await expect(page.getByText("Reconnecting…")).toHaveCount(0);
+    await expect(page.getByText("Connection restored")).toBeVisible();
     const errors = scenario.errors.splice(start);
     expect(errors.every((message) => message === "Failed to load resource: net::ERR_CONNECTION_REFUSED")).toBe(true);
     await expect(page.getByRole("button", { name: /^End turn$/i })).toBeEnabled();
@@ -111,6 +112,9 @@ test("a lost play warns before disconnect and can be retried once after resuming
     await server.edge.stop();
     await expect(page.getByText("Reconnecting…")).toBeVisible();
     await server.edge.start();
+    await expect(page.getByRole("heading", { name: "Connection lost" })).toBeVisible();
+    await expect(page.getByText("Attempt 3", { exact: true })).toBeVisible();
+    await expect(warning).toContainText("Connection restored");
     await expect(warning).toContainText("Check the board before trying again.");
     await expect(angemon).toBeVisible();
     expect((await scenario.snapshot()).memory).toBe(4);

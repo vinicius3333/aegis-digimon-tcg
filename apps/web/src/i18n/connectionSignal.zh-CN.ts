@@ -8,4 +8,8 @@ export const connectionSignalZhCN = {
   "connectionSignal.poorHint": "网络不稳定，你的操作可能会延迟送达。",
   "connectionSignal.pendingAction": "正在等待服务器确认你的操作。",
   "connectionSignal.unconfirmedAction": "上一次操作未得到确认。请先检查场上情况再重试。",
+  "connectionSignal.offline": "你已离线，请检查网络连接。",
+  "connectionSignal.autoResume": "请保持此页面打开，我们会自动尝试恢复对局。",
+  "connectionSignal.attempt": "第 {count} 次尝试",
+  "connectionSignal.restored": "连接已恢复",
 } as const;

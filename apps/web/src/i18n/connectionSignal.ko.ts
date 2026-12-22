@@ -8,4 +8,8 @@ export const connectionSignalKo = {
   "connectionSignal.poorHint": "연결이 불안정합니다. 행동이 늦게 전달될 수 있습니다.",
   "connectionSignal.pendingAction": "서버에서 행동을 확인하는 중입니다.",
   "connectionSignal.unconfirmedAction": "마지막 행동이 확인되지 않았습니다. 다시 시도하기 전에 필드를 확인하세요.",
+  "connectionSignal.offline": "오프라인입니다. 인터넷 연결을 확인하세요.",
+  "connectionSignal.autoResume": "이 화면을 열어 두세요. 자동으로 대전 복귀를 시도합니다.",
+  "connectionSignal.attempt": "{count}번째 시도",
+  "connectionSignal.restored": "연결이 복구되었습니다",
 } as const;

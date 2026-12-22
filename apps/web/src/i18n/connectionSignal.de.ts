@@ -9,4 +9,8 @@ export const connectionSignalDe = {
   "connectionSignal.pendingAction": "Warte auf die Bestätigung deines Spielzugs durch den Server.",
   "connectionSignal.unconfirmedAction":
     "Dein letzter Spielzug wurde nicht bestätigt. Prüfe das Spielfeld, bevor du es erneut versuchst.",
+  "connectionSignal.offline": "Du bist offline. Prüfe deine Internetverbindung.",
+  "connectionSignal.autoResume": "Lass dieses Fenster offen. Wir versuchen automatisch, dein Spiel fortzusetzen.",
+  "connectionSignal.attempt": "Versuch {count}",
+  "connectionSignal.restored": "Verbindung wiederhergestellt",
 } as const;
