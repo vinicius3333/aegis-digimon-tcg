@@ -307,24 +307,28 @@ export function useArenaPulses({
   const { viewerTrash, opponentTrash } = pileCounts;
   useEffect(() => {
     const watches = buildPileWatches({ viewerTrash, opponentTrash });
-    const previous = previousPiles.current;
-    previousPiles.current = watches;
-    if (!previous) {
+    if (!previousPiles.current) {
+      previousPiles.current = watches;
       return;
     }
-    watches.forEach((watch, index) => {
-      const before = previous[index]!.count;
-      if (watch.count <= before) {
-        return;
-      }
-      emit({
-        key: `${watch.zone}:${watch.side}:${watch.count}:${Date.now()}`,
-        kind: watch.kind,
-        color: getSideColor(watch.side),
-        side: watch.side,
-        origin: { zoneKey: zoneKey(watch.side, watch.zone), locate: locateZone(board, watch.side, watch.zone) },
+    const frame = requestAnimationFrame(() => {
+      const previous = previousPiles.current;
+      previousPiles.current = watches;
+      watches.forEach((watch, index) => {
+        const before = previous?.[index]?.count ?? watch.count;
+        if (watch.count <= before) {
+          return;
+        }
+        emit({
+          key: `${watch.zone}:${watch.side}:${watch.count}:${Date.now()}`,
+          kind: watch.kind,
+          color: getSideColor(watch.side),
+          side: watch.side,
+          origin: { zoneKey: zoneKey(watch.side, watch.zone), locate: locateZone(board, watch.side, watch.zone) },
+        });
       });
     });
+    return () => cancelAnimationFrame(frame);
   }, [viewerTrash, opponentTrash, board, emit, getSideColor]);
 
   return pulses;
