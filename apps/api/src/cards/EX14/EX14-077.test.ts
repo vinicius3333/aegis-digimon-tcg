@@ -47,7 +47,7 @@ describe("Ogudomon", () => {
     expect(player.trash.map(({ cardId }) => cardId)).toEqual(["EX14-053", "EX6-073", "BT3-091"]);
     expect(s.state.players[1]!.security).toHaveLength(2);
     expect(s.decisions.find(({ req }) => req.kind === "chooseOption")?.req.options?.effectTextEmphasis).toBe(
-      "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+      "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon.",
     );
     expect(s.decisions.find(({ req }) => req.kind === "optional")?.req.options?.effectTextEmphasis).toBe(
       "If green, this Digimon may battle 1 of their Digimon.",
@@ -158,6 +158,35 @@ describe("Ogudomon", () => {
     );
     expect(s.state.players[1]!.battleArea).toHaveLength(2);
     expect(s.state.players[1]!.security).toHaveLength(3);
+  });
+
+  it("highlights only the color clause being resolved when every color is present", async () => {
+    const s = setupEngine(
+      {
+        0: { battleArea: [source] },
+        1: {
+          trash: ["BT2-055", "BT1-027", "BT1-045", "BT1-009", "BT1-064"],
+          battleArea: [
+            { card: "BT1-084", under: ["BT1-009", "BT1-015"] },
+            { card: "BT1-084", under: ["BT1-009", "BT1-015"] },
+            { card: "BT1-085", under: ["BT1-009"] },
+          ],
+          security: 3,
+        },
+      },
+      decline,
+    );
+    await s.ready();
+    await advance(s.engine).fire(EffectTiming.OnPlay, s.perm("source"));
+    const highlighted = s.decisions.map(({ req }) => req.options?.effectTextEmphasis);
+    expect([...new Set(highlighted)]).toEqual([
+      "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon.",
+      "If blue, trash all cards under 1 of their Digimon or Tamers.",
+      "If yellow, 1 of their Digimon gets -12000 DP until their turn ends.",
+      "If green, this Digimon may battle 1 of their Digimon.",
+      "Then, you may delete 1 Digimon.",
+    ]);
+    expect(s.state.players[1]!.security).toHaveLength(2);
   });
 
   it("keeps the yellow penalty through the opponent's turn and removes it at turn end", async () => {

@@ -256997,7 +256997,7 @@
         "actions": [
           {
             "kind": "DeDigivolve",
-            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon.",
             "condition": {
               "kind": "anyOf",
               "conditions": [
@@ -257014,7 +257014,7 @@
           },
           {
             "kind": "TrashDigivolution",
-            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+            "effectTextPart": "If blue, trash all cards under 1 of their Digimon or Tamers.",
             "condition": {
               "kind": "anyOf",
               "conditions": [
@@ -257031,7 +257031,7 @@
           },
           {
             "kind": "ModifyDP",
-            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+            "effectTextPart": "If yellow, 1 of their Digimon gets -12000 DP until their turn ends.",
             "condition": {
               "kind": "anyOf",
               "conditions": [
@@ -257049,7 +257049,7 @@
           },
           {
             "kind": "SecurityManipulation",
-            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+            "effectTextPart": "If red, trash their top security card.",
             "condition": {
               "kind": "anyOf",
               "conditions": [
@@ -257098,7 +257098,7 @@
         "actions": [
           {
             "kind": "DeDigivolve",
-            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon.",
             "condition": {
               "kind": "anyOf",
               "conditions": [
@@ -257115,7 +257115,7 @@
           },
           {
             "kind": "TrashDigivolution",
-            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+            "effectTextPart": "If blue, trash all cards under 1 of their Digimon or Tamers.",
             "condition": {
               "kind": "anyOf",
               "conditions": [
@@ -257132,7 +257132,7 @@
           },
           {
             "kind": "ModifyDP",
-            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+            "effectTextPart": "If yellow, 1 of their Digimon gets -12000 DP until their turn ends.",
             "condition": {
               "kind": "anyOf",
               "conditions": [
@@ -257150,7 +257150,7 @@
           },
           {
             "kind": "SecurityManipulation",
-            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+            "effectTextPart": "If red, trash their top security card.",
             "condition": {
               "kind": "anyOf",
               "conditions": [
@@ -257199,7 +257199,7 @@
         "actions": [
           {
             "kind": "DeDigivolve",
-            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon.",
             "condition": {
               "kind": "anyOf",
               "conditions": [
@@ -257216,7 +257216,7 @@
           },
           {
             "kind": "TrashDigivolution",
-            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+            "effectTextPart": "If blue, trash all cards under 1 of their Digimon or Tamers.",
             "condition": {
               "kind": "anyOf",
               "conditions": [
@@ -257233,7 +257233,7 @@
           },
           {
             "kind": "ModifyDP",
-            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+            "effectTextPart": "If yellow, 1 of their Digimon gets -12000 DP until their turn ends.",
             "condition": {
               "kind": "anyOf",
               "conditions": [
@@ -257251,7 +257251,7 @@
           },
           {
             "kind": "SecurityManipulation",
-            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+            "effectTextPart": "If red, trash their top security card.",
             "condition": {
               "kind": "anyOf",
               "conditions": [
