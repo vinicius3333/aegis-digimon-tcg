@@ -1,4 +1,5 @@
 import fixture from "#api/engine/scenarios/suspension-before-zero-dp-deletion.fixture";
+import { withoutIncompleteAssemblyPrompt } from "#api/engine/scenarios/withoutIncompleteAssemblyPrompt";
 import { setupScenario } from "#api/engine/testkit/scenario";
 import { settle } from "#api/engine/testkit/harness";
 import { Phase } from "@aegis/shared/schema/enums";
@@ -10,20 +11,6 @@ import type { ReplayRecord } from "#api/replays/inputs/types";
 const record = JSON.parse(
   readFileSync(new URL("./suspension-before-zero-dp-deletion.replay.json", import.meta.url), "utf8"),
 ) as ReplayRecord;
-const incompleteAssemblyDecision = 147;
-
-function withoutIncompleteAssemblyPrompt(recorded: ReplayRecord): ReplayRecord {
-  return {
-    ...recorded,
-    inputs: recorded.inputs.flatMap((input) => {
-      if (input.kind !== "intent" || input.intent.type !== "respondDecision") return [input];
-      const decision = Number(input.intent.decisionId.slice("dec-".length));
-      if (decision === incompleteAssemblyDecision) return [];
-      if (decision < incompleteAssemblyDecision) return [input];
-      return [{ ...input, intent: { ...input.intent, decisionId: `dec-${decision - 1}` } }];
-    }),
-  };
-}
 
 it("preserves Breakdramon's suspension trigger after the suspended ally is deleted at zero DP", async () => {
   const replay = await runReplay(withoutIncompleteAssemblyPrompt(record));
