@@ -351,26 +351,16 @@ export async function fireOncePerTurnWatchersOverSimultaneousSubjects(
   }
 }
 
-/**
- * Arm an event's watchers now and activate them later, after windows that may remove the
- * event's subject. The subject's identity was settled when the event happened, so `matches`
- * is not re-read; the watcher's own source must still be present, and `canFire` is re-checked
- * when it activates (Q2670: the Digimon moved from breeding may already be deleted at 0 DP).
- */
-export function prepareSubjectFrozenSubTrigger(
+export async function withSubjectFrozenSubTriggers(
   engine: GameEngine,
-  event: SubTriggerEventName,
+  events: readonly SubTriggerEventName[],
   payload: TriggerInfo,
-): () => Promise<void> {
-  const boundPayload = { ...payload };
-  const armed = armedSubTriggers(engine, engine.subTriggers.subscriptionsFor(event), boundPayload).map(({ sub }) => ({
-    ...sub,
-    matches: undefined,
-  }));
-  return async () => {
-    if (armed.length === 0) return;
-    await withTriggeredMutations(engine, () => fireSubTriggerSnapshot(engine, armed, boundPayload));
-  };
+  fireWindows: () => Promise<void>,
+): Promise<void> {
+  const alsoArmed = events
+    .flatMap((event) => armedSubTriggers(engine, engine.subTriggers.subscriptionsFor(event), { ...payload }))
+    .map((item) => ({ ...item, sub: { ...item.sub, matches: undefined } }));
+  await withPendingSubTriggers(engine, [], undefined, fireWindows, { alsoArmed });
 }
 
 /**
@@ -1031,15 +1021,16 @@ export function parkArmedForEnclosingWindow(engine: GameEngine, armed: readonly 
   engine.parkedEntrySubTriggers.push(...parked);
 }
 
-/** Attack-declaration effects expire before Counter Timing, even with no legal outcome. */
 export function retirePendingAttackWatchers(engine: GameEngine): void {
-  const isAttackWatcher = (item: ArmedSubTrigger): boolean =>
-    item.sub.event === "whenAttacking" || item.sub.event === "whenOpponentAttacks";
+  const isExpired = (item: ArmedSubTrigger): boolean =>
+    item.sub.event === "whenAttacking" || item.sub.event === "whenOpponentAttacks" || !subTriggerHasLegalOutcome(item);
   for (const item of [...engine.parkedEntrySubTriggers, ...engine.pendingWindowSubTriggers]) {
-    if (isAttackWatcher(item)) engine.consumedSubTriggerKeys.add(subTriggerIdentity(item.sub, item.ctx.trigger));
+    if (isExpired(item)) {
+      engine.consumedSubTriggerKeys.add(subTriggerIdentity(item.sub, item.ctx.trigger));
+    }
   }
-  engine.parkedEntrySubTriggers = engine.parkedEntrySubTriggers.filter((item) => !isAttackWatcher(item));
-  engine.pendingWindowSubTriggers = engine.pendingWindowSubTriggers.filter((item) => !isAttackWatcher(item));
+  engine.parkedEntrySubTriggers = engine.parkedEntrySubTriggers.filter((item) => !isExpired(item));
+  engine.pendingWindowSubTriggers = engine.pendingWindowSubTriggers.filter((item) => !isExpired(item));
 }
 
 /**

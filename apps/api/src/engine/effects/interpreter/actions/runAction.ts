@@ -726,9 +726,9 @@ async function runActionInner(ctx: EffectContext, action: Action): Promise<boole
       (target) => candidatePermanents(ctx, raiseDeletionDpCap(ctx, target), { includeUnaffectable: true }).length === 0,
     )
   ) {
+    const aborted = await declineUnavailableOptional(ctx, action);
     clearDeleteOutcome(ctx, action);
-    await askNothingToDo(ctx, action);
-    return false;
+    return aborted;
   }
   if (
     action.kind === "Delete" &&

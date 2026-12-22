@@ -1,3 +1,4 @@
+import { INTENT_RECEIPT_CHANNEL } from "@aegis/shared/protocol/intentReceipt";
 import type { PrivateSealedGameTicket } from "@aegis/shared/sealed/private/PrivateSealedContracts";
 import type { SealedDeck } from "@aegis/shared/sealed/SealedContracts";
 import { buildPrivateSealedReplayFile } from "#api/replays/buildPrivateSealedReplayFile";
@@ -1536,6 +1537,8 @@ export class AegisRoom extends Room<{
     // input: it only wires per-client views, which never feed back into engine state.
     this.engine.installVisibility(this.guardedVisibilityPort());
 
+    this.onMessage(INTENT_RECEIPT_CHANNEL, (client) => this.admitClientMessage(client));
+
     // One catch-all handler: every client intent type is reassembled into a
     // discriminated-union Intent and handed to the engine, which validates,
     // mutates state, and emits events. Rejections are surfaced as an
@@ -1629,7 +1632,11 @@ export class AegisRoom extends Room<{
         (payload as { rollbackRevision?: unknown })?.rollbackRevision !== this.state.rollbackRevision
       )
         return;
-      this.handleIntent(client, { ...(payload as object), type } as Intent);
+      const { receiptId, ...fields } = (payload ?? {}) as { receiptId?: unknown };
+      this.handleIntent(client, { ...fields, type } as Intent);
+      if (typeof receiptId === "number" && Number.isSafeInteger(receiptId) && receiptId > 0) {
+        client.send(INTENT_RECEIPT_CHANNEL, receiptId);
+      }
     });
 
     // Optional clocks belong to casual/private rooms. Ignore crafted ranked/tournament options.

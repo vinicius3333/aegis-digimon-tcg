@@ -23,6 +23,7 @@ export function PendingMatchBoard({
   guestRequest,
   onAnswerGuest,
   status,
+  reconnectAttempt,
   onAction,
   onCancel,
 }: {
@@ -36,6 +37,7 @@ export function PendingMatchBoard({
   guestRequest?: GuestApprovalRequest;
   onAnswerGuest?: (accept: boolean) => void;
   status?: ReactNode;
+  reconnectAttempt?: number;
   onAction?: () => void;
   /** Leaves the wait without an opponent, offered while the private host is inviting. */
   onCancel?: () => void;
@@ -50,7 +52,17 @@ export function PendingMatchBoard({
         detail={detail}
         actionLabel={actionLabel}
         onAction={onAction}
-        status={status}
+        status={
+          reconnectAttempt ? (
+            <div className="waiting-dialog__retry" role="status" aria-atomic="true">
+              <span className="waiting-dialog__spinner" aria-hidden="true" />
+              <span>{t("game.reconnecting")}</span>
+              <strong>{t("connectionSignal.attempt", { count: reconnectAttempt })}</strong>
+            </div>
+          ) : (
+            status
+          )
+        }
         aside={getAside({ roomCode, guestRequest, onAnswerGuest })}
         cancelLabel={cancellable && onCancel ? t("game.cancelInvite") : undefined}
         onCancel={cancellable ? onCancel : undefined}

@@ -69,7 +69,7 @@ const PHONE_ZONES: ArenaZoneSlots = {
   [`${Side.Viewer}:${ArenaZone.TRASH.value}`]: { x: 8.3, z: 1.7 },
 };
 
-const TALL_PILE_DEPTH = 5.28;
+const TALL_PILE_DEPTH = 5.36;
 const TALL_PILE_NEAR_X = 1.85;
 const TALL_PILE_FAR_X = 3.3;
 
@@ -121,7 +121,7 @@ export const ArenaLayoutVariant = {
     name: "TALL",
     value: "tall",
     bounds: { halfWidth: 3.95, halfDepth: 6.58 },
-    lanes: { count: BattleLanes.Two, digimonDepth: 1.55, supportDepth: 3.39, columnPitch: 1.5, halfWidth: 3.6 },
+    lanes: { count: BattleLanes.Two, digimonDepth: 1.45, supportDepth: 3.29, columnPitch: 1.5, halfWidth: 3.6 },
     zones: TALL_ZONES,
     memoryScale: 0.5,
     pitchDegrees: 66,

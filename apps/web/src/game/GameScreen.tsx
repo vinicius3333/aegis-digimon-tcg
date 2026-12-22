@@ -1,3 +1,4 @@
+import { MatchConnectionNotice } from "@/game/screen/layout/MatchConnectionNotice";
 import { GameRulesPolicy } from "@aegis/shared/sealed/GameRulesPolicy";
 import { SealedBreedingActions } from "@/game/SealedBreedingActions";
 import { useBoardStyle } from "@/game/arena3d/boardStyle/useBoardStyle";
@@ -30,6 +31,7 @@ import { decisionViewFor } from "./screen/model/decisionView";
 import { useBoardMeasurements } from "./screen/hooks/useBoardMeasurements";
 import { resolveFieldDepartureFace, type FieldShatterFace } from "./fieldShatter";
 import { useAttackPreviewArrow } from "./screen/hooks/useAttackPreviewArrow";
+import { getAttackPreviewTarget } from "./screen/model/getAttackPreviewTarget";
 import { useBoardSelection } from "./screen/hooks/useBoardSelection";
 import { useOverlayState } from "./screen/hooks/useOverlayState";
 import { useDragPlumbing } from "./screen/hooks/useDragPlumbing";
@@ -131,6 +133,7 @@ import { singleServerBatch, type ServerBatch } from "../net/serverBatches";
 import { selectPresentedState, type StateSnapshot } from "../net/presentedState";
 import { joinWithBot } from "../net/client";
 import type { StartMode } from "../screens/Lobby";
+import { getRoomStartMode } from "@/game/getRoomStartMode";
 import type { AegisJoinOptions } from "../net/types";
 import { type Screen } from "../design/primitives";
 import type { DigimonWorldAvatarId } from "../account/avatars";
@@ -155,7 +158,6 @@ import { Side } from "./side";
 import { type DropTarget } from "./dragIntents";
 import {
   bothSeated,
-  attackTargetIdsOf,
   canAttackPlayerWith,
   displayMemory,
   otherSeat,
@@ -313,6 +315,7 @@ function GameScreenSession({
     privateHost?: boolean,
     format?: import("@aegis/shared").DeckFormat,
     gameMode?: GameMode,
+    startMode?: StartMode,
   ) => void;
   /** Only shapes what the report dialog says about follow-up questions; reporting needs no account. */
   signedIn?: boolean;
@@ -942,7 +945,9 @@ function GameScreenSession({
   // A play written into a dropping socket can be lost without the server ever refusing it, so a
   // reconnect rolls the hide back: the resumed state alone says whether the card left the hand.
   useEffect(() => {
-    if (status === "reconnecting") setOptimisticPlayedInstanceId(undefined);
+    if (status === "reconnecting") {
+      setOptimisticPlayedInstanceId(undefined);
+    }
   }, [status]);
 
   useEffect(() => {
@@ -973,9 +978,12 @@ function GameScreenSession({
         event.intent === "playCard" &&
         (event.seq ?? index) > playAttemptEventSeqRef.current,
     );
-    if (rejected) setOptimisticPlayedInstanceId(undefined);
+    if (rejected || liveConnection.actionDelayed) {
+      setOptimisticPlayedInstanceId(undefined);
+    }
   }, [
     events,
+    liveConnection.actionDelayed,
     optimisticPlayedInstanceId,
     you,
     state,
@@ -1140,6 +1148,8 @@ function GameScreenSession({
           ? { title: t("overlay.series.joining"), detail: "", spinner: true, roomCode: undefined }
           : pendingMatchNotice({
               status,
+              offline: liveConnection.offline,
+              reconnectAttempt: liveConnection.reconnectAttempt,
               botError,
               error,
               vsBot,
@@ -1159,6 +1169,7 @@ function GameScreenSession({
             title={notice.title}
             detail={notice.detail}
             spinner={notice.spinner}
+            reconnectAttempt={"reconnectAttempt" in notice ? notice.reconnectAttempt : undefined}
             actionLabel={notice.actionLabel}
             roomCode={notice.roomCode}
             guestRequest={guestRequest}
@@ -1497,10 +1508,7 @@ function GameScreenSession({
   const draggedAttackerPerm =
     drag?.kind === DragKind.Attack ? you.battleArea.find((p) => p.permanentId === drag.permanentId) : undefined;
   const canAttackSecurity = canAttackPlayerWith(attackerPerm, vortexMode);
-  attackPreviewTargetRef.current = {
-    security: canAttackSecurity,
-    permanentId: canAttackSecurity ? undefined : attackTargetIdsOf(attackerPerm, vortexMode)[0],
-  };
+  attackPreviewTargetRef.current = getAttackPreviewTarget({ attacker: attackerPerm, vortex: vortexMode });
 
   const allPermanents = [...you.battleArea, ...opp.battleArea];
   const handInstanceIds = handEntries.map((entry) => entry.instanceId);
@@ -2015,6 +2023,7 @@ function GameScreenSession({
                   isPrivateMatch ? viewerSeat === 0 : undefined,
                   state?.format as import("@aegis/shared").DeckFormat | undefined,
                   state?.gameMode,
+                  getRoomStartMode({ roomName: connectedRoom?.name }),
                 )
             : () => onExit("lobby")
       }
@@ -2364,6 +2373,9 @@ function GameScreenSession({
         <ViewerCardArtIdsContext.Provider value={viewerCardArtIds}>{board}</ViewerCardArtIdsContext.Provider>
       </FieldReferenceForcedContext.Provider>
       {matchIntroOverlay}
+      {!spectating && !replayMode && !demoConnection && !state.gameOver ? (
+        <MatchConnectionNotice connection={liveConnection} />
+      ) : null}
     </>
   );
 }

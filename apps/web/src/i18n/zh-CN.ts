@@ -2597,7 +2597,7 @@ const interfaceMessages = {
   "redesign.foundation.arena.environment": "3D 环境",
   "redesign.foundation.environment.prism": "漂浮棱镜",
   "redesign.foundation.environment.grid": "赛博网格",
-  "redesign.foundation.environment.halo": "光环",
+  "redesign.foundation.environment.halo": "金色线条",
   "redesign.foundation.environment.aurora": "双色天空",
   "redesign.foundation.environment.random": "每场对局随机",
   "redesign.foundation.environment.hologram": "全息竞技场",

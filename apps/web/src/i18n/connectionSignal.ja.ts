@@ -6,4 +6,10 @@ export const connectionSignalJa = {
   "connectionSignal.disconnected": "切断中",
   "connectionSignal.withLatency": "{status}・{ms} ms",
   "connectionSignal.poorHint": "接続が不安定です。操作の反映が遅れる場合があります。",
+  "connectionSignal.pendingAction": "サーバーからの操作確認を待っています。",
+  "connectionSignal.unconfirmedAction": "直前の操作を確認できませんでした。再試行する前に盤面を確認してください。",
+  "connectionSignal.offline": "オフラインです。インターネット接続を確認してください。",
+  "connectionSignal.autoResume": "この画面を開いたままお待ちください。自動で対戦への復帰を試みます。",
+  "connectionSignal.attempt": "{count}回目",
+  "connectionSignal.restored": "接続が復旧しました",
 } as const;

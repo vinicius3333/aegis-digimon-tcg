@@ -11,6 +11,7 @@ import { ClientErrorKind } from "@aegis/shared/clientErrors/ClientErrorKind";
 import { ConnectionErrorCode } from "@aegis/shared/protocol/ConnectionErrorCode";
 import { getConnectionErrorCode } from "@aegis/shared/protocol/getConnectionErrorCode";
 import { watchRoomMessageErrors } from "@/net/watchRoomMessageErrors";
+import { DeploymentRefreshScheduledError } from "@/net/deployment";
 import { resetRoomState } from "@/net/resetRoomState";
 import { ROLLBACK_RESET_CHANNEL } from "@aegis/shared/protocol/RollbackKind";
 import { CONNECTION_REPORT_CHANNEL, type ConnectionReport } from "@aegis/shared/protocol/ConnectionReport";
@@ -58,6 +59,7 @@ import {
   type ReconnectSession,
 } from "./reconnectSession";
 import { ResumeCancelledError, SeatLostError, resumeSeat } from "./resumeSeat";
+import { IntentReceipts } from "@/net/IntentReceipts";
 import { watchRoomLiveness } from "@/net/watchRoomLiveness";
 import { createLatencyStore, type LatencyStore } from "@/net/createLatencyStore";
 import type { AegisJoinOptions } from "./types";
@@ -158,6 +160,11 @@ export interface UseRoomResult {
   opponentDeck?: UsedDeck;
   /** This client's own round-trip time to the match server, for the signal tooltip. */
   latency?: LatencyStore;
+  offline?: boolean;
+  reconnectAttempt?: number;
+  unstable?: boolean;
+  actionDelayed?: boolean;
+  actionUnconfirmed?: boolean;
 }
 
 /** Where the next game of a series is and how this player takes their seat in it. */
@@ -203,6 +210,13 @@ async function joinWhenHostReopens(
     }
     await delay(HOST_REOPEN_POLL_MS);
   }
+}
+
+function getJoinMode(options: AegisJoinOptions, match: MatchConfig | undefined): string {
+  if (options.tournamentGameId) {
+    return "tournament";
+  }
+  return options.privateSealedGame ? "series" : (match?.mode ?? "casual");
 }
 
 function connectRoom(
@@ -262,6 +276,25 @@ export function useRoom(options: AegisJoinOptions, match?: MatchConfig, disabled
   );
   const [patchVersion, setVersion] = useState(0);
   const [latency] = useState(createLatencyStore);
+  const [offline, setOffline] = useState(false);
+  const [reconnectAttempt, setReconnectAttempt] = useState(0);
+  useEffect(() => {
+    if (!reconnectAttempt || status !== "connected") {
+      return;
+    }
+    const timer = setTimeout(() => setReconnectAttempt(0), 3_000);
+    return () => clearTimeout(timer);
+  }, [status, reconnectAttempt]);
+  const [unstable, setUnstable] = useState(false);
+  const [actionDelayed, setActionDelayed] = useState(false);
+  const [actionUnconfirmed, setActionUnconfirmed] = useState(false);
+  useEffect(() => {
+    if (!actionUnconfirmed || status !== "connected") {
+      return;
+    }
+    const timer = setTimeout(() => setActionUnconfirmed(false), 6_000);
+    return () => clearTimeout(timer);
+  }, [actionUnconfirmed, status]);
   const [snapshots, setSnapshots] = useState<readonly StateSnapshot[]>([]);
   const snapshotsRef = useRef<readonly StateSnapshot[]>([]);
   const [events, setEvents] = useState<SequencedServerEvent[]>([]);
@@ -298,10 +331,17 @@ export function useRoom(options: AegisJoinOptions, match?: MatchConfig, disabled
       }
       room.connection.close(PAGE_EXIT_CLOSE_CODE);
     }
+    function updateNetworkStatus() {
+      setOffline(navigator.onLine === false);
+    }
+    updateNetworkStatus();
+    window.addEventListener("offline", updateNetworkStatus);
+    window.addEventListener("online", updateNetworkStatus);
     window.addEventListener("pagehide", handlePageHide);
     const queueAbort = new AbortController();
     let stopHeartbeat = () => {};
     let stopLiveness = () => {};
+    let receipts: IntentReceipts | undefined;
     let stopMessageRecovery = () => {};
 
     const bindRoom = (room: AegisRoom) => {
@@ -332,7 +372,19 @@ export function useRoom(options: AegisJoinOptions, match?: MatchConfig, disabled
       const heartbeat = setInterval(stampSession, SESSION_HEARTBEAT_MS);
       stopHeartbeat = () => clearInterval(heartbeat);
       stopLiveness();
+      if (!options.spectator) {
+        receipts = new IntentReceipts({
+          room,
+          onDelay: setActionDelayed,
+          onUnconfirmed: () => setActionUnconfirmed(true),
+          onConfirmed: () => {
+            setActionUnconfirmed(false);
+            setReconnectAttempt(0);
+          },
+        });
+      }
       stopLiveness = watchRoomLiveness({
+        onUnstable: setUnstable,
         room,
         report: (summary) =>
           webSentry.connectionLatency({ ...summary, roomId: room.roomId, matchId: room.state?.matchLogId }),
@@ -421,6 +473,7 @@ export function useRoom(options: AegisJoinOptions, match?: MatchConfig, disabled
         lastStateResetAt = Date.now();
         stateResets += 1;
         resetRoomState(room);
+        receipts?.clear();
         clearPendingIntents();
         answeredDecisionsRef.current.clear();
         setDecisionSync(emptyDecisionSync);
@@ -466,6 +519,7 @@ export function useRoom(options: AegisJoinOptions, match?: MatchConfig, disabled
           return;
         }
         disconnected = true;
+        receipts?.stop();
         stopHeartbeat();
         stopLiveness();
         if (code === PAGE_EXIT_CLOSE_CODE) {
@@ -518,6 +572,7 @@ export function useRoom(options: AegisJoinOptions, match?: MatchConfig, disabled
         next = await resumeSeat({
           resume: () => {
             attempts += 1;
+            setReconnectAttempt(attempts);
             return resumeReconnectSession({ ...saved, reconnectionToken: token });
           },
           deadline,
@@ -605,7 +660,21 @@ export function useRoom(options: AegisJoinOptions, match?: MatchConfig, disabled
       }
       if (cancelled) throw new Error("cancelled");
       setStatus("connecting");
-      return connectRoom(options, match, () => cancelled, queueAbort.signal);
+      const joinStartedAt = Date.now();
+      try {
+        return await connectRoom(options, match, () => cancelled, queueAbort.signal);
+      } catch (joinError) {
+        if (!cancelled && !(joinError instanceof DeploymentRefreshScheduledError)) {
+          webSentry.joinFailed({
+            error: joinError,
+            mode: getJoinMode(options, match),
+            ranked: options.ranked === true,
+            betaBattle: options.betaBattleMode === true,
+            elapsedMs: Date.now() - joinStartedAt,
+          });
+        }
+        throw joinError;
+      }
     };
 
     resumeOrConnect()
@@ -631,8 +700,11 @@ export function useRoom(options: AegisJoinOptions, match?: MatchConfig, disabled
 
     return () => {
       cancelled = true;
+      window.removeEventListener("offline", updateNetworkStatus);
+      window.removeEventListener("online", updateNetworkStatus);
       window.removeEventListener("pagehide", handlePageHide);
       queueAbort.abort();
+      receipts?.stop();
       stopMessageRecovery();
       stopHeartbeat();
       stopLiveness();
@@ -682,5 +754,10 @@ export function useRoom(options: AegisJoinOptions, match?: MatchConfig, disabled
     usedDeck,
     opponentDeck,
     latency,
+    offline,
+    reconnectAttempt,
+    unstable,
+    actionDelayed,
+    actionUnconfirmed,
   };
 }

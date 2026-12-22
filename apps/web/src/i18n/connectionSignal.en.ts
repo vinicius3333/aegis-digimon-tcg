@@ -6,4 +6,10 @@ export const connectionSignalEn = {
   "connectionSignal.disconnected": "Disconnected",
   "connectionSignal.withLatency": "{status} · {ms} ms",
   "connectionSignal.poorHint": "Unstable connection. Your actions may arrive late.",
+  "connectionSignal.pendingAction": "Waiting for the server to confirm your move.",
+  "connectionSignal.unconfirmedAction": "Your last move was not confirmed. Check the board before trying again.",
+  "connectionSignal.offline": "You’re offline. Check your internet connection.",
+  "connectionSignal.autoResume": "Keep this screen open. We’ll try to resume your match automatically.",
+  "connectionSignal.attempt": "Attempt {count}",
+  "connectionSignal.restored": "Connection restored",
 } as const;

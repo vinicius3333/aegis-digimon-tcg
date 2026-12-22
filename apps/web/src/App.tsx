@@ -1551,7 +1551,7 @@ function LoadedAegisClient({
                       .then(({ getMatchExitScreen }) => navigateScreen(getMatchExitScreen({ storyBattleId, next })))
                       .catch(() => navigateScreen(next));
                   }}
-                  onRematch={(privateRoomCode, roomUnlimited, roomHost, roomFormat, roomGameMode) => {
+                  onRematch={(privateRoomCode, roomUnlimited, roomHost, roomFormat, roomGameMode, roomStartMode) => {
                     if (privateSealedGame) {
                       setPrivateSealedGame(undefined);
                       sessionStorage.removeItem("aegis:private-sealed-playing");
@@ -1581,6 +1581,11 @@ function LoadedAegisClient({
                       });
                       navigateScreen("lobby");
                       return;
+                    }
+                    if (roomStartMode) {
+                      setStartMode(roomStartMode);
+                      setDeckFormat(roomFormat ?? deckFormat);
+                      setUnlimited(roomUnlimited ?? unlimited);
                     }
                     setMatchNumber((current) => current + 1);
                   }}

@@ -31,6 +31,15 @@ export class Edge {
     this.server = server;
   }
 
+  dropOutgoingMessages(): void {
+    for (const socket of this.sockets) {
+      if (socket.localPort === this.port) {
+        socket.unpipe();
+        socket.resume();
+      }
+    }
+  }
+
   async stop(): Promise<void> {
     const server = this.server;
     if (!server) return;
