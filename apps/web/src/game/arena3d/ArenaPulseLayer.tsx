@@ -40,7 +40,6 @@ type Props = {
   projectionCamera: Camera;
   ripples: ArenaRippleBuffer;
   impulse: RefObject<ArenaCameraImpulse>;
-  energy: { current: number };
   activity: RefObject<ArenaActivity>;
   isLight: boolean;
   shardCount: number;
@@ -73,7 +72,6 @@ type FinaleParams = {
   now: number;
   ripples: ArenaRippleBuffer;
   impulse: RefObject<ArenaCameraImpulse>;
-  energy: { current: number };
   activity: RefObject<ArenaActivity>;
   reducedMotion: boolean;
 };
@@ -567,7 +565,6 @@ function startFinale({
   now,
   ripples,
   impulse,
-  energy,
   activity,
   reducedMotion,
 }: FinaleParams): ActiveEffect[] {
@@ -586,7 +583,6 @@ function startFinale({
   if (!reducedMotion) {
     impulse.current = { strength: entry.shake, startedAt: impactAt };
   }
-  energy.current = 1.5;
   activity.current.busyUntil = Math.max(
     activity.current.busyUntil,
     performance.now() + (impactAt - now + entry.durationSeconds + 1.2) * 1000,
@@ -627,7 +623,6 @@ export function ArenaPulseLayer({
   projectionCamera,
   ripples,
   impulse,
-  energy,
   activity,
   isLight,
   shardCount,
@@ -660,7 +655,6 @@ export function ArenaPulseLayer({
             now,
             ripples,
             impulse,
-            energy,
             activity,
             reducedMotion,
           }),
@@ -704,7 +698,6 @@ export function ArenaPulseLayer({
       if (!reducedMotion && entry.shake > 0) {
         impulse.current = { strength: Math.max(entry.shake, impulse.current.strength), startedAt: now };
       }
-      energy.current = Math.min(1.5, energy.current + entry.shake * 3 + 0.2);
       const burst =
         !target && (entry.value === ArenaPulseKind.IMPACT.value || entry.value === ArenaPulseKind.SECURITY.value);
       activity.current.busyUntil = Math.max(
@@ -716,7 +709,7 @@ export function ArenaPulseLayer({
     if (fresh.length > 0) {
       setEffects((current) => [...current, ...fresh]);
     }
-  }, [pulses, field, projectionCamera, canvas, size, clock, ripples, impulse, energy, activity, reducedMotion]);
+  }, [pulses, field, projectionCamera, canvas, size, clock, ripples, impulse, activity, reducedMotion]);
 
   const removeEffect = (key: string) => {
     setEffects((current) => current.filter((effect) => effect.key !== key));

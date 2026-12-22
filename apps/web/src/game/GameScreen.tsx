@@ -31,6 +31,7 @@ import { decisionViewFor } from "./screen/model/decisionView";
 import { useBoardMeasurements } from "./screen/hooks/useBoardMeasurements";
 import { resolveFieldDepartureFace, type FieldShatterFace } from "./fieldShatter";
 import { useAttackPreviewArrow } from "./screen/hooks/useAttackPreviewArrow";
+import { getAttackPreviewTarget } from "./screen/model/getAttackPreviewTarget";
 import { useBoardSelection } from "./screen/hooks/useBoardSelection";
 import { useOverlayState } from "./screen/hooks/useOverlayState";
 import { useDragPlumbing } from "./screen/hooks/useDragPlumbing";
@@ -156,7 +157,6 @@ import { Side } from "./side";
 import { type DropTarget } from "./dragIntents";
 import {
   bothSeated,
-  attackTargetIdsOf,
   canAttackPlayerWith,
   displayMemory,
   otherSeat,
@@ -1506,10 +1506,7 @@ function GameScreenSession({
   const draggedAttackerPerm =
     drag?.kind === DragKind.Attack ? you.battleArea.find((p) => p.permanentId === drag.permanentId) : undefined;
   const canAttackSecurity = canAttackPlayerWith(attackerPerm, vortexMode);
-  attackPreviewTargetRef.current = {
-    security: canAttackSecurity,
-    permanentId: canAttackSecurity ? undefined : attackTargetIdsOf(attackerPerm, vortexMode)[0],
-  };
+  attackPreviewTargetRef.current = getAttackPreviewTarget({ attacker: attackerPerm, vortex: vortexMode });
 
   const allPermanents = [...you.battleArea, ...opp.battleArea];
   const handInstanceIds = handEntries.map((entry) => entry.instanceId);

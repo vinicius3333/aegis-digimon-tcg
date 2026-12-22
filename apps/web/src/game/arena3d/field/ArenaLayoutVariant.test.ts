@@ -9,6 +9,7 @@ import {
   ARENA_SECURITY_LAYOUT,
   type ArenaZoneKey,
 } from "@/game/arena3d/field/arenaWorldLayout";
+import { ARENA_SLOT_TILE_LAYOUT } from "@/game/arena3d/slots/arenaSlotTileLayout";
 import { getArenaColumnX } from "@/game/arena3d/field/getArenaColumnX";
 import { Side } from "@/game/side";
 
@@ -120,6 +121,16 @@ describe.each(LAYOUTS)("the $name world layout", (layout) => {
 });
 
 describe("the tall world layout", () => {
+  it.each([Side.Viewer, Side.Opponent])("leaves a clear gap between the %s support row and security", (side) => {
+    const { lanes, zones } = ArenaLayoutVariant.TALL;
+    const margin = ARENA_SLOT_TILE_LAYOUT.marginRatio;
+    const rowEdge = lanes.supportDepth + ARENA_ROW_LAYOUT.cardWidth * (CARD_DIMENSIONS.height / 2 + margin);
+    const security = zones[`${side}:${ArenaZone.SECURITY.value}`]!;
+    const securityEdge =
+      Math.abs(security.z) - ARENA_SECURITY_LAYOUT.maxDepth / 2 - ARENA_SECURITY_LAYOUT.tileWidth * margin;
+    expect(securityEdge - rowEdge).toBeGreaterThanOrEqual(0.25);
+  });
+
   it("leaves at least one card width between the Digimon rows for the classic memory gauge", () => {
     const cardDepth = ARENA_ROW_LAYOUT.cardWidth * CARD_DIMENSIONS.height;
     const centerGap = 2 * (ArenaLayoutVariant.TALL.lanes.digimonDepth - cardDepth / 2);

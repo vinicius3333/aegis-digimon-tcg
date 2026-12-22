@@ -3,7 +3,7 @@ export const ArenaEnvironment = {
     name: "HOLOGRAM",
     value: "hologram",
     labelKey: "redesign.foundation.environment.hologram",
-    swatch: "radial-gradient(circle, #9fe9ff 0%, #3c7bff 34%, #1a2a5c 58%, #ff5f7e 100%)",
+    swatch: "linear-gradient(180deg, #1a2a5c 0%, #1a2a5c 20%, #9fe9ff 20%, #9fe9ff 25%, #1a2a5c 25%, #3c7bff 100%)",
   },
   PRISM: {
     name: "PRISM",
@@ -21,7 +21,8 @@ export const ArenaEnvironment = {
     name: "HALO",
     value: "halo",
     labelKey: "redesign.foundation.environment.halo",
-    swatch: "radial-gradient(circle, #f4c46a 0%, #f4c46a 18%, #1b2033 22%, #1b2033 40%, #f4c46a 44%, #1b2033 50%)",
+    swatch:
+      "linear-gradient(135deg, #1b2033 0%, #1b2033 30%, #f4c46a 30%, #f4c46a 36%, #1b2033 36%, #1b2033 46%, #f4c46a 46%, #f4c46a 50%, #1b2033 50%)",
   },
   AURORA: {
     name: "AURORA",

@@ -15,7 +15,7 @@ export const ARENA_PILE_CARD_WIDTH = 1.12;
 export const ARENA_SECURITY_LAYOUT = {
   tileWidth: 0.8,
   tileStep: 0.3,
-  maxDepth: 1.9,
+  maxDepth: 1.7,
 } as const;
 
 export const ARENA_MEMORY_TRACK = {
