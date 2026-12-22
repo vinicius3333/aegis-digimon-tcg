@@ -12,6 +12,8 @@ type Props = {
 const FRAGMENT_SHADER = `
   ${ARENA_FLOOR_PRELUDE_GLSL}
 
+  const float TAU = 6.2831853;
+
   float drawLine(float value, float width) {
     float pixel = fwidth(value);
     return 1.0 - smoothstep(width, width + pixel * 1.5, abs(value));
@@ -21,11 +23,12 @@ const FRAGMENT_SHADER = `
     vec2 point = vWorld.xz;
     float viewerHalf = smoothstep(-0.8, 0.8, point.y);
     vec3 sideColor = mix(uOpponent, uPlayer, viewerHalf);
-    vec2 center = point - vec2(0.0, -1.0);
-    float radius = length(center * vec2(0.85, 1.0));
+    float radius = length(point * vec2(0.85, 1.0));
     vec4 ripple = getArenaRipple(point);
 
-    float pattern = (drawLine(radius - 6.4, 0.025) + drawLine(radius - 12.8, 0.025)) * 0.3;
+    float pattern = (drawLine(radius - 7.3, 0.025) + drawLine(radius - 12.8, 0.025)) * 0.3;
+    float angle = atan(point.y, point.x);
+    pattern += drawLine(radius - 7.9, 0.14) * step(0.94, fract(angle * 48.0 / TAU)) * 0.35;
     pattern *= 1.0 - smoothstep(13.0, 26.0, radius);
 
     vec3 lightBase = mix(vec3(0.98, 0.96, 0.92), vec3(0.93, 0.9, 0.86), smoothstep(0.0, 30.0, radius));

@@ -27,6 +27,7 @@ const WAVE_VERTEX_SHADER = `
 
 const FRAGMENT_SHADER = `
   ${ARENA_FLOOR_PRELUDE_GLSL}
+  const float TAU = 6.2831853;
   const float ARENA_RADIUS = 8.6;
 
   float drawLine(float value, float width) {
@@ -61,13 +62,16 @@ const FRAGMENT_SHADER = `
     float hex = getHexDistance(point * 0.95);
     float hexLine = (1.0 - smoothstep(0.0, 0.025 + fwidth(hex) * 1.5, hex)) * arena;
     float outerRing = drawLine(radius - ARENA_RADIUS, 0.03);
+    float angle = atan(point.y, point.x);
+    float dashedRing = drawLine(radius - 7.3, 0.025) * step(0.4, fract(angle * 24.0 / TAU));
+    float ticks = drawLine(radius - 8.1, 0.12) * step(0.92, fract(angle * 48.0 / TAU));
     float centerLine = drawLine(point.y, 0.035) * (1.0 - smoothstep(7.0, 9.5, abs(point.x)));
     float rimGlow = exp(-max(0.0, radius - ARENA_RADIUS) * 0.55) * (1.0 - arena);
 
     vec3 ink = toLinear(mix(vec3(0.45, 0.85, 1.0), vec3(0.2, 0.42, 0.85), uLight));
     vec3 color = base + sideInk * 0.015 * arena;
-    color += ink * hexLine * (0.008 + ripple.a * 0.3);
-    color += ink * outerRing * 0.22;
+    color += ink * hexLine * (0.016 + ripple.a * 0.3);
+    color += ink * (outerRing * 0.35 + dashedRing * 0.22 + ticks * 0.14);
     color += sideInk * centerLine * 0.4;
     color += toLinear(vec3(0.25, 0.9, 0.85)) * rimGlow * mix(0.06, 0.05, uLight);
     color += ripple.rgb * mix(0.7, 0.35, uLight);

@@ -26,6 +26,17 @@ const FRAGMENT_SHADER = `
     return 1.0 - smoothstep(0.0, 0.035 + width, edge);
   }
 
+  float getLitCell(vec2 point, float scale) {
+    point *= scale;
+    vec2 ratio = vec2(1.0, 1.7320508);
+    vec2 halfRatio = ratio * 0.5;
+    vec2 first = mod(point, ratio) - halfRatio;
+    vec2 second = mod(point - halfRatio, ratio) - halfRatio;
+    vec2 cell = dot(first, first) < dot(second, second) ? first : second;
+    float seed = hash21(floor((point - cell) * 2.0 + 0.5) * 0.37);
+    return smoothstep(0.86, 1.0, seed);
+  }
+
   void main() {
     vec2 point = vWorld.xz;
     float viewerHalf = smoothstep(-0.8, 0.8, point.y);
@@ -36,6 +47,7 @@ const FRAGMENT_SHADER = `
     float gridStrength = 0.035;
     float activeBoost = 1.0 + 0.5 * clamp(uActive * (viewerHalf * 2.0 - 1.0), 0.0, 1.0);
     float grid = hex * gridStrength * activeBoost;
+    grid += getLitCell(point, 0.85) * (1.0 - hex) * 0.07;
     float divider = exp(-abs(point.y) * 7.0) * 0.35;
     vec4 ripple = getArenaRipple(point);
     vec3 light = ripple.rgb;
