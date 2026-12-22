@@ -1,4 +1,70 @@
 {
+  "releases.1.98.0-beta.summary": {
+    "en": "This update adds the EX14 Belphemon line, shows connection problems during a match and fixes bugs that players reported.",
+    "pt-BR": "Esta atualização adiciona a linha de Belphemon do EX14, mostra problemas de conexão durante a partida e corrige bugs relatados pelos jogadores.",
+    "es": "Esta actualización añade la línea de Belphemon de EX14, muestra los problemas de conexión durante la partida y corrige errores señalados por los jugadores.",
+    "it": "Questo aggiornamento aggiunge la linea di Belphemon di EX14, mostra i problemi di connessione durante la partita e corregge bug segnalati dai giocatori."
+  },
+  "releases.1.98.0-beta.feature.belphemon": {
+    "en": "Six new EX14 cards are playable: Kapurimon, Phascomon, Porcupamon, Astamon, Belphemon: Sleep Mode and Belphemon: Rage Mode.",
+    "pt-BR": "Seis novas cartas do EX14 estão disponíveis: Kapurimon, Phascomon, Porcupamon, Astamon, Belphemon: Sleep Mode e Belphemon: Rage Mode.",
+    "es": "Ya puedes jugar seis cartas nuevas de EX14: Kapurimon, Phascomon, Porcupamon, Astamon, Belphemon: Sleep Mode y Belphemon: Rage Mode.",
+    "it": "Sono disponibili sei nuove carte di EX14: Kapurimon, Phascomon, Porcupamon, Astamon, Belphemon: Sleep Mode e Belphemon: Rage Mode."
+  },
+  "releases.1.98.0-beta.feature.connection": {
+    "en": "If your connection drops during a match, the game now shows each reconnection attempt. It also warns you when the server has not confirmed a move.",
+    "pt-BR": "Se a sua conexão cair durante a partida, o jogo agora mostra cada tentativa de reconexão. Ele também avisa quando o servidor não confirmou uma jogada.",
+    "es": "Si pierdes la conexión durante la partida, el juego ahora muestra cada intento de reconexión. También te avisa cuando el servidor no ha confirmado una jugada.",
+    "it": "Se la connessione cade durante la partita, il gioco ora mostra ogni tentativo di riconnessione. Ti avvisa anche quando il server non ha confermato una mossa."
+  },
+  "releases.1.98.0-beta.feature.arena": {
+    "en": "The 3D board backgrounds are calmer and easier to look at during a match.",
+    "pt-BR": "Os fundos do tabuleiro 3D estão mais calmos e cansam menos a vista durante a partida.",
+    "es": "Los fondos del tablero 3D son más tranquilos y cansan menos la vista durante la partida.",
+    "it": "Gli sfondi del tabellone 3D sono più sobri e affaticano meno la vista durante la partita."
+  },
+  "releases.1.98.0-beta.fix.attackTriggers": {
+    "en": "An effect that had no valid target when an attack was declared no longer activates after the security check.",
+    "pt-BR": "Um efeito que não tinha alvo válido quando o ataque foi declarado não ativa mais depois da verificação de segurança.",
+    "es": "Un efecto que no tenía un objetivo válido al declarar el ataque ya no se activa después de la comprobación de seguridad.",
+    "it": "Un effetto senza bersagli validi alla dichiarazione dell’attacco non si attiva più dopo la verifica di sicurezza."
+  },
+  "releases.1.98.0-beta.fix.breedingOrder": {
+    "en": "When a Digimon moves from your breeding area, you can choose the order of effects such as those of Yuji Musya and Dorumon.",
+    "pt-BR": "Quando um Digimon sai da sua área de criação, você pode escolher a ordem de efeitos como os de Yuji Musya e Dorumon.",
+    "es": "Cuando un Digimon sale de tu área de crianza, puedes elegir el orden de efectos como los de Yuji Musya y Dorumon.",
+    "it": "Quando un Digimon lascia la tua area di allevamento, puoi scegliere l’ordine di effetti come quelli di Yuji Musya e Dorumon."
+  },
+  "releases.1.98.0-beta.fix.ouryuken": {
+    "en": "Alphamon: Ouryuken keeps its once-per-turn deletion for the attack if there was nothing to delete when it digivolved.",
+    "pt-BR": "Alphamon: Ouryuken guarda para o ataque o efeito de deletar, que vale uma vez por turno, se não havia nada para deletar quando digievoluiu.",
+    "es": "Alphamon: Ouryuken conserva para el ataque su eliminación de una vez por turno si no había nada que eliminar al digievolucionar.",
+    "it": "Alphamon: Ouryuken conserva per l’attacco l’eliminazione utilizzabile una volta per turno se non c’era nulla da eliminare quando è digievoluto."
+  },
+  "releases.1.98.0-beta.fix.grantedText": {
+    "en": "Effects given by another card, such as WaruSeadramon, now show the text printed on that card.",
+    "pt-BR": "Efeitos concedidos por outra carta, como WaruSeadramon, agora mostram o texto impresso nessa carta.",
+    "es": "Los efectos otorgados por otra carta, como WaruSeadramon, ahora muestran el texto impreso en esa carta.",
+    "it": "Gli effetti concessi da un’altra carta, come WaruSeadramon, ora mostrano il testo stampato su quella carta."
+  },
+  "releases.1.98.0-beta.fix.rematch": {
+    "en": "“Find rematch” now stays in the same queue after you reload the page.",
+    "pt-BR": "“Buscar revanche” agora continua na mesma fila depois que você recarrega a página.",
+    "es": "“Buscar revancha” ahora sigue en la misma cola después de recargar la página.",
+    "it": "“Trova una rivincita” ora resta nella stessa coda dopo aver ricaricato la pagina."
+  },
+  "releases.1.98.0-beta.fix.queue": {
+    "en": "If the server does not respond when you join a match, the game now shows an error instead of waiting forever.",
+    "pt-BR": "Se o servidor não responder quando você entrar em uma partida, o jogo agora mostra um erro em vez de esperar para sempre.",
+    "es": "Si el servidor no responde al entrar en una partida, el juego ahora muestra un error en lugar de esperar para siempre.",
+    "it": "Se il server non risponde quando entri in una partita, il gioco ora mostra un errore invece di attendere all’infinito."
+  },
+  "releases.1.98.0-beta.fix.attackTarget": {
+    "en": "On the 3D board, attack animations now go to the Digimon being attacked instead of security.",
+    "pt-BR": "No tabuleiro 3D, as animações de ataque agora vão para o Digimon atacado, e não para a segurança.",
+    "es": "En el tablero 3D, las animaciones de ataque ahora van hacia el Digimon atacado y no hacia la seguridad.",
+    "it": "Sul tabellone 3D, le animazioni d’attacco ora raggiungono il Digimon attaccato e non la sicurezza."
+  },
   "releases.1.97.0-beta.summary": {
     "en": "This update fixes two EX14 card interactions and how tournament rooms handle overtime.",
     "pt-BR": "Esta atualização corrige duas interações de cartas de EX14 e o encerramento das salas de torneio após a prorrogação.",
