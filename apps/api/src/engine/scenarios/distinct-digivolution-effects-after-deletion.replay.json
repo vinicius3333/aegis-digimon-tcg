@@ -3184,8 +3184,8 @@
       "intent": {
         "type": "hatchEgg"
       },
-      "engineEvents": 516,
-      "stateVersion": 389
+      "engineEvents": 511,
+      "stateVersion": 386
     },
     {
       "ok": true,
@@ -3209,8 +3209,8 @@
         },
         "decisionId": "dec-101"
       },
-      "engineEvents": 519,
-      "stateVersion": 391
+      "engineEvents": 514,
+      "stateVersion": 388
     },
     {
       "ok": true,
@@ -3224,8 +3224,8 @@
         },
         "decisionId": "dec-102"
       },
-      "engineEvents": 525,
-      "stateVersion": 396
+      "engineEvents": 520,
+      "stateVersion": 393
     },
     {
       "ok": true,
@@ -3236,8 +3236,8 @@
         "instanceId": "s1-16",
         "permanentId": "perm-24"
       },
-      "engineEvents": 528,
-      "stateVersion": 398
+      "engineEvents": 523,
+      "stateVersion": 395
     },
     {
       "ok": true,
@@ -3251,8 +3251,8 @@
         },
         "decisionId": "dec-103"
       },
-      "engineEvents": 535,
-      "stateVersion": 401
+      "engineEvents": 530,
+      "stateVersion": 398
     },
     {
       "ok": true,
@@ -3266,8 +3266,8 @@
         },
         "decisionId": "dec-104"
       },
-      "engineEvents": 536,
-      "stateVersion": 402
+      "engineEvents": 531,
+      "stateVersion": 399
     },
     {
       "ok": true,
@@ -3278,8 +3278,8 @@
         "instanceId": "s1-4",
         "permanentId": "perm-24"
       },
-      "engineEvents": 538,
-      "stateVersion": 404
+      "engineEvents": 533,
+      "stateVersion": 401
     },
     {
       "ok": true,
@@ -3293,8 +3293,8 @@
         },
         "decisionId": "dec-105"
       },
-      "engineEvents": 544,
-      "stateVersion": 407
+      "engineEvents": 539,
+      "stateVersion": 404
     },
     {
       "ok": true,
@@ -3305,8 +3305,8 @@
         "instanceId": "s1-7",
         "permanentId": "perm-24"
       },
-      "engineEvents": 549,
-      "stateVersion": 412
+      "engineEvents": 544,
+      "stateVersion": 409
     },
     {
       "ok": true,
@@ -3320,8 +3320,8 @@
         },
         "decisionId": "dec-106"
       },
-      "engineEvents": 555,
-      "stateVersion": 415
+      "engineEvents": 550,
+      "stateVersion": 412
     },
     {
       "ok": true,
@@ -3338,8 +3338,8 @@
         },
         "decisionId": "dec-107"
       },
-      "engineEvents": 558,
-      "stateVersion": 418
+      "engineEvents": 553,
+      "stateVersion": 415
     },
     {
       "ok": true,
@@ -3352,8 +3352,8 @@
         "useAlternateCost": true,
         "alternateRequirementIndex": 0
       },
-      "engineEvents": 561,
-      "stateVersion": 421
+      "engineEvents": 556,
+      "stateVersion": 418
     },
     {
       "ok": true,
@@ -3376,8 +3376,8 @@
         },
         "decisionId": "dec-108"
       },
-      "engineEvents": 567,
-      "stateVersion": 424
+      "engineEvents": 562,
+      "stateVersion": 421
     },
     {
       "ok": true,
@@ -3398,8 +3398,8 @@
         },
         "decisionId": "dec-109"
       },
-      "engineEvents": 572,
-      "stateVersion": 429
+      "engineEvents": 567,
+      "stateVersion": 426
     },
     {
       "ok": true,
@@ -3413,8 +3413,8 @@
         },
         "decisionId": "dec-110"
       },
-      "engineEvents": 579,
-      "stateVersion": 434
+      "engineEvents": 574,
+      "stateVersion": 431
     },
     {
       "ok": true,
@@ -3428,8 +3428,8 @@
         },
         "decisionId": "dec-111"
       },
-      "engineEvents": 580,
-      "stateVersion": 435
+      "engineEvents": 575,
+      "stateVersion": 432
     },
     {
       "ok": true,
@@ -3443,8 +3443,8 @@
         },
         "decisionId": "dec-112"
       },
-      "engineEvents": 589,
-      "stateVersion": 443
+      "engineEvents": 584,
+      "stateVersion": 440
     },
     {
       "ok": true,
@@ -3458,8 +3458,8 @@
         },
         "decisionId": "dec-113"
       },
-      "engineEvents": 591,
-      "stateVersion": 445
+      "engineEvents": 586,
+      "stateVersion": 442
     },
     {
       "ok": true,
@@ -3479,8 +3479,8 @@
         },
         "decisionId": "dec-114"
       },
-      "engineEvents": 592,
-      "stateVersion": 446
+      "engineEvents": 587,
+      "stateVersion": 443
     },
     {
       "ok": true,
@@ -3497,8 +3497,8 @@
         },
         "decisionId": "dec-115"
       },
-      "engineEvents": 593,
-      "stateVersion": 447
+      "engineEvents": 588,
+      "stateVersion": 444
     },
     {
       "ok": true,
@@ -3508,8 +3508,8 @@
         "type": "declareBlock",
         "blockerPermanentId": "perm-22"
       },
-      "engineEvents": 599,
-      "stateVersion": 453
+      "engineEvents": 594,
+      "stateVersion": 450
     }
   ],
   "matchId": "6cbaeb36-7b57-4d4c-8f6a-7862b829c3c0",

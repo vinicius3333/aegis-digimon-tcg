@@ -1,7 +1,13 @@
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import type { Room } from "@colyseus/sdk";
 import type { GameState } from "@aegis/shared";
-import { AegisConnectionRouter, connectionSlot, reconnect, type ColyseusClientPort } from "./client";
+import {
+  AegisConnectionRouter,
+  connectionSlot,
+  joinOrCreate as joinQueue,
+  reconnect,
+  type ColyseusClientPort,
+} from "./client";
 import { setRoomTicketAccount } from "./roomAccount";
 import type { DeploymentManifest } from "./deployment";
 
@@ -9,6 +15,10 @@ const OPTIONS = { displayName: "Tamer", deck: { mainDeck: [], eggDeck: [] } };
 
 function room(roomId: string): Room<GameState> {
   return { roomId, reconnectionToken: `${roomId}:token` } as Room<GameState>;
+}
+
+function unansweredRequest(): Error {
+  return Object.assign(new Error("signal timed out"), { code: DOMException.TIMEOUT_ERR });
 }
 
 function clientPort(overrides: Partial<ColyseusClientPort> = {}): ColyseusClientPort {
@@ -193,6 +203,21 @@ describe("room-scoped deployment affinity", () => {
     );
   });
 
+  it("bounds the real queue seat request and reports the SDK timeout code", async () => {
+    const request = vi.fn<typeof fetch>().mockRejectedValue(new DOMException("signal timed out", "TimeoutError"));
+    vi.stubGlobal("fetch", request);
+    vi.stubEnv("VITE_AEGIS_API_URL", "ws://localhost:2567");
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+    });
+    await expect(joinQueue(OPTIONS)).rejects.toMatchObject({ code: DOMException.TIMEOUT_ERR });
+    expect(request).toHaveBeenCalledWith(
+      expect.stringContaining("/matchmake/joinOrCreate/"),
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
+  });
+
   it("recovers a timed-out route lookup before creating a single bot room", async () => {
     const botRoom = room("bot-room");
     const create = vi.fn<ColyseusClientPort["create"]>(async () => botRoom);
@@ -236,6 +261,63 @@ describe("room-scoped deployment affinity", () => {
     finishLateJoin(lateRoom);
     await vi.waitFor(() => expect(leave).toHaveBeenCalledOnce());
   });
+
+  it("asks for a queue seat again when the first request gets no answer", async () => {
+    const queueRoom = room("queue-room");
+    const joinOrCreate = vi
+      .fn<ColyseusClientPort["joinOrCreate"]>()
+      .mockRejectedValueOnce(unansweredRequest())
+      .mockResolvedValueOnce(queueRoom);
+    const client = router({
+      manifest: { version: 1, active: { slot: "green", revision: "new" }, draining: [] },
+      blue: clientPort(),
+      green: clientPort({ joinOrCreate }),
+    });
+    await expect(client.joinOrCreate(OPTIONS)).resolves.toBe(queueRoom);
+    expect(joinOrCreate).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports the server as unavailable after two unanswered queue requests", async () => {
+    const joinOrCreate = vi.fn<ColyseusClientPort["joinOrCreate"]>().mockRejectedValue(unansweredRequest());
+    const client = router({
+      manifest: { version: 1, active: { slot: "green", revision: "new" }, draining: [] },
+      blue: clientPort(),
+      green: clientPort({ joinOrCreate }),
+    });
+    await expect(client.joinOrCreate(OPTIONS)).rejects.toMatchObject({ name: "RoomJoinTimeoutError", code: 504 });
+    expect(joinOrCreate).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(["active", "draining"])(
+    "stops a queue join that hangs on the %s slot without taking a second seat",
+    async (hangingSlot) => {
+      vi.useFakeTimers();
+      onTestFinished(() => {
+        vi.useRealTimers();
+      });
+      const leave = vi.fn(async () => 1000);
+      const lateRoom = { ...room("late-queue-room"), leave } as unknown as Room<GameState>;
+      let finishLateJoin: (joined: Room<GameState>) => void = () => undefined;
+      const hang = vi.fn(() => new Promise<Room<GameState>>((resolve) => (finishLateJoin = resolve)));
+      const joinOrCreate = vi.fn(async () => room("second-seat"));
+      const client = router({
+        manifest: {
+          version: 1,
+          active: { slot: "green", revision: "new" },
+          draining: hangingSlot === "draining" ? [{ slot: "blue", revision: "old" }] : [],
+        },
+        blue: clientPort({ join: hang }),
+        green: clientPort({ joinOrCreate: hangingSlot === "active" ? hang : joinOrCreate }),
+      });
+      const failure = client.joinOrCreate(OPTIONS).catch((error: unknown) => error);
+      await vi.advanceTimersByTimeAsync(28_000);
+      await expect(failure).resolves.toMatchObject({ code: 504 });
+      expect(hang).toHaveBeenCalledOnce();
+      expect(joinOrCreate).not.toHaveBeenCalled();
+      finishLateJoin(lateRoom);
+      await vi.waitFor(() => expect(leave).toHaveBeenCalledOnce());
+    },
+  );
 
   it("creates bot matches in an isolated room instead of entering casual matchmaking", async () => {
     const botRoom = room("bot-room");

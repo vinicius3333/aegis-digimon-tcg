@@ -66,8 +66,14 @@ interface RouterDependencies {
 const roomSlots = new WeakMap<AegisRoom, RoomSlot>();
 
 const BOT_JOIN_TIMEOUT_MS = 12_000;
+const QUEUE_JOIN_TIMEOUT_MS = 28_000;
 
-class RoomJoinTimeoutError extends Error {}
+const REQUEST_TIMEOUT_ERROR_CODE = 23;
+
+class RoomJoinTimeoutError extends Error {
+  override name = "RoomJoinTimeoutError";
+  readonly code = 504;
+}
 
 function joinWithin(join: Promise<AegisRoom>, timeoutMs: number): Promise<AegisRoom> {
   return new Promise((resolve, reject) => {
@@ -159,19 +165,22 @@ export class AegisConnectionRouter {
     return this.joinOrCreateWithFreshManifest(withQueueFilters(options), false);
   }
 
-  private async joinOrCreateWithFreshManifest(
-    options: AegisJoinOptions,
-    retriedAfterDrain: boolean,
-  ): Promise<AegisRoom> {
-    const manifest = await this.dependencies.loadManifest();
+  private async joinOrCreateWithFreshManifest(options: AegisJoinOptions, retried: boolean): Promise<AegisRoom> {
+    const manifest = await this.loadManifestForJoin(retried);
     const roomName = publicRoomType(options);
 
     for (const deployment of manifest.draining) {
       const slotOptions = await this.withRoomTicket(options, deployment.slot);
       try {
-        const joined = await this.client(deployment.slot).join(roomName, slotOptions);
+        const joined = await joinWithin(
+          this.client(deployment.slot).join(roomName, slotOptions),
+          QUEUE_JOIN_TIMEOUT_MS,
+        );
         return this.remember(joined, deployment.slot);
-      } catch {
+      } catch (error) {
+        if (error instanceof RoomJoinTimeoutError) {
+          throw error;
+        }
         // A draining slot may have no compatible waiting room. It is forbidden
         // from creating one, so new matchmaking continues on the active slot.
       }
@@ -179,13 +188,16 @@ export class AegisConnectionRouter {
 
     const activeOptions = await this.withRoomTicket(options, manifest.active.slot);
     try {
-      const joined = await this.client(manifest.active.slot).joinOrCreate(roomName, activeOptions);
+      const joined = await joinWithin(
+        this.client(manifest.active.slot).joinOrCreate(roomName, activeOptions),
+        QUEUE_JOIN_TIMEOUT_MS,
+      );
       return this.remember(joined, manifest.active.slot);
     } catch (error) {
-      if (!retriedAfterDrain && isDrainingResponse(error)) {
+      if (!retried && (isDrainingResponse(error) || isRequestTimeout(error))) {
         return this.joinOrCreateWithFreshManifest(options, true);
       }
-      throw error;
+      throw toJoinError(error);
     }
   }
 
@@ -201,17 +213,23 @@ export class AegisConnectionRouter {
     return this.remember(created, manifest.active.slot);
   }
 
+  private async loadManifestForJoin(retried: boolean): Promise<DeploymentManifest> {
+    try {
+      return await this.dependencies.loadManifest();
+    } catch (error) {
+      if (!retried && isRequestTimeout(error)) {
+        return this.loadManifestForJoin(true);
+      }
+      throw toJoinError(error);
+    }
+  }
+
   async createBot(options: AegisJoinOptions): Promise<AegisRoom> {
     return this.createBotWithFreshManifest(withDeckRules(options), false);
   }
 
   private async createBotWithFreshManifest(options: AegisJoinOptions, retried: boolean): Promise<AegisRoom> {
-    const manifest = await this.dependencies.loadManifest().catch((error: unknown) => {
-      if (error instanceof DOMException && error.name === "TimeoutError" && !retried) {
-        return this.dependencies.loadManifest();
-      }
-      throw error;
-    });
+    const manifest = await this.loadManifestForJoin(retried);
     try {
       const created = await joinWithin(
         this.client(manifest.active.slot).create(
@@ -222,10 +240,10 @@ export class AegisConnectionRouter {
       );
       return this.remember(created, manifest.active.slot);
     } catch (error) {
-      if (!retried && (isDrainingResponse(error) || error instanceof RoomJoinTimeoutError)) {
+      if (!retried && (isDrainingResponse(error) || isRequestTimeout(error) || error instanceof RoomJoinTimeoutError)) {
         return this.createBotWithFreshManifest(options, true);
       }
-      throw error;
+      throw toJoinError(error);
     }
   }
 
@@ -405,8 +423,20 @@ export class AegisConnectionRouter {
   }
 }
 
+function hasErrorCode(error: unknown, code: number): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === code;
+}
+
 function isDrainingResponse(error: unknown): boolean {
-  return typeof error === "object" && error !== null && "code" in error && (error as { code?: unknown }).code === 503;
+  return hasErrorCode(error, 503);
+}
+
+function isRequestTimeout(error: unknown): boolean {
+  return hasErrorCode(error, REQUEST_TIMEOUT_ERROR_CODE);
+}
+
+function toJoinError(error: unknown): unknown {
+  return isRequestTimeout(error) ? new RoomJoinTimeoutError("room join timed out") : error;
 }
 
 let productionRouter: AegisConnectionRouter | undefined;
@@ -420,12 +450,13 @@ function useProductionRouter(): boolean {
 }
 
 const SEAT_REQUEST_TIMEOUT_MS = 8_000;
+const LIMITED_SEAT_REQUEST = /\/matchmake\/(?:reconnect|join|joinOrCreate)\//;
 
 function fetchRoomRequest(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const url = new URL(input instanceof Request ? input.url : input);
   if (
     !init?.signal &&
-    (url.pathname.includes("/matchmake/reconnect/") || url.pathname.endsWith(`/matchmake/create/${ROOM_TYPE_BOT}`))
+    (LIMITED_SEAT_REQUEST.test(url.pathname) || url.pathname.endsWith(`/matchmake/create/${ROOM_TYPE_BOT}`))
   ) {
     return fetch(input, { ...init, signal: AbortSignal.timeout(SEAT_REQUEST_TIMEOUT_MS) });
   }
