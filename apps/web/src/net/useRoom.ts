@@ -11,6 +11,7 @@ import { ClientErrorKind } from "@aegis/shared/clientErrors/ClientErrorKind";
 import { ConnectionErrorCode } from "@aegis/shared/protocol/ConnectionErrorCode";
 import { getConnectionErrorCode } from "@aegis/shared/protocol/getConnectionErrorCode";
 import { watchRoomMessageErrors } from "@/net/watchRoomMessageErrors";
+import { DeploymentRefreshScheduledError } from "@/net/deployment";
 import { resetRoomState } from "@/net/resetRoomState";
 import { ROLLBACK_RESET_CHANNEL } from "@aegis/shared/protocol/RollbackKind";
 import { CONNECTION_REPORT_CHANNEL, type ConnectionReport } from "@aegis/shared/protocol/ConnectionReport";
@@ -209,6 +210,13 @@ async function joinWhenHostReopens(
     }
     await delay(HOST_REOPEN_POLL_MS);
   }
+}
+
+function getJoinMode(options: AegisJoinOptions, match: MatchConfig | undefined): string {
+  if (options.tournamentGameId) {
+    return "tournament";
+  }
+  return options.privateSealedGame ? "series" : (match?.mode ?? "casual");
 }
 
 function connectRoom(
@@ -652,7 +660,21 @@ export function useRoom(options: AegisJoinOptions, match?: MatchConfig, disabled
       }
       if (cancelled) throw new Error("cancelled");
       setStatus("connecting");
-      return connectRoom(options, match, () => cancelled, queueAbort.signal);
+      const joinStartedAt = Date.now();
+      try {
+        return await connectRoom(options, match, () => cancelled, queueAbort.signal);
+      } catch (joinError) {
+        if (!cancelled && !(joinError instanceof DeploymentRefreshScheduledError)) {
+          webSentry.joinFailed({
+            error: joinError,
+            mode: getJoinMode(options, match),
+            ranked: options.ranked === true,
+            betaBattle: options.betaBattleMode === true,
+            elapsedMs: Date.now() - joinStartedAt,
+          });
+        }
+        throw joinError;
+      }
     };
 
     resumeOrConnect()

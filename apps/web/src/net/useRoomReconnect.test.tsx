@@ -1,3 +1,4 @@
+import { DeploymentRefreshScheduledError } from "@/net/deployment";
 import { webSentry } from "@/diagnostics/webSentry";
 import { Room, CloseCode, Protocol } from "@colyseus/sdk";
 import { OPPONENT_DECK_CHANNEL } from "@aegis/shared/decks/OPPONENT_DECK_CHANNEL";
@@ -260,6 +261,33 @@ describe("useRoom reconnection token persistence", () => {
     expect(result.current.status).toBe("connected");
     act(() => onError(4002));
     expect(result.current.status).toBe("error");
+  });
+
+  it("reports a failed first join with its mode", async () => {
+    const joinFailed = vi.spyOn(webSentry, "joinFailed");
+    const error = Object.assign(new Error("room join timed out"), { code: 504 });
+    joinOrCreate.mockRejectedValue(error);
+    const { result } = renderHook(() => useRoom({ ...OPTIONS, betaBattleMode: true }));
+    await waitFor(() => expect(result.current.error).toBe(ConnectionErrorCode.SERVER_UNAVAILABLE.value));
+    expect(joinFailed).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ error, mode: "casual", ranked: false, betaBattle: true }),
+    );
+  });
+
+  it.each([
+    ["the page reloads for a new release", false],
+    ["the player cancels the search", true],
+  ])("does not report a join failure when %s", async (_reason, cancels) => {
+    const joinFailed = vi.spyOn(webSentry, "joinFailed");
+    let refuse!: (error: Error) => void;
+    joinOrCreate.mockReturnValue(new Promise((_resolve, reject) => (refuse = reject)));
+    const { unmount } = renderHook(() => useRoom(OPTIONS));
+    await waitFor(() => expect(joinOrCreate).toHaveBeenCalledOnce());
+    if (cancels) {
+      unmount();
+    }
+    await act(async () => refuse(cancels ? new Error("aborted") : new DeploymentRefreshScheduledError()));
+    expect(joinFailed).not.toHaveBeenCalled();
   });
 
   it("persists the reconnection token once a fresh join binds", async () => {

@@ -2757,7 +2757,7 @@ const interfaceMessages = {
   "redesign.foundation.arena.environment": "3D-Umgebung",
   "redesign.foundation.environment.prism": "Schwebende Prismen",
   "redesign.foundation.environment.grid": "Cyber-Raster",
-  "redesign.foundation.environment.halo": "Halo-Ringe",
+  "redesign.foundation.environment.halo": "Goldene Linien",
   "redesign.foundation.environment.aurora": "Zweifarbiger Himmel",
   "redesign.foundation.environment.random": "Zufällig pro Match",
   "redesign.foundation.environment.hologram": "Hologramm-Arena",

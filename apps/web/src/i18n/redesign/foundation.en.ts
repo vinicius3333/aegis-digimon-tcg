@@ -39,7 +39,7 @@ export const foundationEn = {
   "redesign.foundation.arena.environment": "3D environment",
   "redesign.foundation.environment.prism": "Floating Prisms",
   "redesign.foundation.environment.grid": "Cyber Grid",
-  "redesign.foundation.environment.halo": "Halo Rings",
+  "redesign.foundation.environment.halo": "Golden Lines",
   "redesign.foundation.environment.aurora": "Duotone Sky",
   "redesign.foundation.environment.random": "Random each match",
   "redesign.foundation.environment.hologram": "Hologram Arena",

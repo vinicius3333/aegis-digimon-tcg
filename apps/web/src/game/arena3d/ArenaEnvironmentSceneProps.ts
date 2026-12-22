@@ -6,8 +6,6 @@ export type ArenaEnvironmentSceneProps = {
   colors: ArenaSideColors;
   ripples: ArenaRippleBuffer;
   activeSide: number;
-  energy: { current: number };
   artSrc: string | undefined;
-  reducedMotion: boolean;
   quality: Arena3dQualityEntry;
 };

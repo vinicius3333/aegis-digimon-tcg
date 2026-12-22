@@ -41,7 +41,7 @@ export const foundationEs: Record<keyof typeof foundationEn, string> = {
   "redesign.foundation.arena.environment": "Entorno 3D",
   "redesign.foundation.environment.prism": "Prismas flotantes",
   "redesign.foundation.environment.grid": "Cuadrícula cibernética",
-  "redesign.foundation.environment.halo": "Anillos de halo",
+  "redesign.foundation.environment.halo": "Líneas doradas",
   "redesign.foundation.environment.aurora": "Cielo bitono",
   "redesign.foundation.environment.random": "Aleatorio en cada partida",
   "redesign.foundation.environment.hologram": "Arena holográfica",

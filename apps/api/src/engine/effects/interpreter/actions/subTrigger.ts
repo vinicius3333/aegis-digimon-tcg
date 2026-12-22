@@ -2,6 +2,7 @@ import { MatchedTriggerHistory } from "#api/engine/effects/interpreter/subtrigge
 import { createSubTriggerInstall } from "#api/engine/effects/interpreter/subtriggers/createSubTriggerInstall";
 import { trackSubTriggerInstallCallbacks } from "#api/engine/effects/interpreter/subtriggers/trackSubTriggerInstallCallbacks";
 import { getDecisionEffectSummary } from "#api/engine/effects/interpreter/getDecisionEffectSummary";
+import { getGrantedClauseLabels } from "#api/engine/effects/interpreter/getGrantedClauseLabels";
 
 // Arming a watcher that fires on a later game event.
 
@@ -11,7 +12,7 @@ import type { EffectContext, SubTriggerEventName } from "../../EffectContext.js"
 import { runAction } from "../dispatch.js";
 
 import { unsupported } from "../errors.js";
-import { quotedGrantedClause, soleLinkingClause, triggerLabel } from "../describe.js";
+import { soleLinkingClause } from "../describe.js";
 
 import { resolvePermanentTargets } from "../targeting/permanents.js";
 
@@ -324,12 +325,6 @@ export async function runGainTriggeredEffect(
     ].filter((g): g is (subCtx: EffectContext) => boolean => g !== undefined);
     const matches = gates.length === 0 ? undefined : (subCtx: EffectContext): boolean => gates.every((g) => g(subCtx));
     const gainedActions = action.gainedActions;
-    // The watcher fires on the recipient, so the granting card's text is only reachable here.
-    const grantedText =
-      action.raw ??
-      quotedGrantedClause(ctx.activeEffectText) ??
-      quotedGrantedClause(ctx.source.definition.effectText) ??
-      quotedGrantedClause(ctx.source.definition.inheritedEffectText);
     ctx.fx.subscribeSubTrigger({
       event,
       decisionSummary: getDecisionEffectSummary({ actions: gainedActions }),
@@ -340,11 +335,7 @@ export async function runGainTriggeredEffect(
       // it is not itself a static watcher even when the granting clause was reached through
       // a continuously installed SubTrigger.
       continuous: false,
-      ...(grantedText !== undefined
-        ? { grantedEffectText: grantedText, printedClause: `[Granted] ${grantedText}` }
-        : {
-            printedClause: `[Granted] ${triggerLabel(action.gainedTrigger)}: ${ctx.source.definition.nameEn}`,
-          }),
+      ...getGrantedClauseLabels({ ctx, raw: action.raw, trigger: action.gainedTrigger }),
       ...(matches ? { matches } : {}),
       // A gained [On Deletion] activates after the recipient and its stack reach
       // trash (CR 15-13-3), alongside the ordinary deletion effects. watchesSelf

@@ -40,7 +40,6 @@ function PreviewCapture({ onCapture }: CaptureProps) {
 
 export function ArenaEnvironmentPreviewRenderer({ colors, pending, onCapture }: Props) {
   const ripples = useMemo(createArenaRippleBuffer, []);
-  const energy = useRef(0);
   const environment = pending[0];
   if (!environment) {
     return null;
@@ -61,9 +60,7 @@ export function ArenaEnvironmentPreviewRenderer({ colors, pending, onCapture }: 
           colors={colors}
           ripples={ripples}
           activeSide={0}
-          energy={energy}
           artSrc={undefined}
-          reducedMotion={false}
           quality={Arena3dQuality.MEDIUM}
         />
         <PreviewCapture key={`capture-${environment}`} onCapture={(url) => onCapture(environment, url)} />

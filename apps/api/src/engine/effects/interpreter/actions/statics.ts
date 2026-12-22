@@ -1,3 +1,4 @@
+import { getGrantedClauseLabels } from "#api/engine/effects/interpreter/getGrantedClauseLabels";
 import { createTrackedGrantActivity } from "#api/engine/effects/interpreter/matching/createTrackedGrantActivity";
 // Auras and continuous permissions.
 
@@ -192,6 +193,7 @@ export async function runStaticAction(ctx: EffectContext, action: Action): Promi
           watchesSelf: true,
           once: false,
           description: `GrantAura from ${ctx.source.cardId}`,
+          ...getGrantedClauseLabels({ ctx, trigger: action.event ?? "whenSuspended" }),
           expiresOnTurnEndOf:
             duration === EffectDuration.UntilOpponentTurnEnd
               ? ctx.game.opponentOf(ctx.source.ownerSeat)

@@ -272,6 +272,17 @@ describe("attackAnnouncementFromEvent", () => {
     expect(attackAnnouncementFromEvent(attack(1), VIEWER, "b", 5)?.side).toBe("opp");
   });
 
+  it("names the attacked Digimon so the attack is not drawn at security", () => {
+    const attackOnDigimon: ServerEvent = {
+      kind: "attackDeclared",
+      seat: 0,
+      attackerPermanentId: "p1",
+      attackerCardId: "BT1-040",
+      target: { kind: "permanent", permanentId: "p9" },
+    };
+    expect(attackAnnouncementFromEvent(attackOnDigimon, VIEWER, "a", 5)?.targetPermanentId).toBe("p9");
+  });
+
   it("ignores a redirect, which re-aims an attack that was already announced", () => {
     const redirect: ServerEvent = {
       kind: "attackDeclared",

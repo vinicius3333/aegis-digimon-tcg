@@ -2686,7 +2686,7 @@ const interfaceMessages = {
   "redesign.foundation.arena.environment": "3D環境",
   "redesign.foundation.environment.prism": "浮遊プリズム",
   "redesign.foundation.environment.grid": "サイバーグリッド",
-  "redesign.foundation.environment.halo": "ヘイローリング",
+  "redesign.foundation.environment.halo": "ゴールドライン",
   "redesign.foundation.environment.aurora": "ツートーンの空",
   "redesign.foundation.environment.random": "対戦ごとにランダム",
   "redesign.foundation.environment.hologram": "ホログラムアリーナ",

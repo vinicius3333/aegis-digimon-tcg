@@ -12,6 +12,13 @@ type Props = {
 const FRAGMENT_SHADER = `
   ${ARENA_FLOOR_PRELUDE_GLSL}
 
+  float getFacet(vec2 point) {
+    vec2 skewed = vec2(point.x - point.y * 0.57735, point.y * 1.1547) / 3.4;
+    vec2 cell = floor(skewed);
+    vec2 local = fract(skewed);
+    return hash21(cell * 0.73 + step(1.0, local.x + local.y) * 0.31 + 4.0);
+  }
+
   void main() {
     vec2 point = vWorld.xz;
     float viewerHalf = smoothstep(-0.8, 0.8, point.y);
@@ -22,9 +29,9 @@ const FRAGMENT_SHADER = `
     vec3 lightColor = mix(mix(vec3(0.79, 0.73, 1.0), vec3(1.0, 0.82, 0.74), blend), vec3(1.0, 0.98, 0.96), glow * 0.55);
     vec3 darkColor = mix(mix(vec3(0.1, 0.08, 0.24), vec3(0.04, 0.17, 0.22), blend), vec3(0.2, 0.17, 0.36), glow * 0.6);
     vec3 color = toLinear(mix(darkColor, lightColor, uLight));
-    color *= 0.97 + 0.06 * valueNoise(point * 6.0);
+    color *= 1.0 + (getFacet(point) - 0.5) * mix(0.5, 0.12, uLight);
     float activeBoost = clamp(uActive * (viewerHalf * 2.0 - 1.0), 0.0, 1.0);
-    float divider = exp(-abs(point.y) * 8.0) * (0.5 + 0.5 * sin(uTime * 1.5 + point.x * 0.6));
+    float divider = exp(-abs(point.y) * 8.0) * 0.5;
     vec4 ripple = getArenaRipple(point);
     color += sideColor * (activeBoost * 0.06 * glow + divider * mix(0.12, 0.08, uLight));
     color += ripple.rgb * mix(1.0, 0.45, uLight);

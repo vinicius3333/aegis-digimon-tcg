@@ -70,6 +70,7 @@ export interface AttackAnnouncement {
   cardId: string;
   artId?: string;
   side: Side;
+  targetPermanentId?: string;
   createdAt: number;
 }
 
@@ -287,6 +288,7 @@ export function attackAnnouncementFromEvent(
     cardId: event.attackerCardId,
     ...(event.attackerArtId ? { artId: event.attackerArtId } : {}),
     side: sideOf(event.seat, viewerSeat),
+    ...(event.target.kind === "permanent" ? { targetPermanentId: event.target.permanentId } : {}),
     createdAt: nowMs,
   };
 }

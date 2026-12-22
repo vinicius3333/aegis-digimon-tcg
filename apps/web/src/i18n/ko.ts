@@ -2661,7 +2661,7 @@ const interfaceMessages = {
   "redesign.foundation.arena.environment": "3D 환경",
   "redesign.foundation.environment.prism": "떠다니는 프리즘",
   "redesign.foundation.environment.grid": "사이버 그리드",
-  "redesign.foundation.environment.halo": "헤일로 링",
+  "redesign.foundation.environment.halo": "황금빛 선",
   "redesign.foundation.environment.aurora": "투톤 하늘",
   "redesign.foundation.environment.random": "대전마다 랜덤",
   "redesign.foundation.environment.hologram": "홀로그램 아레나",

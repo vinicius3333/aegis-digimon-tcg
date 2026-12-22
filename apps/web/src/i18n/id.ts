@@ -2706,7 +2706,7 @@ const interfaceMessages = {
   "redesign.foundation.arena.environment": "Lingkungan 3D",
   "redesign.foundation.environment.prism": "Prisma Melayang",
   "redesign.foundation.environment.grid": "Kisi Siber",
-  "redesign.foundation.environment.halo": "Cincin Halo",
+  "redesign.foundation.environment.halo": "Garis Emas",
   "redesign.foundation.environment.aurora": "Langit Dua Warna",
   "redesign.foundation.environment.random": "Acak setiap pertandingan",
   "redesign.foundation.environment.hologram": "Arena Hologram",

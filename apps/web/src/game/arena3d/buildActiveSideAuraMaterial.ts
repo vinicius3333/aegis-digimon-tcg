@@ -154,26 +154,7 @@ const FRAGMENT_SHADER = `
     return across * getScreenFade() * uWeight;
   }
 
-  float getSparkField(vec2 point, float inward, float time) {
-    const float CELL = 0.7;
-    vec2 flow = vec2(point.x, inward - time * 0.45);
-    vec2 cell = floor(flow / CELL);
-    float pick = hash21(cell + 3.7);
-    if (pick < 0.4) {
-      return 0.0;
-    }
-    vec2 jitter = vec2(hash21(cell + 11.3), hash21(cell + 27.1)) - 0.5;
-    vec2 local = (fract(flow / CELL) - 0.5 - jitter * 0.6) * CELL;
-    float radius = length(local);
-    float twinkle = 0.5 + 0.5 * sin(time * 3.0 + pick * 40.0);
-    float life = sin(3.14159 * fract(time * 0.3 + hash21(cell + 5.9)));
-    float core = exp(-(radius * radius) / 0.0012);
-    float halo = exp(-(radius * radius) / 0.012) * 0.35;
-    return (core + halo) * life * (0.55 + 0.45 * twinkle);
-  }
-
   vec2 getWash(vec2 point, float depth) {
-    float time = uTime * uFlow;
     float envelope = getWashEnvelope(point);
     if (envelope <= 0.002) {
       return vec2(0.0);
@@ -185,12 +166,8 @@ const FRAGMENT_SHADER = `
     float pool = exp(-dot(core, core) * 1.1);
     float rise = smoothstep(0.0, 0.25, depth / uBounds.y);
     float fill = (pool * 0.75 + smoothstep(0.2, 1.0, toward) * 0.15) * rise;
-    float sparks = 0.0;
-    if (uFlow > 0.0) {
-      sparks = getSparkField(point, inward, time) * (0.6 + pool * 0.4) * rise * 1.6;
-    }
     vec2 surge = getSurge(inward, pool);
-    return vec2((fill + surge.y * 0.4) * sweep.x, (sparks + surge.x) * sweep.x + sweep.y) * envelope;
+    return vec2((fill + surge.y * 0.4) * sweep.x, surge.x * sweep.x + sweep.y) * envelope;
   }
 
   vec3 getMutedColor(vec3 color) {

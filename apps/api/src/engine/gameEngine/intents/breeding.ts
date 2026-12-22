@@ -10,7 +10,7 @@ import {
 import { mapBreedingReason } from "../rejectionReasons.js";
 import { breedingDeps } from "../actionDeps.js";
 import type { GameEngine } from "../../GameEngine.js";
-import { prepareSubjectFrozenSubTrigger } from "../subTriggers.js";
+import { withSubjectFrozenSubTriggers } from "../subTriggers.js";
 
 /**
  * Route the hatchEgg verb (subsystem: breeding). Applies the action synchronously
@@ -48,11 +48,6 @@ export function handleMoveFromBreeding(engine: GameEngine, seat: Seat, intent: M
   // The DP ledger skips a permanent while it is in breeding (Q4252), so ledger entries that
   // already cover battle-area Digimon (player-wide modifiers) only land once it is recomputed.
   engine.modifiers.recomputeDP(engine.state, movedPermanentId);
-  // The breeding -> battle move fires the OnMove timing, the broad entry timing/bus, then
-  // the two movement SubTrigger events below so reactive watchers execute (both fired unconditionally:
-  // a watcher's sourceFilter (isSelfRef / controller matching) gates which side reacts):
-  //   whenMovedFromBreeding         — "when one of YOUR Digimon moves from breeding" (BT16-082)
-  //   whenOpponentMovedFromBreeding — "when your OPPONENT moves a Digimon from breeding" (BT5-044, BT11-087)
   // This handler must return its IntentResult synchronously, so the fires are chained into one
   // promise: sequential internal ordering (each begins only after the previous settles) with a
   // single .catch(logError) so a thrown error surfaces as a log instead of an unhandled rejection.
@@ -69,13 +64,16 @@ export function handleMoveFromBreeding(engine: GameEngine, seat: Seat, intent: M
     .recomputeContinuousEffects()
     .then(async () => {
       const subject = { subjectPermanentId: movedPermanentId };
-      const movedWatchers = prepareSubjectFrozenSubTrigger(engine, "whenMovedFromBreeding", subject);
-      const opponentMovedWatchers = prepareSubjectFrozenSubTrigger(engine, "whenOpponentMovedFromBreeding", subject);
-      await engine.fireTiming(EffectTiming.OnMove, { movedPermanentId });
-      await engine.fireTiming(EffectTiming.OnEnterFieldAnyone, { ...subject, entryCause: "move" });
-      await engine.fireSubTrigger("onEnterFieldAnyone", { ...subject, entryCause: "move" });
-      await movedWatchers();
-      await opponentMovedWatchers();
+      await withSubjectFrozenSubTriggers(
+        engine,
+        ["whenMovedFromBreeding", "whenOpponentMovedFromBreeding"],
+        subject,
+        async () => {
+          await engine.fireTiming(EffectTiming.OnMove, { movedPermanentId });
+          await engine.fireTiming(EffectTiming.OnEnterFieldAnyone, { ...subject, entryCause: "move" });
+          await engine.fireSubTrigger("onEnterFieldAnyone", { ...subject, entryCause: "move" });
+        },
+      );
     })
     .catch((err) => {
       logError("[engine] moveFromBreeding fire failed:", err);

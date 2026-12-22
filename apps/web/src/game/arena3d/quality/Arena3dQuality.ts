@@ -13,7 +13,6 @@ export const Arena3dQuality = {
     floorWave: false,
     floorEnergy: false,
     bloom: false,
-    moteCount: 0,
     shardCount: 3,
   },
   MEDIUM: {
@@ -30,7 +29,6 @@ export const Arena3dQuality = {
     floorWave: true,
     floorEnergy: true,
     bloom: false,
-    moteCount: 140,
     shardCount: 5,
   },
   HIGH: {
@@ -47,7 +45,6 @@ export const Arena3dQuality = {
     floorWave: true,
     floorEnergy: true,
     bloom: true,
-    moteCount: 260,
     shardCount: 8,
   },
 } as const;
@@ -70,6 +67,5 @@ export type Arena3dQualityEntry = {
   floorWave: boolean;
   floorEnergy: boolean;
   bloom: boolean;
-  moteCount: number;
   shardCount: number;
 };

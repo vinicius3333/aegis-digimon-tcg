@@ -82,6 +82,13 @@ it("only sends code locations, match context and typed connectivity details", as
     onlineAtDrop: true,
   });
   webSentry.roomError({ code: 4002, roomId: "room-5" });
+  webSentry.joinFailed({
+    error: Object.assign(new Error("illegal deck: private-data"), { code: 525 }),
+    mode: "casual",
+    ranked: false,
+    betaBattle: true,
+    elapsedMs: 28_000,
+  });
   webSentry.stateDecodeFailed({
     error: new Error("a 'Permanent' was expected, but 'ArraySchema' was provided in PlayerState#breeding"),
     messageKind: "patch",
@@ -95,7 +102,7 @@ it("only sends code locations, match context and typed connectivity details", as
     stateResets: 0,
     roomId: "room-5",
   });
-  await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(9), { timeout: 5000 });
+  await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(10), { timeout: 5000 });
   const bodies = send.mock.calls.map(([, options]) => String(options?.body)).join("\n");
   expect(bodies).toContain("room-5");
   expect(bodies).toContain("main.js");
@@ -116,6 +123,10 @@ it("only sends code locations, match context and typed connectivity details", as
   expect(bodies).toContain("reconnect_succeeded");
   expect(bodies).toContain('"offline":"<15000"');
   expect(bodies).toContain('"error_code":"4002"');
+  expect(bodies).toContain("join_failed");
+  expect(bodies).toContain('"join_mode":"casual"');
+  expect(bodies).toContain('"error_code":"525"');
+  expect(bodies).toContain('"elapsedMs":28000');
   expect(bodies).toContain("state_decode_failed");
   expect(bodies).toContain('"schema_field":"PlayerState#breeding"');
   expect(bodies).toContain('"since_state_reset":"<1000"');
