@@ -27,7 +27,8 @@ type StateDecodeFailure = MatchContext & {
 };
 
 const ROUTINE_LATENCY_SAMPLE_RATE = 0.01;
-const ROUTINE_RECONNECT_SAMPLE_RATE = 0.1;
+const NOTABLE_LATENCY_SAMPLE_RATE = 0.1;
+const RECONNECT_SAMPLE_RATE = 0.1;
 const LATENCY_BUCKETS_MS = [250, 500, 1_000, 3_000, 6_000, 12_000];
 const OFFLINE_BUCKETS_MS = [1_000, 5_000, 15_000, 30_000, 60_000, 120_000];
 const NOTABLE_OFFLINE_MS = 5_000;
@@ -45,6 +46,9 @@ function latencyBucket(ms: number): string {
 const TOLERATED_MUTATION = /^Error: Tolerated (removeChild|insertBefore) of a node moved by foreign code$/;
 const WEBGL_CONTEXT_FAILURE = /^Error: THREE\.WebGLRenderer: Error creating WebGL context/;
 const BENIGN_RESIZE_OBSERVER_LOOP = /^(Error: )?ResizeObserver loop/;
+const CANCELLED_REQUEST = /^AbortError:/;
+const KNOWN_FAILURE_REASON =
+  /^Error: (?:Arena 3D fallback: (\w{1,40})|Bot match did not start before the deadline \(status (\w{1,40})\))$/;
 
 const ENVIRONMENT_FAILURES = [
   {
@@ -87,6 +91,9 @@ export const webSentry = {
     if (BENIGN_RESIZE_OBSERVER_LOOP.test(message)) {
       return;
     }
+    if (kind === ClientErrorKind.UNHANDLED_REJECTION.value && CANCELLED_REQUEST.test(message)) {
+      return;
+    }
     const environmentFailure =
       kind === ClientErrorKind.ERROR.value || kind === ClientErrorKind.RENDER.value
         ? ENVIRONMENT_FAILURES.find((failure) => failure.matches(message))
@@ -103,12 +110,23 @@ export const webSentry = {
         .catch(() => undefined);
       return;
     }
+    const knownReason = KNOWN_FAILURE_REASON.exec(message);
+    const reason = knownReason?.[1] ?? knownReason?.[2];
     void ready
-      .then((sdk) =>
-        sdk?.client.captureEvent(
-          buildSentryException({ category: kind, stack, message, matchId, roomId, parseStack: sdk.parseStack }),
-        ),
-      )
+      .then((sdk) => {
+        if (!sdk) {
+          return;
+        }
+        const event = buildSentryException({
+          category: kind,
+          stack,
+          message,
+          matchId,
+          roomId,
+          parseStack: sdk.parseStack,
+        });
+        sdk.client.captureEvent({ ...event, tags: { ...event.tags, ...(reason && { reason }) } });
+      })
       .catch(() => undefined);
   },
   joinFailed({ error, mode, ranked, betaBattle, elapsedMs }: JoinFailure) {
@@ -167,7 +185,7 @@ export const webSentry = {
   },
   connectionLatency({ matchId, roomId, ...summary }: LatencyReport) {
     const notable = summary.slowReplyCount > 0 || summary.closedSilentMs !== undefined;
-    if (!notable && Math.random() >= ROUTINE_LATENCY_SAMPLE_RATE) {
+    if (Math.random() >= (notable ? NOTABLE_LATENCY_SAMPLE_RATE : ROUTINE_LATENCY_SAMPLE_RATE)) {
       return;
     }
     void ready
@@ -200,7 +218,7 @@ export const webSentry = {
     onlineAtDrop,
   }: ReconnectSuccess) {
     const notable = (attempts ?? 0) > 1 || (offlineMs ?? 0) >= NOTABLE_OFFLINE_MS;
-    if (!notable && Math.random() >= ROUTINE_RECONNECT_SAMPLE_RATE) {
+    if (Math.random() >= RECONNECT_SAMPLE_RATE) {
       return;
     }
     void ready

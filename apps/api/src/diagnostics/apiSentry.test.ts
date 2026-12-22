@@ -60,6 +60,9 @@ it("sends sanitized errors and reports confirmed connection incidents", async ()
     expect(bodies[2]).toContain("seat_rejected");
     expect(bodies[2]).toContain("abc123");
     expect(bodies[2]).toContain("EX14-077");
+    expect(bodies[2]).toContain(
+      '"reason":"illegal deck: <card> is not released yet and is only legal in beta battle mode"',
+    );
     for (let repeat = 0; repeat < 2; repeat += 1) {
       apiSentry.reportExpiredReconnect({
         closeCode: 1006,
