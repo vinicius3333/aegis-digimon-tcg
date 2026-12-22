@@ -27,8 +27,20 @@ describe("connection notices", () => {
     });
   });
 
+  it("shows the live retry count only after a socket disconnects", () => {
+    expect(getNotice({ status: "reconnecting" }).title).toBe("Reconnecting…");
+    expect(getNotice({ status: "reconnecting", reconnectAttempt: 1, offline: true }).detail).toBe(
+      "You’re offline. Check your internet connection.",
+    );
+    expect(getNotice({ status: "reconnecting", reconnectAttempt: 3 })).toMatchObject({
+      title: "Connection lost",
+      detail: "Keep this screen open. We’ll try to resume your match automatically.",
+      reconnectAttempt: 3,
+    });
+  });
+
   it("explains an oversized selection while preserving automatic recovery", () => {
-    expect(getNotice({ status: "reconnecting", error: "AEGIS_MESSAGE_TOO_LARGE" })).toMatchObject({
+    expect(getNotice({ status: "reconnecting", reconnectAttempt: 1, error: "AEGIS_MESSAGE_TOO_LARGE" })).toMatchObject({
       title: "Reconnecting…",
       detail: "Your selection was too large to send. Reconnecting to restore the pending choice.",
       spinner: true,

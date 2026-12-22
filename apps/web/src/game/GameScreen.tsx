@@ -1,3 +1,4 @@
+import { MatchConnectionNotice } from "@/game/screen/layout/MatchConnectionNotice";
 import { GameRulesPolicy } from "@aegis/shared/sealed/GameRulesPolicy";
 import { SealedBreedingActions } from "@/game/SealedBreedingActions";
 import { useBoardStyle } from "@/game/arena3d/boardStyle/useBoardStyle";
@@ -942,7 +943,9 @@ function GameScreenSession({
   // A play written into a dropping socket can be lost without the server ever refusing it, so a
   // reconnect rolls the hide back: the resumed state alone says whether the card left the hand.
   useEffect(() => {
-    if (status === "reconnecting") setOptimisticPlayedInstanceId(undefined);
+    if (status === "reconnecting") {
+      setOptimisticPlayedInstanceId(undefined);
+    }
   }, [status]);
 
   useEffect(() => {
@@ -973,9 +976,12 @@ function GameScreenSession({
         event.intent === "playCard" &&
         (event.seq ?? index) > playAttemptEventSeqRef.current,
     );
-    if (rejected) setOptimisticPlayedInstanceId(undefined);
+    if (rejected || liveConnection.actionDelayed) {
+      setOptimisticPlayedInstanceId(undefined);
+    }
   }, [
     events,
+    liveConnection.actionDelayed,
     optimisticPlayedInstanceId,
     you,
     state,
@@ -1140,6 +1146,8 @@ function GameScreenSession({
           ? { title: t("overlay.series.joining"), detail: "", spinner: true, roomCode: undefined }
           : pendingMatchNotice({
               status,
+              offline: liveConnection.offline,
+              reconnectAttempt: liveConnection.reconnectAttempt,
               botError,
               error,
               vsBot,
@@ -1159,6 +1167,7 @@ function GameScreenSession({
             title={notice.title}
             detail={notice.detail}
             spinner={notice.spinner}
+            reconnectAttempt={"reconnectAttempt" in notice ? notice.reconnectAttempt : undefined}
             actionLabel={notice.actionLabel}
             roomCode={notice.roomCode}
             guestRequest={guestRequest}
@@ -2364,6 +2373,9 @@ function GameScreenSession({
         <ViewerCardArtIdsContext.Provider value={viewerCardArtIds}>{board}</ViewerCardArtIdsContext.Provider>
       </FieldReferenceForcedContext.Provider>
       {matchIntroOverlay}
+      {!spectating && !replayMode && !demoConnection && !state.gameOver ? (
+        <MatchConnectionNotice connection={liveConnection} />
+      ) : null}
     </>
   );
 }

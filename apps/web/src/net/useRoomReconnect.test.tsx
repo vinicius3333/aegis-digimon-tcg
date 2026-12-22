@@ -125,6 +125,24 @@ describe("useRoom reconnection token persistence", () => {
     vi.restoreAllMocks();
   });
 
+  it("reports browser connectivity immediately without opening a second connection", async () => {
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
+    joinOrCreate.mockResolvedValue(fakeRoom("network-change").room);
+    const { result } = renderHook(() => useRoom(OPTIONS));
+    await waitFor(() => expect(result.current.status).toBe("connected"));
+    online.mockReturnValue(false);
+    act(() => {
+      window.dispatchEvent(new Event("offline"));
+    });
+    expect(result.current.offline).toBe(true);
+    online.mockReturnValue(true);
+    act(() => {
+      window.dispatchEvent(new Event("online"));
+    });
+    expect(result.current.offline).toBe(false);
+    expect(reconnect).not.toHaveBeenCalled();
+  });
+
   it("signals page departure while preserving the session and ignoring cached pages", async () => {
     const joined = fakeRoom("page-exit");
     joinOrCreate.mockResolvedValue(joined.room);
@@ -296,6 +314,7 @@ describe("useRoom reconnection token persistence", () => {
 
     expect(result.current.status).toBe("reconnecting");
     await waitFor(() => expect(result.current.status).toBe("connected"));
+    expect(result.current.reconnectAttempt).toBe(0);
     expect(reconnect).toHaveBeenCalledWith("room-1:token", "legacy");
     expect(joinOrCreate).not.toHaveBeenCalled();
     expect(loadReconnectSession()).toEqual({

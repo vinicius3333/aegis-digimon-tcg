@@ -6,4 +6,10 @@ export const connectionSignalZhTW = {
   "connectionSignal.disconnected": "已斷線",
   "connectionSignal.withLatency": "{status} · {ms} ms",
   "connectionSignal.poorHint": "網路不穩定，你的操作可能會延遲送達。",
+  "connectionSignal.pendingAction": "正在等待伺服器確認你的操作。",
+  "connectionSignal.unconfirmedAction": "上一次操作未獲確認。請先檢查場上狀況再重試。",
+  "connectionSignal.offline": "你已離線，請檢查網路連線。",
+  "connectionSignal.autoResume": "請保持此頁面開啟，我們會自動嘗試恢復對局。",
+  "connectionSignal.attempt": "第 {count} 次嘗試",
+  "connectionSignal.restored": "連線已恢復",
 } as const;

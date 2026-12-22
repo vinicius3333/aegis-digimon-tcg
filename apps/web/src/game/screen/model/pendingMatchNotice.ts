@@ -24,10 +24,13 @@ export interface PendingMatchNotice {
   exitTo?: "lobby";
   searchingQueue?: boolean;
   resumable?: boolean;
+  reconnectAttempt?: number;
 }
 
 export function pendingMatchNotice({
   status,
+  offline,
+  reconnectAttempt,
   botError,
   error,
   vsBot,
@@ -40,6 +43,8 @@ export function pendingMatchNotice({
   t,
 }: {
   status: string;
+  offline?: boolean;
+  reconnectAttempt?: number;
   botError: string | undefined;
   error: string | undefined;
   vsBot: boolean;
@@ -51,6 +56,14 @@ export function pendingMatchNotice({
   guestApproval?: GuestApprovalView;
   t: Translate;
 }): PendingMatchNotice {
+  if (status === "reconnecting" && reconnectAttempt && error !== ConnectionErrorCode.MESSAGE_TOO_LARGE.value) {
+    return {
+      title: t("game.connectionLost"),
+      detail: t(offline ? "connectionSignal.offline" : "connectionSignal.autoResume"),
+      spinner: false,
+      reconnectAttempt,
+    };
+  }
   if (status === "reconnecting") {
     return {
       title: t("game.reconnecting"),
