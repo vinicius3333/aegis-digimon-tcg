@@ -1031,15 +1031,16 @@ export function parkArmedForEnclosingWindow(engine: GameEngine, armed: readonly 
   engine.parkedEntrySubTriggers.push(...parked);
 }
 
-/** Attack-declaration effects expire before Counter Timing, even with no legal outcome. */
 export function retirePendingAttackWatchers(engine: GameEngine): void {
-  const isAttackWatcher = (item: ArmedSubTrigger): boolean =>
-    item.sub.event === "whenAttacking" || item.sub.event === "whenOpponentAttacks";
+  const isExpired = (item: ArmedSubTrigger): boolean =>
+    item.sub.event === "whenAttacking" || item.sub.event === "whenOpponentAttacks" || !subTriggerHasLegalOutcome(item);
   for (const item of [...engine.parkedEntrySubTriggers, ...engine.pendingWindowSubTriggers]) {
-    if (isAttackWatcher(item)) engine.consumedSubTriggerKeys.add(subTriggerIdentity(item.sub, item.ctx.trigger));
+    if (isExpired(item)) {
+      engine.consumedSubTriggerKeys.add(subTriggerIdentity(item.sub, item.ctx.trigger));
+    }
   }
-  engine.parkedEntrySubTriggers = engine.parkedEntrySubTriggers.filter((item) => !isAttackWatcher(item));
-  engine.pendingWindowSubTriggers = engine.pendingWindowSubTriggers.filter((item) => !isAttackWatcher(item));
+  engine.parkedEntrySubTriggers = engine.parkedEntrySubTriggers.filter((item) => !isExpired(item));
+  engine.pendingWindowSubTriggers = engine.pendingWindowSubTriggers.filter((item) => !isExpired(item));
 }
 
 /**
