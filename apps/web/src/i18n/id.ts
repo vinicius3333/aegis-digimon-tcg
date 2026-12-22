@@ -2105,7 +2105,6 @@ const interfaceMessages = {
   "notice.effectActivatedByTiming": "Diaktifkan oleh {card} · {timing}",
   "panel.trashedCards": "Kartu yang di-trash",
   "panel.trashedDigivolutionCards": "Digivolution card di-trash",
-  "panel.revealedCards": "Kartu yang Dibuka",
   "panel.playedCard": "Kartu yang Dimainkan",
   "panel.dismiss": "Tutup {title}",
   "panel.yours": "Milik Anda",

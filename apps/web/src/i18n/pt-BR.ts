@@ -1852,7 +1852,6 @@ export const ptBR: Record<keyof typeof en, string> = {
   "notice.effectActivatedByTiming": "Ativado por {card} · {timing}",
   "panel.trashedCards": "Cartas enviadas para o lixo",
   "panel.trashedDigivolutionCards": "Cartas de digivolução enviadas ao lixo",
-  "panel.revealedCards": "Cartas reveladas",
   "panel.playedCard": "Carta jogada",
   "panel.dismiss": "Fechar {title}",
   "panel.yours": "Suas",

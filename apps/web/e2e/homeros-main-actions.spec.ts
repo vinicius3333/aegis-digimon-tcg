@@ -67,7 +67,7 @@ test("a phone can target security while the Main phase notice is still active", 
   const scenario = new ScenarioPage(page, server.useFixture);
   try {
     const target = await openMainPhase({ page, scenario });
-    const notice = page.locator(".narration-peek");
+    const notice = page.locator('[data-slot="narration"]');
     await expect(notice).toBeVisible();
     await target.tap();
     await page.getByRole("button", { name: "Attack", exact: true }).tap();

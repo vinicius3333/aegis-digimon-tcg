@@ -1818,7 +1818,6 @@ export const es: Record<keyof typeof en, string> = {
   "notice.effectActivatedByTiming": "Activado por {card} · {timing}",
   "panel.trashedCards": "Cartas enviadas al descarte",
   "panel.trashedDigivolutionCards": "Cartas de digievolución descartadas",
-  "panel.revealedCards": "Cartas reveladas",
   "panel.playedCard": "Carta jugada",
   "panel.dismiss": "Cerrar {title}",
   "panel.yours": "Tuyas",

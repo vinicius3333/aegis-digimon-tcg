@@ -2136,7 +2136,6 @@ const interfaceMessages = {
   "notice.effectActivatedByTiming": "Activé par {card} · {timing}",
   "panel.trashedCards": "Cartes placées dans la défausse",
   "panel.trashedDigivolutionCards": "Cartes de digivolution défaussées",
-  "panel.revealedCards": "Cartes révélées",
   "panel.playedCard": "Carte jouée",
   "panel.dismiss": "Fermer {title}",
   "panel.yours": "À vous",

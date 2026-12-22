@@ -20,6 +20,7 @@
 @import "./style/effectSources.css";
 @import "./style/securityShatter.css";
 @import "./style/desktopNotices.css";
+@import "./style/cardMoveStrip.css";
 /* Required decisions own their placement after the board's density rules. */
 @import "./overlay/effectPromptLayout.css";
 @import "./overlay/mobilePromptLayout.css";

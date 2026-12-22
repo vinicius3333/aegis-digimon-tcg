@@ -2092,7 +2092,6 @@ const interfaceMessages = {
   "notice.effectActivatedByTiming": "{card}の{timing}によって発動",
   "panel.trashedCards": "トラッシュしたカード",
   "panel.trashedDigivolutionCards": "トラッシュした進化元",
-  "panel.revealedCards": "公開されたカード",
   "panel.playedCard": "登場したカード",
   "panel.dismiss": "{title}を閉じる",
   "panel.yours": "自分",

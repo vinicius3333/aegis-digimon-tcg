@@ -1841,7 +1841,6 @@ export const en = {
   "notice.effectActivatedByTiming": "Activated by {card} · {timing}",
   "panel.trashedCards": "Cards put to trash",
   "panel.trashedDigivolutionCards": "Digivolution cards trashed",
-  "panel.revealedCards": "Revealed Cards",
   "panel.playedCard": "Played Card",
   "panel.dismiss": "Dismiss {title}",
   "panel.yours": "Yours",

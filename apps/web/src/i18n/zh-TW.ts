@@ -2026,7 +2026,6 @@ const interfaceMessages = {
   "notice.effectActivatedByTiming": "由{card}的{timing}發動",
   "panel.trashedCards": "放入廢棄區的卡片",
   "panel.trashedDigivolutionCards": "被廢棄的進化源",
-  "panel.revealedCards": "公開的卡片",
   "panel.playedCard": "登場的卡片",
   "panel.dismiss": "關閉{title}",
   "panel.yours": "你的",

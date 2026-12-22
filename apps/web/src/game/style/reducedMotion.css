@@ -33,7 +33,6 @@
   .game-memory-gauge__phase--sweeping,
   .game-breeding-mode,
   .game-source-pick-shade,
-  .side-panel,
   .match-notice,
   .attack-announcement,
   .board-prompt,
@@ -49,16 +48,9 @@
     opacity: 1;
   }
 
-  /* The eroding ring is the visible half of a clock the queue still runs in full:
-     the border simply shows spent rather than draining, and the panel stays for
-     its whole reading time. */
-  .side-panel__erode,
-  .match-notice__erode {
-    opacity: 0.45;
-  }
-
-  .erode-ring__half::before {
+  .reading-bar {
     animation: none;
+    opacity: 0.45;
   }
 
   /* The flying card back exists only for its trip: with no motion it would just

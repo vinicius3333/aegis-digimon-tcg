@@ -2074,7 +2074,6 @@ const interfaceMessages = {
   "notice.effectActivatedByTiming": "{card}의 {timing}에 의해 발동",
   "panel.trashedCards": "트래시된 카드",
   "panel.trashedDigivolutionCards": "트래시된 진화원",
-  "panel.revealedCards": "공개된 카드",
   "panel.playedCard": "등장한 카드",
   "panel.dismiss": "{title} 닫기",
   "panel.yours": "내 카드",

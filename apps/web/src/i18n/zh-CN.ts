@@ -2022,7 +2022,6 @@ const interfaceMessages = {
   "notice.effectActivatedByTiming": "由{card}的{timing}发动",
   "panel.trashedCards": "送入废弃区的卡牌",
   "panel.trashedDigivolutionCards": "被送入废弃区的进化源",
-  "panel.revealedCards": "公开的卡牌",
   "panel.playedCard": "已登场的卡牌",
   "panel.dismiss": "关闭 {title}",
   "panel.yours": "你的",

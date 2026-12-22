@@ -2005,7 +2005,6 @@ const interfaceMessages = {
   "notice.effectActivatedByTiming": "Attivato da {card} · {timing}",
   "panel.trashedCards": "Carte messe nel trash",
   "panel.trashedDigivolutionCards": "Carte di digievoluzione scartate",
-  "panel.revealedCards": "Carte rivelate",
   "panel.playedCard": "Carta giocata",
   "panel.dismiss": "Chiudi {title}",
   "panel.yours": "Tue",

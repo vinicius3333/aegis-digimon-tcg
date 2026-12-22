@@ -79,7 +79,6 @@ import {
   orderTriggersDecision,
   queuedNarration,
   rejectionNotice,
-  revealedPanel,
   selectDecision,
   targetDecision,
   trashedPanel,
@@ -581,13 +580,6 @@ export const SPECIMENS: readonly Specimen[] = [
     title: "Side panel: trashed cards",
     surface: "board",
     render: () => <PanelSpecimen panel={trashedPanel()} />,
-  },
-  {
-    id: "panel-revealed",
-    group: "Narration",
-    title: "Side panel: 5 revealed cards",
-    surface: "board",
-    render: () => <PanelSpecimen panel={revealedPanel()} />,
   },
   {
     id: "panel-deleted",

@@ -466,16 +466,17 @@ describe("floating chrome keeps clear of the hand and the memory band", () => {
     expect(gameScreenSource).toMatch(/const collapseNotices = narrowGameLayout && !landscapePhone;/);
     expect(gameScreenSource).toMatch(/compact=\{collapseNotices\}/);
     expect(narrowWidthRules).toMatch(/\.narration-slot\[data-slot="narration"\] \{[^}]*top:\s*calc\(3\.5rem/);
-    // The clause is shown whole here too: no clamp may cut it on any layout.
     expect(narrowWidthRules).not.toMatch(/\.match-notice__text \{/);
-    expect(gameCss).not.toMatch(/\.match-notice__text \{[^}]*line-clamp/);
+    expect(gameCss.match(/[^\n]*\.match-notice__text \{[^}]*line-clamp/g)).toEqual([
+      expect.stringContaining(".match-notice__clause:not([data-expanded]) > .match-notice__text {"),
+    ]);
   });
 
-  it("gives both dismiss buttons a finger-sized target", () => {
-    // Each is the only early way out of a notice or a reveal panel, and the chip
+  it("gives every dismiss button a finger-sized target", () => {
+    // Each is the only early way out of a notice or a card strip, and the chip
     // itself has to stay small — the target rides behind it instead.
     expect(phonePortraitRules).toMatch(/\.match-notice__close::after \{[^}]*width:\s*44px[^}]*height:\s*44px/);
-    expect(phonePortraitRules).toMatch(/\.side-panel__close::after \{[^}]*width:\s*44px[^}]*height:\s*44px/);
+    expect(gameCss).toMatch(/\.card-move-strip__close::after \{[^}]*width:\s*44px[^}]*height:\s*44px/);
     // The notice's chip sits at the top edge of a stack that clips to its band, so
     // its target grows inward from that corner rather than around the chip.
     expect(phonePortraitRules).not.toMatch(/\.match-notice__close::after \{[^}]*translate:/);
@@ -622,7 +623,7 @@ describe("one narration band on a phone in portrait", () => {
     // Every active item grows to fit its full text and cards.
     expect(narrowWidthRules).toMatch(/\.narration-slot\[data-slot="narration"\] \{[^}]*overflow:\s*visible/);
     expect(narrowWidthRules).not.toMatch(/\.narration-slot\[data-slot="narration"\] \{[^}]*overflow:\s*hidden/);
-    expect(gameCss).toMatch(/\.side-panel \{[^}]*flex-shrink:\s*0/);
+    expect(gameCss).toMatch(/\.card-move-strip \{[^}]*flex-shrink:\s*0/);
     // One slot is a hook input, not a second layout: the queue itself puts both
     // sides in the same slot on a phone.
     expect(gameScreenSource).toMatch(/collapseNarration: collapseNotices/);

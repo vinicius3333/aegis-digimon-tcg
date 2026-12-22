@@ -2143,7 +2143,6 @@ const interfaceMessages = {
   "notice.effectActivatedByTiming": "Aktiviert durch {card} · {timing}",
   "panel.trashedCards": "In die Ablage gelegte Karten",
   "panel.trashedDigivolutionCards": "Abgelegte Digitationskarten",
-  "panel.revealedCards": "Aufgedeckte Karten",
   "panel.playedCard": "Ausgespielte Karte",
   "panel.dismiss": "{title} schließen",
   "panel.yours": "Ihre",
