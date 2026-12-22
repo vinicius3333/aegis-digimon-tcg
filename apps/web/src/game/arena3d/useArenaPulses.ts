@@ -152,16 +152,19 @@ export function useArenaPulses({
     const attackerId = findAttackerPermanentId({ battleArea: area, cardId: attackAnnouncement.cardId });
     const attacker = attackerId ? permanents.current?.[attackerId] : undefined;
     const defender = getOppositeSide(side);
+    const targetPermanentId = attackAnnouncement.targetPermanentId;
     emit({
       key: `attack:${attackAnnouncement.id}`,
       kind: ArenaPulseKind.ATTACK.value,
       color: getSideColor(side),
       side,
       origin: { permanentId: attackerId, locate: locateElement(attacker) },
-      target: {
-        zoneKey: zoneKey(defender, ArenaZone.SECURITY.value),
-        locate: locateZone(board, defender, ArenaZone.SECURITY.value),
-      },
+      target: targetPermanentId
+        ? { permanentId: targetPermanentId, locate: locateElement(permanents.current?.[targetPermanentId]) }
+        : {
+            zoneKey: zoneKey(defender, ArenaZone.SECURITY.value),
+            locate: locateZone(board, defender, ArenaZone.SECURITY.value),
+          },
       permanentId: attackerId,
     });
   }, [attackAnnouncement, board, permanents, emit, getSideColor]);
