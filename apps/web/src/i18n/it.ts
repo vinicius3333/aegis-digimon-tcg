@@ -1122,6 +1122,9 @@ const interfaceMessages = {
   "settings.noticeSizeDesc": "Gli avvisi compatti coprono meno spazio.",
   "settings.noticeSizeNormal": "Normale",
   "settings.noticeSizeCompact": "Compatta",
+  "settings.noticeGrouping": "Raggruppa gli avvisi su telefono",
+  "settings.noticeGroupingDesc":
+    "Riunisce gli avvisi in una riga da toccare per aprirla. Se disattivato, ogni avviso appare da solo.",
   "settings.groupIdenticalTamers": "Raggruppa i Tamer identici",
   "settings.groupIdenticalTamersDesc": "Riunisce le copie nel campo ordinato.",
   "settings.groupIdenticalOptions": "Raggruppa le Option identiche",
@@ -2857,6 +2860,8 @@ const interfaceMessages = {
   "redesign.arena.audio.effects": "Effetti sonori e segnali",
   "redesign.arena.audio.effectsVolume": "Volume degli effetti",
   "redesign.arena.board.title": "Campo",
+  "redesign.arena.settings.notices": "Avvisi",
+  "redesign.arena.settings.effects": "Effetti",
   "redesign.arena.badge.stackTitle": "Pila di digievoluzione",
   "redesign.arena.badge.stack": "{count} carte di digievoluzione sotto questo Digimon.",
   "redesign.arena.badge.dpTitle": "{dp} DP",

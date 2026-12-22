@@ -956,6 +956,9 @@ export const es: Record<keyof typeof en, string> = {
   "settings.noticeSizeDesc": "El modo compacto deja más tablero visible.",
   "settings.noticeSizeNormal": "Normal",
   "settings.noticeSizeCompact": "Compacto",
+  "settings.noticeGrouping": "Agrupar avisos en el móvil",
+  "settings.noticeGroupingDesc":
+    "Reúne los avisos en una línea que se abre al tocarla. Si está desactivado, cada aviso aparece por separado.",
   "settings.groupIdenticalTamers": "Agrupar Tamers idénticos",
   "settings.groupIdenticalTamersDesc": "Junta las copias en el campo ordenado.",
   "settings.groupIdenticalOptions": "Agrupar Options idénticas",

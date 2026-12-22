@@ -1220,6 +1220,9 @@ const interfaceMessages = {
   "settings.noticeSizeDesc": "Mode ringkas menutupi lebih sedikit area papan.",
   "settings.noticeSizeNormal": "Biasa",
   "settings.noticeSizeCompact": "Ringkas",
+  "settings.noticeGrouping": "Kelompokkan notifikasi di ponsel",
+  "settings.noticeGroupingDesc":
+    "Menggabungkan notifikasi dalam satu baris yang dibuka dengan ketukan. Jika nonaktif, setiap notifikasi tampil sendiri.",
   "settings.groupIdenticalTamers": "Kelompokkan Tamer identik",
   "settings.groupIdenticalTamersDesc": "Gabungkan salinan di arena tertata.",
   "settings.groupIdenticalOptions": "Kelompokkan Option identik",
@@ -3068,6 +3071,8 @@ const interfaceMessages = {
   "redesign.arena.audio.effects": "Efek suara dan isyarat",
   "redesign.arena.audio.effectsVolume": "Volume efek",
   "redesign.arena.board.title": "Board",
+  "redesign.arena.settings.notices": "Notifikasi",
+  "redesign.arena.settings.effects": "Efek",
   "redesign.arena.badge.stackTitle": "Tumpukan digivolution card",
   "redesign.arena.badge.stack": "{count} digivolution card di bawah Digimon ini.",
   "redesign.arena.badge.dpTitle": "{dp} DP",

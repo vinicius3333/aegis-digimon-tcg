@@ -5,7 +5,7 @@ import { NarrationStack } from "@/game/NarrationStack";
 import type { NarrationItem } from "@/game/narration";
 import { NoticeSize } from "@/game/noticeSize/NoticeSize";
 import { noticeSizePreference } from "@/game/noticeSize/noticeSizePreference";
-import { ArenaBoardSettings } from "@/game/screen/layout/ArenaBoardSettings";
+import { ArenaNoticeSettings } from "@/game/screen/layout/ArenaNoticeSettings";
 import { Side } from "@/game/side";
 
 beforeEach(() => {
@@ -40,7 +40,7 @@ const moment: NarrationItem = {
 function renderBoard() {
   return render(
     <I18nProvider>
-      <ArenaBoardSettings />
+      <ArenaNoticeSettings />
       <NarrationStack
         narration={new Map([[moment.id, moment]])}
         nowMs={0}

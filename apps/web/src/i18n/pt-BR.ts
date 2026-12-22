@@ -965,6 +965,9 @@ export const ptBR: Record<keyof typeof en, string> = {
   "settings.noticeSizeDesc": "O modo compacto deixa mais espaço para o campo.",
   "settings.noticeSizeNormal": "Normal",
   "settings.noticeSizeCompact": "Compacto",
+  "settings.noticeGrouping": "Agrupar avisos no celular",
+  "settings.noticeGroupingDesc":
+    "Junta os avisos em uma linha que você toca para abrir. Desligado, cada aviso aparece sozinho.",
   "settings.groupIdenticalTamers": "Agrupar Tamers idênticos",
   "settings.groupIdenticalTamersDesc": "Agrupa Tamers idênticos no campo organizado.",
   "settings.groupIdenticalOptions": "Agrupar Options idênticas",

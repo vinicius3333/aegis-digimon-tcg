@@ -959,6 +959,8 @@ export const en = {
   "settings.noticeSizeDesc": "Compact covers less of the board.",
   "settings.noticeSizeNormal": "Normal",
   "settings.noticeSizeCompact": "Compact",
+  "settings.noticeGrouping": "Group notices on phones",
+  "settings.noticeGroupingDesc": "Folds notices into one line you tap to open. When off, each notice shows on its own.",
   "settings.groupIdenticalTamers": "Group identical Tamers",
   "settings.groupIdenticalTamersDesc": "Stacks matching Tamers in the organized field.",
   "settings.groupIdenticalOptions": "Group identical Options",

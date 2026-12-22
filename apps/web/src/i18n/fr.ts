@@ -1241,6 +1241,9 @@ const interfaceMessages = {
   "settings.noticeSizeDesc": "Le mode compact laisse plus de place au plateau.",
   "settings.noticeSizeNormal": "Normale",
   "settings.noticeSizeCompact": "Compacte",
+  "settings.noticeGrouping": "Regrouper les notifications sur mobile",
+  "settings.noticeGroupingDesc":
+    "Réunit les notifications sur une ligne à toucher pour l’ouvrir. Si l’option est désactivée, chacune s’affiche séparément.",
   "settings.groupIdenticalTamers": "Regrouper les Tamers identiques",
   "settings.groupIdenticalTamersDesc": "Regroupe les exemplaires sur le terrain organisé.",
   "settings.groupIdenticalOptions": "Regrouper les Options identiques",
@@ -3115,6 +3118,8 @@ const interfaceMessages = {
   "redesign.arena.audio.effects": "Effets sonores et signaux",
   "redesign.arena.audio.effectsVolume": "Volume des effets",
   "redesign.arena.board.title": "Plateau",
+  "redesign.arena.settings.notices": "Notifications",
+  "redesign.arena.settings.effects": "Effets",
   "redesign.arena.badge.stackTitle": "Pile de digivolution",
   "redesign.arena.badge.stack": "{count} cartes de digivolution sous ce Digimon.",
   "redesign.arena.badge.dpTitle": "{dp} DP",

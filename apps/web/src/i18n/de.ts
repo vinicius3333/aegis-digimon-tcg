@@ -1245,6 +1245,9 @@ const interfaceMessages = {
   "settings.noticeSizeDesc": "Kompakte Hinweise lassen mehr vom Spielfeld frei.",
   "settings.noticeSizeNormal": "Normal",
   "settings.noticeSizeCompact": "Kompakt",
+  "settings.noticeGrouping": "Hinweise auf dem Handy gruppieren",
+  "settings.noticeGroupingDesc":
+    "Fasst Hinweise in einer Zeile zusammen, die sich per Antippen öffnet. Ausgeschaltet erscheint jeder Hinweis einzeln.",
   "settings.groupIdenticalTamers": "Identische Tamer gruppieren",
   "settings.groupIdenticalTamersDesc": "Fasst Kopien im geordneten Feld zusammen.",
   "settings.groupIdenticalOptions": "Identische Options gruppieren",
@@ -3124,6 +3127,8 @@ const interfaceMessages = {
   "redesign.arena.audio.effects": "Soundeffekte und Signale",
   "redesign.arena.audio.effectsVolume": "Effektlautstärke",
   "redesign.arena.board.title": "Spielfeld",
+  "redesign.arena.settings.notices": "Hinweise",
+  "redesign.arena.settings.effects": "Effekte",
   "redesign.arena.badge.stackTitle": "Digitationsstapel",
   "redesign.arena.badge.stack": "{count} Digitationskarten unter diesem Digimon.",
   "redesign.arena.badge.dpTitle": "{dp} DP",
