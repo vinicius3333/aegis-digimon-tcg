@@ -1721,8 +1721,6 @@ const interfaceMessages = {
   "overlay.chooseEffectPrompt": "효과 선택",
   "overlay.chooseCardOrderPrompt": "카드 순서를 정하세요",
   "overlay.useEffectPrompt": "이 효과를 사용하시겠습니까?",
-  "overlay.leaveCause": "{effect}에 대한 대응입니다.",
-  "overlay.leaveCauseProtected": "이미 이 효과로부터 보호받고 있습니다.",
   "overlay.choiceRevealedCards": "공개된 카드",
   "overlay.choiceHandCards": "해당 카드",
   "overlay.cardToPlay": "등장시킬 카드",

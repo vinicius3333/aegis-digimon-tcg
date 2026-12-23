@@ -1669,8 +1669,6 @@ const interfaceMessages = {
   "overlay.chooseEffectPrompt": "选择一个效果",
   "overlay.chooseCardOrderPrompt": "选择卡牌顺序",
   "overlay.useEffectPrompt": "使用这个效果？",
-  "overlay.leaveCause": "回应 {effect}。",
-  "overlay.leaveCauseProtected": "已受到保护，不受此效果影响。",
   "overlay.choiceRevealedCards": "公开的卡牌",
   "overlay.choiceHandCards": "手牌中的目标卡",
   "overlay.cardToPlay": "将登场的卡牌",

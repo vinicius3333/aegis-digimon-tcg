@@ -1644,8 +1644,6 @@ const interfaceMessages = {
   "overlay.chooseEffectPrompt": "Scegli un effetto",
   "overlay.chooseCardOrderPrompt": "Scegli l'ordine delle carte",
   "overlay.useEffectPrompt": "Usare questo effetto?",
-  "overlay.leaveCause": "In risposta a {effect}.",
-  "overlay.leaveCauseProtected": "Già protetto da questo effetto.",
   "overlay.choiceRevealedCards": "Carte rivelate",
   "overlay.choiceHandCards": "Carta in questione",
   "overlay.cardToPlay": "Carta da giocare",

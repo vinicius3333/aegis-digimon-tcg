@@ -1472,8 +1472,6 @@ export const es: Record<keyof typeof en, string> = {
   "overlay.chooseEffectPrompt": "Elige un efecto",
   "overlay.chooseCardOrderPrompt": "Elige el orden de las cartas",
   "overlay.useEffectPrompt": "¿Usar este efecto?",
-  "overlay.leaveCause": "En respuesta a {effect}.",
-  "overlay.leaveCauseProtected": "Ya está protegido de este efecto.",
   "overlay.choiceRevealedCards": "Cartas reveladas",
   "overlay.choiceHandCards": "Carta en cuestión",
   "overlay.cardToPlay": "Carta que se jugará",

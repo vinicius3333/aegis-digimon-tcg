@@ -156,15 +156,6 @@
     min-height: 28px;
   }
 }
-.leave-cause-note {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: var(--ds-space-2);
-  margin: 0;
-  color: var(--ds-text);
-  font-size: var(--ds-text-sm);
-  line-height: 1.45;
-}
 /* On a phone the sheet grows to almost the full screen and scrolls as one page,
    so no card row hides behind a nested scroll area. */
 @media (width < 600px) {

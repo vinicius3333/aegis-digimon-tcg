@@ -1747,8 +1747,6 @@ const interfaceMessages = {
   "overlay.chooseEffectPrompt": "Pilih efek",
   "overlay.chooseCardOrderPrompt": "Pilih urutan kartu",
   "overlay.useEffectPrompt": "Gunakan efek ini?",
-  "overlay.leaveCause": "Sebagai respons terhadap {effect}.",
-  "overlay.leaveCauseProtected": "Sudah terlindungi dari efek ini.",
   "overlay.choiceRevealedCards": "Kartu yang dibuka",
   "overlay.choiceHandCards": "Kartu yang dimaksud",
   "overlay.cardToPlay": "Kartu yang dimainkan",

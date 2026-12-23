@@ -154,16 +154,7 @@ export async function consultLeavePrevention(
     );
   const buildOffer = (affectedPermanentIds: readonly string[]) => ({
     affectedPermanentIds,
-    ...(host.leaveCause === undefined
-      ? {}
-      : {
-          leaveCause: {
-            ...host.leaveCause,
-            ...(affectedPermanentIds.every((permanentId) => prevented.has(permanentId))
-              ? { alreadyPrevented: true }
-              : {}),
-          },
-        }),
+    ...(host.leaveCause === undefined ? {} : { leaveCause: host.leaveCause }),
   });
   for (const leavingId of permanentIds) {
     if (prevented.has(leavingId)) continue;

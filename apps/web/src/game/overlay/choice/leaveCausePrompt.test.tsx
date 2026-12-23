@@ -46,22 +46,15 @@ function renderPrompt(decision: DecisionRequest, answerOnBoard: boolean) {
   );
 }
 
-it.each([false, true])("names the effect a protection answers (on board: %s)", (answerOnBoard) => {
+it.each([false, true])("leaves the cause to the arrow instead of the prompt text (on board: %s)", (answerOnBoard) => {
   renderPrompt(buildDecision(cause), answerOnBoard);
-  const text = screen.getByRole("dialog").textContent;
-  expect(text).toContain("In response to UlforceVeedramon [When Digivolving].");
-  expect(text).not.toContain("Already protected");
-});
-
-it.each([false, true])("says when a repeated prompt is already covered (on board: %s)", (answerOnBoard) => {
-  renderPrompt(buildDecision({ ...cause, alreadyPrevented: true }), answerOnBoard);
-  expect(screen.getByRole("dialog").textContent).toContain("Already protected from this effect.");
+  expect(screen.getByRole("dialog").textContent).not.toContain("UlforceVeedramon");
 });
 
 it("keeps one arrow from the removing effect to the endangered Digimon across repeated prompts", () => {
   const first = leaveCauseArrow({ decision: buildDecision(cause), viewerSeat: 0 });
   const second = leaveCauseArrow({
-    decision: { ...buildDecision({ ...cause, alreadyPrevented: true }), decisionId: "protect-again" },
+    decision: { ...buildDecision(cause), decisionId: "protect-again" },
     viewerSeat: 0,
   });
   expect(first).toMatchObject({
