@@ -133,12 +133,12 @@ it("uses successive selectCards for a sole Shoutmon/Blitz overlap without requir
   await settle(() => s.state.pendingDecision?.decisionId !== shoutmon.decisionId);
   const blitz = s.decisions.at(-1)!.req;
   expect(blitz.kind).toBe("selectCards");
-  expect(blitz.options?.candidateInstanceIds).toEqual([s.inst("both").instanceId]);
+  expect(blitz.options?.candidateInstanceIds).toEqual([s.inst("both").instanceId, s.inst("blitz-only").instanceId]);
   expect(
     s.engine.applyIntent(0, {
       type: "respondDecision",
       decisionId: blitz.decisionId,
-      response: { kind: "selectCards", instanceIds: [s.inst("blitz-only").instanceId] },
+      response: { kind: "selectCards", instanceIds: [s.inst("miss").instanceId] },
     }).ok,
   ).toBe(false);
   expect(

@@ -7,7 +7,6 @@ const altDigivolve = {
   from: ["hand"],
   payCost: true,
   costDelta: -1,
-  useAlternateCost: true,
   optional: true,
   abortOnDecline: true,
   target: { filter: { isSelfRef: true }, count: 1 },

@@ -37,7 +37,6 @@ describe("BT24-013 Fugamon", () => {
       kind: "Digivolve",
       from: ["trash"],
       payCost: true,
-      useAlternateCost: true,
       reduceCost: 1,
       optional: true,
     });

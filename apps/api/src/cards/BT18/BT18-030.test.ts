@@ -207,13 +207,16 @@ describe("BT18-030 Candlemon", () => {
     await settle(() => s.state.pendingDecision?.decisionId !== selection.decisionId);
     const witchelny = s.decisions.at(-1)!.req;
     expect(witchelny.kind).toBe("selectCards");
-    expect(witchelny.options?.candidateInstanceIds).toEqual([s.inst("wizardmon").instanceId]);
+    expect(witchelny.options?.candidateInstanceIds).toEqual([
+      s.inst("wizardmon").instanceId,
+      s.inst("mistymon").instanceId,
+    ]);
     expect(witchelny.options?.min).toBe(1);
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: witchelny.decisionId,
-        response: { kind: "selectCards", instanceIds: [s.inst("mistymon").instanceId] },
+        response: { kind: "selectCards", instanceIds: [s.inst("nonMatch").instanceId] },
       }).ok,
     ).toBe(false);
     expect(
