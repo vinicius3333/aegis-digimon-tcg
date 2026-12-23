@@ -73,6 +73,11 @@ it.each([
       expect(listTargetEvents(s)).toEqual([
         { kind: "effectTargetsSelected", seat: 0, sourcePermanentId: ulforceId, targetPermanentIds: [alphamonId] },
       ]);
+      const announcedAt = s.events.findIndex(
+        (event) => event.kind === "effectTriggered" && event.sourceCardId === REMOVING_EFFECT.sourceCardId,
+      );
+      expect(announcedAt).toBeGreaterThanOrEqual(0);
+      expect(announcedAt).toBeLessThan(s.events.findIndex((event) => event.kind === "effectTargetsSelected"));
 
       answerOptional(s, 1, first, accept);
       const second = await waitForProtectionPrompt(s, first.decisionId);
