@@ -1,8 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { isReplayMarkerEmoji } from "#shared/replays/annotations/isReplayMarkerEmoji";
 import { ReplayMarkerEmoji } from "#shared/replays/annotations/ReplayMarkerEmoji";
 
 describe("replay marker emoji", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
   it.each([...Object.values(ReplayMarkerEmoji).map((entry) => entry.value), "🦖", "⚔️", "👍🏽", "👨‍👩‍👧", "🇧🇷", "🏴󠁧󠁢󠁥󠁮󠁧󠁿", "1️⃣"])(
     "accepts the single emoji %s",
     (emoji) => {
@@ -16,6 +18,12 @@ describe("replay marker emoji", () => {
       expect(isReplayMarkerEmoji(value)).toBe(false);
     },
   );
+
+  it("still checks emoji in browsers without Intl.Segmenter", () => {
+    vi.stubGlobal("Intl", { ...Intl, Segmenter: undefined });
+    expect(isReplayMarkerEmoji("🦖")).toBe(true);
+    expect(isReplayMarkerEmoji("ok")).toBe(false);
+  });
 
   it("refuses values that are not strings", () => {
     for (const value of [undefined, null, 1, {}, ["⭐"]]) {

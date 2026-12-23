@@ -114977,6 +114977,26 @@
     "imageId": "EX14-002"
   },
   {
+    "cardId": "EX14-020",
+    "set": "EX14",
+    "rarity": "R",
+    "maxCountInDeck": 4,
+    "nameEn": "Lucemon",
+    "nameJp": "ルーチェモン",
+    "colors": ["Yellow"],
+    "kinds": ["Digimon"],
+    "level": 3,
+    "playCost": 10,
+    "dp": 10000,
+    "evoCosts": [],
+    "forms": ["Rookie"],
+    "attributes": ["Vaccine"],
+    "types": ["Angel", "Pride"],
+    "effectText": "[Digivolve] Lv.2 w/[Lucemon] in text: Cost 5\n[Main] [Once Per Turn] You may play 1 card with [Lucemon] in its text from your hand or trash with the cost reduced by 2.\n[End of Your Turn] [Once Per Turn] By placing 1 of your level 6 Digimon as the top security card, this Digimon may digivolve into [Lucemon: Chaos Mode] in the trash without paying the cost.",
+    "inheritedEffectText": "[All Turns] [Once Per Turn] When this Digimon with [Lucemon] in its text would leave the battle area other than by your effects, by trashing your bottom security card, it doesn't leave.",
+    "imageId": "EX14-020"
+  },
+  {
     "cardId": "EX14-026",
     "set": "EX14",
     "rarity": "C",

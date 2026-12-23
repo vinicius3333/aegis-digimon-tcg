@@ -256997,7 +256997,7 @@
         "actions": [
           {
             "kind": "DeDigivolve",
-            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon.",
             "condition": {
               "kind": "anyOf",
               "conditions": [
@@ -257014,7 +257014,7 @@
           },
           {
             "kind": "TrashDigivolution",
-            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+            "effectTextPart": "If blue, trash all cards under 1 of their Digimon or Tamers.",
             "condition": {
               "kind": "anyOf",
               "conditions": [
@@ -257031,7 +257031,7 @@
           },
           {
             "kind": "ModifyDP",
-            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+            "effectTextPart": "If yellow, 1 of their Digimon gets -12000 DP until their turn ends.",
             "condition": {
               "kind": "anyOf",
               "conditions": [
@@ -257049,7 +257049,7 @@
           },
           {
             "kind": "SecurityManipulation",
-            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+            "effectTextPart": "If red, trash their top security card.",
             "condition": {
               "kind": "anyOf",
               "conditions": [
@@ -257098,7 +257098,7 @@
         "actions": [
           {
             "kind": "DeDigivolve",
-            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon.",
             "condition": {
               "kind": "anyOf",
               "conditions": [
@@ -257115,7 +257115,7 @@
           },
           {
             "kind": "TrashDigivolution",
-            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+            "effectTextPart": "If blue, trash all cards under 1 of their Digimon or Tamers.",
             "condition": {
               "kind": "anyOf",
               "conditions": [
@@ -257132,7 +257132,7 @@
           },
           {
             "kind": "ModifyDP",
-            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+            "effectTextPart": "If yellow, 1 of their Digimon gets -12000 DP until their turn ends.",
             "condition": {
               "kind": "anyOf",
               "conditions": [
@@ -257150,7 +257150,7 @@
           },
           {
             "kind": "SecurityManipulation",
-            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+            "effectTextPart": "If red, trash their top security card.",
             "condition": {
               "kind": "anyOf",
               "conditions": [
@@ -257199,7 +257199,7 @@
         "actions": [
           {
             "kind": "DeDigivolve",
-            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon.",
             "condition": {
               "kind": "anyOf",
               "conditions": [
@@ -257216,7 +257216,7 @@
           },
           {
             "kind": "TrashDigivolution",
-            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+            "effectTextPart": "If blue, trash all cards under 1 of their Digimon or Tamers.",
             "condition": {
               "kind": "anyOf",
               "conditions": [
@@ -257233,7 +257233,7 @@
           },
           {
             "kind": "ModifyDP",
-            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+            "effectTextPart": "If yellow, 1 of their Digimon gets -12000 DP until their turn ends.",
             "condition": {
               "kind": "anyOf",
               "conditions": [
@@ -257251,7 +257251,7 @@
           },
           {
             "kind": "SecurityManipulation",
-            "effectTextPart": "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+            "effectTextPart": "If red, trash their top security card.",
             "condition": {
               "kind": "anyOf",
               "conditions": [
@@ -259683,5 +259683,84 @@
     "coverage": "full",
     "residual": [],
     "digivolutionRequirement": [{ "namesExact": ["Belphemon: Sleep Mode"], "cost": 2, "isAlternate": true }]
+  },
+  "EX14-020": {
+    "effects": [
+      {
+        "trigger": "Main",
+        "frequency": "OncePerTurn",
+        "actions": [
+          {
+            "kind": "PlayWithoutCost",
+            "target": {
+              "filter": {
+                "controller": "mine",
+                "kind": ["Digimon", "Tamer"],
+                "nameOrTrait": [{ "tokens": ["Lucemon"], "match": "text" }]
+              },
+              "count": 1
+            },
+            "from": ["hand", "trash"],
+            "payCost": true,
+            "reduceCostBy": 2,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "trigger": "EndOfYourTurn",
+        "frequency": "OncePerTurn",
+        "actions": [
+          {
+            "kind": "CostGatedBlock",
+            "optional": true,
+            "abortOnDecline": true,
+            "cost": {
+              "kind": "place",
+              "target": { "filter": { "controller": "mine", "kind": ["Digimon"], "levels": [6] }, "count": 1 },
+              "destination": "security",
+              "position": "top",
+              "targetIsPermanent": true,
+              "raw": "By placing 1 of your level 6 Digimon as the top security card"
+            },
+            "actions": [
+              {
+                "kind": "Digivolve",
+                "target": { "filter": { "isSelfRef": true }, "count": 1, "isSelf": true },
+                "into": { "nameOrTrait": [{ "tokens": ["Lucemon: Chaos Mode"], "match": "nameExact" }] },
+                "payCost": false,
+                "from": ["trash"],
+                "optional": true,
+                "allowNoTarget": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "trigger": "AllTurns",
+        "frequency": "OncePerTurn",
+        "isInherited": true,
+        "actions": [
+          {
+            "kind": "Replacement",
+            "event": "wouldLeavePlay",
+            "mode": "prevent",
+            "leaveCause": "otherThanYourEffect",
+            "sourceFilter": { "isSelfRef": true, "nameOrTrait": [{ "tokens": ["Lucemon"], "match": "text" }] },
+            "actions": [],
+            "cost": {
+              "kind": "trash",
+              "target": { "filter": { "controller": "mine", "zone": "security", "position": "bottom" }, "count": 1 },
+              "raw": "by trashing your bottom security card"
+            },
+            "raw": "When this Digimon with [Lucemon] in its text would leave the battle area other than by your effects, by trashing your bottom security card, it doesn't leave"
+          }
+        ]
+      }
+    ],
+    "coverage": "full",
+    "residual": [],
+    "digivolutionRequirement": [{ "level": 2, "texts": ["Lucemon"], "cost": 5, "isAlternate": true }]
   }
 }

@@ -1,3 +1,4 @@
+import { assemblyMaterialsDiffer } from "#api/engine/actions/assemblyMaterialsDiffer";
 import type { EffectContext } from "../../EffectContext.js";
 import {
   assemblyMaterialOrder,
@@ -6,7 +7,7 @@ import {
 } from "../../../actions/assembly.js";
 import { type LooseCandidate, looseCardsInZone } from "../targeting/loose.js";
 import { type EffectPlayDigiXrosOptions, prepareEffectPlayDigiXros } from "./effectPlayDigiXros.js";
-import { assemblyRequirementFor, type AssemblyRequirement, type Permanent } from "@aegis/shared";
+import { assemblyRequirementFor, type AssemblyMaterial, type AssemblyRequirement, type Permanent } from "@aegis/shared";
 
 export interface EffectPlayAssemblyPreparation {
   assemblyMaterialInstanceIdsByPlay: Record<string, string[]>;
@@ -32,6 +33,20 @@ export function availableEffectPlayAssembly(
   return best;
 }
 
+function compatibleMaterials(
+  ctx: EffectContext,
+  candidates: readonly LooseCandidate[],
+  slot: AssemblyMaterial,
+): LooseCandidate[] {
+  const kept: LooseCandidate[] = [];
+  for (const candidate of candidates) {
+    const extended = [...kept, candidate];
+    const definitions = extended.map(({ cardId }) => ctx.game.definitionOf({ cardId } as never));
+    if (assemblyMaterialsDiffer(definitions, slot)) kept.push(candidate);
+  }
+  return kept;
+}
+
 function availableRecipe(
   ctx: EffectContext,
   playedCard: LooseCandidate,
@@ -43,11 +58,12 @@ function availableRecipe(
 
   const playedDefinition = ctx.game.definitionOf({ cardId: playedCard.cardId } as never);
   const reserved = new Set([playedCard.instanceId, ...reservedMaterialInstanceIds]);
-  const candidates = looseCardsInZone(ctx, playedCard.ownerSeat, "trash").filter((candidate) => {
+  const matching = looseCardsInZone(ctx, playedCard.ownerSeat, "trash").filter((candidate) => {
     if (reserved.has(candidate.instanceId)) return false;
     const definition = ctx.game.definitionOf({ cardId: candidate.cardId } as never);
     return materials.some((slot) => materialMatchesAssemblySlot(definition, slot, playedDefinition));
   });
+  const candidates = materials.length === 1 ? compatibleMaterials(ctx, matching, materials[0]!) : matching;
   const requiredCount = materials.reduce((sum, slot) => sum + slot.count, 0);
   if (requiredCount === 0 || candidates.length < requiredCount) return undefined;
 
@@ -118,9 +134,8 @@ export async function prepareEffectPlayAssembly(
     if (requirements.length === 0) continue;
     const playedDefinition = ctx.game.definitionOf({ cardId: playedCard.cardId } as never);
 
-    const requiredCounts = requirements.map((requirement) =>
-      requirement.materials.reduce((sum, slot) => sum + slot.count, 0),
-    );
+    const reservedIds = [...playedInstanceIds, ...reservedMaterialIds];
+    if (availableEffectPlayAssembly(ctx, playedCard, reservedIds) === undefined) continue;
     const materialCandidates = looseCardsInZone(ctx, playedCard.ownerSeat, "trash").filter((candidate) => {
       if (playedInstanceIds.has(candidate.instanceId) || reservedMaterialIds.has(candidate.instanceId)) return false;
       const definition = ctx.game.definitionOf({ cardId: candidate.cardId } as never);
@@ -128,9 +143,9 @@ export async function prepareEffectPlayAssembly(
         requirement.materials.some((slot) => materialMatchesAssemblySlot(definition, slot, playedDefinition)),
       );
     });
-    const smallestCount = Math.min(...requiredCounts);
-    if (smallestCount === 0 || materialCandidates.length < smallestCount) continue;
-    const requiredCount = Math.max(...requiredCounts);
+    const requiredCount = Math.max(
+      ...requirements.map((requirement) => requirement.materials.reduce((sum, slot) => sum + slot.count, 0)),
+    );
 
     const selected = await ctx.ask.selectCards(ctx, {
       candidates: materialCandidates.map(({ instanceId }) => instanceId),

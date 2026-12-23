@@ -341,3 +341,27 @@ it("leaves replay shortcuts to text fields and focused buttons", () => {
   fireEvent.keyDown(screen.getByRole("button", { name: "Play" }), { key: " ", code: "Space" });
   expect(screen.getByRole("button", { name: "Play" }).getAttribute("aria-pressed")).toBe("false");
 });
+
+it("explains a replay stopped by a rules change instead of announcing a result", () => {
+  const replay = { ...buildReplay(), stoppedAtRulesChange: true };
+  expect(validateReplay(structuredClone(replay))).toBe(true);
+  expect(validateReplay({ ...structuredClone(replay), stoppedAtRulesChange: "yes" })).toBe(false);
+  Object.defineProperty(HTMLElement.prototype, "getAnimations", { configurable: true, value: () => [] });
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  render(
+    <I18nProvider>
+      <ReplayPlayer replay={replay} onClose={vi.fn<() => void>()} />
+    </I18nProvider>,
+  );
+  expect(screen.getByRole("note").textContent).toContain("older card rules");
+  fireEvent.click(screen.getByRole("button", { name: "Go to end" }));
+  expect(screen.queryByText("Victory")).toBeNull();
+  expect(screen.queryByText("Your opponent surrendered.")).toBeNull();
+  expect(screen.queryByText("Winner: Player 0")).toBeNull();
+});

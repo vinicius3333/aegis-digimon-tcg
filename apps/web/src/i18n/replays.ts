@@ -41,6 +41,8 @@ export const replayEn = {
   "replay.preparing": "Preparing replay…",
   "replay.unavailable": "This game exceeded the recording limit; its replay is unavailable.",
   "replay.loading": "Opening replay…",
+  "replay.stoppedAtRulesChange":
+    "This match was played under older card rules, so the replay stops at the point where today's rules would change it. The real match continued.",
   "replay.error.invalid": "This file is not a valid, complete Aegis replay.",
   "replay.error.version": "This replay uses a format this version of Aegis cannot open.",
   "replay.error.size": "Choose a non-empty replay file up to 32 MB, with expanded contents up to 128 MB.",
@@ -186,6 +188,8 @@ export const replayPtBR: Record<keyof typeof replayEn, string> = {
   "replay.preparing": "Preparando replay…",
   "replay.unavailable": "Esta partida excedeu o limite de gravação; o replay está indisponível.",
   "replay.loading": "Abrindo replay…",
+  "replay.stoppedAtRulesChange":
+    "Esta partida foi jogada com regras de cartas mais antigas, então o replay para no ponto em que as regras atuais o mudariam. A partida real continuou.",
   "replay.error.invalid": "Este arquivo não é um replay válido e completo do Aegis.",
   "replay.error.version": "Este replay usa um formato que esta versão do Aegis não consegue abrir.",
   "replay.error.size": "Escolha um arquivo de replay não vazio de até 32 MB, com conteúdo descomprimido de até 128 MB.",
@@ -332,6 +336,8 @@ export const replayEs: Record<keyof typeof replayEn, string> = {
   "replay.preparing": "Preparando replay…",
   "replay.unavailable": "Esta partida superó el límite de grabación; su replay no está disponible.",
   "replay.loading": "Abriendo replay…",
+  "replay.stoppedAtRulesChange":
+    "Esta partida se jugó con reglas de cartas anteriores, así que la repetición se detiene en el punto en que las reglas actuales la cambiarían. La partida real continuó.",
   "replay.error.invalid": "Este archivo no es un replay válido y completo de Aegis.",
   "replay.error.version": "Este replay usa un formato que esta versión de Aegis no puede abrir.",
   "replay.error.size":
@@ -482,6 +488,8 @@ export const replayIt: Record<keyof typeof replayEn, string> = {
   "replay.preparing": "Preparazione replay…",
   "replay.unavailable": "Questa partita ha superato il limite di registrazione; il replay non è disponibile.",
   "replay.loading": "Apertura replay…",
+  "replay.stoppedAtRulesChange":
+    "Questa partita è stata giocata con regole delle carte precedenti, quindi il replay si ferma nel punto in cui le regole attuali lo cambierebbero. La partita reale è continuata.",
   "replay.error.invalid": "Questo file non è un replay Aegis valido e completo.",
   "replay.error.version": "Questo replay usa un formato che questa versione di Aegis non può aprire.",
   "replay.error.size": "Scegli un file di replay non vuoto fino a 32 MB, con contenuto decompresso fino a 128 MB.",

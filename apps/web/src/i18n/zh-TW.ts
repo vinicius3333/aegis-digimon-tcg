@@ -407,6 +407,8 @@ const interfaceMessages = {
   "replay.preparing": "正在準備重播…",
   "replay.unavailable": "該對局超出了錄製上限，無法重播。",
   "replay.loading": "正在開啟重播…",
+  "replay.stoppedAtRulesChange":
+    "本場對戰使用舊版卡牌規則進行，因此重播會在現行規則將改變局面之處停止。實際對戰之後仍在繼續。",
   "replay.error.invalid": "該檔案不是有效、完整的 Aegis 重播。",
   "replay.error.version": "此重播使用此版本的 Aegis 無法開啟的格式。",
   "replay.error.size": "請選擇不超過 32 MB 且解壓縮後內容不超過 128 MB 的非空重播檔案。",

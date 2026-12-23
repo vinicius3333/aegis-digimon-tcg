@@ -29,6 +29,11 @@ for (const theme of ["light", "dark"] as const) {
       await expect(row).toHaveAttribute("data-lanes", "stacked");
       await expect(row.getByRole("group")).toHaveCount(2);
     }
+    await page.setViewportSize({ width: 412, height: 804 });
+    for (const row of await rows.all()) {
+      await expect(row).toHaveAttribute("data-lanes", "stacked");
+      await expect(row.getByRole("group")).toHaveCount(2);
+    }
     await page.setViewportSize({ width: 704, height: 932 });
     for (const row of await rows.all()) {
       await expect(row).toHaveAttribute("data-lanes", "stacked");

@@ -1,5 +1,41 @@
 [
   {
+    "version": "1.99.0-beta",
+    "releasedAt": "2026-12-22",
+    "summaryKey": "releases.1.99.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.99.0-beta.feature.lucemon"
+      },
+      {
+        "textKey": "releases.1.99.0-beta.feature.reportReplays"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.99.0-beta.fix.assembly"
+      },
+      {
+        "textKey": "releases.1.99.0-beta.fix.battle"
+      },
+      {
+        "textKey": "releases.1.99.0-beta.fix.ogudomon"
+      },
+      {
+        "textKey": "releases.1.99.0-beta.fix.lanes"
+      },
+      {
+        "textKey": "releases.1.99.0-beta.fix.savedReplays"
+      },
+      {
+        "textKey": "releases.1.99.0-beta.fix.failedAction"
+      },
+      {
+        "textKey": "releases.1.99.0-beta.fix.browsers"
+      }
+    ]
+  },
+  {
     "version": "1.98.0-beta",
     "releasedAt": "2026-12-22",
     "summaryKey": "releases.1.98.0-beta.summary",

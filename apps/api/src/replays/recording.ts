@@ -141,7 +141,7 @@ export function recordingState(state: GameState): GameState {
 /** Only shared, broadcast events enter here. Resyncs and rejections are excluded by the room. */
 export function recordingEvents(events: readonly SequencedServerEvent[]): SequencedServerEvent[] {
   return events
-    .filter((event) => event.kind !== "finalReveal")
+    .filter((event) => event.kind !== "finalReveal" && event.kind !== "actionRejected")
     .map((event) => structuredClone(event.kind === "counterWindowOpened" ? { ...event, eligibleCounters: [] } : event));
 }
 

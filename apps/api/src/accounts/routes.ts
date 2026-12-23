@@ -73,7 +73,7 @@ import { FeedbackStore } from "../bugs/FeedbackStore.js";
 import { installBugReportRoutes } from "#api/bugs/routes";
 import { ForumStore } from "#api/bugs/ForumStore";
 import { installForumRoutes } from "#api/bugs/installForumRoutes";
-import { createForumReplayCache } from "#api/bugs/createForumReplayCache";
+import { createReportPlaybackLoader } from "#api/bugs/createReportPlaybackLoader";
 import { renderForumReplay } from "#api/bugs/renderForumReplay";
 import { ForumBoard } from "@aegis/shared/feedback/ForumBoard";
 import { ReplayCapturer } from "#api/bugs/replayCapture";
@@ -194,12 +194,14 @@ export function installAccountRoutes(
   // Feedback is stored locally, with an optional copy in GitHub. A report filed from a match also
   // keeps a private copy of the match's input record (see bugs/replayCapture).
   const feedback = new FeedbackStore(store);
+  const loadPlayback = createReportPlaybackLoader({ store: feedback, render: renderForumReplay });
   installBugReportRoutes({
     app,
     store: feedback,
     tracker: bugTracker,
     session: sessionFromRequest,
     replayCapture,
+    preparePlayback: loadPlayback,
   });
   installForumRoutes({
     app,
@@ -207,8 +209,7 @@ export function installAccountRoutes(
     store: new ForumStore(store, ForumBoard.BUGS.value),
     session: sessionFromRequest,
     replays: {
-      load: (id) => feedback.replay(id),
-      render: createForumReplayCache(renderForumReplay),
+      playback: loadPlayback,
       file: (id) => feedback.replayFile(id),
     },
   });

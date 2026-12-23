@@ -159,6 +159,7 @@
   color: var(--ds-text);
 }
 .replay-player__heading,
+.replay-player__notice,
 .replay-player__tools,
 .replay-recording-trigger,
 .replay-controls {
@@ -167,6 +168,7 @@
     visibility 300ms;
 }
 .replay-player[data-idle] .replay-player__heading,
+.replay-player[data-idle] .replay-player__notice,
 .replay-player[data-idle] .replay-player__tools,
 .replay-player[data-idle] .replay-recording-trigger,
 .replay-player[data-idle] .replay-controls {
@@ -209,6 +211,24 @@
   border-radius: 12px;
   background: var(--ds-sheet);
   box-shadow: 0 4px 24px rgb(0 0 0 / 10%);
+}
+.replay-player__notice {
+  position: absolute;
+  z-index: 2;
+  top: max(68px, calc(env(safe-area-inset-top) + 56px));
+  left: 50%;
+  width: min(520px, calc(100% - 24px));
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--ds-line);
+  border-radius: 12px;
+  background: var(--ds-sheet);
+  color: var(--ds-text);
+  box-shadow: 0 4px 24px rgb(0 0 0 / 10%);
+  font-size: 13px;
+  line-height: 1.45;
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 .replay-player__heading h1 {
   font-family: var(--ds-font-display);
