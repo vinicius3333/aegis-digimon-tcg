@@ -1,4 +1,64 @@
 {
+  "releases.1.99.0-beta.summary": {
+    "en": "This update adds Lucemon from EX14, keeps the replays of bug reports as they were played and fixes several bugs.",
+    "pt-BR": "Esta atualização adiciona Lucemon do EX14, mantém os replays dos relatos de bug como foram jogados e corrige vários bugs.",
+    "es": "Esta actualización añade a Lucemon de EX14, conserva las repeticiones de los informes de errores tal como se jugaron y corrige varios errores.",
+    "it": "Questo aggiornamento aggiunge Lucemon di EX14, conserva i replay delle segnalazioni di bug come sono stati giocati e corregge diversi bug."
+  },
+  "releases.1.99.0-beta.feature.lucemon": {
+    "en": "Lucemon (EX14-020) is now playable.",
+    "pt-BR": "Lucemon (EX14-020) já está disponível para jogar.",
+    "es": "Ya puedes jugar a Lucemon (EX14-020).",
+    "it": "Lucemon (EX14-020) è ora disponibile."
+  },
+  "releases.1.99.0-beta.feature.reportReplays": {
+    "en": "The replay of a new bug report stays as it was played, even if a card changes later. If an older replay no longer matches the current rules, it stops at that point and tells you why.",
+    "pt-BR": "O replay de um novo relato de bug continua como foi jogado, mesmo que uma carta mude depois. Se um replay antigo não combina mais com as regras atuais, ele para nesse ponto e explica o motivo.",
+    "es": "La repetición de un nuevo informe de error se conserva tal como se jugó, aunque una carta cambie después. Si una repetición antigua ya no coincide con las reglas actuales, se detiene en ese punto y explica el motivo.",
+    "it": "Il replay di una nuova segnalazione di bug resta come è stato giocato, anche se una carta cambia in seguito. Se un vecchio replay non corrisponde più alle regole attuali, si ferma in quel punto e spiega il motivo."
+  },
+  "releases.1.99.0-beta.fix.assembly": {
+    "en": "When an effect plays a card, Assembly is offered only if your trash has a complete valid set of materials.",
+    "pt-BR": "Quando um efeito joga uma carta, o Assembly só é oferecido se o seu descarte tiver um conjunto completo e válido de materiais.",
+    "es": "Cuando un efecto juega una carta, Assembly solo se ofrece si tu descarte tiene un conjunto completo y válido de materiales.",
+    "it": "Quando un effetto gioca una carta, Assembly viene proposto solo se i tuoi scarti contengono un insieme completo e valido di materiali."
+  },
+  "releases.1.99.0-beta.fix.battle": {
+    "en": "After you accept an effect that says a Digimon may battle, you can still decline when you choose the target.",
+    "pt-BR": "Depois de aceitar um efeito que diz que um Digimon pode batalhar, você ainda pode desistir na hora de escolher o alvo.",
+    "es": "Después de aceptar un efecto que permite que un Digimon combata, todavía puedes rechazarlo al elegir el objetivo.",
+    "it": "Dopo aver accettato un effetto che permette a un Digimon di combattere, puoi ancora rinunciare quando scegli il bersaglio."
+  },
+  "releases.1.99.0-beta.fix.ogudomon": {
+    "en": "Ogudomon (EX14-077) now highlights only the color effect that is resolving.",
+    "pt-BR": "Ogudomon (EX14-077) agora destaca apenas o efeito de cor que está sendo resolvido.",
+    "es": "Ogudomon (EX14-077) ahora resalta solo el efecto de color que se está resolviendo.",
+    "it": "Ogudomon (EX14-077) ora evidenzia solo l’effetto di colore in risoluzione."
+  },
+  "releases.1.99.0-beta.fix.lanes": {
+    "en": "On short phone screens, the battle area keeps two rows when you choose that layout.",
+    "pt-BR": "Em telas de celular mais baixas, a área de batalha mantém duas fileiras quando você escolhe esse layout.",
+    "es": "En pantallas de móvil más bajas, el área de batalla mantiene dos filas cuando eliges ese diseño.",
+    "it": "Sugli schermi di telefono più bassi, l’area di battaglia mantiene due file quando scegli quella disposizione."
+  },
+  "releases.1.99.0-beta.fix.savedReplays": {
+    "en": "Your saved replays load again without reloading the page after the browser closes their storage.",
+    "pt-BR": "Seus replays salvos voltam a carregar sem recarregar a página depois que o navegador fecha o armazenamento deles.",
+    "es": "Tus repeticiones guardadas vuelven a cargarse sin recargar la página después de que el navegador cierre su almacenamiento.",
+    "it": "I tuoi replay salvati si caricano di nuovo senza ricaricare la pagina dopo che il browser ne chiude l’archivio."
+  },
+  "releases.1.99.0-beta.fix.failedAction": {
+    "en": "The replay of a match in which an action failed can now be opened.",
+    "pt-BR": "O replay de uma partida em que uma ação falhou agora pode ser aberto.",
+    "es": "Ahora se puede abrir la repetición de una partida en la que falló una acción.",
+    "it": "Ora è possibile aprire il replay di una partita in cui un’azione non è riuscita."
+  },
+  "releases.1.99.0-beta.fix.browsers": {
+    "en": "The game now opens in browsers that lack a text feature it used to require.",
+    "pt-BR": "O jogo agora abre em navegadores que não têm um recurso de texto que antes era obrigatório.",
+    "es": "El juego ahora se abre en navegadores que carecen de una función de texto que antes era obligatoria.",
+    "it": "Il gioco ora si apre nei browser privi di una funzione di testo che prima era obbligatoria."
+  },
   "releases.1.98.0-beta.summary": {
     "en": "This update adds the EX14 Belphemon line, shows connection problems during a match and fixes bugs that players reported.",
     "pt-BR": "Esta atualização adiciona a linha de Belphemon do EX14, mostra problemas de conexão durante a partida e corrige bugs relatados pelos jogadores.",
