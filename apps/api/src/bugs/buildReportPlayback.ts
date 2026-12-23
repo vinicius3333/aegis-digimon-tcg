@@ -13,7 +13,9 @@ export async function buildReportPlayback({ record }: Params): Promise<ReportPla
   if (!divergence) {
     return { file: new Uint8Array(complete.file), matchesRecording: true };
   }
-  const cut = await exportPlayerReplay(anonymous, { until: divergence.index });
+  const foundAtInput = divergence.kind === "intent-result" || divergence.kind === "threw";
+  const until = foundAtInput ? divergence.index : divergence.index - 1;
+  const cut = await exportPlayerReplay(anonymous, { until });
   const replay = JSON.parse(gunzipSync(cut.file).toString("utf8")) as MatchReplay;
   const file = gzipSync(JSON.stringify({ ...replay, stoppedAtRulesChange: true } satisfies MatchReplay));
   return { file: new Uint8Array(file), matchesRecording: false };

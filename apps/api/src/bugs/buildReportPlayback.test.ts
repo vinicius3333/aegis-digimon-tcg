@@ -30,6 +30,9 @@ it("stops the playback where the current rules no longer match the recording", a
   expect(cutReplay.frames.length).toBeGreaterThan(1);
   expect(cutReplay.frames.length).toBeLessThan(completeReplay.frames.length);
   expect(decodeReplayFrames(cutReplay.frames).at(-1)!.state.gameOver).toBe(true);
+  expect(decodeReplayFrames(cutReplay.frames).at(-2)!.state.stateVersion).toBeLessThanOrEqual(
+    record.inputs[changedAt - 1]!.stateVersion,
+  );
   expect(
     decodeReplayFrames(cutReplay.frames)
       .slice(0, -1)
