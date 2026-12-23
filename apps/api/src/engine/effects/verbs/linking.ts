@@ -1,3 +1,4 @@
+import { emitEffectTargetsSelected } from "#api/engine/effects/verbs/emitEffectTargetsSelected";
 import { locateMoveOrigins } from "#api/engine/effects/verbs/locateMoveOrigins";
 import { groupCardsByOrigin } from "#api/engine/effects/verbs/groupCardsByOrigin";
 import { CardMovePosition } from "@aegis/shared/protocol/CardMovePosition";
@@ -132,6 +133,7 @@ export function createLinkingVerbs(pc: PrimitivesContext) {
           return false;
         if (isRestricted(permanentId, "leaveBattleAreaExceptByDeletion")) return false;
         const cause = "byEffect" as const;
+        emitEffectTargetsSelected({ pc, permanentIds: [permanentId] });
         const prevented = await engine.consultLeavePrevention?.([permanentId], cause, effectSeat, { isBounce: true });
         if (prevented?.has(permanentId)) return false;
         const extracted = extractPermanentAt(owner, idx)!;

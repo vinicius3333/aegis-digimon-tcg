@@ -29,6 +29,7 @@ function digiXrosDecisionContext(
     activeSelectionContext: undefined,
     activeTargetFate: undefined,
     affectedPermanentIds: undefined,
+    leaveCause: undefined,
     payingCostDepth: 0,
   };
 }

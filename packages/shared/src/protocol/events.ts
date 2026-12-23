@@ -1,6 +1,7 @@
 import type { CounterChoice } from "#shared/protocol/CounterChoice";
 import type { SingleHandCostBenefit } from "#shared/protocol/SingleHandCostBenefit";
 import { CardMovePosition } from "#shared/protocol/CardMovePosition";
+import type { LeaveCause } from "#shared/protocol/LeaveCause";
 import type { DecisionEffectSummary } from "#shared/protocol/DecisionEffectSummary";
 import type { DecisionSelectionGoal } from "#shared/protocol/DecisionSelectionGoal";
 import type { Seat } from "../schema/enums.js";
@@ -836,6 +837,7 @@ export interface DecisionRequest {
     targetFate?: TargetFate;
     /** Public board permanents already selected by the effect that opened this follow-up decision. */
     affectedPermanentIds?: string[];
+    leaveCause?: LeaveCause;
     /** Client-translated prompt text; `digivolveHost` asks which card an effect digivolves, `armorPurge` asks whether to trash the top card to prevent a deletion. */
     promptKey?: "activateBlitz" | "armorPurge" | "attackAlreadyResolving" | "digivolveHost" | "linkRecipient";
     linkCard?: { cardId: string; position: number; total: number };

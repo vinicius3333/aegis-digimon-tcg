@@ -1,3 +1,4 @@
+import { emitEffectTargetsSelected } from "#api/engine/effects/verbs/emitEffectTargetsSelected";
 import {
   CardKind,
   Permanent,
@@ -162,10 +163,11 @@ export function createSharedHelpers(pc: PrimitivesContext) {
           !isRestricted(permId, "leaveBattleAreaExceptByDeletion"))
       );
     });
-    if (!engine.consultLeavePrevention) return instanceIds;
     for (const [instanceId] of [...permByInstance]) {
       if (!instanceIds.includes(instanceId)) permByInstance.delete(instanceId);
     }
+    emitEffectTargetsSelected({ pc, permanentIds: [...permByInstance.values()] });
+    if (!engine.consultLeavePrevention) return instanceIds;
     if (permByInstance.size === 0) return instanceIds;
     const prevented = await engine.consultLeavePrevention(
       [...permByInstance.values()],

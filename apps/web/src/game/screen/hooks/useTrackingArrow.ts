@@ -4,6 +4,7 @@ import { clipToBox, type ArrowBox } from "../../arrowGeometry";
 import {
   createAttackArrowTracker,
   effectTargetArrow,
+  leaveCauseArrow,
   type ArrowEndpoint,
   type TrackingArrow,
 } from "../../trackingArrow";
@@ -86,6 +87,7 @@ export function useTrackingArrow({
         decision?.sourcePermanentId ??
         (decision?.sourceCardId ? attackerCardIds.get(decision.sourceCardId) : undefined),
     }) ??
+    leaveCauseArrow({ decision, viewerSeat }) ??
     (effectSelection
       ? {
           kind: "effect" as const,

@@ -1,3 +1,4 @@
+import { getEffectOrigin } from "#api/engine/effects/getEffectOrigin";
 import { bumpEngineMutationClock } from "#api/engine/mutationClock/bumpEngineMutationClock";
 import { EngineRuntimeObjectKind } from "#api/engine/snapshot/context/EngineRuntimeObjectKind";
 import type { RuntimeReferenceRegistry } from "#api/engine/snapshot/RuntimeReferenceRegistry";
@@ -789,7 +790,12 @@ export class SubTriggerRegistry {
         // provenance (for example, a Tamer's PlaceUnder must publish byEffectSeat).
         const sourceKinds = effectProvenanceKinds(ctx, { isLinked: sub.isLinkedSource });
         ctx.effectSourceKinds = sourceKinds;
-        ctx.fx?.enterEffectResolution?.(ctx.source.ownerSeat, sourceKinds, ctx.source.permanent?.()?.permanentId);
+        ctx.fx?.enterEffectResolution?.(
+          ctx.source.ownerSeat,
+          sourceKinds,
+          ctx.source.permanent?.()?.permanentId,
+          getEffectOrigin(ctx),
+        );
         try {
           await sub.run(ctx);
         } finally {

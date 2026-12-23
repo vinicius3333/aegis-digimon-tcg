@@ -1,3 +1,4 @@
+import type { LeaveCause } from "@aegis/shared/protocol/LeaveCause";
 import type { Seat } from "@aegis/shared";
 import type { DecisionSelectionGoal } from "@aegis/shared/protocol/DecisionSelectionGoal";
 import type { GameEngine } from "#api/engine/GameEngine";
@@ -11,11 +12,22 @@ type CardSelectionParams = {
   source: { sourceCardId: string; sourceInstanceId: string; sourcePermanentId: string };
   selectionGoal?: DecisionSelectionGoal;
   declinesCost?: boolean;
+  leaveCause?: LeaveCause;
 };
 
 export async function requestCardSelection(
   engine: GameEngine,
-  { seat, candidateInstanceIds, min, max, promptText, source, selectionGoal, declinesCost }: CardSelectionParams,
+  {
+    seat,
+    candidateInstanceIds,
+    min,
+    max,
+    promptText,
+    source,
+    selectionGoal,
+    declinesCost,
+    leaveCause,
+  }: CardSelectionParams,
 ): Promise<string[]> {
   const response = await engine.decisions.request({
     seat,
@@ -29,6 +41,7 @@ export async function requestCardSelection(
       ...(selectionGoal === undefined ? {} : { selectionGoal }),
       ...(declinesCost === true ? { declinesCost } : {}),
       affectedPermanentIds: [source.sourcePermanentId],
+      ...(leaveCause === undefined ? {} : { leaveCause }),
     },
   });
   return response.kind === "selectCards" ? response.instanceIds : [];

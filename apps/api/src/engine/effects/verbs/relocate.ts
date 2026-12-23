@@ -10,6 +10,7 @@ import {
 } from "../../state/access.js";
 import type { Primitives } from "../EffectContext.js";
 
+import { emitEffectTargetsSelected } from "#api/engine/effects/verbs/emitEffectTargetsSelected";
 import type { PrimitivesContext } from "./context.js";
 
 /**
@@ -123,6 +124,7 @@ export function createRelocateVerbs(pc: PrimitivesContext) {
     if (sourceInBattle !== undefined) {
       const resolvingSeat = effectSeatStack.at(-1) ?? source.controllerSeat;
       const cause = "byEffect" as const;
+      emitEffectTargetsSelected({ pc, permanentIds: [sourcePermanentId] });
       const prevented = await engine.consultLeavePrevention?.([sourcePermanentId], cause, resolvingSeat, {
         isBounce: true,
       });
@@ -202,6 +204,7 @@ export function createRelocateVerbs(pc: PrimitivesContext) {
           access.permanentById(id) !== undefined &&
           !isRestricted(id, "leaveBattleAreaExceptByDeletion"),
       );
+    emitEffectTargetsSelected({ pc, permanentIds: sourceIds });
     // The stack order is a placement choice, not an order of leave events. Consult
     // every impending leave while all sources (including Leopardmon) are still live.
     const prevented = await engine.consultLeavePrevention?.(
@@ -300,6 +303,7 @@ export function createRelocateVerbs(pc: PrimitivesContext) {
     );
     if (battleSourceIds.length > 0) {
       const resolvingSeat = effectSeatStack.at(-1) ?? sources.find((source) => source !== undefined)!.controllerSeat;
+      emitEffectTargetsSelected({ pc, permanentIds: battleSourceIds });
       const prevented = await engine.consultLeavePrevention?.(battleSourceIds, "byEffect", resolvingSeat, {
         isBounce: true,
       });

@@ -313,6 +313,10 @@ export async function engineConsultLeavePrevention(
     holdTriggered?: boolean;
   },
 ): Promise<Set<string>> {
+  const leaveCause =
+    cause === "byEffect" && opts?.playerAction !== true && opts?.isDigiXros !== true
+      ? engine.primitives.getResolvingLeaveCause?.()
+      : undefined;
   // Immediate reactions must observe the rebuilt continuous registry, never its
   // clear-before-refill interval during an overlapping effect-resolution flow.
   await engine.recomputeContinuousEffects();
@@ -320,6 +324,7 @@ export async function engineConsultLeavePrevention(
   const prevented = await consultLeavePrevention(
     {
       subTriggers: engine.subTriggers,
+      ...(leaveCause === undefined ? {} : { leaveCause }),
       resolveInsteadBody: async (replacement, ctx, body) => {
         const host = ctx.source.permanent();
         const announced = {
@@ -460,6 +465,7 @@ export async function engineConsultLeavePrevention(
               declinesCost,
               promptText,
               source,
+              leaveCause,
               selectionGoal: DecisionSelectionGoal.PROTECT.value,
             }),
           trash: (hostPermanentId, instanceIds, provenance) =>
@@ -487,6 +493,7 @@ export async function engineConsultLeavePrevention(
                 max: 1,
                 promptText,
                 source,
+                leaveCause,
                 selectionGoal: DecisionSelectionGoal.PROTECT.value,
               })
             )[0],
@@ -519,6 +526,7 @@ export async function engineConsultLeavePrevention(
                   timing: "Static",
                   effectText: source.effectText,
                   ...(affectedPermanentIds.length > 0 ? { affectedPermanentIds: [...affectedPermanentIds] } : {}),
+                  ...(leaveCause === undefined ? {} : { leaveCause }),
                 },
               });
               return response.kind === "selectCards" ? response.instanceIds : [];
@@ -575,7 +583,7 @@ export async function engineConsultLeavePrevention(
           ...(sourceCardId === undefined ? {} : { paidCardId: sourceCardId }),
         });
       },
-      orderReplacements: async (replacements, seat) => {
+      orderReplacements: async (replacements, seat, leavingPermanentId) => {
         // Each row has to name the card whose printed clause it is. A would-leave
         // replacement usually lives in the INHERITED box of a digivolution card, so the
         // permanent's top card is the wrong answer: it names a Digimon the clause is not
@@ -618,6 +626,8 @@ export async function engineConsultLeavePrevention(
             acceptsResolutionPlan: true,
             acceptsIndexedResolutionPlan: true,
             triggerIsOptional: keyed.map(({ replacement }) => effectTextMayAskYesNo(replacement.description)),
+            affectedPermanentIds: [leavingPermanentId],
+            ...(leaveCause === undefined ? {} : { leaveCause }),
           },
         });
         if (response.kind !== "orderTriggers" || response.order.length === 0) return { order: replacements };
