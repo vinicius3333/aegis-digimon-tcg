@@ -18,7 +18,6 @@ const startDigivolve = {
   into: trashTitan,
   from: ["trash"],
   payCost: true,
-  useAlternateCost: true,
   costDelta: -2,
   optional: true,
   condition: { kind: "zoneCount", seat: "mine", zone: "hand", op: "lte", value: 5 },
@@ -41,7 +40,6 @@ const inheritedDigivolve = {
   },
   from: ["trash"],
   payCost: true,
-  useAlternateCost: true,
   costDelta: -1,
   optional: true,
 } satisfies Action;

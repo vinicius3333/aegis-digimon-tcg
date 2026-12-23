@@ -33,7 +33,6 @@ describe("BT26-066 Salamon", () => {
               kind: "Digivolve",
               from: ["trash"],
               payCost: true,
-              useAlternateCost: true,
               costDelta: -2,
               optional: true,
               condition: { kind: "zoneCount", seat: "mine", zone: "hand", op: "lte", value: 5 },
@@ -52,7 +51,6 @@ describe("BT26-066 Salamon", () => {
                   kind: "Digivolve",
                   from: ["trash"],
                   payCost: true,
-                  useAlternateCost: true,
                   costDelta: -1,
                   optional: true,
                   target: expect.objectContaining({

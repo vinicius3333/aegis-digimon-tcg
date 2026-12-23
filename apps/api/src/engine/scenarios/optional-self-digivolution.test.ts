@@ -49,6 +49,16 @@ describe("optional self digivolution", () => {
           response: { kind: "selectCards", instanceIds: [s.inst("shaman").instanceId] },
         }),
       ).toEqual({ ok: true });
+      await settle(() => s.state.pendingDecision?.kind === "chooseOption");
+      const cost = s.decisions.at(-1)!.req;
+      expect(cost.options?.digivolveCostChoice).toMatchObject({ costs: [4, 3], costDelta: -1 });
+      expect(
+        s.engine.applyIntent(0, {
+          type: "respondDecision",
+          decisionId: cost.decisionId,
+          response: { kind: "chooseOption", optionIndex: 1 },
+        }),
+      ).toEqual({ ok: true });
       await settle(() => s.perm("host").topCard.cardId === "BT24-014" && s.state.pendingDecision === undefined);
       expect(s.state.memory).toBe(4);
       expect(s.perm("host").stack.map((card) => card.cardId)).toEqual(["BT24-003", "BT24-033", "P-194"]);

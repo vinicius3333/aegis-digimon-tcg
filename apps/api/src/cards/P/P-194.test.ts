@@ -115,7 +115,7 @@ describe("P-194 Aegiomon — KB Q&A rulings", () => {
           ],
         },
       },
-      { autoAcceptOptional: true, autoSelectCards: true, preferInstanceIds: preferred },
+      { autoAcceptOptional: true, autoSelectCards: true, preferOptionIndex: 1, preferInstanceIds: preferred },
     );
     preferred.push(s.inst("shaman").instanceId);
     s.state.memory = 5;

@@ -64,7 +64,7 @@ describe("BT20-015 Hisyaryumon", () => {
         },
         1: { security: ["BT1-010", "BT1-010", "BT1-010"] },
       },
-      { autoAcceptOptional: true, autoSelectCards: true },
+      { autoAcceptOptional: true, autoSelectCards: true, preferOptionIndex: 1 },
     );
     s.state.memory = 3;
     expect(
@@ -216,7 +216,7 @@ describe("BT20-015 Hisyaryumon", () => {
         },
         1: { security: ["BT1-010", "BT1-010", "BT1-010"], deck: ["BT20-010"], hand: ["BT20-010"] },
       },
-      { autoAcceptOptional: true, autoSelectCards: true },
+      { autoAcceptOptional: true, autoSelectCards: true, preferOptionIndex: 1 },
     );
     s.state.memory = 3;
     const ownTurn = s.engine.runOneTurn();
