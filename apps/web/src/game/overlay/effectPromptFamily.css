@@ -156,8 +156,7 @@
     min-height: 28px;
   }
 }
-.leave-cause-note,
-.decision-overlay__note {
+.leave-cause-note {
   display: flex;
   flex-wrap: wrap;
   column-gap: var(--ds-space-2);

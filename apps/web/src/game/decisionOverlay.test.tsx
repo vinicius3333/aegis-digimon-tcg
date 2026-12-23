@@ -1237,35 +1237,6 @@ it("distinguishes duplicate card candidates accessibly while preserving unique n
   expect(translator("pt-BR")("overlay.cardCopy", { index: 2, total: 3 })).toBe("cópia 2 de 3");
 });
 
-it.each([
-  { promptKey: "skipLosesOtherCard" as const, shown: 1 },
-  { promptKey: undefined, shown: 0 },
-])("warns before a skipped search pick loses another card: $promptKey", ({ promptKey, shown }) => {
-  render(
-    <I18nProvider>
-      <DecisionOverlay
-        request={{
-          decisionId: "shared-search-card",
-          seat: 0,
-          kind: "selectCards",
-          promptText: "Elizamon",
-          sourceCardId: "BT21-008",
-          options: { candidateInstanceIds: ["shared"], min: 0, max: 1, promptKey },
-        }}
-        sourceCardId="BT21-008"
-        candidates={[
-          { instanceId: "shared", cardId: "BT24-008" },
-          { instanceId: "owen", cardId: "BT21-081", selectable: false },
-        ]}
-        picks={[]}
-        onTogglePick={vi.fn<(instanceId: string) => void>()}
-        onRespond={vi.fn<(response: DecisionResponse) => void>()}
-      />
-    </I18nProvider>,
-  );
-  expect(screen.queryAllByText(/you must take it there and you get no other card/)).toHaveLength(shown);
-});
-
 describe("connection error action", () => {
   it("shows an explicit way back to the lobby and invokes it", () => {
     const onAction = vi.fn<() => void>();

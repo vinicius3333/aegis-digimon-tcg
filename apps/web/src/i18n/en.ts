@@ -1509,8 +1509,6 @@ export const en = {
   "overlay.linkRecipientPrompt": "Choose the Digimon to link {card} to ({position} of {total}).",
   "overlay.armorPurgePrompt": "Use ＜Armor Purge＞?",
   "overlay.attackAlreadyResolving": "Another attack cannot start while this attack is resolving.",
-  "overlay.skipLosesOtherCard":
-    "This card also fits the next choice. If you don't take it now, you must take it there and you get no other card.",
   "overlay.deckTop": "Top of the deck",
   "overlay.deckBottom": "Bottom of the deck",
   "overlay.digivolutionCardsTop": "Top of the digivolution cards",

@@ -527,9 +527,6 @@ export function DecisionOverlay({
                 {isOptional && request.options?.promptKey === "attackAlreadyResolving" && sourceEffectText ? (
                   <p className="decision-overlay__effect-text">{specificPrompt}</p>
                 ) : null}
-                {request.options?.promptKey === "skipLosesOtherCard" ? (
-                  <p className="decision-overlay__note">{t("overlay.skipLosesOtherCard")}</p>
-                ) : null}
               </div>
               {onChangeSourceHost ? (
                 <Button size="sm" variant="ghost" icon={Icons.ArrowLeft} onClick={onChangeSourceHost}>

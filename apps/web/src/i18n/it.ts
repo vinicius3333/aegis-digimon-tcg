@@ -1672,8 +1672,6 @@ const interfaceMessages = {
   "overlay.linkRecipientPrompt": "Scegli il Digimon a cui collegare {card} ({position} di {total}).",
   "overlay.armorPurgePrompt": "Usare ＜Armor Purge＞?",
   "overlay.attackAlreadyResolving": "Non puoi iniziare un altro attacco mentre questo attacco è in corso.",
-  "overlay.skipLosesOtherCard":
-    "Questa carta va bene anche per la scelta successiva. Se non la prendi ora, dovrai prenderla lì e non otterrai nessun'altra carta.",
   "overlay.deckTop": "Cima del mazzo",
   "overlay.deckBottom": "Fondo del mazzo",
   "overlay.digivolutionCardsTop": "Cima delle carte di digievoluzione",

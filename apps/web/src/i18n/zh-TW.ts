@@ -1701,7 +1701,6 @@ const interfaceMessages = {
   "overlay.linkRecipientPrompt": "選擇要連結{card}的數碼寶貝（{position}/{total}）。",
   "overlay.armorPurgePrompt": "使用＜裝甲解除＞？",
   "overlay.attackAlreadyResolving": "本次攻擊結算完畢前，無法開始另一次攻擊。",
-  "overlay.skipLosesOtherCard": "這張卡也符合下一次選擇的條件。如果現在不選，下一次必須選擇它，並且無法獲得其他卡。",
   "overlay.deckTop": "卡組頂部",
   "overlay.deckBottom": "卡組底部",
   "overlay.digivolutionCardsTop": "進化源頂部",

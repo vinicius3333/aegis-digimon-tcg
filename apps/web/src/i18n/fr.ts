@@ -1803,8 +1803,6 @@ const interfaceMessages = {
   "overlay.linkRecipientPrompt": "Choisissez le Digimon auquel lier {card} ({position} sur {total}).",
   "overlay.armorPurgePrompt": "Utiliser ＜Purge d'armure＞ ?",
   "overlay.attackAlreadyResolving": "Une autre attaque ne peut pas commencer pendant la résolution de cette attaque.",
-  "overlay.skipLosesOtherCard":
-    "Cette carte convient aussi au choix suivant. Si vous ne la prenez pas maintenant, vous devrez la prendre à ce moment-là et vous n'obtiendrez aucune autre carte.",
   "overlay.deckTop": "Dessus du deck",
   "overlay.deckBottom": "Dessous du deck",
   "overlay.digivolutionCardsTop": "Dessus des cartes de digivolution",
