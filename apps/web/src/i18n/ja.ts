@@ -422,6 +422,8 @@ const interfaceMessages = {
   "replay.preparing": "リプレイを準備しています…",
   "replay.unavailable": "この対戦は記録の上限を超えたため、リプレイを利用できません。",
   "replay.loading": "リプレイを開いています…",
+  "replay.stoppedAtRulesChange":
+    "この対戦は以前のカードルールで行われました。現在のルールでは展開が変わるため、リプレイはその時点で停止します。実際の対戦はその後も続きました。",
   "replay.error.invalid": "このファイルは有効で完全なAegisのリプレイではありません。",
   "replay.error.version": "このリプレイは、このバージョンのAegisでは開けない形式を使用しています。",
   "replay.error.size": "32 MB以下で、展開後の内容が128 MB以下の、空でないリプレイファイルを選択してください。",

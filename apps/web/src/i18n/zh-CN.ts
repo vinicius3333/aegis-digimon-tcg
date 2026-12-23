@@ -408,6 +408,8 @@ const interfaceMessages = {
   "replay.preparing": "正在准备回放…",
   "replay.unavailable": "这局超过录制上限，无法提供回放。",
   "replay.loading": "正在打开回放…",
+  "replay.stoppedAtRulesChange":
+    "本场对战使用旧版卡牌规则进行，因此回放会在现行规则将改变局面之处停止。实际对战之后仍在继续。",
   "replay.error.invalid": "此文件不是有效且完整的 Aegis 回放。",
   "replay.error.version": "当前 Aegis 版本无法打开此回放格式。",
   "replay.error.size": "请选择非空且不超过 32 MB 的回放文件，解压后的内容不超过 128 MB。",

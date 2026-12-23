@@ -427,6 +427,8 @@ const interfaceMessages = {
   "replay.preparing": "Préparation du replay…",
   "replay.unavailable": "Cette partie a dépassé la limite d'enregistrement ; son replay est indisponible.",
   "replay.loading": "Ouverture du replay…",
+  "replay.stoppedAtRulesChange":
+    "Cette partie a été jouée avec d'anciennes règles de cartes. Le replay s'arrête donc là où les règles actuelles le modifieraient. La vraie partie a continué.",
   "replay.error.invalid": "Ce fichier n'est pas un replay Aegis complet et valide.",
   "replay.error.version": "Ce replay utilise un format que cette version d'Aegis ne peut pas ouvrir.",
   "replay.error.size":

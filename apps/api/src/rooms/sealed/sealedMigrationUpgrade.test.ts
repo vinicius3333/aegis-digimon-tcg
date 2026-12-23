@@ -63,6 +63,7 @@ for (const missing of [null, "058-optional-ranked-region"]) {
         ...(missing ? ["058-optional-ranked-region"] : []),
         "076-sealed-tournaments",
         "077-public-profile-customization",
+        "078-feedback-replay-playback",
       ]);
       expect(
         (

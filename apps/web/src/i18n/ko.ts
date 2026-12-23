@@ -421,6 +421,8 @@ const interfaceMessages = {
   "replay.preparing": "리플레이 준비 중…",
   "replay.unavailable": "이 대전은 기록 한도를 초과하여 리플레이를 볼 수 없습니다.",
   "replay.loading": "리플레이 여는 중…",
+  "replay.stoppedAtRulesChange":
+    "이 대전은 이전 카드 규칙으로 진행되었습니다. 현재 규칙에서 결과가 달라지는 지점에서 리플레이가 멈춥니다. 실제 대전은 계속되었습니다.",
   "replay.error.invalid": "올바르고 완전한 Aegis 리플레이 파일이 아닙니다.",
   "replay.error.version": "이 리플레이는 이 Aegis 버전에서 열 수 없는 형식을 사용합니다.",
   "replay.error.size": "32MB 이하이고 압축 해제한 내용이 128MB 이하인, 비어 있지 않은 리플레이 파일을 선택하세요.",
