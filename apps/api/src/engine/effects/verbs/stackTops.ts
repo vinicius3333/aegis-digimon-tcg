@@ -3,6 +3,7 @@ import { applyOverflow, insertCard, popFromStack, setTopCard, unshiftOnStack } f
 import type { Primitives } from "../EffectContext.js";
 import { ownerSeatOfLoose, removeLooseInstance } from "../verbs/looseInstances.js";
 
+import { emitEffectTargetsSelected } from "#api/engine/effects/verbs/emitEffectTargetsSelected";
 import type { PrimitivesContext } from "./context.js";
 
 /**
@@ -32,6 +33,7 @@ export function createStackTopsVerbs(pc: PrimitivesContext) {
     if (opts?.byEffectSeat !== undefined && continuous.stackTrashLocked(permanentId)) {
       if (opts.byEffectSeat !== permanent.controllerSeat) return [];
     }
+    emitEffectTargetsSelected({ pc, permanentIds: [permanentId] });
     const controllerSeat = permanent.controllerSeat;
     const moved: CardInstance[] = [];
     const sequenceId = engine.recomputeContinuousDerivedEffects

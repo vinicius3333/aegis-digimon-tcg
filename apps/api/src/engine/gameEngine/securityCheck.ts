@@ -312,7 +312,10 @@ export async function resolveSecurityEffect(
         ...(engine.securityCheckDepth > 0 ? { duringSecurityCheck: true } : {}),
       });
     });
-    ctx.fx.enterEffectResolution?.(source.ownerSeat, securityEffectSourceKinds);
+    ctx.fx.enterEffectResolution?.(source.ownerSeat, securityEffectSourceKinds, undefined, {
+      sourceCardId: source.cardId,
+      timing: "Security",
+    });
     try {
       await withPendingPoolDrain(engine, true, () => effect.resolve(ctx));
     } finally {

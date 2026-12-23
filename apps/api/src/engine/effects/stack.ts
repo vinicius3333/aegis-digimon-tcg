@@ -1,3 +1,4 @@
+import { getEffectOrigin } from "#api/engine/effects/getEffectOrigin";
 import type { RuntimeCallbackRegistry } from "#api/engine/snapshot/RuntimeCallbackRegistry";
 import { EngineRuntimeCallbackKind } from "#api/engine/snapshot/context/EngineRuntimeCallbackKind";
 import { TimingWindowState } from "#api/engine/effects/resolution/TimingWindowState";
@@ -736,7 +737,7 @@ async function resolveOne(
   const countsUse = timing !== EffectTiming.None;
   if (countsUse) env.tracker.register(source.instanceId, effect.effectKey);
   let completed = false;
-  ctx.fx.enterEffectResolution?.(source.ownerSeat, sourceKinds, source.permanent()?.permanentId);
+  ctx.fx.enterEffectResolution?.(source.ownerSeat, sourceKinds, source.permanent()?.permanentId, getEffectOrigin(ctx));
   try {
     await effect.resolve(ctx);
     completed = true;

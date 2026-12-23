@@ -1934,7 +1934,7 @@
         "instanceId": "s1-c08775956da891da4bc830a2701230da3106fdd1cc4a8263945e9cc84dcf203a",
         "permanentId": "perm-7"
       },
-      "engineEvents": 182,
+      "engineEvents": 183,
       "stateVersion": 133
     },
     {
@@ -1949,7 +1949,7 @@
         },
         "decisionId": "dec-39"
       },
-      "engineEvents": 187,
+      "engineEvents": 188,
       "stateVersion": 135
     },
     {
@@ -1959,7 +1959,7 @@
       "intent": {
         "type": "hatchEgg"
       },
-      "engineEvents": 194,
+      "engineEvents": 195,
       "stateVersion": 142
     },
     {
@@ -1973,7 +1973,7 @@
         "useAlternateCost": true,
         "alternateRequirementIndex": 1
       },
-      "engineEvents": 197,
+      "engineEvents": 198,
       "stateVersion": 144
     },
     {
@@ -1987,7 +1987,7 @@
         "useAlternateCost": true,
         "alternateRequirementIndex": 1
       },
-      "engineEvents": 200,
+      "engineEvents": 201,
       "stateVersion": 146
     },
     {
@@ -1998,7 +1998,7 @@
         "type": "playCard",
         "instanceId": "s0-7052e5cbf74c19ae34b180eabd7bce4fddd32943fba06bdd55af68205568a244"
       },
-      "engineEvents": 205,
+      "engineEvents": 206,
       "stateVersion": 148
     },
     {
@@ -2015,7 +2015,7 @@
         },
         "decisionId": "dec-40"
       },
-      "engineEvents": 209,
+      "engineEvents": 210,
       "stateVersion": 149
     },
     {
@@ -2030,7 +2030,7 @@
         },
         "decisionId": "dec-41"
       },
-      "engineEvents": 210,
+      "engineEvents": 211,
       "stateVersion": 150
     },
     {
@@ -2045,7 +2045,7 @@
         },
         "decisionId": "dec-42"
       },
-      "engineEvents": 215,
+      "engineEvents": 216,
       "stateVersion": 151
     },
     {
@@ -2060,7 +2060,7 @@
         },
         "decisionId": "dec-43"
       },
-      "engineEvents": 218,
+      "engineEvents": 219,
       "stateVersion": 154
     },
     {
@@ -2075,7 +2075,7 @@
         },
         "decisionId": "dec-44"
       },
-      "engineEvents": 218,
+      "engineEvents": 219,
       "stateVersion": 154
     },
     {
@@ -2090,7 +2090,7 @@
         },
         "decisionId": "dec-45"
       },
-      "engineEvents": 218,
+      "engineEvents": 219,
       "stateVersion": 154
     },
     {
@@ -2105,7 +2105,7 @@
         },
         "decisionId": "dec-46"
       },
-      "engineEvents": 219,
+      "engineEvents": 220,
       "stateVersion": 155
     },
     {
@@ -2124,7 +2124,7 @@
         },
         "decisionId": "dec-47"
       },
-      "engineEvents": 219,
+      "engineEvents": 220,
       "stateVersion": 155
     },
     {

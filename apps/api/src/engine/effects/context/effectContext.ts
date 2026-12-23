@@ -1,3 +1,4 @@
+import type { LeaveCause } from "@aegis/shared/protocol/LeaveCause";
 import type { SingleHandCostBenefit } from "@aegis/shared/protocol/SingleHandCostBenefit";
 import type { Action, ActivateForeignEffectOverrides, CardInstance, Seat, TargetFate } from "@aegis/shared";
 import type { CardSource } from "../CardSource.js";
@@ -92,6 +93,7 @@ export interface EffectContext {
   activeTargetFate?: TargetFate;
   /** Public board targets whose pending removal caused a nested prevention decision. Display-only. */
   affectedPermanentIds?: readonly string[];
+  leaveCause?: LeaveCause;
   /** The selected permanent will become the attacker; it is not a target of the source card. */
   activeSelectionContext?: "attackSource";
   /**
