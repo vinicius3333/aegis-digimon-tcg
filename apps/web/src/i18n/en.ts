@@ -1481,6 +1481,8 @@ export const en = {
   "overlay.chooseEffectPrompt": "Choose an effect",
   "overlay.chooseCardOrderPrompt": "Choose the card order",
   "overlay.useEffectPrompt": "Use this effect?",
+  "overlay.leaveCause": "In response to {effect}.",
+  "overlay.leaveCauseProtected": "Already protected from this effect.",
   "overlay.choiceRevealedCards": "Revealed cards",
   "overlay.choiceHandCards": "Card in question",
   "overlay.cardToPlay": "Card to play",

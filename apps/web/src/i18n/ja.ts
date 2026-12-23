@@ -1738,6 +1738,8 @@ const interfaceMessages = {
   "overlay.chooseEffectPrompt": "効果を選んでください",
   "overlay.chooseCardOrderPrompt": "カードの順番を選んでください",
   "overlay.useEffectPrompt": "この効果を使用しますか？",
+  "overlay.leaveCause": "{effect}への対応です。",
+  "overlay.leaveCauseProtected": "この効果からはすでに守られています。",
   "overlay.choiceRevealedCards": "公開されたカード",
   "overlay.choiceHandCards": "対象のカード",
   "overlay.cardToPlay": "登場させるカード",

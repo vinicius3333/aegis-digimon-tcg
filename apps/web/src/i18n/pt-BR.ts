@@ -1490,6 +1490,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   "overlay.chooseEffectPrompt": "Escolha um efeito",
   "overlay.chooseCardOrderPrompt": "Ordenar cartas",
   "overlay.useEffectPrompt": "Usar este efeito?",
+  "overlay.leaveCause": "Em resposta a {effect}.",
+  "overlay.leaveCauseProtected": "Já protegido deste efeito.",
   "overlay.choiceRevealedCards": "Cartas reveladas",
   "overlay.choiceHandCards": "Carta em questão",
   "overlay.cardToPlay": "Carta a ser jogada",
