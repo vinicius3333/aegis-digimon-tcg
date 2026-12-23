@@ -1775,6 +1775,8 @@ const interfaceMessages = {
   "overlay.linkRecipientPrompt": "Pilih Digimon yang akan menerima link {card} ({position} dari {total}).",
   "overlay.armorPurgePrompt": "Gunakan ＜Armor Purge＞?",
   "overlay.attackAlreadyResolving": "Serangan lain tidak dapat dimulai saat serangan ini sedang diproses.",
+  "overlay.skipLosesOtherCard":
+    "Kartu ini juga cocok untuk pilihan berikutnya. Jika tidak diambil sekarang, Anda harus mengambilnya di sana dan tidak mendapat kartu lain.",
   "overlay.deckTop": "Bagian atas deck",
   "overlay.deckBottom": "Bagian bawah deck",
   "overlay.digivolutionCardsTop": "Bagian atas digivolution card",

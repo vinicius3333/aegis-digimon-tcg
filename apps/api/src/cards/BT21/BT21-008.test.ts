@@ -53,6 +53,45 @@ describe("BT21-008 Elizamon", () => {
     expect(compiled.residual).toEqual([]);
   });
 
+  it.each([
+    { third: "BT21-081", promptKey: "skipLosesOtherCard" },
+    { third: "BT1-009", promptKey: undefined },
+  ])(
+    "warns that skipping the shared card loses $third only when it could also be added",
+    async ({ third, promptKey }) => {
+      const s = setupEngine({
+        0: {
+          hand: [{ card: "BT21-008", as: "elizamon" }],
+          deck: [
+            { card: "BT24-008", as: "shared" },
+            { card: "P-103", as: "option" },
+            { card: third, as: "third" },
+          ],
+        },
+      });
+      s.state.memory = 10;
+      await s.ready();
+      expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("elizamon").instanceId })).toEqual({
+        ok: true,
+      });
+      await settle(() => s.state.pendingDecision !== undefined);
+      const first = s.decisions.at(-1)!.req;
+      expect(first.options).toMatchObject({ min: 0, candidateInstanceIds: [s.inst("shared").instanceId] });
+      expect(first.options?.promptKey).toBe(promptKey);
+      expect(
+        s.engine.applyIntent(0, {
+          type: "respondDecision",
+          decisionId: first.decisionId,
+          response: { kind: "selectCards", instanceIds: [] },
+        }),
+      ).toEqual({ ok: true });
+      await settle(() => s.state.pendingDecision !== undefined && s.decisions.at(-1)!.req !== first);
+      const second = s.decisions.at(-1)!.req;
+      expect(second.options).toMatchObject({ min: 1, candidateInstanceIds: [s.inst("shared").instanceId] });
+      expect(second.options?.promptKey).toBeUndefined();
+    },
+  );
+
   it("plays for 3, adds separate Reptile and LIBERATOR cards, and bottoms the rest", async () => {
     const s = setupEngine(
       {

@@ -1697,6 +1697,7 @@ const interfaceMessages = {
   "overlay.linkRecipientPrompt": "选择要链接{card}的数码宝贝（{position}/{total}）。",
   "overlay.armorPurgePrompt": "使用＜装甲解除＞？",
   "overlay.attackAlreadyResolving": "本次攻击处理中，无法开始另一次攻击。",
+  "overlay.skipLosesOtherCard": "这张卡也符合下一次选择的条件。如果现在不选，下一次必须选择它，并且无法获得其他卡。",
   "overlay.deckTop": "卡组顶",
   "overlay.deckBottom": "卡组底",
   "overlay.digivolutionCardsTop": "进化源顶部",

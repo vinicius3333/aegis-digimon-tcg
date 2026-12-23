@@ -1766,6 +1766,8 @@ const interfaceMessages = {
   "overlay.linkRecipientPrompt": "{card}をリンクするデジモンを選んでください（{position}/{total}）。",
   "overlay.armorPurgePrompt": "《アーマー解除》を使いますか？",
   "overlay.attackAlreadyResolving": "このアタックの処理中は、別のアタックを開始できません。",
+  "overlay.skipLosesOtherCard":
+    "このカードは次の選択の条件も満たします。今選ばない場合、次の選択で必ずこのカードを選ぶことになり、他のカードは手に入りません。",
   "overlay.deckTop": "デッキの一番上",
   "overlay.deckBottom": "デッキの一番下",
   "overlay.digivolutionCardsTop": "進化元の一番上",

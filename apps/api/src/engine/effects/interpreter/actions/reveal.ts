@@ -450,6 +450,7 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
     const selectionGoal = getDecisionSelectionGoal({ action: { ...action, add: [spec] } });
     let matches = plan.eligible.filter((card) => !taken.has(card.instanceId));
     let minimum: number | undefined;
+    let skipLosesOtherCard = false;
     // By default each slot chooses freely from the cards that remain, and a later slot takes
     // what is left (EX9 Q4750; BT18-060 Discord 1557855696114946230). A card whose ruling says
     // otherwise opts in to holding back cards that a later mandatory slot with another
@@ -474,6 +475,7 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
         slotPlans[1]?.eligible.some((card) => card.instanceId === matches[0]!.instanceId)
       ) {
         minimum = 0;
+        skipLosesOtherCard = slotPlans[1].eligible.length > 1;
       } else if (deferredInstanceId !== undefined) {
         matches = matches.filter((card) => card.instanceId === deferredInstanceId);
         minimum = 1;
@@ -537,6 +539,7 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
         min: minimum ?? (spec.optional || spec.upTo ? 0 : Math.min(want, matches.length)),
         max: want,
         differentColors: requireDifferentColors,
+        ...(skipLosesOtherCard ? { promptKey: "skipLosesOtherCard" } : {}),
       });
       chosen = matches.filter((c) => ids.includes(c.instanceId));
     }

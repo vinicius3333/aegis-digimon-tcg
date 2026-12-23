@@ -270,7 +270,7 @@ function buildSeatScopedApi(
         digiXrosMaterialLimits?: { candidateInstanceIds: string[]; max: number }[];
         /** Paid source cards that will enter trash before this DigiXros is placed. */
         digiXrosRuleTrashInstanceIds?: string[];
-        promptKey?: "armorPurge";
+        promptKey?: "armorPurge" | "skipLosesOtherCard";
       },
     ): Promise<string[]> {
       const min = pickMinimum(ctx, opts.min, opts.max);

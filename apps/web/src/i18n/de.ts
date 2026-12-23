@@ -1811,6 +1811,8 @@ const interfaceMessages = {
   "overlay.linkRecipientPrompt": "Wählen Sie das Digimon, mit dem {card} verlinkt wird ({position} von {total}).",
   "overlay.armorPurgePrompt": "＜Armor Purge＞ einsetzen?",
   "overlay.attackAlreadyResolving": "Solange dieser Angriff abgehandelt wird, kann kein weiterer Angriff beginnen.",
+  "overlay.skipLosesOtherCard":
+    "Diese Karte passt auch zur nächsten Auswahl. Wenn Sie sie jetzt nicht nehmen, müssen Sie sie dort nehmen und erhalten keine weitere Karte.",
   "overlay.deckTop": "Oben auf dem Deck",
   "overlay.deckBottom": "Unten im Deck",
   "overlay.digivolutionCardsTop": "Oben auf die Digitationskarten",

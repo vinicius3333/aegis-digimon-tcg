@@ -1749,6 +1749,8 @@ const interfaceMessages = {
   "overlay.linkRecipientPrompt": "{card}을(를) 링크할 디지몬을 선택하세요 ({position}/{total}).",
   "overlay.armorPurgePrompt": "≪아머 해제≫를 사용하시겠습니까?",
   "overlay.attackAlreadyResolving": "이 어택을 처리하는 동안에는 다른 어택을 시작할 수 없습니다.",
+  "overlay.skipLosesOtherCard":
+    "이 카드는 다음 선택의 조건도 충족합니다. 지금 선택하지 않으면 다음 선택에서 반드시 이 카드를 선택해야 하며, 다른 카드는 얻을 수 없습니다.",
   "overlay.deckTop": "덱 맨 위",
   "overlay.deckBottom": "덱 맨 아래",
   "overlay.digivolutionCardsTop": "진화원 맨 위",

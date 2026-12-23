@@ -1500,6 +1500,8 @@ export const es: Record<keyof typeof en, string> = {
   "overlay.linkRecipientPrompt": "Elige el Digimon al que vincular {card} ({position} de {total}).",
   "overlay.armorPurgePrompt": "¿Usar ＜Armor Purge＞?",
   "overlay.attackAlreadyResolving": "No se puede iniciar otro ataque mientras se resuelve este ataque.",
+  "overlay.skipLosesOtherCard":
+    "Esta carta también sirve para la siguiente elección. Si no la tomas ahora, tendrás que tomarla allí y no obtendrás ninguna otra carta.",
   "overlay.deckTop": "Parte superior del deck",
   "overlay.deckBottom": "Parte inferior del deck",
   "overlay.digivolutionCardsTop": "Parte superior de las cartas de digievolución",
