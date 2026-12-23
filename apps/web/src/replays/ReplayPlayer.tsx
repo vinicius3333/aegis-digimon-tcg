@@ -188,9 +188,20 @@ export function ReplayPlayer({
     [replay, cursor.index],
   );
   const getCardName = useTranslatedCardName();
+  const decisionsByFrame = useMemo(
+    () => buildReplayDecisionLogEntries({ replay, getCardName, t }),
+    [replay, getCardName, t],
+  );
   const decisionLogEntries = useMemo(
-    () => buildReplayDecisionLogEntries({ replay, through: cursor.index, getCardName, t }),
-    [replay, cursor.index, getCardName, t],
+    () => decisionsByFrame.slice(0, cursor.index + 1).flat(),
+    [decisionsByFrame, cursor.index],
+  );
+  const decisionLines = useMemo(
+    () =>
+      decisionsByFrame.map((entries) =>
+        entries.map(({ text, list }) => (list ? `${text} ${list.items.map((item) => item.text).join(", ")}` : text)),
+      ),
+    [decisionsByFrame],
   );
   const events = useMemo(() => presentedFrames.flatMap((entry) => entry.events), [presentedFrames]);
   const snapshotStart = Math.min(Math.max(0, cursor.index - 39), Math.max(0, cursor.from - 1));
@@ -470,7 +481,7 @@ export function ReplayPlayer({
               <ReplayLogCopyButton
                 lines={labels.map(
                   (label, index) =>
-                    `${index + 1}. ${t("replay.turn")} ${replay.frames[index]!.state.turnCount} · ${label}`,
+                    `${index + 1}. ${t("replay.turn")} ${replay.frames[index]!.state.turnCount} · ${[...decisionLines[index]!, label].join(" · ")}`,
                 )}
               />
               <Button
@@ -497,6 +508,11 @@ export function ReplayPlayer({
                       <small>
                         {t("replay.turn")} {replay.frames[index]!.state.turnCount}
                       </small>
+                      {decisionLines[index]!.map((line, position) => (
+                        <span key={position} className="replay-history__decision">
+                          {line}
+                        </span>
+                      ))}
                       <span>{label}</span>
                       {frameLines[index]?.effect ? <LogEffectTags effect={frameLines[index].effect} /> : null}
                     </span>

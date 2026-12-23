@@ -298,6 +298,36 @@ it("copies the action history as plain text", async () => {
   expect(screen.getByText("Copied!")).toBeTruthy();
 });
 
+it("shows and copies what each player chose in the action history", async () => {
+  const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined);
+  vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+  const replay = buildReplay();
+  const visibleCards = [
+    { instanceId: "siriusmon", cardId: "EX12-018" },
+    { instanceId: "metalgarurumon", cardId: "EX12-035" },
+  ];
+  replay.frames[1]!.decisions = [["siriusmon"], ["siriusmon", "metalgarurumon"]].map((instanceIds) => ({
+    request: {
+      decisionId: instanceIds.join(),
+      seat: 1,
+      kind: "chooseTargets",
+      promptText: "Delete a Digimon",
+      options: { visibleCards },
+    },
+    response: { kind: "chooseTargets", instanceIds },
+  }));
+  renderPlayer(replay);
+
+  fireEvent.click(screen.getByRole("button", { name: "Show action history" }));
+  const one = "Player 1 · Delete a Digimon → Chose: Siriusmon";
+  expect(screen.getByText(one)).toBeTruthy();
+  expect(screen.getByText(`${one}, MetalGarurumon`)).toBeTruthy();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Copy action history" }));
+  });
+  expect(writeText.mock.calls[0]![0].split("\n")[1]).toContain(`${one} · ${one}, MetalGarurumon · `);
+});
+
 it("reports a failed action history copy", async () => {
   vi.stubGlobal("navigator", {
     ...navigator,

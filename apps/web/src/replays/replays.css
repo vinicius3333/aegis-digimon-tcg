@@ -349,6 +349,9 @@
   gap: 5px;
   line-height: 1.4;
 }
+.replay-history__decision {
+  color: var(--ds-text-2);
+}
 .replay-history button:hover {
   background: var(--ds-paper);
 }
