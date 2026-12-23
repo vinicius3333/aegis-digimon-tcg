@@ -15,6 +15,8 @@ export function attachPendingTargetOutcomes(pending: PendingTargetOutcome[], eve
   if (targetOutcomes.length === 0) {
     return event;
   }
-  pending.splice(0, pending.length, ...pending.filter((entry) => !isFromEvent(entry)));
+  const remaining = pending.filter((entry) => !isFromEvent(entry));
+  pending.length = 0;
+  pending.push(...remaining);
   return { ...event, targetOutcomes };
 }
