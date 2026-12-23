@@ -184,6 +184,7 @@ export interface TrashAction extends ActionBase {
    * `dpCeilingModifier` or `RepeatPerCount` can scale by it (CAP-E12/E13, BT20-077).
    */
   trackCount?: string;
+  trackSecurityCount?: string;
   /** Bind the trashed instance ids for a later condition or action in this resolution. */
   bindResultAs?: string;
   /**
