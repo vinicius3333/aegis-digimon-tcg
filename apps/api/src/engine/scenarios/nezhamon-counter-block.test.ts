@@ -57,7 +57,10 @@ describe("Nezhamon Counter and block arena scenario", () => {
 
     expect(s.engine.applyIntent(0, { type: "declareBlock", blockerPermanentId: HAKUBAMON })).toEqual({ ok: true });
     await settleAcrossTimers(() => !observe(s.engine).isAttacking() && s.state.pendingDecision === undefined);
-    expect(s.events.find((event) => event.kind === "blocked")).toMatchObject({ blockerPermanentId: HAKUBAMON });
+    expect(s.events.find((event) => event.kind === "blocked")).toMatchObject({
+      blockerPermanentId: HAKUBAMON,
+      blockerCardId: expect.any(String),
+    });
     // ＜Piercing＞ checks one security after Nezhamon deletes the blocker in battle.
     expect(s.state.players[0]!.security).toHaveLength(4);
     const defenderIds = s.state.players[0]!.battleArea.map((permanent) => permanent.permanentId);

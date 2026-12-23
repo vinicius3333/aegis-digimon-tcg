@@ -362,6 +362,102 @@ it("names each Digimon an effect changed the DP of", () => {
   expect(log[0]?.cardIds).toEqual(["ST22-10", "BT26-033", "BT25-057"]);
 });
 
+it.each([
+  {
+    leaveCause: { sourceCardId: "EX13-023", sourcePermanentId: "perm-2" },
+    outcome: "Alphamon (EX13-060) #4 was protected from UlforceVeedramon (EX13-023) #2's effect",
+    cardIds: ["EX13-057", "EX13-060", "EX13-023"],
+  },
+  {
+    leaveCause: undefined,
+    outcome: "Alphamon (EX13-060) #4 was protected",
+    cardIds: ["EX13-057", "EX13-060"],
+  },
+])("says which Digimon a protection kept in play: $outcome", ({ leaveCause, outcome, cardIds }) => {
+  const [line] = buildMatchLog(
+    [
+      {
+        kind: "effectResolved",
+        seat: 1,
+        sourceCardId: "EX13-057",
+        effectKey: "EX13-057/protect",
+        description: "",
+        protection: { permanents: [{ permanentId: "perm-4", cardId: "EX13-060" }], leaveCause },
+      },
+    ],
+    0,
+    new Map(),
+    translator("en"),
+  );
+  expect(line?.text).toBe(`Grademon (EX13-057)'s effect resolved. ${outcome}`);
+  expect(line?.cardIds).toEqual(cardIds);
+});
+
+const GRADEMON_RESOLVED = {
+  kind: "effectResolved",
+  seat: 1,
+  sourceCardId: "EX13-057",
+  effectKey: "EX13-057/effect",
+  description: "",
+} as const;
+const ALPHAMON = { permanentId: "perm-4", cardId: "EX13-060" };
+
+it.each<{ event: ServerEvent; text: string | undefined }>([
+  {
+    event: { ...GRADEMON_RESOLVED, dpChanges: [{ ...ALPHAMON, delta: -3000, isPrevented: true }] },
+    text: "Grademon (EX13-057)'s effect resolved. Alphamon (EX13-060) #4 is protected from -3000 DP",
+  },
+  {
+    event: {
+      ...GRADEMON_RESOLVED,
+      targetOutcomes: [
+        { ...ALPHAMON, kind: "protected" },
+        { ...ALPHAMON, kind: "protected" },
+      ],
+    },
+    text: "Grademon (EX13-057)'s effect resolved. Alphamon (EX13-060) #4 is protected, so this had no effect on it",
+  },
+  {
+    event: {
+      ...GRADEMON_RESOLVED,
+      targetOutcomes: [
+        { ...ALPHAMON, kind: "keyword", keyword: "SecurityAttack", amount: 1 },
+        { ...ALPHAMON, kind: "restriction", restriction: "attack" },
+        { ...ALPHAMON, kind: "restriction", restriction: "beSuspended" },
+        { ...ALPHAMON, kind: "restriction", restriction: "cantBeBlocked" },
+      ],
+    },
+    text: "Grademon (EX13-057)'s effect resolved. Alphamon (EX13-060) #4 gains ＜Security Attack +1＞. Alphamon (EX13-060) #4: Can't attack. Alphamon (EX13-060) #4: Can't suspend. Alphamon (EX13-060) #4 was affected",
+  },
+  {
+    event: { kind: "effectOptionChosen", seat: 1, sourceCardId: "EX13-057", clause: "Delete 1 Digimon." },
+    text: "Grademon (EX13-057): chose “Delete 1 Digimon.”",
+  },
+  {
+    event: { kind: "blocked", blockerPermanentId: "perm-4", blockerCardId: "EX13-060" },
+    text: "Alphamon (EX13-060) #4 blocked the attack",
+  },
+  { event: { kind: "blocked", blockerPermanentId: "perm-4" }, text: "Attack was blocked" },
+  {
+    event: {
+      kind: "allianceResolved",
+      permanentId: "perm-2",
+      cardId: "EX13-057",
+      allyPermanentId: "perm-4",
+      allyCardId: "EX13-060",
+    },
+    text: "＜Alliance＞: Alphamon (EX13-060) #4 suspended to support Grademon (EX13-057) #2",
+  },
+  { event: { kind: "allianceResolved", permanentId: "perm-2" }, text: undefined },
+  {
+    event: { ...ALPHAMON, kind: "deletionPrevented", keyword: "Detach", seat: 1 },
+    text: "＜Detach＞ kept Alphamon (EX13-060) #4 in the battle area",
+  },
+  { event: { ...ALPHAMON, kind: "deletionPrevented", keyword: "Delay", seat: 1 }, text: undefined },
+])("records what an effect or combat keyword did: $text", ({ event, text }) => {
+  expect(buildMatchLog([event], 0, new Map(), translator("en"))[0]?.text).toBe(text);
+});
+
 it("names only publicly revealed materials placed face down under a Tamer", () => {
   const placement: ServerEvent = {
     kind: "cardsMoved",

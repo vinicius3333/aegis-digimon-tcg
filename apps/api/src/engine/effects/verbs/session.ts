@@ -1,3 +1,5 @@
+import { noteTargetOutcome } from "#api/engine/effects/verbs/noteTargetOutcome";
+import { EffectTargetOutcomeKind } from "@aegis/shared/protocol/EffectTargetOutcomeKind";
 import type { Primitives } from "../EffectContext.js";
 
 import type { PrimitivesContext } from "./context.js";
@@ -38,8 +40,11 @@ export function createSessionVerbs(pc: PrimitivesContext) {
       ...announced,
       ...(effect.activatedBy !== undefined ? { activatedBy: effect.activatedBy } : {}),
     });
-    return () => engine.emit({ kind: "effectResolved", ...announced });
+    return (protection) =>
+      engine.emit({ kind: "effectResolved", ...announced, ...(protection === undefined ? {} : { protection }) });
   };
+  const noteProtectedTarget: Primitives["noteProtectedTarget"] = (permanentId) =>
+    noteTargetOutcome({ pc, permanentId, result: { kind: EffectTargetOutcomeKind.PROTECTED.value } });
   const announceEffectOption: Primitives["announceEffectOption"] = (ctx, clause) => {
     engine.emit({
       kind: "effectOptionChosen",
@@ -115,6 +120,7 @@ export function createSessionVerbs(pc: PrimitivesContext) {
 
   return {
     announceEffect,
+    noteProtectedTarget,
     announceEffectOption,
     announceEffectClauseAdvanced,
     enterEffectResolution,

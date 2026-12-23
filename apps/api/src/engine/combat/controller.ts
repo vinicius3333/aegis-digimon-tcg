@@ -945,9 +945,20 @@ export class CombatController {
     if (allyPermanentId !== undefined && !decision.eligibleAllyIds.has(allyPermanentId)) return false;
     this.allianceDecision = undefined;
     this.clearMirroredWindow("alliance");
-    this.hooks.emit({ kind: "allianceResolved", permanentId: decision.permanentId });
+    this.emitAllianceResolved(decision.permanentId, allyPermanentId);
     decision.resolve(allyPermanentId ?? null);
     return true;
+  }
+
+  private emitAllianceResolved(permanentId: string, allyPermanentId?: string): void {
+    const cardId = this.access.permanentById(permanentId)?.topCard?.cardId;
+    const allyCardId =
+      allyPermanentId === undefined ? undefined : this.access.permanentById(allyPermanentId)?.topCard?.cardId;
+    this.hooks.emit({
+      kind: "allianceResolved",
+      permanentId,
+      ...(cardId === undefined || allyCardId === undefined ? {} : { cardId, allyPermanentId, allyCardId }),
+    });
   }
 
   /**
@@ -1212,10 +1223,12 @@ export class CombatController {
     // No eligible ally left when this instance resolves: the keyword simply does nothing.
     // Prompting an empty choice would be a decision with one answer.
     if (allyIds.length === 0) return;
+    const presetAllyId = presetAnswer === true && allyIds.length === 1 ? allyIds[0]! : undefined;
+    if (presetAllyId !== undefined) {
+      this.emitAllianceResolved(attacker.permanentId, presetAllyId);
+    }
     const allyId =
-      presetAnswer === true && allyIds.length === 1
-        ? allyIds[0]!
-        : await this.runAllianceDecision(attacker.controllerSeat, attacker.permanentId, allyIds);
+      presetAllyId ?? (await this.runAllianceDecision(attacker.controllerSeat, attacker.permanentId, allyIds));
     if (this.access.game.gameOver || allyId === null) return;
     const ally = this.access.permanentById(allyId);
     if (ally === undefined) return;
@@ -1348,7 +1361,11 @@ export class CombatController {
 
   private async switchDefenderToBlocker(attacker: Permanent, blocker: Permanent): Promise<void> {
     const blockerSuspended = this.suspendInCombat(blocker);
-    this.hooks.emit({ kind: "blocked", blockerPermanentId: blocker.permanentId });
+    this.hooks.emit({
+      kind: "blocked",
+      blockerPermanentId: blocker.permanentId,
+      blockerCardId: blocker.topCard.cardId,
+    });
     await this.hooks.fireBlockTiming({
       attackerPermanentId: attacker.permanentId,
       blockerPermanentId: blocker.permanentId,

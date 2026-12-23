@@ -1,3 +1,5 @@
+import { noteTargetOutcome } from "#api/engine/effects/verbs/noteTargetOutcome";
+import { EffectTargetOutcomeKind } from "@aegis/shared/protocol/EffectTargetOutcomeKind";
 import { GameRulesPolicy } from "@aegis/shared/sealed/GameRulesPolicy";
 import {
   CardKind,
@@ -71,6 +73,15 @@ export function createGrantsVerbs(pc: PrimitivesContext) {
       opts?.continuous === true || (duration === EffectDuration.Permanent && continuousOpt() !== undefined);
     if (!isContinuousGrant) {
       emitEffectTargetsSelected({ pc, permanentIds: [permanentId] });
+      noteTargetOutcome({
+        pc,
+        permanentId,
+        result: {
+          kind: EffectTargetOutcomeKind.KEYWORD.value,
+          keyword,
+          ...(amount === undefined ? {} : { amount }),
+        },
+      });
     }
     continuous.addKeywordGrant(permanentId, keyword, durationForTarget(permanentId, duration), amount, continuousOpts);
   };

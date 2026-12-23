@@ -72,6 +72,9 @@ describe("Detach departure lifecycle", () => {
     );
     expect(s.state.players[1]!.battleArea.map(({ permanentId }) => permanentId)).toContain(targetId);
     expect(s.perm("target").linked).toHaveLength(0);
+    expect(s.events.filter((event) => event.kind === "deletionPrevented")).toEqual([
+      expect.objectContaining({ keyword: "Detach", permanentId: targetId, cardId: "BT26-019" }),
+    ]);
     expect(s.state.players[1]!.trash.map(({ instanceId }) => instanceId)).toContain(linkId);
     expect(s.state.players[1]!.hand).toHaveLength(0);
     expect(s.state.players[1]!.deck).toHaveLength(0);

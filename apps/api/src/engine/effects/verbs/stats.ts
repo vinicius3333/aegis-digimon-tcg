@@ -35,6 +35,7 @@ export function createStatsVerbs(pc: PrimitivesContext) {
     if (oneShot) {
       emitEffectTargetsSelected({ pc, permanentIds: [permanentId] });
     }
+    const previousDP = before.currentDP;
     ledger.addDpModifier(state, permanentId, delta, durationForTarget(permanentId, duration), {
       byOpponentEffect,
       ...(opts?.continuous === undefined ? continuousOpt() : { continuous: opts.continuous }),
@@ -48,7 +49,12 @@ export function createStatsVerbs(pc: PrimitivesContext) {
       ...(opts?.skipsCurrentOpponentTurnEnd === true ? { skipsCurrentOpponentTurnEnd: true } : {}),
     });
     if (oneShot && delta !== 0) {
-      engine.noteDpChange?.({ permanentId, cardId: before.topCard.cardId, delta });
+      engine.noteDpChange?.({
+        permanentId,
+        cardId: before.topCard.cardId,
+        delta,
+        ...(before.currentDP === previousDP ? { isPrevented: true } : {}),
+      });
     }
   };
 

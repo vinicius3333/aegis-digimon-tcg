@@ -1,4 +1,5 @@
 import { DecisionSelectionGoal } from "@aegis/shared/protocol/DecisionSelectionGoal";
+import type { EffectProtection } from "@aegis/shared/protocol/EffectProtection";
 import type { EffectContext } from "#api/engine/effects/context/effectContext";
 import type { ReplacementInstallPrevent } from "#api/engine/effects/context/replacements";
 import { effectProvenanceKinds } from "#api/engine/effects/effectProvenance";
@@ -13,6 +14,17 @@ import { playEffectInstances } from "#api/engine/effects/interpreter/actions/eff
 import { isCannotLeavePlayGrant } from "#api/engine/effects/interpreter/replacements/isCannotLeavePlayGrant";
 import type { LeaveReplacementInstallParams } from "#api/engine/effects/interpreter/replacements/LeaveReplacementInstallParams";
 import { runWithReplacementSource } from "#api/engine/effects/interpreter/replacements/runWithReplacementSource";
+
+function getProtection(ctx: EffectContext): EffectProtection | undefined {
+  const permanents = (ctx.affectedPermanentIds ?? []).flatMap((permanentId) => {
+    const cardId = ctx.game.permanentById(permanentId)?.topCard?.cardId;
+    return cardId === undefined ? [] : [{ permanentId, cardId }];
+  });
+  if (permanents.length === 0) {
+    return undefined;
+  }
+  return { permanents, ...(ctx.leaveCause === undefined ? {} : { leaveCause: ctx.leaveCause }) };
+}
 
 export function createPreventReplacementInstall({
   ctx,
@@ -134,7 +146,8 @@ export function createPreventReplacementInstall({
           timing: clauseProvenance.activeTiming ?? "AllTurns",
           ...(clauseProvenance.activeEffectIsInherited === true ? { isInherited: true } : {}),
         });
-        try {
+        const protection = getProtection(subCtx);
+        const applyPrevention = async (): Promise<boolean> => {
           subCtx.onActivationChosen?.();
           subCtx.oncePerTurnActivationChosen = true;
           if (action.digivolveFromTrash === true) {
@@ -208,8 +221,13 @@ export function createPreventReplacementInstall({
             return false;
           }
           return true;
+        };
+        let prevented = false;
+        try {
+          prevented = await applyPrevention();
+          return prevented;
         } finally {
-          resolveNotice?.();
+          resolveNotice?.(prevented ? protection : undefined);
         }
       }),
   };

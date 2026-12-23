@@ -79,6 +79,14 @@ it.each([true, false])(
       answerOptional(s, 1, first, accept);
       const second = await waitForProtectionPrompt(s, first.decisionId);
       expect(second.options?.leaveCause).toEqual({ ...REMOVING_EFFECT, sourcePermanentId: ulforceId });
+      const protections = s.events.flatMap((event) =>
+        event.kind === "effectResolved" && event.sourceCardId === "EX13-057" ? [event.protection] : [],
+      );
+      expect(protections).toEqual(
+        accept
+          ? [{ permanents: [{ permanentId: alphamonId, cardId: "EX13-060" }], leaveCause: first.options?.leaveCause }]
+          : [],
+      );
       answerOptional(s, 1, second, false);
       await settle(() => s.state.pendingDecision === undefined);
 
