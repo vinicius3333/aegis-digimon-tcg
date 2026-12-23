@@ -91,7 +91,7 @@
     "ui-flows": ["ui-main-actions", "simultaneous-triggers", "optional-triggers", "effect-play-routes", "ui-mechanics"]
   },
   "effectPlayRouteMatrix": {
-    "catalogSha256": "167e6e0c277cc6962dcc08f69614458157a0610abd57f093aa9f6637ea4977ea",
+    "catalogSha256": "578d68839c5249d1e7dd836c94ebc70976d1fc1fa6a9e77addbd3ef37aa29bcc",
     "sourceIndexSha256": "09c15a60598da42eda0af0f74ddd48c9896a4191c196a4ea71d312c78b9a5ac8",
     "cells": [
       {

@@ -138,6 +138,7 @@ import "#api/cards/EX14/EX14-016";
 import "#api/cards/EX14/EX14-017";
 import "#api/cards/EX14/EX14-018";
 import "#api/cards/EX14/EX14-019";
+import "#api/cards/EX14/EX14-020";
 import "#api/cards/EX14/EX14-026";
 import "#api/cards/EX14/EX14-027";
 import "#api/cards/EX14/EX14-028";
