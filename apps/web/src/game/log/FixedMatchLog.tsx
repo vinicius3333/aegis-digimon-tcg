@@ -7,6 +7,7 @@ import { CardLinkedText } from "@/game/cardLinks";
 import type { LogEntry } from "@/game/log/LogEntry";
 import type { SeatAvatars } from "@/game/log/SeatAvatars";
 import type { SeatNames } from "@/game/log/SeatNames";
+import { LogEntryList } from "@/game/log/LogEntryList";
 import { LogActorAvatar } from "@/game/log/LogActorAvatar";
 import { MemoryBadge } from "@/game/log/MemoryBadge";
 import { getLogEntrySeat } from "@/game/log/getLogEntrySeat";
@@ -63,10 +64,13 @@ export function FixedMatchLog({ entries, viewerSeat, playerNames, playerAvatars,
                 playerAvatars={playerAvatars}
                 size={16}
               />
-              <p>
-                <CardLinkedText text={entry.text} cardIds={entry.cardIds} onOpenCard={onOpenCard} />
-                {entry.memory ? <MemoryBadge memory={entry.memory} /> : null}
-              </p>
+              <div className="play-log__body">
+                <p>
+                  <CardLinkedText text={entry.text} cardIds={entry.cardIds} onOpenCard={onOpenCard} />
+                  {entry.memory ? <MemoryBadge memory={entry.memory} /> : null}
+                </p>
+                {entry.list ? <LogEntryList list={entry.list} onOpenCard={onOpenCard} /> : null}
+              </div>
             </li>
           ))}
         </ol>

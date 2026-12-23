@@ -298,6 +298,47 @@ it("copies the action history as plain text", async () => {
   expect(screen.getByText("Copied!")).toBeTruthy();
 });
 
+it("shows and copies what each player chose in the action history", async () => {
+  const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined);
+  vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+  const replay = buildReplay();
+  const visibleCards = [
+    { instanceId: "siriusmon", cardId: "EX12-018" },
+    { instanceId: "metalgarurumon", cardId: "EX12-035" },
+  ];
+  replay.frames[1]!.decisions = [["siriusmon"], ["siriusmon", "metalgarurumon"]].map((instanceIds) => ({
+    request: {
+      decisionId: instanceIds.join(),
+      seat: 1,
+      kind: "chooseTargets",
+      promptText: "Delete a Digimon",
+      options: {
+        visibleCards,
+        candidateInstanceIds: visibleCards.map(({ instanceId }) => instanceId),
+        effectText: "[On Deletion] Delete a Digimon. Then, trash a security card.",
+      },
+    },
+    response: { kind: "chooseTargets", instanceIds },
+  }));
+  renderPlayer(replay);
+
+  fireEvent.click(screen.getByRole("button", { name: "Show action history" }));
+  expect(screen.getAllByText("Delete a Digimon")).toHaveLength(2);
+  expect(screen.getAllByText("Siriusmon")).toHaveLength(2);
+  expect(screen.getAllByText("EX12-018")).toHaveLength(2);
+  expect(screen.getAllByText("EX12-035")).toHaveLength(2);
+  expect(screen.getAllByText("Player 1 chose")).toHaveLength(2);
+  expect(screen.getByText("Not chosen").nextElementSibling?.textContent).toBe("MetalGarurumonEX12-035");
+  fireEvent.click(screen.getAllByText("Player 1 chose")[0]!);
+  expect(screen.getAllByText("[On Deletion] Delete a Digimon. Then, trash a security card.")).toHaveLength(2);
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Copy action history" }));
+  });
+  expect(writeText.mock.calls[0]![0].split("\n")[1]).toContain(
+    "Player 1 · Delete a Digimon → Chose: Siriusmon (EX12-018), MetalGarurumon (EX12-035) · ",
+  );
+});
+
 it("reports a failed action history copy", async () => {
   vi.stubGlobal("navigator", {
     ...navigator,

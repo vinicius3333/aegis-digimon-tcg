@@ -1,5 +1,23 @@
 [
   {
+    "version": "1.102.0-beta",
+    "releasedAt": "2026-12-23",
+    "summaryKey": "releases.1.102.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.102.0-beta.feature.replayChoices"
+      },
+      {
+        "textKey": "releases.1.102.0-beta.feature.replayEffect"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.102.0-beta.fix.replayLog"
+      }
+    ]
+  },
+  {
     "version": "1.101.0-beta",
     "releasedAt": "2026-12-23",
     "summaryKey": "releases.1.101.0-beta.summary",

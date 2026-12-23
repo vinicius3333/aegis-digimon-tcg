@@ -25,6 +25,8 @@ it("names the card that asks a short optional question", () => {
     question: "name:EX13-018 — Digivolve",
     answer: "replay.decision.no",
     cardIds: ["EX13-018"],
+    choices: { ordered: false, items: [{ text: "replay.decision.no" }] },
+    notChosen: [],
   });
 });
 
@@ -70,6 +72,8 @@ it("names the Assembly card when no materials were chosen", () => {
     question: 'overlay.assemblyTitle {"name":"name:EX13-044"}',
     answer: "overlay.assemblyPlayWithout",
     cardIds: [],
+    choices: { ordered: false, items: [{ text: "overlay.assemblyPlayWithout" }] },
+    notChosen: [],
   });
 });
 
@@ -108,17 +112,20 @@ it("lists ordered cards one per row", () => {
     response: { kind: "orderCards", order: ["b", "a"] },
   } as unknown as ReplayDecision;
 
+  const list = {
+    ordered: true,
+    items: [
+      { cardId: "ST22-04", text: "name:ST22-04" },
+      { cardId: "LM-029", text: "name:LM-029" },
+    ],
+  };
   expect(describeReplayDecision({ decision, states: [], getCardName, t })).toEqual({
     question: "Choose the card order",
     answer: "",
     cardIds: ["ST22-04", "LM-029"],
-    list: {
-      ordered: true,
-      items: [
-        { cardId: "ST22-04", text: "name:ST22-04" },
-        { cardId: "LM-029", text: "name:LM-029" },
-      ],
-    },
+    choices: list,
+    list,
+    notChosen: [],
   });
 });
 
@@ -138,4 +145,22 @@ it("keeps a single selected card inline", () => {
 
   expect(description.answer).toBe("name:ST22-03");
   expect(description.list).toBeUndefined();
+});
+
+it("names the options that were not picked", () => {
+  const decision = {
+    request: {
+      decisionId: "d",
+      seat: 0,
+      kind: "chooseOption",
+      promptText: "Choose 1",
+      options: { choices: ["Draw 1", "Gain 1 memory", "Decline"] },
+    },
+    response: { kind: "chooseOption", optionIndex: 1 },
+  } as unknown as ReplayDecision;
+
+  expect(describeReplayDecision({ decision, states: [], getCardName, t }).notChosen).toEqual([
+    { text: "Draw 1" },
+    { text: "Decline" },
+  ]);
 });
