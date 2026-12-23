@@ -10,10 +10,12 @@ import type { PrimitivesContext } from "./context.js";
 export function createSessionVerbs(pc: PrimitivesContext) {
   const {
     engine,
+    access,
     continuous,
     effectSeatStack,
     effectSourceKindsStack,
     effectSourcePermanentIdStack,
+    effectOriginStack,
     effectTargetsEmittedStack,
   } = pc;
 
@@ -63,10 +65,16 @@ export function createSessionVerbs(pc: PrimitivesContext) {
       clause,
     });
   };
-  const enterEffectResolution: Primitives["enterEffectResolution"] = (seat, sourceKinds = [], sourcePermanentId) => {
+  const enterEffectResolution: Primitives["enterEffectResolution"] = (
+    seat,
+    sourceKinds = [],
+    sourcePermanentId,
+    origin,
+  ) => {
     effectSeatStack.push(seat);
     effectSourceKindsStack.push(sourceKinds);
     effectSourcePermanentIdStack.push(sourcePermanentId);
+    effectOriginStack.push(origin);
     effectTargetsEmittedStack.push(new Set());
     engine.beginEffectBody?.();
   };
@@ -74,8 +82,20 @@ export function createSessionVerbs(pc: PrimitivesContext) {
     effectSeatStack.pop();
     effectSourceKindsStack.pop();
     effectSourcePermanentIdStack.pop();
+    effectOriginStack.pop();
     effectTargetsEmittedStack.pop();
     engine.finishEffectBody?.();
+  };
+  const getResolvingLeaveCause: Primitives["getResolvingLeaveCause"] = () => {
+    const sourcePermanentId = effectSourcePermanentIdStack.at(-1);
+    const origin = effectOriginStack.at(-1);
+    const sourceCardId =
+      origin?.sourceCardId ??
+      (sourcePermanentId === undefined ? undefined : access.permanentById(sourcePermanentId)?.topCard?.cardId);
+    if (sourceCardId === undefined) {
+      return undefined;
+    }
+    return { ...origin, sourceCardId, ...(sourcePermanentId === undefined ? {} : { sourcePermanentId }) };
   };
   const resolvingEffectSourceKinds: Primitives["resolvingEffectSourceKinds"] = () => effectSourceKindsStack.at(-1);
   const restrictSecurityAddsFromEffect: Primitives["restrictSecurityAddsFromEffect"] = (
@@ -98,6 +118,7 @@ export function createSessionVerbs(pc: PrimitivesContext) {
     announceEffectOption,
     announceEffectClauseAdvanced,
     enterEffectResolution,
+    getResolvingLeaveCause,
     leaveEffectResolution,
     resolvingEffectSourceKinds,
     restrictSecurityAddsFromEffect,

@@ -133,8 +133,7 @@
     grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
   }
   .game-modal__panel.material-prompt.effect-prompt-family[data-prompt-surface]
-    .material-prompt__grid
-    > button
+    .material-prompt__candidate
     > :first-child {
     width: 4.5rem !important;
     max-width: 100%;

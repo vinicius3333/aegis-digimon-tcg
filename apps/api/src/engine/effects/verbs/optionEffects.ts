@@ -120,7 +120,10 @@ export function createOptionEffectsVerbs(pc: PrimitivesContext) {
       const presentation = observeEffectActivation(ctx, effect.activationDeferred === true, () => {
         engine.emit({ kind: "effectTriggered", ...announced, printedTiming: "Main" });
       });
-      ctx.fx.enterEffectResolution?.(ctx.source.ownerSeat, [CardKind.Option]);
+      ctx.fx.enterEffectResolution?.(ctx.source.ownerSeat, [CardKind.Option], undefined, {
+        sourceCardId: ctx.source.cardId,
+        timing: "Main",
+      });
       try {
         await effect.resolve(ctx);
       } finally {
@@ -219,7 +222,10 @@ export function createOptionEffectsVerbs(pc: PrimitivesContext) {
       // Using an Option opens its own effect identity even when a Digimon or Tamer
       // initiated the use. Source-kind immunity and modifiers must read the Option
       // frame; restore the caller before Arts Digivolve and subsequent actions.
-      pc.fx.enterEffectResolution?.(ctx.source.ownerSeat, [CardKind.Option]);
+      pc.fx.enterEffectResolution?.(ctx.source.ownerSeat, [CardKind.Option], undefined, {
+        sourceCardId: resolvingCard.cardId,
+        timing: "Main",
+      });
       try {
         if (usedDefinition === undefined) {
           await resolveCardEffect(ctx, usedCard.cardId, EffectTiming.OnUseOption);

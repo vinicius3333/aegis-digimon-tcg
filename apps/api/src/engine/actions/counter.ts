@@ -1,3 +1,4 @@
+import { getEffectOrigin } from "#api/engine/effects/getEffectOrigin";
 import { EffectTiming, type CardInstance, type Permanent, type Seat, type RejectReason } from "@aegis/shared";
 import type { CardSource } from "../effects/CardSource.js";
 import type { Effect } from "../effects/Effect.js";
@@ -131,7 +132,12 @@ export async function applyRespondCounter(
   const sourceKinds = effectProvenanceKinds(ctx, { isLinked: effect.isLinked });
   ctx.effectSourceKinds = sourceKinds;
   const resolveBody = async () => {
-    ctx.fx.enterEffectResolution?.(source.ownerSeat, sourceKinds, source.permanent()?.permanentId);
+    ctx.fx.enterEffectResolution?.(
+      source.ownerSeat,
+      sourceKinds,
+      source.permanent()?.permanentId,
+      getEffectOrigin(ctx),
+    );
     try {
       await effect.resolve(ctx);
     } finally {

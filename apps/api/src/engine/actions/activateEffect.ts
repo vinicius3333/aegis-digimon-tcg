@@ -1,3 +1,5 @@
+import { getEffectOrigin } from "#api/engine/effects/getEffectOrigin";
+import type { EffectOrigin } from "#api/engine/effects/EffectOrigin";
 import { observeEffectActivation } from "../effects/activationPresentation.js";
 import {
   EffectTiming,
@@ -69,7 +71,7 @@ export interface ActivateEffectDeps {
   /** Per-turn use ledger (engine-owned; shared with the effect stack). */
   tracker: UseTracker;
   /** Attribute nested effect-driven events to this direct activation while it resolves. */
-  enterEffectResolution?(seat: Seat, sourceKinds?: string[], sourcePermanentId?: string): void;
+  enterEffectResolution?(seat: Seat, sourceKinds?: string[], sourcePermanentId?: string, origin?: EffectOrigin): void;
   leaveEffectResolution?(): void;
   /** Begin the public lifecycle only when this activation accepts processing. */
   announceActivation?(source: CardSource, effect: Effect, ctx: EffectContext): () => void;
@@ -165,7 +167,7 @@ export async function applyActivateEffect(
   const presentation = observeEffectActivation(ctx, effect.activationDeferred === true, () => {
     finishPresentation = deps.announceActivation?.(source, effect, ctx);
   });
-  deps.enterEffectResolution?.(source.ownerSeat, sourceKinds, source.permanent()?.permanentId);
+  deps.enterEffectResolution?.(source.ownerSeat, sourceKinds, source.permanent()?.permanentId, getEffectOrigin(ctx));
   try {
     await effect.resolve(ctx);
   } finally {

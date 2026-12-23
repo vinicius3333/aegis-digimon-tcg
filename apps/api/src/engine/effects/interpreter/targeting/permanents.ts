@@ -496,6 +496,10 @@ export async function resolvePermanentTargets(
   }
 
   const want = effectiveTargetCount(ctx, target);
+  if (want === 0) {
+    ctx.lastResolvedPermanentIds = [];
+    return [];
+  }
   // §15-15-5-3: with `allowUnaffectableChoice` the player still makes the choice when an immune
   // permanent is in the pool, even though every branch below strips it from the result.
   const holdsUnaffectableCandidate =

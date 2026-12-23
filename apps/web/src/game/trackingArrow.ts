@@ -158,3 +158,26 @@ export function effectTargetArrow({
     to,
   };
 }
+
+export function leaveCauseArrow({
+  decision,
+  viewerSeat,
+}: {
+  decision: DecisionRequest | undefined;
+  viewerSeat: Seat;
+}): TrackingArrow | null {
+  const sourcePermanentId = decision?.options?.leaveCause?.sourcePermanentId;
+  if (!decision || decision.seat !== viewerSeat || !sourcePermanentId) {
+    return null;
+  }
+  const targetPermanentIds = (decision.options?.affectedPermanentIds ?? []).filter((id) => id !== sourcePermanentId);
+  if (targetPermanentIds.length === 0) {
+    return null;
+  }
+  return {
+    kind: "effect",
+    key: `effect:${sourcePermanentId}`,
+    from: { kind: "permanent", permanentId: sourcePermanentId },
+    to: targetPermanentIds.map((permanentId) => ({ kind: "permanent", permanentId })),
+  };
+}

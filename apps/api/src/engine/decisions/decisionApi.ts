@@ -122,6 +122,7 @@ function buildSeatScopedApi(
       ...(ctx.activeEffectKey !== undefined ? { effectKey: ctx.activeEffectKey } : {}),
       ...(ctx.activeSelectionContext !== undefined ? { selectionContext: ctx.activeSelectionContext } : {}),
       ...(ctx.affectedPermanentIds !== undefined ? { affectedPermanentIds: [...ctx.affectedPermanentIds] } : {}),
+      ...(ctx.leaveCause !== undefined ? { leaveCause: ctx.leaveCause } : {}),
       // Raised by `payCost` for as long as a cost payment is on the stack. Without it a
       // cost selection and a target selection reach the deciding seat as the same request.
       ...((ctx.payingCostDepth ?? 0) > 0 ? { purpose: "cost" as const } : {}),

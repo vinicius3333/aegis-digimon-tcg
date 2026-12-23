@@ -13,6 +13,7 @@ export function getPrimitivesRuntimeState({ primitives }: Params): PrimitivesRun
     context.effectSeatStack.length !== 0 ||
     context.effectSourceKindsStack.length !== 0 ||
     context.effectSourcePermanentIdStack.length !== 0 ||
+    context.effectOriginStack.length !== 0 ||
     context.effectTargetsEmittedStack.length !== 0
   ) {
     throw new Error("Cannot snapshot active primitive effect scope");

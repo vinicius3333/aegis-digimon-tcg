@@ -1,4 +1,34 @@
 {
+  "releases.1.100.0-beta.summary": {
+    "en": "This update adds Lucemon: Satan Mode from EX14 and makes effect prompts clearer.",
+    "pt-BR": "Esta atualização adiciona Lucemon: Satan Mode do EX14 e deixa os avisos de efeito mais claros.",
+    "es": "Esta actualización añade a Lucemon: Satan Mode de EX14 y hace más claros los avisos de efectos.",
+    "it": "Questo aggiornamento aggiunge Lucemon: Satan Mode di EX14 e rende più chiari gli avvisi degli effetti."
+  },
+  "releases.1.100.0-beta.feature.satanMode": {
+    "en": "Lucemon: Satan Mode (EX14-062) is now playable.",
+    "pt-BR": "Lucemon: Satan Mode (EX14-062) já está disponível para jogar.",
+    "es": "Ya puedes jugar a Lucemon: Satan Mode (EX14-062).",
+    "it": "Lucemon: Satan Mode (EX14-062) è ora disponibile."
+  },
+  "releases.1.100.0-beta.fix.targets": {
+    "en": "When an effect would remove your Digimon, you now see which one it targets before you decide whether to protect it. The prompt also names the effect.",
+    "pt-BR": "Quando um efeito vai remover um Digimon seu, agora você vê qual é o alvo antes de decidir se quer protegê-lo. O aviso também mostra o nome do efeito.",
+    "es": "Cuando un efecto va a retirar a uno de tus Digimon, ahora ves cuál es el objetivo antes de decidir si lo proteges. El aviso también indica el efecto.",
+    "it": "Quando un effetto sta per rimuovere un tuo Digimon, ora vedi qual è il bersaglio prima di decidere se proteggerlo. L’avviso indica anche l’effetto."
+  },
+  "releases.1.100.0-beta.fix.materials": {
+    "en": "You can now inspect each card when you choose Assembly or DigiXros materials.",
+    "pt-BR": "Agora você pode ver os detalhes de cada carta ao escolher os materiais de Assembly ou DigiXros.",
+    "es": "Ahora puedes ver los detalles de cada carta al elegir los materiales de Assembly o DigiXros.",
+    "it": "Ora puoi vedere i dettagli di ogni carta quando scegli i materiali per Assembly o DigiXros."
+  },
+  "releases.1.100.0-beta.fix.zeroTargets": {
+    "en": "A match no longer stops when an effect is reduced to 0 targets.",
+    "pt-BR": "A partida não trava mais quando um efeito é reduzido a 0 alvos.",
+    "es": "La partida ya no se detiene cuando un efecto se reduce a 0 objetivos.",
+    "it": "La partita non si blocca più quando un effetto viene ridotto a 0 bersagli."
+  },
   "releases.1.99.0-beta.summary": {
     "en": "This update adds Lucemon from EX14, keeps the replays of bug reports as they were played and fixes several bugs.",
     "pt-BR": "Esta atualização adiciona Lucemon do EX14, mantém os replays dos relatos de bug como foram jogados e corrige vários bugs.",

@@ -253,6 +253,7 @@ export function DecisionPrompts({
           }
           clause={decision.options?.effectTextEmphasis ? (clause ?? attackClause) : (attackClause ?? clause)}
           clauseEmphasis={decision.options?.effectTextEmphasis}
+          leaveCause={decision.options?.leaveCause}
           min={min}
           max={max}
           pickCount={picks.length}
@@ -358,6 +359,7 @@ export function DecisionPrompts({
           prompt={t("overlay.armorPurgePrompt")}
           clause={clause}
           clauseEmphasis={decision.options?.effectTextEmphasis}
+          leaveCause={decision.options?.leaveCause}
           onUse={() => onRespond({ kind: "selectCards", instanceIds: [armorPurgeInstanceId] })}
           onDecline={() => onRespond({ kind: "selectCards", instanceIds: [] })}
         />
@@ -377,6 +379,7 @@ export function DecisionPrompts({
           sourcePermanentId={decision.sourcePermanentId}
           clause={clause}
           clauseEmphasis={decision.options?.effectTextEmphasis}
+          leaveCause={decision.options?.leaveCause}
           onUse={() => onRespond({ kind: "optional", accept: true })}
           onDecline={() => onRespond({ kind: "optional", accept: false })}
           onOpenDialog={onOpenDialog}

@@ -1,3 +1,4 @@
+import type { LeaveCause } from "@aegis/shared/protocol/LeaveCause";
 import type { Permanent, PreventionKeyword, Seat, ZoneRef } from "@aegis/shared";
 import type { EffectContext, RemovalCause } from "./EffectContext.js";
 import type { ReplacementId, ReplacementSubscription, SubTriggerRegistry } from "./subtriggers.js";
@@ -25,6 +26,7 @@ export interface OrderedReplacements {
  */
 export interface LeavePreventionHost {
   subTriggers: SubTriggerRegistry;
+  leaveCause?: LeaveCause;
   /** Live keyword reactions use the same ordering and reentry guards as authored effects. */
   keywordReplacements?(permanentIds: string[]): ReplacementSubscription[];
   keywordPreventionReplacements?(permanentIds: string[], interruptsEffect: boolean): ReplacementSubscription[];
@@ -46,7 +48,11 @@ export interface LeavePreventionHost {
   resolveInsteadBody?<T>(replacement: ReplacementSubscription, ctx: EffectContext, body: () => Promise<T>): Promise<T>;
   resolvePreventBody?<T>(body: () => Promise<T>): Promise<T>;
   /** Let a player order their own simultaneous non-preventing and preventing leave reactions. */
-  orderReplacements?(replacements: ReplacementSubscription[], seat: Seat): Promise<OrderedReplacements>;
+  orderReplacements?(
+    replacements: ReplacementSubscription[],
+    seat: Seat,
+    leavingPermanentId: string,
+  ): Promise<OrderedReplacements>;
   /**
    * Announce a keyword prevention that paid and succeeded. Only the keyword reactions carry an
    * `activationIdentity`, and only they need this: an authored card's replacement already
@@ -146,6 +152,19 @@ export async function consultLeavePrevention(
         host.permanentById(candidateId) !== undefined &&
         repl.protects!(ctx, candidateId),
     );
+  const buildOffer = (affectedPermanentIds: readonly string[]) => ({
+    affectedPermanentIds,
+    ...(host.leaveCause === undefined
+      ? {}
+      : {
+          leaveCause: {
+            ...host.leaveCause,
+            ...(affectedPermanentIds.every((permanentId) => prevented.has(permanentId))
+              ? { alreadyPrevented: true }
+              : {}),
+          },
+        }),
+  });
   for (const leavingId of permanentIds) {
     if (prevented.has(leavingId)) continue;
     const leaving = host.permanentById(leavingId);
@@ -236,7 +255,7 @@ export async function consultLeavePrevention(
       });
     }
 
-    const ordered = await orderEligibleByController(host, eligible);
+    const ordered = await orderEligibleByController(host, eligible, leavingId);
 
     for (const { repl, ctx, activationKey, sourceTopInstanceId, sourceCardId, sourceRole, sourceFaceUp } of ordered) {
       if (host.permanentById(leavingId) === undefined) break;
@@ -283,7 +302,7 @@ export async function consultLeavePrevention(
         opts.reentryGuard.activeReplacementKeys.add(activationKey);
         let activated: boolean | void;
         try {
-          const insteadCtx = { ...ctx, affectedPermanentIds: [leavingId] };
+          const insteadCtx = { ...ctx, ...buildOffer([leavingId]) };
           activated = await (host.resolveInsteadBody?.(repl, insteadCtx, () => repl.apply(insteadCtx)) ??
             repl.apply(insteadCtx));
         } finally {
@@ -330,7 +349,7 @@ export async function consultLeavePrevention(
         opts.reentryGuard.activeReplacementKeys.add(activationKey);
         let savedId: string | undefined;
         try {
-          savedId = await repl.preventOneOf({ ...ctx, affectedPermanentIds: candidates }, candidates);
+          savedId = await repl.preventOneOf({ ...ctx, ...buildOffer(candidates) }, candidates);
         } finally {
           opts.reentryGuard.activeReplacementKeys.delete(activationKey);
         }
@@ -367,7 +386,7 @@ export async function consultLeavePrevention(
           repl.preventCheck(
             {
               ...ctx,
-              affectedPermanentIds: protectedIds,
+              ...buildOffer(protectedIds),
               onActivationChosen: () => {
                 if (!markedAtActivation && repl.oncePerTurnKey !== undefined) {
                   host.markOncePerTurnFired?.(repl.oncePerTurnKey);
@@ -416,6 +435,7 @@ export async function consultLeavePrevention(
 async function orderEligibleByController<T extends { repl: ReplacementSubscription; ctx: EffectContext }>(
   host: LeavePreventionHost,
   eligible: T[],
+  leavingPermanentId: string,
 ): Promise<T[]> {
   const controllerSeats = [...new Set(eligible.map(({ ctx }) => ctx.source.ownerSeat))].sort(
     (a, b) => Number(b === host.turnSeat) - Number(a === host.turnSeat),
@@ -430,6 +450,7 @@ async function orderEligibleByController<T extends { repl: ReplacementSubscripti
     const plan = await host.orderReplacements(
       group.map(({ repl }) => repl),
       controllerSeat,
+      leavingPermanentId,
     );
     const byId = new Map(group.map((candidate) => [candidate.repl.id, candidate]));
     for (const replacement of plan.order) {

@@ -1,5 +1,6 @@
 // Acting on other effects, plus the unparsed escape hatch.
 
+import { getEffectOrigin } from "#api/engine/effects/getEffectOrigin";
 import type { EffectContext } from "../../EffectContext.js";
 import { effectProvenanceKinds } from "../../effectProvenance.js";
 import { runtimeCompiledCard } from "../compiledCards.js";
@@ -146,6 +147,7 @@ export async function runMetaAction(ctx: EffectContext, action: Action): Promise
             ctx.source.ownerSeat,
             effectProvenanceKinds(ctx),
             ctx.source.permanent()?.permanentId,
+            getEffectOrigin(ctx),
           );
           const finishAnnouncement = ctx.fx.announceEffect?.(ctx, {
             ...eff,
