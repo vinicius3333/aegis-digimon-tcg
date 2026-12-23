@@ -19,6 +19,8 @@ import { compareCardIdsByName } from "@/game/overlay/viewer/compareCardIdsByName
 import { useFieldReferenceVisible } from "@/design/fieldReference/useFieldReferenceVisible";
 import { formatFieldReference } from "@/design/fieldReference/formatFieldReference";
 
+const MAX_PIPS = 6;
+
 /** The grid of selectable targets for a `chooseTargets` / `selectCards` decision. */
 export function DecisionCandidateGrid({
   candidates,
@@ -121,13 +123,15 @@ export function DecisionCandidateGrid({
         {t("overlay.selectTargets", {
           range: min === max ? max : `${min}–${max}`,
         })}
-        <span
-          style={{
-            float: "right",
-            color: picks.length ? "var(--ds-accent)" : "inherit",
-          }}
-        >
-          {t("overlay.chosen", { count: picks.length })}
+        <span className="decision-overlay__chosen" data-any={picks.length > 0 || undefined}>
+          {max <= MAX_PIPS ? (
+            <span className="decision-overlay__pips" aria-hidden="true">
+              {Array.from({ length: max }, (_, index) => (
+                <i key={index} data-filled={index < picks.length || undefined} />
+              ))}
+            </span>
+          ) : null}
+          <span>{t("overlay.chosen", { count: picks.length })}</span>
         </span>
       </div>
       {maxTotalPlayCost !== undefined ? (
@@ -175,29 +179,9 @@ export function DecisionCandidateGrid({
         {zoneGroups.map(({ zone, items }) => (
           <div className="decision-overlay__zone" key={zone ?? "ungrouped"}>
             {zoneGroups.length > 1 ? (
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  fontSize: 10,
-                  fontWeight: 700,
-                  letterSpacing: "0.08em",
-                  textTransform: "uppercase",
-                  color: "var(--ds-text-2)",
-                  marginBottom: 6,
-                }}
-              >
+              <div className="decision-overlay__zone-heading">
                 <span>{zone ? t(`overlay.candidateZone.${zone}` as const) : t("overlay.candidateZone.other")}</span>
-                <span
-                  style={{
-                    color: "var(--ds-text-3)",
-                    fontFamily: "var(--ds-font-mono)",
-                  }}
-                >
-                  {items.length}
-                </span>
-                <span style={{ flex: 1, height: 1, background: "var(--ds-line)" }} />
+                <span>{items.length}</span>
               </div>
             ) : null}
             {/* Past six options a row would wrap into rows taller than the sheet, so it

@@ -140,10 +140,6 @@ body:has(.decision-overlay--selection) .narration-slot {
   scrollbar-gutter: stable;
 }
 
-.decision-overlay__order-card {
-  position: relative;
-  flex: none;
-}
 .decision-overlay__order-badge {
   position: absolute;
   top: -6px;
@@ -179,10 +175,6 @@ body:has(.decision-overlay--selection) .narration-slot {
 .decision-overlay__pick-mark[data-picked="true"] {
   border-color: var(--ds-sheet);
   background: var(--battle-amber);
-}
-.decision-overlay__order-row {
-  outline: 2px solid var(--battle-amber);
-  outline-offset: -2px;
 }
 
 /* --- Trigger chooser ------------------------------------------------------ */

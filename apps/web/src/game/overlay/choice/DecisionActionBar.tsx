@@ -28,7 +28,7 @@ export function DecisionActionBar({ onOpenBoard, boardLabel, options, secondary,
       <Button
         className="decision-action-bar__board"
         size="lg"
-        variant="secondary"
+        variant="ghost"
         icon={Icons.Map}
         aria-label={label}
         title={label}

@@ -26,5 +26,6 @@
 @import "./overlay/mobilePromptLayout.css";
 @import "./overlay/choice/decisionAttackTarget.css";
 @import "./overlay/choice/decisionActionBar.css";
+@import "./overlay/decisionDialog.css";
 
 @import "./style/safeArea.css";

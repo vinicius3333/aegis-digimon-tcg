@@ -35,16 +35,12 @@
   width: var(--decision-action-height);
   padding: 0;
 }
-.decision-action-bar.decision-action-bar > .decision-action-bar__board ~ * {
+.decision-action-bar.decision-action-bar > .decision-action-bar__board ~ *,
+.decision-action-bar.decision-action-bar > :has(+ .decision-action-bar__board:last-child) {
   flex: 1 1 0;
 }
 .decision-action-bar.decision-action-bar > .aegis-button--ghost {
-  color: var(--ds-accent);
-  border-color: var(--ds-accent);
-  background: transparent;
-}
-.decision-action-bar.decision-action-bar > .aegis-button--ghost:hover,
-.decision-action-bar.decision-action-bar > .aegis-button--ghost:active {
-  color: var(--ds-accent);
-  background: var(--ds-accent-soft);
+  color: var(--ds-text);
+  border-color: var(--ds-line);
+  background: var(--ds-fill);
 }
