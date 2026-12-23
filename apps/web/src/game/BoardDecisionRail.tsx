@@ -2,8 +2,6 @@ import { useArenaInputCancel } from "@/game/input/useArenaInputCancel";
 import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 import { PHONE_PROMPT_QUERY, useMediaQuery } from "@/design/useMediaQuery";
 import { EffectStepText } from "@/game/overlay/choice/EffectStepText";
-import { LeaveCauseNote } from "@/game/overlay/choice/LeaveCauseNote";
-import type { LeaveCause } from "@aegis/shared/protocol/LeaveCause";
 /* Simple actions use the dialog at the chosen prompt position. Hand and field choices use their physical cards;
    other card choices use the central gallery. The pill tells
    the viewer when the opponent is choosing. */
@@ -87,7 +85,6 @@ export function BoardPromptRail({
   clauseEmphasis,
   clauseLang,
   detail,
-  leaveCause,
   budgetText,
   handClearance,
   handSpace,
@@ -109,7 +106,6 @@ export function BoardPromptRail({
   clauseEmphasis?: string;
   clauseLang?: string;
   detail?: string;
-  leaveCause?: LeaveCause;
   budgetText?: string;
   handClearance?: number;
   /** On phones, whether the rail stays above the hand only while its cards answer, or always. */
@@ -210,7 +206,6 @@ export function BoardPromptRail({
             </button>
           ) : null}
         </div>
-        <LeaveCauseNote leaveCause={leaveCause} />
         {/* The clause leads and the art sits beside it, against the top: the text is what
             the player reads, the picture only says which card is asking. */}
         {clause || art ? (
@@ -244,7 +239,6 @@ export function BoardSelectionRail({
   prompt,
   clause,
   clauseEmphasis,
-  leaveCause,
   min,
   max,
   pickCount,
@@ -267,7 +261,6 @@ export function BoardSelectionRail({
   /** The printed clause that asked for the selection, so the rail carries the same context the dialog did. */
   clause?: string;
   clauseEmphasis?: string;
-  leaveCause?: LeaveCause;
   min: number;
   max: number;
   pickCount: number;
@@ -374,7 +367,6 @@ export function BoardSelectionRail({
       clause={clause}
       clauseEmphasis={clauseEmphasis}
       detail={detail}
-      leaveCause={leaveCause}
       budgetText={budgetText}
       handClearance={handClearance}
       onOpenDialog={fieldSelection ? undefined : onOpenDialog}
@@ -605,7 +597,6 @@ export function BoardOptionalPrompt({
   contextText,
   clause,
   clauseEmphasis,
-  leaveCause,
   onUse,
   onDecline,
   onOpenDialog,
@@ -617,7 +608,6 @@ export function BoardOptionalPrompt({
   contextText?: string;
   clause?: string;
   clauseEmphasis?: string;
-  leaveCause?: LeaveCause;
   onUse: () => void;
   onDecline: () => void;
   onOpenDialog?: () => void;
@@ -649,7 +639,6 @@ export function BoardOptionalPrompt({
       clause={clause ?? contextText}
       clauseEmphasis={clauseEmphasis}
       detail={clause ? contextText : undefined}
-      leaveCause={leaveCause}
       // The dialog shows nothing the rail does not, so Escape is the only way back to it.
       onOpenDialog={onOpenDialog}
     >

@@ -27,6 +27,12 @@ describe("DP reductions held by attack immunity", () => {
       expect(s.engine.applyIntent(1, { type: "declineBlock" })).toEqual({ ok: true });
       await settle(() => s.events.some((event) => event.kind === "attackEnded") && !s.state.pendingDecision);
 
+      const loggedChanges = s.events.flatMap((event) =>
+        event.kind === "effectResolved" ? (event.dpChanges ?? []) : [],
+      );
+      expect(loggedChanges).toContainEqual(
+        expect.objectContaining({ permanentId: ouryukenId, delta: -12000, isPrevented: true }),
+      );
       const reductions = s.events.filter(
         (event) => event.kind === "dpModifierApplied" && event.permanentId === ouryukenId && event.delta === -12000,
       );

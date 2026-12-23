@@ -1,3 +1,5 @@
+import { noteTargetOutcome } from "#api/engine/effects/verbs/noteTargetOutcome";
+import { EffectTargetOutcomeKind } from "@aegis/shared/protocol/EffectTargetOutcomeKind";
 import { emitEffectTargetsSelected } from "#api/engine/effects/verbs/emitEffectTargetsSelected";
 import {
   CardKind,
@@ -163,8 +165,10 @@ export function createSharedHelpers(pc: PrimitivesContext) {
           !isRestricted(permId, "leaveBattleAreaExceptByDeletion"))
       );
     });
-    for (const [instanceId] of [...permByInstance]) {
-      if (!instanceIds.includes(instanceId)) permByInstance.delete(instanceId);
+    for (const [instanceId, permanentId] of [...permByInstance]) {
+      if (instanceIds.includes(instanceId)) continue;
+      permByInstance.delete(instanceId);
+      noteTargetOutcome({ pc, permanentId, result: { kind: EffectTargetOutcomeKind.PROTECTED.value } });
     }
     emitEffectTargetsSelected({ pc, permanentIds: [...permByInstance.values()] });
     if (!engine.consultLeavePrevention) return instanceIds;

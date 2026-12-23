@@ -13,6 +13,7 @@ import { appendLogEvent } from "@/game/log/appendLogEvent";
 import { flushPendingLogMemory } from "@/game/log/flushPendingLogMemory";
 import { flattenRecentLogEntries } from "@/game/log/flattenRecentLogEntries";
 import type { LogKind, LogLine } from "@/game/log/LogEntry";
+import { describeTargetOutcome } from "@/game/log/describeTargetOutcome";
 import { getLogEffectDetail } from "@/game/log/getLogEffectDetail";
 import { formatSignedMemory } from "@/game/log/formatSignedMemory";
 
@@ -167,7 +168,27 @@ export function describeEvent({
     case "blockWindowOpened":
       return { text: t("log.blockWindow"), kind: "sys" };
     case "blocked":
-      return { text: t("log.blocked"), kind: "sys" };
+      return event.blockerCardId === undefined
+        ? { text: t("log.blocked"), kind: "sys" }
+        : {
+            text: t("log.blockedBy", {
+              card: getLogCardName({ cardId: event.blockerCardId, permanentId: event.blockerPermanentId }),
+            }),
+            kind: "sys",
+            cardIds: [event.blockerCardId],
+          };
+    case "allianceResolved":
+      if (event.cardId === undefined || event.allyCardId === undefined) {
+        return null;
+      }
+      return {
+        text: t("log.allianceUsed", {
+          card: getLogCardName({ cardId: event.cardId, permanentId: event.permanentId }),
+          ally: getLogCardName({ cardId: event.allyCardId, permanentId: event.allyPermanentId }),
+        }),
+        kind: "sys",
+        cardIds: [event.cardId, event.allyCardId],
+      };
     case "blockDeclined":
       return { text: t("log.blockDeclined"), kind: "sys" };
     case "counterResolved":
@@ -217,9 +238,12 @@ export function describeEvent({
       };
     }
     case "deletionPrevented": {
+      if (event.keyword === "Delay") {
+        return null;
+      }
       const cardId = event.cardId ?? identities.get(event.permanentId);
       return {
-        text: t("log.deletionPrevented", {
+        text: t(event.keyword === "Detach" ? "log.leavePrevented" : "log.deletionPrevented", {
           keyword: event.keyword,
           card:
             cardId === undefined ? t("log.targetDigimon") : getLogCardName({ cardId, permanentId: event.permanentId }),
@@ -264,6 +288,15 @@ export function describeEvent({
         kind: "sys",
         cardIds: [event.sourceCardId],
       };
+    case "effectOptionChosen":
+      return {
+        text: t("log.effectOptionChosen", {
+          card: getLogCardName({ cardId: event.sourceCardId, permanentId: event.sourcePermanentId }),
+          clause: event.clause,
+        }),
+        kind: "sys",
+        cardIds: [event.sourceCardId],
+      };
     case "effectTriggered":
       return {
         text: t("log.effectTriggered", {
@@ -281,18 +314,37 @@ export function describeEvent({
         },
       );
       const dpChanges = event.dpChanges ?? [];
+      const protectedPermanents = event.protection?.permanents ?? [];
+      const leaveCause = event.protection?.leaveCause;
+      const targetOutcomes = event.targetOutcomes ?? [];
       return {
         text: [
           resolved,
           ...dpChanges.map((change) =>
-            t("log.dpModified", {
+            t(change.isPrevented ? "log.dpProtected" : "log.dpModified", {
               card: getLogCardName({ cardId: change.cardId, permanentId: change.permanentId }),
               delta: formatSignedMemory(change.delta),
             }),
           ),
+          ...protectedPermanents.map((permanent) =>
+            t(leaveCause === undefined ? "log.protected" : "log.protectedFrom", {
+              card: getLogCardName(permanent),
+              source:
+                leaveCause === undefined
+                  ? ""
+                  : getLogCardName({ cardId: leaveCause.sourceCardId, permanentId: leaveCause.sourcePermanentId }),
+            }),
+          ),
+          ...new Set(targetOutcomes.map((outcome) => describeTargetOutcome({ outcome, t }))),
         ].join(". "),
         kind: "sys",
-        cardIds: [...new Set([event.sourceCardId, ...dpChanges.map((change) => change.cardId)])],
+        cardIds: [
+          ...new Set([
+            event.sourceCardId,
+            ...[...dpChanges, ...protectedPermanents, ...targetOutcomes].map(({ cardId }) => cardId),
+            ...(leaveCause === undefined ? [] : [leaveCause.sourceCardId]),
+          ]),
+        ],
       };
     }
     case "effectHadNoEffect":

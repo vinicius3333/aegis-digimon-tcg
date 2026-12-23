@@ -1,3 +1,4 @@
+import type { PreventionKeyword } from "@aegis/shared/protocol/events";
 import { effectEnvironmentSnapshots } from "#api/engine/effects/resolution/effectEnvironmentSnapshots";
 import { hasPrintedColorWaiver } from "#api/engine/gameEngine/hasPrintedColorWaiver";
 import { observeEffectActivation } from "#api/engine/effects/activationPresentation";
@@ -96,6 +97,11 @@ import {
 } from "./windows.js";
 import { fireSimultaneousSubTriggers, prepareOptionUsed, withPendingSubTriggers } from "./subTriggers.js";
 import type { GameEngine } from "../GameEngine.js";
+
+const ANNOUNCED_KEYWORDS = new Map<string | undefined, PreventionKeyword>([
+  [KeywordReaction.GUARD.value, "Guard"],
+  [KeywordReaction.DETACH.value, "Detach"],
+]);
 
 export function effectAccess(engine: GameEngine): GameAccess {
   engine.gameAccess ??= createGameAccess(
@@ -565,7 +571,7 @@ export async function engineConsultLeavePrevention(
       // ＜Guard＞ is the one prevention keyword that resolves as a replacement subscription
       // rather than inline in the deletion paths, so its announcement is wired here.
       keywordPrevented: (activationIdentity, sourcePermanentId, sourceCardId, savedPermanentId, preventionKeyword) => {
-        const keyword = preventionKeyword ?? (activationIdentity === KeywordReaction.GUARD.value ? "Guard" : undefined);
+        const keyword = preventionKeyword ?? ANNOUNCED_KEYWORDS.get(activationIdentity);
         if (keyword === undefined) return;
         const saved = engine.access.permanentById(savedPermanentId);
         if (saved === undefined) return;
@@ -827,6 +833,7 @@ export function buildPrimitives(engine: GameEngine): Primitives {
       engine.digivolveSupport.matchBaseGrantedDigivolve(seat, base, evolving, sourceZone),
     emit: (event) => engine.hooks.emit(event),
     noteDpChange: (change) => engine.pendingDpChanges.push(change),
+    noteTargetOutcome: (pending) => engine.pendingTargetOutcomes.push(pending),
     inSecurityCheck: () => engine.securityCheckDepth > 0,
     nextPermanentId: () => nextPermanentId(engine),
     nextInstanceId: () => nextInstanceId(engine),

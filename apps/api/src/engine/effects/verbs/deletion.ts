@@ -1,3 +1,5 @@
+import { noteTargetOutcome } from "#api/engine/effects/verbs/noteTargetOutcome";
+import { EffectTargetOutcomeKind } from "@aegis/shared/protocol/EffectTargetOutcomeKind";
 import {
   CardKind,
   EffectTiming,
@@ -145,6 +147,13 @@ export function createDeletionVerbs(pc: PrimitivesContext) {
     // `beDeletedInBattle` therefore stays the battle-scoped kind while this prohibition check
     // covers byEffect + byRule.
     // A rule deletion has no controlling effect, so an opponent-scoped entry cannot apply to it.
+    if (cause === "byEffect") {
+      for (const permanentId of permanentIds) {
+        if (isRestricted(permanentId, "beDeleted")) {
+          noteTargetOutcome({ pc, permanentId, result: { kind: EffectTargetOutcomeKind.PROTECTED.value } });
+        }
+      }
+    }
     permanentIds = permanentIds.filter((permanentId) =>
       cause === "byRule" || cause === "byBattle"
         ? !continuous.hasRestriction(permanentId, "beDeleted", undefined, {
