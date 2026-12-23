@@ -6,10 +6,7 @@
    frame is the same thing it always was. The panel contents come from
    ./sidePanels. */
 
-import { CardMini } from "../design/cards";
-import { useTranslation } from "../i18n";
-import { CardLinkedText, cardDisplayName, useCardOpener } from "./cardLinks";
-import { type AttackAnnouncement, type SidePanel } from "./sidePanels";
+import { type SidePanel } from "./sidePanels";
 import { CardMoveStrip } from "@/game/CardMoveStrip";
 
 export function SidePanelStack({
@@ -30,33 +27,6 @@ export function SidePanelStack({
     // these moments, and a second status would announce every card twice.
     <div className="side-panel-stack" data-held={held || undefined} data-testid="side-panel-stack">
       <CardMoveStrip panel={panel} remainingMs={remainingMs} onDismiss={onDismiss} />
-    </div>
-  );
-}
-
-export function AttackAnnouncementBanner({ announcement }: { announcement: AttackAnnouncement }) {
-  const { t } = useTranslation();
-  const openCard = useCardOpener();
-  const { cardId, artId } = announcement;
-  return (
-    <div
-      className="attack-announcement"
-      data-side={announcement.side}
-      data-testid="attack-announcement"
-      key={announcement.id}
-    >
-      <span aria-hidden="true">
-        <CardMini
-          cardId={cardId}
-          artId={artId}
-          width={44}
-          zoomOnHover={false}
-          onClick={openCard ? () => openCard(cardId, announcement.artId) : undefined}
-        />
-      </span>
-      <strong className="attack-announcement__copy">
-        <CardLinkedText text={t("panel.attacking", { card: cardDisplayName(cardId, t) })} cardIds={[cardId]} />
-      </strong>
     </div>
   );
 }

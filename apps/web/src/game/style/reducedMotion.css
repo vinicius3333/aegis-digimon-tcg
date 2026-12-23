@@ -34,7 +34,6 @@
   .game-breeding-mode,
   .game-source-pick-shade,
   .match-notice,
-  .attack-announcement,
   .board-prompt,
   .board-opponent-pill,
   .game-modal__panel {
@@ -66,7 +65,6 @@
   }
 
   /* The clash burst is pure motion flourishes; the scene still reads without it. */
-  .battle-clash__flash,
   .battle-clash__card[data-role="revealed"] .battle-clash__art::after,
   .battle-clash[data-exiting="true"] .battle-clash__card[data-role="revealed"] .battle-clash__art::after {
     display: none;

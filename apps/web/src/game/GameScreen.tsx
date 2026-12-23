@@ -31,6 +31,7 @@ import { decisionViewFor } from "./screen/model/decisionView";
 import { useBoardMeasurements } from "./screen/hooks/useBoardMeasurements";
 import { resolveFieldDepartureFace, type FieldShatterFace } from "./fieldShatter";
 import { useAttackPreviewArrow } from "./screen/hooks/useAttackPreviewArrow";
+import { handSizeOf } from "./screen/model/handSizeOf";
 import { getAttackPreviewTarget } from "./screen/model/getAttackPreviewTarget";
 import { useBoardSelection } from "./screen/hooks/useBoardSelection";
 import { useOverlayState } from "./screen/hooks/useOverlayState";
@@ -49,7 +50,7 @@ import { isMatchIntroStarting } from "@/game/screen/model/isMatchIntroStarting";
 import { GUEST_APPROVAL_CHANNEL } from "@aegis/shared/protocol/GuestApprovalMessage";
 import { CONTINUE_VS_BOT_CHANNEL } from "@aegis/shared/protocol/continueVsBotChannel";
 import { sourceHostChoiceFor } from "./screen/model/sourceHostChoice";
-import { BoardStage, type BoardAnchors } from "./screen/layout/BoardStage";
+import { BoardStage, type BoardAnchors, type HandDockInputs } from "./screen/layout/BoardStage";
 import { useMatchChat } from "./chat/useMatchChat";
 import { useMatchChatWindow } from "./chat/useMatchChatWindow";
 import { useMatchChatEnabled } from "@/game/chat/matchChatEnabled/useMatchChatEnabled";
@@ -547,6 +548,7 @@ function GameScreenSession({
   }>();
   const blockConfirmationSubmittedRef = useRef(false);
 
+  const [enlargedHandCount, setEnlargedHandCount] = useState<number | null>(null);
   const {
     drag,
     dragPointer,
@@ -879,6 +881,7 @@ function GameScreenSession({
     picks,
     viewerSeat,
     fieldClash,
+    securityBreak: cues.securityBreak,
     securityClash,
     phasePresentationPending:
       cues.phaseTransitionPending || cues.attackAwaitingCause || phaseBanner !== null || turnTransition !== null,
@@ -1465,7 +1468,10 @@ function GameScreenSession({
     linkTargetsOfPermanent,
   });
   const { findPermanent, handleTap, handleDrop, onYourPerm, onBreeding } = actions;
-  handleTapRef.current = handleTap;
+  handleTapRef.current = (pressed) => {
+    if (handSize.compact && pressed.kind === DragKind.Play) setEnlargedHandCount(shownHandEntries.length);
+    else handleTap(pressed);
+  };
   handleDropRef.current = (candidate, x, y) => {
     const hit = dropZoneAt(x, y);
     if (hit?.target === "hand-you" && candidate.kind === DragKind.Play) {
@@ -1589,6 +1595,42 @@ function GameScreenSession({
     if (!decisionAllowsPick(instanceId)) return;
     setPicks((current) => nextDecisionPicks({ picks: current, instanceId, max: decisionMax }));
   };
+  const handSelection: HandDockInputs["selection"] = dnaChoosing
+    ? {
+        selectableInstanceIds: [],
+        pickedInstanceIds: [],
+        onToggle: () => undefined,
+        onInspect: (id) => setZoomCardId(handEntries.find((entry) => entry.instanceId === id)?.cardId ?? null),
+      }
+    : combatWindows.counterWindow
+      ? {
+          selectableInstanceIds: eligibleCounterHandIds,
+          pickedInstanceIds: counterSourceInstanceId ? [counterSourceInstanceId] : [],
+          onToggle: (instanceId) => {
+            if (eligibleCounterHandIds.includes(instanceId)) selectCounterSource(instanceId);
+          },
+          onInspect: setHandPreview,
+        }
+      : !fieldDecision &&
+          decisionView.answerOnBoard &&
+          (decisionView.viewerDecision?.kind === "selectCards" || decisionView.viewerDecision?.kind === "chooseTargets")
+        ? {
+            selectableInstanceIds: (decisionView.viewerDecision.options?.candidateInstanceIds ?? []).filter(
+              decisionAllowsPick,
+            ),
+            pickedInstanceIds: picks,
+            onToggle: toggleDecisionPick,
+            onInspect: setHandPreview,
+          }
+        : undefined;
+  if (enlargedHandCount !== null && enlargedHandCount !== shownHandEntries.length)
+    setEnlargedHandCount(shownHandEntries.length < enlargedHandCount ? null : shownHandEntries.length);
+  const handSize = handSizeOf({
+    layout: arenaLayout,
+    picking: (handSelection?.selectableInstanceIds.length ?? 0) > 0,
+    available: !spectating || ((replayMode || state.spectatorsSeeHands) && shownHandEntries.length > 0),
+    enlarged: enlargedHandCount !== null,
+  });
   const sourceHostChoice = sourceHostChoiceFor({
     decision: viewerDecision,
     answerOnBoard: decisionView.answerOnBoard,
@@ -2189,6 +2231,19 @@ function GameScreenSession({
           isTrashSourceChoice(seat) ? () => chooseSourceHost(trashSourceIdOf(seat)) : undefined,
         pickingSource: pickingSourceHost,
       }}
+      handSize={{
+        ...handSize,
+        control:
+          handSelection || (!handSize.compact && !handSize.enlarged)
+            ? undefined
+            : {
+                expanded: handSize.enlarged,
+                onToggle: () => setEnlargedHandCount(handSize.compact ? shownHandEntries.length : null),
+                onDismiss: () => {
+                  if (!handPreview) setEnlargedHandCount(null);
+                },
+              },
+      }}
       handDock={{
         handSortMode,
         handSortDirection,
@@ -2212,35 +2267,7 @@ function GameScreenSession({
           handEffectSourceInstanceId?.zone === "hand" ? handEffectSourceInstanceId.instanceId : undefined,
         effectSourceMarks,
         shakeInstanceId: shakeHandInstanceId,
-        selection: dnaChoosing
-          ? {
-              selectableInstanceIds: [],
-              pickedInstanceIds: [],
-              onToggle: () => undefined,
-              onInspect: (id) => setZoomCardId(handEntries.find((entry) => entry.instanceId === id)?.cardId ?? null),
-            }
-          : combatWindows.counterWindow
-            ? {
-                selectableInstanceIds: eligibleCounterHandIds,
-                pickedInstanceIds: counterSourceInstanceId ? [counterSourceInstanceId] : [],
-                onToggle: (instanceId) => {
-                  if (eligibleCounterHandIds.includes(instanceId)) selectCounterSource(instanceId);
-                },
-                onInspect: setHandPreview,
-              }
-            : !fieldDecision &&
-                decisionView.answerOnBoard &&
-                (decisionView.viewerDecision?.kind === "selectCards" ||
-                  decisionView.viewerDecision?.kind === "chooseTargets")
-              ? {
-                  selectableInstanceIds: (decisionView.viewerDecision.options?.candidateInstanceIds ?? []).filter(
-                    decisionAllowsPick,
-                  ),
-                  pickedInstanceIds: picks,
-                  onToggle: toggleDecisionPick,
-                  onInspect: setHandPreview,
-                }
-              : undefined,
+        selection: handSelection,
         actionBar:
           !dnaChoosing && !selPerm && !combatWindows.counterWindow && !fieldDecision
             ? {

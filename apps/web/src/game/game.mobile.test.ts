@@ -453,11 +453,10 @@ describe("floating chrome keeps clear of the hand and the memory band", () => {
     expect(gameCss).toMatch(/\.narration-slot\[data-slot="narration-text"\] \{[^}]*bottom:\s*calc\(11rem/);
   });
 
-  it("drops the opponent's moment and the attack call-out below the phone feed", () => {
+  it("drops the opponent's moment below the phone feed", () => {
     // The feed starts at 6.75rem and is 3.25rem tall in portrait, so the base
     // 9.5rem put both of them underneath it: the player never read who attacked.
     expect(phonePortraitRules).toMatch(/\.narration-slot\[data-slot="narration-cards"\] \{[^}]*top:\s*calc\(10\.5rem/);
-    expect(phonePortraitRules).toMatch(/\.attack-announcement \{[^}]*top:\s*calc\(10\.5rem/);
   });
 
   it("gives the phone's single narration band a place of its own", () => {
@@ -489,11 +488,10 @@ describe("floating chrome keeps clear of the hand and the memory band", () => {
     expect(pointerWidthRules).toMatch(/\.narration-slot\[data-slot="narration-text"\] \{[^}]*bottom:\s*calc\(13rem/);
   });
 
-  it("moves the opponent's moment and the attack call-out off the landscape band", () => {
+  it("moves the opponent's moment off the landscape band", () => {
     // The memory band crosses the middle of a 390px-tall screen, which is where
     // 9.5rem put both of them.
     expect(landscapeRules).toMatch(/\.narration-slot\[data-slot="narration-cards"\] \{[^}]*top:\s*calc\(3\.25rem/);
-    expect(landscapeRules).toMatch(/\.attack-announcement \{[^}]*top:\s*calc\(3\.25rem[^}]*translate:\s*none/);
   });
 });
 

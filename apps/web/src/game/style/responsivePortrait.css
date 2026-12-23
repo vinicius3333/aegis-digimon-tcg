@@ -105,12 +105,8 @@
   .narration-slot[data-slot="narration-text"] {
     bottom: calc(17rem + env(safe-area-inset-bottom, 0px));
   }
-  /* Below the opponent's feed, which starts at 6.75rem and is 3.25rem tall here:
-     at the base 9.5rem the feed painted over the call-out naming the attacker. */
+  /* Below the opponent's feed, which starts at 6.75rem and is 3.25rem tall here. */
   .narration-slot[data-slot="narration-cards"] {
-    top: calc(10.5rem + env(safe-area-inset-top, 0px));
-  }
-  .attack-announcement {
     top: calc(10.5rem + env(safe-area-inset-top, 0px));
   }
 

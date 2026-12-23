@@ -46,6 +46,13 @@ describe("hand fan overlap", () => {
     expect(overlap).toBeLessThanOrEqual(104 - TOUCH_EXPOSURE);
   });
 
+  it("spreads the cards apart until a full row has to overlap", () => {
+    expect(handOverlap(3, 374, 56, 26, -6)).toBe(-6);
+    const overlap = handOverlap(10, 374, 56, 26, -6);
+    expect(overlap).toBeGreaterThan(0);
+    expect(fannedWidth(10, overlap, 56)).toBeLessThanOrEqual(374);
+  });
+
   it("falls back to the printed spacing before the dock is measured", () => {
     expect(handOverlap(8, 0)).toBe(MIN_OVERLAP);
   });

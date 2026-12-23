@@ -440,32 +440,6 @@
   font-size: 1.2rem;
 }
 
-/* The attack call-out: a glance at the attacker while the target arrow advances. */
-.attack-announcement {
-  position: absolute;
-  z-index: calc(var(--ds-z-dialog) - 5);
-  top: calc(9.5rem + env(safe-area-inset-top, 0px));
-  left: 50%;
-  display: flex;
-  padding: 0.3rem 0.7rem 0.3rem 0.35rem;
-  gap: var(--ds-space-2);
-  align-items: center;
-  border: 1px solid var(--battle-attack);
-  border-radius: 0.5rem;
-  background: var(--battle-panel);
-  box-shadow: 0 0 18px var(--battle-attack-glow);
-  pointer-events: none;
-  translate: -50% 0;
-  /* Centred by a translate, so its entrance can only fade — a keyframe that also
-     owned `translate` would fight the centring. */
-  animation: attack-announcement-in var(--t-attack-announce-in, 140ms) ease-out;
-}
-
-.attack-announcement__copy {
-  font-size: 0.8rem;
-  color: #fff;
-}
-
 @keyframes side-panel-in {
   from {
     translate: 0.5rem 0;
@@ -484,15 +458,6 @@
   }
   to {
     translate: 0 0;
-    opacity: 1;
-  }
-}
-
-@keyframes attack-announcement-in {
-  from {
-    opacity: 0;
-  }
-  to {
     opacity: 1;
   }
 }

@@ -33,8 +33,8 @@ export function handOverlap(
   rowWidth: number,
   cardWidth = HAND_CARD_WIDTH,
   minExposure = HAND_MIN_EXPOSURE,
+  min = handMinOverlap(cardWidth),
 ): number {
-  const min = handMinOverlap(cardWidth);
   if (cardCount < 2 || rowWidth <= 0) return min;
   const available = rowWidth - HAND_TILT_BLEED * 2;
   const needed = cardWidth * cardCount - min * (cardCount - 1);

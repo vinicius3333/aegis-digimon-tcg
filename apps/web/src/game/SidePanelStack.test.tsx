@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "../i18n";
 import { CardOpenerProvider } from "./cardLinks";
-import { AttackAnnouncementBanner, SidePanelStack } from "./SidePanelStack";
+import { SidePanelStack } from "./SidePanelStack";
 import { SIDE_PANEL_LIFETIME_MS, type SidePanel } from "./sidePanels";
 import { Side } from "./side";
 
@@ -122,29 +122,5 @@ describe("side panel card links", () => {
   it("leaves the names as plain text when there is nowhere to open a card", () => {
     renderPanel();
     expect(screen.queryByRole("button", { name: /^Open / })).toBeNull();
-  });
-});
-
-describe("AttackAnnouncementBanner", () => {
-  it("names the attacking card", () => {
-    render(
-      <I18nProvider>
-        <AttackAnnouncementBanner announcement={{ id: "a", cardId: "BT1-001", side: Side.Opponent, createdAt: 0 }} />
-      </I18nProvider>,
-    );
-    expect(screen.getByTestId("attack-announcement").textContent).toContain("is attacking");
-  });
-
-  it("opens the attacker from the banner", () => {
-    const opened: string[] = [];
-    render(
-      <I18nProvider>
-        <CardOpenerProvider onOpenCard={(cardId) => opened.push(cardId)}>
-          <AttackAnnouncementBanner announcement={{ id: "a", cardId: "BT1-001", side: Side.Opponent, createdAt: 0 }} />
-        </CardOpenerProvider>
-      </I18nProvider>,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Open Yokomon (BT1-001)" }));
-    expect(opened).toEqual(["BT1-001"]);
   });
 });

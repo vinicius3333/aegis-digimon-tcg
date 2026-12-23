@@ -310,14 +310,6 @@
   }
 }
 
-/* A foldable takes the phone's hand, since the tablet hand leaves no height for two lanes. */
-@media (min-width: 600px) and (max-width: 1023px) and (max-height: 1000px) and (orientation: portrait) {
-  .aegis-arena .game-board[data-organized-field] {
-    --arena-hand-width: 88px;
-    --arena-hand-height: 178px;
-  }
-}
-
 /* Tall phones trade some battle-row height for a larger raising area. */
 @media (width < 600px) and (orientation: portrait) and (min-height: 760px),
   (min-width: 600px) and (max-width: 1023px) and (max-height: 1000px) and (orientation: portrait) and (min-height: 760px) {

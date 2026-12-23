@@ -30,10 +30,12 @@ export function useScrollOverflow(element: HTMLElement | null, revision: number)
     };
     measure();
     element.addEventListener("scroll", measure, { passive: true });
+    element.addEventListener("transitionend", measure);
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : undefined;
     observer?.observe(element);
     return () => {
       element.removeEventListener("scroll", measure);
+      element.removeEventListener("transitionend", measure);
       observer?.disconnect();
     };
   }, [element, revision]);

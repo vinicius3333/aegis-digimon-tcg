@@ -787,6 +787,30 @@ describe("match cues grouped by server batch", () => {
     expect(result.current.securityRevealPending).toBe(false);
   });
 
+  it("reads what a security battle caused only after its blow", async () => {
+    const { result, rerender } = renderCuesOnBatches();
+    await advance(0);
+    const reveal = singleServerBatch([{ ...REVEAL, isDigimon: true }]);
+    rerender([reveal]);
+    await advance(REVEAL_SHOWN_AT_MS);
+    const deletion: ServerEvent = {
+      kind: "cardsMoved",
+      instanceIds: ["attacker-card"],
+      from: "battleArea",
+      to: "trash",
+      deletedPermanents: [{ permanentId: "perm-1", instanceId: "attacker-card", seat: 1, cardId: "BT1-010" }],
+    };
+    rerender([reveal, singleServerBatch([CHECK, deletion])]);
+    await advance(TIMINGS.clashHold + 40);
+    expect(result.current.securityClash?.resolution).toBe("battle");
+    while (result.current.securityClash) {
+      expect(result.current.notices).toEqual([]);
+      await advance(40);
+    }
+    await advance(40);
+    expect(result.current.notices).toHaveLength(1);
+  });
+
   it("presents one batch split across two renders once, as one moment", async () => {
     const { result, rerender } = renderCuesOnBatches();
     await advance(0);
@@ -5654,7 +5678,7 @@ it("plays the whole battle when the close arrives after the hold gave up", async
 
   // It stays for the whole scene: the attacker's entrance, the reveal and the hold all
   // still have to play before the outcome beat the tail alone used to cover.
-  await advance(CLASH_OUTCOME_AT_MS + TIMINGS.clashOutcome + TIMINGS.cardShatter - 1);
+  await advance(CLASH_OUTCOME_AT_MS + TIMINGS.clashOutcome + TIMINGS.securityCardExit - 1);
   expect(result.current.securityClash?.resolution).toBe("battle");
   await advance(1);
   expect(result.current.securityClash).toBeNull();

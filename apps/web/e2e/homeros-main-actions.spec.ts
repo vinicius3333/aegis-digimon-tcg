@@ -47,7 +47,10 @@ test("Patamon can attack and digivolve after reconnecting during the Main phase 
     await target.tap();
     await expect(page.getByRole("button", { name: "Attack", exact: true })).toBeEnabled();
     await page.keyboard.press("Escape");
-    await page.getByTestId("hand").getByRole("img", { name: "Angemon", exact: true }).tap();
+    const angemon = page.getByTestId("hand").getByRole("img", { name: "Angemon", exact: true });
+    await angemon.tap();
+    await expect(page.getByRole("button", { name: "Shrink hand", exact: true })).toBeVisible();
+    await angemon.tap();
     await expect(page.getByRole("button", { name: "Play Digimon", exact: true })).toBeEnabled();
     await page.getByRole("button", { name: "Digivolve", exact: true }).tap();
     await target.tap();
