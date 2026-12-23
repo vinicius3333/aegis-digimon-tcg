@@ -143,6 +143,7 @@ const interfaceMessages = {
   "replay.decision.no": "아니요",
   "replay.decision.nothing": "없음",
   "replay.decision.logLine": "{name} · {question} → 선택: {answer}",
+  "replay.decision.chose": "선택",
   "replay.timeline.turn": "턴 {turn} · {name} · 행동 {action}",
   "replay.timeline.security": "{name}: 시큐리티 {amount}장 제거 · 행동 {action}",
   "replay.timeline.decision": "{name}: 결정 {amount}개 · 행동 {action}",

@@ -18,6 +18,7 @@ import { Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import { ReplayControls } from "@/replays/ReplayControls";
 import { ReplayTimeline } from "@/replays/ReplayTimeline";
 import { buildReplayDecisionLogEntries } from "@/replays/decisions/buildReplayDecisionLogEntries";
+import { ReplayHistoryDecision } from "@/replays/decisions/ReplayHistoryDecision";
 import { interpolateReplayClock } from "@/replays/clock/interpolateReplayClock";
 import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 import { useMediaQuery } from "@/design/useMediaQuery";
@@ -199,9 +200,15 @@ export function ReplayPlayer({
   const decisionLines = useMemo(
     () =>
       decisionsByFrame.map((entries) =>
-        entries.map(({ text, list }) => (list ? `${text} ${list.items.map((item) => item.text).join(", ")}` : text)),
+        entries.map(({ playerName, question, choices }) =>
+          t("replay.decision.logLine", {
+            name: playerName,
+            question,
+            answer: choices.items.map(({ cardId, text }) => (cardId ? `${text} (${cardId})` : text)).join(", "),
+          }),
+        ),
       ),
-    [decisionsByFrame],
+    [decisionsByFrame, t],
   );
   const events = useMemo(() => presentedFrames.flatMap((entry) => entry.events), [presentedFrames]);
   const snapshotStart = Math.min(Math.max(0, cursor.index - 39), Math.max(0, cursor.from - 1));
@@ -508,12 +515,12 @@ export function ReplayPlayer({
                       <small>
                         {t("replay.turn")} {replay.frames[index]!.state.turnCount}
                       </small>
-                      {decisionLines[index]!.map((line, position) => (
-                        <span key={position} className="replay-history__decision">
-                          {line}
-                        </span>
+                      {decisionsByFrame[index]!.map((entry) => (
+                        <ReplayHistoryDecision key={entry.id} entry={entry} />
                       ))}
-                      <span>{label}</span>
+                      {logLines[index] || !decisionsByFrame[index]!.length || index === labels.length - 1 ? (
+                        <span>{label}</span>
+                      ) : null}
                       {frameLines[index]?.effect ? <LogEffectTags effect={frameLines[index].effect} /> : null}
                     </span>
                   </button>

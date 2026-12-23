@@ -25,6 +25,7 @@ it("names the card that asks a short optional question", () => {
     question: "name:EX13-018 — Digivolve",
     answer: "replay.decision.no",
     cardIds: ["EX13-018"],
+    choices: { ordered: false, items: [{ text: "replay.decision.no" }] },
   });
 });
 
@@ -70,6 +71,7 @@ it("names the Assembly card when no materials were chosen", () => {
     question: 'overlay.assemblyTitle {"name":"name:EX13-044"}',
     answer: "overlay.assemblyPlayWithout",
     cardIds: [],
+    choices: { ordered: false, items: [{ text: "overlay.assemblyPlayWithout" }] },
   });
 });
 
@@ -108,17 +110,19 @@ it("lists ordered cards one per row", () => {
     response: { kind: "orderCards", order: ["b", "a"] },
   } as unknown as ReplayDecision;
 
+  const list = {
+    ordered: true,
+    items: [
+      { cardId: "ST22-04", text: "name:ST22-04" },
+      { cardId: "LM-029", text: "name:LM-029" },
+    ],
+  };
   expect(describeReplayDecision({ decision, states: [], getCardName, t })).toEqual({
     question: "Choose the card order",
     answer: "",
     cardIds: ["ST22-04", "LM-029"],
-    list: {
-      ordered: true,
-      items: [
-        { cardId: "ST22-04", text: "name:ST22-04" },
-        { cardId: "LM-029", text: "name:LM-029" },
-      ],
-    },
+    choices: list,
+    list,
   });
 });
 

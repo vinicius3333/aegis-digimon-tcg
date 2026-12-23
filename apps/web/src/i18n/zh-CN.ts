@@ -144,6 +144,7 @@ const interfaceMessages = {
   "replay.decision.no": "否",
   "replay.decision.nothing": "无",
   "replay.decision.logLine": "{name} · {question} → 选择：{answer}",
+  "replay.decision.chose": "选择",
   "replay.timeline.turn": "回合 {turn} · {name} · 操作 {action}",
   "replay.timeline.security": "{name}：移除 {amount} 张安防 · 操作 {action}",
   "replay.timeline.decision": "{name}：{amount} 个决定 · 操作 {action}",

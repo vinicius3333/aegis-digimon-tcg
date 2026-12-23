@@ -145,6 +145,7 @@ const interfaceMessages = {
   "replay.decision.no": "Tidak",
   "replay.decision.nothing": "Tidak ada",
   "replay.decision.logLine": "{name} · {question} → Memilih: {answer}",
+  "replay.decision.chose": "Memilih",
   "replay.timeline.turn": "Giliran {turn} · {name} · Aksi {action}",
   "replay.timeline.security": "{name}: {amount} security dihapus · Aksi {action}",
   "replay.timeline.decision": "{name}: {amount} keputusan · Aksi {action}",

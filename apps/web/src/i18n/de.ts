@@ -146,6 +146,7 @@ const interfaceMessages = {
   "replay.decision.no": "Nein",
   "replay.decision.nothing": "Nichts",
   "replay.decision.logLine": "{name} · {question} → Gewählt: {answer}",
+  "replay.decision.chose": "Gewählt",
   "replay.timeline.turn": "Zug {turn} · {name} · Aktion {action}",
   "replay.timeline.security": "{name}: {amount} Security entfernt · Aktion {action}",
   "replay.timeline.decision": "{name}: {amount} Entscheidung(en) · Aktion {action}",

@@ -319,13 +319,16 @@ it("shows and copies what each player chose in the action history", async () => 
   renderPlayer(replay);
 
   fireEvent.click(screen.getByRole("button", { name: "Show action history" }));
-  const one = "Player 1 · Delete a Digimon → Chose: Siriusmon";
-  expect(screen.getByText(one)).toBeTruthy();
-  expect(screen.getByText(`${one}, MetalGarurumon`)).toBeTruthy();
+  expect(screen.getAllByText("Delete a Digimon")).toHaveLength(2);
+  expect(screen.getAllByText("Siriusmon")).toHaveLength(2);
+  expect(screen.getAllByText("EX12-018")).toHaveLength(2);
+  expect(screen.getAllByText("EX12-035")).toHaveLength(1);
   await act(async () => {
     fireEvent.click(screen.getByRole("button", { name: "Copy action history" }));
   });
-  expect(writeText.mock.calls[0]![0].split("\n")[1]).toContain(`${one} · ${one}, MetalGarurumon · `);
+  expect(writeText.mock.calls[0]![0].split("\n")[1]).toContain(
+    "Player 1 · Delete a Digimon → Chose: Siriusmon (EX12-018), MetalGarurumon (EX12-035) · ",
+  );
 });
 
 it("reports a failed action history copy", async () => {

@@ -16,6 +16,7 @@ export interface ReplayDecisionDescription {
   question: string;
   answer: string;
   cardIds: string[];
+  choices: LogList;
   list?: LogList;
 }
 
@@ -70,14 +71,15 @@ function described(
     question: question.trim().replace(/[.。．]$/u, ""),
     answer,
     cardIds: found.map((card) => card.cardId),
+    choices: list ?? { ordered: false, items: [{ text: answer }] },
     ...(list && list.items.length > 1 ? { list } : {}),
   };
 }
 
 function describedCards(question: string, found: readonly KnownReplayCard[], empty: string, helpers: Helpers) {
-  return found.length > 1
-    ? described(question, "", found, helpers.listOf(found, false))
-    : described(question, found.length ? helpers.listed(found) : empty, found);
+  return found.length
+    ? described(question, found.length > 1 ? "" : helpers.listed(found), found, helpers.listOf(found, false))
+    : described(question, empty);
 }
 
 function describePrompt({ request, response }: ReplayPromptDecision, helpers: Helpers): ReplayDecisionDescription {
@@ -110,9 +112,7 @@ function describePrompt({ request, response }: ReplayPromptDecision, helpers: He
     }
     case "orderCards": {
       const found = named(response.order);
-      return found.length > 1
-        ? described(question, "", found, listOf(found, true))
-        : described(question, helpers.listed(found), found);
+      return described(question, found.length > 1 ? "" : helpers.listed(found), found, listOf(found, true));
     }
     case "orderTriggers": {
       const keys = options?.triggerKeys ?? [];
@@ -126,9 +126,7 @@ function describePrompt({ request, response }: ReplayPromptDecision, helpers: He
         return { cardId, text: `${name}${typeof preset === "boolean" ? ` (${yesNo(preset)})` : ""}` };
       });
       const found = items.flatMap(({ cardId }) => (cardId ? [{ cardId }] : []));
-      return items.length > 1
-        ? described(question, "", found, { ordered: true, items })
-        : described(question, items[0]?.text ?? "", found);
+      return described(question, items.length > 1 ? "" : (items[0]?.text ?? ""), found, { ordered: true, items });
     }
   }
 }
@@ -136,7 +134,7 @@ function describePrompt({ request, response }: ReplayPromptDecision, helpers: He
 function describeAction(
   { answer, prompt }: ReplayActionDecision,
   hand: readonly string[],
-  { named, listed, yesNo, t }: Helpers,
+  { named, listed, listOf, yesNo, t }: Helpers,
 ): ReplayDecisionDescription {
   const question = t(ACTION_QUESTION[answer.type]);
   const subject = named([
@@ -153,20 +151,32 @@ function describeAction(
       return described(question, t(answer.keep ? "overlay.keep" : "overlay.mulligan"), named(hand));
     case "declareBlock": {
       const blocker = named([answer.blockerPermanentId]);
-      return described(question, blocker.length ? listed(blocker) : t("overlay.confirmBlock"), [
-        ...subject,
-        ...blocker,
-      ]);
+      return described(
+        question,
+        blocker.length ? listed(blocker) : t("overlay.confirmBlock"),
+        [...subject, ...blocker],
+        blocker.length ? listOf(blocker, false) : undefined,
+      );
     }
     case "declineBlock":
       return described(question, t("overlay.takeAttack"), subject);
     case "respondAlliance": {
       const ally = named([answer.allyPermanentId]);
-      return described(question, ally.length ? listed(ally) : t("overlay.passAlliance"), [...subject, ...ally]);
+      return described(
+        question,
+        ally.length ? listed(ally) : t("overlay.passAlliance"),
+        [...subject, ...ally],
+        ally.length ? listOf(ally, false) : undefined,
+      );
     }
     case "respondCounter": {
       const counter = named([answer.sourceInstanceId]);
-      return described(question, counter.length ? listed(counter) : t("overlay.passCounter"), [...subject, ...counter]);
+      return described(
+        question,
+        counter.length ? listed(counter) : t("overlay.passCounter"),
+        [...subject, ...counter],
+        counter.length ? listOf(counter, false) : undefined,
+      );
     }
     case "respondEvade":
     case "respondBarrier":

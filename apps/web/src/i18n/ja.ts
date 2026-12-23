@@ -144,6 +144,7 @@ const interfaceMessages = {
   "replay.decision.no": "いいえ",
   "replay.decision.nothing": "なし",
   "replay.decision.logLine": "{name} · {question} → 選択：{answer}",
+  "replay.decision.chose": "選択",
   "replay.timeline.turn": "ターン {turn} · {name} · アクション {action}",
   "replay.timeline.security": "{name}：セキュリティ {amount} 枚減少 · アクション {action}",
   "replay.timeline.decision": "{name}：判断 {amount} 件 · アクション {action}",

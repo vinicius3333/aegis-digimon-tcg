@@ -148,6 +148,7 @@ const interfaceMessages = {
   "replay.decision.no": "Non",
   "replay.decision.nothing": "Rien",
   "replay.decision.logLine": "{name} · {question} → A choisi : {answer}",
+  "replay.decision.chose": "A choisi",
   "replay.timeline.turn": "Tour {turn} · {name} · Action {action}",
   "replay.timeline.security": "{name} : {amount} security retirée(s) · Action {action}",
   "replay.timeline.decision": "{name} : {amount} décision(s) · Action {action}",

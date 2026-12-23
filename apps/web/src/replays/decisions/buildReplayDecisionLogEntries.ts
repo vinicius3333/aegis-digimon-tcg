@@ -1,8 +1,8 @@
 import type { MatchReplay } from "@aegis/shared/replays";
 import { replayDecisionSeat } from "@aegis/shared/replays/replayDecisionSeat";
-import type { LogEntry } from "@/game/log/LogEntry";
 import type { Translate } from "@/i18n/translationTypes";
 import { describeReplayDecision } from "@/replays/decisions/describeReplayDecision";
+import type { ReplayDecisionLogEntry } from "@/replays/decisions/ReplayDecisionLogEntry";
 
 type Params = {
   replay: MatchReplay;
@@ -10,13 +10,14 @@ type Params = {
   t: Translate;
 };
 
-export function buildReplayDecisionLogEntries({ replay, getCardName, t }: Params): LogEntry[][] {
+export function buildReplayDecisionLogEntries({ replay, getCardName, t }: Params): ReplayDecisionLogEntry[][] {
   let lastSeq = 0;
   return replay.frames.map((frame, index) => {
     const states = [replay.frames[Math.max(0, index - 1)]!.state, frame.state];
-    const entries = (frame.decisions ?? []).map((decision, position): LogEntry => {
+    const entries = (frame.decisions ?? []).map((decision, position): ReplayDecisionLogEntry => {
       const seat = replayDecisionSeat(decision);
-      const { question, answer, cardIds, list } = describeReplayDecision({ decision, states, getCardName, t });
+      const playerName = replay.players[seat] ?? "";
+      const { question, answer, cardIds, choices, list } = describeReplayDecision({ decision, states, getCardName, t });
       return {
         id: `decision-${index}-${position}`,
         seq: lastSeq + (position + 1) / 100,
@@ -25,8 +26,11 @@ export function buildReplayDecisionLogEntries({ replay, getCardName, t }: Params
         phase: frame.state.phase,
         actorSeat: seat,
         kind: seat === replay.viewerSeat ? "you" : "opp",
-        text: t("replay.decision.logLine", { name: replay.players[seat] ?? "", question, answer }).trim(),
+        text: t("replay.decision.logLine", { name: playerName, question, answer }).trim(),
         cardIds,
+        playerName,
+        question,
+        choices,
         ...(list ? { list } : {}),
       };
     });
