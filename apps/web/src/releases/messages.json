@@ -1,4 +1,28 @@
 {
+  "releases.1.102.0-beta.summary": {
+    "en": "This update shows every choice the players made in the replay history.",
+    "pt-BR": "Esta atualização mostra no histórico do replay cada escolha feita pelos jogadores.",
+    "es": "Esta actualización muestra en el historial de la repetición cada elección de los jugadores.",
+    "it": "Questo aggiornamento mostra nella cronologia del replay ogni scelta fatta dai giocatori."
+  },
+  "releases.1.102.0-beta.feature.replayChoices": {
+    "en": "The action history of a replay now shows what each player chose, with the image, name and code of each card. It also shows the offered cards that were not chosen.",
+    "pt-BR": "O histórico de jogadas do replay agora mostra o que cada jogador escolheu, com a imagem, o nome e o código de cada carta. Ele também mostra as cartas oferecidas que não foram escolhidas.",
+    "es": "El historial de acciones de una repetición ahora muestra qué eligió cada jugador, con la imagen, el nombre y el código de cada carta. También muestra las cartas ofrecidas que no se eligieron.",
+    "it": "La cronologia azioni di un replay ora mostra che cosa ha scelto ogni giocatore, con l’immagine, il nome e il codice di ogni carta. Mostra anche le carte offerte che non sono state scelte."
+  },
+  "releases.1.102.0-beta.feature.replayEffect": {
+    "en": "Select an action in the history to read the full effect behind a choice. Copying the history now includes the choices and card codes.",
+    "pt-BR": "Selecione uma jogada no histórico para ler o efeito completo por trás de uma escolha. Ao copiar o histórico, as escolhas e os códigos das cartas agora vão junto.",
+    "es": "Selecciona una acción del historial para leer el efecto completo de una elección. Al copiar el historial, ahora se incluyen las elecciones y los códigos de las cartas.",
+    "it": "Seleziona un’azione nella cronologia per leggere l’effetto completo legato a una scelta. Quando copi la cronologia, ora sono incluse le scelte e i codici delle carte."
+  },
+  "releases.1.102.0-beta.fix.replayLog": {
+    "en": "The match log beside a replay no longer leaves the answer blank when a player chose several cards.",
+    "pt-BR": "O registro da partida ao lado do replay não deixa mais a resposta em branco quando um jogador escolhe várias cartas.",
+    "es": "El registro de la partida junto a la repetición ya no deja la respuesta en blanco cuando un jugador elige varias cartas.",
+    "it": "Il registro della partita accanto al replay non lascia più vuota la risposta quando un giocatore sceglie più carte."
+  },
   "releases.1.101.0-beta.summary": {
     "en": "This update lets you choose the digivolution cost, fixes searches after a skipped pick and makes the match log more detailed.",
     "pt-BR": "Esta atualização deixa você escolher o custo de digievolução, corrige as buscas depois de pular uma escolha e deixa o registro da partida mais detalhado.",
