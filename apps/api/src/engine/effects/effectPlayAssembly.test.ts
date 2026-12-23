@@ -417,4 +417,53 @@ describe("effect-played Assembly", () => {
     const masterBlimpmon = s.state.players[0]!.battleArea.find(({ topCard }) => topCard.cardId === "BT24-062");
     expect(masterBlimpmon?.stack.map(({ instanceId }) => instanceId)).toEqual([s.inst("tsTamer").instanceId]);
   });
+
+  it.each([
+    { last: "EX14-053", offers: 0 },
+    { last: "BT3-091", offers: 1 },
+  ])("offers a different-names recipe only with enough distinct names ($last)", async ({ last, offers }) => {
+    registerIrCard(SOURCE, {
+      effects: [
+        {
+          trigger: "OnPlay",
+          actions: [
+            {
+              kind: "PlayFromZone",
+              from: ["hand"],
+              payCost: false,
+              target: {
+                filter: {
+                  controller: "mine",
+                  kind: ["Digimon"],
+                  nameOrTrait: [{ tokens: ["Ogudomon"], match: "nameExact" }],
+                },
+                count: 1,
+              },
+            },
+          ],
+        },
+      ],
+      coverage: "full",
+      residual: [],
+    });
+    try {
+      const s = setupEngine(
+        {
+          0: {
+            hand: [{ card: SOURCE, as: "source" }, "EX14-077"],
+            trash: ["EX6-058", "EX14-040", "EX14-042", "EX14-037", "EX14-070", "BT12-110", last],
+          },
+        },
+        { autoSelectCards: true, autoDeclineOptional: true, autoChooseOption: true },
+      );
+      await s.ready();
+      s.state.memory = 20;
+      s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("source").instanceId });
+      await settle(() => s.state.players[0]!.battleArea.some(({ topCard }) => topCard.cardId === "EX14-077"));
+      expect(s.state.players[0]!.battleArea.map(({ topCard }) => topCard.cardId)).toContain("EX14-077");
+      expect(s.decisions.filter(({ req }) => req.options?.assemblyCardId === "EX14-077")).toHaveLength(offers);
+    } finally {
+      registerIrCard(SOURCE, playFromZoneSource);
+    }
+  });
 });
