@@ -43,10 +43,11 @@ function replayWithHand(): MatchReplay {
   } as unknown as MatchReplay;
 }
 
-it("turns each decision up to the cursor into a log entry before the events it caused", () => {
-  const entries = buildReplayDecisionLogEntries({ replay: replayWithHand(), through: 1, getCardName, t });
+it("groups decisions by frame, each before the events it caused", () => {
+  const frames = buildReplayDecisionLogEntries({ replay: replayWithHand(), getCardName, t });
+  const entries = frames[1]!;
 
-  expect(entries).toHaveLength(2);
+  expect(frames.map((frame) => frame.length)).toEqual([0, 2, 1]);
   expect(entries[0]).toMatchObject({
     seq: 3.01,
     turnCount: 1,
