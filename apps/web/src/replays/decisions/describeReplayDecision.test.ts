@@ -26,6 +26,7 @@ it("names the card that asks a short optional question", () => {
     answer: "replay.decision.no",
     cardIds: ["EX13-018"],
     choices: { ordered: false, items: [{ text: "replay.decision.no" }] },
+    notChosen: [],
   });
 });
 
@@ -72,6 +73,7 @@ it("names the Assembly card when no materials were chosen", () => {
     answer: "overlay.assemblyPlayWithout",
     cardIds: [],
     choices: { ordered: false, items: [{ text: "overlay.assemblyPlayWithout" }] },
+    notChosen: [],
   });
 });
 
@@ -123,6 +125,7 @@ it("lists ordered cards one per row", () => {
     cardIds: ["ST22-04", "LM-029"],
     choices: list,
     list,
+    notChosen: [],
   });
 });
 
@@ -142,4 +145,22 @@ it("keeps a single selected card inline", () => {
 
   expect(description.answer).toBe("name:ST22-03");
   expect(description.list).toBeUndefined();
+});
+
+it("names the options that were not picked", () => {
+  const decision = {
+    request: {
+      decisionId: "d",
+      seat: 0,
+      kind: "chooseOption",
+      promptText: "Choose 1",
+      options: { choices: ["Draw 1", "Gain 1 memory", "Decline"] },
+    },
+    response: { kind: "chooseOption", optionIndex: 1 },
+  } as unknown as ReplayDecision;
+
+  expect(describeReplayDecision({ decision, states: [], getCardName, t }).notChosen).toEqual([
+    { text: "Draw 1" },
+    { text: "Decline" },
+  ]);
 });

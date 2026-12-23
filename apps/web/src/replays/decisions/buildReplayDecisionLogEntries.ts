@@ -17,7 +17,8 @@ export function buildReplayDecisionLogEntries({ replay, getCardName, t }: Params
     const entries = (frame.decisions ?? []).map((decision, position): ReplayDecisionLogEntry => {
       const seat = replayDecisionSeat(decision);
       const playerName = replay.players[seat] ?? "";
-      const { question, answer, cardIds, choices, list } = describeReplayDecision({ decision, states, getCardName, t });
+      const description = describeReplayDecision({ decision, states, getCardName, t });
+      const { question, answer, cardIds, choices, list, fullEffect, notChosen = [] } = description;
       return {
         id: `decision-${index}-${position}`,
         seq: lastSeq + (position + 1) / 100,
@@ -31,6 +32,8 @@ export function buildReplayDecisionLogEntries({ replay, getCardName, t }: Params
         playerName,
         question,
         choices,
+        fullEffect,
+        notChosen,
         ...(list ? { list } : {}),
       };
     });

@@ -18,6 +18,8 @@ export interface ReplayDecisionDescription {
   cardIds: string[];
   choices: LogList;
   list?: LogList;
+  fullEffect?: string;
+  notChosen?: LogList["items"];
 }
 
 type Helpers = {
@@ -57,8 +59,32 @@ export function describeReplayDecision({ decision, states, getCardName, t }: Par
     t,
   };
   return "request" in decision
-    ? describePrompt(decision, helpers)
+    ? {
+        ...describePrompt(decision, helpers),
+        fullEffect: describeEffect(decision, helpers),
+        notChosen: describeNotChosen(decision, helpers),
+      }
     : describeAction(decision, states[0]?.players[decision.seat]?.hand.map((card) => card.instanceId) ?? [], helpers);
+}
+
+function describeEffect({ request }: ReplayPromptDecision, { getCardName }: Helpers): string | undefined {
+  const text = request.options?.effectText?.replace(/\s+/gu, " ");
+  return text && request.sourceCardId ? `${getCardName(request.sourceCardId)} — ${text}` : text;
+}
+
+function describeNotChosen({ request, response }: ReplayPromptDecision, { named, listOf }: Helpers): LogList["items"] {
+  const { candidateInstanceIds = [], choices = [] } = request.options ?? {};
+  switch (response.kind) {
+    case "chooseOption":
+      return choices.filter((_, index) => index !== response.optionIndex).map((text) => ({ text }));
+    case "chooseTargets":
+    case "selectCards": {
+      const passedOver = named(candidateInstanceIds.filter((id) => !response.instanceIds.includes(id)));
+      return listOf([...new Map(passedOver.map((card) => [card.cardId, card])).values()], false).items;
+    }
+    default:
+      return [];
+  }
 }
 
 function described(

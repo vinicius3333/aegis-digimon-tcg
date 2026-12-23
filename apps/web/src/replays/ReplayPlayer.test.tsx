@@ -312,7 +312,11 @@ it("shows and copies what each player chose in the action history", async () => 
       seat: 1,
       kind: "chooseTargets",
       promptText: "Delete a Digimon",
-      options: { visibleCards },
+      options: {
+        visibleCards,
+        candidateInstanceIds: visibleCards.map(({ instanceId }) => instanceId),
+        effectText: "[On Deletion] Delete a Digimon. Then, trash a security card.",
+      },
     },
     response: { kind: "chooseTargets", instanceIds },
   }));
@@ -322,7 +326,11 @@ it("shows and copies what each player chose in the action history", async () => 
   expect(screen.getAllByText("Delete a Digimon")).toHaveLength(2);
   expect(screen.getAllByText("Siriusmon")).toHaveLength(2);
   expect(screen.getAllByText("EX12-018")).toHaveLength(2);
-  expect(screen.getAllByText("EX12-035")).toHaveLength(1);
+  expect(screen.getAllByText("EX12-035")).toHaveLength(2);
+  expect(screen.getAllByText("Player 1 chose")).toHaveLength(2);
+  expect(screen.getByText("Not chosen").nextElementSibling?.textContent).toBe("MetalGarurumonEX12-035");
+  fireEvent.click(screen.getAllByText("Player 1 chose")[0]!);
+  expect(screen.getAllByText("[On Deletion] Delete a Digimon. Then, trash a security card.")).toHaveLength(2);
   await act(async () => {
     fireEvent.click(screen.getByRole("button", { name: "Copy action history" }));
   });

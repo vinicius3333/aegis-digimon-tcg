@@ -516,7 +516,7 @@ export function ReplayPlayer({
                         {t("replay.turn")} {replay.frames[index]!.state.turnCount}
                       </small>
                       {decisionsByFrame[index]!.map((entry) => (
-                        <ReplayHistoryDecision key={entry.id} entry={entry} />
+                        <ReplayHistoryDecision key={entry.id} entry={entry} expanded={index === cursor.index} />
                       ))}
                       {logLines[index] || !decisionsByFrame[index]!.length || index === labels.length - 1 ? (
                         <span>{label}</span>

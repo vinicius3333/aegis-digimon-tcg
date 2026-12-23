@@ -4,4 +4,6 @@ export interface ReplayDecisionLogEntry extends LogEntry {
   playerName: string;
   question: string;
   choices: LogList;
+  fullEffect?: string;
+  notChosen: LogList["items"];
 }
