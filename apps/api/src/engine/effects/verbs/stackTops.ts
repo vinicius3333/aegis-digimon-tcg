@@ -1,3 +1,5 @@
+import { noteTargetOutcome } from "#api/engine/effects/verbs/noteTargetOutcome";
+import { EffectTargetOutcomeKind } from "@aegis/shared/protocol/EffectTargetOutcomeKind";
 import { CardKind, Zone, requireCardDefinition, CardInstance, type Seat } from "@aegis/shared";
 import { applyOverflow, insertCard, popFromStack, setTopCard, unshiftOnStack } from "../../state/access.js";
 import type { Primitives } from "../EffectContext.js";
@@ -26,12 +28,18 @@ export function createStackTopsVerbs(pc: PrimitivesContext) {
     if (permanent === undefined) return [];
     // EX10-029 whenLinked grant (rule implementation): a Digimon with this restriction
     // is immune to De-Digivolve effects for the duration of the grant.
-    if (!opts?.stackedCards && isRestricted(permanentId, "cantBeDeDigivolved")) return [];
+    if (!opts?.stackedCards && isRestricted(permanentId, "cantBeDeDigivolved")) {
+      noteTargetOutcome({ pc, permanentId, result: { kind: EffectTargetOutcomeKind.PROTECTED.value } });
+      return [];
+    }
     // EX11-070 stacked-trash-lock (KB Q5943 explicitly names <De-Digivolve>): an OPPONENT effect
     // may not strip the host's stacked cards. <De-Digivolve> demotes the top by removing a source,
     // so a locked host is immune to an opponent's <De-Digivolve> (the controller's own still works).
     if (opts?.byEffectSeat !== undefined && continuous.stackTrashLocked(permanentId)) {
-      if (opts.byEffectSeat !== permanent.controllerSeat) return [];
+      if (opts.byEffectSeat !== permanent.controllerSeat) {
+        noteTargetOutcome({ pc, permanentId, result: { kind: EffectTargetOutcomeKind.PROTECTED.value } });
+        return [];
+      }
     }
     emitEffectTargetsSelected({ pc, permanentIds: [permanentId] });
     const controllerSeat = permanent.controllerSeat;

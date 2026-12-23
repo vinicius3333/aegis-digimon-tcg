@@ -3679,6 +3679,7 @@ describe("Primitives completeness guard (no declared-but-unassigned methods)", (
     isUnaffectedByOwnEffects: true,
     leaveEffectResolution: true,
     announceEffect: true,
+    noteProtectedTarget: true,
     announceEffectOption: true,
     announceEffectClauseAdvanced: true,
     link: true,

@@ -39,6 +39,14 @@ it.each([true, false])("Sistermon's suspend lock respects active Digimon immunit
       ) && !s.state.pendingDecision,
   );
   expect(observe(s.engine).isRestricted(s.perm("rebootmon"), "suspend")).toBe(!immune);
+  const outcomes = s.events.flatMap((event) =>
+    event.kind === "effectResolved" && event.sourceCardId === "BT20-084" ? (event.targetOutcomes ?? []) : [],
+  );
+  expect(outcomes).toContainEqual({
+    permanentId: s.perm("rebootmon").permanentId,
+    cardId: "BT25-060",
+    ...(immune ? { kind: "protected" } : { kind: "restriction", restriction: "beSuspended" }),
+  });
   advance(s.engine).endMainPhaseIfOpen(0);
   await turn;
   s.state.turnSeat = 1;

@@ -157,7 +157,7 @@ describe("BT20-053 Grademon", () => {
           security: ["BT1-010"],
         },
       },
-      { autoAcceptOptional: true, autoSelectCards: true },
+      { autoAcceptOptional: true, autoSelectCards: true, preferOptionIndex: 1 },
     );
     s.state.memory = 10;
     await s.ready();

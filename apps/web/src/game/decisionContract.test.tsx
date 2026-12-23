@@ -81,7 +81,7 @@ const OPTION_CONSUMERS: Record<DecisionOptionKey, string | null> = {
   isInherited: "screen/layout/DecisionPrompts.tsx",
   targetFate: "pendingFate.ts",
   affectedPermanentIds: "pendingFate.ts",
-  leaveCause: "overlay/choice/DecisionOverlay.tsx",
+  leaveCause: "trackingArrow.ts",
   promptKey: "overlay/choice/DecisionOverlay.tsx",
   linkCard: "overlay/choice/DecisionOverlay.tsx",
   // Tells an automated seat that an empty selection forfeits the clause; the human UI

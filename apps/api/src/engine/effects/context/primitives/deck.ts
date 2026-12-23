@@ -1,6 +1,7 @@
 import type { CardDefinition, CardInstance, EffectDuration, Seat } from "@aegis/shared";
 import type { EvoCostMatch } from "../../modifiers.js";
 import type { EffectContext } from "../effectContext.js";
+import type { EffectProtection } from "@aegis/shared/protocol/EffectProtection";
 import type { LeaveCause } from "@aegis/shared/protocol/LeaveCause";
 import type { EffectOrigin } from "#api/engine/effects/EffectOrigin";
 
@@ -38,7 +39,8 @@ export interface DeckPrimitives {
       beforeRemoval?: boolean;
       activatedBy?: { cardId: string; timing?: string };
     },
-  ): () => void;
+  ): (protection?: EffectProtection) => void;
+  noteProtectedTarget?(permanentId: string): void;
   /** Emits `effectOptionChosen` for the printed bullet of the modal option about to resolve. */
   announceEffectOption?(ctx: EffectContext, clause: string): void;
   announceEffectClauseAdvanced?(ctx: EffectContext, clause: string): void;

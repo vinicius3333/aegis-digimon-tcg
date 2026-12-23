@@ -6,7 +6,6 @@ import { EffectText } from "@/game/EffectText";
 import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 import { isAllowedTargetSelection } from "@/game/screen/model/isAllowedTargetSelection";
 import { EffectStepText } from "@/game/overlay/choice/EffectStepText";
-import { LeaveCauseNote } from "@/game/overlay/choice/LeaveCauseNote";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { printedModalPreamble, type DecisionRequest, type DecisionResponse } from "@aegis/shared";
 import { CardMini } from "../../../design/cards";
@@ -502,7 +501,6 @@ export function DecisionOverlay({
                 <p className="decision-overlay__source-picker-label">{t("overlay.candidateZone.digivolutionCards")}</p>
               ) : null}
               <div className="decision-overlay__clauses">
-                <LeaveCauseNote leaveCause={request.options?.leaveCause} />
                 {!isOrderTriggers && displayedEffectText && !sourcePicker ? (
                   <p className="decision-overlay__effect-text">
                     {locale === "zh-CN" ? (

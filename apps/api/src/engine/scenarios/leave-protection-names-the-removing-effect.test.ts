@@ -51,12 +51,9 @@ function listTargetEvents(s: EngineSetup) {
   return s.events.filter((event) => event.kind === "effectTargetsSelected");
 }
 
-it.each([
-  { accept: true, prevented: { alreadyPrevented: true } },
-  { accept: false, prevented: {} },
-])(
-  "ties each protection prompt to the return that raised it when the first protection is accepted: $accept",
-  async ({ accept, prevented }) => {
+it.each([true, false])(
+  "ties each protection prompt to the return that raised it when the first protection is accepted: %s",
+  async (accept) => {
     const s = setupScenario(fixture, { autoOrderTriggers: true, declineDigiXros: true });
     await s.ready();
     const loop = s.engine.startTurnLoop();
@@ -73,10 +70,23 @@ it.each([
       expect(listTargetEvents(s)).toEqual([
         { kind: "effectTargetsSelected", seat: 0, sourcePermanentId: ulforceId, targetPermanentIds: [alphamonId] },
       ]);
+      const announcedAt = s.events.findIndex(
+        (event) => event.kind === "effectTriggered" && event.sourceCardId === REMOVING_EFFECT.sourceCardId,
+      );
+      expect(announcedAt).toBeGreaterThanOrEqual(0);
+      expect(announcedAt).toBeLessThan(s.events.findIndex((event) => event.kind === "effectTargetsSelected"));
 
       answerOptional(s, 1, first, accept);
       const second = await waitForProtectionPrompt(s, first.decisionId);
-      expect(second.options?.leaveCause).toEqual({ ...REMOVING_EFFECT, sourcePermanentId: ulforceId, ...prevented });
+      expect(second.options?.leaveCause).toEqual({ ...REMOVING_EFFECT, sourcePermanentId: ulforceId });
+      const protections = s.events.flatMap((event) =>
+        event.kind === "effectResolved" && event.sourceCardId === "EX13-057" ? [event.protection] : [],
+      );
+      expect(protections).toEqual(
+        accept
+          ? [{ permanents: [{ permanentId: alphamonId, cardId: "EX13-060" }], leaveCause: first.options?.leaveCause }]
+          : [],
+      );
       answerOptional(s, 1, second, false);
       await settle(() => s.state.pendingDecision === undefined);
 

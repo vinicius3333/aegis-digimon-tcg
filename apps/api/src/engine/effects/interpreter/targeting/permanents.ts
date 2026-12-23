@@ -503,11 +503,7 @@ export async function resolvePermanentTargets(
   // §15-15-5-3: with `allowUnaffectableChoice` the player still makes the choice when an immune
   // permanent is in the pool, even though every branch below strips it from the result.
   const holdsUnaffectableCandidate =
-    target.allowUnaffectableChoice === true &&
-    filterAffectable(
-      ctx,
-      candidates.map((p) => p.permanentId),
-    ).length < candidates.length;
+    target.allowUnaffectableChoice === true && !candidates.map((p) => p.permanentId).every(affectabilityBySource(ctx));
   if (
     candidates.length <= want &&
     ctx.optionalActivationCancellation?.available !== true &&
@@ -554,7 +550,16 @@ export async function resolvePermanentTargets(
  * `resolvePermanentTargets`.
  */
 function filterAffectable(ctx: EffectContext, permanentIds: readonly string[]): string[] {
-  return permanentIds.filter(affectabilityBySource(ctx));
+  const isAffectable = affectabilityBySource(ctx);
+  return permanentIds.filter((permanentId) => {
+    if (isAffectable(permanentId)) {
+      return true;
+    }
+    if (ctx.continuousPass !== true) {
+      ctx.fx.noteProtectedTarget?.(permanentId);
+    }
+    return false;
+  });
 }
 
 /**

@@ -84,6 +84,7 @@ export const ENGINE_SNAPSHOT_FIELDS = new Set([
   "dpDeleteBudget",
   "instanceSeq",
   "pendingDpChanges",
+  "pendingTargetOutcomes",
   "gameAccess",
   "primitivesBySeat",
   "cardStateLookup",

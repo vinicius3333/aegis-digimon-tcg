@@ -30,7 +30,8 @@ import type { TrackingArrowGeometry } from "../types";
 export function useTrackingArrow({
   state,
   events,
-  decision,
+  decision: openDecision,
+  decisionAnimationsPending,
   picks,
   viewerSeat,
   fieldClash,
@@ -46,6 +47,7 @@ export function useTrackingArrow({
   state: GameState | undefined;
   events: readonly ServerEvent[];
   decision: DecisionRequest | undefined;
+  decisionAnimationsPending: boolean;
   picks: readonly string[];
   viewerSeat: Seat;
   fieldClash: FieldClashScene | null;
@@ -60,6 +62,7 @@ export function useTrackingArrow({
   viewerSecurityRef: RefObject<HTMLDivElement | null>;
   opponentSecurityRef: RefObject<HTMLDivElement | null>;
 }): TrackingArrowGeometry | null {
+  const decision = decisionAnimationsPending ? undefined : openDecision;
   const attackerCardIds = new Map(
     [...(state?.players ?? [])].flatMap((player) =>
       [...player.battleArea, ...(player.breeding ? [player.breeding] : [])].flatMap((permanent) =>

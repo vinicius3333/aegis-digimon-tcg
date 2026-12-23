@@ -62,7 +62,13 @@ describe("＜Alliance＞ decision resolution", () => {
     // The engine must announce the decision closed; without this the prompt overlay
     // (which only dismisses on allianceResolved/combatResolved/gameOver/phaseChanged)
     // stays open through the ensuing block window and re-clicks are rejected.
-    expect(s.events.some((e) => e.kind === "allianceResolved" && e.permanentId === attacker.permanentId)).toBe(true);
+    expect(s.events).toContainEqual({
+      kind: "allianceResolved",
+      permanentId: attacker.permanentId,
+      cardId: ALLIANCE_CARD,
+      allyPermanentId: ally.permanentId,
+      allyCardId: PLAIN,
+    });
 
     const combat = (s.engine as unknown as { combat: { hasOpenBlockWindow: boolean } }).combat;
     await settle(() => ally.isSuspended && combat.hasOpenBlockWindow, 3000);
