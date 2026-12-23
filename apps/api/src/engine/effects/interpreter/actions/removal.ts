@@ -528,12 +528,14 @@ export async function runRemovalAction(ctx: EffectContext, action: Action, scope
           const seats = seatsForController(ctx, action.target.filter);
           const visible = seats.flatMap((seat) => Array.from(ctx.game.player(seat).hand, (card) => card.instanceId));
           const chosen = await pickLoose(ctx, action.target, candidates, undefined, asker, visible);
+          let trashedSecurityCount = 0;
           for (const seat of seats) {
             const securityIds = chosen.filter((id) =>
               Array.from(ctx.game.player(seat).security).some((card) => card.instanceId === id),
             );
             if (securityIds.length > 0) {
-              await ctx.fx.trashFromSecurity(seat, securityIds.length, { instanceIds: securityIds });
+              const trashed = await ctx.fx.trashFromSecurity(seat, securityIds.length, { instanceIds: securityIds });
+              trashedSecurityCount += trashed.length;
             }
             const handIds = chosen.filter((id) =>
               Array.from(ctx.game.player(seat).hand).some((card) => card.instanceId === id),
@@ -541,6 +543,10 @@ export async function runRemovalAction(ctx: EffectContext, action: Action, scope
             if (handIds.length > 0) {
               await ctx.fx.trash(handIds, { byEffectSeat: ctx.source.ownerSeat });
             }
+          }
+          if (action.trackSecurityCount !== undefined) {
+            ctx.namedCounts ??= new Map();
+            ctx.namedCounts.set(action.trackSecurityCount, trashedSecurityCount);
           }
           return false;
         }

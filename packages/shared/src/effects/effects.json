@@ -259762,5 +259762,159 @@
     "coverage": "full",
     "residual": [],
     "digivolutionRequirement": [{ "level": 2, "texts": ["Lucemon"], "cost": 5, "isAlternate": true }]
+  },
+  "EX14-062": {
+    "effects": [
+      {
+        "trigger": "OnPlay",
+        "actions": [
+          {
+            "kind": "Modal",
+            "choose": 1,
+            "optional": true,
+            "labels": ["Battle area", "Breeding area"],
+            "optionConditions": [
+              null,
+              { "kind": "youHaveNone", "filter": { "controller": "mine", "zone": "breeding" } }
+            ],
+            "options": [
+              [
+                {
+                  "kind": "PlayWithoutCost",
+                  "target": {
+                    "filter": {
+                      "controller": "mine",
+                      "kind": ["Digimon"],
+                      "playCostLte": 10,
+                      "nameOrTrait": [{ "tokens": ["Lucemon"], "match": "name" }],
+                      "hostFilter": { "isSelfRef": true }
+                    },
+                    "count": 1
+                  },
+                  "from": ["trash", "digivolutionCards"],
+                  "payCost": false,
+                  "bindResultAs": "playedLucemon"
+                }
+              ],
+              [
+                {
+                  "kind": "PlayWithoutCost",
+                  "target": {
+                    "filter": {
+                      "controller": "mine",
+                      "kind": ["Digimon"],
+                      "playCostLte": 10,
+                      "nameOrTrait": [{ "tokens": ["Lucemon"], "match": "name" }],
+                      "hostFilter": { "isSelfRef": true }
+                    },
+                    "count": 1
+                  },
+                  "from": ["trash", "digivolutionCards"],
+                  "payCost": false,
+                  "bindResultAs": "playedLucemon",
+                  "breeding": true
+                }
+              ]
+            ]
+          },
+          {
+            "kind": "Delete",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
+            "condition": { "kind": "bindingExists", "ref": "playedLucemon" },
+            "optional": true
+          }
+        ]
+      },
+      {
+        "trigger": "WhenDigivolving",
+        "actions": [
+          {
+            "kind": "Modal",
+            "choose": 1,
+            "optional": true,
+            "labels": ["Battle area", "Breeding area"],
+            "optionConditions": [
+              null,
+              { "kind": "youHaveNone", "filter": { "controller": "mine", "zone": "breeding" } }
+            ],
+            "options": [
+              [
+                {
+                  "kind": "PlayWithoutCost",
+                  "target": {
+                    "filter": {
+                      "controller": "mine",
+                      "kind": ["Digimon"],
+                      "playCostLte": 10,
+                      "nameOrTrait": [{ "tokens": ["Lucemon"], "match": "name" }],
+                      "hostFilter": { "isSelfRef": true }
+                    },
+                    "count": 1
+                  },
+                  "from": ["trash", "digivolutionCards"],
+                  "payCost": false,
+                  "bindResultAs": "playedLucemon"
+                }
+              ],
+              [
+                {
+                  "kind": "PlayWithoutCost",
+                  "target": {
+                    "filter": {
+                      "controller": "mine",
+                      "kind": ["Digimon"],
+                      "playCostLte": 10,
+                      "nameOrTrait": [{ "tokens": ["Lucemon"], "match": "name" }],
+                      "hostFilter": { "isSelfRef": true }
+                    },
+                    "count": 1
+                  },
+                  "from": ["trash", "digivolutionCards"],
+                  "payCost": false,
+                  "bindResultAs": "playedLucemon",
+                  "breeding": true
+                }
+              ]
+            ]
+          },
+          {
+            "kind": "Delete",
+            "target": { "filter": { "controller": "opponent", "kind": ["Digimon"] }, "count": 1 },
+            "condition": { "kind": "bindingExists", "ref": "playedLucemon" },
+            "optional": true
+          }
+        ]
+      },
+      {
+        "trigger": "EndOfAllTurns",
+        "frequency": "OncePerTurn",
+        "actions": [
+          {
+            "kind": "Trash",
+            "effectTextPart": "Your opponent trashes 2 cards in their hand or security stack.",
+            "chooser": "opponent",
+            "target": { "filter": { "controller": "opponent", "zone": ["hand", "security"] }, "count": 2 },
+            "trackSecurityCount": "trashedSecurity"
+          },
+          {
+            "kind": "Delete",
+            "effectTextPart": "Then, delete 2 of their Digimon. For each security card this effect trashed, reduce the number of Digimon deleted by 1.",
+            "target": {
+              "filter": { "controller": "opponent", "kind": ["Digimon"] },
+              "count": 2,
+              "countModifier": {
+                "amount": -1,
+                "scaling": { "per": 1, "unit": "namedCount", "countSource": "trashedSecurity" }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "digivolutionRequirement": [
+      { "namesExact": ["Lucemon: Chaos Mode", "Lucemon: Larva"], "cost": 6, "isAlternate": true }
+    ],
+    "coverage": "full",
+    "residual": []
   }
 }

@@ -15828,5 +15828,8 @@
   "EX14-020": {
     "[Digivolve]Lv.2w/[Lucemon]intext:Cost5[Main][OncePerTurn]Youmayplay1cardwith[Lucemon]initstextfromyourhandortrashwiththecostreducedby2.[EndofYourTurn][OncePerTurn]Byplacing1ofyourlevel6Digimonasthetopsecuritycard,thisDigimonmaydigivolveinto[Lucemon:ChaosMode]inthetrashwithoutpayingthecost.": "【進化】「ルーチェモン」の記述があるLv.2：コスト5\n【メイン】［ターン1回］自分の手札/トラッシュから、「ルーチェモン」の記述があるカード1枚を支払うコスト-2で登場できる。\n【自分のターン終了時】［ターン1回］Lv.6の自分のデジモン1体をセキュリティの上に置くことで、このデジモンをトラッシュの「ルーチェモン：フォールダウンモード」にコストを支払わず進化できる。",
     "[AllTurns][OncePerTurn]WhenthisDigimonwith[Lucemon]initstextwouldleavethebattleareaotherthanbyyoureffects,bytrashingyourbottomsecuritycard,itdoesn'tleave.": "【お互いのターン】［ターン1回］「ルーチェモン」の記述があるこのデジモンが自分の効果以外でバトルエリアを離れるとき、自分のセキュリティを下から1枚破棄することで、離れない。"
+  },
+  "EX14-062": {
+    "[Digivolve][Lucemon:ChaosMode]/[Lucemon:Larva]:Cost6[OnPlay][WhenDigivolving]Byplaying1playcost10orlowerDigimoncardwith[Lucemon]initsnamefromyourtrashorthisDigimon'sdigivolutioncardsontothefieldwithoutpayingthecost,youmaydelete1ofyouropponent'sDigimon.[EndofAllTurns][OncePerTurn]Youropponenttrashes2cardsintheirhandorsecuritystack.Then,delete2oftheirDigimon.Foreachsecuritycardthiseffecttrashed,reducethenumberofDigimondeletedby1.": "【進化】「ルーチェモン：フォールダウンモード」/「ルーチェモン：ラルバ」：コスト6\n【登場時】【進化時】自分のトラッシュかこのデジモンの進化元から、名称に「ルーチェモン」を含む登場コスト10以下のデジモンカード1枚をエリアにコストを支払わず登場させることで、相手のデジモン1体を消滅できる。\n【お互いのターン終了時】［ターン1回］相手は自身の手札/セキュリティを選んで2枚破棄する。その後、相手のデジモン2体を消滅させる。この効果で破棄したセキュリティ1枚ごとに、この効果で消滅させる体数-1。"
   }
 }
