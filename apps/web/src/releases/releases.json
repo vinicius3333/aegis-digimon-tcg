@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.103.1-beta",
+    "releasedAt": "2026-12-24",
+    "summaryKey": "releases.1.103.1-beta.summary",
+    "features": [],
+    "fixes": [
+      {
+        "textKey": "releases.1.103.1-beta.fix.cardZoomButtons"
+      },
+      {
+        "textKey": "releases.1.103.1-beta.fix.cardZoomName"
+      }
+    ]
+  },
+  {
     "version": "1.103.0-beta",
     "releasedAt": "2026-12-24",
     "summaryKey": "releases.1.103.0-beta.summary",

@@ -1,4 +1,22 @@
 {
+  "releases.1.103.1-beta.summary": {
+    "en": "This update fixes the enlarged card view on phones.",
+    "pt-BR": "Esta atualização corrige a visualização ampliada das cartas no celular.",
+    "es": "Esta actualización corrige la vista ampliada de las cartas en el móvil.",
+    "it": "Questo aggiornamento corregge la vista ingrandita delle carte sui telefoni."
+  },
+  "releases.1.103.1-beta.fix.cardZoomButtons": {
+    "en": "On phones, long card text no longer covers the “Hide card text” and “Close” buttons. On iPhone, those buttons could stop responding.",
+    "pt-BR": "No celular, textos longos não cobrem mais os botões “Ocultar texto da carta” e “Fechar”. No iPhone, esses botões podiam parar de responder.",
+    "es": "En el móvil, los textos largos ya no tapan los botones “Ocultar texto de la carta” y “Cerrar”. En iPhone, esos botones podían dejar de responder.",
+    "it": "Sui telefoni, i testi lunghi non coprono più i pulsanti “Nascondi il testo della carta” e “Chiudi”. Su iPhone, quei pulsanti potevano smettere di rispondere."
+  },
+  "releases.1.103.1-beta.fix.cardZoomName": {
+    "en": "On phones, the card name below the enlarged card is now readable in the light theme.",
+    "pt-BR": "No celular, o nome abaixo da carta ampliada agora fica legível no tema claro.",
+    "es": "En el móvil, el nombre debajo de la carta ampliada ahora se lee bien con el tema claro.",
+    "it": "Sui telefoni, il nome sotto la carta ingrandita ora è leggibile con il tema chiaro."
+  },
   "releases.1.103.0-beta.summary": {
     "en": "This update adds Lucemon: Larva from EX14 and fixes effects that used the wrong cards.",
     "pt-BR": "Esta atualização adiciona Lucemon: Larva do EX14 e corrige efeitos que usavam as cartas erradas.",
