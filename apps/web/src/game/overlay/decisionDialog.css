@@ -8,16 +8,16 @@
   --decision-card-width: 3.5rem;
   --decision-rail: color-mix(in srgb, var(--ds-line-strong) 70%, var(--ds-ink));
   --decision-corners:
-    linear-gradient(var(--decision-edge), var(--decision-edge)) left top / 28px 3px no-repeat border-box,
-    linear-gradient(var(--decision-edge), var(--decision-edge)) left top / 3px 28px no-repeat border-box,
-    linear-gradient(var(--decision-edge), var(--decision-edge)) right top / 28px 3px no-repeat border-box,
-    linear-gradient(var(--decision-edge), var(--decision-edge)) right top / 3px 28px no-repeat border-box,
-    linear-gradient(var(--decision-edge), var(--decision-edge)) left bottom / 28px 3px no-repeat border-box,
-    linear-gradient(var(--decision-edge), var(--decision-edge)) left bottom / 3px 28px no-repeat border-box,
-    linear-gradient(var(--decision-edge), var(--decision-edge)) right bottom / 28px 3px no-repeat border-box,
-    linear-gradient(var(--decision-edge), var(--decision-edge)) right bottom / 3px 28px no-repeat border-box;
+    linear-gradient(var(--decision-edge), var(--decision-edge)) left top / 28px 2px no-repeat border-box,
+    linear-gradient(var(--decision-edge), var(--decision-edge)) left top / 2px 28px no-repeat border-box,
+    linear-gradient(var(--decision-edge), var(--decision-edge)) right top / 28px 2px no-repeat border-box,
+    linear-gradient(var(--decision-edge), var(--decision-edge)) right top / 2px 28px no-repeat border-box,
+    linear-gradient(var(--decision-edge), var(--decision-edge)) left bottom / 28px 2px no-repeat border-box,
+    linear-gradient(var(--decision-edge), var(--decision-edge)) left bottom / 2px 28px no-repeat border-box,
+    linear-gradient(var(--decision-edge), var(--decision-edge)) right bottom / 28px 2px no-repeat border-box,
+    linear-gradient(var(--decision-edge), var(--decision-edge)) right bottom / 2px 28px no-repeat border-box;
   color: var(--ds-text);
-  border: 3px solid transparent !important;
+  border: 2px solid transparent !important;
   border-radius: 6px;
   background:
     linear-gradient(var(--battle-panel), var(--battle-panel)) padding-box,
@@ -109,14 +109,17 @@
   .game-modal__panel.effect-prompt-family[data-prompt-surface] {
     --decision-pad: var(--ds-space-5);
   }
+  .game-modal__panel.effect-prompt-family[data-prompt-surface="left"] {
+    --decision-pad: var(--ds-space-4);
+  }
   .game-modal__panel.effect-prompt-family[data-prompt-surface]
     :is(.decision-overlay__header, .action-confirmation__header, .material-prompt__header):is(
       .decision-overlay__header,
       .action-confirmation__header,
       .material-prompt__header
     ) {
-    margin: calc(-1 * var(--decision-pad)) calc(-1 * var(--decision-pad)) var(--ds-space-3) !important;
-    padding: var(--ds-space-3) var(--decision-pad) !important;
+    margin: calc(-1 * var(--decision-pad)) calc(-1 * var(--ds-space-4)) var(--ds-space-3) !important;
+    padding: var(--ds-space-3) var(--ds-space-4) !important;
     background: linear-gradient(90deg, var(--decision-edge), var(--decision-line) 35%, transparent) bottom / 100% 2px
       no-repeat;
   }
@@ -155,8 +158,8 @@
     ) {
     position: sticky;
     bottom: calc(-1 * var(--decision-pad));
-    margin: var(--ds-space-3) calc(-1 * var(--decision-pad)) calc(-1 * var(--decision-pad)) !important;
-    padding: var(--ds-space-3) var(--decision-pad) !important;
+    margin: var(--ds-space-2) calc(-1 * var(--ds-space-4)) calc(-1 * var(--decision-pad)) !important;
+    padding: var(--ds-space-3) var(--ds-space-4) !important;
     border-top: 1px solid var(--decision-rail);
     background: linear-gradient(var(--decision-tray), var(--decision-tray)) var(--battle-panel);
   }
