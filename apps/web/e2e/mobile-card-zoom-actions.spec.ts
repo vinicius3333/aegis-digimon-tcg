@@ -28,3 +28,18 @@ for (const viewport of [
     await expect(zoom).toHaveAttribute("data-printed-text", "hidden");
   });
 }
+
+test("card name uses the light overlay text color in the light theme", async ({ page }) => {
+  await page.setViewportSize({ width: 402, height: 812 });
+  await page.addInitScript(() => {
+    localStorage.setItem("aegis:darkMode", "false");
+    localStorage.setItem("aegis.card-zoom-printed-text", "shown");
+  });
+  await page.goto("/dev/mobile?specimen=card-zoom&frame=1&locale=en");
+  const details = page.locator(".card-zoom__details");
+  const overlayTextColor = await details
+    .locator(".card-zoom__printed")
+    .first()
+    .evaluate((element) => getComputedStyle(element).color);
+  await expect(details.locator("> strong")).toHaveCSS("color", overlayTextColor);
+});
