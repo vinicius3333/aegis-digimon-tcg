@@ -222,6 +222,46 @@ it("translates Davis and Ken's delayed play effect in the activation dialog", as
   expect(screen.getByRole("heading", { name: "使用这个效果？" })).toBeTruthy();
 });
 
+it("shows Ogudomon's placement clause in Chinese while its first deletion resolves", async () => {
+  const effectTextPart =
+    "If you placed 4 or more cards with this effect, delete 1 of your opponent's Digimon or Tamers.";
+  const effectText = getCardDefinition("EX6-073")!
+    .effectText!.split("\n")
+    .find((line) => line.includes(effectTextPart))!;
+  render(
+    <I18nContext.Provider value={{ locale: "zh-CN", t: translator("zh-CN"), setLocale: () => undefined }}>
+      <DecisionOverlay
+        request={{
+          decisionId: "ogudomon-placement-deletion",
+          seat: 0,
+          kind: "chooseTargets",
+          promptText: "Ogudomon",
+          sourceCardId: "EX6-073",
+          options: {
+            timing: "WhenDigivolving",
+            effectText,
+            effectTextPart,
+            effectTextEmphasis: effectTextPart,
+            candidateInstanceIds: ["tamer"],
+            min: 1,
+            max: 1,
+          },
+        }}
+        sourceCardId="EX6-073"
+        candidates={[]}
+        picks={[]}
+        onTogglePick={vi.fn<() => void>()}
+        onRespond={vi.fn<() => void>()}
+      />
+    </I18nContext.Provider>,
+  );
+  const getText = () => document.querySelector(".decision-overlay__effect-text")?.textContent;
+  await waitFor(() => expect(getText()).toContain("若放置了4张或更多，则消灭对方的1只数码宝贝/驯兽师。"));
+  expect(getText()).toContain("进化时");
+  expect(getText()).not.toContain("消灭对方的7只");
+  expect(getText()).not.toContain("If you placed");
+});
+
 it("feedback #51: copied donor text is shown while Jesmon GX remains the effect source", () => {
   const clause = "Then, until your opponent's turn ends, their Digimon effects don't affect 1 of your white Digimon.";
   renderDecision({
