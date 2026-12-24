@@ -1,4 +1,16 @@
 {
+  "releases.1.103.2-beta.summary": {
+    "en": "This update fixes the text shown when Ogudomon from EX6 deletes a card.",
+    "pt-BR": "Esta atualização corrige o texto exibido quando o Ogudomon do EX6 deleta uma carta.",
+    "es": "Esta actualización corrige el texto que aparece cuando el Ogudomon de EX6 elimina una carta.",
+    "it": "Questo aggiornamento corregge il testo mostrato quando l'Ogudomon di EX6 elimina una carta."
+  },
+  "releases.1.103.2-beta.fix.ogudomonPrompt": {
+    "en": "When Ogudomon (EX6-073) deletes a card after placing 4 or more, the prompt now shows that effect. It used to show the text of its other [When Attacking] effect, which deletes 7.",
+    "pt-BR": "Quando o Ogudomon (EX6-073) deleta uma carta depois de colocar 4 ou mais, o painel agora mostra esse efeito. Antes, mostrava o texto do outro efeito [When Attacking], que deleta 7.",
+    "es": "Cuando Ogudomon (EX6-073) elimina una carta después de colocar 4 o más, el aviso ahora muestra ese efecto. Antes mostraba el texto de su otro efecto [When Attacking], que elimina 7.",
+    "it": "Quando Ogudomon (EX6-073) elimina una carta dopo averne piazzate 4 o più, il riquadro ora mostra quell'effetto. Prima mostrava il testo del suo altro effetto [When Attacking], che ne elimina 7."
+  },
   "releases.1.103.1-beta.summary": {
     "en": "This update fixes the enlarged card view on phones.",
     "pt-BR": "Esta atualização corrige a visualização ampliada das cartas no celular.",
