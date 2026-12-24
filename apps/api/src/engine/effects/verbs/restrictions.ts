@@ -1,3 +1,5 @@
+import { noteTargetOutcome } from "#api/engine/effects/verbs/noteTargetOutcome";
+import { EffectTargetOutcomeKind } from "@aegis/shared/protocol/EffectTargetOutcomeKind";
 import { PrimitiveCallbackKind } from "#api/engine/effects/verbs/snapshot/PrimitiveCallbackKind";
 import { createDelayedMemoryBody } from "#api/engine/effects/verbs/snapshot/createDelayedMemoryBody";
 import { EffectDuration, type CardDefinition, type Seat } from "@aegis/shared";
@@ -42,6 +44,16 @@ export function createRestrictionsVerbs(pc: PrimitivesContext) {
   ): void => {
     if (opts?.continuous !== true && continuousOpt() === undefined) {
       emitEffectTargetsSelected({ pc, permanentIds: [permanentId] });
+      noteTargetOutcome({
+        pc,
+        permanentId,
+        result: {
+          kind: EffectTargetOutcomeKind.RESTRICTION.value,
+          restriction,
+          ...(opts?.byOpponentEffectsOnly === undefined ? {} : { byOpponentEffectsOnly: opts.byOpponentEffectsOnly }),
+          ...(opts?.fromSourceKind === undefined ? {} : { fromSourceKind: opts.fromSourceKind }),
+        },
+      });
     }
     continuous.addRestriction(permanentId, restriction, durationForTarget(permanentId, duration), {
       ...(opts?.continuous === true ? { continuous: true } : continuousOpt()),

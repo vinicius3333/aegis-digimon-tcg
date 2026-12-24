@@ -12,9 +12,12 @@ describe("renderForumReplay", () => {
     const recorded = await recordRoomMatch({ seed: 20260914 });
     const record = JSON.parse(JSON.stringify(extractReplay(recorded.lines, recorded.matchId))) as ReplayRecord;
 
-    const file = JSON.parse(gunzipSync(await renderForumReplay(record)).toString("utf8")) as MatchReplay;
+    const playback = await renderForumReplay(record);
+    const file = JSON.parse(gunzipSync(playback.file).toString("utf8")) as MatchReplay;
     const replay = { ...file, frames: decodeReplayFrames(file.frames) };
 
+    expect(playback.matchesRecording).toBe(true);
+    expect(replay.stoppedAtRulesChange).toBeUndefined();
     expect(replay.format).toBe("aegis-replay");
     expect(replay.frames.length).toBeGreaterThan(1);
     expect(replay.viewerSeat).toBe(0);

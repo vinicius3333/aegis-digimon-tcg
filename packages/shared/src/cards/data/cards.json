@@ -114617,6 +114617,36 @@
     "imageId": "EX14-060"
   },
   {
+    "cardId": "EX14-062",
+    "set": "EX14",
+    "rarity": "UR",
+    "maxCountInDeck": 4,
+    "nameEn": "Lucemon: Satan Mode",
+    "nameJp": "ルーチェモン：サタンモード",
+    "colors": ["Purple"],
+    "kinds": ["Digimon"],
+    "level": 7,
+    "playCost": 16,
+    "dp": 16000,
+    "evoCosts": [
+      {
+        "color": "Purple",
+        "level": 6,
+        "memoryCost": 6
+      },
+      {
+        "color": "Yellow",
+        "level": 6,
+        "memoryCost": 6
+      }
+    ],
+    "forms": ["Mega"],
+    "attributes": ["Virus"],
+    "types": ["Demon God", "Pride"],
+    "effectText": "[Digivolve] [Lucemon: Chaos Mode]/[Lucemon: Larva]: Cost 6\n[On Play] [When Digivolving] By playing 1 play cost 10 or lower Digimon card with [Lucemon] in its name from your trash or this Digimon's digivolution cards onto the field without paying the cost, you may delete 1 of your opponent's Digimon.\n[End of All Turns] [Once Per Turn] Your opponent trashes 2 cards in their hand or security stack. Then, delete 2 of their Digimon. For each security card this effect trashed, reduce the number of Digimon deleted by 1.",
+    "imageId": "EX14-062"
+  },
+  {
     "cardId": "EX14-072",
     "set": "EX14",
     "rarity": "R",
@@ -114975,6 +115005,26 @@
     "types": ["Lesser"],
     "inheritedEffectText": "[Opponent's Turn] [Once Per Turn] When one of your opponent's Digimon attacks, you may change the attack target to 1 of your suspended [Beast], [Beastkin] or [Royal Knight] trait Digimon.",
     "imageId": "EX14-002"
+  },
+  {
+    "cardId": "EX14-020",
+    "set": "EX14",
+    "rarity": "R",
+    "maxCountInDeck": 4,
+    "nameEn": "Lucemon",
+    "nameJp": "ルーチェモン",
+    "colors": ["Yellow"],
+    "kinds": ["Digimon"],
+    "level": 3,
+    "playCost": 10,
+    "dp": 10000,
+    "evoCosts": [],
+    "forms": ["Rookie"],
+    "attributes": ["Vaccine"],
+    "types": ["Angel", "Pride"],
+    "effectText": "[Digivolve] Lv.2 w/[Lucemon] in text: Cost 5\n[Main] [Once Per Turn] You may play 1 card with [Lucemon] in its text from your hand or trash with the cost reduced by 2.\n[End of Your Turn] [Once Per Turn] By placing 1 of your level 6 Digimon as the top security card, this Digimon may digivolve into [Lucemon: Chaos Mode] in the trash without paying the cost.",
+    "inheritedEffectText": "[All Turns] [Once Per Turn] When this Digimon with [Lucemon] in its text would leave the battle area other than by your effects, by trashing your bottom security card, it doesn't leave.",
+    "imageId": "EX14-020"
   },
   {
     "cardId": "EX14-026",

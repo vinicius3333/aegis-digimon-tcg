@@ -18,6 +18,7 @@ import { Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import { ReplayControls } from "@/replays/ReplayControls";
 import { ReplayTimeline } from "@/replays/ReplayTimeline";
 import { buildReplayDecisionLogEntries } from "@/replays/decisions/buildReplayDecisionLogEntries";
+import { ReplayHistoryDecision } from "@/replays/decisions/ReplayHistoryDecision";
 import { interpolateReplayClock } from "@/replays/clock/interpolateReplayClock";
 import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 import { useMediaQuery } from "@/design/useMediaQuery";
@@ -164,7 +165,8 @@ export function ReplayPlayer({
     () =>
       logLines.map(
         (line, index) =>
-          line ?? `${t("replay.turn")} ${replay.frames[index]!.state.turnCount} · ${replay.frames[index]!.state.phase}`,
+          (replay.stoppedAtRulesChange && index === logLines.length - 1 ? t("replay.finished") : line) ??
+          `${t("replay.turn")} ${replay.frames[index]!.state.turnCount} · ${replay.frames[index]!.state.phase}`,
       ),
     [logLines, replay, t],
   );
@@ -187,9 +189,26 @@ export function ReplayPlayer({
     [replay, cursor.index],
   );
   const getCardName = useTranslatedCardName();
+  const decisionsByFrame = useMemo(
+    () => buildReplayDecisionLogEntries({ replay, getCardName, t }),
+    [replay, getCardName, t],
+  );
   const decisionLogEntries = useMemo(
-    () => buildReplayDecisionLogEntries({ replay, through: cursor.index, getCardName, t }),
-    [replay, cursor.index, getCardName, t],
+    () => decisionsByFrame.slice(0, cursor.index + 1).flat(),
+    [decisionsByFrame, cursor.index],
+  );
+  const decisionLines = useMemo(
+    () =>
+      decisionsByFrame.map((entries) =>
+        entries.map(({ playerName, question, choices }) =>
+          t("replay.decision.logLine", {
+            name: playerName,
+            question,
+            answer: choices.items.map(({ cardId, text }) => (cardId ? `${text} (${cardId})` : text)).join(", "),
+          }),
+        ),
+      ),
+    [decisionsByFrame, t],
   );
   const events = useMemo(() => presentedFrames.flatMap((entry) => entry.events), [presentedFrames]);
   const snapshotStart = Math.min(Math.max(0, cursor.index - 39), Math.max(0, cursor.from - 1));
@@ -369,8 +388,12 @@ export function ReplayPlayer({
     setPlaying(true);
   }
   const currentTurn = turns.filter((turn) => turn.index <= cursor.index).at(-1)!;
-  const outcome =
-    replay.winnerSeat < 0 ? t("replay.draw") : t("replay.winner", { name: replay.players[replay.winnerSeat]! });
+  const stopped = replay.stoppedAtRulesChange === true;
+  const outcome = stopped
+    ? t("replay.finished")
+    : replay.winnerSeat < 0
+      ? t("replay.draw")
+      : t("replay.winner", { name: replay.players[replay.winnerSeat]! });
 
   return (
     <section
@@ -436,7 +459,7 @@ export function ReplayPlayer({
             onExit={onClose}
           />
         </div>
-        {resultVisible ? (
+        {resultVisible && !stopped ? (
           <div className="replay-result" role="status" data-tone={result.tone}>
             <strong>{t(result.titleKey)}</strong>
             <span>
@@ -465,7 +488,7 @@ export function ReplayPlayer({
               <ReplayLogCopyButton
                 lines={labels.map(
                   (label, index) =>
-                    `${index + 1}. ${t("replay.turn")} ${replay.frames[index]!.state.turnCount} · ${label}`,
+                    `${index + 1}. ${t("replay.turn")} ${replay.frames[index]!.state.turnCount} · ${[...decisionLines[index]!, label].join(" · ")}`,
                 )}
               />
               <Button
@@ -492,7 +515,12 @@ export function ReplayPlayer({
                       <small>
                         {t("replay.turn")} {replay.frames[index]!.state.turnCount}
                       </small>
-                      <span>{label}</span>
+                      {decisionsByFrame[index]!.map((entry) => (
+                        <ReplayHistoryDecision key={entry.id} entry={entry} expanded={index === cursor.index} />
+                      ))}
+                      {logLines[index] || !decisionsByFrame[index]!.length || index === labels.length - 1 ? (
+                        <span>{label}</span>
+                      ) : null}
                       {frameLines[index]?.effect ? <LogEffectTags effect={frameLines[index].effect} /> : null}
                     </span>
                   </button>
@@ -502,6 +530,11 @@ export function ReplayPlayer({
           </aside>
         ) : null}
       </div>
+      {stopped ? (
+        <p className="replay-player__notice" role="note">
+          {t("replay.stoppedAtRulesChange")}
+        </p>
+      ) : null}
       <div className="replay-player__tools">
         <button
           ref={historyToggle}

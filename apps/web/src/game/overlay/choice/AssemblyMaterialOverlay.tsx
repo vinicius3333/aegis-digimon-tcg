@@ -18,7 +18,7 @@ import { useBoardPreview } from "./useBoardPreview";
 import { DecisionViewBoardButton } from "./DecisionViewBoardButton";
 import { DecisionActionBar } from "@/game/overlay/choice/DecisionActionBar";
 import { PHONE_PROMPT_QUERY, useMediaQuery } from "@/design/useMediaQuery";
-import { DecisionCardNumber } from "@/game/overlay/choice/DecisionCardNumber";
+import { MaterialCandidateTile } from "@/game/overlay/choice/MaterialCandidateTile";
 import "../effectPromptFamily.css";
 
 /** Human-readable label for one Assembly material slot. */
@@ -180,42 +180,16 @@ export function AssemblyMaterialOverlay({
                   zone: t("overlay.zone.trash"),
                 });
                 return (
-                  <button
+                  <MaterialCandidateTile
                     key={candidate.instanceId}
-                    onClick={() => !disabled && toggle(candidate.instanceId)}
+                    cardId={candidate.cardId}
+                    artId={candidate.artId}
+                    accessibleName={accessibleName}
+                    caption={selected ? `${picks.indexOf(candidate.instanceId) + 1}` : t("overlay.zone.trash")}
+                    selected={selected}
                     disabled={disabled}
-                    aria-label={accessibleName}
-                    aria-pressed={selected}
-                    title={accessibleName}
-                    style={{
-                      padding: 4,
-                      borderRadius: 10,
-                      cursor: disabled ? "not-allowed" : "pointer",
-                      opacity: disabled ? 0.45 : 1,
-                      filter: disabled ? "grayscale(0.6)" : "none",
-                      background: selected ? "var(--ds-accent-soft)" : "var(--ds-fill)",
-                      border: `2px solid ${selected ? "var(--ds-accent)" : "transparent"}`,
-                      transition: "background 100ms, border-color 100ms",
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      gap: 3,
-                    }}
-                  >
-                    <CardArt cardId={candidate.cardId} artId={candidate.artId} width={72} />
-                    <DecisionCardNumber cardId={candidate.cardId} />
-                    <span
-                      style={{
-                        fontSize: 9.5,
-                        fontWeight: 600,
-                        color: selected ? "var(--ds-accent)" : "var(--ds-text-3)",
-                        textTransform: "uppercase",
-                        letterSpacing: "0.05em",
-                      }}
-                    >
-                      {selected ? `${picks.indexOf(candidate.instanceId) + 1}` : t("overlay.zone.trash")}
-                    </span>
-                  </button>
+                    onToggle={() => toggle(candidate.instanceId)}
+                  />
                 );
               })}
             </div>

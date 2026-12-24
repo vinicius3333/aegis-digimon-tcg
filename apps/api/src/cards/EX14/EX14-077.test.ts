@@ -47,7 +47,7 @@ describe("Ogudomon", () => {
     expect(player.trash.map(({ cardId }) => cardId)).toEqual(["EX14-053", "EX6-073", "BT3-091"]);
     expect(s.state.players[1]!.security).toHaveLength(2);
     expect(s.decisions.find(({ req }) => req.kind === "chooseOption")?.req.options?.effectTextEmphasis).toBe(
-      "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card.",
+      "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon.",
     );
     expect(s.decisions.find(({ req }) => req.kind === "optional")?.req.options?.effectTextEmphasis).toBe(
       "If green, this Digimon may battle 1 of their Digimon.",
@@ -160,6 +160,35 @@ describe("Ogudomon", () => {
     expect(s.state.players[1]!.security).toHaveLength(3);
   });
 
+  it("highlights only the color clause being resolved when every color is present", async () => {
+    const s = setupEngine(
+      {
+        0: { battleArea: [source] },
+        1: {
+          trash: ["BT2-055", "BT1-027", "BT1-045", "BT1-009", "BT1-064"],
+          battleArea: [
+            { card: "BT1-084", under: ["BT1-009", "BT1-015"] },
+            { card: "BT1-084", under: ["BT1-009", "BT1-015"] },
+            { card: "BT1-085", under: ["BT1-009"] },
+          ],
+          security: 3,
+        },
+      },
+      decline,
+    );
+    await s.ready();
+    await advance(s.engine).fire(EffectTiming.OnPlay, s.perm("source"));
+    const highlighted = s.decisions.map(({ req }) => req.options?.effectTextEmphasis);
+    expect([...new Set(highlighted)]).toEqual([
+      "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon.",
+      "If blue, trash all cards under 1 of their Digimon or Tamers.",
+      "If yellow, 1 of their Digimon gets -12000 DP until their turn ends.",
+      "If green, this Digimon may battle 1 of their Digimon.",
+      "Then, you may delete 1 Digimon.",
+    ]);
+    expect(s.state.players[1]!.security).toHaveLength(2);
+  });
+
   it("keeps the yellow penalty through the opponent's turn and removes it at turn end", async () => {
     const deck = ["BT1-009", "BT1-009"];
     const s = setupEngine(
@@ -236,6 +265,35 @@ describe("Ogudomon", () => {
     await advance(s.engine).fire(EffectTiming.OnUseAttack, s.perm("source"));
     expect(s.state.players[1]!.battleArea).toHaveLength(take ? 0 : 2);
     expect(s.state.players[0]!.battleArea).toHaveLength(1);
+  });
+
+  it("lets the player back out of the green battle at target selection and still offers the deletion", async () => {
+    const s = setupEngine(
+      {
+        0: { battleArea: [source] },
+        1: { trash: ["BT1-064"], battleArea: ["BT1-009", "BT1-027"] },
+      },
+      { autoAcceptOptional: true, autoSelectCards: false },
+    );
+    await s.ready();
+    const resolution = advance(s.engine).fire(EffectTiming.OnPlay, s.perm("source"));
+    const pickNothing = async (emphasis: string) => {
+      await settle();
+      const { req } = s.decisions.at(-1)!;
+      expect(req).toMatchObject({ kind: "chooseTargets", options: { min: 0, max: 1, effectTextEmphasis: emphasis } });
+      expect(
+        s.engine.applyIntent(0, {
+          type: "respondDecision",
+          decisionId: req.decisionId,
+          response: { kind: "chooseTargets", instanceIds: [] },
+        }),
+      ).toEqual({ ok: true });
+    };
+    await pickNothing("If green, this Digimon may battle 1 of their Digimon.");
+    await pickNothing("Then, you may delete 1 Digimon.");
+    await resolution;
+    expect(s.state.players[1]!.battleArea).toHaveLength(2);
+    expect(s.state.pendingDecision).toBeUndefined();
   });
 
   it.each([true, false])("offers one trash selection on deletion and ignores the hand (play=%s)", async (play) => {

@@ -1,3 +1,4 @@
+import type { EffectOrigin } from "#api/engine/effects/EffectOrigin";
 import {
   CardKind,
   Permanent,
@@ -60,6 +61,7 @@ function createContextState(engine: PrimitivesEngine) {
   const effectSeatStack: Seat[] = [];
   const effectSourceKindsStack: string[][] = [];
   const effectSourcePermanentIdStack: (string | undefined)[] = [];
+  const effectOriginStack: (EffectOrigin | undefined)[] = [];
   const effectTargetsEmittedStack: Set<string>[] = [];
   /**
    * Tell the client that a keyword paid to prevent `saved`'s deletion. These keywords resolve
@@ -221,6 +223,7 @@ function createContextState(engine: PrimitivesEngine) {
     effectSeatStack,
     effectSourceKindsStack,
     effectSourcePermanentIdStack,
+    effectOriginStack,
     effectTargetsEmittedStack,
     emitDeletionPrevented,
     currentHandAddProvenance,

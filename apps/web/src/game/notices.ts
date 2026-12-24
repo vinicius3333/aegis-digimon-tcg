@@ -84,7 +84,7 @@ export type NoticeKeyword =
   | "armorPurge";
 
 /** The notice each prevention keyword earns, keyed by the name the protocol uses. */
-const PREVENTION_NOTICE_KEYWORDS: Record<Exclude<PreventionKeyword, "Delay">, NoticeKeyword> = {
+const PREVENTION_NOTICE_KEYWORDS: Record<Exclude<PreventionKeyword, "Delay" | "Detach">, NoticeKeyword> = {
   Scapegoat: "scapegoat",
   Decoy: "decoy",
   Guard: "guard",
@@ -305,7 +305,7 @@ export function preventionNoticeFromEvent(
 ): MatchNotice | null {
   if (event.kind !== "deletionPrevented" || event.cardId === undefined) return null;
   // A ＜Delay＞ save is already named by its own clause, read out as the Option breaks.
-  if (event.keyword === "Delay") return null;
+  if (event.keyword === "Delay" || event.keyword === "Detach") return null;
   return {
     id,
     side: sideOf(event.seat, viewerSeat),

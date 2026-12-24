@@ -47,6 +47,8 @@ import { MemoryGauge } from "./MemoryGauge.js";
 import type { VisibilityPort } from "./state/access.js";
 import { GameStateAccess, markRoutedUsedOption } from "./state/access.js";
 import { attachPendingDpChanges } from "#api/engine/gameEngine/attachPendingDpChanges";
+import { attachPendingTargetOutcomes } from "#api/engine/gameEngine/attachPendingTargetOutcomes";
+import type { PendingTargetOutcome } from "#api/engine/gameEngine/PendingTargetOutcome";
 import type { EffectDpChange } from "@aegis/shared/protocol/events";
 import { CombatController } from "./combat/controller.js";
 import { printedKeywordsOf } from "./combat/keywords.js";
@@ -414,6 +416,7 @@ export class GameEngine {
   /** Monotonic source of instanceIds for token spawn. */
   instanceSeq = 0;
   readonly pendingDpChanges: EffectDpChange[] = [];
+  readonly pendingTargetOutcomes: PendingTargetOutcome[] = [];
 
   constructor(
     readonly state: GameState,
@@ -443,7 +446,12 @@ export class GameEngine {
         trackGrantsOfCardsCrossingField(this, event);
         // The same seam marks the movement that routes a used Option out of its no-area slot,
         // whichever area the Option's own effect sent it to.
-        hooks.emit(attachPendingDpChanges(this.pendingDpChanges, markRoutedUsedOption(this.state, event)));
+        hooks.emit(
+          attachPendingTargetOutcomes(
+            this.pendingTargetOutcomes,
+            attachPendingDpChanges(this.pendingDpChanges, markRoutedUsedOption(this.state, event)),
+          ),
+        );
       },
     };
     // TODO(effect-framework): import "../cards" is done at boot for side-effect
@@ -767,6 +775,7 @@ export class GameEngine {
       declinedAttackArts: [...this.declinedAttackArts],
       announcedSubTriggerEffectKeys: [...this.announcedSubTriggerEffectKeys],
       pendingDpChanges: this.pendingDpChanges.map((change) => ({ ...change })),
+      pendingTargetOutcomes: structuredClone(this.pendingTargetOutcomes),
     };
   }
 
@@ -784,6 +793,8 @@ export class GameEngine {
     this.stagedDecks.push(...snapshot.stagedDecks);
     this.pendingDpChanges.length = 0;
     this.pendingDpChanges.push(...(snapshot.pendingDpChanges ?? []).map((change) => ({ ...change })));
+    this.pendingTargetOutcomes.length = 0;
+    this.pendingTargetOutcomes.push(...structuredClone(snapshot.pendingTargetOutcomes ?? []));
     replaceSet({ target: this.readySeats, values: snapshot.readySeats });
     replaceSet({ target: this.nothingToDoPromptSeats, values: snapshot.nothingToDoPromptSeats ?? [] });
     replaceSet({ target: this.crossedMemoryRushAttackers, values: snapshot.crossedMemoryRushAttackers });

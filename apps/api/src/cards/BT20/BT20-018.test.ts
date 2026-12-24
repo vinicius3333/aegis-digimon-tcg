@@ -622,7 +622,7 @@ describe("BT20-018 Ouryumon — KB Q&A rulings", () => {
         },
         1: { security: ["BT1-010", "BT1-010", "BT1-010"] },
       },
-      { autoAcceptOptional: true, autoSelectCards: true },
+      { autoAcceptOptional: true, autoSelectCards: true, preferOptionIndex: 1 },
     );
     control.state.memory = 5;
     await control.ready();

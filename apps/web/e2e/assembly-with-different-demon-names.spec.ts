@@ -24,9 +24,7 @@ test("Ogudomon assembles different names, uses their colors and plays a Demon Lo
   }
   await confirm.click();
   const highlight = page.getByRole("dialog", { name: "Ogudomon · effect" }).locator(".decision-overlay__effect-step");
-  await expect(highlight).toHaveText(
-    /^If there's black .*If blue, .*If yellow, .*If red, trash their top security card\.$/,
-  );
+  await expect(highlight).toHaveText(/^If there's black [^.]*De-Digivolve 4[^.]*1 of their Digimon\.$/);
   await page.getByRole("button", { name: "4 cards", exact: true }).click();
   await expect(highlight).toHaveText("If green, this Digimon may battle 1 of their Digimon.");
   await page.getByRole("button", { name: "No, decline", exact: true }).click();

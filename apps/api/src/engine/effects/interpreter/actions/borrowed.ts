@@ -1,5 +1,6 @@
 // Running another card's effect, or an Option, as an effect of this one.
 
+import { getEffectOrigin } from "#api/engine/effects/getEffectOrigin";
 import { effectProvenanceKinds } from "../../effectProvenance.js";
 import type { EffectContext } from "../../EffectContext.js";
 import type { CardSource } from "../../CardSource.js";
@@ -344,6 +345,7 @@ export async function runActivateForeignEffect(
         runCtx.source.ownerSeat,
         [...(runCtx.effectSourceKinds ?? effectProvenanceKinds(runCtx))],
         runCtx.source.permanent()?.permanentId,
+        getEffectOrigin({ source: runCtx.source, activeTiming: borrowed.effect.trigger }),
       );
     }
     try {
@@ -759,7 +761,12 @@ export async function runActivateMain(ctx: EffectContext): Promise<void> {
   mainCtx.activeTiming = "Main";
   mainCtx.activeEffectTextPart = undefined;
   if (activatesDualOptionFace) {
-    ctx.fx.enterEffectResolution?.(ctx.source.ownerSeat, [CardKind.Option], ctx.source.permanent()?.permanentId);
+    ctx.fx.enterEffectResolution?.(
+      ctx.source.ownerSeat,
+      [CardKind.Option],
+      ctx.source.permanent()?.permanentId,
+      getEffectOrigin(ctx),
+    );
   }
   try {
     for (const [index, effect] of mains.entries()) {

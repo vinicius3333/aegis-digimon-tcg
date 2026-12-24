@@ -20,7 +20,6 @@ describe("BT20-004 Pinamon", () => {
       kind: "Digivolve",
       optional: true,
       payCost: true,
-      useAlternateCost: true,
       reduceCost: 2,
       into: { nameOrTrait: [{ tokens: ["ACCEL"], match: "trait" }] },
       from: ["hand"],
@@ -44,7 +43,7 @@ describe("BT20-004 Pinamon", () => {
           ],
         },
       },
-      { autoAcceptOptional: true, autoSelectCards: true },
+      { autoAcceptOptional: true, autoSelectCards: true, preferOptionIndex: 1 },
     );
     s.state.memory = 6;
 
@@ -108,7 +107,7 @@ describe("BT20-004 Pinamon", () => {
           ],
         },
       },
-      { autoAcceptOptional: true, autoSelectCards: true },
+      { autoAcceptOptional: true, autoSelectCards: true, preferOptionIndex: 1 },
     );
     once.state.memory = 10;
     expect(once.engine.applyIntent(0, { type: "playCard", instanceId: once.inst("first").instanceId })).toEqual({
@@ -160,7 +159,7 @@ describe("BT20-004 Pinamon", () => {
           ],
         },
       },
-      { autoAcceptOptional: true, autoSelectCards: true },
+      { autoAcceptOptional: true, autoSelectCards: true, preferOptionIndex: 1 },
     );
     s.state.memory = 10;
     expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("played").instanceId })).toEqual({
@@ -203,7 +202,7 @@ describe("BT20-004 Pinamon", () => {
         },
         1: { deck: ["BT20-040", "BT20-041", "BT20-042", "BT20-043"] },
       },
-      { autoAcceptOptional: true, autoSelectCards: true },
+      { autoAcceptOptional: true, autoSelectCards: true, preferOptionIndex: 1 },
     );
     s.state.memory = 10;
 

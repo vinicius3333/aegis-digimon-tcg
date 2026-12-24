@@ -130,6 +130,32 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+.material-prompt__tile {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.material-prompt__candidate {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+.material-prompt__candidate:disabled {
+  pointer-events: none;
+}
+.material-prompt__tile[data-disabled] {
+  cursor: not-allowed;
+}
+.material-prompt__tile .decision-card-inspect {
+  height: 44px;
+}
+@media (hover: hover) and (pointer: fine) and (height >= 520px) {
+  .material-prompt__tile .decision-card-inspect {
+    width: 28px;
+    height: 28px;
+    min-height: 28px;
+  }
+}
 /* On a phone the sheet grows to almost the full screen and scrolls as one page,
    so no card row hides behind a nested scroll area. */
 @media (width < 600px) {
@@ -145,10 +171,10 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .material-prompt__grid > button {
+  .material-prompt__candidate {
     width: 100%;
   }
-  .material-prompt__grid > button > :first-child {
+  .material-prompt__candidate > :first-child {
     width: 100% !important;
     height: auto !important;
     aspect-ratio: 5 / 7;
@@ -242,7 +268,7 @@
   padding: 5px;
   flex-shrink: 0;
 }
-.assembly-prompt .material-prompt__grid > button:focus-visible {
+.assembly-prompt .material-prompt__candidate:focus-visible {
   outline-offset: 1px;
 }
 @media (height < 520px) and (orientation: landscape) {

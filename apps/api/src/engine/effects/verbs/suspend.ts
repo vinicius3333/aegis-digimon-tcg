@@ -1,3 +1,5 @@
+import { noteTargetOutcome } from "#api/engine/effects/verbs/noteTargetOutcome";
+import { EffectTargetOutcomeKind } from "@aegis/shared/protocol/EffectTargetOutcomeKind";
 import { Phase, EffectTiming, type Seat } from "@aegis/shared";
 import type { Primitives } from "../EffectContext.js";
 
@@ -86,7 +88,12 @@ export function createSuspendVerbs(pc: PrimitivesContext) {
   ): Promise<string[]> {
     const suspendedPermanentIds: string[] = [];
     for (const permanentId of permanentIds) {
-      if (!canSuspend(permanentId, opts?.byEffectSeat)) continue;
+      if (!canSuspend(permanentId, opts?.byEffectSeat)) {
+        if (access.permanentById(permanentId)?.isSuspended === false) {
+          noteTargetOutcome({ pc, permanentId, result: { kind: EffectTargetOutcomeKind.PROTECTED.value } });
+        }
+        continue;
+      }
       suspendedPermanentIds.push(permanentId);
     }
     emitEffectTargetsSelected({ pc, permanentIds: suspendedPermanentIds });

@@ -72,8 +72,10 @@ async function startHarness({
   replayCapture,
   tracker = true,
   feedback,
+  preparePlayback,
 }: {
   replayCapture?: ReplayCapturer;
+  preparePlayback?: (reportId: number) => Promise<unknown>;
   tracker?: boolean;
   feedback?: (accounts: AccountStore) => FeedbackStore;
 } = {}): Promise<Harness> {
@@ -93,6 +95,7 @@ async function startHarness({
     store,
     tracker: tracker ? recording : undefined,
     replayCapture,
+    preparePlayback,
     session: (req) => accounts.session(/aegis_session=([^;]+)/.exec(req.headers.cookie ?? "")?.[1]),
   });
   const server = app.listen(0);
@@ -306,6 +309,47 @@ describe("capturing the replay of a reported match", () => {
     expect((await submit(h, { matchId: match.matchId })).status).toBe(201);
     expect(h.filed[0]!.context).toEqual({});
     expect(h.filed[0]!.body).not.toContain("### Replay");
+  });
+});
+
+describe("preparing the playback of a reported match", () => {
+  it("answers the reporter without waiting for the playback", async () => {
+    const preparePlayback = vi.fn<(reportId: number) => Promise<unknown>>(() => new Promise(() => {}));
+    const h = await startHarness({ replayCapture: new ReplayCapturer({ logDir }), preparePlayback });
+
+    const response = await submit(h, { matchId: match.matchId });
+    const { reportId } = (await response.json()) as { reportId: number };
+
+    expect(response.status).toBe(201);
+    expect(preparePlayback).toHaveBeenCalledExactlyOnceWith(reportId);
+  });
+
+  it("files the report when the playback fails and skips reports without a replay", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const preparePlayback = vi.fn<(reportId: number) => Promise<unknown>>().mockRejectedValue(new Error("busy"));
+    const h = await startHarness({ replayCapture: new ReplayCapturer({ logDir }), preparePlayback });
+
+    expect((await submit(h, { matchId: match.matchId })).status).toBe(201);
+    expect((await submit(h, { matchId: UNKNOWN_MATCH })).status).toBe(201);
+    expect(preparePlayback).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the playback with the recorded inputs and removes both after the retention window", async () => {
+    let now = Date.now();
+    const h = await startHarness({
+      replayCapture: new ReplayCapturer({ logDir }),
+      feedback: (accounts) => new FeedbackStore(accounts, { now: () => now }),
+    });
+    const { reportId } = (await (await submit(h, { matchId: match.matchId })).json()) as { reportId: number };
+    const file = new Uint8Array([31, 139, 0, 255]);
+
+    expect(await h.feedback.playback(reportId)).toBeUndefined();
+    await h.feedback.savePlayback(reportId, file);
+
+    expect(new Uint8Array((await h.feedback.playback(reportId))!)).toEqual(file);
+    expect(await h.feedback.replay(reportId)).toEqual(JSON.parse(JSON.stringify(record)));
+    now += replayRetentionMs({}) + 1;
+    expect(await h.feedback.playback(reportId)).toBeUndefined();
   });
 });
 

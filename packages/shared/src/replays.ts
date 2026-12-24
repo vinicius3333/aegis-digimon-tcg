@@ -153,6 +153,7 @@ export interface MatchReplay extends ReplaySummary {
   frames: ReplayFrame[];
   viewerSeat: ReplayViewerSeat;
   visibleHandSeats: Seat[];
+  stoppedAtRulesChange?: boolean;
 }
 
 export type ReplayDownloadMessage =

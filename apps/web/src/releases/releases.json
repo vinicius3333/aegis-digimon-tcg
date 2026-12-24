@@ -1,5 +1,101 @@
 [
   {
+    "version": "1.102.0-beta",
+    "releasedAt": "2026-12-23",
+    "summaryKey": "releases.1.102.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.102.0-beta.feature.replayChoices"
+      },
+      {
+        "textKey": "releases.1.102.0-beta.feature.replayEffect"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.102.0-beta.fix.replayLog"
+      }
+    ]
+  },
+  {
+    "version": "1.101.0-beta",
+    "releasedAt": "2026-12-23",
+    "summaryKey": "releases.1.101.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.101.0-beta.feature.matchLog"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.101.0-beta.fix.evolutionCost"
+      },
+      {
+        "textKey": "releases.1.101.0-beta.fix.search"
+      },
+      {
+        "textKey": "releases.1.101.0-beta.fix.arrow"
+      }
+    ]
+  },
+  {
+    "version": "1.100.0-beta",
+    "releasedAt": "2026-12-23",
+    "summaryKey": "releases.1.100.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.100.0-beta.feature.satanMode"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.100.0-beta.fix.targets"
+      },
+      {
+        "textKey": "releases.1.100.0-beta.fix.materials"
+      },
+      {
+        "textKey": "releases.1.100.0-beta.fix.zeroTargets"
+      }
+    ]
+  },
+  {
+    "version": "1.99.0-beta",
+    "releasedAt": "2026-12-22",
+    "summaryKey": "releases.1.99.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.99.0-beta.feature.lucemon"
+      },
+      {
+        "textKey": "releases.1.99.0-beta.feature.reportReplays"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.99.0-beta.fix.assembly"
+      },
+      {
+        "textKey": "releases.1.99.0-beta.fix.battle"
+      },
+      {
+        "textKey": "releases.1.99.0-beta.fix.ogudomon"
+      },
+      {
+        "textKey": "releases.1.99.0-beta.fix.lanes"
+      },
+      {
+        "textKey": "releases.1.99.0-beta.fix.savedReplays"
+      },
+      {
+        "textKey": "releases.1.99.0-beta.fix.failedAction"
+      },
+      {
+        "textKey": "releases.1.99.0-beta.fix.browsers"
+      }
+    ]
+  },
+  {
     "version": "1.98.0-beta",
     "releasedAt": "2026-12-22",
     "summaryKey": "releases.1.98.0-beta.summary",

@@ -10,6 +10,7 @@ test("passing Tsunomon's evolution choice preserves the next security-removal op
 }) => {
   const refs = await scenario.openFixture(fixture);
   let evolutionChoices = 0;
+  let costChoices = 0;
   for (const alias of ["firstTemple", "secondTemple"]) {
     await expect(page.getByRole("button", { name: /^end turn$/i })).toBeEnabled();
     const card = page.locator(`[data-hand-instance-id="${refs.instanceId(alias)}"]`);
@@ -26,6 +27,11 @@ test("passing Tsunomon's evolution choice preserves the next security-removal op
         ),
       (decision) => {
         expect(decision.sourceCardId).toBe("BT24-003");
+        if (decision.options.digivolveCostChoice) {
+          expect(decision.options.digivolveCostChoice).toMatchObject({ costs: [4, 3], costDelta: -1 });
+          costChoices += 1;
+          return { choice: 1 };
+        }
         expect(decision.kind).toBe("selectCards");
         expect(decision.options).toMatchObject({
           min: 0,
@@ -40,6 +46,7 @@ test("passing Tsunomon's evolution choice preserves the next security-removal op
   }
   const state = await scenario.snapshot();
   expect(evolutionChoices).toBe(2);
+  expect(costChoices).toBe(1);
   expect(state.memory).toBe(4);
   expect(state.players[0]!.hand.some((card) => card.instanceId === refs.instanceId("jupitermon"))).toBe(true);
   await scenario.healthy();

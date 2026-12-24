@@ -2241,7 +2241,7 @@
       },
       "ok": true,
       "stateVersion": 280,
-      "engineEvents": 403
+      "engineEvents": 404
     },
     {
       "kind": "intent",
@@ -2259,7 +2259,7 @@
       },
       "ok": true,
       "stateVersion": 280,
-      "engineEvents": 403
+      "engineEvents": 404
     },
     {
       "kind": "intent",
@@ -2277,7 +2277,7 @@
       },
       "ok": true,
       "stateVersion": 280,
-      "engineEvents": 403
+      "engineEvents": 404
     },
     {
       "kind": "intent",
@@ -2286,7 +2286,7 @@
         "type": "hatchEgg"
       },
       "ok": true,
-      "stateVersion": 290,
+      "stateVersion": 289,
       "engineEvents": 415
     },
     {
@@ -2302,7 +2302,7 @@
         }
       },
       "ok": true,
-      "stateVersion": 292,
+      "stateVersion": 291,
       "engineEvents": 418
     },
     {
@@ -2317,7 +2317,7 @@
         }
       },
       "ok": true,
-      "stateVersion": 298,
+      "stateVersion": 297,
       "engineEvents": 426
     },
     {
@@ -2332,7 +2332,7 @@
         }
       },
       "ok": true,
-      "stateVersion": 299,
+      "stateVersion": 298,
       "engineEvents": 427
     },
     {
@@ -2347,7 +2347,7 @@
         }
       },
       "ok": true,
-      "stateVersion": 301,
+      "stateVersion": 300,
       "engineEvents": 429
     },
     {
@@ -2362,7 +2362,7 @@
         }
       },
       "ok": true,
-      "stateVersion": 301,
+      "stateVersion": 300,
       "engineEvents": 429
     },
     {
@@ -2377,7 +2377,7 @@
         }
       },
       "ok": true,
-      "stateVersion": 304,
+      "stateVersion": 303,
       "engineEvents": 437
     },
     {
@@ -2392,7 +2392,7 @@
         }
       },
       "ok": true,
-      "stateVersion": 304,
+      "stateVersion": 303,
       "engineEvents": 437
     },
     {
@@ -2403,7 +2403,7 @@
         "blockerPermanentId": "perm-8"
       },
       "ok": true,
-      "stateVersion": 308,
+      "stateVersion": 307,
       "engineEvents": 441
     },
     {
@@ -2415,7 +2415,7 @@
         "instanceId": "s0-eaa4ef5ca1c0c567731b2db35e1af8ceda878779c35a7643257302775b269113"
       },
       "ok": true,
-      "stateVersion": 313,
+      "stateVersion": 312,
       "engineEvents": 447
     },
     {
@@ -2426,7 +2426,7 @@
         "instanceId": "s0-05525ec173a67a49415e4bd3b4ce3652aadbf7b9661db284df9dd276ec966e63"
       },
       "ok": true,
-      "stateVersion": 315,
+      "stateVersion": 314,
       "engineEvents": 450
     },
     {
@@ -2438,7 +2438,7 @@
         "instanceId": "s0-aa879cfe91b0abe993e1ad94ea65a996af294bc4908cb4286ab172e2c07c50e2"
       },
       "ok": true,
-      "stateVersion": 316,
+      "stateVersion": 315,
       "engineEvents": 454
     },
     {
@@ -2450,7 +2450,7 @@
         "effectKey": "EX5-016/ir-27-0"
       },
       "ok": true,
-      "stateVersion": 322,
+      "stateVersion": 321,
       "engineEvents": 464
     },
     {
@@ -2465,7 +2465,7 @@
         }
       },
       "ok": true,
-      "stateVersion": 322,
+      "stateVersion": 321,
       "engineEvents": 464
     },
     {
@@ -2482,7 +2482,7 @@
         }
       },
       "ok": true,
-      "stateVersion": 326,
+      "stateVersion": 325,
       "engineEvents": 468
     },
     {
@@ -2494,7 +2494,7 @@
         "effectKey": "EX5-064/ir-27-0"
       },
       "ok": true,
-      "stateVersion": 336,
+      "stateVersion": 335,
       "engineEvents": 478
     },
     {
@@ -2509,7 +2509,7 @@
         }
       },
       "ok": true,
-      "stateVersion": 336,
+      "stateVersion": 335,
       "engineEvents": 478
     },
     {
@@ -2524,7 +2524,7 @@
         }
       },
       "ok": true,
-      "stateVersion": 339,
+      "stateVersion": 338,
       "engineEvents": 481
     },
     {
@@ -2539,7 +2539,7 @@
         }
       },
       "ok": true,
-      "stateVersion": 339,
+      "stateVersion": 338,
       "engineEvents": 481
     },
     {
@@ -2550,7 +2550,7 @@
         "instanceId": "s0-13540cb7bc9ecf816c0bc97a5c9276399cb1b77cefc5be51a5ec62311b23c96a"
       },
       "ok": true,
-      "stateVersion": 347,
+      "stateVersion": 346,
       "engineEvents": 492
     },
     {
@@ -2565,7 +2565,7 @@
         }
       },
       "ok": true,
-      "stateVersion": 348,
+      "stateVersion": 347,
       "engineEvents": 496
     },
     {
@@ -2580,7 +2580,7 @@
         }
       },
       "ok": true,
-      "stateVersion": 351,
+      "stateVersion": 350,
       "engineEvents": 499
     },
     {
@@ -2595,7 +2595,7 @@
         }
       },
       "ok": true,
-      "stateVersion": 351,
+      "stateVersion": 350,
       "engineEvents": 499
     },
     {
@@ -2610,7 +2610,7 @@
         }
       },
       "ok": true,
-      "stateVersion": 354,
+      "stateVersion": 353,
       "engineEvents": 505
     },
     {
@@ -2625,7 +2625,7 @@
         }
       },
       "ok": true,
-      "stateVersion": 355,
+      "stateVersion": 354,
       "engineEvents": 506
     },
     {
@@ -2636,7 +2636,7 @@
         "instanceId": "s0-67e698c4b4f44cc38ecb65bcdf6fce9096610cf24358ebab94200b1a9c24c2cf"
       },
       "ok": true,
-      "stateVersion": 358,
+      "stateVersion": 357,
       "engineEvents": 510
     },
     {

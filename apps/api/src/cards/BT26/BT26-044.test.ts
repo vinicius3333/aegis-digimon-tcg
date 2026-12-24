@@ -125,7 +125,7 @@ describe("BT26-044 Lilamon", () => {
         },
         1: { battleArea: [{ card: "BT5-022", as: "opponent" }] },
       },
-      { autoAcceptOptional: true, autoSelectCards: true },
+      { autoAcceptOptional: true, autoSelectCards: true, preferOptionIndex: 1 },
     );
     s.state.memory = 10;
     await s.ready();
@@ -155,7 +155,7 @@ describe("BT26-044 Lilamon", () => {
         },
         1: { battleArea: [{ card: "BT26-060", as: "opponent", suspended: true, dp: 16000 }] },
       },
-      { autoAcceptOptional: true, autoSelectCards: true },
+      { autoAcceptOptional: true, autoSelectCards: true, preferOptionIndex: 1 },
     );
     s.state.memory = 3;
     await s.ready();

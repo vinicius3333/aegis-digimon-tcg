@@ -878,6 +878,7 @@ function GameScreenSession({
     state,
     events,
     decision,
+    decisionAnimationsPending: cues.decisionAnimationsPending,
     picks,
     viewerSeat,
     fieldClash,

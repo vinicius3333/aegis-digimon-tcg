@@ -1,6 +1,9 @@
 import type { CardDefinition, CardInstance, EffectDuration, Seat } from "@aegis/shared";
 import type { EvoCostMatch } from "../../modifiers.js";
 import type { EffectContext } from "../effectContext.js";
+import type { EffectProtection } from "@aegis/shared/protocol/EffectProtection";
+import type { LeaveCause } from "@aegis/shared/protocol/LeaveCause";
+import type { EffectOrigin } from "#api/engine/effects/EffectOrigin";
 
 /**
  * Deck and security-stack reads, plus the cost adjustments a card module applies
@@ -19,7 +22,8 @@ export interface DeckPrimitives {
     opts?: { toTop?: boolean; faceUp?: boolean; detachPermanentTop?: boolean; toOwnerSecurity?: boolean },
   ): Promise<void>;
   /** Resolution-source stack used by ownership, source-kind, and deletion-provenance checks. */
-  enterEffectResolution?(seat: Seat, sourceKinds?: string[], sourcePermanentId?: string): void;
+  enterEffectResolution?(seat: Seat, sourceKinds?: string[], sourcePermanentId?: string, origin?: EffectOrigin): void;
+  getResolvingLeaveCause?(): LeaveCause | undefined;
   leaveEffectResolution?(): void;
   /** The card kinds the innermost resolving effect counts as; undefined outside any resolution. */
   resolvingEffectSourceKinds?(): readonly string[] | undefined;
@@ -35,7 +39,8 @@ export interface DeckPrimitives {
       beforeRemoval?: boolean;
       activatedBy?: { cardId: string; timing?: string };
     },
-  ): () => void;
+  ): (protection?: EffectProtection) => void;
+  noteProtectedTarget?(permanentId: string): void;
   /** Emits `effectOptionChosen` for the printed bullet of the modal option about to resolve. */
   announceEffectOption?(ctx: EffectContext, clause: string): void;
   announceEffectClauseAdvanced?(ctx: EffectContext, clause: string): void;

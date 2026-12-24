@@ -67,7 +67,6 @@ export const compiled: CompiledCard = {
               into: titanTrash,
               from: ["trash"],
               payCost: true,
-              useAlternateCost: true,
               costDelta: -1,
               optional: true,
             },

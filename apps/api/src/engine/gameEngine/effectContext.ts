@@ -1,3 +1,4 @@
+import type { PreventionKeyword } from "@aegis/shared/protocol/events";
 import { effectEnvironmentSnapshots } from "#api/engine/effects/resolution/effectEnvironmentSnapshots";
 import { hasPrintedColorWaiver } from "#api/engine/gameEngine/hasPrintedColorWaiver";
 import { observeEffectActivation } from "#api/engine/effects/activationPresentation";
@@ -96,6 +97,11 @@ import {
 } from "./windows.js";
 import { fireSimultaneousSubTriggers, prepareOptionUsed, withPendingSubTriggers } from "./subTriggers.js";
 import type { GameEngine } from "../GameEngine.js";
+
+const ANNOUNCED_KEYWORDS = new Map<string | undefined, PreventionKeyword>([
+  [KeywordReaction.GUARD.value, "Guard"],
+  [KeywordReaction.DETACH.value, "Detach"],
+]);
 
 export function effectAccess(engine: GameEngine): GameAccess {
   engine.gameAccess ??= createGameAccess(
@@ -313,6 +319,10 @@ export async function engineConsultLeavePrevention(
     holdTriggered?: boolean;
   },
 ): Promise<Set<string>> {
+  const leaveCause =
+    cause === "byEffect" && opts?.playerAction !== true && opts?.isDigiXros !== true
+      ? engine.primitives.getResolvingLeaveCause?.()
+      : undefined;
   // Immediate reactions must observe the rebuilt continuous registry, never its
   // clear-before-refill interval during an overlapping effect-resolution flow.
   await engine.recomputeContinuousEffects();
@@ -320,6 +330,7 @@ export async function engineConsultLeavePrevention(
   const prevented = await consultLeavePrevention(
     {
       subTriggers: engine.subTriggers,
+      ...(leaveCause === undefined ? {} : { leaveCause }),
       resolveInsteadBody: async (replacement, ctx, body) => {
         const host = ctx.source.permanent();
         const announced = {
@@ -460,6 +471,7 @@ export async function engineConsultLeavePrevention(
               declinesCost,
               promptText,
               source,
+              leaveCause,
               selectionGoal: DecisionSelectionGoal.PROTECT.value,
             }),
           trash: (hostPermanentId, instanceIds, provenance) =>
@@ -487,6 +499,7 @@ export async function engineConsultLeavePrevention(
                 max: 1,
                 promptText,
                 source,
+                leaveCause,
                 selectionGoal: DecisionSelectionGoal.PROTECT.value,
               })
             )[0],
@@ -519,6 +532,7 @@ export async function engineConsultLeavePrevention(
                   timing: "Static",
                   effectText: source.effectText,
                   ...(affectedPermanentIds.length > 0 ? { affectedPermanentIds: [...affectedPermanentIds] } : {}),
+                  ...(leaveCause === undefined ? {} : { leaveCause }),
                 },
               });
               return response.kind === "selectCards" ? response.instanceIds : [];
@@ -557,7 +571,7 @@ export async function engineConsultLeavePrevention(
       // ＜Guard＞ is the one prevention keyword that resolves as a replacement subscription
       // rather than inline in the deletion paths, so its announcement is wired here.
       keywordPrevented: (activationIdentity, sourcePermanentId, sourceCardId, savedPermanentId, preventionKeyword) => {
-        const keyword = preventionKeyword ?? (activationIdentity === KeywordReaction.GUARD.value ? "Guard" : undefined);
+        const keyword = preventionKeyword ?? ANNOUNCED_KEYWORDS.get(activationIdentity);
         if (keyword === undefined) return;
         const saved = engine.access.permanentById(savedPermanentId);
         if (saved === undefined) return;
@@ -575,7 +589,7 @@ export async function engineConsultLeavePrevention(
           ...(sourceCardId === undefined ? {} : { paidCardId: sourceCardId }),
         });
       },
-      orderReplacements: async (replacements, seat) => {
+      orderReplacements: async (replacements, seat, leavingPermanentId) => {
         // Each row has to name the card whose printed clause it is. A would-leave
         // replacement usually lives in the INHERITED box of a digivolution card, so the
         // permanent's top card is the wrong answer: it names a Digimon the clause is not
@@ -618,6 +632,8 @@ export async function engineConsultLeavePrevention(
             acceptsResolutionPlan: true,
             acceptsIndexedResolutionPlan: true,
             triggerIsOptional: keyed.map(({ replacement }) => effectTextMayAskYesNo(replacement.description)),
+            affectedPermanentIds: [leavingPermanentId],
+            ...(leaveCause === undefined ? {} : { leaveCause }),
           },
         });
         if (response.kind !== "orderTriggers" || response.order.length === 0) return { order: replacements };
@@ -817,6 +833,7 @@ export function buildPrimitives(engine: GameEngine): Primitives {
       engine.digivolveSupport.matchBaseGrantedDigivolve(seat, base, evolving, sourceZone),
     emit: (event) => engine.hooks.emit(event),
     noteDpChange: (change) => engine.pendingDpChanges.push(change),
+    noteTargetOutcome: (pending) => engine.pendingTargetOutcomes.push(pending),
     inSecurityCheck: () => engine.securityCheckDepth > 0,
     nextPermanentId: () => nextPermanentId(engine),
     nextInstanceId: () => nextInstanceId(engine),

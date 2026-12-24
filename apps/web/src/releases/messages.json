@@ -1,4 +1,148 @@
 {
+  "releases.1.102.0-beta.summary": {
+    "en": "This update shows every choice the players made in the replay history.",
+    "pt-BR": "Esta atualização mostra no histórico do replay cada escolha feita pelos jogadores.",
+    "es": "Esta actualización muestra en el historial de la repetición cada elección de los jugadores.",
+    "it": "Questo aggiornamento mostra nella cronologia del replay ogni scelta fatta dai giocatori."
+  },
+  "releases.1.102.0-beta.feature.replayChoices": {
+    "en": "The action history of a replay now shows what each player chose, with the image, name and code of each card. It also shows the offered cards that were not chosen.",
+    "pt-BR": "O histórico de jogadas do replay agora mostra o que cada jogador escolheu, com a imagem, o nome e o código de cada carta. Ele também mostra as cartas oferecidas que não foram escolhidas.",
+    "es": "El historial de acciones de una repetición ahora muestra qué eligió cada jugador, con la imagen, el nombre y el código de cada carta. También muestra las cartas ofrecidas que no se eligieron.",
+    "it": "La cronologia azioni di un replay ora mostra che cosa ha scelto ogni giocatore, con l’immagine, il nome e il codice di ogni carta. Mostra anche le carte offerte che non sono state scelte."
+  },
+  "releases.1.102.0-beta.feature.replayEffect": {
+    "en": "Select an action in the history to read the full effect behind a choice. Copying the history now includes the choices and card codes.",
+    "pt-BR": "Selecione uma jogada no histórico para ler o efeito completo por trás de uma escolha. Ao copiar o histórico, as escolhas e os códigos das cartas agora vão junto.",
+    "es": "Selecciona una acción del historial para leer el efecto completo de una elección. Al copiar el historial, ahora se incluyen las elecciones y los códigos de las cartas.",
+    "it": "Seleziona un’azione nella cronologia per leggere l’effetto completo legato a una scelta. Quando copi la cronologia, ora sono incluse le scelte e i codici delle carte."
+  },
+  "releases.1.102.0-beta.fix.replayLog": {
+    "en": "The match log beside a replay no longer leaves the answer blank when a player chose several cards.",
+    "pt-BR": "O registro da partida ao lado do replay não deixa mais a resposta em branco quando um jogador escolhe várias cartas.",
+    "es": "El registro de la partida junto a la repetición ya no deja la respuesta en blanco cuando un jugador elige varias cartas.",
+    "it": "Il registro della partita accanto al replay non lascia più vuota la risposta quando un giocatore sceglie più carte."
+  },
+  "releases.1.101.0-beta.summary": {
+    "en": "This update lets you choose the digivolution cost, fixes searches after a skipped pick and makes the match log more detailed.",
+    "pt-BR": "Esta atualização deixa você escolher o custo de digievolução, corrige as buscas depois de pular uma escolha e deixa o registro da partida mais detalhado.",
+    "es": "Esta actualización te deja elegir el coste de digievolución, corrige las búsquedas tras omitir una elección y añade más detalle al registro de la partida.",
+    "it": "Questo aggiornamento ti fa scegliere il costo di digievoluzione, corregge le ricerche dopo una scelta saltata e rende più dettagliato il registro della partita."
+  },
+  "releases.1.101.0-beta.feature.matchLog": {
+    "en": "The match log now shows what an effect did to each target: which Digimon was protected, what it gained and what it can no longer do.",
+    "pt-BR": "O registro da partida agora mostra o que um efeito fez com cada alvo: qual Digimon foi protegido, o que ele ganhou e o que não pode mais fazer.",
+    "es": "El registro de la partida ahora muestra qué hizo un efecto a cada objetivo: qué Digimon quedó protegido, qué obtuvo y qué ya no puede hacer.",
+    "it": "Il registro della partita ora mostra che cosa ha fatto un effetto a ogni bersaglio: quale Digimon è stato protetto, che cosa ha ottenuto e che cosa non può più fare."
+  },
+  "releases.1.101.0-beta.fix.evolutionCost": {
+    "en": "When an effect lets a Digimon digivolve and two costs apply, the game now asks which one to pay. This fixes nine cards, including Tsunomon (BT24-003).",
+    "pt-BR": "Quando um efeito permite digievoluir e há dois custos possíveis, o jogo agora pergunta qual você quer pagar. A correção vale para nove cartas, incluindo Tsunomon (BT24-003).",
+    "es": "Cuando un efecto permite digievolucionar y hay dos costes posibles, el juego ahora pregunta cuál quieres pagar. La corrección afecta a nueve cartas, entre ellas Tsunomon (BT24-003).",
+    "it": "Quando un effetto permette di digievolvere e ci sono due costi possibili, il gioco ora chiede quale vuoi pagare. La correzione riguarda nove carte, tra cui Tsunomon (BT24-003)."
+  },
+  "releases.1.101.0-beta.fix.search": {
+    "en": "If you skip the first pick of a search such as Elizamon (BT21-008), the second pick now offers every card that fits.",
+    "pt-BR": "Se você pular a primeira escolha de uma busca como a de Elizamon (BT21-008), a segunda escolha agora oferece todas as cartas que servem.",
+    "es": "Si omites la primera elección de una búsqueda como la de Elizamon (BT21-008), la segunda ahora ofrece todas las cartas válidas.",
+    "it": "Se salti la prima scelta di una ricerca come quella di Elizamon (BT21-008), la seconda ora offre tutte le carte valide."
+  },
+  "releases.1.101.0-beta.fix.arrow": {
+    "en": "The arrow to an effect’s target now appears after the effect is shown, not before. The protection prompt is also shorter.",
+    "pt-BR": "A seta para o alvo de um efeito agora aparece depois que o efeito é mostrado, e não antes. O aviso de proteção também ficou mais curto.",
+    "es": "La flecha hacia el objetivo de un efecto ahora aparece después de mostrar el efecto, no antes. El aviso de protección también es más corto.",
+    "it": "La freccia verso il bersaglio di un effetto ora appare dopo che l’effetto è stato mostrato, non prima. Anche l’avviso di protezione è più breve."
+  },
+  "releases.1.100.0-beta.summary": {
+    "en": "This update adds Lucemon: Satan Mode from EX14 and makes effect prompts clearer.",
+    "pt-BR": "Esta atualização adiciona Lucemon: Satan Mode do EX14 e deixa os avisos de efeito mais claros.",
+    "es": "Esta actualización añade a Lucemon: Satan Mode de EX14 y hace más claros los avisos de efectos.",
+    "it": "Questo aggiornamento aggiunge Lucemon: Satan Mode di EX14 e rende più chiari gli avvisi degli effetti."
+  },
+  "releases.1.100.0-beta.feature.satanMode": {
+    "en": "Lucemon: Satan Mode (EX14-062) is now playable.",
+    "pt-BR": "Lucemon: Satan Mode (EX14-062) já está disponível para jogar.",
+    "es": "Ya puedes jugar a Lucemon: Satan Mode (EX14-062).",
+    "it": "Lucemon: Satan Mode (EX14-062) è ora disponibile."
+  },
+  "releases.1.100.0-beta.fix.targets": {
+    "en": "When an effect would remove your Digimon, you now see which one it targets before you decide whether to protect it. The prompt also names the effect.",
+    "pt-BR": "Quando um efeito vai remover um Digimon seu, agora você vê qual é o alvo antes de decidir se quer protegê-lo. O aviso também mostra o nome do efeito.",
+    "es": "Cuando un efecto va a retirar a uno de tus Digimon, ahora ves cuál es el objetivo antes de decidir si lo proteges. El aviso también indica el efecto.",
+    "it": "Quando un effetto sta per rimuovere un tuo Digimon, ora vedi qual è il bersaglio prima di decidere se proteggerlo. L’avviso indica anche l’effetto."
+  },
+  "releases.1.100.0-beta.fix.materials": {
+    "en": "You can now inspect each card when you choose Assembly or DigiXros materials.",
+    "pt-BR": "Agora você pode ver os detalhes de cada carta ao escolher os materiais de Assembly ou DigiXros.",
+    "es": "Ahora puedes ver los detalles de cada carta al elegir los materiales de Assembly o DigiXros.",
+    "it": "Ora puoi vedere i dettagli di ogni carta quando scegli i materiali per Assembly o DigiXros."
+  },
+  "releases.1.100.0-beta.fix.zeroTargets": {
+    "en": "A match no longer stops when an effect is reduced to 0 targets.",
+    "pt-BR": "A partida não trava mais quando um efeito é reduzido a 0 alvos.",
+    "es": "La partida ya no se detiene cuando un efecto se reduce a 0 objetivos.",
+    "it": "La partita non si blocca più quando un effetto viene ridotto a 0 bersagli."
+  },
+  "releases.1.99.0-beta.summary": {
+    "en": "This update adds Lucemon from EX14, keeps the replays of bug reports as they were played and fixes several bugs.",
+    "pt-BR": "Esta atualização adiciona Lucemon do EX14, mantém os replays dos relatos de bug como foram jogados e corrige vários bugs.",
+    "es": "Esta actualización añade a Lucemon de EX14, conserva las repeticiones de los informes de errores tal como se jugaron y corrige varios errores.",
+    "it": "Questo aggiornamento aggiunge Lucemon di EX14, conserva i replay delle segnalazioni di bug come sono stati giocati e corregge diversi bug."
+  },
+  "releases.1.99.0-beta.feature.lucemon": {
+    "en": "Lucemon (EX14-020) is now playable.",
+    "pt-BR": "Lucemon (EX14-020) já está disponível para jogar.",
+    "es": "Ya puedes jugar a Lucemon (EX14-020).",
+    "it": "Lucemon (EX14-020) è ora disponibile."
+  },
+  "releases.1.99.0-beta.feature.reportReplays": {
+    "en": "The replay of a new bug report stays as it was played, even if a card changes later. If an older replay no longer matches the current rules, it stops at that point and tells you why.",
+    "pt-BR": "O replay de um novo relato de bug continua como foi jogado, mesmo que uma carta mude depois. Se um replay antigo não combina mais com as regras atuais, ele para nesse ponto e explica o motivo.",
+    "es": "La repetición de un nuevo informe de error se conserva tal como se jugó, aunque una carta cambie después. Si una repetición antigua ya no coincide con las reglas actuales, se detiene en ese punto y explica el motivo.",
+    "it": "Il replay di una nuova segnalazione di bug resta come è stato giocato, anche se una carta cambia in seguito. Se un vecchio replay non corrisponde più alle regole attuali, si ferma in quel punto e spiega il motivo."
+  },
+  "releases.1.99.0-beta.fix.assembly": {
+    "en": "When an effect plays a card, Assembly is offered only if your trash has a complete valid set of materials.",
+    "pt-BR": "Quando um efeito joga uma carta, o Assembly só é oferecido se o seu descarte tiver um conjunto completo e válido de materiais.",
+    "es": "Cuando un efecto juega una carta, Assembly solo se ofrece si tu descarte tiene un conjunto completo y válido de materiales.",
+    "it": "Quando un effetto gioca una carta, Assembly viene proposto solo se i tuoi scarti contengono un insieme completo e valido di materiali."
+  },
+  "releases.1.99.0-beta.fix.battle": {
+    "en": "After you accept an effect that says a Digimon may battle, you can still decline when you choose the target.",
+    "pt-BR": "Depois de aceitar um efeito que diz que um Digimon pode batalhar, você ainda pode desistir na hora de escolher o alvo.",
+    "es": "Después de aceptar un efecto que permite que un Digimon combata, todavía puedes rechazarlo al elegir el objetivo.",
+    "it": "Dopo aver accettato un effetto che permette a un Digimon di combattere, puoi ancora rinunciare quando scegli il bersaglio."
+  },
+  "releases.1.99.0-beta.fix.ogudomon": {
+    "en": "Ogudomon (EX14-077) now highlights only the color effect that is resolving.",
+    "pt-BR": "Ogudomon (EX14-077) agora destaca apenas o efeito de cor que está sendo resolvido.",
+    "es": "Ogudomon (EX14-077) ahora resalta solo el efecto de color que se está resolviendo.",
+    "it": "Ogudomon (EX14-077) ora evidenzia solo l’effetto di colore in risoluzione."
+  },
+  "releases.1.99.0-beta.fix.lanes": {
+    "en": "On short phone screens, the battle area keeps two rows when you choose that layout.",
+    "pt-BR": "Em telas de celular mais baixas, a área de batalha mantém duas fileiras quando você escolhe esse layout.",
+    "es": "En pantallas de móvil más bajas, el área de batalla mantiene dos filas cuando eliges ese diseño.",
+    "it": "Sugli schermi di telefono più bassi, l’area di battaglia mantiene due file quando scegli quella disposizione."
+  },
+  "releases.1.99.0-beta.fix.savedReplays": {
+    "en": "Your saved replays load again without reloading the page after the browser closes their storage.",
+    "pt-BR": "Seus replays salvos voltam a carregar sem recarregar a página depois que o navegador fecha o armazenamento deles.",
+    "es": "Tus repeticiones guardadas vuelven a cargarse sin recargar la página después de que el navegador cierre su almacenamiento.",
+    "it": "I tuoi replay salvati si caricano di nuovo senza ricaricare la pagina dopo che il browser ne chiude l’archivio."
+  },
+  "releases.1.99.0-beta.fix.failedAction": {
+    "en": "The replay of a match in which an action failed can now be opened.",
+    "pt-BR": "O replay de uma partida em que uma ação falhou agora pode ser aberto.",
+    "es": "Ahora se puede abrir la repetición de una partida en la que falló una acción.",
+    "it": "Ora è possibile aprire il replay di una partita in cui un’azione non è riuscita."
+  },
+  "releases.1.99.0-beta.fix.browsers": {
+    "en": "The game now opens in browsers that lack a text feature it used to require.",
+    "pt-BR": "O jogo agora abre em navegadores que não têm um recurso de texto que antes era obrigatório.",
+    "es": "El juego ahora se abre en navegadores que carecen de una función de texto que antes era obligatoria.",
+    "it": "Il gioco ora si apre nei browser privi di una funzione di testo che prima era obbligatoria."
+  },
   "releases.1.98.0-beta.summary": {
     "en": "This update adds the EX14 Belphemon line, shows connection problems during a match and fixes bugs that players reported.",
     "pt-BR": "Esta atualização adiciona a linha de Belphemon do EX14, mostra problemas de conexão durante a partida e corrige bugs relatados pelos jogadores.",

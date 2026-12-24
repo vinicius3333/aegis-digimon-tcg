@@ -68,10 +68,6 @@ function narratedEventKinds(relativePath: string, functionName: string): Set<str
 const DELIBERATELY_SILENT: Partial<Record<ServerEventKind, string>> = {
   phaseChanged: "rendered as turn and phase headings in the chronological match history",
   stackTopResolved: "supplies the resolved DP for the physical stack peel; cardsMoved narrates the removal",
-  // Terminates the ＜Alliance＞ prompt overlay and carries no outcome: the event says the
-  // decision was answered, not whether an ally joined, so a log line could only repeat
-  // that something was decided. The ally's own effects narrate themselves.
-  allianceResolved: "window terminator carrying no outcome to report",
   // Closes the attack arrow and the open-attack memory. Whatever the attack did already has
   // its own line (`combatResolved`, `securityChecked`), so this one would only repeat it.
   attackEnded: "attack terminator; the outcome events carry the log lines",
@@ -85,7 +81,6 @@ const DELIBERATELY_SILENT: Partial<Record<ServerEventKind, string>> = {
   // as the DP pulse on that permanent, and the modifying effect already has its log line.
   dpModifierApplied: "played as the DP pulse; the causing effect carries the log line",
   effectTargetsSelected: "shown as target cues before the effect actions resolve",
-  effectOptionChosen: "shown as the effect notice naming the chosen bullet; the log records effectResolved",
   effectClauseAdvanced: "shown as the next printed passage; the log records effectResolved",
   // Every accepted effect is narrated when it resolves; the chosen order adds no separate notice.
   resolutionOrderChosen: "every effect it orders is narrated as it resolves",

@@ -68,7 +68,6 @@ describe("BT24-003 Tsunomon", () => {
       kind: "Digivolve",
       from: ["hand"],
       payCost: true,
-      useAlternateCost: true,
       reduceCost: 1,
       optional: true,
       preserveOncePerTurnOnDecline: true,
@@ -84,7 +83,7 @@ describe("BT24-003 Tsunomon", () => {
           hand: [{ card: "BT24-014", as: "shaman" }],
         },
       },
-      { autoAcceptOptional: true, autoSelectCards: true },
+      { autoAcceptOptional: true, autoSelectCards: true, preferOptionIndex: 1 },
     );
     s.state.memory = 5;
     await s.ready();
@@ -99,6 +98,33 @@ describe("BT24-003 Tsunomon", () => {
     expect(s.perm("host").topCard.instanceId).toBe(s.inst("shaman").instanceId);
     expect(s.state.memory).toBe(3);
   });
+
+  it.each([
+    { preferOptionIndex: 0, paid: 4 },
+    { preferOptionIndex: 1, paid: 3 },
+  ])(
+    "lets the player choose the digivolution requirement and pay $paid memory",
+    async ({ preferOptionIndex, paid }) => {
+      const s = setupEngine(
+        {
+          0: {
+            battleArea: [{ card: "BT26-029", as: "host", under: ["BT24-003", "BT24-043", "BT24-034"] }],
+            hand: [{ card: "BT26-081", as: "mervamon" }],
+          },
+        },
+        { autoAcceptOptional: true, autoSelectCards: true, preferOptionIndex },
+      );
+      s.state.memory = 5;
+      await s.ready();
+
+      await advance(s.engine).fireSubTrigger("whenSecurityRemoved", { removedFromSecuritySeat: 0 });
+      await settle(() => s.perm("host").topCard.instanceId === s.inst("mervamon").instanceId);
+
+      const costChoice = s.decisions.find(({ req }) => req.options?.digivolveCostChoice !== undefined);
+      expect(costChoice?.req.options?.digivolveCostChoice).toMatchObject({ costs: [5, 4], costDelta: -1 });
+      expect(s.state.memory).toBe(5 - paid);
+    },
+  );
 
   it("may decline the reduced digivolution", async () => {
     const s = setupEngine(
@@ -194,7 +220,7 @@ describe("BT24-003 Tsunomon", () => {
           security: [{ card: "BT1-009", as: "removed" }],
         },
       },
-      { autoAcceptOptional: true, autoSelectCards: true },
+      { autoAcceptOptional: true, autoSelectCards: true, preferOptionIndex: 1 },
     );
     s.state.memory = 5;
     await s.ready();
@@ -219,7 +245,7 @@ describe("BT24-003 Tsunomon", () => {
           deck: ["BT1-010"],
         },
       },
-      { autoAcceptOptional: true, autoSelectCards: true },
+      { autoAcceptOptional: true, autoSelectCards: true, preferOptionIndex: 1 },
     );
     s.state.memory = 10;
     await s.ready();
@@ -279,7 +305,7 @@ describe("BT24-003 Tsunomon", () => {
           ],
         },
       },
-      { autoAcceptOptional: true, autoSelectCards: true, preferInstanceIds: preferred },
+      { autoAcceptOptional: true, autoSelectCards: true, preferOptionIndex: 1, preferInstanceIds: preferred },
     );
     preferred.push(s.inst("shaman").instanceId);
     s.state.memory = 5;
@@ -395,7 +421,7 @@ describe("BT24-003 Tsunomon", () => {
           deck: ["BT1-013", "BT1-014", "BT1-015", "BT1-016"],
         },
       },
-      { autoAcceptOptional: true, autoSelectCards: true },
+      { autoAcceptOptional: true, autoSelectCards: true, preferOptionIndex: 1 },
     );
     s.state.memory = 10;
     await s.ready();

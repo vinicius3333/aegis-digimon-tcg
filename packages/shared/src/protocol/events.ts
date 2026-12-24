@@ -1,6 +1,9 @@
 import type { CounterChoice } from "#shared/protocol/CounterChoice";
 import type { SingleHandCostBenefit } from "#shared/protocol/SingleHandCostBenefit";
 import { CardMovePosition } from "#shared/protocol/CardMovePosition";
+import type { EffectProtection } from "#shared/protocol/EffectProtection";
+import type { EffectTargetOutcome } from "#shared/protocol/EffectTargetOutcome";
+import type { LeaveCause } from "#shared/protocol/LeaveCause";
 import type { DecisionEffectSummary } from "#shared/protocol/DecisionEffectSummary";
 import type { DecisionSelectionGoal } from "#shared/protocol/DecisionSelectionGoal";
 import type { Seat } from "../schema/enums.js";
@@ -70,7 +73,7 @@ export type DigivolveMechanic =
  * board change (Comprehensive Rules §16-18, §16-19, §16-32, §16-37, and ＜Guard＞).
  * ＜Evade＞ and ＜Barrier＞ are absent because they already have prompt/resolved events.
  */
-export type PreventionKeyword = "Scapegoat" | "Decoy" | "Guard" | "Fragment" | "Armor Purge" | "Delay";
+export type PreventionKeyword = "Scapegoat" | "Decoy" | "Guard" | "Fragment" | "Armor Purge" | "Delay" | "Detach";
 
 /** One pending effect in a {@link ServerEvent} `resolutionOrderChosen` answer. */
 export interface ResolutionOrderEntry {
@@ -168,7 +171,7 @@ export type ServerEvent =
        */
       mustBlock?: boolean;
     }
-  | { kind: "blocked"; blockerPermanentId: string }
+  | { kind: "blocked"; blockerPermanentId: string; blockerCardId?: string }
   | { kind: "blockDeclined"; attackerPermanentId: string }
   // §11-3 Counter Timing: opened after When Attacking effects resolve and before block
   // timing, for the defending seat to optionally activate 1 [Counter] effect (§11-3-2).
@@ -181,7 +184,7 @@ export type ServerEvent =
   | { kind: "counterResolved"; attackerPermanentId: string; activated: boolean }
   // ＜Alliance＞ (Comprehensive Rules §16-24) is attack-only; there is no block-time variant.
   | { kind: "alliancePrompt"; permanentId: string; eligibleAllyIds: string[] }
-  | { kind: "allianceResolved"; permanentId: string } // the ＜Alliance＞ decision was answered (chosen or passed); dismisses the prompt overlay
+  | { kind: "allianceResolved"; permanentId: string; cardId?: string; allyPermanentId?: string; allyCardId?: string } // the ＜Alliance＞ decision was answered (chosen or passed); dismisses the prompt overlay
   | { kind: "evadePrompt"; permanentId: string }
   | { kind: "evadeResolved"; permanentId: string; accepted: boolean }
   | { kind: "barrierPrompt"; permanentId: string }
@@ -380,6 +383,8 @@ export type ServerEvent =
       /** The clause lives in the source card's inherited text box (see `effectTriggered`). */
       isInherited?: boolean;
       dpChanges?: EffectDpChange[];
+      protection?: EffectProtection;
+      targetOutcomes?: EffectTargetOutcome[];
     }
   | {
       // A triggered effect's condition was met, but it had nothing it could do (a cost-free
@@ -638,6 +643,7 @@ export interface EffectDpChange {
   permanentId: string;
   cardId: string;
   delta: number;
+  isPrevented?: true;
 }
 
 export interface FinalRevealCard {
@@ -836,6 +842,7 @@ export interface DecisionRequest {
     targetFate?: TargetFate;
     /** Public board permanents already selected by the effect that opened this follow-up decision. */
     affectedPermanentIds?: string[];
+    leaveCause?: LeaveCause;
     /** Client-translated prompt text; `digivolveHost` asks which card an effect digivolves, `armorPurge` asks whether to trash the top card to prevent a deletion. */
     promptKey?: "activateBlitz" | "armorPurge" | "attackAlreadyResolving" | "digivolveHost" | "linkRecipient";
     linkCard?: { cardId: string; position: number; total: number };

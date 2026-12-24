@@ -859,8 +859,8 @@ export function activateEffectDeps(engine: GameEngine): ActivateEffectDeps {
           ...(ctx.digivolutionPerformed === undefined ? {} : { digivolutionPerformed: ctx.digivolutionPerformed }),
         });
     },
-    enterEffectResolution: (seat, sourceKinds, sourcePermanentId) =>
-      engine.primitives.enterEffectResolution?.(seat, sourceKinds, sourcePermanentId),
+    enterEffectResolution: (seat, sourceKinds, sourcePermanentId, origin) =>
+      engine.primitives.enterEffectResolution?.(seat, sourceKinds, sourcePermanentId, origin),
     leaveEffectResolution: () => engine.primitives.leaveEffectResolution?.(),
   };
 }

@@ -1,3 +1,4 @@
+import { getEffectOrigin } from "#api/engine/effects/getEffectOrigin";
 import { isTimingActivationDisabled } from "../../effects/timingActivation.js";
 import { EffectTiming, Permanent, type Seat, type ZoneRef } from "@aegis/shared";
 import { definitionOf } from "../../cards/cardData.js";
@@ -377,6 +378,7 @@ async function resolveReactivatedEffect({ effect, ctx }: ResolveReactivatedEffec
     ctx.source.ownerSeat,
     sourceKinds,
     ctx.conferredToPermanentId ?? ctx.source.permanent()?.permanentId,
+    getEffectOrigin(ctx),
   );
   try {
     await effect.resolve(ctx);

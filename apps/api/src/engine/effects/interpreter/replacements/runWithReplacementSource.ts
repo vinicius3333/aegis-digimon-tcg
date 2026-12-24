@@ -1,3 +1,4 @@
+import { getEffectOrigin } from "#api/engine/effects/getEffectOrigin";
 import type { EffectContext } from "#api/engine/effects/context/effectContext";
 import { effectProvenanceKinds } from "#api/engine/effects/effectProvenance";
 
@@ -22,6 +23,7 @@ export async function runWithReplacementSource<T>({ ctx, subCtx, decodeText, bod
     subCtx.source.ownerSeat,
     effectProvenanceKinds(subCtx),
     subCtx.source.permanent()?.permanentId,
+    getEffectOrigin(subCtx),
   );
   try {
     return await body();

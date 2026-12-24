@@ -1,3 +1,4 @@
+import { assemblyMaterialsDiffer } from "#api/engine/actions/assemblyMaterialsDiffer";
 import { isInstanceIdList } from "#api/engine/actions/isInstanceIdList";
 import {
   CardInstance,
@@ -6,7 +7,6 @@ import {
   Zone,
   assemblyMaterialLevels,
   assemblyRequirementFor,
-  canAssignDistinctColors,
   type AssemblyMaterial,
   type AssemblyRequirement,
   type CardDefinition,
@@ -16,7 +16,6 @@ import {
   effectiveStaticNames,
   nameIncludesToken,
 } from "@aegis/shared";
-import { canAssignDistinctNames } from "@aegis/shared/cards/canAssignDistinctNames";
 import { cardHasTrait, definitionOf, isDigimon } from "../cards/cardData.js";
 import { matchNameOrTrait } from "../effects/interpreter.js";
 import { definitionHasKeyword } from "../effects/interpreter/matching/definition.js";
@@ -338,18 +337,7 @@ export function materialsSatisfyAssemblyRecipe(
     const slot = slots[0]!;
     if (materials.length !== slot.count) return false;
     if (!materials.every((m) => materialMatchesAssemblySlot(m, slot, destination))) return false;
-    if (slot.differentLevels === true) {
-      const levels = materials.map((m) => m.level);
-      if (levels.some((l) => l === undefined)) return false;
-      if (new Set(levels).size !== levels.length) return false;
-    }
-    if (slot.differentNames === true && !canAssignDistinctNames(materials)) return false;
-    if (slot.differentColors === true && !canAssignDistinctColors(materials.map((m) => m.colors))) return false;
-    if (slot.differentCardNumbers === true) {
-      const cardNumbers = materials.map((m) => m.cardId);
-      if (new Set(cardNumbers).size !== cardNumbers.length) return false;
-    }
-    return true;
+    return assemblyMaterialsDiffer(materials, slot);
   }
   // Multi-slot: each slot claims its own exact-count partition of qualifying materials, tried
   // greedily in slot order (left-to-right) — sufficient for disjoint name/trait slots.

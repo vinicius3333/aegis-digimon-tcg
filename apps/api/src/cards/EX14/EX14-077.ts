@@ -7,13 +7,6 @@ import { registerIrCard } from "#api/engine/effects/interpreter";
 
 const opponentDigimon: Target = { filter: { controller: "opponent", kind: ["Digimon"] }, count: 1 };
 
-const mandatoryColorText = [
-  "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon.",
-  "If blue, trash all cards under 1 of their Digimon or Tamers.",
-  "If yellow, 1 of their Digimon gets -12000 DP until their turn ends.",
-  "If red, trash their top security card.",
-].join(" ");
-
 function hasColor(color: Exclude<CardColor, CardColor.None>): Condition {
   return {
     kind: "anyOf",
@@ -27,21 +20,22 @@ function hasColor(color: Exclude<CardColor, CardColor.None>): Condition {
 const colorEffects: Action[] = [
   {
     kind: "DeDigivolve",
-    effectTextPart: mandatoryColorText,
+    effectTextPart:
+      "If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon.",
     condition: hasColor(CardColor.Black),
     target: opponentDigimon,
     amount: 4,
   },
   {
     kind: "TrashDigivolution",
-    effectTextPart: mandatoryColorText,
+    effectTextPart: "If blue, trash all cards under 1 of their Digimon or Tamers.",
     condition: hasColor(CardColor.Blue),
     target: { filter: { controller: "opponent", kind: ["Digimon", "Tamer"] }, count: 1 },
     amount: "all",
   },
   {
     kind: "ModifyDP",
-    effectTextPart: mandatoryColorText,
+    effectTextPart: "If yellow, 1 of their Digimon gets -12000 DP until their turn ends.",
     condition: hasColor(CardColor.Yellow),
     target: opponentDigimon,
     amount: -12000,
@@ -49,7 +43,7 @@ const colorEffects: Action[] = [
   },
   {
     kind: "SecurityManipulation",
-    effectTextPart: mandatoryColorText,
+    effectTextPart: "If red, trash their top security card.",
     condition: hasColor(CardColor.Red),
     controller: "opponent",
     op: "trashTop",

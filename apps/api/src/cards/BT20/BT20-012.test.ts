@@ -22,7 +22,6 @@ describe("BT20-012 Ginryumon", () => {
           },
           from: ["hand"],
           payCost: true,
-          useAlternateCost: true,
           optional: true,
         },
       ],
@@ -52,7 +51,7 @@ describe("BT20-012 Ginryumon", () => {
         },
         1: { security: ["BT20-001"] },
       },
-      { autoAcceptOptional: true, autoSelectCards: true },
+      { autoAcceptOptional: true, autoSelectCards: true, preferOptionIndex: 1 },
     );
     s.state.memory = 3;
     expect(
@@ -99,7 +98,7 @@ describe("BT20-012 Ginryumon", () => {
         },
         1: { security: ["BT20-001"] },
       },
-      { autoAcceptOptional: true, autoSelectCards: true },
+      { autoAcceptOptional: true, autoSelectCards: true, preferOptionIndex: 1 },
     );
     s.state.memory = 5;
     expect(

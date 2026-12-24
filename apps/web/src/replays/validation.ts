@@ -252,6 +252,7 @@ function isValidReplay(value: unknown): value is MatchReplay {
     value.format !== "aegis-replay" ||
     (value.version !== REPLAY_FORMAT_VERSION && value.version !== FULL_FRAME_REPLAY_VERSION) ||
     !string(value.id) ||
+    (value.stoppedAtRulesChange !== undefined && typeof value.stoppedAtRulesChange !== "boolean") ||
     (!seat(value.viewerSeat) && value.viewerSeat !== SPECTATOR_REPLAY_SEAT) ||
     !Array.isArray(value.visibleHandSeats) ||
     !array(value.visibleHandSeats, seat) ||

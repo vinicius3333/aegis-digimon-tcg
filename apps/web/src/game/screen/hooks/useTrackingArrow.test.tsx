@@ -23,6 +23,8 @@ function Harness({
   effect = false,
   effectTarget = "defender",
   targetDecision = false,
+  protectionDecision = false,
+  decisionAnimationsPending = false,
   attack = declaration,
   sceneVisible = true,
   phasePending = false,
@@ -55,7 +57,19 @@ function Harness({
           promptText: "Return a Digimon to hand",
           options: { candidateInstanceIds: ["defender"], targetFate: "returnToHand" },
         }
-      : undefined,
+      : protectionDecision
+        ? {
+            decisionId: "protect",
+            kind: "optional",
+            seat: 0,
+            promptText: "Use this effect?",
+            options: {
+              affectedPermanentIds: ["defender"],
+              leaveCause: { sourceCardId: "BT5-086", sourcePermanentId: "attacker" },
+            },
+          }
+        : undefined,
+    decisionAnimationsPending,
     picks: targetDecision ? ["defender"] : [],
     viewerSeat: 0,
     fieldClash: null,
@@ -316,4 +330,50 @@ it("points at the shield that is about to break before the clash opens", () => {
   expect(view.container.querySelector("[data-attack-targets]")?.getAttribute("data-attack-targets")).toBe(
     '["security-opp"]',
   );
+});
+
+it("holds the removing effect's arrow while its protection prompt stays open", () => {
+  let frame: FrameRequestCallback | undefined;
+  vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+    frame = callback;
+    return 1;
+  });
+  vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {});
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    const left = this.previousElementSibling ? 300 : 0;
+    return { x: left, y: 0, left, top: 0, right: left + 100, bottom: 100, width: 100, height: 100, toJSON() {} };
+  });
+  const view = render(<Harness sceneVisible={false} effect protectionDecision />);
+  act(() => frame?.(1000));
+  const arrow = () => view.container.querySelector("[data-attack-targets]");
+  const painted = arrow();
+  expect(painted?.getAttribute("data-attack-targets")).toBe('["defender"]');
+  view.rerender(<Harness sceneVisible={false} protectionDecision />);
+  act(() => frame?.(1016));
+  expect(arrow()).toBe(painted);
+  view.rerender(<Harness sceneVisible={false} />);
+  expect(arrow()).toBeNull();
+});
+
+it("draws the removing effect's arrow only once that effect has been presented", () => {
+  let frame: FrameRequestCallback | undefined;
+  vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+    frame = callback;
+    return 1;
+  });
+  vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {});
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    const left = this.previousElementSibling ? 300 : 0;
+    return { x: left, y: 0, left, top: 0, right: left + 100, bottom: 100, width: 100, height: 100, toJSON() {} };
+  });
+  const view = render(<Harness sceneVisible={false} protectionDecision decisionAnimationsPending />);
+  act(() => frame?.(1000));
+  const targets = () => view.container.querySelector("[data-attack-targets]")?.getAttribute("data-attack-targets");
+  expect(targets()).toBeUndefined();
+  view.rerender(<Harness sceneVisible={false} effect protectionDecision decisionAnimationsPending />);
+  act(() => frame?.(1016));
+  expect(targets()).toBe('["defender"]');
+  view.rerender(<Harness sceneVisible={false} protectionDecision />);
+  act(() => frame?.(1032));
+  expect(targets()).toBe('["defender"]');
 });

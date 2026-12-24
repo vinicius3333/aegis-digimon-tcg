@@ -9,6 +9,7 @@ import type { ReplayDivergence, ReplayRecord, ReplayRules } from "./types.js";
 export interface ExportPlayerReplayOptions {
   /** Stop before applying `inputs[until]`, as `runReplay`'s `untilInput`; the match is then ended. */
   until?: number;
+  stopOnDivergence?: boolean;
   /** Called once the record's inputs have run, before the export ends the match. */
   inspect?: (run: ReplayRun) => void;
 }
@@ -67,6 +68,7 @@ export async function exportPlayerReplay(
 
   const run = await runReplay(record, {
     ...(options.until !== undefined ? { untilInput: options.until } : {}),
+    stopOnDivergence: options.stopOnDivergence,
     onBatch,
     onDecision: (request) => requests.set(request.decisionId, request),
   });

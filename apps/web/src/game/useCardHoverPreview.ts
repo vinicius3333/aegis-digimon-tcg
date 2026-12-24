@@ -48,17 +48,17 @@ export function useCardHoverPreview() {
     }
   }
 
-  function handleMouseEnter(event: MouseEvent<HTMLButtonElement>) {
+  function handleMouseEnter(event: MouseEvent<HTMLElement>) {
     schedule({ x: event.clientX, y: event.clientY });
   }
 
-  function handleMouseMove(event: MouseEvent<HTMLButtonElement>) {
+  function handleMouseMove(event: MouseEvent<HTMLElement>) {
     if (pendingPoint.current) {
       schedule({ x: event.clientX, y: event.clientY });
     }
   }
 
-  function handleFocus(event: FocusEvent<HTMLButtonElement>) {
+  function handleFocus(event: FocusEvent<HTMLElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
     schedule({ x: rect.right, y: rect.top + rect.height / 2 });
   }

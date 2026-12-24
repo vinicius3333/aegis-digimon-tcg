@@ -428,7 +428,7 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
     !(await ctx.ask.optional(ctx, "Resolve this effect with the revealed cards?"));
   const slotPlans = plannedSlots.map((plan) => (declinedAfterReveal ? undefined : plan));
   // Same-destination categories may assign their shared card to either slot (Q1050/Q1985).
-  // Reuse ordinary selectCards decisions: skipping a sole overlap reserves it for slot two.
+  // Reuse ordinary selectCards decisions: a skipped sole overlap is offered in slot two and added either way.
   const canDeferToSecond =
     slotPlans.length === 2 &&
     slotPlans.every(
@@ -438,7 +438,7 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
         (plan.spec.to ?? "hand") === "hand" &&
         !plan.spec.orDispositions?.length,
     );
-  let deferredInstanceId: string | undefined;
+  let deferredCard: import("@aegis/shared").CardInstance | undefined;
 
   for (const [slotIndex, plan] of slotPlans.entries()) {
     if (plan === undefined) continue;
@@ -467,17 +467,13 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
       matches = matches.filter((card) => allowed.candidates.has(card.instanceId));
       minimum = allowed.minimum;
     }
-    if (canDeferToSecond) {
-      if (
-        slotIndex === 0 &&
-        matches.length === 1 &&
-        slotPlans[1]?.eligible.some((card) => card.instanceId === matches[0]!.instanceId)
-      ) {
-        minimum = 0;
-      } else if (deferredInstanceId !== undefined) {
-        matches = matches.filter((card) => card.instanceId === deferredInstanceId);
-        minimum = 1;
-      }
+    if (
+      canDeferToSecond &&
+      slotIndex === 0 &&
+      matches.length === 1 &&
+      slotPlans[1]?.eligible.some((card) => card.instanceId === matches[0]!.instanceId)
+    ) {
+      minimum = 0;
     }
     // Budget-constrained free play: choose any subset whose SUMMED play cost <= costBudget
     // ("total play costs add up to N or less", BT11-044 / "N play cost's total worth", BT14-068).
@@ -556,7 +552,9 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
       }
     }
     if (canDeferToSecond && slotIndex === 0 && minimum === 0 && chosen.length === 0) {
-      deferredInstanceId = matches[0]?.instanceId;
+      deferredCard = matches[0];
+    } else if (deferredCard !== undefined && !chosen.includes(deferredCard)) {
+      chosen = [deferredCard, ...chosen];
     }
     for (const c of chosen) {
       taken.add(c.instanceId);
