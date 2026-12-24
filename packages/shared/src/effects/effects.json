@@ -171873,6 +171873,7 @@
             "controller": "mine",
             "source": {
               "filter": {
+                "controller": "mine",
                 "kind": ["Digimon"],
                 "nameOrTrait": [{ "tokens": ["Angel", "Archangel", "Three Great Angels"], "match": "trait" }]
               },
