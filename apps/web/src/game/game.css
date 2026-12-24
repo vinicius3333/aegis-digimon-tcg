@@ -27,5 +27,6 @@
 @import "./overlay/choice/decisionAttackTarget.css";
 @import "./overlay/choice/decisionActionBar.css";
 @import "./overlay/decisionDialog.css";
+@import "./overlay/dialogButton.css";
 
 @import "./style/safeArea.css";

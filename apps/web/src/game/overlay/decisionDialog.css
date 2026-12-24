@@ -1,22 +1,33 @@
 .game-modal__panel.effect-prompt-family[data-prompt-surface],
-.board-prompt[data-prompt-surface][data-variant] {
-  --decision-edge: color-mix(in srgb, var(--decision-tone, var(--ds-accent)) 75%, #fff);
+.board-prompt[data-prompt-surface][data-variant],
+.mulligan-sheet,
+.aegis-dialog.game-confirm-dialog {
+  --decision-edge: color-mix(in srgb, var(--decision-tone, var(--ds-accent)) 62%, #fff);
   --decision-line: color-mix(in srgb, var(--decision-edge) 38%, transparent);
-  --decision-band: color-mix(in srgb, var(--decision-tone, var(--ds-accent)) 42%, var(--ds-sheet));
   --decision-tray: color-mix(in srgb, var(--ds-ink) 62%, transparent);
   --decision-card-width: 3.5rem;
-  border: 1.5px solid var(--decision-edge) !important;
-  background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--decision-tone, var(--ds-accent)) 16%, var(--ds-sheet)),
-      var(--ds-sheet) 14rem
-    )
-    var(--ds-sheet) !important;
+  --decision-rail: color-mix(in srgb, var(--ds-line-strong) 70%, var(--ds-ink));
+  --decision-corners:
+    linear-gradient(var(--decision-edge), var(--decision-edge)) left top / 28px 3px no-repeat border-box,
+    linear-gradient(var(--decision-edge), var(--decision-edge)) left top / 3px 28px no-repeat border-box,
+    linear-gradient(var(--decision-edge), var(--decision-edge)) right top / 28px 3px no-repeat border-box,
+    linear-gradient(var(--decision-edge), var(--decision-edge)) right top / 3px 28px no-repeat border-box,
+    linear-gradient(var(--decision-edge), var(--decision-edge)) left bottom / 28px 3px no-repeat border-box,
+    linear-gradient(var(--decision-edge), var(--decision-edge)) left bottom / 3px 28px no-repeat border-box,
+    linear-gradient(var(--decision-edge), var(--decision-edge)) right bottom / 28px 3px no-repeat border-box,
+    linear-gradient(var(--decision-edge), var(--decision-edge)) right bottom / 3px 28px no-repeat border-box;
+  color: var(--ds-text);
+  border: 3px solid transparent !important;
+  border-radius: 6px;
+  background:
+    linear-gradient(var(--battle-panel), var(--battle-panel)) padding-box,
+    var(--decision-corners),
+    linear-gradient(var(--decision-rail), var(--decision-rail)) border-box !important;
   box-shadow:
-    inset 0 0 0 1px rgb(0 0 0 / 35%),
-    0 0 0 1px rgb(0 0 0 / 45%),
-    0 18px 44px rgb(0 0 0 / 45%),
-    0 0 26px color-mix(in srgb, var(--decision-tone, var(--ds-accent)) 28%, transparent) !important;
+    inset 0 0 0 1px rgb(0 0 0 / 45%),
+    inset 0 1px 0 1px rgb(255 255 255 / 8%),
+    0 0 0 1px rgb(0 0 0 / 60%),
+    0 18px 44px rgb(0 0 0 / 50%) !important;
 }
 
 .game-modal__panel.effect-prompt-family[data-prompt-surface] .mobile-prompt-art,
@@ -76,7 +87,9 @@
     "actions actions";
 }
 .board-prompt[data-prompt-surface][data-variant] .board-prompt__eyebrow {
+  padding: 0;
   color: var(--decision-edge);
+  background: none;
 }
 .board-prompt[data-prompt-surface][data-variant] .board-prompt__body > .board-prompt__art {
   order: -1;
@@ -104,12 +117,8 @@
     ) {
     margin: calc(-1 * var(--decision-pad)) calc(-1 * var(--decision-pad)) var(--ds-space-3) !important;
     padding: var(--ds-space-3) var(--decision-pad) !important;
-    border-bottom: 1px solid var(--decision-line);
-    background: linear-gradient(
-      100deg,
-      var(--decision-band),
-      color-mix(in srgb, var(--decision-band) 35%, transparent)
-    );
+    background: linear-gradient(90deg, var(--decision-edge), var(--decision-line) 35%, transparent) bottom / 100% 2px
+      no-repeat;
   }
   .game-modal__panel.effect-prompt-family[data-prompt-surface][data-effect-activation="true"]
     .decision-overlay__header.decision-overlay__header {
@@ -144,15 +153,15 @@
     bottom: calc(-1 * var(--decision-pad));
     margin: var(--ds-space-3) calc(-1 * var(--decision-pad)) calc(-1 * var(--decision-pad)) !important;
     padding: var(--ds-space-3) var(--decision-pad) !important;
-    border-top: 1px solid var(--decision-line);
-    background: linear-gradient(var(--decision-tray), var(--decision-tray)) var(--ds-sheet);
+    border-top: 1px solid var(--decision-rail);
+    background: linear-gradient(var(--decision-tray), var(--decision-tray)) var(--battle-panel);
   }
 }
 
 .game-modal__panel.effect-prompt-family[data-prompt-surface]
   :is(.decision-overlay__zone, .decision-overlay__choice-cards, .material-prompt__grid) {
   padding: var(--ds-space-2);
-  border: 1px solid var(--decision-line);
+  border: 1px solid var(--decision-rail);
   border-radius: var(--ds-radius-md);
   background: var(--decision-tray);
 }
@@ -241,7 +250,7 @@
   align-items: center;
   column-gap: var(--ds-space-2);
   padding: var(--ds-space-2) var(--ds-space-1);
-  outline: 1px solid var(--decision-line);
+  outline: 1px solid var(--decision-rail);
   outline-offset: -1px;
   border-radius: var(--ds-radius-md);
   background: var(--decision-tray);
@@ -275,7 +284,7 @@
 
 .game-modal__panel.effect-prompt-family[data-prompt-surface]
   :is(.effect-choice__option, .trigger-chooser__option:not(.trigger-chooser__option--chosen)) {
-  border: 1px solid var(--decision-line);
+  border: 1px solid var(--decision-rail);
   background: var(--decision-tray);
 }
 .game-modal__panel.effect-prompt-family[data-prompt-surface]

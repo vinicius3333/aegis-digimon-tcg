@@ -10,6 +10,7 @@
 .opponent-permanent-inspector,
 .stack-sheet .card-action-sheet__panel,
 .combat-prompt,
+.game-confirm-dialog,
 .evo-cost-prompt {
   --battle-panel: var(--ds-game-sheet, #101b30);
   --battle-panel-border: var(--ds-game-line-strong, #3b5c9e);
