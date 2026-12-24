@@ -3,8 +3,8 @@
   "language": "ja",
   "catalogCards": 4707,
   "sourceCards": 4477,
-  "translatedCards": 4421,
-  "translatedFields": 6995,
+  "translatedCards": 4423,
+  "translatedFields": 6997,
   "missing": [
     {
       "cardId": "BT12-002",
@@ -1064,11 +1064,6 @@
     {
       "cardId": "EX14-066",
       "field": "securityEffectText",
-      "reason": "unavailable-source-field"
-    },
-    {
-      "cardId": "EX14-077",
-      "field": "effectText",
       "reason": "unavailable-source-field"
     },
     {
@@ -16943,6 +16938,12 @@
     },
     "EX14-062": {
       "effectText": "data/card-images/EX14-062-J.webp"
+    },
+    "EX14-065": {
+      "effectText": "data/card-images/EX14-065-J.webp"
+    },
+    "EX14-077": {
+      "effectText": "data/card-images/EX14-077-J.webp"
     }
   }
 }
