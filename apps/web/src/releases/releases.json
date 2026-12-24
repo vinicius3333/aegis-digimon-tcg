@@ -1,5 +1,26 @@
 [
   {
+    "version": "1.103.0-beta",
+    "releasedAt": "2026-12-24",
+    "summaryKey": "releases.1.103.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.103.0-beta.feature.larva"
+      },
+      {
+        "textKey": "releases.1.103.0-beta.feature.alternateArts"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.103.0-beta.fix.opponentCards"
+      },
+      {
+        "textKey": "releases.1.103.0-beta.fix.inheritedText"
+      }
+    ]
+  },
+  {
     "version": "1.102.0-beta",
     "releasedAt": "2026-12-23",
     "summaryKey": "releases.1.102.0-beta.summary",

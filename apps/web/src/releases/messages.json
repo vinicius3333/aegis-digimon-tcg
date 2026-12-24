@@ -1,4 +1,34 @@
 {
+  "releases.1.103.0-beta.summary": {
+    "en": "This update adds Lucemon: Larva from EX14 and fixes effects that used the wrong cards.",
+    "pt-BR": "Esta atualização adiciona Lucemon: Larva do EX14 e corrige efeitos que usavam as cartas erradas.",
+    "es": "Esta actualización añade a Lucemon: Larva de EX14 y corrige efectos que usaban las cartas equivocadas.",
+    "it": "Questo aggiornamento aggiunge Lucemon: Larva di EX14 e corregge gli effetti che usavano le carte sbagliate."
+  },
+  "releases.1.103.0-beta.feature.larva": {
+    "en": "Lucemon: Larva (EX14-065) is now playable.",
+    "pt-BR": "Lucemon: Larva (EX14-065) já está disponível para jogar.",
+    "es": "Ya puedes jugar a Lucemon: Larva (EX14-065).",
+    "it": "Lucemon: Larva (EX14-065) è ora disponibile."
+  },
+  "releases.1.103.0-beta.feature.alternateArts": {
+    "en": "New alternate arts are available for Lucemon: Chaos Mode (EX14-051), Lilithmon (EX14-059) and Lucemon: Satan Mode (EX14-062).",
+    "pt-BR": "Há novas artes alternativas para Lucemon: Chaos Mode (EX14-051), Lilithmon (EX14-059) e Lucemon: Satan Mode (EX14-062).",
+    "es": "Hay nuevas ilustraciones alternativas para Lucemon: Chaos Mode (EX14-051), Lilithmon (EX14-059) y Lucemon: Satan Mode (EX14-062).",
+    "it": "Sono disponibili nuove illustrazioni alternative per Lucemon: Chaos Mode (EX14-051), Lilithmon (EX14-059) e Lucemon: Satan Mode (EX14-062)."
+  },
+  "releases.1.103.0-beta.fix.opponentCards": {
+    "en": "Effects such as Lucemon (EX14-020) no longer digivolve your Digimon into a card from your opponent’s hand or trash. When that happened, the new card’s effects worked in reverse.",
+    "pt-BR": "Efeitos como o de Lucemon (EX14-020) não digievoluem mais o seu Digimon para uma carta da mão ou do lixo do oponente. Quando isso acontecia, os efeitos da nova carta funcionavam ao contrário.",
+    "es": "Efectos como el de Lucemon (EX14-020) ya no hacen digievolucionar a tu Digimon a una carta de la mano o del descarte del oponente. Cuando ocurría, los efectos de la nueva carta funcionaban al revés.",
+    "it": "Effetti come quello di Lucemon (EX14-020) non fanno più digievolvere il tuo Digimon in una carta della mano o degli scarti dell’avversario. Quando succedeva, gli effetti della nuova carta funzionavano al contrario."
+  },
+  "releases.1.103.0-beta.fix.inheritedText": {
+    "en": "Inherited effects no longer count as a Digimon’s own text. For example, Lucemon (EX14-020) no longer protects Mastemon (BT23-102), and Dokuson Aruba (EX11-067) no longer digivolves Leviamon into Lucemon: Satan Mode.",
+    "pt-BR": "Efeitos herdados não contam mais como texto do próprio Digimon. Por exemplo, Lucemon (EX14-020) não protege mais Mastemon (BT23-102), e Dokuson Aruba (EX11-067) não digievolui mais Leviamon para Lucemon: Satan Mode.",
+    "es": "Los efectos heredados ya no cuentan como texto propio de un Digimon. Por ejemplo, Lucemon (EX14-020) ya no protege a Mastemon (BT23-102), y Dokuson Aruba (EX11-067) ya no hace digievolucionar a Leviamon a Lucemon: Satan Mode.",
+    "it": "Gli effetti ereditati non contano più come testo del Digimon stesso. Per esempio, Lucemon (EX14-020) non protegge più Mastemon (BT23-102) e Dokuson Aruba (EX11-067) non fa più digievolvere Leviamon in Lucemon: Satan Mode."
+  },
   "releases.1.102.0-beta.summary": {
     "en": "This update shows every choice the players made in the replay history.",
     "pt-BR": "Esta atualização mostra no histórico do replay cada escolha feita pelos jogadores.",
