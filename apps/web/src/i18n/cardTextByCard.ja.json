@@ -15831,5 +15831,11 @@
   },
   "EX14-062": {
     "[Digivolve][Lucemon:ChaosMode]/[Lucemon:Larva]:Cost6[OnPlay][WhenDigivolving]Byplaying1playcost10orlowerDigimoncardwith[Lucemon]initsnamefromyourtrashorthisDigimon'sdigivolutioncardsontothefieldwithoutpayingthecost,youmaydelete1ofyouropponent'sDigimon.[EndofAllTurns][OncePerTurn]Youropponenttrashes2cardsintheirhandorsecuritystack.Then,delete2oftheirDigimon.Foreachsecuritycardthiseffecttrashed,reducethenumberofDigimondeletedby1.": "【進化】「ルーチェモン：フォールダウンモード」/「ルーチェモン：ラルバ」：コスト6\n【登場時】【進化時】自分のトラッシュかこのデジモンの進化元から、名称に「ルーチェモン」を含む登場コスト10以下のデジモンカード1枚をエリアにコストを支払わず登場させることで、相手のデジモン1体を消滅できる。\n【お互いのターン終了時】［ターン1回］相手は自身の手札/セキュリティを選んで2枚破棄する。その後、相手のデジモン2体を消滅させる。この効果で破棄したセキュリティ1枚ごとに、この効果で消滅させる体数-1。"
+  },
+  "EX14-065": {
+    "[Security][WhenMoving][OnPlay]Delete1ofyouropponent'sDigimonwiththelowestlevel.[Breeding][AllTurns]WhenanyofyourDigimonwith[Lucemon]intheirnameswouldleavethebattlearea,bymovingthisDigimontothebattlearea,theydon'tleave.[AllTurns]Whileyouhaveanon-whiteDigimonwith[Lucemon]initsname,noneofyourDigimonwith0DPcanbedeleted.": "【セキュリティ】【移動時】【登場時】最もLv.の低い相手のデジモン1体を消滅させる。\n[育成]【お互いのターン】名称に「ルーチェモン」を含む自分のデジモンがバトルエリアを離れるとき、このデジモンをバトルエリアに移動させることで、離れない。\n【お互いのターン】白以外の名称に「ルーチェモン」を含む自分のデジモンがいる間、DP0の自分のデジモン全ては消滅しない。"
+  },
+  "EX14-077": {
+    "[Digivolve]Lv.5orhigherw/[SevenGreatDemonLords]trait:Cost5[OnPlay][WhenDigivolving][WhenAttacking][OncePerTurn]Ifthere'sblackinyouropponent'strashorthisDigimon'sdigivolutioncards,<De-Digivolve4>1oftheirDigimon.Ifblue,trashallcardsunder1oftheirDigimonorTamers.Ifyellow,1oftheirDigimongets-12000DPuntiltheirturnends.Ifred,trashtheirtopsecuritycard.Ifgreen,thisDigimonmaybattle1oftheirDigimon.Then,youmaydelete1Digimon.[OnDeletion]Youmayplayoruse1[SevenGreatDemonLords]traitcardfromyourtrashwithoutpayingthecost.<Assembly-7>7[Pride]/[Envy]/[Wrath]/[Sloth]/[Greed]/[Gluttony]/[Lust]/[SevenGreatDemonLords]traitcardsw/differentnames": "【進化】特徴「七大魔王」を持つLv.5以上：コスト5\n【登場時】【進化時】【アタック時】［ターン1回］相手のトラッシュかこのデジモンの進化元のカードが、黒なら、相手のデジモン1体を≪退化4≫。青なら、相手のデジモン/テイマー1体の下のカード全てを破棄する。黄なら、相手のターン終了まで、相手のデジモン1体をDP-12000。赤なら、相手のセキュリティを上から1枚破棄する。緑なら、このデジモンと相手のデジモン1体でバトルできる。その後、デジモン1体を消滅できる。\n【消滅時】自分のトラッシュから、特徴「七大魔王」を持つカード1枚をコストを支払わず登場/使用できる。\nアセンブリ-7:名称の異なる特徴「傲慢」/「嫉妬」/「憤怒」/「怠惰」/「強欲」/「暴食」/「色欲」/「七大魔王」を持つカード7枚"
   }
 }
