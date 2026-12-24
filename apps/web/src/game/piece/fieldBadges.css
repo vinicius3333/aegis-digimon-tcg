@@ -87,6 +87,12 @@
   top: 0;
 }
 
+@media (max-width: 1023px) and (orientation: portrait) {
+  .game-utility-slot--you-raising .game-permanent .game-source-badge {
+    top: 5px;
+  }
+}
+
 .game-permanent .game-source-badge svg {
   width: 1.1em;
   height: 1.1em;

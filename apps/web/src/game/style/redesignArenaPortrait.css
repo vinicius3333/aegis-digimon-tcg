@@ -255,8 +255,8 @@
 
   .aegis-arena .game-mobile-menu .game-unread-badge {
     --ds-sheet: var(--ds-ink);
-    top: 0;
-    right: -3px;
+    top: 3px;
+    right: 1px;
     min-width: 14px;
     height: 14px;
     padding: 0 3px;
@@ -300,6 +300,22 @@
       0 4px 8px rgb(0 0 0 / 35%) !important;
   }
 
+  .aegis-arena .game-board .game-pile:not(:has(.game-pile__top)) {
+    border: 1px solid color-mix(in srgb, var(--arena-side, var(--ds-ink-accent)) 30%, transparent);
+    border-radius: 4px;
+    background: var(--arena-zone-fill);
+  }
+
+  .aegis-arena .game-board .game-field-card-slot__label {
+    inset: 0 -4px;
+    padding: 0;
+  }
+
+  .aegis-arena .game-board .game-field-card-slot__label > span {
+    font-size: 9px !important;
+    line-height: 1.2;
+  }
+
   /* The fields scroll sideways; the › arrow, not a scrollbar, says there is more. */
   .aegis-arena .game-board .game-battle-zones > .game-battle-row {
     scrollbar-width: none;
@@ -337,8 +353,8 @@
     background: color-mix(in srgb, var(--ds-on-ink) 55%, var(--arena-track-cell)) !important;
   }
 
-  .aegis-arena .game-board .game-memory-coin--five .game-memory-coin__n {
-    color: var(--ds-on-ink-2);
+  .aegis-arena .game-board .game-memory-coin--five:not(.game-memory-coin--marker) .game-memory-coin__n {
+    color: var(--arena-fg);
   }
 
   /* The current value, in a large circle of the side it sits on. */
@@ -383,6 +399,14 @@
     font: 700 8px / 12px var(--ds-font-display);
     letter-spacing: 0.12em;
     text-transform: uppercase;
+  }
+
+  .aegis-arena
+    .game-board
+    .game-memory-gauge:has(.game-memory-coin--marker[data-memory-side="you"])
+    .game-memory-gauge__phase {
+    right: 0;
+    left: auto;
   }
 
   /* The round end control sits at the panel's right end. */
@@ -548,6 +572,10 @@
     border-color: color-mix(in srgb, var(--arena-player) 60%, transparent);
     background: var(--arena-plate);
   }
+
+  .aegis-arena .game-field > .game-breeding-dock > .game-breeding-hint {
+    bottom: calc(var(--arena-utility-height) + 14px);
+  }
 }
 
 /* Phones: small zone labels, as the prototype's one-row zones have. */
@@ -563,6 +591,15 @@
     font: 700 8px / 10px var(--ds-font-display);
     letter-spacing: 0.1em;
     text-transform: uppercase;
+  }
+}
+
+@media (width < 360px) and (orientation: portrait) {
+  .aegis-arena .game-board .game-security-shield__count {
+    grid-area: 1 / 2;
+    justify-self: end;
+    z-index: 1;
+    margin-right: -4px;
   }
 }
 

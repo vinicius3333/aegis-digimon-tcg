@@ -156,13 +156,11 @@ export function useArenaLayout(): ArenaLayout {
       organized && portraitArena
         ? tabletPortraitArena
           ? 62
-          : twoLanePhone
-            ? arenaPileWidth
-            : shortPortraitArena
-              ? 40
-              : mediumPortraitArena
-                ? 48
-                : TALL_PHONE_RAISING_WIDTH
+          : shortPortraitArena
+            ? 40
+            : mediumPortraitArena || twoLanePhone
+              ? 48
+              : TALL_PHONE_RAISING_WIDTH
         : sidelineArena
           ? sidelineWidth
           : organized
