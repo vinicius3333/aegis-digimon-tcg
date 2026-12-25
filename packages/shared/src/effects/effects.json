@@ -177225,7 +177225,7 @@
             "position": "bottom"
           },
           {
-            "effectTextPart": "[When Attacking] By returning 7 cards with different names and the [Seven Great Demon Lords] trait from this Digimon's digivolution cards to the bottom of the deck, delete 7 of your opponent's Digimon or Tamers.",
+            "effectTextPart": "If you placed 4 or more cards with this effect, delete 1 of your opponent's Digimon or Tamers.",
             "kind": "Delete",
             "target": { "filter": { "controller": "opponent", "kind": ["Digimon", "Tamer"] }, "count": 1 },
             "condition": { "kind": "namedCountAtLeast", "countSource": "ex6-073-placed", "count": 4 },
@@ -177255,7 +177255,7 @@
             "position": "bottom"
           },
           {
-            "effectTextPart": "[When Attacking] By returning 7 cards with different names and the [Seven Great Demon Lords] trait from this Digimon's digivolution cards to the bottom of the deck, delete 7 of your opponent's Digimon or Tamers.",
+            "effectTextPart": "If you placed 4 or more cards with this effect, delete 1 of your opponent's Digimon or Tamers.",
             "kind": "Delete",
             "target": { "filter": { "controller": "opponent", "kind": ["Digimon", "Tamer"] }, "count": 1 },
             "condition": { "kind": "namedCountAtLeast", "countSource": "ex6-073-placed", "count": 4 },
