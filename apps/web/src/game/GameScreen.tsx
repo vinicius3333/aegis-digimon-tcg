@@ -195,7 +195,12 @@ export type SeriesDeckPickerParams = Pick<
 
 const SERIES_HOP_DELAY_MS = 1500;
 
-export function GameScreen(props: Omit<Parameters<typeof GameScreenSession>[0], "liveConnection">) {
+type GameScreenProps = Omit<
+  Parameters<typeof GameScreenSession>[0],
+  "liveConnection" | "matchIntroVisible" | "botError" | "onBotError"
+>;
+
+export function GameScreen(props: GameScreenProps) {
   const {
     joinOptions,
     startMode = "casual",
@@ -238,7 +243,27 @@ export function GameScreen(props: Omit<Parameters<typeof GameScreenSession>[0], 
     }),
     [joinOptions, startMode, betaBattleMode, unlimited, presentationPacing, spectating],
   );
+  const { t } = useTranslation();
   const liveConnection = useRoom(roomOptions, matchConfig, demoConnection !== undefined);
+  const { room, status, state, sessionId } = demoConnection ?? liveConnection;
+  const [botFailure, setBotFailure] = useState<{ roomId: string | undefined; message: string }>();
+  const botError = botFailure && botFailure.roomId === room?.roomId ? botFailure.message : undefined;
+  const seated = bothSeated(state);
+  const matchIntro = useMatchIntro({
+    roomId: room?.roomId,
+    eligible:
+      !spectating &&
+      !replayMode &&
+      !demoConnection &&
+      !joinOptions.devScenario &&
+      !findTutorialLesson(joinOptions.storyBattleId),
+    awaitingOpponent:
+      startMode === "bot" && !botError && (status === "connecting" || status === "connected") && !seated,
+    matchStarting: isMatchIntroStarting({ status, state, guestApproval: getGuestApprovalView({ state, sessionId }) }),
+  });
+  const viewerSeat = viewerSeatOf(state, sessionId);
+  const introViewer = state?.players[viewerSeat];
+  const introOpponent = state?.players[otherSeat(viewerSeat)];
   const onPrivateRoomReady = props.onPrivateRoomReady;
   useEffect(() => {
     if (startMode === "private_host" && liveConnection.roomCode) {
@@ -246,16 +271,45 @@ export function GameScreen(props: Omit<Parameters<typeof GameScreenSession>[0], 
     }
   }, [startMode, liveConnection.roomCode, onPrivateRoomReady]);
   return (
-    <GameScreenSession
-      key={`${(demoConnection ?? liveConnection).room?.roomId ?? "preview"}:${(demoConnection?.state ?? liveConnection.state)?.rollbackRevision ?? 0}`}
-      {...props}
-      liveConnection={liveConnection}
-    />
+    <>
+      <GameScreenSession
+        key={`${room?.roomId ?? "preview"}:${state?.rollbackRevision ?? 0}`}
+        {...props}
+        liveConnection={liveConnection}
+        matchIntroVisible={matchIntro.visible}
+        botError={botError}
+        onBotError={(message) => setBotFailure({ roomId: room?.roomId, message })}
+      />
+      {matchIntro.visible ? (
+        <MatchIntroOverlay
+          viewer={{
+            name: introViewer?.displayName || joinOptions.displayName,
+            avatarId: introViewer?.avatarId,
+            avatarUrl: introViewer?.avatarUrl,
+          }}
+          opponent={
+            seated
+              ? {
+                  name: introOpponent?.displayName || t("game.opponent"),
+                  avatarId: introOpponent?.avatarId,
+                  avatarUrl: introOpponent?.avatarUrl,
+                  botPersonaId: introOpponent?.botPersonaId,
+                }
+              : undefined
+          }
+          leaving={matchIntro.leaving}
+          onSkip={matchIntro.skip}
+        />
+      ) : null}
+    </>
   );
 }
 
 function GameScreenSession({
   liveConnection,
+  matchIntroVisible,
+  botError,
+  onBotError,
   joinOptions,
   roomCode,
   seriesGame,
@@ -285,6 +339,9 @@ function GameScreenSession({
   renderSeriesDeckPicker,
 }: {
   liveConnection: UseRoomResult;
+  matchIntroVisible: boolean;
+  botError: string | undefined;
+  onBotError: (message: string) => void;
   joinOptions: AegisJoinOptions;
   identityColor: ColorName;
   identityAvatarId?: DigimonWorldAvatarId | null;
@@ -442,7 +499,8 @@ function GameScreenSession({
   const isPrivateMatch = startMode === "private_host" || startMode === "private_guest" || !!state?.roomCode;
 
   const botCalledRef = useRef(false);
-  const [botError, setBotError] = useState<string>();
+  const onBotErrorRef = useRef(onBotError);
+  onBotErrorRef.current = onBotError;
   useEffect(() => {
     if (!vsBot || botCalledRef.current || !room || status !== "connected") return;
     botCalledRef.current = true;
@@ -451,11 +509,10 @@ function GameScreenSession({
         roomId: room.roomId,
         error: botJoinError instanceof Error ? botJoinError.message : String(botJoinError),
       });
-      setBotError(t("game.botConnectionFailedDetail"));
+      onBotErrorRef.current(t("game.botConnectionFailedDetail"));
     });
   }, [vsBot, room, status, botDeckId, botSettings, t]);
   const botSeatConnecting = vsBot && !botError && (status === "connecting" || status === "connected");
-  const botSeatPending = botSeatConnecting && !bothSeated(state);
   useBotMatchStartDeadline({
     connecting: botSeatConnecting,
     seated: bothSeated(state),
@@ -464,7 +521,7 @@ function GameScreenSession({
         kind: ClientErrorKind.ERROR.value,
         error: new Error(`Bot match did not start before the deadline (status ${status})`),
       });
-      setBotError(t("game.botConnectionFailedDetail"));
+      onBotError(t("game.botConnectionFailedDetail"));
     },
   });
 
@@ -1084,41 +1141,6 @@ function GameScreenSession({
     return { entries, turns: groupLogEntries({ entries }), recent: flattenRecentLogEntries({ entries }) };
   }, [logHistory, extraLogEntries]);
 
-  const matchIntro = useMatchIntro({
-    roomId: room?.roomId,
-    eligible:
-      !spectating &&
-      !replayMode &&
-      !demoConnection &&
-      !joinOptions.devScenario &&
-      !findTutorialLesson(joinOptions.storyBattleId),
-    awaitingOpponent: botSeatPending,
-    matchStarting: isMatchIntroStarting({ status, state, guestApproval }),
-  });
-  const introViewer = state?.players[viewerSeat];
-  const introOpponent = state?.players[otherSeat(viewerSeat)];
-  const matchIntroOverlay = matchIntro.visible ? (
-    <MatchIntroOverlay
-      viewer={{
-        name: introViewer?.displayName || joinOptions.displayName,
-        avatarId: introViewer?.avatarId,
-        avatarUrl: introViewer?.avatarUrl,
-      }}
-      opponent={
-        bothSeated(state)
-          ? {
-              name: introOpponent?.displayName || t("game.opponent"),
-              avatarId: introOpponent?.avatarId,
-              avatarUrl: introOpponent?.avatarUrl,
-              botPersonaId: introOpponent?.botPersonaId,
-            }
-          : undefined
-      }
-      leaving={matchIntro.leaving}
-      onSkip={matchIntro.skip}
-    />
-  ) : null;
-
   if (
     status === "reconnecting" ||
     status === "error" ||
@@ -1168,7 +1190,7 @@ function GameScreenSession({
     const guestRequest = guestApproval?.kind === "hostReview" ? guestApproval.guest : undefined;
     return (
       <>
-        {matchIntro.visible ? null : (
+        {matchIntroVisible ? null : (
           <PendingMatchBoard
             title={notice.title}
             detail={notice.detail}
@@ -1204,7 +1226,6 @@ function GameScreenSession({
             onCancel={() => onExit("lobby")}
           />
         )}
-        {matchIntroOverlay}
       </>
     );
   }
@@ -1416,6 +1437,13 @@ function GameScreenSession({
     modelDropIntentAttrs({ target, id, drag, you, handEntries });
 
   const hoveredDragIntent = dragIntentAt(dragHover);
+  const selectionHasBase =
+    (selEntry?.digivolveTargetPermanentIds.length ?? 0) > 0 ||
+    (selEntry?.dnaDigivolveRoutes?.length ?? 0) > 0 ||
+    appFusionHostIdsOf(selEntry?.instanceId).length > 0;
+  const choosingBase = !!selEntry && !handPreview && selectionHasBase;
+  const aimingHandCard =
+    choosingBase || (dragIsPlay && !!drag && dragHover?.target !== "hand-you" && canDragGameAction(drag));
 
   // The bases in the battle area the card in the air would digivolve onto. Releasing it on
   // any other permanent plays it, which the battle row underneath already offers, so only
@@ -1437,13 +1465,6 @@ function GameScreenSession({
   const baseDropIntentAttrs = (permanentId: string) =>
     modelBaseDropIntentAttrs({ permanentId, dragBasePermanentIds, drag, you, handEntries });
   /** An App Fusion is an ordinary Main-phase action, so it follows the same guard. */
-  const selectionHasBase =
-    (selEntry?.digivolveTargetPermanentIds.length ?? 0) > 0 ||
-    (selEntry?.dnaDigivolveRoutes?.length ?? 0) > 0 ||
-    appFusionHostIdsOf(selEntry?.instanceId).length > 0;
-  const choosingBase = !!selEntry && !handPreview && selectionHasBase;
-  const aimingHandCard =
-    choosingBase || (dragIsPlay && !!drag && dragHover?.target !== "hand-you" && canDragGameAction(drag));
   const appFusionActionAvailable = () => !mainActionBlocked;
   const actions = boardActions({
     state,
@@ -2063,7 +2084,7 @@ function GameScreenSession({
       onExit={onExit}
       returnsToRoom={isPrivateMatch}
       arenaDeckColors={arenaLook.deckColors}
-      mulliganHeld={matchIntro.visible}
+      mulliganHeld={matchIntroVisible}
       onRematch={
         spectating
           ? () => onExit("lobby")
@@ -2381,6 +2402,7 @@ function GameScreenSession({
         pointer: dragPointer,
         isPlay: dragIsPlay,
         cardId: dragCardId,
+        aiming: aimingHandCard,
         hoveredIntent: hoveredDragIntent ?? undefined,
       }}
       breedingDock={yourBreedingDock}
@@ -2402,12 +2424,10 @@ function GameScreenSession({
     />
   );
   return (
-        aiming: aimingHandCard,
     <>
       <FieldReferenceForcedContext.Provider value={triggerNeedsFieldReferences}>
         <ViewerCardArtIdsContext.Provider value={viewerCardArtIds}>{board}</ViewerCardArtIdsContext.Provider>
       </FieldReferenceForcedContext.Provider>
-      {matchIntroOverlay}
       {!spectating && !replayMode && !demoConnection && !state.gameOver ? (
         <MatchConnectionNotice connection={liveConnection} />
       ) : null}
