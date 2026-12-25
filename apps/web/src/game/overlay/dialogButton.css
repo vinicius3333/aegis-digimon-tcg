@@ -1,0 +1,86 @@
+:is(.game-modal__panel, .board-prompt, .mulligan-sheet, .game-confirm-dialog, .card-action-sheet__panel)
+  .aegis-button.aegis-button.aegis-button:not(.evo-cost-prompt__option) {
+  --key: #c92b7e;
+  --key-text: #fff;
+  --key-cut: 8px;
+  padding-block: var(--ds-space-2);
+  color: var(--key-text);
+  border: 0;
+  border-radius: 0;
+  background: var(--key);
+  box-shadow: none;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--key-cut)) 0,
+    100% var(--key-cut),
+    100% 100%,
+    var(--key-cut) 100%,
+    0 calc(100% - var(--key-cut))
+  );
+  transition: filter 120ms ease-out;
+
+  &:is(.aegis-button--secondary, .aegis-button--ghost) {
+    --key: #30477a;
+  }
+  &.aegis-button--ghost {
+    --key: #22345c;
+  }
+  &.aegis-button--danger {
+    --key: var(--ds-danger);
+    --key-text: var(--ds-on-status);
+  }
+  &.aegis-button--success {
+    --key: var(--ds-success);
+    --key-text: var(--ds-on-status);
+  }
+  &:is(.decision-action-bar__board, .decision-overlay__order-row > *) {
+    padding: 0;
+  }
+  &:active:enabled {
+    filter: brightness(0.86);
+    transform: none;
+  }
+  &:disabled {
+    --key: #1e2c4b;
+    --key-text: #8fa0c4;
+    opacity: 1;
+  }
+  &:disabled:not(.aegis-button--secondary, .aegis-button--ghost) {
+    --key: #56264a;
+    --key-text: #dcb0ca;
+  }
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -5px;
+  }
+  @media (forced-colors: active) {
+    border: 1px solid ButtonBorder;
+    clip-path: none;
+  }
+}
+.game-modal__panel.effect-prompt-family[data-prompt-surface]
+  :is(
+    .effect-choice__option,
+    .trigger-chooser:not(.trigger-chooser--plan) .trigger-chooser__option:not(.trigger-chooser__option--chosen)
+  ),
+.evo-cost-prompt__option.aegis-button {
+  border: 1px solid var(--ds-line-strong);
+  border-radius: 6px;
+  background: #1c2b4d;
+  box-shadow: none;
+}
+.evo-cost-prompt__option.aegis-button[data-recommended] {
+  border-color: var(--ds-accent);
+}
+@media (hover: hover) {
+  :is(.game-modal__panel, .board-prompt, .mulligan-sheet, .game-confirm-dialog, .card-action-sheet__panel)
+    .aegis-button.aegis-button.aegis-button:enabled:hover {
+    filter: brightness(1.1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.game-modal__panel, .board-prompt, .mulligan-sheet, .game-confirm-dialog, .card-action-sheet__panel)
+    .aegis-button.aegis-button.aegis-button {
+    transition: none;
+  }
+}

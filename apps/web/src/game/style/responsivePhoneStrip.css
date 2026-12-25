@@ -436,11 +436,6 @@
     justify-content: safe center;
     padding: 8px;
   }
-  .decision-overlay__order-row > .aegis-button {
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0;
-  }
   /* DecisionOverlay is portalled into document.body. Anchor it below the fixed
      opponent row; bottom-anchored controls can sit underneath iOS browser chrome. */
   .decision-board-return {
