@@ -1,4 +1,16 @@
 {
+  "releases.1.103.3-beta.summary": {
+    "en": "This update fixes the order of effects when a Digimon blocks an attack that an effect started.",
+    "pt-BR": "Esta atualização corrige a ordem dos efeitos quando um Digimon bloqueia um ataque iniciado por um efeito.",
+    "es": "Esta actualización corrige el orden de los efectos cuando un Digimon bloquea un ataque iniciado por un efecto.",
+    "it": "Questo aggiornamento corregge l'ordine degli effetti quando un Digimon blocca un attacco avviato da un effetto."
+  },
+  "releases.1.103.3-beta.fix.effectAttackBlockOrder": {
+    "en": "When an effect makes a Digimon attack and another Digimon blocks, the effects that trigger from the block now wait together. The turn player's effects go first, and you choose the order of yours. Before, effects for the change of target, such as Tai Kamiya (ST15-14), always came before effects for suspending.",
+    "pt-BR": "Quando um efeito faz um Digimon atacar e outro Digimon bloqueia, os efeitos ativados pelo bloqueio agora ficam pendentes juntos. Os efeitos do jogador do turno vêm primeiro, e você escolhe a ordem dos seus. Antes, os efeitos de troca de alvo, como o de Tai Kamiya (ST15-14), sempre vinham antes dos efeitos de suspender.",
+    "es": "Cuando un efecto hace atacar a un Digimon y otro Digimon bloquea, los efectos que se activan por el bloqueo ahora quedan pendientes juntos. Los efectos del jugador del turno van primero, y tú eliges el orden de los tuyos. Antes, los efectos por cambio de objetivo, como el de Tai Kamiya (ST15-14), siempre iban antes que los efectos por suspenderse.",
+    "it": "Quando un effetto fa attaccare un Digimon e un altro Digimon blocca, gli effetti che si attivano con il blocco ora restano in attesa insieme. Gli effetti del giocatore di turno vengono per primi e tu scegli l'ordine dei tuoi. Prima, gli effetti per il cambio di bersaglio, come quello di Tai Kamiya (ST15-14), venivano sempre prima degli effetti per la sospensione."
+  },
   "releases.1.103.2-beta.summary": {
     "en": "This update fixes the text shown when Ogudomon from EX6 deletes a card.",
     "pt-BR": "Esta atualização corrige o texto exibido quando o Ogudomon do EX6 deleta uma carta.",
