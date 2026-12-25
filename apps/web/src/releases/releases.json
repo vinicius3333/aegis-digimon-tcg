@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.104.0-beta",
+    "releasedAt": "2026-12-25",
+    "summaryKey": "releases.1.104.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.104.0-beta.feature.greedLine"
+      },
+      {
+        "textKey": "releases.1.104.0-beta.feature.ogudomonArt"
+      }
+    ],
+    "fixes": []
+  },
+  {
     "version": "1.103.3-beta",
     "releasedAt": "2026-12-24",
     "summaryKey": "releases.1.103.3-beta.summary",

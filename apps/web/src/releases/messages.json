@@ -1,4 +1,22 @@
 {
+  "releases.1.104.0-beta.summary": {
+    "en": "This update adds four [Greed] cards from EX14 and an Ogudomon alternate art.",
+    "pt-BR": "Esta atualização adiciona quatro cartas [Greed] do EX14 e uma arte alternativa do Ogudomon.",
+    "es": "Esta actualización añade cuatro cartas [Greed] de EX14 y una ilustración alternativa de Ogudomon.",
+    "it": "Questo aggiornamento aggiunge quattro carte [Greed] di EX14 e un'illustrazione alternativa di Ogudomon."
+  },
+  "releases.1.104.0-beta.feature.greedLine": {
+    "en": "Budmon (EX14-006), Shamanmon (EX14-038), Boogiemon (EX14-045) and Feresmon (EX14-049) are now playable.",
+    "pt-BR": "Budmon (EX14-006), Shamanmon (EX14-038), Boogiemon (EX14-045) e Feresmon (EX14-049) já estão disponíveis para jogar.",
+    "es": "Ya puedes jugar a Budmon (EX14-006), Shamanmon (EX14-038), Boogiemon (EX14-045) y Feresmon (EX14-049).",
+    "it": "Budmon (EX14-006), Shamanmon (EX14-038), Boogiemon (EX14-045) e Feresmon (EX14-049) sono ora disponibili."
+  },
+  "releases.1.104.0-beta.feature.ogudomonArt": {
+    "en": "A new alternate art is available for Ogudomon (EX14-077).",
+    "pt-BR": "Há uma nova arte alternativa para Ogudomon (EX14-077).",
+    "es": "Hay una nueva ilustración alternativa para Ogudomon (EX14-077).",
+    "it": "È disponibile una nuova illustrazione alternativa per Ogudomon (EX14-077)."
+  },
   "releases.1.103.3-beta.summary": {
     "en": "This update fixes the order of effects when a Digimon blocks an attack that an effect started.",
     "pt-BR": "Esta atualização corrige a ordem dos efeitos quando um Digimon bloqueia um ataque iniciado por um efeito.",
