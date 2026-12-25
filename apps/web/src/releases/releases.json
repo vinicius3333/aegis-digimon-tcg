@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.103.3-beta",
+    "releasedAt": "2026-12-24",
+    "summaryKey": "releases.1.103.3-beta.summary",
+    "features": [],
+    "fixes": [
+      {
+        "textKey": "releases.1.103.3-beta.fix.effectAttackBlockOrder"
+      }
+    ]
+  },
+  {
     "version": "1.103.2-beta",
     "releasedAt": "2026-12-24",
     "summaryKey": "releases.1.103.2-beta.summary",
