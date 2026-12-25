@@ -40,6 +40,7 @@ export function PlayerDock({
   cardWidth,
   minExposure,
   cardGap,
+  edgeRoom,
   handSize,
   cards,
   selectedInstanceId,
@@ -91,6 +92,7 @@ export function PlayerDock({
   cardWidth: number;
   minExposure?: number;
   cardGap?: number;
+  edgeRoom?: number;
   handSize?: HandSizeControl;
   cards: HandEntry[];
   selectedInstanceId?: string;
@@ -178,6 +180,7 @@ export function PlayerDock({
               cardWidth={cardWidth}
               minExposure={minExposure}
               cardGap={cardGap}
+              edgeRoom={edgeRoom}
               cards={cards}
               onMoveCard={spectating ? undefined : onMoveHandCard}
               reorderDropBeforeInstanceId={reorderDropBeforeInstanceId}

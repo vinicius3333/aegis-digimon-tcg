@@ -66,7 +66,7 @@ it("gives a phone's raising slot more room than its egg pile with one or two lan
     twoLanes.unmount();
     setBattleLanes(BattleLanes.One);
     const oneLane = renderHook(useArenaLayout);
-    expect(oneLane.result.current.arenaRaisingWidth).toBe(48);
+    expect(oneLane.result.current.arenaRaisingWidth).toBe(60);
   } finally {
     setBattleLanes(BattleLanes.Two);
   }

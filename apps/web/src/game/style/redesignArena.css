@@ -1438,6 +1438,9 @@ button.game-player-line__name {
   flex: none;
 }
 .game-hand-sort__mode {
+.game-hand-sort__list {
+  display: none;
+}
   flex: none;
   width: 28px;
   padding: 0;
@@ -1591,24 +1594,10 @@ button.game-player-line__name {
     position: absolute;
     z-index: 5;
     top: 0;
-    right: var(--hand-tools-end, var(--ds-space-3));
+    right: var(--ds-space-3);
     margin: 0;
     border: 0;
     color: var(--ds-on-ink);
-  }
-  .aegis-arena .game-board .game-player-dock:has(.game-hand-sort) > .game-player-line {
-    top: 0;
-    right: calc(84px + var(--hand-tools-end, 12px));
-    height: var(--ds-touch-target);
-  }
-  .aegis-arena .game-board .game-player-dock:has(.game-hand-sort) > .game-arena-counters[data-side="you"] {
-    right: calc(84px + var(--hand-tools-end, 12px));
-  }
-  .aegis-arena
-    .game-board
-    .game-player-dock:has(.game-hand-sort):has(> .game-arena-counters[data-side="you"])
-    > .game-player-line {
-    right: calc(216px + var(--hand-tools-end, 12px));
   }
 }
 

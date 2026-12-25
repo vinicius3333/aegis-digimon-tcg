@@ -117,6 +117,7 @@ import type { EffectSourceMark } from "@/game/effectMarks/EffectSourceMark";
 import type { NarrationItem } from "../../narration";
 
 const PORTRAIT_HAND_GAP = 6;
+const OPEN_HAND_EDGE_ROOM = 8;
 const HIDDEN_NARRATION: ReadonlyMap<string, NarrationItem> = new Map();
 
 export interface BoardAnchors {
@@ -289,6 +290,7 @@ export function BoardStage({
     isPlay: boolean;
     cardId: string | undefined;
     /** What releasing here would do, or nothing while the pointer is over no drop area. */
+    aiming: boolean;
     hoveredIntent: DragIntent | undefined;
   };
   /** The raising area, which a portrait screen and the 3D board put in the field instead of the dock. */
@@ -685,6 +687,7 @@ export function BoardStage({
           data-hand-enlarged={handSize.enlarged || undefined}
           data-timer-decision={viewerDecisionTimed(state, viewerSeat) || undefined}
           style={{
+          data-aiming={drag.aiming || undefined}
             ...({
               "--arena-scaled-hand-width": `${handSize.dockCardWidth}px`,
               "--arena-hand-shown-width": `${handSize.cardWidth}px`,
@@ -957,6 +960,7 @@ export function BoardStage({
             cardGap={layout.portraitArena ? PORTRAIT_HAND_GAP : undefined}
             handSize={handSize.control}
             cards={seats.shownHandEntries}
+            edgeRoom={handSize.enlarged ? OPEN_HAND_EDGE_ROOM : undefined}
             selectedInstanceId={selection.handSel ?? undefined}
             effectSourceInstanceId={handDock.effectSourceInstanceId}
             effectSource={handDock.effectSource}

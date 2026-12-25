@@ -46,6 +46,7 @@ export function Hand({
   cardWidth = HAND_CARD_WIDTH,
   minExposure = HAND_MIN_EXPOSURE,
   cardGap,
+  edgeRoom = HAND_TILT_BLEED * 2,
   onMoveCard,
   reorderDropBeforeInstanceId,
 }: {
@@ -69,6 +70,7 @@ export function Hand({
   /** How much of a buried card stays tappable. */
   minExposure?: number;
   cardGap?: number;
+  edgeRoom?: number;
 }) {
   const getCardName = useTranslatedCardName();
   const { t } = useTranslation();
@@ -112,9 +114,9 @@ export function Hand({
   // simply grew past the board and painted over the sidebar.
   const overlap = spreadSelection
     ? 0
-    : handOverlap(n, rowWidth, cardWidth, minExposure, cardGap === undefined ? undefined : -cardGap);
-  const handOverflows = rowWidth > 0 && n * cardWidth - overlap * Math.max(0, n - 1) > rowWidth - HAND_TILT_BLEED * 2;
-  const overflow = useScrollOverflow(rowEl, n * 2 + Number(handOverflows));
+    : handOverlap(n, rowWidth, cardWidth, minExposure, cardGap === undefined ? undefined : -cardGap, edgeRoom);
+  const handOverflows = rowWidth > 0 && n * cardWidth - overlap * Math.max(0, n - 1) > rowWidth - edgeRoom;
+  const overflow = useScrollOverflow(rowEl, `${n}:${handOverflows}:${cardWidth}:${overlap}`);
   const { pointerPicked, tapSelection, inspect, beginPick, movePick, finishPick, cancelPick } =
     useHandPickGesture(selection);
   const zoomedEntry =

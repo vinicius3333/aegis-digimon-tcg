@@ -20,7 +20,7 @@ export function HandSizeToggle({ expanded, onToggle, onDismiss, dockRef }: Props
       aria-expanded={expanded}
       onClick={onToggle}
     >
-      {expanded ? <Icons.Minimize size={16} aria-hidden="true" /> : <Icons.Maximize size={16} aria-hidden="true" />}
+      {expanded ? <Icons.ChevronDown size={16} aria-hidden="true" /> : <Icons.Maximize size={16} aria-hidden="true" />}
     </button>
   );
 }

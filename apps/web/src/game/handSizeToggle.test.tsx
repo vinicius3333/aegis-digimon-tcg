@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { ANIMATION_SPEED_CHANNEL, CardInstance, GameState, Phase, PlayerState } from "@aegis/shared";
+import { ANIMATION_SPEED_CHANNEL, CardInstance, GameState, Permanent, Phase, PlayerState } from "@aegis/shared";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PORTRAIT_ARENA_QUERY } from "@/game/screen/queries";
@@ -121,4 +121,25 @@ it("shrinks the hand on a press outside it, but not while its card is open", () 
   fireEvent.click(screen.getByRole("button", { name: "Close" }));
   fireEvent.pointerDown(document.body);
   expect(screen.getByRole("button", { name: "Enlarge hand" })).toBeTruthy();
+});
+
+it("steps the hand aside while its card needs a base and brings it back on a tap", () => {
+  const { state, refresh } = mountHand();
+  const base = new CardInstance();
+  base.instanceId = "base";
+  base.cardId = "BT1-010";
+  const raising = new Permanent();
+  raising.permanentId = "raising";
+  raising.topCard = base;
+  state.players[0]!.breeding = raising;
+  state.players[0]!.hand[0]!.digivolveTargetPermanentIds.push("raising");
+  refresh();
+  tap();
+  tap();
+  const digivolve = screen.getByRole("button", { name: "Digivolve" });
+  fireEvent.pointerDown(digivolve);
+  fireEvent.click(digivolve);
+  expect(screen.getByRole("button", { name: "Enlarge hand" })).toBeTruthy();
+  tap();
+  expect(screen.getByRole("button", { name: "Shrink hand" })).toBeTruthy();
 });

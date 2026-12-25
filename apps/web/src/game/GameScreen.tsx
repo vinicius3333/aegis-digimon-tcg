@@ -1437,6 +1437,13 @@ function GameScreenSession({
   const baseDropIntentAttrs = (permanentId: string) =>
     modelBaseDropIntentAttrs({ permanentId, dragBasePermanentIds, drag, you, handEntries });
   /** An App Fusion is an ordinary Main-phase action, so it follows the same guard. */
+  const selectionHasBase =
+    (selEntry?.digivolveTargetPermanentIds.length ?? 0) > 0 ||
+    (selEntry?.dnaDigivolveRoutes?.length ?? 0) > 0 ||
+    appFusionHostIdsOf(selEntry?.instanceId).length > 0;
+  const choosingBase = !!selEntry && !handPreview && selectionHasBase;
+  const aimingHandCard =
+    choosingBase || (dragIsPlay && !!drag && dragHover?.target !== "hand-you" && canDragGameAction(drag));
   const appFusionActionAvailable = () => !mainActionBlocked;
   const actions = boardActions({
     state,
@@ -1470,8 +1477,10 @@ function GameScreenSession({
   });
   const { findPermanent, handleTap, handleDrop, onYourPerm, onBreeding } = actions;
   handleTapRef.current = (pressed) => {
-    if (handSize.compact && pressed.kind === DragKind.Play) setEnlargedHandCount(shownHandEntries.length);
-    else handleTap(pressed);
+    if (handSize.compact && pressed.kind === DragKind.Play) {
+      if (choosingBase || linkSel) clearSel();
+      setEnlargedHandCount(shownHandEntries.length);
+    } else handleTap(pressed);
   };
   handleDropRef.current = (candidate, x, y) => {
     const hit = dropZoneAt(x, y);
@@ -1630,7 +1639,7 @@ function GameScreenSession({
     layout: arenaLayout,
     picking: (handSelection?.selectableInstanceIds.length ?? 0) > 0,
     available: !spectating || ((replayMode || state.spectatorsSeeHands) && shownHandEntries.length > 0),
-    enlarged: enlargedHandCount !== null,
+    enlarged: enlargedHandCount !== null && !aimingHandCard && !linkSel,
   });
   const sourceHostChoice = sourceHostChoiceFor({
     decision: viewerDecision,
@@ -2273,10 +2282,7 @@ function GameScreenSession({
           !dnaChoosing && !selPerm && !combatWindows.counterWindow && !fieldDecision
             ? {
                 selCardId: handPreview ? undefined : selCardId,
-                hasBase:
-                  (selEntry?.digivolveTargetPermanentIds.length ?? 0) > 0 ||
-                  (selEntry?.dnaDigivolveRoutes?.length ?? 0) > 0 ||
-                  appFusionHostIdsOf(selEntry?.instanceId).length > 0,
+                hasBase: selectionHasBase,
                 linkingCardId: linkSel?.cardId,
                 onCancel: clearSel,
               }
@@ -2396,6 +2402,7 @@ function GameScreenSession({
     />
   );
   return (
+        aiming: aimingHandCard,
     <>
       <FieldReferenceForcedContext.Provider value={triggerNeedsFieldReferences}>
         <ViewerCardArtIdsContext.Provider value={viewerCardArtIds}>{board}</ViewerCardArtIdsContext.Provider>

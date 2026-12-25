@@ -1133,7 +1133,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   "game.opponentsTurn": "Turno do oponente",
   "game.yourTurn": "Seu turno",
   "game.acting.you": "Sua vez",
-  "game.acting.opponent": "Vez do rival",
+  "game.acting.opponent": "Vez do oponente",
   "game.acting.player": "Na vez",
   "game.noDigimon": "nenhum Digimon em jogo",
   "game.dropToPlay": "solte para jogar",

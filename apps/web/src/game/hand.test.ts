@@ -13,6 +13,12 @@ describe("hand fan overlap", () => {
     expect(handOverlap(1, 300)).toBe(MIN_OVERLAP);
   });
 
+  it("uses the edges for flat cards that need no room to tilt", () => {
+    const overlap = handOverlap(5, 366, 95, 43, -6, 8);
+    expect(95 * 5 - overlap * 4).toBeLessThanOrEqual(358);
+    expect((95 - overlap) / 95).toBeGreaterThan(0.65);
+  });
+
   it("tightens the fan until it fits the dock", () => {
     for (const [cards, width] of [
       [7, 600],
