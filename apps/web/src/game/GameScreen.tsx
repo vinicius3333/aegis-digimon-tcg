@@ -2181,6 +2181,7 @@ function GameScreenSession({
       room={spectating ? undefined : room}
       latency={spectating || replayMode || demoConnection ? undefined : liveConnection.latency}
       chat={liveChat}
+      chatBubblesHeld={matchIntroVisible || (decision?.kind === "mulligan" && decision.seat === viewerSeat)}
       chatWindow={chatWindow}
       look={arenaLook}
       boardStyle={boardStyle}
@@ -2401,8 +2402,8 @@ function GameScreenSession({
         state: drag,
         pointer: dragPointer,
         isPlay: dragIsPlay,
-        cardId: dragCardId,
         aiming: aimingHandCard,
+        cardId: dragCardId,
         hoveredIntent: hoveredDragIntent ?? undefined,
       }}
       breedingDock={yourBreedingDock}

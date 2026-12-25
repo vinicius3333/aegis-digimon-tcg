@@ -224,6 +224,7 @@ export function BoardStage({
   room,
   latency,
   chat,
+  chatBubblesHeld,
   chatWindow,
   look,
   boardStyle,
@@ -267,6 +268,7 @@ export function BoardStage({
   latency?: LatencyStore;
   /** Absent when there is no live room to talk through, as in a demo. */
   chat?: MatchChat;
+  chatBubblesHeld: boolean;
   chatWindow: MatchChatWindowState;
   look: ArenaBoardLook;
   boardStyle: BoardStyle;
@@ -288,9 +290,9 @@ export function BoardStage({
     state: DragState | null;
     pointer: DragPointer;
     isPlay: boolean;
+    aiming: boolean;
     cardId: string | undefined;
     /** What releasing here would do, or nothing while the pointer is over no drop area. */
-    aiming: boolean;
     hoveredIntent: DragIntent | undefined;
   };
   /** The raising area, which a portrait screen and the 3D board put in the field instead of the dock. */
@@ -685,9 +687,9 @@ export function BoardStage({
           data-source-pick={chrome.pickingSource || undefined}
           data-battle-lanes={battleLanes}
           data-hand-enlarged={handSize.enlarged || undefined}
+          data-aiming={drag.aiming || undefined}
           data-timer-decision={viewerDecisionTimed(state, viewerSeat) || undefined}
           style={{
-          data-aiming={drag.aiming || undefined}
             ...({
               "--arena-scaled-hand-width": `${handSize.dockCardWidth}px`,
               "--arena-hand-shown-width": `${handSize.cardWidth}px`,
@@ -958,9 +960,9 @@ export function BoardStage({
             cardWidth={handSize.cardWidth}
             minExposure={handSize.minExposure}
             cardGap={layout.portraitArena ? PORTRAIT_HAND_GAP : undefined}
+            edgeRoom={handSize.enlarged ? OPEN_HAND_EDGE_ROOM : undefined}
             handSize={handSize.control}
             cards={seats.shownHandEntries}
-            edgeRoom={handSize.enlarged ? OPEN_HAND_EDGE_ROOM : undefined}
             selectedInstanceId={selection.handSel ?? undefined}
             effectSourceInstanceId={handDock.effectSourceInstanceId}
             effectSource={handDock.effectSource}
@@ -1049,12 +1051,19 @@ export function BoardStage({
 
         {chat ? (
           <>
-            <ChatBubble entry={chat.latest[other]} side="opponent" senderName={opponentName} boardRef={anchors.board} />
+            <ChatBubble
+              entry={chat.latest[other]}
+              side="opponent"
+              senderName={opponentName}
+              boardRef={anchors.board}
+              held={chatBubblesHeld}
+            />
             <ChatBubble
               entry={chat.latest[viewerSeat]}
               side="player"
               senderName={viewerName}
               boardRef={anchors.board}
+              held={chatBubblesHeld}
             />
             {chatWindow.open ? (
               <MatchChatWindow
