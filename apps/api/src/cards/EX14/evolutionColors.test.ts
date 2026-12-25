@@ -23,13 +23,16 @@ const printed = [
   { card: "EX14-032", colors: [CardColor.Green], level: 4, cost: 3 },
   { card: "EX14-033", colors: [CardColor.Green], level: 5, cost: 4 },
   { card: "EX14-037", colors: [Purple], level: 2, cost: 0 },
+  { card: "EX14-038", colors: [Purple], level: 2, cost: 0 },
   { card: "EX14-039", colors: [Purple], level: 2, cost: 0 },
   { card: "EX14-040", colors: [Purple], level: 2, cost: 0 },
   { card: "EX14-042", colors: [Purple], level: 3, cost: 2 },
   { card: "EX14-043", colors: [Purple], level: 3, cost: 2 },
   { card: "EX14-044", colors: [Purple, CardColor.Green], level: 3, cost: 3 },
+  { card: "EX14-045", colors: [Purple], level: 3, cost: 2 },
   { card: "EX14-047", colors: [Purple], level: 4, cost: 3 },
   { card: "EX14-048", colors: [Purple], level: 4, cost: 3 },
+  { card: "EX14-049", colors: [Purple], level: 4, cost: 3 },
   { card: "EX14-052", colors: [Purple], level: 4, cost: 3 },
   { card: "EX14-053", colors: [Purple, Red], level: 5, cost: 4 },
   { card: "EX14-056", colors: [Purple, CardColor.Green], level: 5, cost: 3 },
@@ -41,7 +44,7 @@ const printed = [
 it("EX14-002 is green with no evolution circle", () => {
   expect(getCardDefinition("EX14-002")).toMatchObject({ colors: [CardColor.Green], evoCosts: [] });
 });
-it.each(["EX14-003", "EX14-004", "EX14-005", "EX14-007", "EX14-008", "EX14-070"])(
+it.each(["EX14-003", "EX14-004", "EX14-005", "EX14-006", "EX14-007", "EX14-008", "EX14-070"])(
   "%s is purple with no evolution circle",
   (card) => {
     expect(getCardDefinition(card)).toMatchObject({ colors: [Purple], evoCosts: [] });
