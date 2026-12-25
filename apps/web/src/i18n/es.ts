@@ -1537,6 +1537,7 @@ export const es: Record<keyof typeof en, string> = {
   "overlay.resolveInOrder": "Resolver en este orden",
   "overlay.orderedCount": "{ordered} de {total} ordenados",
   "overlay.moreEffectsBelow": "Más efectos abajo",
+  "overlay.moreCardsBelow": "Más cartas abajo",
   "overlay.orderedRestLater": "Se te preguntará por el resto más tarde.",
   "overlay.orderRemaining": "Añadir el resto en el orden mostrado",
   "overlay.orderAllTopToBottom": "Seleccionar todos, de arriba abajo",

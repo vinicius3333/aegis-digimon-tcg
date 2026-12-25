@@ -1,33 +1,29 @@
 :is(.game-modal__panel, .board-prompt, .mulligan-sheet, .game-confirm-dialog, .card-action-sheet__panel)
   .aegis-button.aegis-button.aegis-button:not(.evo-cost-prompt__option) {
-  --key: var(--ds-accent);
-  --key-text: var(--ds-on-accent);
-  --key-lip: 4px;
-  padding-block: var(--ds-space-2) calc(var(--ds-space-2) + var(--key-lip));
+  --key: #c92b7e;
+  --key-text: #fff;
+  --key-cut: 8px;
+  padding-block: var(--ds-space-2);
   color: var(--key-text);
   border: 0;
-  border-radius: 6px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--key) 78%, #fff),
-    var(--key) 45%,
-    color-mix(in srgb, var(--key) 90%, #000)
+  border-radius: 0;
+  background: var(--key);
+  box-shadow: none;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--key-cut)) 0,
+    100% var(--key-cut),
+    100% 100%,
+    var(--key-cut) 100%,
+    0 calc(100% - var(--key-cut))
   );
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--key) 65%, #000),
-    inset 0 2px 0 rgb(255 255 255 / 32%),
-    inset 0 calc(-1 * var(--key-lip)) 0 color-mix(in srgb, var(--key) 58%, #000),
-    0 2px 5px rgb(0 0 0 / 40%);
-  transition:
-    filter 120ms ease-out,
-    transform 80ms ease-out;
+  transition: filter 120ms ease-out;
 
   &:is(.aegis-button--secondary, .aegis-button--ghost) {
-    --key: #3b5688;
-    --key-text: #fff;
+    --key: #30477a;
   }
   &.aegis-button--ghost {
-    --key: #25375c;
+    --key: #22345c;
   }
   &.aegis-button--danger {
     --key: var(--ds-danger);
@@ -37,40 +33,41 @@
     --key: var(--ds-success);
     --key-text: var(--ds-on-status);
   }
-  &.board-prompt__use {
-    --key: var(--battle-amber);
-    --key-text: var(--ds-ink);
-  }
   &:is(.decision-action-bar__board, .decision-overlay__order-row > *) {
-    padding: 0 0 var(--key-lip);
+    padding: 0;
   }
   &:active:enabled {
-    --key-lip: 1px;
-    transform: translateY(2px);
+    filter: brightness(0.86);
+    transform: none;
   }
   &:disabled {
-    --key: #33415f;
-    --key-text: #b6c2db;
-    opacity: 0.7;
+    --key: #1e2c4b;
+    --key-text: #8fa0c4;
+    opacity: 1;
+  }
+  &:disabled:not(.aegis-button--secondary, .aegis-button--ghost) {
+    --key: #56264a;
+    --key-text: #dcb0ca;
   }
   &:focus-visible {
-    outline: 3px solid var(--ds-focus);
-    outline-offset: 2px;
+    outline: 2px solid #fff;
+    outline-offset: -5px;
+  }
+  @media (forced-colors: active) {
+    border: 1px solid ButtonBorder;
+    clip-path: none;
   }
 }
 .game-modal__panel.effect-prompt-family[data-prompt-surface]
-  :is(.effect-choice__option, .trigger-chooser__option:not(.trigger-chooser__option--chosen)),
+  :is(
+    .effect-choice__option,
+    .trigger-chooser:not(.trigger-chooser--plan) .trigger-chooser__option:not(.trigger-chooser__option--chosen)
+  ),
 .evo-cost-prompt__option.aegis-button {
-  border-color: var(--ds-line-strong);
+  border: 1px solid var(--ds-line-strong);
   border-radius: 6px;
-  background: linear-gradient(180deg, #25375c, #1a2947);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 16%),
-    inset 0 -4px 0 #0f1a30,
-    0 2px 5px rgb(0 0 0 / 35%);
-}
-.evo-cost-prompt__option.aegis-button {
-  padding-bottom: calc(var(--ds-space-2) + 4px);
+  background: #1c2b4d;
+  box-shadow: none;
 }
 .evo-cost-prompt__option.aegis-button[data-recommended] {
   border-color: var(--ds-accent);
@@ -84,7 +81,6 @@
 @media (prefers-reduced-motion: reduce) {
   :is(.game-modal__panel, .board-prompt, .mulligan-sheet, .game-confirm-dialog, .card-action-sheet__panel)
     .aegis-button.aegis-button.aegis-button {
-    transform: none;
     transition: none;
   }
 }

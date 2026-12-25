@@ -51,8 +51,8 @@ export function ArenaLookDialog({ deckColors, onClose, handoffUrl }: ArenaLookDi
       icon: Icons.Swords,
       content: (
         <>
-          <ArenaGameplaySettings />
           {handoffUrl ? <DeviceHandoffSettings url={handoffUrl} /> : null}
+          <ArenaGameplaySettings />
         </>
       ),
     },

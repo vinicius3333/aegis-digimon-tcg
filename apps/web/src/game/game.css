@@ -28,5 +28,6 @@
 @import "./overlay/choice/decisionActionBar.css";
 @import "./overlay/decisionDialog.css";
 @import "./overlay/dialogButton.css";
+@import "./overlay/phonePrompt.css";
 
 @import "./style/safeArea.css";

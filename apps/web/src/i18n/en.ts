@@ -1543,6 +1543,7 @@ export const en = {
   "overlay.resolveInOrder": "Resolve in this order",
   "overlay.orderedCount": "{ordered} of {total} ordered",
   "overlay.moreEffectsBelow": "More effects below",
+  "overlay.moreCardsBelow": "More cards below",
   "overlay.orderedRestLater": "You will be asked about the rest later.",
   "overlay.orderRemaining": "Add the rest in shown order",
   "overlay.orderAllTopToBottom": "Select all, top to bottom",

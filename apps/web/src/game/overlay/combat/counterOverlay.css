@@ -245,7 +245,7 @@ body:has(.board-prompt--counter:not([data-variant="prompt"])) .game-permanent--c
       min-width: 0;
       padding-inline: var(--ds-space-2);
     }
-    .board-prompt__actions > .board-prompt__use {
+    .board-prompt__actions > :is(.board-prompt__use, .board-prompt__counter-effect, :only-child) {
       grid-column: 1 / -1;
     }
   }

@@ -1,7 +1,8 @@
 import { OpenDecisionCardButton } from "@/game/overlay/choice/OpenDecisionCardButton";
 import { DecisionCardCaption } from "@/game/overlay/choice/DecisionCardCaption";
 import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { ContentBelowCue } from "@/game/overlay/choice/ContentBelowCue";
 import { CardBack, CardFull } from "../../../design/cards";
 import { NARROW_DIALOG_QUERY, TOUCH_LAYOUT_QUERY, useMediaQuery } from "../../../design/useMediaQuery";
 import { Icons } from "../../../design/icons";
@@ -51,6 +52,7 @@ export function DecisionCandidateGrid({
 }) {
   const getCardName = useTranslatedCardName();
   const { t } = useTranslation();
+  const listRef = useRef<HTMLDivElement>(null);
   const narrowDialog = useMediaQuery(NARROW_DIALOG_QUERY);
   const touchLayout = useMediaQuery(TOUCH_LAYOUT_QUERY);
   const fieldReferenceVisible = useFieldReferenceVisible();
@@ -108,7 +110,7 @@ export function DecisionCandidateGrid({
   }
 
   return (
-    <div className="decision-overlay__selection" style={{ marginBottom: 18 }}>
+    <div ref={listRef} className="decision-overlay__selection" style={{ marginBottom: 18 }}>
       <div
         className="decision-overlay__selection-count"
         style={{
@@ -329,6 +331,7 @@ export function DecisionCandidateGrid({
           </div>
         ))}
       </div>
+      <ContentBelowCue listRef={listRef} revision={candidates.length} />
     </div>
   );
 }

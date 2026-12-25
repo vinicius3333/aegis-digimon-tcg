@@ -577,6 +577,7 @@ button.game-player-line__name {
 
 @media (max-height: 480px) {
   .game-arena-look-dialog .game-arena-look-dialog__header {
+    align-items: center;
     padding-block: var(--ds-space-2);
   }
 
@@ -1437,10 +1438,10 @@ button.game-player-line__name {
   display: flex;
   flex: none;
 }
-.game-hand-sort__mode {
 .game-hand-sort__list {
   display: none;
 }
+.game-hand-sort__mode {
   flex: none;
   width: 28px;
   padding: 0;

@@ -1,3 +1,4 @@
+import { ContentBelowCue } from "@/game/overlay/choice/ContentBelowCue";
 import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 import { DecisionReorderHandle } from "./DecisionReorderHandle";
 import { useDecisionReorder } from "./useDecisionReorder";
@@ -89,6 +90,7 @@ export function DecisionOrderCardsPanel({
           );
         })}
       </div>
+      <ContentBelowCue listRef={drag.listRef} revision={cardOrder.length} />
     </div>
   );
 }

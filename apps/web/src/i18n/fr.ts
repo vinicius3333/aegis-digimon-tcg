@@ -1843,6 +1843,7 @@ const interfaceMessages = {
   "overlay.resolveInOrder": "Résoudre dans cet ordre",
   "overlay.orderedCount": "{ordered} sur {total} ordonnés",
   "overlay.moreEffectsBelow": "Autres effets plus bas",
+  "overlay.moreCardsBelow": "Autres cartes plus bas",
   "overlay.orderedRestLater": "Les autres vous seront demandés plus tard.",
   "overlay.orderRemaining": "Ajoutez le reste dans l'ordre indiqué",
   "overlay.orderAllTopToBottom": "Tout sélectionner, de haut en bas",
