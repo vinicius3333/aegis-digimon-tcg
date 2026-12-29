@@ -1,6 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import type { DeckFormat } from "@aegis/shared/deckFormat";
 import type { CommunityRandomResult } from "@aegis/shared/decks/CommunityRandomResult";
+import type { CommunityDeckCardsPage } from "@aegis/shared/decks/CommunityDeckCardsPage";
 import { COMMUNITY_PLAYER_DECK_LIMIT, type CommunityPlayer } from "@aegis/shared/decks/CommunityPlayer";
 import { CommunitySearchScope } from "@aegis/shared/decks/CommunitySearchScope";
 import type { CommunityProfileCustomization } from "@aegis/shared/decks/CommunityProfileCustomization";
@@ -26,6 +27,7 @@ import {
   type CommunitySort,
 } from "@aegis/shared";
 import { allCards, isTokenDefinition } from "@aegis/shared/cards/registry";
+import { releaseDateForSet } from "@aegis/shared/cards/cardPool";
 import type { PoolClient } from "pg";
 import type { AccountStore } from "../accounts/AccountStore.js";
 import { reviewDeckName } from "./deckNameModeration.js";
@@ -45,6 +47,8 @@ export type CommunityDeckQuery = {
   period: CommunityPeriod;
   colors: string[];
   withGuide: boolean;
+  withCards: boolean;
+  throughDate?: string;
   search: string;
   searchScope: CommunitySearchScope;
   page: number;
@@ -238,7 +242,7 @@ export class CommunityDeckStore {
     }));
   }
 
-  async list(query: CommunityDeckQuery): Promise<CommunityDeckPage> {
+  async list(query: CommunityDeckQuery): Promise<CommunityDeckPage | CommunityDeckCardsPage> {
     await this.accounts.ensureReady();
     const params: unknown[] = [];
     const param = (value: unknown) => {
@@ -246,6 +250,16 @@ export class CommunityDeckStore {
       return `$${params.length}`;
     };
     const filters = ["p.status='public'"];
+    const cutoff = query.throughDate;
+    if (cutoff) {
+      const laterIds = allCards()
+        .filter((card) => (releaseDateForSet(card.set) ?? "") > cutoff)
+        .map((card) => card.cardId);
+      const ids = param(laterIds);
+      filters.push(
+        `NOT (jsonb_exists_any(p.main_deck, ${ids}::text[]) OR jsonb_exists_any(p.egg_deck, ${ids}::text[]))`,
+      );
+    }
     for (const color of query.colors) filters.push(`p.colors @> ${param(JSON.stringify([color]))}::jsonb`);
     if (query.withGuide) filters.push("p.guide IS NOT NULL");
     const search = query.search.trim().toLowerCase();
@@ -297,7 +311,12 @@ export class CommunityDeckStore {
       query.viewerId,
       page.map((row) => row.id),
     );
-    return { decks: page.map((row) => toSummary(row, liked.has(row.id))), hasMore: rows.length > COMMUNITY_PAGE_SIZE };
+    const hasMore = rows.length > COMMUNITY_PAGE_SIZE;
+    const decks = page.map((row) => ({
+      ...toSummary(row, liked.has(row.id)),
+      ...(query.withCards ? { mainDeck: row.main_deck, eggDeck: row.egg_deck } : {}),
+    }));
+    return { decks, hasMore };
   }
 
   async player(accountId: string, viewerId?: string): Promise<CommunityPlayer | undefined> {

@@ -120,7 +120,7 @@ describe("post-match opponent deck sharing", () => {
     const preferences = vi
       .fn<(accountId: string) => Promise<{ shareDeckAfterMatch?: boolean }>>()
       .mockResolvedValue({ shareDeckAfterMatch: sharing });
-    Object.assign(room, { accounts: () => ({ preferences }) });
+    Object.assign(room, { accounts: () => ({ preferences, pool: { query: async () => ({ rows: [] }) } }) });
     try {
       const viewer = client("viewer");
       const owner = client("owner");

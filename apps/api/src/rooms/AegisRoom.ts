@@ -59,6 +59,10 @@ import { getBotLine } from "#api/bot/lines/getBotLine";
 import { getCardDefinition } from "@aegis/shared/cards/registry";
 import { StoryDifficulty } from "@aegis/shared/story/StoryDifficulty";
 import type { SoloBattle } from "#api/story/SoloBattle";
+import { botPersonaById } from "@aegis/shared/bot/personas/botPersonaById";
+import { CareerBattleStore } from "#api/career/CareerBattleStore";
+import { CareerLeagueStore } from "#api/career/CareerLeagueStore";
+import { getCareerLeagueSeason } from "@aegis/shared/career/getCareerLeagueSeason";
 import { StoryProgressStore } from "#api/story/StoryProgressStore";
 import { getStorySeatDeck } from "#api/story/getStorySeatDeck";
 import { withOwnStoryDeck } from "#api/story/withOwnStoryDeck";
@@ -82,7 +86,7 @@ import { USED_DECK_CHANNEL, type UsedDeck } from "@aegis/shared/decks/UsedDeck";
 import { validateDecklist } from "../engine/deckValidation.js";
 import { log, logError, withMatchLog } from "../logger.js";
 import { apiSentry } from "#api/diagnostics/apiSentry";
-import { CloseCode, Room, Client, ServerError, matchMaker, type Delayed } from "colyseus";
+import { ClientState, CloseCode, Room, Client, ServerError, matchMaker, type Delayed } from "colyseus";
 import { canCreateRoom, deploymentDrainStartedAt } from "../deployment/admission.js";
 import { tokenBucketLimiter, type TokenBucketOptions } from "../http/rateLimit.js";
 import { getRoomRandomness } from "#api/rooms/getRoomRandomness";
@@ -276,6 +280,7 @@ interface RoomCreateOptions extends Partial<SeriesContinuationOptions> {
   storyBattleId?: unknown;
   replayPractice?: unknown;
   controlsBothSeats?: unknown;
+  careerLeagueRoom?: boolean;
 }
 
 function isRoomCode(value: unknown): value is string {
@@ -353,6 +358,7 @@ export interface AegisJoinOptions extends SeatJoinOptions {
   storyBattleId?: string;
   storyGuestToken?: string;
   storyOwnDeck?: boolean;
+  careerDeckId?: string;
   allowRollback?: boolean;
   spectator?: boolean;
   botDeck?: SeatJoinOptions["deck"];
@@ -544,6 +550,8 @@ export class AegisRoom extends Room<{
   private soloBattle: SoloBattle | undefined;
   private storyShuffle: { seed: number; randomKey: string } | undefined;
   private storyOwnDeck = false;
+  private isCareerLeagueRoom = false;
+  private careerSeason = 0;
   private replayPractice = false;
   private botHandicapped = false;
   private openingHand: readonly string[] | undefined;
@@ -767,6 +775,13 @@ export class AegisRoom extends Room<{
     if (account && this.guestApproval?.isDeclinedAccount(account.id)) {
       return refuseJoin({ roomId: this.roomId, reason: ConnectionErrorCode.GUEST_DECLINED.value });
     }
+    if (this.isMatchmakingRoom() && account && [...this.accountByClient.values()].includes(account.id)) {
+      return refuseJoin({
+        roomId: this.roomId,
+        reason: ConnectionErrorCode.ALREADY_IN_MATCH.value,
+        accountId: account.id,
+      });
+    }
     if (account) options.displayName = account.displayName;
     const normalizedName = options.displayName.trim().toLocaleLowerCase();
     if (!normalizedName) {
@@ -852,7 +867,42 @@ export class AegisRoom extends Room<{
     // before a rejection would pin a bracket match or a Tournament Game to a room nobody ever
     // enters, and neither can be re-bound afterwards: the match would wedge (onDispose only
     // releases what was committed) and the game's UNIQUE room_id would refuse every later room.
-    if (this.storyBattleId) {
+    if (this.isCareerLeagueRoom) {
+      if (!account) {
+        return refuseJoin({ roomId: this.roomId, reason: ConnectionErrorCode.ACCOUNT_REQUIRED.value });
+      }
+      const deck = await new CareerLeagueStore(this.accounts()).prepareDeck({
+        season: this.careerSeason,
+        accountId: account.id,
+        deckId: options.careerDeckId,
+        format: this.state.format as DeckFormat,
+      });
+      if (!deck) {
+        return false;
+      }
+      options.deck = { mainDeck: [...deck.mainDeck], eggDeck: [...deck.eggDeck] };
+      options.deckId = undefined;
+      options.deckName = deck.name;
+      options.community = undefined;
+    }
+    if (this.soloBattle?.career) {
+      if (!account || options.storyBattleId !== this.storyBattleId) {
+        return false;
+      }
+      const deck = await new CareerBattleStore(this.accounts()).prepareDeck({
+        accountId: account.id,
+        foeId: this.soloBattle.career.foeId,
+        deckId: options.careerDeckId,
+      });
+      if (!deck) {
+        return false;
+      }
+      options.deck = { mainDeck: [...deck.mainDeck], eggDeck: [...deck.eggDeck] };
+      options.deckId = undefined;
+      options.deckName = deck.name;
+      options.community = undefined;
+      this.storyAccountId = account.id;
+    } else if (this.storyBattleId) {
       const guestHash = getStoryGuestHash(options.storyGuestToken);
       if ((!account && !guestHash) || options.storyBattleId !== this.storyBattleId) {
         return false;
@@ -873,7 +923,7 @@ export class AegisRoom extends Room<{
       return false;
     }
     if (!(await identity.commit())) return false;
-    if (account && (getRankedConfig().enabled || this.rankedPairId)) {
+    if (account && this.shouldReserveAccount()) {
       const claimRefusal = getAccountRoomClaimRefusal({
         claim: await claimAccountRoom({
           accounts: this.accounts(),
@@ -892,6 +942,11 @@ export class AegisRoom extends Room<{
         this.liveAvatarUrlByClient.set(client.sessionId, account.avatarUrl);
       }
       await this.loadEquippedRankedTier(client.sessionId, account.id);
+      if (client.state === ClientState.LEAVING) {
+        this.accountByClient.delete(client.sessionId);
+        await this.releaseAccountRoom(account.id);
+        return false;
+      }
     }
     return true;
   }
@@ -905,7 +960,7 @@ export class AegisRoom extends Room<{
     const seat = this.casualSeries?.seatForToken(options.seriesToken);
     if (seat === undefined || this.casualSeries?.over) return false;
     const entry = record.seats[seat];
-    if (entry.accountId && (getRankedConfig().enabled || this.rankedPairId)) {
+    if (entry.accountId && this.shouldReserveAccount()) {
       const claimRefusal = getAccountRoomClaimRefusal({
         claim: await claimAccountRoom({
           accounts: this.accounts(),
@@ -1268,6 +1323,27 @@ export class AegisRoom extends Room<{
       }
       this.scenarioFixture = battle.fixture;
       options.allowRollback = false;
+      if (battle.career) {
+        options.format = battle.career.format;
+      }
+    }
+    this.isCareerLeagueRoom = options.careerLeagueRoom === true;
+    if (this.isCareerLeagueRoom) {
+      const now = Date.now();
+      const { season, endsAt } = getCareerLeagueSeason({ now });
+      this.careerSeason = season;
+      if (endsAt - now < WAITING_ROOM_TIMEOUT_SECONDS * 1000) {
+        this.clock.setTimeout(() => {
+          if (!this.matchStartRequested) {
+            void this.disconnect();
+          }
+        }, endsAt - now);
+      }
+      options.allowRollback = false;
+      options.bestOf = 1;
+      options.matchTimer = true;
+      options.timerStartSeconds = MATCH_TIMER_START_SECONDS;
+      options.timerRefillSeconds = 60;
     }
     if (options.replayPractice !== undefined) {
       const battle = buildReplayPracticeBattle(options.replayPractice);
@@ -1322,7 +1398,8 @@ export class AegisRoom extends Room<{
       throw new ServerError(400, "Unknown deck format");
     const format: DeckFormat = this.replayPractice ? "unlimited" : deckFormat(options.format, this.isUnlimitedRoom);
     if (
-      ((options.rankedRoom && !this.rankedPairId) ||
+      (this.isCareerLeagueRoom ||
+        (options.rankedRoom && !this.rankedPairId) ||
         (options.tournamentRoom && this.tournamentRules === undefined) ||
         (options.betaBattleRoom && !options.private && !options.botRoom && !options.manualRoom)) &&
       format !== "standard"
@@ -1482,7 +1559,11 @@ export class AegisRoom extends Room<{
         if (event.kind === "matchStarted" && !this.devScenario && !this.replayRecording) {
           this.replayRecording = new ReplayRecording();
         }
-        if (
+        if (event.kind === "gameOver" && !this.state.practiceContinuation && this.soloBattle?.career) {
+          void this.recordCareerBattle(event).catch((error) =>
+            this.debugError("[AegisRoom] failed to persist career battle", error),
+          );
+        } else if (
           event.kind === "gameOver" &&
           !this.state.practiceContinuation &&
           this.storyBattleId &&
@@ -1761,7 +1842,7 @@ export class AegisRoom extends Room<{
       this.enforceMatchLimits();
       this.publishActiveMatches();
       if (this.casualSeries && !this.casualSeries.over) this.sendRankedHeartbeat(Date.now());
-      if (this.accountByClient.size && (getRankedConfig().enabled || this.rankedPairId) && !this.state.gameOver) {
+      if (this.accountByClient.size && this.shouldReserveAccount() && !this.state.gameOver) {
         void this.accounts()
           .pool.query("UPDATE account_active_rooms SET expires_at=$2 WHERE room_id=$1", [
             this.roomId,
@@ -1822,12 +1903,21 @@ export class AegisRoom extends Room<{
     this.startAuthorizedMatch();
   }
 
+  private isMatchmakingRoom(): boolean {
+    return !this.isPrivate && !this.isBotRoom && !this.isTournamentRoom;
+  }
+
+  private shouldReserveAccount(): boolean {
+    return getRankedConfig().enabled || Boolean(this.rankedPairId) || this.isMatchmakingRoom();
+  }
+
   private offersSeries(): boolean {
     return (
       this.state.gameMode !== GameMode.MANUAL.value &&
       !this.isBotRoom &&
       !this.isRankedRoom &&
       !this.isTournamentRoom &&
+      !this.isCareerLeagueRoom &&
       !this.privateSealedGameId &&
       !this.replayPractice &&
       this.devScenario === undefined
@@ -1907,6 +1997,24 @@ export class AegisRoom extends Room<{
       return "win";
     }
     return "loss";
+  }
+
+  private async recordCareerBattle(
+    event: Extract<import("@aegis/shared").ServerEvent, { kind: "gameOver" }>,
+  ): Promise<void> {
+    const deck = this.initialDeckBySeat.get(0);
+    if (!this.soloBattle?.career || !this.storyAccountId || !deck || event.result.outcome === "draw") {
+      return;
+    }
+    await new CareerBattleStore(this.accounts()).recordBattle({
+      accountId: this.storyAccountId,
+      matchId: this.state.matchLogId,
+      foeId: this.soloBattle.career.foeId,
+      won: event.result.winnerSeat === 0,
+      mainDeck: deck.mainDeck,
+      turnCount: this.state.turnCount,
+      securityCount: this.state.players[0]?.security.length ?? 0,
+    });
   }
 
   private async recordRecentResults(
@@ -2034,7 +2142,7 @@ export class AegisRoom extends Room<{
       const player = this.state.players[seat];
       return player ? this.deckByClient.get(player.sessionId) : undefined;
     });
-    if (this.accountByClient.size && (getRankedConfig().enabled || this.rankedPairId)) {
+    if (this.accountByClient.size && this.shouldReserveAccount()) {
       await this.accounts().ensureReady();
       await this.accounts().pool.query("DELETE FROM account_active_rooms WHERE room_id=$1", [this.roomId]);
     }
@@ -2075,6 +2183,16 @@ export class AegisRoom extends Room<{
       return;
     }
     if (!accounts[0] || !accounts[1]) return;
+    if (this.isCareerLeagueRoom) {
+      await new CareerLeagueStore(this.accounts()).recordMatch({
+        matchId: this.state.matchLogId,
+        season: this.careerSeason,
+        format: this.state.format as DeckFormat,
+        accountIds: [accounts[0], accounts[1]],
+        winnerAccountId: event.result.outcome === "draw" ? null : accounts[event.result.winnerSeat]!,
+      });
+      return;
+    }
     if (this.isTournamentRoom && this.tournamentMatchId) {
       const snapshots = decks[0] && decks[1] ? ([decks[0], decks[1]] as [DeckSnapshot, DeckSnapshot]) : undefined;
       if (event.result.outcome === "draw") {
@@ -2391,7 +2509,7 @@ export class AegisRoom extends Room<{
       void this.accounts()
         .releaseTournamentRoom(this.tournamentMatchId, this.roomId)
         .catch((error) => this.debugError("[AegisRoom] failed to release tournament room", error));
-    if (this.accountByClient.size && (getRankedConfig().enabled || this.rankedPairId)) {
+    if (this.accountByClient.size && this.shouldReserveAccount()) {
       void this.accounts()
         .pool.query("DELETE FROM account_active_rooms WHERE room_id=$1", [this.roomId])
         .catch((error: unknown) => this.debugError("[rooms] account release failed", error));
@@ -2741,9 +2859,10 @@ export class AegisRoom extends Room<{
       throw new ServerError(403, "Series seat denied");
     }
     this.storyOwnDeck =
-      options.storyOwnDeck === true &&
       this.storyShuffle !== undefined &&
-      catalogStoryBattles.some((battle) => battle.id === this.scenarioFixture?.name);
+      (this.soloBattle?.career !== undefined ||
+        (options.storyOwnDeck === true &&
+          catalogStoryBattles.some((battle) => battle.id === this.scenarioFixture?.name)));
     if (this.soloBattle && this.scenarioFixture && this.storyOwnDeck) {
       options = { ...options, botDeck: undefined };
       this.customBotDeck = getStorySeatDeck({ fixture: this.scenarioFixture, seat: 1 });
@@ -3683,15 +3802,16 @@ export class AegisRoom extends Room<{
     }
 
     const storyDifficulty = this.storyBattleId ? getStoryBattleDifficulty({ battleId: this.storyBattleId }) : undefined;
-    const botDifficulty = storyDifficulty?.botDifficulty ?? requestedDifficulty;
-    const requestedStyle = storyDifficulty ? undefined : botStyle;
+    const career = this.soloBattle?.career;
+    const botDifficulty = career?.botDifficulty ?? storyDifficulty?.botDifficulty ?? requestedDifficulty;
+    const requestedStyle = storyDifficulty || career ? undefined : botStyle;
     const style = storyDifficulty?.botStyle ?? requestedStyle ?? defaultStyleForDeck({ deck });
     const humanDeck = this.engine.stagedDecks[0];
     const storyPersona =
       this.storyBattleId && this.scenarioFixture
         ? getStoryBotPersona({ battleId: this.storyBattleId, fixture: this.scenarioFixture })
         : undefined;
-    const persona = storyPersona ?? botPersonaForDeck({ deckId: botDeckId, deck });
+    const persona = botPersonaById(career?.personaId) ?? storyPersona ?? botPersonaForDeck({ deckId: botDeckId, deck });
     const modelOptions =
       this.scenarioFixture === undefined && humanDeck !== undefined
         ? (evolvedBotOptions({
@@ -4683,12 +4803,20 @@ export class AegisRoom extends Room<{
     });
   }
 
+  private isBossBattle(): boolean {
+    if (this.soloBattle?.career) {
+      return this.soloBattle.career.boss;
+    }
+    return (
+      this.storyBattleId !== undefined &&
+      getStoryBattleDifficulty({ battleId: this.storyBattleId })?.value === StoryDifficulty.BOSS.value
+    );
+  }
+
   private speakBotLines(event: ServerEvent): void {
     if (this.isTournamentRoom) return;
     if (event.kind === "matchStarted") this.spokenBotLines.clear();
-    const isBoss = this.storyBattleId
-      ? getStoryBattleDifficulty({ battleId: this.storyBattleId })?.value === StoryDifficulty.BOSS.value
-      : false;
+    const isBoss = this.isBossBattle();
     for (const seat of [0, 1] as const) {
       if (!this.bots[seat] || !this.state.players[seat]?.botPersonaId) continue;
       const spoken = getBotLine({
@@ -4865,7 +4993,7 @@ export class AegisRoom extends Room<{
     }
     if (this.state.gameOver) {
       this.matchClockInterval?.clear();
-      if (this.accountByClient.size && (getRankedConfig().enabled || this.rankedPairId)) {
+      if (this.accountByClient.size && this.shouldReserveAccount()) {
         void this.accounts()
           .pool.query("DELETE FROM account_active_rooms WHERE room_id=$1", [this.roomId])
           .catch((error: unknown) => this.debugError("[rooms] finished account release failed", error));

@@ -63,6 +63,7 @@ export function serializeScenarioFixture(value: ScenarioFixture): ScenarioFixtur
     "turnSeat",
     "turnCount",
     "isFirstPlayersFirstTurn",
+    "openingMulligan",
     "allowOutOfRangeMemory",
   ]);
   result.board = {};

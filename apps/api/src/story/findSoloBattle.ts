@@ -1,3 +1,4 @@
+import { findCareerBattle } from "#api/career/findCareerBattle";
 import type { SoloBattle } from "#api/story/SoloBattle";
 import { getStoryScenario } from "#api/story/getStoryScenario";
 import { getKeywordDrillScenario } from "#api/tutorial/getKeywordDrillScenario";
@@ -73,5 +74,11 @@ export function findSoloBattle(id: unknown): SoloBattle | undefined {
   if (typeof id !== "string") {
     return undefined;
   }
-  return findStoryBattle(id) ?? findTutorialBattle(id) ?? findKeywordDrillBattle(id) ?? findRulePracticeBattle(id);
+  return (
+    findCareerBattle(id) ??
+    findStoryBattle(id) ??
+    findTutorialBattle(id) ??
+    findKeywordDrillBattle(id) ??
+    findRulePracticeBattle(id)
+  );
 }

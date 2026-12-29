@@ -178,7 +178,17 @@ export function startScenarioFixture(engine: GameEngine, fixture: ScenarioFixtur
   engine.matchSetupStarted = true;
   applyScenarioEffects(engine, fixture, references);
   engine.hooks.emit({ kind: "matchStarted", firstSeat: engine.state.turnSeat });
-  void startTurnLoop(engine);
+  void playScenarioFixture(engine, fixture);
+}
+
+async function playScenarioFixture(engine: GameEngine, fixture: ScenarioFixture): Promise<void> {
+  if (fixture.openingMulligan) {
+    await runMulliganWindow(engine, fixture.turnSeat);
+    if (engine.state.gameOver) {
+      return;
+    }
+  }
+  await startTurnLoop(engine);
 }
 
 /** Gather both staged decklists; undefined if either seat has not staged one. */

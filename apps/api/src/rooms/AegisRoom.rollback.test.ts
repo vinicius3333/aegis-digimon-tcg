@@ -45,7 +45,7 @@ async function start(options: Record<string, unknown> = {}, board = fixture) {
   room.setMatchmaking = vi.fn<typeof room.setMatchmaking>(async () => {});
   room.broadcast = vi.fn<typeof room.broadcast>(() => true) as AegisRoom["broadcast"];
   const persist = vi.fn<() => Promise<void>>(async () => {});
-  Reflect.set(room, "accounts", () => ({ recordRecentMatch: persist }));
+  Reflect.set(room, "accounts", () => ({ recordRecentMatch: persist, pool: { query: async () => ({ rows: [] }) } }));
   const messageSpy = vi.spyOn(room, "onMessage");
   await room.onCreate({ seed: 0, allowRollback: true, ...options });
   const clients = [0, 1].map(

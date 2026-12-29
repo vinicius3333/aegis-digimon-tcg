@@ -9,6 +9,7 @@ import {
   ROOM_TYPE_BETA,
   ROOM_TYPE_BOT,
   ROOM_TYPE_BETA_BOT,
+  ROOM_TYPE_CAREER_LEAGUE,
   ROOM_TYPE_PRIVATE,
   ROOM_TYPE_RANKED,
   ROOM_TYPE_TOURNAMENT,
@@ -25,6 +26,7 @@ const publicMode = {
   rankedRoom: false,
   tournamentRoom: false,
   manualRoom: false,
+  careerLeagueRoom: false,
 };
 
 /** Register the same immutable mode boundaries in production and websocket tests. */
@@ -71,6 +73,11 @@ export function defineAegisRooms(gameServer: Pick<Server, "define">): void {
       betaBattleRoom: true,
     });
   }
+  gameServer.define(ROOM_TYPE_CAREER_LEAGUE, AegisRoom, {
+    ...publicMode,
+    careerLeagueRoom: true,
+    betaBattleRoom: false,
+  });
   gameServer.define(ROOM_TYPE_RANKED, AegisRoom, { ...publicMode, rankedRoom: true, betaBattleRoom: false });
   gameServer
     .define(ROOM_TYPE_BETA, AegisRoom, {

@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+import { careerAreas } from "#shared/career/careerAreas";
+import { careerBackDimension } from "#shared/career/careerBackDimension";
+import { careerRegions } from "#shared/career/careerRegions";
+import { careerStartingProducts } from "#shared/career/careerStartingProducts";
+import { getCareerFoeAccess } from "#shared/career/getCareerFoeAccess";
+import { getCareerOpenProducts } from "#shared/career/getCareerOpenProducts";
+import { findBoosterProduct } from "#shared/packOpening/findBoosterProduct";
+import { formatBanlistDate, type HistoricalDeckSet } from "#shared/deckFormat";
+
+const forest = careerRegions[0]!;
+const forestFoes = forest.foes.map((foe) => foe.id);
+
+describe("career journey", () => {
+  it("gives every region one final boss and unique foes", () => {
+    const foeIds = careerAreas.flatMap((region) => region.foes.map((foe) => foe.id));
+    expect(new Set(foeIds).size).toBe(foeIds.length);
+    for (const region of careerAreas) {
+      expect(region.foes.filter((foe) => foe.boss)).toEqual([region.foes.at(-1)]);
+    }
+  });
+
+  it("sells every product once and only opens products from the catalog", () => {
+    const products = [...careerStartingProducts, ...careerAreas.flatMap((region) => region.opens)];
+    expect(new Set(products).size).toBe(products.length);
+    expect(products.filter((product) => !findBoosterProduct(product))).toEqual([]);
+  });
+
+  it("never asks a player to fight with sets newer than the region", () => {
+    for (const region of careerAreas.slice(1)) {
+      const required = careerAreas.find((entry) => entry.id === region.requires)!;
+      expect(formatBanlistDate(region.format) >= formatBanlistDate(required.format)).toBe(true);
+    }
+  });
+
+  it("opens the boss after the other foes and the next region after the boss", () => {
+    expect(getCareerFoeAccess({ foeId: "agumon", victories: [] })).toBe("open");
+    expect(getCareerFoeAccess({ foeId: "greymon", victories: ["agumon"] })).toBe("boss-locked");
+    expect(getCareerFoeAccess({ foeId: "greymon", victories: ["agumon", "palmon", "kunemon"] })).toBe("open");
+    expect(getCareerFoeAccess({ foeId: "drimogemon", victories: ["agumon"] })).toBe("region-locked");
+    expect(getCareerFoeAccess({ foeId: "drimogemon", victories: forestFoes })).toBe("open");
+    expect(getCareerFoeAccess({ foeId: "unknown", victories: forestFoes })).toBe("region-locked");
+  });
+
+  it("keeps rematches closed until Greymon joins the city", () => {
+    expect(getCareerFoeAccess({ foeId: "agumon", victories: ["agumon"] })).toBe("arena-locked");
+    expect(getCareerFoeAccess({ foeId: "agumon", victories: forestFoes })).toBe("rematch");
+  });
+
+  it("adds the region sets to the shop only after the whole region is complete", () => {
+    expect(getCareerOpenProducts({ victories: ["agumon"] })).toEqual(careerStartingProducts);
+    expect(getCareerOpenProducts({ victories: forestFoes })).toEqual([...careerStartingProducts, "BT6", "EX1"]);
+  });
+
+  it("opens one boss of the Back Dimension at a time, each with sets the next fight allows", () => {
+    const victories = careerRegions.flatMap((region) => region.foes.map((foe) => foe.id));
+    for (const [index, stage] of careerBackDimension.entries()) {
+      const boss = stage.foes[0]!.id;
+      const later = careerBackDimension.slice(index + 1);
+      const tooNew = stage.opens.filter((productId) =>
+        later.some(({ format }) => formatBanlistDate(productId as HistoricalDeckSet) > formatBanlistDate(format)),
+      );
+      expect(getCareerFoeAccess({ foeId: boss, victories })).toBe("open");
+      expect(later.map(({ foes }) => getCareerFoeAccess({ foeId: foes[0]!.id, victories }))).toEqual(
+        later.map(() => "region-locked"),
+      );
+      expect(tooNew).toEqual([]);
+      expect(getCareerOpenProducts({ victories })).not.toContain(stage.opens[0]);
+      victories.push(boss);
+      expect(getCareerOpenProducts({ victories })).toContain(stage.opens[0]);
+    }
+  });
+});

@@ -63,6 +63,7 @@ export interface ScenarioFixture {
   turnSeat: Seat;
   turnCount: number;
   isFirstPlayersFirstTurn: boolean;
+  openingMulligan?: boolean;
   /** Explicit opt-in for regression boards testing an invalid initial gauge. */
   allowOutOfRangeMemory?: boolean;
   effects?: { permanent: string; kind: "suspendLock" | "holyProtection" }[];

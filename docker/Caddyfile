@@ -117,6 +117,13 @@
 	handle @ranked_api {
 		import api_upstreams
 	}
+	@career_api {
+		path /career /career/*
+		not header Accept *text/html*
+	}
+	handle @career_api {
+		import api_upstreams
+	}
 	handle /achievements/* {
 		import api_upstreams
 	}

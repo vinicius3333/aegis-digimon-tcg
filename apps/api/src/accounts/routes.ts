@@ -35,6 +35,8 @@ import { installBlockRoutes } from "#api/blocks/installBlockRoutes";
 import { resolveRoomOpponent } from "#api/friends/resolveRoomOpponent";
 import { isCardImageLanguage } from "@aegis/shared/cards/isCardImageLanguage";
 import { GAME_MESSAGE_LIMITS } from "@aegis/shared/protocol/gameMessageLimits";
+import { CareerStore } from "#api/career/CareerStore";
+import { installCareerRoutes } from "#api/career/installCareerRoutes";
 import { installStoryRoutes } from "#api/story/installStoryRoutes";
 import { StoryProgressStore } from "#api/story/StoryProgressStore";
 import { getCardDefinition } from "@aegis/shared/cards/registry";
@@ -191,6 +193,7 @@ export function installAccountRoutes(
   installReplayAnnotationRoutes({ app, store: replays.annotations, session: sessionFromRequest });
   installReplayCommentRoutes({ app, store: replays.comments, session: sessionFromRequest });
   installStoryRoutes({ app, store: new StoryProgressStore(store), session: sessionFromRequest });
+  installCareerRoutes({ app, store: new CareerStore(store), session: sessionFromRequest });
   // The organizer's override surface, in its own module. See src/tournaments/arbitration.
   installArbitrationRoutes({
     app,

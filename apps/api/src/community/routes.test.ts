@@ -218,6 +218,26 @@ describe("browsing", () => {
     expect((await browse("?sort=new")).decks.map((deck) => deck.name)).toEqual(["Newer deck", "Older deck"]);
   });
 
+  it("lists the cards of each deck only on request", async () => {
+    await saveAndPublish(await signIn("Author"), "one", "Jesmon Blitz", redList);
+    expect((await browse("?cards=1")).decks[0]).toMatchObject({
+      mainDeck: redList!.mainDeck,
+      eggDeck: redList!.eggDeck,
+    });
+    expect((await browse()).decks[0]).not.toHaveProperty("mainDeck");
+  });
+
+  it("applies the set cutoff to both decks before paginating community card lists", async () => {
+    const author = await signIn("Tamer");
+    await saveAndPublish(author, "early", "Early", redList);
+    await saveAndPublish(author, "later", "Later", otherList);
+    await saveAndPublish(author, "eggs", "New eggs", { ...redList!, eggDeck: ["BT2-001"] });
+    const page = await browse("?cards=1&through=BT1");
+    expect(page.decks.map((deck) => deck.name)).toEqual(["Early"]);
+    expect(page.hasMore).toBe(false);
+    expect((await browse("?cards=1&through=BT2")).decks).toHaveLength(3);
+  });
+
   it("searches deck titles only by default and filters by color", async () => {
     const author = await signIn("Gotsumon");
     await saveAndPublish(author, "one", "Jesmon Blitz", redList);

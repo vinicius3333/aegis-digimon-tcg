@@ -72,6 +72,15 @@ describe("claimAccountRoom", () => {
     );
   });
 
+  it("ignores ranked queue rows left behind after ranked is turned off", async () => {
+    const { players } = await queuePlayers();
+    vi.stubEnv("AEGIS_RANKED_ENABLED", "false");
+
+    expect(await claimAccountRoom({ accounts, accountId: players[0]!.id, roomId: "casual-room" })).toBe(
+      AccountRoomClaim.CLAIMED.value,
+    );
+  });
+
   it("reports another room when the account's ranked game is already playing", async () => {
     const { players } = await queuePlayers();
     const views = await Promise.all(players.map((player) => queue.pollQueue(player.id)));

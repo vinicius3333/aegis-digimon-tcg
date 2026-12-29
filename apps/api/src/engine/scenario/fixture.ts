@@ -55,6 +55,8 @@ export function validateScenarioFixture(fixture: ScenarioFixture): void {
     throw new Error("Scenario turnCount must leave room for the next uint32 turn");
   if (typeof fixture.isFirstPlayersFirstTurn !== "boolean")
     throw new Error("Scenario isFirstPlayersFirstTurn must be explicit");
+  if (fixture.openingMulligan !== undefined && typeof fixture.openingMulligan !== "boolean")
+    throw new Error("Invalid scenario openingMulligan");
   if (!fixture.board || Object.keys(fixture.board).some((seat) => seat !== "0" && seat !== "1"))
     throw new Error("Scenario board must contain only seats 0 and 1");
   const aliases = new Set<string>();

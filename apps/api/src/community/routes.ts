@@ -3,6 +3,7 @@ import { reviewDeckComment } from "#api/community/reviewDeckComment";
 import type { DeckCommentStore } from "#api/community/DeckCommentStore";
 import { installCommunityLinkPreviewRoutes } from "#api/community/installCommunityLinkPreviewRoutes";
 import { isDeckFormat } from "@aegis/shared/deckFormat";
+import { releaseDateForSet } from "@aegis/shared/cards/cardPool";
 import type { CommunitySearchScope } from "@aegis/shared/decks/CommunitySearchScope";
 import type { CommunityProfileCustomization } from "@aegis/shared/decks/CommunityProfileCustomization";
 import { parseCommunitySearchScope } from "@aegis/shared/decks/parseCommunitySearchScope";
@@ -475,6 +476,8 @@ function parseListQuery(query: Request["query"]): {
   period: CommunityPeriod;
   colors: string[];
   withGuide: boolean;
+  withCards: boolean;
+  throughDate?: string;
   search: string;
   searchScope: CommunitySearchScope;
   page: number;
@@ -486,11 +489,14 @@ function parseListQuery(query: Request["query"]): {
     .split(",")
     .filter((color) => DECK_COLORS.includes(color));
   const page = Math.min(MAX_PAGE, Math.max(0, Number.parseInt(text("page"), 10) || 0));
+  const withCards = text("cards") === "1";
   return {
     sort,
     period,
     colors: [...new Set(colors)],
     withGuide: text("guide") === "1",
+    withCards,
+    throughDate: withCards ? releaseDateForSet(text("through")) : undefined,
     search: text("q").slice(0, MAX_SEARCH),
     searchScope: parseCommunitySearchScope(query.scope),
     page,

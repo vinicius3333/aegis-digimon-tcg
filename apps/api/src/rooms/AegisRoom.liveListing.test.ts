@@ -30,6 +30,7 @@ function startedRoom(options: {
   const encoder = new Encoder(room.state);
   Object.assign(room, {
     accounts: () => ({
+      pool: { query: async () => ({ rows: [] }) },
       preferences: async (accountId: string) => options.preferences[accountId] ?? {},
       decks: async () => [{ id: "preview-deck", coverCardId: options.coverCardId }],
     }),

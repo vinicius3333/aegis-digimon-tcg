@@ -1,7 +1,9 @@
+import { careerRegions } from "@aegis/shared/career/careerRegions";
 import { observe } from "../../engine/testkit/observe.js";
 import { describe, expect, it } from "vitest";
 import { Phase } from "@aegis/shared";
 import { clearLocalScenario } from "../../engine/scenario/local.js";
+import { getCareerScenario } from "#api/career/getCareerScenario";
 import { serializeScenarioFixture } from "../../engine/scenario/serialize.js";
 import { scenarioReferences } from "../../engine/scenario/fixture.js";
 import type { ScenarioFixture } from "../../engine/scenario/types.js";
@@ -31,6 +33,36 @@ describe("portable fixture replays", () => {
     const canonical = serializeScenarioFixture(extra);
     expect(canonical).toEqual(fixture);
     expect(JSON.stringify(canonical)).not.toContain("private-");
+  });
+
+  it("replays the opening hand a player redrew before a career fight", async () => {
+    const foe = careerRegions[0].foes[0];
+    const record: ReplayRecord = {
+      format: REPLAY_FORMAT,
+      matchId: "career-mulligan",
+      seed: 1,
+      rules: { deckFormat: "standard", unlimited: true, betaBattle: false },
+      seats: [{ deck: BLUE_DECK }, { deck: RED_DECK }],
+      inputs: [
+        { kind: "seat", seat: 0, deck: BLUE_DECK, deckRules: {}, stateVersion: 0 },
+        { kind: "seat", seat: 1, deck: RED_DECK, deckRules: {}, stateVersion: 0 },
+        {
+          kind: "startScenarioFixture",
+          fixture: serializeScenarioFixture(getCareerScenario({ foe })),
+          stateVersion: 0,
+        },
+        { kind: "intent", ok: true, stateVersion: 1, seat: 0, intent: { type: "mulligan", keep: false } },
+        { kind: "intent", ok: true, stateVersion: 2, seat: 1, intent: { type: "mulligan", keep: true } },
+      ],
+    };
+    const replay = await runReplay(record);
+    try {
+      expect(replay.divergences).toEqual([]);
+      expect(replay.state.turnCount).toBe(1);
+      expect(replay.state.players.map((player) => player.hasMulliganed)).toEqual([true, false]);
+    } finally {
+      await replay.applyIntent(0, { type: "surrender" });
+    }
   });
 
   it("starts from embedded preparation on a fresh engine with no configured dev fixture", async () => {

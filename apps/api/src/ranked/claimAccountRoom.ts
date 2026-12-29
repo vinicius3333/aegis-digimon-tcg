@@ -1,5 +1,6 @@
 import type { AccountStore } from "#api/accounts/AccountStore";
 import { AccountRoomClaim } from "#api/ranked/AccountRoomClaim";
+import { getRankedConfig } from "#api/ranked/getRankedConfig";
 import { runRankedTransaction } from "#api/ranked/runRankedTransaction";
 import { RankedQueueStatus } from "@aegis/shared/ranked/RankedQueueStatus";
 
@@ -20,7 +21,7 @@ export async function claimAccountRoom({
           [accountId],
         )
       ).rows[0];
-      if (queued && (!rankedPairId || queued.pair_id !== rankedPairId)) {
+      if (getRankedConfig().enabled && queued && queued.pair_id !== rankedPairId) {
         return queued.pair_status === RankedQueueStatus.PLAYING.value
           ? AccountRoomClaim.IN_ANOTHER_ROOM.value
           : AccountRoomClaim.RANKED_SEARCH_ACTIVE.value;
