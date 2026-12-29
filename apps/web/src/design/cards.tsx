@@ -8,8 +8,10 @@ import { useCardImageUrls } from "@/design/tokenArt/useCardImageUrls";
 import { getCardDefinition, type CardColor, type CardDefinition } from "@aegis/shared";
 import { memo, useEffect, useState, type ReactNode } from "react";
 import { DEFAULT_CARD_SLEEVE, DEFAULT_EGG_SLEEVE, useCardSleeve, useEggSleeve } from "./sleeve";
-import { COLORS, colorKey, paletteFor, palettePairFor } from "./theme";
+import { COLORS, colorKey, paletteFor, palettePairFor, type ColorName } from "./theme";
 import { CARD_SUSPEND_MOTION } from "./cardMotion";
+
+const darkCountColors: ReadonlySet<ColorName> = new Set(["Yellow", "Green", "White", "Neutral"]);
 
 /** Level pips — filled dots up to level, hollow remainder (max 6). */
 export function LevelPips({ level, color }: { level?: number; color: string }) {
@@ -223,7 +225,7 @@ export function CardFull({
             top: -1,
             right: -1,
             background: c.base,
-            color: "#0b0d14",
+            color: darkCountColors.has(key) ? "#0b0d14" : "#ffffff",
             fontFamily: "var(--ds-font-mono)",
             fontWeight: 600,
             fontSize: 12,

@@ -236,7 +236,13 @@ export function GameScreen(props: GameScreenProps) {
       return { mode: "spectator" as const, roomCode, spectatorFriendId, tournamentMatch, awaitNextSeriesGame };
     }
     if (seriesGame) return { mode: "series" as const, seriesGame };
-    if (startMode === "casual" || startMode === "unlimited" || startMode === "ranked" || startMode === "beta")
+    if (
+      startMode === "casual" ||
+      startMode === "unlimited" ||
+      startMode === "ranked" ||
+      startMode === "beta" ||
+      startMode === "careerLeague"
+    )
       return undefined;
     if (startMode === "bot") return { mode: "bot" as MatchMode };
     return { mode: startMode, roomCode, waitForHost };
@@ -250,6 +256,7 @@ export function GameScreen(props: GameScreenProps) {
         startMode === "unlimited" ||
         ((startMode === "bot" || startMode === "private_host" || startMode === "private_guest") && unlimited === true),
       betaBattleMode: startMode === "beta" || (startMode === "bot" && betaBattleMode === true),
+      careerLeague: startMode === "careerLeague",
       presentationPacing,
       clientRevision: import.meta.env.VITE_AEGIS_REVISION,
     }),
@@ -330,6 +337,8 @@ function GameScreenSession({
   offersSameBotDeckRematch = false,
   botSettings,
   onExit,
+  onContinue,
+  queueStatus,
   onResumeMatch,
   onStartLesson,
   onRematch,
@@ -373,6 +382,8 @@ function GameScreenSession({
   betaBattleMode?: boolean;
   unlimited?: boolean;
   onExit: (screen: Screen) => void;
+  onContinue?: (matchLogId: string) => void;
+  queueStatus?: ReactNode;
   onResumeMatch?: () => void;
   onStartLesson?: (lessonId: string) => void;
   onCopyUsedDeck?: (deck: DeckListing) => void;
@@ -1261,18 +1272,20 @@ function GameScreenSession({
             }
             status={
               "searchingQueue" in notice && notice.searchingQueue ? (
-                <MatchQueueActivity
-                  className="waiting-dialog__queue-activity"
-                  viewerQueued
-                  selection={getMatchQueueSelection({
-                    options: {
-                      ...joinOptions,
-                      ranked: startMode === "ranked",
-                      betaBattleMode: startMode === "beta",
-                      unlimited: startMode === "unlimited" || joinOptions.unlimited,
-                    },
-                  })}
-                />
+                (queueStatus ?? (
+                  <MatchQueueActivity
+                    className="waiting-dialog__queue-activity"
+                    viewerQueued
+                    selection={getMatchQueueSelection({
+                      options: {
+                        ...joinOptions,
+                        ranked: startMode === "ranked",
+                        betaBattleMode: startMode === "beta",
+                        unlimited: startMode === "unlimited" || joinOptions.unlimited,
+                      },
+                    })}
+                  />
+                ))
               ) : "resumable" in notice && notice.resumable && onResumeMatch ? (
                 <ResumeActiveMatchAction onResume={onResumeMatch} />
               ) : undefined
@@ -2171,6 +2184,7 @@ function GameScreenSession({
                 !spectating && viewerSeat !== undefined && state.continueVsBotSeat === viewerSeat
                   ? () => room?.send(CONTINUE_VS_BOT_CHANNEL)
                   : undefined,
+              onContinue: onContinue && !spectating ? () => onContinue(state.matchLogId) : undefined,
               practice: state.practiceContinuation,
               reason: gameOverReason,
               revealed,

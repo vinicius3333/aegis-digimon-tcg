@@ -7,6 +7,12 @@ describe("application routes", () => {
     ["/login", { screen: "login" }],
     ["/play", { screen: "lobby" }],
     ["/play/story", { screen: "story" }],
+    ["/career", { screen: "career", career: { section: "city" } }],
+    ["/career/journey", { screen: "career", career: { section: "journey" } }],
+    ["/career/journey/native-forest", { screen: "career", career: { section: "journey", id: "native-forest" } }],
+    ["/career/result/match-1", { screen: "career", career: { section: "result", id: "match-1" } }],
+    ["/career/league/decks/", { screen: "career", career: { section: "league-decks" } }],
+    ["/career/league/decks/new", { screen: "career", career: { section: "league-decks", id: "new" } }],
     ["/play/rooms", { screen: "watch" }],
     ["/play/watch", { screen: "watch" }],
     ["/decks", { screen: "deck" }],
@@ -50,6 +56,20 @@ describe("application routes", () => {
       "/replays/tournament/game-id",
     );
   });
+
+  it.each(["/career", "/career/shop", "/career/journey/misty-trees", "/career/decks/deck-1", "/career/league/decks"])(
+    "round-trips the career page %s",
+    (pathname) => {
+      expect(pathForRoute(routeFromPathname(pathname)!)).toBe(pathname);
+    },
+  );
+
+  it.each(["/career/unknown", "/career/shop/extra", "/career/journey/a%2Fb"])(
+    "rejects the career path %s",
+    (pathname) => {
+      expect(routeFromPathname(pathname)).toBeUndefined();
+    },
+  );
 
   it("round-trips the public replay list", () => {
     expect(pathForRoute({ screen: "replays", publicReplays: true })).toBe("/replays/public");

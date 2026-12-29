@@ -1,0 +1,120 @@
+.career-rail {
+  --shown: 5;
+
+  display: flex;
+  overflow-x: auto;
+  gap: 4px;
+  margin-inline: -6px;
+  padding: 7px 6px 2px;
+  scroll-padding-inline: 6px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, transparent, #000 10px calc(100% - 10px), transparent);
+}
+
+.career-rail > li {
+  flex: 1 0 calc((100% - 4px * (var(--shown) - 1)) / var(--shown));
+  scroll-snap-align: start;
+}
+
+.career-rail__face {
+  position: relative;
+  display: grid;
+  width: 100%;
+  max-width: 72px;
+  height: 108px;
+  justify-items: center;
+  align-content: start;
+  margin-inline: auto;
+  padding: 2px 0 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.career-rail__charm {
+  display: grid;
+  width: 100%;
+  height: 72px;
+  align-items: end;
+  justify-items: center;
+}
+
+.career-rail__charm > img {
+  max-width: calc(100% - 4px);
+  height: 58px;
+  object-fit: contain;
+  object-position: bottom;
+  filter: drop-shadow(0 2px 2px #0b254040);
+}
+
+.career-rail__face[aria-current] {
+  isolation: isolate;
+}
+
+.career-rail__face[aria-current]::before {
+  position: absolute;
+  z-index: -1;
+  inset: 20px 0 30px;
+  content: "";
+  border-radius: var(--hud-radius-small);
+  background: var(--hud-row);
+}
+
+.career-rail__face[aria-current] > .career-rail__charm > img {
+  max-width: calc(100% + 6px);
+  height: 72px;
+}
+
+.career-rail__face:focus-visible {
+  outline: 3px solid var(--hud-accent);
+  outline-offset: -1px;
+  border-radius: var(--hud-radius-small);
+}
+
+.career-rail__face > b {
+  position: absolute;
+  bottom: 0;
+  color: var(--hud-muted);
+  font: 700 12px / 1.1 var(--ds-font-body);
+}
+
+.career-rail__face[aria-current] > b {
+  color: var(--hud-ink);
+}
+
+.career-rail__face > small {
+  position: absolute;
+  bottom: 18px;
+  padding: 3px 8px;
+  color: #052345;
+  font: 700 11px / 1.1 var(--ds-font-body);
+  white-space: nowrap;
+  border-radius: var(--hud-radius-small);
+  background: #5be9ff;
+  box-shadow: 0 0 0 1.5px #fff;
+}
+
+.career-rail__pips {
+  position: absolute;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--hud-fill);
+  box-shadow: 0 0 0 1.5px var(--hud-rule);
+}
+
+@container career (max-width: 380px) {
+  .career-rail {
+    --shown: 4;
+  }
+}
+
+@container career (min-width: 901px) and (min-height: 501px) {
+  .career-rail {
+    --shown: 8;
+  }
+}

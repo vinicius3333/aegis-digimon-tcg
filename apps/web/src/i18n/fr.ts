@@ -17,6 +17,8 @@ import { tournamentDetailFr } from "@/i18n/tournamentDetail.fr";
 import { tournamentSpectatorsFr } from "@/i18n/tournamentSpectators.fr";
 import { publicReplaysFr } from "@/i18n/publicReplays.fr";
 import { replayAnnotationsFr } from "@/i18n/replayAnnotations.fr";
+import { packOpeningFr } from "@/i18n/packOpening.fr";
+import { careerFr } from "@/i18n/career.fr";
 import { achievementsFr } from "@/i18n/achievements.fr";
 import { publicProfileFr } from "@/i18n/publicProfile.fr";
 import { rankedFr } from "@/i18n/ranked.fr";
@@ -1388,6 +1390,9 @@ const interfaceMessages = {
   "game.accountRequired": "Connectez-vous pour rejoindre cette partie.",
   "game.alreadyInMatch":
     "Votre compte est déjà dans une autre partie. Reprenez-la ici ou terminez-la d'abord. Une partie qui a perdu la connexion libère votre compte en moins d'une minute.",
+  "game.alreadySearchingTitle": "Vous cherchez déjà une partie",
+  "game.alreadySearching":
+    "Annulez la recherche dans l'autre onglet ou sur l'autre appareil, puis réessayez. Si vous l'avez fermé, attendez une minute.",
   "game.rankedSearchActive": "Votre compte recherche une partie classée. Annulez cette recherche, puis réessayez.",
   "game.matchmakingCooldown":
     "Votre compte est en délai de matchmaking pour avoir abandonné une partie précédente sans capituler.",
@@ -3430,6 +3435,8 @@ const interfaceMessages = {
   ...tournamentSpectatorsFr,
   ...publicReplaysFr,
   ...replayAnnotationsFr,
+  ...packOpeningFr,
+  ...careerFr,
   ...tournamentCircuitsFr,
   ...tournamentOfficialRequestFr,
   ...matchQueueFr,

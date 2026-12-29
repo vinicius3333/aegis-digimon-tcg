@@ -17,6 +17,8 @@ import { tournamentDetailEn } from "@/i18n/tournamentDetail.en";
 import { tournamentSpectatorsEn } from "@/i18n/tournamentSpectators.en";
 import { publicReplaysEn } from "@/i18n/publicReplays.en";
 import { replayAnnotationsEn } from "@/i18n/replayAnnotations.en";
+import { packOpeningEn } from "@/i18n/packOpening.en";
+import { careerEn } from "@/i18n/career.en";
 import { achievementsEn } from "@/i18n/achievements.en";
 import { publicProfileEn } from "@/i18n/publicProfile.en";
 import { rankedEn } from "@/i18n/ranked.en";
@@ -1085,6 +1087,9 @@ export const en = {
   "game.accountRequired": "Sign in to join this match.",
   "game.alreadyInMatch":
     "Your account is already in another match. Resume it here, or finish it first. A match that lost its connection frees your account within a minute.",
+  "game.alreadySearchingTitle": "You are already looking for a match",
+  "game.alreadySearching":
+    "Cancel the search in your other tab or device, then try again. If you closed it, wait a minute.",
   "game.rankedSearchActive": "Your account is searching for a ranked match. Cancel that search, then try again.",
   "game.matchmakingCooldown":
     "You have an active matchmaking cooldown for abandoning a previous match without surrendering.",
@@ -2530,6 +2535,8 @@ export const en = {
   ...tournamentSpectatorsEn,
   ...publicReplaysEn,
   ...replayAnnotationsEn,
+  ...packOpeningEn,
+  ...careerEn,
   ...tournamentCircuitsEn,
   ...tournamentOfficialRequestEn,
   ...matchQueueEn,

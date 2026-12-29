@@ -124,7 +124,8 @@ export function pendingMatchNotice({
       roomCode: hostRoomCode,
     };
   }
-  const canCancelSearch = !hasOpponent && !vsBot && ["casual", "ranked", "unlimited", "beta"].includes(startMode);
+  const canCancelSearch =
+    !hasOpponent && !vsBot && ["casual", "ranked", "unlimited", "beta", "careerLeague"].includes(startMode);
   return {
     title: vsBot
       ? t("game.waitingBot")
@@ -165,6 +166,9 @@ function getConnectionFailureTitle(error: string | undefined): TranslationKey {
   }
   if (error === ConnectionErrorCode.ALREADY_IN_MATCH.value) {
     return "resumeMatch.title";
+  }
+  if (error === ConnectionErrorCode.ALREADY_SEARCHING.value) {
+    return "game.alreadySearchingTitle";
   }
   if (error === "ranked_search_moved") {
     return "ranked.season.searchMovedTitle";

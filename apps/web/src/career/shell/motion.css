@@ -1,0 +1,189 @@
+.career-bar {
+  view-transition-name: career-bar;
+}
+
+[data-shared-pack] {
+  view-transition-name: career-pack;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  animation:
+    career-place-show 90ms linear,
+    career-place-in 260ms ease-out;
+}
+
+::view-transition-old(career-bar) {
+  animation: career-place-show 90ms linear reverse forwards;
+}
+
+::view-transition-new(career-bar) {
+  animation: career-place-show 90ms linear;
+}
+
+::view-transition-old(career-pack) {
+  opacity: 0;
+  animation: none;
+}
+
+::view-transition-old(career-pack):only-child {
+  animation: career-place-show 90ms linear reverse;
+}
+
+::view-transition-new(career-pack) {
+  animation: none;
+}
+
+::view-transition-new(career-pack):only-child {
+  animation: career-place-show 90ms linear;
+}
+
+::view-transition-group(career-pack) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.3, 1.25, 0.45, 1);
+}
+
+@keyframes career-place-show {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes career-place-in {
+  from {
+    transform: scale(1.04);
+  }
+}
+
+[data-exit],
+[data-exit] * {
+  animation: none !important;
+}
+
+:is(.career-scene__body, .career-home__body, .career-home__menu) > :not(.career-rival-stage) {
+  animation: career-rise 320ms cubic-bezier(0.2, 0.8, 0.3, 1) 40ms backwards;
+}
+
+:is(.career-scene__body, .career-home__body, .career-home__menu) > :nth-child(2) {
+  animation-delay: 80ms;
+}
+
+:is(.career-scene__body, .career-home__body, .career-home__menu) > :nth-child(3) {
+  animation-delay: 120ms;
+}
+
+:is(.career-scene__body, .career-home__body, .career-home__menu) > :nth-child(n + 4) {
+  animation-delay: 160ms;
+}
+
+:is(
+    .career-card-grid,
+    .career-deck-cards,
+    .career-packs,
+    .career-standings__list,
+    .career-podium,
+    .career-missions ul,
+    .career-pack-switcher,
+    .career-opening__cards
+  )
+  > li {
+  &:nth-child(-n + 60) {
+    animation: career-rise 220ms cubic-bezier(0.2, 0.8, 0.3, 1) 300ms backwards;
+  }
+
+  &:nth-child(1) {
+    animation-delay: 0ms;
+  }
+
+  &:nth-child(2) {
+    animation-delay: 25ms;
+  }
+
+  &:nth-child(3) {
+    animation-delay: 50ms;
+  }
+
+  &:nth-child(4) {
+    animation-delay: 75ms;
+  }
+
+  &:nth-child(5) {
+    animation-delay: 100ms;
+  }
+
+  &:nth-child(6) {
+    animation-delay: 125ms;
+  }
+
+  &:nth-child(7) {
+    animation-delay: 150ms;
+  }
+
+  &:nth-child(8) {
+    animation-delay: 175ms;
+  }
+
+  &:nth-child(9) {
+    animation-delay: 200ms;
+  }
+
+  &:nth-child(10) {
+    animation-delay: 225ms;
+  }
+
+  &:nth-child(11) {
+    animation-delay: 250ms;
+  }
+
+  &:nth-child(12) {
+    animation-delay: 275ms;
+  }
+}
+
+.career-flying-reward {
+  position: absolute;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.career-holder__stand > .career-sheen {
+  --sheen-shape: linear-gradient(#000, #000);
+
+  top: 5.45%;
+  right: 13.7%;
+  bottom: auto;
+  left: 13.7%;
+  width: 72.6%;
+  aspect-ratio: 63 / 88;
+  border-radius: 4.5% / 3.2%;
+}
+
+.career-button[data-main]:not(:active) {
+  transition: transform 340ms cubic-bezier(0.3, 2.6, 0.5, 1);
+}
+
+.career-tile > .career-hud-icon,
+.career-mode__picture > * {
+  transition: transform 180ms ease-out;
+}
+
+:is(.career-tile:active > .career-hud-icon, .career-mode:active .career-mode__picture > *) {
+  transform: scale(1.07);
+  transition-duration: 70ms;
+}
+
+:root:not([data-motion="reduced"]) .career-tile:active > .career-hud-icon {
+  transform: scale(1.15);
+}

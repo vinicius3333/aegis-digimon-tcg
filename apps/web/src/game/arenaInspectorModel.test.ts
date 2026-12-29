@@ -24,6 +24,12 @@ describe("separatedEffectClauses", () => {
     );
   });
 
+  it("keeps adjacent timings and limits together after a card name", () => {
+    expect(separatedEffectClauses("[WarGreymon][All Turns][Once Per Turn][When Attacking] Draw 1.")).toBe(
+      "[WarGreymon]\n[All Turns][Once Per Turn][When Attacking] Draw 1.",
+    );
+  });
+
   it("breaks lines before timing markers that follow a name marker", () => {
     expect(
       separatedEffectClauses("Digivolve: 2 from [Liollmon] or [Elecmon] [When Attacking] This Digimon may digivolve."),

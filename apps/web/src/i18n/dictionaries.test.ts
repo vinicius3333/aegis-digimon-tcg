@@ -48,7 +48,13 @@ describe.each(translatedLocales)("%s dictionary", (locale) => {
 
 const literalChineseMistranslations =
   /甲板|火柴|沃尔沃|沃爾沃|主菜(?!单)|繁殖|育种|育種|养殖|養殖|数码兽|數碼獸|数字进化|數位進化|数字革命|數位革命|宙斯盾|神盾|套牌|牌组|牌組|抽奖|抽獎|节省|拦截者|攔截者/;
-const pauseKeys = new Set(["rollback.waiting", "replay.pause", "lobby.timer.rules", "game.timer.paused"]);
+const pauseKeys = new Set([
+  "career.menu.pause",
+  "rollback.waiting",
+  "replay.pause",
+  "lobby.timer.rules",
+  "game.timer.paused",
+]);
 const inGameKey = /^(game|overlay|log|notice|panel|showcase|reject|mobile\.overlay|mobile\.board|redesign\.arena)\./;
 
 describe.each(["zh-CN", "zh-TW"] as const)("%s game terminology", (locale) => {

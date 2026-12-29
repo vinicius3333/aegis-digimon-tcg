@@ -14,6 +14,7 @@ import { SECURITY_STACK_SIZE } from "@aegis/shared/rules/SECURITY_STACK_SIZE";
 import { readBotDeckPreference } from "@/bot/readBotDeckPreference";
 import { saveBotDeckPreference } from "@/bot/saveBotDeckPreference";
 import { GameModeSwitch } from "@/screens/GameModeSwitch";
+import { LobbyCareerCard } from "@/screens/LobbyCareerCard";
 import { LobbyMode } from "@/screens/LobbyMode";
 import { GameMode } from "@aegis/shared/manual/GameMode";
 import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
@@ -111,6 +112,7 @@ export type StartMode =
   | "unlimited"
   | "ranked"
   | "beta"
+  | "careerLeague"
   | "bot"
   | "private_host"
   | "private_guest"
@@ -1184,6 +1186,7 @@ export function Lobby({
                 </button>
               );
             })}
+            <LobbyCareerCard onOpen={() => onNav("career")} />
           </div>
 
           {sealedSetup ? (

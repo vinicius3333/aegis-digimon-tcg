@@ -1,0 +1,76 @@
+.career-icon-button.career-filter-button {
+  position: relative;
+}
+
+.career-filter-button > .career-count {
+  top: -4px;
+  right: -4px;
+}
+
+.career-card-filter {
+  display: grid;
+  gap: 14px;
+}
+
+.career-window .career-card-colors {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 8px;
+}
+
+.career-card-colors > .career-option {
+  justify-content: center;
+  gap: 6px;
+  padding: 2px 4px;
+}
+
+.career-card-colors > .career-option > i {
+  width: 24px;
+  height: 24px;
+  border: 2px solid #fff;
+  box-shadow:
+    0 0 0 1px #0d2c4d,
+    inset 0 -4px 5px #0003,
+    inset 0 3px 4px #fff6;
+}
+
+.career-card-colors > .career-option > small {
+  margin: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 380px) {
+  .career-card-colors > .career-option {
+    gap: 4px;
+    padding-inline: 2px;
+  }
+
+  .career-card-colors > .career-option > i {
+    width: 18px;
+    height: 18px;
+  }
+
+  .career-card-filter .career-options {
+    gap: 6px;
+  }
+
+  .career-card-filter .career-options > .career-option {
+    padding: 2px;
+    font-size: 13px;
+  }
+}
+
+.aegis-dialog.career-dialog.career-card-filter {
+  overflow-y: auto;
+}
+
+@media (max-height: 400px) {
+  .aegis-dialog.career-dialog.career-card-filter {
+    gap: 8px;
+    padding-block: 10px;
+  }
+
+  .career-card-filter > .career-dialog__header {
+    margin-bottom: 0;
+  }
+}

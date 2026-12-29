@@ -11,6 +11,7 @@ import { TOURNAMENT_CANCELLED_CLOSE_CODE } from "@aegis/shared/protocol/tourname
 import { ClientErrorKind } from "@aegis/shared/clientErrors/ClientErrorKind";
 import { ConnectionErrorCode } from "@aegis/shared/protocol/ConnectionErrorCode";
 import { getConnectionErrorCode } from "@aegis/shared/protocol/getConnectionErrorCode";
+import { getAccountBusyError } from "@/net/activeMatch/getAccountBusyError";
 import { watchRoomMessageErrors } from "@/net/watchRoomMessageErrors";
 import { DeploymentRefreshScheduledError } from "@/net/deployment";
 import { resetRoomState } from "@/net/resetRoomState";
@@ -325,6 +326,7 @@ export function useRoom(options: AegisJoinOptions, match?: MatchConfig, disabled
     if (disabled) return;
     const reconnectBudgetMs = options.spectator ? RECONNECT_GRACE_SECONDS * 1000 : RECONNECT_GRACE_MS;
     let cancelled = false;
+    let connectFailed = false;
     answeredDecisionsRef.current.clear();
     setDecisionSync(emptyDecisionSync);
     setUsedDeck(undefined);
@@ -694,16 +696,21 @@ export function useRoom(options: AegisJoinOptions, match?: MatchConfig, disabled
         bindRoom(room);
         setStatus("connected");
       })
-      .catch((err: unknown) => {
+      .catch(async (err: unknown) => {
         if (cancelled) return;
-        setStatus("error");
+        connectFailed = true;
         const code = typeof err === "object" && err !== null && "code" in err ? err.code : undefined;
         const message = err instanceof Error ? err.message : String(err);
+        let failure: string = getConnectionErrorCode({ code: message }) ?? getConnectionErrorCode({ code }) ?? message;
         if (err instanceof SeatLostError) {
-          setError(ConnectionErrorCode.RECONNECT_FAILED.value);
-        } else {
-          setError(getConnectionErrorCode({ code: message }) ?? getConnectionErrorCode({ code }) ?? message);
+          failure = ConnectionErrorCode.RECONNECT_FAILED.value;
         }
+        if (failure === ConnectionErrorCode.ALREADY_IN_MATCH.value) {
+          failure = await getAccountBusyError();
+          if (cancelled) return;
+        }
+        setStatus("error");
+        setError(failure);
       });
 
     return () => {
@@ -720,7 +727,7 @@ export function useRoom(options: AegisJoinOptions, match?: MatchConfig, disabled
       if (renderCrash.crashed) {
         roomRef.current?.connection.close(CloseCode.MAY_TRY_RECONNECT);
       } else {
-        clearReconnectSession();
+        if (!connectFailed) clearReconnectSession();
         void roomRef.current?.leave();
       }
       roomRef.current = undefined;

@@ -17,6 +17,8 @@ import { tournamentDetailKo } from "@/i18n/tournamentDetail.ko";
 import { tournamentSpectatorsKo } from "@/i18n/tournamentSpectators.ko";
 import { publicReplaysKo } from "@/i18n/publicReplays.ko";
 import { replayAnnotationsKo } from "@/i18n/replayAnnotations.ko";
+import { packOpeningKo } from "@/i18n/packOpening.ko";
+import { careerKo } from "@/i18n/career.ko";
 import { achievementsKo } from "@/i18n/achievements.ko";
 import { publicProfileKo } from "@/i18n/publicProfile.ko";
 import { rankedKo } from "@/i18n/ranked.ko";
@@ -1343,6 +1345,9 @@ const interfaceMessages = {
   "game.accountRequired": "이 대전에 참가하려면 로그인해 주세요.",
   "game.alreadyInMatch":
     "이 계정은 이미 다른 대전에 참가 중입니다. 여기에서 재개하거나 먼저 그 대전을 끝내 주세요. 연결이 끊긴 대전은 1분 안에 계정을 해제합니다.",
+  "game.alreadySearchingTitle": "이미 대전을 찾고 있습니다",
+  "game.alreadySearching":
+    "다른 탭이나 기기에서 검색을 취소한 뒤 다시 시도해 주세요. 이미 닫았다면 1분 정도 기다려 주세요.",
   "game.rankedSearchActive": "이 계정은 랭크 대전을 검색 중입니다. 검색을 취소한 뒤 다시 시도해 주세요.",
   "game.matchmakingCooldown": "이전 경기에서 항복하지 않고 이탈하여 매치메이킹 대기 시간이 적용되었습니다.",
   "game.joinRefused": "서버가 참가를 받아들이지 않았습니다. 로비로 돌아가 다시 시도해 주세요.",
@@ -3314,6 +3319,8 @@ const interfaceMessages = {
   ...tournamentSpectatorsKo,
   ...publicReplaysKo,
   ...replayAnnotationsKo,
+  ...packOpeningKo,
+  ...careerKo,
   ...tournamentCircuitsKo,
   ...tournamentOfficialRequestKo,
   ...matchQueueKo,

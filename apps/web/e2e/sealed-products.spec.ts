@@ -28,7 +28,7 @@ for (const setId of ["EX13", "BT26"]) {
       .locator("form.create-tournament")
       .getByRole("combobox", { name: "Booster series", exact: true })
       .selectOption(setId);
-    await expect(page.locator(".sealed-product__art")).toHaveAttribute("src", `/sets/${setId}.jpg`);
+    await expect(page.locator(".sealed-product__art")).toHaveAttribute("src", `/sets/packs/${setId}.webp`);
     await page
       .locator("form.create-tournament")
       .getByRole("textbox", { name: "Name", exact: true })

@@ -54,6 +54,7 @@
 }
 .deck-builder-page[data-bounded="true"] .deck-pool-card-stepper {
   grid-template-columns: 44px 32px 44px;
+  height: auto;
 }
 .deck-builder-page[data-bounded="true"] .deck-pool-card-stepper button {
   height: 44px;
@@ -156,6 +157,8 @@
     left: calc(50% + 6px);
     right: 12px;
     display: flex;
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-sheet);
   }
   .deck-bounded-action > button {
     min-width: 0;

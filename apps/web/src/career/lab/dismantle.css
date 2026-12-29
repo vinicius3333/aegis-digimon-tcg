@@ -1,0 +1,311 @@
+.career-window.career-desk__window:has(> .career-recycle) {
+  max-height: min(100% - var(--tab-rise, 0px), 84cqh);
+}
+
+.career-desk__window > .career-recycle {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.career-recycle__tools,
+.career-recycle__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.career-recycle__tools .career-search-field,
+.career-recycle__actions .career-button {
+  flex: 1;
+  min-width: 0;
+}
+
+.career-recycle__tools .career-chip-button[aria-pressed="true"] {
+  background: var(--hud-row);
+  border-color: var(--hud-bright);
+  box-shadow: var(--hud-well);
+}
+
+.career-recycle__hint,
+.career-batch p,
+.career-recycle-review > p {
+  padding: 2px 4px;
+  color: var(--hud-muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.career-recycle__scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--hud-rule) transparent;
+  scrollbar-width: thin;
+  padding: 2px;
+}
+
+.career-recycle__scroll > ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.career-recycle__scroll > .career-button {
+  margin: 8px auto;
+}
+
+.career-scrap-card {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: center;
+  padding: 9px;
+  border-radius: var(--hud-radius-small);
+  background: var(--hud-inner);
+  box-shadow: inset 0 0 0 1px var(--hud-rule);
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 82px;
+}
+
+.career-scrap-card[data-alternate] {
+  background: linear-gradient(116deg, #b37dff38, transparent 62%), var(--hud-inner);
+}
+
+.career-scrap-card[data-picked] {
+  background: var(--hud-row);
+  box-shadow: inset 0 0 0 2px var(--hud-bright);
+}
+
+.career-scrap-card > button {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: zoom-in;
+}
+
+.career-scrap-card .career-card-face {
+  display: block;
+  width: 100%;
+  box-shadow: var(--hud-card-shadow);
+}
+
+.career-scrap-card__info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.career-scrap-card__info strong {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.career-scrap-card__info small {
+  color: var(--hud-muted);
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.career-scrap-card__info small[data-last] {
+  color: var(--hud-warn);
+  font-weight: 800;
+}
+
+.career-scrap-card__info > div,
+.career-scrap-card__locked {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.career-scrap-card__info b {
+  padding: 2px 5px;
+  border-radius: 5px 2px;
+  background: linear-gradient(115deg, #5730a3, #8034a2);
+  color: #fff;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.career-scrap-card__locked {
+  max-width: 118px;
+  justify-content: center;
+  text-align: center;
+  color: var(--hud-muted);
+  font: 700 13px / 1.2 var(--ds-font-body);
+}
+
+.career-scrap-card .career-stepper {
+  justify-content: space-between;
+}
+
+.career-scrap-card .career-stepper > button:not(:disabled) {
+  background: var(--hud-pane);
+}
+
+.career-scrap-card[data-picked] output {
+  color: var(--hud-accent);
+  font-weight: 900;
+}
+
+.career-dialog:is(.career-recycle-review, .career-batch) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.aegis-dialog.career-dialog.career-batch {
+  width: min(100%, 620px);
+}
+
+.career-dialog:is(.career-recycle-review, .career-batch) > .career-dialog__scroll {
+  min-height: 0;
+  margin: 0 -6px;
+  padding: 4px 6px;
+  gap: 6px;
+}
+
+.career-batch .career-dismantle {
+  grid-template-columns: repeat(auto-fit, minmax(94px, 1fr));
+}
+
+.career-recycle-review .career-recycle__actions .career-button:last-child {
+  color: var(--hud-warn);
+  background: var(--hud-warn-fill);
+  border-color: var(--hud-warn);
+}
+
+@container career (max-width: 720px) {
+  .career-recycle__scroll > ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .career-recycle__tools:has([data-open]) > .career-chip-button {
+    display: none;
+  }
+}
+
+@container career (max-width: 390px) or ((min-width: 500px) and (max-width: 670px) and (max-height: 500px)) {
+  .career-recycle__tools {
+    gap: 4px;
+  }
+  .career-recycle__tools .career-chip-button {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+  .career-recycle__tools .career-deck-icon {
+    display: none;
+  }
+  .career-recycle__hint {
+    font-size: 13px;
+  }
+  .career-recycle__actions .career-button[data-main] {
+    padding-inline: 8px;
+    gap: 4px;
+    font-size: 15px;
+  }
+}
+
+@container career (max-height: 640px) {
+  .career-window.career-desk__window:has(> .career-recycle) {
+    max-height: calc(100% - var(--tab-rise, 0px));
+  }
+}
+
+@container career (min-width: 500px) and (max-height: 500px) {
+  .career-desk__window > .career-recycle {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(202px, 36%);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 6px;
+  }
+  .career-recycle__actions {
+    grid-area: 1 / 2;
+  }
+  .career-recycle__tools:has([data-open]) > .career-chip-button {
+    display: none;
+  }
+  .career-recycle__hint {
+    grid-area: 2 / 2;
+    align-self: start;
+    max-height: 100%;
+    overflow-y: auto;
+  }
+  .career-recycle__scroll {
+    grid-area: 2 / 1;
+  }
+  .career-recycle__scroll > ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 376px) {
+  .career-scrap-card {
+    row-gap: 3px;
+  }
+  .career-scrap-card > :first-child {
+    grid-row: 1 / 5;
+  }
+  .career-scrap-card__info {
+    display: contents;
+  }
+  .career-scrap-card__info > strong {
+    grid-column: 2 / -1;
+    grid-row: 1;
+  }
+  .career-scrap-card__info > :not(strong) {
+    grid-column: 2;
+  }
+  .career-scrap-card > :is(.career-stepper, .career-scrap-card__locked) {
+    grid-column: 3;
+    grid-row: 2 / 5;
+  }
+}
+
+@media (max-width: 375px) {
+  .career-scrap-card {
+    grid-template-columns: 56px minmax(0, 1fr);
+    padding: 7px;
+    gap: 6px 10px;
+  }
+  .career-scrap-card > :first-child {
+    grid-row: span 2;
+  }
+  .career-scrap-card__info {
+    gap: 2px;
+  }
+  .career-scrap-card__locked {
+    justify-content: start;
+  }
+}
+
+@media (min-width: 500px) and (max-height: 360px) {
+  .career-scrap-card {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    padding: 5px;
+    gap: 1px 6px;
+  }
+  .career-scrap-card__info {
+    line-height: 1.1;
+  }
+  .career-recycle__actions .career-button[data-main] {
+    padding-inline: 5px;
+    font-size: 14px;
+  }
+  .career-batch .career-dismantle label {
+    padding-top: 16px;
+    gap: 4px;
+  }
+  .career-batch .career-fan > .career-card-face {
+    width: 40px;
+  }
+}

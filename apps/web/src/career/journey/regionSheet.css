@@ -1,0 +1,82 @@
+.career-region-sheet > .career-dialog__scroll {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 8px;
+}
+
+.career-region-card {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  padding: 0 14px 0 0;
+  color: #fff;
+  font: 700 16px / 1.15 var(--ds-font-display);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  aspect-ratio: 4.4;
+  border: 0;
+  border-radius: var(--hud-radius-small);
+  background: #07244a;
+  box-shadow: var(--hud-quiet);
+  isolation: isolate;
+  cursor: pointer;
+}
+
+.career-region-card[aria-current] {
+  box-shadow: 0 0 0 3px var(--hud-bright);
+}
+
+.career-region-card:focus-visible {
+  outline: 3px solid var(--hud-accent);
+  outline-offset: 3px;
+}
+
+.career-region-card > img:first-child {
+  position: absolute;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+}
+
+.career-region-card[data-locked] > img:first-child {
+  filter: grayscale(0.85) brightness(0.5);
+}
+
+.career-region-card > strong {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  flex: 0 1 62%;
+  align-items: center;
+  gap: 12px;
+  margin-right: auto;
+  padding: 6px 30px 6px 14px;
+  background: linear-gradient(90deg, #07244af2 70%, #07244a00);
+}
+
+.career-region-card b {
+  color: #78f3ff;
+  font-size: 22px;
+}
+
+.career-region-card > span {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  font-size: 15px;
+  border-radius: var(--hud-radius-small);
+  background: #07244ae6;
+}
+
+@media (width > 640px) {
+  .aegis-dialog.career-dialog.career-region-sheet {
+    width: min(92vw, 700px);
+  }
+}

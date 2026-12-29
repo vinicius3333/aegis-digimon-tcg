@@ -1,0 +1,131 @@
+.career-pack-contents,
+.career-opening__summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 10px;
+  container: pack-list / inline-size;
+}
+
+.career-pack-tools {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.career-pack-tools > span {
+  color: inherit;
+  font: 700 14px / 1.1 var(--ds-font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.career-pack-tools .career-search-field {
+  flex: 1;
+}
+
+.career-pack-tools .career-search-field__keys {
+  min-width: 0;
+  flex: 0 1 auto;
+  gap: 6px;
+}
+
+.career-pack-tools .career-select {
+  width: auto;
+}
+
+.career-pack-results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  container: summary / size;
+}
+
+.career-pack-results > p {
+  font: 600 16px / 1.25 var(--ds-font-body);
+  text-align: center;
+}
+
+.career-pack-contents {
+  height: clamp(130px, var(--hud-screen, 100dvh) - 136px, 72vh);
+}
+
+.career-pack-contents .career-pack-contents__grid {
+  display: grid;
+  overflow-y: auto;
+  height: 100%;
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+  gap: 12px;
+  align-content: start;
+  padding: 4px;
+  scrollbar-color: var(--hud-rule) transparent;
+  scrollbar-width: thin;
+}
+
+.career-pack-contents__grid button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 5% / 3.5%;
+  background: none;
+  box-shadow: var(--hud-card-shadow);
+  cursor: pointer;
+}
+
+.career-pack-contents__grid button:focus-visible {
+  outline: 3px solid var(--hud-accent);
+  outline-offset: 1px;
+}
+
+.career-pack-contents__info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 2px 0;
+  color: var(--hud-muted);
+  font: 700 13px / 1.25 var(--ds-font-body);
+}
+
+.career-pack-contents__info > b {
+  color: var(--hud-ink);
+}
+
+@container pack-list (max-width: 500px) {
+  .career-pack-tools:has([data-open]) > span,
+  .career-pack-tools .career-search-field[data-open] .career-select {
+    display: none;
+  }
+
+  .career-pack-tools .career-select {
+    gap: 4px;
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+
+  .career-pack-tools .career-select > span:first-child {
+    hyphens: auto;
+  }
+
+  .career-pack-contents .career-pack-contents__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+@container pack-list (max-width: 310px) {
+  .career-pack-tools,
+  .career-pack-tools .career-search-field__keys {
+    gap: 4px;
+  }
+
+  .career-pack-tools > span {
+    font-size: 12px;
+  }
+
+  .career-pack-tools .career-select {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+}

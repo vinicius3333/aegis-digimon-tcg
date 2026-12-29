@@ -1,0 +1,308 @@
+.career-opening {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  color: #eaf4ff;
+  background:
+    radial-gradient(ellipse 90% 46% at 50% 46%, #16315f, transparent), linear-gradient(#050a18, #071228 60%, #04070f);
+  container: opening / size;
+  isolation: isolate;
+}
+
+.career-opening__scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+
+.career-opening__scene[data-shown] {
+  opacity: 1;
+}
+
+.career-opening__frame {
+  position: absolute;
+  inset: var(--hud-space) 0 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 132px;
+  gap: 8px;
+  padding: 0 calc(12px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom))
+    calc(12px + env(safe-area-inset-left));
+}
+
+.career-opening__spot {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+  container: spot / size;
+}
+
+.career-opening__pack {
+  height: min(78cqh, 80cqw * 1296 / 768);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition:
+    opacity 160ms ease-out,
+    visibility 0s 160ms;
+}
+
+.career-opening:not([data-phase="choosing"]) .career-opening__pack {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.career-opening__card {
+  width: min(94cqw, 92cqh * 63 / 88);
+}
+
+.career-opening__card > .career-card-face {
+  width: 100%;
+}
+
+.career-opening__actions {
+  display: grid;
+  width: min(100%, 440px);
+  align-content: end;
+  gap: 10px;
+  justify-self: center;
+}
+
+.career-opening__status {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.career-opening__status > p {
+  display: grid;
+  gap: 2px;
+  animation: career-opening-name 200ms ease-out 200ms backwards;
+}
+
+.career-opening__status > p[data-held] {
+  animation-delay: 900ms;
+}
+
+@keyframes career-opening-name {
+  from {
+    opacity: 0;
+  }
+}
+
+.career-opening__status strong {
+  font: 700 18px / 1.15 var(--ds-font-display);
+}
+
+.career-opening__status p > span {
+  color: #c6e0f6;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.career-window.career-opening__count {
+  padding: 5px 14px;
+  font: 700 15px / 1.2 var(--ds-font-body);
+  font-variant-numeric: tabular-nums;
+  border-radius: var(--hud-radius-small);
+  box-shadow: none;
+}
+
+.career-opening__buttons {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.career-opening__next {
+  position: absolute;
+  inset: var(--hud-space) 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.career-opening__next:focus-visible {
+  outline: 3px solid #7eeaff;
+  outline-offset: -6px;
+}
+
+.career-window.career-opening__skip {
+  position: absolute;
+  top: calc(var(--hud-space) + 4px);
+  right: calc(12px + env(safe-area-inset-right));
+  min-height: 44px;
+  padding: 4px 14px;
+  font: 700 13px / 1.2 var(--ds-font-body);
+  border-radius: var(--hud-radius-small);
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.career-opening__skip:focus-visible {
+  outline: 3px solid #7eeaff;
+  outline-offset: 2px;
+}
+
+.career-opening__summary {
+  position: absolute;
+  inset: calc(var(--hud-space) + 8px) calc(12px + env(safe-area-inset-right)) calc(80px + env(safe-area-inset-bottom))
+    calc(12px + env(safe-area-inset-left));
+}
+
+.career-opening__cards {
+  --gap: 6px;
+  --mark: 20px;
+  --room: calc(100cqh - 8px);
+  --three-wide: min(
+    (100cqw - 2 * var(--gap)) / 3 - 2px,
+    (var(--room) / var(--three-column-rows) - var(--mark) - var(--gap)) * 63 / 88
+  );
+  --four-wide: min(
+    (100cqw - 3 * var(--gap)) / 4 - 2px,
+    (var(--room) / var(--four-column-rows) - var(--mark) - var(--gap)) * 63 / 88
+  );
+  --card-width: max(var(--three-wide), var(--four-wide));
+
+  display: flex;
+  overflow: hidden auto;
+  max-height: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap);
+  padding: 4px 2px;
+  list-style: none;
+}
+
+.career-opening__cards > li {
+  position: relative;
+  width: var(--card-width);
+  padding-bottom: var(--mark);
+}
+
+.career-opening__cards button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.career-opening__cards button:focus-visible {
+  outline: 3px solid #7eeaff;
+  outline-offset: 1px;
+}
+
+.career-opening__cards .career-card-face {
+  width: 100%;
+}
+
+.career-opening__new {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  height: var(--mark);
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #fff;
+  font: 700 11px / 1.1 var(--ds-font-body);
+  text-align: center;
+  container: mark / inline-size;
+}
+
+.career-opening__new::before {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  content: "";
+  border-radius: 50%;
+  background: #ff5a5f;
+}
+
+@container mark (max-width: 92px) {
+  .career-opening__new::before {
+    display: none;
+  }
+}
+
+@container opening (min-width: 641px) and (min-height: 501px) {
+  .career-window.career-opening__skip {
+    top: auto;
+    right: auto;
+    bottom: calc(9px + env(safe-area-inset-bottom));
+    left: calc(50% + 60px);
+    font-size: 15px;
+  }
+}
+
+@container opening (max-width: 640px) {
+  .career-window.career-opening__skip {
+    top: auto;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    max-width: 108px;
+    padding: 4px 8px;
+  }
+}
+
+@container opening (max-width: 380px) {
+  .career-opening__cards {
+    --mark: 28px;
+  }
+
+  .career-opening__buttons > .career-button {
+    padding-inline: 8px;
+  }
+
+  .career-opening__buttons > .career-button[data-main] {
+    padding-inline: 6px;
+    font-size: 15px;
+  }
+
+  .career-window.career-opening__skip {
+    max-width: 100px;
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+}
+
+@container opening (min-width: 641px) {
+  .career-opening__cards {
+    --card-width: min(
+      (100cqw - 5 * var(--gap)) / 6 - 2px,
+      (var(--room) / var(--six-column-rows) - var(--mark) - var(--gap)) * 63 / 88
+    );
+  }
+}
+
+@container opening (min-width: 641px) and (max-height: 500px) {
+  .career-opening__frame {
+    grid-template-columns: minmax(0, 1fr) 220px;
+    grid-template-rows: minmax(0, 1fr);
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .career-opening__summary {
+    right: calc(240px + env(safe-area-inset-right));
+    bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .career-opening__buttons {
+    grid-auto-flow: row;
+  }
+
+  .career-opening__buttons > [data-main] {
+    order: -1;
+  }
+}

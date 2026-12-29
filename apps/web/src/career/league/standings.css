@@ -1,0 +1,318 @@
+.career-window.career-standings {
+  display: flex;
+  width: min(100%, 608px);
+  max-height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  place-self: center;
+  padding: 0 12px 12px;
+  line-height: 1.25;
+}
+
+.career-standings > header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  margin-inline: 6px;
+  padding-block: 13px;
+  border-bottom: 1px solid var(--hud-rule);
+}
+
+.career-standings .career-season {
+  align-items: baseline;
+  gap: 2px 10px;
+  font-size: 14px;
+  color: var(--hud-muted);
+}
+
+.career-standings .career-season > :first-child {
+  color: var(--hud-ink);
+  font: 700 19px / 1.2 var(--ds-font-display);
+}
+
+.career-standings .career-season > span + span::before {
+  content: none;
+}
+
+.career-standings > header strong {
+  color: var(--hud-accent);
+  font: 700 17px / 1.2 var(--ds-font-display);
+}
+
+.career-standings > .career-podium {
+  --portrait-scale: 1;
+
+  display: flex;
+  flex: none;
+  justify-content: center;
+  align-items: end;
+  gap: 6px;
+  padding: clamp(15px, 3cqh, 26px) 0;
+}
+
+.career-podium > li {
+  display: grid;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  flex: 1;
+  max-width: 48%;
+  gap: 3px;
+  text-align: center;
+}
+
+.career-podium > [value="2"] {
+  order: -1;
+}
+
+.career-podium__portrait {
+  position: relative;
+  margin-bottom: 13px;
+}
+
+.career-podium .career-standing-avatar {
+  border-width: 4px;
+  box-shadow: 0 4px 8px color-mix(in srgb, var(--ranked-tier) 24%, transparent);
+  zoom: calc(var(--portrait-scale) * 0.78);
+}
+
+.career-podium [value="1"] .career-standing-avatar {
+  zoom: var(--portrait-scale);
+}
+
+.career-podium__portrait > span {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  translate: -50%;
+  border-radius: 5px;
+  padding: 3px 7px;
+  background: var(--hud-ink);
+  color: var(--hud-inner);
+  font: 700 14px / 1.1 var(--ds-font-display);
+}
+
+.career-standings :is(.career-podium, .career-standings__player) strong {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 750;
+}
+
+.career-podium strong {
+  font-size: clamp(14px, 4cqw, 18px);
+}
+
+.career-podium small {
+  text-wrap: balance;
+}
+
+.career-podium b {
+  font: 700 clamp(19px, 5.5cqw, 24px) / 1.15 var(--ds-font-display);
+}
+
+.career-standings small {
+  display: block;
+  color: var(--hud-muted);
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.career-podium [aria-current] :is(strong, b) {
+  color: var(--hud-accent);
+}
+
+.career-standings__list {
+  --row-height: 60px;
+
+  position: relative;
+  container: standings / size;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  border-radius: var(--hud-radius-small);
+  background-color: var(--hud-inner);
+  scrollbar-width: thin;
+  scrollbar-color: var(--hud-rule) transparent;
+}
+
+.career-standings__list > li {
+  display: grid;
+  grid-template-columns: minmax(36px, auto) auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--row-height);
+  padding: 4px 16px 4px 10px;
+}
+
+@supports (height: calc(1px * (1px / 1px))) {
+  .career-standings__list > li {
+    height: calc(100cqh / max(1, round(nearest, 100cqh / var(--row-height), 1)));
+  }
+}
+
+.career-standings__list > li:not([aria-current]) {
+  scroll-snap-align: start;
+}
+
+.career-standings__list > li + li {
+  border-top: 1px solid color-mix(in srgb, var(--hud-rule) 60%, transparent);
+}
+
+.career-standings__list b {
+  color: var(--hud-muted);
+  font: 700 16px / 1 var(--ds-font-display);
+  text-align: center;
+}
+
+.career-standings__list .career-standing-avatar {
+  border-width: 2px;
+}
+
+.career-standings__list p {
+  text-align: right;
+}
+
+.career-standings__list p strong {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.career-standings__list > li[aria-current] {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  color: var(--hud-ink);
+  background: var(--hud-row);
+}
+
+.career-standings__list [aria-current] b {
+  color: var(--hud-accent);
+}
+
+.career-standings__list [data-pinned]::before {
+  position: absolute;
+  top: -5px;
+  left: calc(50% - 15px);
+  width: 30px;
+  height: 10px;
+  content: "";
+  border-radius: 5px;
+  background:
+    radial-gradient(circle, var(--hud-accent) 1.6px, transparent 2px) center / 8px 10px repeat-x,
+    var(--hud-row);
+}
+
+.career-standings__list [data-pinned="top"]::before {
+  top: auto;
+  bottom: -5px;
+}
+
+@container career (max-width: 520px) or (max-height: 550px) {
+  .career-window.career-standings {
+    padding: 0 8px 8px;
+  }
+  .career-standings > header {
+    padding-block: 10px;
+  }
+  .career-standings .career-season {
+    flex-direction: column;
+    font-size: 13px;
+  }
+  .career-standings .career-season > :first-child,
+  .career-standings > header strong {
+    font-size: 16px;
+  }
+  .career-standings > .career-podium {
+    --portrait-scale: 0.84;
+  }
+  .career-standings__list > li {
+    padding-inline: 5px 10px;
+    gap: 7px;
+  }
+}
+
+@container career (max-width: 355px) or (max-height: 550px) {
+  .career-standings > .career-podium {
+    --portrait-scale: 0.72;
+    gap: 4px;
+    padding-block: 13px;
+  }
+  .career-standings small {
+    font-size: 12px;
+  }
+  .career-standings__list {
+    --row-height: 54px;
+  }
+  .career-standings__list > li {
+    font-size: 14px;
+    padding-inline: 3px 8px;
+    gap: 5px;
+  }
+  .career-standings__list b {
+    font-size: 14px;
+  }
+}
+
+@container career (min-width: 480px) and (max-height: 510px) {
+  .career-window.career-standings:has(.career-podium + .career-standings__list) {
+    display: grid;
+    width: min(100%, 890px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 6px 10px;
+    align-items: center;
+  }
+  .career-standings > header {
+    grid-column: 1 / -1;
+    padding-block: 8px;
+  }
+  .career-standings .career-season {
+    flex-direction: row;
+  }
+  .career-standings > .career-podium {
+    padding-block: 6px;
+  }
+  .career-standings__list {
+    max-height: 100%;
+  }
+}
+
+@container career (480px <= width < 680px) and (max-height: 510px) {
+  .career-standings > .career-podium {
+    --portrait-scale: 0.62;
+  }
+  .career-podium__portrait > span {
+    bottom: -8px;
+    padding: 2px 5px;
+    font-size: 12px;
+  }
+  .career-podium strong {
+    font-size: 13px;
+  }
+  .career-podium b {
+    font-size: 16px;
+  }
+  .career-podium small {
+    font-size: 11px;
+  }
+  .career-standings__list .career-standing-avatar {
+    zoom: 0.85;
+  }
+}
+
+@container career (max-height: 460px) and (max-width: 479px) {
+  .career-window.career-standings {
+    overflow-y: auto;
+  }
+  .career-standings__list {
+    flex: none;
+    max-height: 180px;
+  }
+}

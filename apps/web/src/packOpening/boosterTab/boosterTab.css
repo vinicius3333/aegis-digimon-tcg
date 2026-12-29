@@ -79,8 +79,8 @@
   position: relative;
   display: block;
   overflow: hidden;
-  aspect-ratio: 5 / 7.4;
-  border-radius: 10px;
+  aspect-ratio: 16 / 27;
+  border-radius: 4px;
   background: var(--ds-ink);
   box-shadow: 0 24px 40px -18px rgba(7, 21, 43, 0.6);
   transform: rotate(-4deg);
@@ -102,21 +102,7 @@
 .booster-pack__foil {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.35) 45%, transparent 55%),
-    linear-gradient(to top, rgba(7, 21, 43, 0.85), transparent 55%);
-}
-
-.booster-pack__label {
-  position: absolute;
-  right: 14px;
-  bottom: 22px;
-  left: 14px;
-  color: transparent;
-  font: 800 30px / 1 var(--ds-font-display);
-  letter-spacing: 0.06em;
-  background: linear-gradient(to bottom, #ffffff, #ff8cc8);
-  background-clip: text;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.35) 45%, transparent 55%);
 }
 
 .booster-hero__info {

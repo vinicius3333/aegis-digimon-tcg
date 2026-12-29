@@ -1,5 +1,6 @@
-import { findPackRarity } from "@aegis/shared/packOpening/findPackRarity";
+import type { Translate } from "@/i18n/translationTypes";
 import { getPackCardRank } from "@/packOpening/getPackCardRank";
+import { getPackRarityKey } from "@/packOpening/getPackRarityKey";
 import type { PackCard } from "@aegis/shared/packOpening/PackCard";
 import { PACK_SIZE } from "@/packOpening/results/packSize";
 import { ResultGrouping } from "@/packOpening/results/ResultGrouping";
@@ -13,6 +14,7 @@ type Params = {
   rarity: string;
   sort: ResultSort;
   grouping: ResultGrouping;
+  t: Translate;
 };
 
 export interface ResultEntry {
@@ -60,27 +62,31 @@ function compareEntries(sort: ResultSort, first: ResultEntry, second: ResultEntr
   }
 }
 
-function describeGroup(
-  grouping: ResultGrouping,
-  entry: ResultEntry,
-  packSize: number,
-): Omit<ResultGroup, "entries"> & { rank: number } {
+type DescribeParams = { grouping: ResultGrouping; entry: ResultEntry; packSize: number; t: Translate };
+
+function describeGroup({
+  grouping,
+  entry,
+  packSize,
+  t,
+}: DescribeParams): Omit<ResultGroup, "entries"> & { rank: number } {
   if (grouping === ResultGrouping.PACK.value) {
     const pack = Math.floor(entry.index / packSize);
-    return { key: `pack-${pack}`, label: `Pack ${pack + 1}`, rank: pack };
+    return { key: `pack-${pack}`, label: `${t("packOpening.packNumber")} ${pack + 1}`, rank: pack };
   }
   if (grouping === ResultGrouping.RARITY.value) {
     if (entry.card.artId) {
-      return { key: "aa", label: ResultRarityFilter.ALTERNATE_ART.label, rank: -100 };
+      return { key: "aa", label: t(ResultRarityFilter.ALTERNATE_ART.labelKey), rank: -100 };
     }
-    const rarity = findPackRarity(entry.card.rarity);
+    const { rarity = "" } = entry.card;
+    const rarityKey = getPackRarityKey(rarity);
     return {
-      key: `rarity-${rarity?.value ?? "unknown"}`,
-      label: rarity?.label ?? "Other",
+      key: `rarity-${rarity}`,
+      label: rarityKey ? t(rarityKey) : rarity,
       rank: -getPackCardRank(entry.card),
     };
   }
-  return { key: "all", label: "All cards", rank: 0 };
+  return { key: "all", label: t("packOpening.resultsLabel"), rank: 0 };
 }
 
 export function groupPackResults({
@@ -90,6 +96,7 @@ export function groupPackResults({
   sort,
   grouping,
   packSize = PACK_SIZE,
+  t,
 }: Params): ResultGroup[] {
   const entries = cards
     .map((card, index) => ({ card, index }))
@@ -97,7 +104,7 @@ export function groupPackResults({
     .sort((first, second) => compareEntries(sort, first, second));
   const groups = new Map<string, ResultGroup & { rank: number }>();
   for (const entry of entries) {
-    const description = describeGroup(grouping, entry, packSize);
+    const description = describeGroup({ grouping, entry, packSize, t });
     const group = groups.get(description.key) ?? { ...description, entries: [] };
     group.entries.push(entry);
     groups.set(description.key, group);

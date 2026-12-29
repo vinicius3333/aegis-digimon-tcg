@@ -1,0 +1,150 @@
+.deck-copy-count {
+  display: flex;
+  min-width: 0;
+  min-height: 22px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font: 700 12px / 1 var(--ds-font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.deck-copy-count > * {
+  display: flex;
+  min-height: 22px;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px 3px;
+}
+
+.deck-copy-count > b {
+  gap: 4px;
+  color: var(--hud-muted);
+  box-shadow: inset 0 0 0 1px var(--hud-rule);
+}
+
+.deck-copy-count > b[data-changed] {
+  animation: career-count-pop 260ms ease-out;
+}
+
+@keyframes career-count-pop {
+  40% {
+    scale: 1.32;
+  }
+}
+
+.deck-copy-count[data-in-deck] > b {
+  color: var(--hud-ink);
+  background: var(--hud-row);
+  box-shadow: none;
+}
+
+.deck-copy-count[data-full] > b {
+  padding-left: 4px;
+  color: var(--hud-on-accent);
+  background: var(--hud-accent);
+}
+
+.deck-copy-count[data-full] > b::before {
+  width: 16px;
+  height: 16px;
+  background: url("/career-hud/icons/check.webp") center / contain no-repeat;
+  content: "";
+}
+
+:is(.career-editor, .career-deck-view)
+  :is(
+    .deck-preview__label,
+    .deck-stat-label,
+    .deck-count__label,
+    .card-filter-label,
+    .deck-kind-counts > span,
+    .deck-type-breakdown__item > dt
+  ) {
+  color: var(--hud-muted);
+  font: 700 13px / 1.3 var(--ds-font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:is(.career-editor, .career-deck-view) .deck-kind-counts strong {
+  font-size: 14px;
+}
+
+:is(.career-editor, .career-deck-view)
+  :is(.deck-level-curve__column, .deck-type-breakdown__item > dt, .deck-sim__note, .deck-sim__subhead) {
+  font-size: 11px;
+}
+
+:is(.career-editor, .career-deck-view) .deck-level-curve-stat[data-compact="true"] {
+  --tallest-bar: 28px;
+
+  min-width: 150px;
+  max-width: 260px;
+  flex: 1 1 150px;
+}
+
+:is(.career-editor, .career-deck-view) .deck-level-curve-stat[data-compact="true"] .deck-level-curve {
+  position: relative;
+  width: auto;
+  padding-left: 22px;
+}
+
+:is(.career-editor, .career-deck-view) .deck-level-curve-stat[data-compact="true"] .deck-level-curve__column {
+  font-size: 11px;
+}
+
+:is(.career-editor, .career-deck-view) .deck-level-curve__unit {
+  display: none;
+}
+
+:is(.career-editor, .career-deck-view) .deck-level-curve__column:first-child .deck-level-curve__unit {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: block;
+}
+
+:is(.career-editor, .career-deck-view) .deck-grid-card__open > div:first-child {
+  border: 1px solid var(--hud-rule) !important;
+  border-radius: 6px !important;
+}
+
+:is(.career-editor, .career-deck-view) .deck-grid-card__open {
+  border-radius: 6px;
+}
+
+:is(.career-editor, .career-deck-view) .deck-count__value > svg {
+  width: 18px;
+  height: 18px;
+  background: url("/career-hud/icons/check.webp") center / contain no-repeat;
+}
+
+:is(.career-editor, .career-deck-view) .deck-count__value > svg > * {
+  display: none;
+}
+
+.deck-missing-tag {
+  overflow: hidden;
+  padding-top: 4px;
+  color: var(--hud-warn);
+  font: 700 11px / 1.2 var(--ds-font-body);
+  text-align: center;
+}
+
+.deck-list-row__details:has(> .deck-missing-tag) {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.deck-list-row__details > .deck-missing-tag {
+  order: 1;
+  grid-column: 1 / -1;
+  flex-basis: 100%;
+  text-align: left;
+}
+
+.deck-list-row:has(.deck-missing-tag) {
+  padding-block: 4px;
+}

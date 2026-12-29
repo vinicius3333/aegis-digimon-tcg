@@ -6,6 +6,7 @@ import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 import "@/screens/deckCoverPicker.css";
 
 type Params = {
+  title?: string;
   cardIds: readonly string[];
   coverCardId: string | undefined;
   arts: Readonly<Record<string, string[]>>;
@@ -13,13 +14,13 @@ type Params = {
   onClose: () => void;
 };
 
-export function DeckCoverPicker({ cardIds, coverCardId, arts, onChoose, onClose }: Params) {
+export function DeckCoverPicker({ title, cardIds, coverCardId, arts, onChoose, onClose }: Params) {
   const { t } = useTranslation();
   const getCardName = useTranslatedCardName();
   return (
     <Dialog className="deck-cover-picker" labelledBy="deck-cover-picker-title" onClose={onClose}>
       <header className="deck-cover-picker__header">
-        <h2 id="deck-cover-picker-title">{t("deck.changeCover")}</h2>
+        <h2 id="deck-cover-picker-title">{title ?? t("deck.changeCover")}</h2>
         <IconButton variant="ghost" size="sm" label={t("common.close")} onClick={onClose}>
           <Icons.X size={18} />
         </IconButton>

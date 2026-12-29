@@ -1,3 +1,10 @@
+import { createCareerBattleId } from "@aegis/shared/career/createCareerBattleId";
+import { findCareerFoe } from "@aegis/shared/career/findCareerFoe";
+import { CareerSection } from "@/career/CareerSection";
+import { getCareerAvatarColor } from "@/career/getCareerAvatarColor";
+import { getCareerMatchRoute } from "@/career/getCareerMatchRoute";
+import type { CareerLeagueGame } from "@/career/league/CareerLeagueGame";
+import { useCareerMatch } from "@/career/useCareerMatch";
 import type { PrivateSealedGameTicket } from "@aegis/shared/sealed/private/PrivateSealedContracts";
 import { ConnectionSignal } from "@/design/ConnectionSignal";
 import type { ReplayPosition } from "@aegis/shared/replays/practice/ReplayPosition";
@@ -14,6 +21,7 @@ import { hasAccountCapability } from "@aegis/shared/account/hasAccountCapability
 import { highestAccountRole } from "@/account/roles/highestAccountRole";
 import type { TournamentSpectateTarget } from "@/tournaments/TournamentSpectateTarget";
 import { RankedScreen } from "@/ranked/RankedScreen";
+import { homeCareerRecord } from "@/home/homeCareerRecord";
 import { HomeMatchQueue } from "@/home/HomeMatchQueue";
 import { LobbyMode } from "@/screens/LobbyMode";
 import type { MatchBestOf } from "@aegis/shared/matchFormat";
@@ -212,6 +220,14 @@ const RulesScreen = createLazyComponent({
 const StoryScreen = createLazyComponent({
   load: () => import("@/story/StoryScreen"),
   pick: (module) => module.StoryScreen,
+});
+const CareerScreen = createLazyComponent({
+  load: () => import("@/career/CareerScreen"),
+  pick: (module) => module.CareerScreen,
+});
+const CareerLeagueSearch = createLazyComponent({
+  load: () => import("@/career/league/CareerLeagueSearch"),
+  pick: (module) => module.CareerLeagueSearch,
 });
 
 export function isBoardShowcasePath(pathname: string): boolean {
@@ -555,6 +571,7 @@ function LoadedAppShell({ famousDecks }: { famousDecks: readonly DeckListing[] }
   };
 
   const shared = {
+    accountReady: account !== undefined,
     preferencesReady: account !== undefined && preferencesReady,
     player,
     setPlayer,
@@ -575,6 +592,7 @@ function LoadedAppShell({ famousDecks }: { famousDecks: readonly DeckListing[] }
 }
 
 interface ClientProps {
+  accountReady?: boolean;
   decksReady?: boolean;
   saveDeckLanguage?: (deck: DeckListing) => Promise<void>;
   preferencesReady?: boolean;
@@ -602,6 +620,7 @@ export function AegisClient(props: ClientProps) {
 
 function LoadedAegisClient({
   famousDecks,
+  accountReady = true,
   preferencesReady = true,
   player,
   setPlayer,
@@ -676,6 +695,7 @@ function LoadedAegisClient({
   const [spectatedTournamentMatch, setSpectatedTournamentMatch] = useState<TournamentSpectateTarget>();
   const [storyBattleId, setStoryBattleId] = useState<string>();
   const [storyOwnDeck, setStoryOwnDeck] = useState(false);
+  const [careerMatch, setCareerMatch] = useCareerMatch();
   const [replayPractice, setReplayPractice] = useState<{
     position: ReplayPosition;
     opponent: ReplayPracticeOpponent;
@@ -719,6 +739,11 @@ function LoadedAegisClient({
   useEffect(() => {
     if (screen !== "deck") setEditingDeck(null);
   }, [screen]);
+  useEffect(() => {
+    if (screen !== "game") {
+      setCareerMatch(undefined);
+    }
+  }, [screen, setCareerMatch]);
 
   useEffect(() => {
     if (screen !== "ranked" || rankedConfig?.enabled !== false) return;
@@ -833,6 +858,7 @@ function LoadedAegisClient({
     if (mode !== "private_host" && mode !== "private_guest") setPrivateRoom(undefined);
     setStoryBattleId(undefined);
     setStoryOwnDeck(false);
+    setCareerMatch(undefined);
     setReplayPractice(undefined);
     setStartMode(mode);
     setSpectatorFriendId(undefined);
@@ -858,6 +884,7 @@ function LoadedAegisClient({
     setTournamentGame(undefined);
     setSpectatedTournamentMatch(undefined);
     setStoryBattleId(undefined);
+    setCareerMatch(undefined);
     setSpectatorFriendId(undefined);
     setRoomCode(undefined);
     setStartMode("casual");
@@ -877,17 +904,37 @@ function LoadedAegisClient({
     setMatchNumber((current) => current + 1);
   };
 
+  const startCareerBattle = ({ foeId, deckId }: { foeId: string; deckId: string }) => {
+    const format = findCareerFoe(foeId)?.region.format;
+    startMatch("bot", undefined, undefined, undefined, undefined, undefined, format);
+    setCareerMatch({ deckId, foeId });
+    setMatchNumber((current) => current + 1);
+  };
+
+  const startCareerLeagueGame = (game: CareerLeagueGame) => {
+    const mode = game.isPractice ? "bot" : "careerLeague";
+    startMatch(mode, undefined, undefined, undefined, undefined, undefined, game.band);
+    setCareerMatch({ deckId: game.deck.id, leagueGame: game });
+    setMatchNumber((current) => current + 1);
+  };
+
   const availableDecks = useMemo(() => {
     const selectable = selectableDecks({ personalDecks: decks, famousDecks });
     return borrowedDeck ? [borrowedDeck, ...selectable] : selectable;
   }, [borrowedDeck, decks, famousDecks]);
   const ownDeckIds = useMemo(() => new Set(decks.map((deck) => deck.id)), [decks]);
-  const matchDeck = deckById(availableDecks, matchDeckId ?? activeDeckId);
+  const careerLeagueGame = careerMatch?.leagueGame;
+  const matchDeck =
+    screen === "game" && careerMatch ? careerLeagueGame?.deck : deckById(availableDecks, matchDeckId ?? activeDeckId);
   const matchSleeveId = screen === "game" ? matchDeck?.sleeveId : undefined;
   useEffect(() => setDeckSleeveId(matchSleeveId), [matchSleeveId]);
   const matchEggSleeveId = screen === "game" ? matchDeck?.eggSleeveId : undefined;
   useEffect(() => setDeckEggSleeveId(matchEggSleeveId), [matchEggSleeveId]);
   const identityColor: ColorName = colorKey(player.color);
+  const careerPlayer: PlayerIdentity = {
+    ...effectivePlayer,
+    color: getCareerAvatarColor({ accountKey: account?.id ?? effectivePlayer.name }),
+  };
 
   const customBotDeck =
     startMode === "bot" && botDeckId?.startsWith("mine:")
@@ -899,7 +946,12 @@ function LoadedAegisClient({
     !replayPractice &&
     (botDeckId === undefined || botDeckId.startsWith(RANDOM_SET_BOT_DECK_PREFIX));
   const effectiveGameMode =
-    startMode === "bot" || startMode === "ranked" || tournamentGame || privateSealedGame || replayPractice
+    startMode === "bot" ||
+    startMode === "ranked" ||
+    startMode === "careerLeague" ||
+    tournamentGame ||
+    privateSealedGame ||
+    replayPractice
       ? GameMode.AUTOMATIC.value
       : gameMode;
   const joinBestOf = startMode === "ranked" ? rankedBestOf : bestOf;
@@ -910,7 +962,8 @@ function LoadedAegisClient({
       tournamentGameId: tournamentGame?.gameId,
       tournamentGameToken: tournamentGame?.token,
       ...(effectiveGameMode === GameMode.MANUAL.value ? { matchTimer: false } : {}),
-      storyBattleId,
+      storyBattleId: careerMatch?.foeId ? createCareerBattleId({ foeId: careerMatch.foeId }) : storyBattleId,
+      careerDeckId: careerLeagueGame?.isPractice ? undefined : careerMatch?.deckId,
       storyGuestToken: storyBattleId ? getStoryGuestToken() : undefined,
       ...(storyBattleId && storyOwnDeck ? { storyOwnDeck: true } : {}),
       ...(replayPractice && (startMode === "bot" || startMode === "private_host")
@@ -920,16 +973,16 @@ function LoadedAegisClient({
         ? { controlsBothSeats: true }
         : {}),
       gameMode: effectiveGameMode,
-      allowRollback: effectiveGameMode !== GameMode.MANUAL.value && allowRollback,
+      allowRollback: effectiveGameMode !== GameMode.MANUAL.value && !careerMatch && allowRollback,
       ...(startMode === "private_host" && requireGuestApproval ? { requireApproval: true } : {}),
       ...(startMode === "private_host" && spectatorsSeeHands ? { spectatorsSeeHands: true } : {}),
       ...(startMode === "private_host" && spectatorsCanChat ? { spectatorsCanChat: true } : {}),
       ...(startMode === "private_host" && effectiveGameMode !== GameMode.MANUAL.value ? { turnOrder } : {}),
-      bestOf: effectiveGameMode === GameMode.MANUAL.value ? 1 : joinBestOf,
+      bestOf: effectiveGameMode === GameMode.MANUAL.value || careerMatch ? 1 : joinBestOf,
       format: deckFormat,
       displayName: effectivePlayer.name,
       avatarId: effectivePlayer.avatarId ?? undefined,
-      deckId: matchDeck?.id,
+      deckId: careerMatch ? undefined : matchDeck?.id,
       deckName: matchDeck?.name,
       community: matchDeck?.community,
       ...(startMode === "bot" && botSettings?.handicap ? { botHandicap: botSettings.handicap } : {}),
@@ -960,6 +1013,8 @@ function LoadedAegisClient({
       privateSealedGame,
       storyBattleId,
       storyOwnDeck,
+      careerMatch,
+      careerLeagueGame,
       replayPractice,
       startMode,
       effectivePlayer.name,
@@ -1023,6 +1078,22 @@ function LoadedAegisClient({
   );
   const openOwnFeedback = (feedbackId?: number) => navigate({ screen: "myFeedback", feedbackId });
 
+  const musicMenu = (
+    <MusicMenu
+      onOpenSoundSettings={() => navigate({ screen: "settings", settingsSectionId: SOUND_SETTINGS_SECTION_ID })}
+    />
+  );
+  const connectionSignal =
+    account && social.latency ? <ConnectionSignal connected={social.connected} latency={social.latency} /> : undefined;
+  const notificationBell = account ? (
+    <NotificationBell
+      inbox={inbox}
+      onOpenFeedback={openOwnFeedback}
+      onViewAll={() => navigateScreen("notifications")}
+    />
+  ) : undefined;
+  const isCareer = screen === "career" && accountReady;
+
   const refreshDiscordAvatar = async () => {
     const updated = await accountApi.refreshDiscordAvatar();
     if (account) setAccount?.({ ...account, ...updated });
@@ -1044,7 +1115,7 @@ function LoadedAegisClient({
       }}
     >
       <Stage>
-        {screen === "game" ? null : <PixelBackdrop />}
+        {screen === "game" || screen === "career" ? null : <PixelBackdrop />}
         {showNav ? (
           <TopNav
             screen={screen}
@@ -1058,33 +1129,15 @@ function LoadedAegisClient({
             onToggleDark={setDark}
             onOpenTheme={() => setThemeOpen(true)}
             onSendFeedback={() => setBugReportOpen(true)}
-            music={
-              <MusicMenu
-                onOpenSoundSettings={() =>
-                  navigate({ screen: "settings", settingsSectionId: SOUND_SETTINGS_SECTION_ID })
-                }
-              />
-            }
-            connection={
-              account && social.latency ? (
-                <ConnectionSignal connected={social.connected} latency={social.latency} />
-              ) : undefined
-            }
+            music={musicMenu}
+            connection={connectionSignal}
             friends={account ? <FriendsDrawerButton /> : undefined}
-            notifications={
-              account ? (
-                <NotificationBell
-                  inbox={inbox}
-                  onOpenFeedback={openOwnFeedback}
-                  onViewAll={() => navigateScreen("notifications")}
-                />
-              ) : undefined
-            }
+            notifications={notificationBell}
           />
         ) : null}
 
         <div
-          id="aegis-main"
+          id={isCareer ? undefined : "aegis-main"}
           className={`aegis-screen-region${showNav ? " aegis-screen-region--nav" : ""}${screen === "replays" ? " aegis-screen-region--replays" : ""}${screen === "settings" && route.profile ? " aegis-screen-region--profile" : ""}`}
           tabIndex={-1}
         >
@@ -1093,6 +1146,7 @@ function LoadedAegisClient({
               {screen === "home" && (
                 <Home
                   accountId={account?.id}
+                  accountReady={accountReady}
                   decks={decks}
                   activeDeck={matchDeck}
                   activeDeckId={activeDeckId}
@@ -1115,6 +1169,10 @@ function LoadedAegisClient({
                   onOpenTournaments={() => navigate({ screen: "tournaments", tournament: { kind: "catalog" } })}
                   onCreateTournament={() => navigate({ screen: "tournaments", tournament: { kind: "create" } })}
                   onOpenBooster={() => navigateScreen("booster")}
+                  onOpenCareer={() => navigateScreen("career")}
+                  onOpenCareerBoosters={() =>
+                    navigate({ screen: "career", career: { section: CareerSection.BOOSTERS.value } })
+                  }
                   onOpenBugForum={() => navigateScreen("bugForum")}
                   onOpenBugReport={(forumReportId) => navigate({ screen: "bugForum", forumReportId })}
                   onEditDeck={(deck) => {
@@ -1207,6 +1265,26 @@ function LoadedAegisClient({
                     setStoryBattleId(battleId);
                     setStoryOwnDeck(deckId !== undefined);
                   }}
+                />
+              )}
+              {screen === "career" && !accountReady ? <ScreenFallback /> : null}
+              {isCareer && (
+                <CareerScreen
+                  key={account?.id ?? "guest"}
+                  route={route.career ?? { section: CareerSection.CITY.value }}
+                  signedIn={!!account}
+                  site={{
+                    player: careerPlayer,
+                    connection: social.latency ? { connected: social.connected, latency: social.latency } : undefined,
+                    inbox: account ? inbox : undefined,
+                    onOpenFeedback: openOwnFeedback,
+                  }}
+                  accountDecks={decks}
+                  onExit={() => navigateScreen("home")}
+                  onNavigate={(career) => navigate({ screen: "career", career })}
+                  onSignIn={() => navigateScreen("login")}
+                  onFight={startCareerBattle}
+                  onLeagueGame={startCareerLeagueGame}
                 />
               )}
               {screen === "lobby" && (
@@ -1574,8 +1652,32 @@ function LoadedAegisClient({
                   onLeaveForfeitsChange={setLeaveForfeitsMatch}
                   onStartLesson={startLesson}
                   onResumeMatch={account ? resumeMatchFromAnotherDevice : undefined}
+                  onContinue={
+                    careerMatch
+                      ? (matchLogId) =>
+                          navigate({
+                            screen: "career",
+                            career: getCareerMatchRoute({ match: careerMatch, matchLogId }),
+                          })
+                      : undefined
+                  }
+                  queueStatus={
+                    careerLeagueGame ? (
+                      <Suspense fallback={null}>
+                        <CareerLeagueSearch
+                          game={careerLeagueGame}
+                          player={careerPlayer}
+                          onPlay={startCareerLeagueGame}
+                        />
+                      </Suspense>
+                    ) : undefined
+                  }
                   onExit={(next) => {
                     setSeriesGame(undefined);
+                    if (careerMatch) {
+                      navigate({ screen: "career", career: getCareerMatchRoute({ match: careerMatch }) });
+                      return;
+                    }
                     if (spectatedTournamentMatch) {
                       setSpectatedTournamentMatch(undefined);
                       navigate({
@@ -1642,6 +1744,10 @@ function LoadedAegisClient({
                       navigateScreen("lobby");
                       return;
                     }
+                    if (roomStartMode === "careerLeague") {
+                      navigate({ screen: "career", career: { section: CareerSection.LEAGUE.value } });
+                      return;
+                    }
                     if (roomStartMode) {
                       setStartMode(roomStartMode);
                       setDeckFormat(roomFormat ?? deckFormat);
@@ -1668,7 +1774,10 @@ function LoadedAegisClient({
             onSignOut={
               account
                 ? () => {
-                    void accountApi.logout().then(() => location.reload());
+                    void accountApi.logout().then(() => {
+                      homeCareerRecord.clear();
+                      location.reload();
+                    });
                   }
                 : undefined
             }

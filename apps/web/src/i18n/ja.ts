@@ -17,6 +17,8 @@ import { tournamentDetailJa } from "@/i18n/tournamentDetail.ja";
 import { tournamentSpectatorsJa } from "@/i18n/tournamentSpectators.ja";
 import { publicReplaysJa } from "@/i18n/publicReplays.ja";
 import { replayAnnotationsJa } from "@/i18n/replayAnnotations.ja";
+import { packOpeningJa } from "@/i18n/packOpening.ja";
+import { careerJa } from "@/i18n/career.ja";
 import { achievementsJa } from "@/i18n/achievements.ja";
 import { publicProfileJa } from "@/i18n/publicProfile.ja";
 import { rankedJa } from "@/i18n/ranked.ja";
@@ -1355,6 +1357,9 @@ const interfaceMessages = {
   "game.accountRequired": "この対戦に参加するにはログインしてください。",
   "game.alreadyInMatch":
     "このアカウントはすでに別の対戦に参加しています。ここで再開するか、先にその対戦を終えてください。接続が切れた対戦は、1分以内にアカウントを解放します。",
+  "game.alreadySearchingTitle": "すでに対戦相手を検索中です",
+  "game.alreadySearching":
+    "別のタブまたはデバイスで検索をキャンセルしてから、もう一度お試しください。すでに閉じた場合は、1分ほどお待ちください。",
   "game.rankedSearchActive": "このアカウントはランクマッチを検索中です。検索をキャンセルしてから再試行してください。",
   "game.matchmakingCooldown": "前回の対戦を降参せずに離脱したため、マッチング待機時間が発生しています。",
   "game.joinRefused": "サーバーが参加を受け付けませんでした。ロビーに戻って再試行してください。",
@@ -3343,6 +3348,8 @@ const interfaceMessages = {
   ...tournamentSpectatorsJa,
   ...publicReplaysJa,
   ...replayAnnotationsJa,
+  ...packOpeningJa,
+  ...careerJa,
   ...tournamentCircuitsJa,
   ...tournamentOfficialRequestJa,
   ...matchQueueJa,

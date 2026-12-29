@@ -27,8 +27,8 @@ import { AccountRoleTooltip } from "@/account/roles/AccountRoleTooltip";
 import type { AccountRoleDefinition } from "@/account/roles/highestAccountRole";
 import { BrowserSupportNotice } from "./BrowserSupportNotice";
 import { useFullscreen } from "@/game/screen/hooks/useFullscreen";
-import type { TranslationKey } from "@/i18n/translationTypes";
 import { SCREEN_PATHS } from "@/routes";
+import { ThemeToggle } from "@/design/ThemeToggle";
 
 /** The lightweight identity carried across screens (name + accent color). */
 export interface PlayerIdentity {
@@ -49,6 +49,7 @@ export type Screen =
   | "login"
   | "lobby"
   | "story"
+  | "career"
   | "learn"
   | "rules"
   | "watch"
@@ -426,6 +427,7 @@ export function Avatar({
   ring,
   avatarId,
   avatarUrl,
+  style,
 }: {
   name: string;
   color?: string;
@@ -433,6 +435,7 @@ export function Avatar({
   ring?: boolean;
   avatarId?: DigimonWorldAvatarId | null;
   avatarUrl?: string | null;
+  style?: CSSProperties;
 }) {
   const c = COLORS[colorKey(color)];
   const initials = (name || "?")
@@ -470,6 +473,7 @@ export function Avatar({
         fontWeight: 800,
         fontSize: size * 0.4,
         boxShadow: ring ? `0 0 0 2px var(--ds-paper), 0 0 0 4px ${c.base}` : undefined,
+        ...style,
       }}
     >
       {imageUrl ? (
@@ -637,9 +641,10 @@ export function TopNav({
     playSound("nav");
     onNav(s);
   };
-  const entries: Record<"home" | "lobby" | "tournaments" | "deck" | "collection" | "community", NavEntry> = {
+  const entries: Record<"home" | "lobby" | "career" | "tournaments" | "deck" | "collection" | "community", NavEntry> = {
     home: { key: "home", label: t("nav.home"), icon: Icons.House },
     lobby: { key: "lobby", label: t("nav.play"), icon: Icons.Swords },
+    career: { key: "career", label: t("career.nav"), icon: Icons.Map },
     tournaments: { key: "tournaments", label: t("nav.tournaments"), icon: Icons.Trophy },
     deck: { key: "deck", label: t("nav.decks"), icon: Icons.Cards },
     collection: { key: "collection", label: t("nav.collection"), icon: Icons.BookOpen },
@@ -648,6 +653,7 @@ export function TopNav({
   const wideItems = [
     entries.home,
     entries.lobby,
+    entries.career,
     entries.tournaments,
     entries.deck,
     entries.collection,
@@ -660,18 +666,9 @@ export function TopNav({
       <span>{t("nav.signIn")}</span>
     </button>
   );
-  const themeLabel = getThemeToggleLabel({ palette: Boolean(onOpenTheme), dark: Boolean(dark) });
   const themeToggle =
     onOpenTheme || onToggleDark ? (
-      <button
-        className="aegis-icon-button aegis-theme-toggle"
-        onClick={() => (onOpenTheme ? onOpenTheme() : onToggleDark?.(!dark))}
-        aria-haspopup={onOpenTheme ? "dialog" : undefined}
-        aria-label={t(themeLabel)}
-        title={t(themeLabel)}
-      >
-        {dark ? <Icons.Sun size={18} /> : <Icons.Moon size={18} />}
-      </button>
+      <ThemeToggle dark={Boolean(dark)} onToggleDark={onToggleDark} onOpenTheme={onOpenTheme} />
     ) : null;
 
   const fullscreen = useFullscreen();
@@ -790,16 +787,4 @@ export function TopNav({
       </nav>
     </>
   );
-}
-
-type ThemeToggleLabelParams = { palette: boolean; dark: boolean };
-
-function getThemeToggleLabel({ palette, dark }: ThemeToggleLabelParams): TranslationKey {
-  if (palette) {
-    return "redesign.shell.theme.title";
-  }
-  if (dark) {
-    return "redesign.shell.theme.useLight";
-  }
-  return "redesign.shell.theme.useDark";
 }

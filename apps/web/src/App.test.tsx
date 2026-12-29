@@ -67,12 +67,14 @@ describe("game reload routing", () => {
 });
 
 describe("responsive application state", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     localStorage.clear();
     localStorage.setItem("aegis:player", JSON.stringify({ name: "Resize Tamer", color: "Blue", shards: 0 }));
     HTMLCanvasElement.prototype.getContext = () => null;
     setViewportWidth(1200);
-  });
+    await import("@/screens/Lobby");
+    await import("@/screens/DeckBuilder");
+  }, 30_000);
 
   afterEach(() => cleanup());
 

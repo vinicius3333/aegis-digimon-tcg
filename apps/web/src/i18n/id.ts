@@ -17,6 +17,8 @@ import { tournamentDetailId } from "@/i18n/tournamentDetail.id";
 import { tournamentSpectatorsId } from "@/i18n/tournamentSpectators.id";
 import { publicReplaysId } from "@/i18n/publicReplays.id";
 import { replayAnnotationsId } from "@/i18n/replayAnnotations.id";
+import { packOpeningId } from "@/i18n/packOpening.id";
+import { careerId } from "@/i18n/career.id";
 import { achievementsId } from "@/i18n/achievements.id";
 import { publicProfileId } from "@/i18n/publicProfile.id";
 import { rankedId } from "@/i18n/ranked.id";
@@ -1360,6 +1362,9 @@ const interfaceMessages = {
   "game.accountRequired": "Masuk ke akun Anda untuk bergabung ke pertandingan ini.",
   "game.alreadyInMatch":
     "Akun Anda sudah ada di pertandingan lain. Lanjutkan di sini atau selesaikan dulu. Pertandingan yang kehilangan koneksi membebaskan akun Anda dalam satu menit.",
+  "game.alreadySearchingTitle": "Anda sudah mencari pertandingan",
+  "game.alreadySearching":
+    "Batalkan pencarian di tab atau perangkat lain, lalu coba lagi. Jika sudah ditutup, tunggu satu menit.",
   "game.rankedSearchActive": "Akun Anda sedang mencari pertandingan ranked. Batalkan pencarian itu, lalu coba lagi.",
   "game.matchmakingCooldown":
     "Akun Anda sedang terkena cooldown matchmaking karena meninggalkan pertandingan sebelumnya tanpa menyerah.",
@@ -3374,6 +3379,8 @@ const interfaceMessages = {
   ...tournamentSpectatorsId,
   ...publicReplaysId,
   ...replayAnnotationsId,
+  ...packOpeningId,
+  ...careerId,
   ...tournamentCircuitsId,
   ...tournamentOfficialRequestId,
   ...matchQueueId,

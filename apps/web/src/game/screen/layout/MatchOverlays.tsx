@@ -195,6 +195,7 @@ export function MatchOverlays({
         friendMatchId?: string;
         chat?: PostGameChat;
         onContinueVsBot?: () => void;
+        onContinue?: () => void;
         practice?: boolean;
       })
     | undefined;

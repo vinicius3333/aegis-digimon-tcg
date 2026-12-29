@@ -2,6 +2,7 @@ import { useState } from "react";
 import { cardImageUrls } from "@aegis/shared/cards/images";
 import { CardFinish } from "@/design/webglCard/CardFinish";
 import { getCardFinish } from "@/design/webglCard/getCardFinish";
+import { useTranslation } from "@/i18n/useTranslation";
 import type { PackCard } from "@aegis/shared/packOpening/PackCard";
 
 type Props = {
@@ -12,6 +13,7 @@ type Props = {
 };
 
 export function PackResultCard({ card, index, foilEnabled, onInspect }: Props) {
+  const { t } = useTranslation();
   const [imageIndex, setImageIndex] = useState(0);
   const candidates = cardImageUrls(card.cardId, card.artId);
   const urls = card.artId ? candidates.slice(0, 2) : candidates;
@@ -24,7 +26,10 @@ export function PackResultCard({ card, index, foilEnabled, onInspect }: Props) {
       data-art-id={card.artId ?? card.cardId}
       data-foil={!foilEnabled || finish.value === CardFinish.NONE.value ? undefined : finish.value}
       onClick={() => onInspect(index)}
-      aria-label={`Zoom ${card.nameEn}${card.artId ? " AA" : ""}, card ${index + 1}`}
+      aria-label={t("packOpening.zoomCard", {
+        name: `${card.nameEn}${card.artId ? " AA" : ""}`,
+        number: index + 1,
+      })}
     >
       <span className="pack-result-card__art">
         {urls[imageIndex] ? (

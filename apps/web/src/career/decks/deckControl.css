@@ -1,0 +1,91 @@
+.career-window.career-deck-control {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 7px 10px;
+}
+
+.career-deck-control > .career-card-face {
+  box-shadow: var(--hud-card-shadow);
+}
+
+.career-deck-control > div {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.career-deck-control small {
+  color: var(--hud-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.career-deck-control strong {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.career-deck-control > p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  grid-column: 1 / -1;
+  color: var(--hud-warn);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.career-deck-menu h3 {
+  padding: 8px 8px 2px;
+  color: var(--hud-muted);
+  font: 700 14px / 1.3 var(--ds-font-body);
+}
+
+.career-deck-menu .career-card-face {
+  width: 40px;
+  flex: none;
+  box-shadow: var(--hud-card-shadow);
+}
+
+.aegis-dialog.career-deck-menu {
+  display: flex;
+  overflow: hidden;
+  max-height: calc(var(--hud-screen, 100dvh) - 24px);
+  flex-direction: column;
+  padding-bottom: 12px;
+}
+
+.aegis-dialog.career-deck-menu > div {
+  max-height: none;
+  min-height: 0;
+  margin-bottom: 0;
+  padding-bottom: 6px;
+}
+
+.career-deck-menu > :is(header, footer) {
+  flex: none;
+}
+
+.career-deck-menu > footer {
+  display: flex;
+  min-height: 56px;
+  align-items: end;
+  gap: 8px;
+  border-top: 1px solid var(--hud-rule);
+}
+
+.career-deck-menu > footer > .career-button {
+  width: auto;
+  min-height: 44px;
+  flex: 1 1 auto;
+  padding-inline: 10px;
+}

@@ -41,6 +41,7 @@ it.each(boosterProducts.filter((product) => !product.unavailableReason))(
       rarity: ResultRarityFilter.ALL.value,
       sort: ResultSort.PACK_ORDER.value,
       grouping: ResultGrouping.PACK.value,
+      t: (key) => key,
     });
     expect(groups).toHaveLength(BOOSTER_BOX_PACK_COUNT);
     expect(groups.map((group) => group.entries.map((entry) => entry.card))).toEqual(packs);

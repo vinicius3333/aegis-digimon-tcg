@@ -9,6 +9,13 @@ import { motionPreferenceSelectors } from "./dev/motionPreferenceSelectors";
 import { MOTION_ATTRIBUTE } from "./src/design/motion/motionAttribute";
 import { MotionMode } from "./src/design/motion/MotionMode";
 
+const careerUiTests = [
+  "src/career/**/*.test.tsx",
+  "src/home/HomeCareerCard.test.tsx",
+  "src/home/useHomeCareer.test.tsx",
+  "src/screens/LobbyCareerCard.test.tsx",
+];
+
 const requestedTestMaxThreads = Number(process.env.TEST_MAX_THREADS ?? 4);
 const testMaxThreads =
   Number.isInteger(requestedTestMaxThreads) && requestedTestMaxThreads > 0 ? requestedTestMaxThreads : 4;
@@ -82,6 +89,7 @@ export default defineConfig({
       { extends: true, test: { name: "sealed-ui", include: ["src/sealed/**/*.test.tsx"], environment: "jsdom" } },
       { extends: true, test: { name: "deck-sync", include: ["src/App.deckDeletion.test.tsx"], environment: "jsdom" } },
       { extends: true, test: { name: "ranked-ui", include: ["src/ranked/**/*.test.tsx"], environment: "jsdom" } },
+      { extends: true, test: { name: "career-ui", include: careerUiTests, environment: "jsdom" } },
       {
         extends: true,
         test: { name: "achievements-ui", include: ["src/achievements/**/*.test.tsx"], environment: "jsdom" },
@@ -208,6 +216,7 @@ export default defineConfig({
             "e2e/**",
             "src/sealed/**/*.test.tsx",
             "src/ranked/**/*.test.tsx",
+            ...careerUiTests,
             "src/achievements/**/*.test.tsx",
             "src/bot/personas/**/*.test.tsx",
             "src/design/motion/**/*.test.ts",

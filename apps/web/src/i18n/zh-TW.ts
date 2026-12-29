@@ -17,6 +17,8 @@ import { tournamentDetailZhTW } from "@/i18n/tournamentDetail.zh-TW";
 import { tournamentSpectatorsZhTW } from "@/i18n/tournamentSpectators.zh-TW";
 import { publicReplaysZhTW } from "@/i18n/publicReplays.zh-TW";
 import { replayAnnotationsZhTW } from "@/i18n/replayAnnotations.zh-TW";
+import { packOpeningZhTW } from "@/i18n/packOpening.zh-TW";
+import { careerZhTW } from "@/i18n/career.zh-TW";
 import { achievementsZhTw } from "@/i18n/achievements.zh-TW";
 import { publicProfileZhTw } from "@/i18n/publicProfile.zh-TW";
 import { rankedZhTw } from "@/i18n/ranked.zh-TW";
@@ -1303,6 +1305,8 @@ const interfaceMessages = {
   "game.accountRequired": "請登入後加入這場對戰。",
   "game.alreadyInMatch":
     "你的帳號已在另一場對戰中。請在此繼續對戰，或先結束那場對戰。連線中斷的對戰會在一分鐘內釋放你的帳號。",
+  "game.alreadySearchingTitle": "你已在搜尋對戰",
+  "game.alreadySearching": "請在另一個分頁或裝置上取消搜尋，然後重試。如果已經關閉，請等待一分鐘。",
   "game.rankedSearchActive": "你的帳號正在搜尋排位對戰。請取消搜尋後重試。",
   "game.matchmakingCooldown": "由於上一場對局未投降即離開，你目前處於配對冷卻中。",
   "game.joinRefused": "伺服器沒有接受這次加入。請返回大廳後重試。",
@@ -3233,6 +3237,8 @@ const interfaceMessages = {
   ...tournamentSpectatorsZhTW,
   ...publicReplaysZhTW,
   ...replayAnnotationsZhTW,
+  ...packOpeningZhTW,
+  ...careerZhTW,
   ...tournamentCircuitsZhTW,
   ...tournamentOfficialRequestZhTW,
   ...matchQueueZhTW,

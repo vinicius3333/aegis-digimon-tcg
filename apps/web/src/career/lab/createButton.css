@@ -1,0 +1,48 @@
+.career-create-actions {
+  min-width: 0;
+  container: craft / inline-size;
+}
+
+.career-create-actions > .career-button {
+  min-width: 0;
+  padding-inline: 8px;
+}
+
+.career-card-menu .career-create-actions:has(> .career-stepper) {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+}
+
+.career-card-menu .career-create-actions > .career-stepper {
+  justify-content: space-between;
+}
+
+@container craft (max-width: 340px) {
+  .career-create-actions > .career-button[data-main] {
+    gap: 4px;
+    font-size: 15px;
+    padding-inline: 6px;
+  }
+
+  .career-create-actions .career-button__value {
+    font-size: 14px;
+  }
+}
+
+@container craft (max-width: 290px) {
+  .career-create-actions > .career-button[data-main] {
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .career-create-actions .career-button__value > .career-hud-icon {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@container career (min-width: 641px) and (max-height: 500px) {
+  .career-desk__window > .career-create-actions:has(> .career-stepper) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}

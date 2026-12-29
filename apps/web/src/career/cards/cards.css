@@ -1,0 +1,199 @@
+.career-window.career-cards {
+  display: grid;
+  grid-template-areas:
+    "tabs"
+    "top"
+    "album";
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px;
+}
+
+.career-cards > .career-tabs {
+  grid-area: tabs;
+}
+
+.career-cards__top {
+  display: flex;
+  min-width: 0;
+  grid-area: top;
+  align-items: center;
+  gap: 8px;
+}
+
+.career-cards__owned {
+  display: grid;
+  max-width: 220px;
+  flex: 1;
+  gap: 4px;
+}
+
+.career-cards__owned > .career-amount {
+  font-weight: 700;
+}
+
+.career-cards__owned > .career-progress {
+  width: 100%;
+  height: 6px;
+}
+
+.career-cards__top > .career-search-field {
+  margin-left: auto;
+}
+
+.career-cards__top > .career-search-field[data-open] {
+  flex: 1;
+}
+
+.career-cards__top:has(> .career-search-field[data-open]) > .career-cards__owned {
+  flex: none;
+}
+
+.career-cards__filters {
+  display: none;
+}
+
+.career-cards__album {
+  overflow-y: auto;
+  min-height: 0;
+  grid-area: album;
+  padding: 10px;
+  border-radius: var(--hud-radius-small);
+  background: var(--hud-inner);
+  box-shadow: var(--hud-well);
+  scrollbar-color: var(--hud-muted) transparent;
+  scrollbar-width: thin;
+}
+
+.career-cards__album > p {
+  padding: 48px 12px;
+  text-align: center;
+}
+
+.career-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+  gap: 16px;
+}
+
+.career-card-grid button {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.career-card-grid .career-card-face {
+  box-shadow: var(--hud-card-shadow);
+}
+
+.career-card-grid button:focus-visible {
+  outline: none;
+}
+
+.career-card-grid button:focus-visible .career-card-face {
+  box-shadow: 0 0 0 3px var(--hud-bright);
+}
+
+@media (hover: hover) {
+  .career-card-grid button:hover .career-card-face {
+    box-shadow: 0 0 0 3px var(--hud-bright);
+  }
+}
+
+.career-card-grid button[data-missing] .career-card-face {
+  opacity: 0.36;
+  filter: grayscale(1);
+}
+
+.career-card-grid__count {
+  display: block;
+  width: fit-content;
+  margin: 5px auto 0;
+  padding: 1px 9px;
+  color: var(--hud-ink);
+  font: 700 12.5px / 1.3 var(--ds-font-body);
+  border-radius: var(--hud-radius-small);
+  background: var(--hud-row);
+}
+
+.career-card-grid__more {
+  height: 1px;
+  grid-column: 1 / -1;
+}
+
+@container career (max-width: 900px) or (max-height: 560px) {
+  .career-card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 14px 12px;
+  }
+}
+
+@container career (min-width: 601px) {
+  .career-window.career-cards {
+    grid-template-areas:
+      "tabs top"
+      "album album";
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .career-window.career-cards > .career-tabs {
+    grid-area: 1 / 1 / 2 / -1;
+    padding-right: calc(50% + 16px);
+  }
+
+  .career-window.career-cards > .career-cards__top {
+    z-index: 1;
+    margin-bottom: 6px;
+  }
+}
+
+@container career (min-width: 901px) and (min-height: 501px) {
+  .career-window.career-cards {
+    grid-template-areas:
+      "tabs top"
+      "filters filters"
+      "album album";
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+
+  .career-cards__filters {
+    display: grid;
+    grid-area: filters;
+    grid-template-columns: 180px minmax(0, 330px) minmax(0, 1fr);
+    align-items: center;
+    gap: 18px;
+  }
+
+  .career-window .career-cards__filters > .career-card-colors {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .career-cards .career-filter-button {
+    display: none;
+  }
+}
+
+@container career (max-width: 380px) {
+  .career-cards__top:has(> .career-search-field[data-open]) {
+    flex-wrap: wrap;
+  }
+
+  .career-cards__top:has(> .career-search-field[data-open]) > .career-cards__owned {
+    flex: 1;
+  }
+
+  .career-cards__top > .career-search-field[data-open] {
+    flex: 1 0 100%;
+    order: 1;
+  }
+}

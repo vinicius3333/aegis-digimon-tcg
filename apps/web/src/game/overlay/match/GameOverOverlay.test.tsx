@@ -90,6 +90,27 @@ describe("continuing against a bot", () => {
 });
 
 describe("leaving the result", () => {
+  it("offers only the way back to the career when the match belongs to one", () => {
+    const onContinue = vi.fn<() => void>();
+    render(
+      <I18nProvider>
+        <GameOverOverlay
+          result="win"
+          reason="security"
+          stats={[]}
+          onMenu={() => {}}
+          onRematch={() => {}}
+          onContinue={onContinue}
+        />
+      </I18nProvider>,
+    );
+
+    expect(screen.queryByRole("button", { name: "Find rematch" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Main menu" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(onContinue).toHaveBeenCalledOnce();
+  });
+
   it("does not focus the find-rematch button, so a stray key press cannot queue another match", () => {
     render(
       <I18nProvider>

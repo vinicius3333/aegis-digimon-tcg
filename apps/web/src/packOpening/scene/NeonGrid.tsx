@@ -33,7 +33,10 @@ const FRAGMENT_SHADER = `
     float distanceFade = 1.0 - smoothstep(4.0, 22.0, length(vWorld.xz - vec2(0.0, 2.0)));
     float pulse = 0.55 + 0.45 * sin(uTime * 2.0 - length(vWorld.xz) * 0.8) * uEnergy;
     float alpha = line * distanceFade * (0.08 + pulse * 0.12);
-    gl_FragColor = vec4(uColor * (1.2 + uEnergy * 1.6), clamp(alpha, 0.0, 1.0));
+    vec2 fromPack = vWorld.xz - vec2(0.0, 1.8);
+    float pool = exp(-dot(fromPack, fromPack) * 0.2) * (0.11 + uEnergy * 0.06);
+    vec3 light = uColor * (1.2 + uEnergy * 0.7) * clamp(alpha, 0.0, 1.0) + vec3(0.42, 0.56, 1.0) * pool;
+    gl_FragColor = vec4(light, 1.0);
   }
 `;
 

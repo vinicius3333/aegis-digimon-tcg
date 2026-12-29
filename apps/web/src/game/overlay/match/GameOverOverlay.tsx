@@ -135,6 +135,7 @@ export function GameOverOverlay({
   friendMatchId,
   chat,
   onContinueVsBot,
+  onContinue,
   practice = false,
 }: ReplaySaveProps & {
   spectatorResult?: string;
@@ -160,6 +161,7 @@ export function GameOverOverlay({
   chat?: PostGameChat;
   /** The opponent left for good, so the viewer may keep playing this board against a bot. */
   onContinueVsBot?: () => void;
+  onContinue?: () => void;
   /** The game that just ended was unrated practice against a bot. */
   practice?: boolean;
 }) {
@@ -304,7 +306,14 @@ export function GameOverOverlay({
             </Button>
           </div>
         ) : null}
-        {keepsMatchOpen ? null : (
+        {onContinue ? (
+          <div className="game-actions-row">
+            <Button full autoFocus onClick={onContinue}>
+              {t("career.result.continue")}
+            </Button>
+          </div>
+        ) : null}
+        {keepsMatchOpen || onContinue ? null : (
           <div className="game-actions-row">
             {offersSameBotDeck ? (
               <Button full icon={Icons.Swords} onClick={onRematchSameBotDeck}>

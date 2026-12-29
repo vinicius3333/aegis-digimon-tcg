@@ -17,6 +17,8 @@ import { tournamentDetailDe } from "@/i18n/tournamentDetail.de";
 import { tournamentSpectatorsDe } from "@/i18n/tournamentSpectators.de";
 import { publicReplaysDe } from "@/i18n/publicReplays.de";
 import { replayAnnotationsDe } from "@/i18n/replayAnnotations.de";
+import { packOpeningDe } from "@/i18n/packOpening.de";
+import { careerDe } from "@/i18n/career.de";
 import { achievementsDe } from "@/i18n/achievements.de";
 import { publicProfileDe } from "@/i18n/publicProfile.de";
 import { rankedDe } from "@/i18n/ranked.de";
@@ -1395,6 +1397,9 @@ const interfaceMessages = {
   "game.accountRequired": "Melden Sie sich an, um dieser Partie beizutreten.",
   "game.alreadyInMatch":
     "Ihr Konto ist bereits in einer anderen Partie. Setzen Sie sie hier fort oder beenden Sie sie zuerst. Eine Partie mit unterbrochener Verbindung gibt Ihr Konto innerhalb einer Minute frei.",
+  "game.alreadySearchingTitle": "Sie suchen bereits eine Partie",
+  "game.alreadySearching":
+    "Brechen Sie die Suche im anderen Tab oder auf dem anderen Gerät ab und versuchen Sie es erneut. Falls Sie den Tab geschlossen haben, warten Sie eine Minute.",
   "game.rankedSearchActive":
     "Ihr Konto sucht gerade eine Ranglistenpartie. Brechen Sie diese Suche ab und versuchen Sie es erneut.",
   "game.matchmakingCooldown":
@@ -3441,6 +3446,8 @@ const interfaceMessages = {
   ...tournamentSpectatorsDe,
   ...publicReplaysDe,
   ...replayAnnotationsDe,
+  ...packOpeningDe,
+  ...careerDe,
   ...tournamentCircuitsDe,
   ...tournamentOfficialRequestDe,
   ...matchQueueDe,

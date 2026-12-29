@@ -98,6 +98,19 @@ describe("room-scoped deployment affinity", () => {
     await expect(client.joinOrCreate({ ...OPTIONS, betaBattleMode: true })).resolves.toBe(betaRoom);
     expect(greenJoin).toHaveBeenCalledWith("aegis_beta", expect.objectContaining({ betaBattleMode: true }));
   });
+  it("routes even an older career deck to the single Standard league queue", async () => {
+    const greenJoin = vi.fn(async () => room("league-room"));
+    const client = router({
+      manifest: { version: 1, active: { slot: "green", revision: "new" }, draining: [] },
+      blue: clientPort(),
+      green: clientPort({ joinOrCreate: greenJoin }),
+    });
+    await client.joinOrCreate({ ...OPTIONS, careerLeague: true, careerDeckId: "deck-1", format: "BT5" });
+    expect(greenJoin).toHaveBeenCalledWith(
+      "aegis_career_league",
+      expect.objectContaining({ careerDeckId: "deck-1", format: "standard", unlimited: false, bestOf: 1 }),
+    );
+  });
   it("issue #5202: routes Unlimited to its own queue and rejects ranked or beta combinations", async () => {
     const unlimitedRoom = room("unlimited-room");
     const greenJoin = vi.fn(async () => unlimitedRoom);
@@ -443,6 +456,27 @@ describe("room-scoped deployment affinity", () => {
 
     await expect(client.joinOrCreate(OPTIONS)).resolves.toBe(newRoom);
     expect(connectionSlot(newRoom)).toBe("green");
+  });
+
+  it("finds a live match on the draining slot when the active slot cannot answer", async () => {
+    const fetcher = vi.fn<typeof fetch>(async (input) =>
+      String(input).includes("/blue/")
+        ? new Response(JSON.stringify({ roomId: "old-room", seat: 1 }))
+        : new Response("{}", { status: 503 }),
+    );
+    const getRouter = (draining: DeploymentManifest["draining"]) =>
+      new AegisConnectionRouter({
+        loadManifest: async () => ({ version: 1, active: { slot: "green", revision: "new" }, draining }),
+        endpointForSlot: (slot) => ({ http: `https://example.test/${slot}`, websocket: `wss://example.test/${slot}` }),
+        createClient: () => clientPort(),
+        fetcher,
+      });
+
+    await expect(getRouter([{ slot: "blue", revision: "old" }]).findActiveMatch()).resolves.toMatchObject({
+      roomId: "old-room",
+      slot: "blue",
+    });
+    await expect(getRouter([]).findActiveMatch()).rejects.toThrow("Active match lookup failed (503)");
   });
 
   it("reconnects through the room's original slot after active changes", async () => {

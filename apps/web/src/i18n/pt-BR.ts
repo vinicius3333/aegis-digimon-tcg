@@ -17,6 +17,8 @@ import { tournamentDetailPtBR } from "@/i18n/tournamentDetail.pt-BR";
 import { tournamentSpectatorsPtBR } from "@/i18n/tournamentSpectators.pt-BR";
 import { publicReplaysPtBR } from "@/i18n/publicReplays.pt-BR";
 import { replayAnnotationsPtBR } from "@/i18n/replayAnnotations.pt-BR";
+import { packOpeningPtBR } from "@/i18n/packOpening.pt-BR";
+import { careerPtBR } from "@/i18n/career.pt-BR";
 import { achievementsPt } from "@/i18n/achievements.pt-BR";
 import { publicProfilePt } from "@/i18n/publicProfile.pt-BR";
 import { rankedPt } from "@/i18n/ranked.pt-BR";
@@ -1094,6 +1096,9 @@ export const ptBR: Record<keyof typeof en, string> = {
   "game.accountRequired": "Entre na sua conta para participar desta partida.",
   "game.alreadyInMatch":
     "Sua conta já está em outra partida. Retome-a aqui ou termine-a antes. Uma partida que perdeu a conexão libera sua conta em até um minuto.",
+  "game.alreadySearchingTitle": "Você já está procurando uma partida",
+  "game.alreadySearching":
+    "Cancele a busca na outra aba ou no outro aparelho e tente novamente. Se você já fechou, espere um minuto.",
   "game.rankedSearchActive": "Sua conta está procurando uma partida ranqueada. Cancele essa busca e tente novamente.",
   "game.matchmakingCooldown": "Você está em espera de pareamento por abandonar uma partida anterior sem se render.",
   "game.joinRefused": "O servidor não aceitou a entrada. Volte ao lobby e tente novamente.",
@@ -2549,6 +2554,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   ...tournamentSpectatorsPtBR,
   ...publicReplaysPtBR,
   ...replayAnnotationsPtBR,
+  ...packOpeningPtBR,
+  ...careerPtBR,
   ...tournamentCircuitsPtBR,
   ...tournamentOfficialRequestPtBR,
   ...matchQueuePtBR,

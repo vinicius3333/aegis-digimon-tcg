@@ -13,6 +13,7 @@ import type { RemoteAccount } from "../account/client";
 import { setSoundEnabled } from "../design/sound";
 import { titleAlertPreference } from "@/design/titleAlertPreference";
 import { isChatSoundEnabled, setChatSoundEnabled } from "../game/chat/chatSound";
+import { homeCareerPreference } from "@/home/homeCareerPreference";
 import { isMatchChatEnabled } from "@/game/chat/matchChatEnabled/isMatchChatEnabled";
 import { setMatchChatEnabled } from "@/game/chat/matchChatEnabled/setMatchChatEnabled";
 
@@ -200,6 +201,29 @@ describe("settings pile counts", () => {
     expect(toggle.getAttribute("aria-checked")).toBe("true");
     expect(arePileCountsShown()).toBe(true);
     expect(localStorage.getItem("aegis.pile-counts")).toBe("shown");
+  });
+});
+
+describe("settings career on Home", () => {
+  afterEach(() => {
+    cleanup();
+    homeCareerPreference.setShown(true);
+    localStorage.clear();
+  });
+
+  it("starts on and stores the player's choice", () => {
+    render(
+      <I18nProvider>
+        <Settings player={player} account={null} dark={false} onToggleDark={() => undefined} />
+      </I18nProvider>,
+    );
+    const toggle = screen.getByRole("switch", { name: "Career Mode on Home" });
+    expect(toggle.getAttribute("aria-checked")).toBe("true");
+
+    fireEvent.click(toggle);
+
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    expect(localStorage.getItem("aegis.home-career")).toBe("false");
   });
 });
 

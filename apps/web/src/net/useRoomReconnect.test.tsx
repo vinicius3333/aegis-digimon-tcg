@@ -17,6 +17,7 @@ import {
   type SequencedServerEvent,
   type GameState,
 } from "@aegis/shared";
+import type { ResumableMatch } from "@/net/activeMatch/ResumableMatch";
 import type { AegisRoom } from "./client";
 
 const joinOrCreate = vi.fn();
@@ -24,6 +25,7 @@ const spectate = vi.fn<(...args: unknown[]) => Promise<AegisRoom>>();
 const createBot = vi.fn<(...args: unknown[]) => Promise<AegisRoom>>();
 const reconnect = vi.fn();
 const joinSeriesGame = vi.fn<(...args: unknown[]) => Promise<AegisRoom>>();
+const findActiveMatch = vi.fn<() => Promise<ResumableMatch | undefined>>();
 
 vi.mock("./client", () => ({
   joinSeriesGame: (...args: unknown[]) => joinSeriesGame(...args),
@@ -35,6 +37,7 @@ vi.mock("./client", () => ({
   reconnect: (...args: unknown[]) => reconnect(...args),
   resumeReconnectSession: (session: { reconnectionToken: string; slot: string }) =>
     reconnect(session.reconnectionToken, session.slot),
+  findActiveMatch: () => findActiveMatch(),
   connectionSlot: () => "legacy",
   flushIntents: vi.fn(),
   clearPendingIntents: vi.fn(),
@@ -45,6 +48,7 @@ const { useRoom } = await import("./useRoom");
 const { sendIntent, flushIntents, clearPendingIntents } = await import("./client");
 const { saveReconnectSession, loadReconnectSession } = await import("./reconnectSession");
 
+const LIVE_MATCH: ResumableMatch = { roomId: "live-room", seat: 0, slot: "legacy" };
 const STORAGE_KEY = "aegis:matchSession";
 const OPTIONS = { displayName: "Tamer", deck: { mainDeck: [], eggDeck: [] } };
 const SERIES_MATCH = {
@@ -561,6 +565,48 @@ describe("useRoom reconnection token persistence", () => {
       expect.objectContaining({ seriesToken: "seat-token" }),
     );
   }, 3_000);
+
+  it.each<[string, () => Promise<ResumableMatch | undefined>, string]>([
+    ["plays a live match", async () => LIVE_MATCH, ConnectionErrorCode.ALREADY_IN_MATCH.value],
+    ["only searches", async () => undefined, ConnectionErrorCode.ALREADY_SEARCHING.value],
+    [
+      "cannot be looked up",
+      async () => {
+        throw new Error("offline");
+      },
+      ConnectionErrorCode.ALREADY_IN_MATCH.value,
+    ],
+  ])("explains a refused join when the account's other tab %s", async (_case, lookup, error) => {
+    joinOrCreate.mockRejectedValue(new Error(ConnectionErrorCode.ALREADY_IN_MATCH.value));
+    findActiveMatch.mockImplementation(lookup);
+    const { result } = renderHook(() => useRoom(OPTIONS));
+
+    await waitFor(() => expect(result.current.status).toBe("error"));
+
+    expect(result.current.error).toBe(error);
+  });
+
+  it("resumes the seat claimed from a refused join instead of searching again", async () => {
+    joinOrCreate.mockRejectedValue(new Error(ConnectionErrorCode.ALREADY_IN_MATCH.value));
+    findActiveMatch.mockResolvedValue(LIVE_MATCH);
+    const refused = renderHook(() => useRoom(OPTIONS));
+    await waitFor(() => expect(refused.result.current.status).toBe("error"));
+    joinOrCreate.mockClear();
+    saveReconnectSession({
+      reconnectionToken: "live-room:claimed",
+      roomId: "live-room",
+      slot: "legacy",
+      savedAt: Date.now(),
+    });
+    reconnect.mockResolvedValue(fakeRoom("live-room").room);
+
+    refused.unmount();
+    const resumed = renderHook(() => useRoom(OPTIONS));
+
+    await waitFor(() => expect(resumed.result.current.status).toBe("connected"));
+    expect(reconnect).toHaveBeenCalledWith("live-room:claimed", "legacy");
+    expect(joinOrCreate).not.toHaveBeenCalled();
+  });
 
   it("forgets the session when the player leaves on purpose", async () => {
     const joined = fakeRoom("room-1");

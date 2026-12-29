@@ -887,7 +887,17 @@
     gap: var(--ds-space-3);
   }
   .aegis-top-nav .aegis-nav-item {
-    padding-inline: 9px;
+    padding-inline: 8px;
+  }
+}
+
+@media (width < 1080px) {
+  .aegis-top-nav .aegis-brand-logo__wordmark {
+    display: none;
+  }
+
+  .aegis-top-nav .aegis-nav-item {
+    padding-inline: 5px;
   }
 }
 

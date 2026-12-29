@@ -1,19 +1,26 @@
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
-import { Group, Mesh, Vector3, type Texture } from "three";
+import { Color, Group, Mesh, Vector3, type Texture } from "three";
 import { CardFinish, type CardFinishEntry } from "@/design/webglCard/CardFinish";
 import { buildCardAuraMaterial } from "@/design/webglCard/buildCardAuraMaterial";
 import { buildCardFaceMaterial } from "@/design/webglCard/buildCardFaceMaterial";
 import { CARD_DIMENSIONS } from "@/design/webglCard/cardDimensions";
+import { buildCardFlashMaterial } from "@/packOpening/scene/buildCardFlashMaterial";
+import { cardSuspense } from "@/packOpening/scene/cardSuspense";
 import { CardRevealState } from "@/packOpening/scene/CardRevealState";
 import type { CardGrip } from "@/design/webglCard/createCardGrip";
 import { dragCardGrip } from "@/design/webglCard/dragCardGrip";
 import { getCardAuraRayStrength } from "@/design/webglCard/getCardAuraRayStrength";
+import { getCardFlashLevel } from "@/packOpening/scene/getCardFlashLevel";
+import { hasCardSuspense } from "@/packOpening/scene/hasCardSuspense";
+import { PACK_SHAPE } from "@/packOpening/scene/packShape";
+import { PACK_TEAR_TIMELINE } from "@/packOpening/scene/packTearTimeline";
 
 type Vector = [number, number, number];
 
 type Props = {
   playbackRate: number;
+  isRapid: boolean;
   index: number;
   inspected: boolean;
   dimmed: boolean;
@@ -24,7 +31,10 @@ type Props = {
   back: Texture | undefined;
   finish: CardFinishEntry;
   glowColor: string | undefined;
+  isSolo: boolean;
   spawnPosition: Vector;
+  packScale: number;
+  fanReach: number;
   stackPosition: Vector;
   focusPosition: Vector;
   focusScale: number;
@@ -45,10 +55,19 @@ const STACK_CARD_THICKNESS = 0.01;
 const STACK_SCALE = 0.85;
 const FULL_TURN = Math.PI * 2;
 const AURA_SIZE = 6;
+const FLASH_SCALE = 1.12;
+const HELD_SCALE = 0.94;
 const REVEAL_SWEEP_SECONDS = 1.1;
 const BURST_SECONDS = 1;
-const FOUNTAIN_FLIGHT_SECONDS = 0.95;
-const FOUNTAIN_FAN = 1.7;
+const FAN_ANGLE = 0.95;
+const PACKED_WIDTH = 0.9;
+const PACKED_CENTER = -0.2;
+const PACKED_THICKNESS = 0.005;
+const RISE_HEIGHT = 1.05;
+const FAN_HEIGHT = 0.3;
+const FACE_UPLOAD_INTERVAL_SECONDS = 0.07;
+const RAPID_VANISH_START = 1.7;
+const RAPID_VANISH_SECONDS = 0.4;
 const INERTIA_DECAY = 3.5;
 const FOUNTAIN_RENDER_ORDER = 1000;
 
@@ -60,8 +79,16 @@ function wrapAngle(angle: number): number {
   return angle - FULL_TURN * Math.round(angle / FULL_TURN);
 }
 
+function clampUnit(value: number): number {
+  return Math.max(0, Math.min(1, value));
+}
+
 function easeOutCubic(progress: number): number {
   return 1 - (1 - progress) ** 3;
+}
+
+function easeInOut(progress: number): number {
+  return progress * progress * (3 - 2 * progress);
 }
 
 function setTexture(material: ReturnType<typeof buildCardFaceMaterial>, texture: Texture | undefined) {
@@ -72,6 +99,7 @@ function setTexture(material: ReturnType<typeof buildCardFaceMaterial>, texture:
 
 export function RevealedCard({
   playbackRate,
+  isRapid,
   index,
   inspected,
   dimmed,
@@ -82,7 +110,10 @@ export function RevealedCard({
   back,
   finish,
   glowColor,
+  isSolo,
   spawnPosition,
+  packScale,
+  fanReach,
   stackPosition,
   focusPosition,
   focusScale,
@@ -100,12 +131,14 @@ export function RevealedCard({
   const root = useRef<Group>(null);
   const frontFace = useRef<Mesh>(null);
   const backFace = useRef<Mesh>(null);
+  const flash = useRef<Mesh>(null);
   const revealedAt = useRef<number | undefined>(undefined);
+  const focusedAt = useRef<number | undefined>(undefined);
   const target = useMemo(() => new Vector3(), []);
   const foiled = finish.value !== CardFinish.NONE.value;
   const frontMaterial = useMemo(
-    () => buildCardFaceMaterial({ finishShaderIndex: finish.shaderIndex, glowColor }),
-    [finish, glowColor],
+    () => buildCardFaceMaterial({ finishShaderIndex: CardFinish.NONE.shaderIndex, glowColor: undefined }),
+    [],
   );
   const backMaterial = useMemo(
     () => buildCardFaceMaterial({ finishShaderIndex: CardFinish.NONE.shaderIndex, glowColor: undefined }),
@@ -121,21 +154,26 @@ export function RevealedCard({
       }),
     [finish, glowColor],
   );
-  const restTurn = foiled ? -FULL_TURN : 0;
+  const flashMaterial = useMemo(() => buildCardFlashMaterial({ scale: FLASH_SCALE }), []);
+  const hasSuspense = isSolo && !reducedMotion && hasCardSuspense(finish);
+  const restTurn = foiled && !isSolo ? -FULL_TURN : 0;
   const rayStrength = getCardAuraRayStrength(finish);
 
   useEffect(() => () => backMaterial.dispose(), [backMaterial]);
   useEffect(() => () => frontMaterial.dispose(), [frontMaterial]);
   useEffect(() => () => auraMaterial.dispose(), [auraMaterial]);
+  useEffect(() => () => flashMaterial.dispose(), [flashMaterial]);
   useEffect(() => setTexture(frontMaterial, front), [front, frontMaterial]);
   useEffect(() => {
     frontMaterial.uniforms.uFinish!.value = foilEnabled ? finish.shaderIndex : CardFinish.NONE.shaderIndex;
-  }, [finish, foilEnabled, frontMaterial]);
+    frontMaterial.uniforms.uGlowColor!.value = new Color(glowColor ?? "#ffffff");
+  }, [finish, foilEnabled, glowColor, frontMaterial]);
   useEffect(() => setTexture(backMaterial, back), [back, backMaterial]);
 
   useEffect(() => {
     if (revealState === CardRevealState.FOCUS.value) {
       revealedAt.current = undefined;
+      focusedAt.current = undefined;
     }
   }, [revealState]);
 
@@ -155,7 +193,9 @@ export function RevealedCard({
     let rotationZ = 0;
     let haloLevel = 0;
     let rayLevel = 0;
+    let flashLevel = 0;
     let snap = false;
+    let faceReady = true;
     group.visible = true;
 
     if (revealState === CardRevealState.HIDDEN.value) {
@@ -164,24 +204,27 @@ export function RevealedCard({
       group.visible = false;
       snap = true;
     } else if (revealState === CardRevealState.FOUNTAIN.value) {
-      const launch = (time - (phaseStartedAt.current ?? 0)) * playbackRate - 0.18 - index * 0.04;
-      const flight = Math.min(1, Math.max(0, launch) / FOUNTAIN_FLIGHT_SECONDS);
-      const fan = (cardCount > 1 ? index / (cardCount - 1) - 0.5 : 0) * FOUNTAIN_FAN;
-      const travel = easeOutCubic(flight);
-      const arc = Math.sin(flight * Math.PI * 0.9);
+      const elapsed = (time - (phaseStartedAt.current ?? 0)) * playbackRate;
+      const { riseStart, riseSeconds, fanStart, fanSeconds } = PACK_TEAR_TIMELINE;
+      const rise = motion ? easeOutCubic(clampUnit((elapsed - riseStart) / riseSeconds)) : 1;
+      const fan = motion ? easeInOut(clampUnit((elapsed - fanStart) / fanSeconds)) : 1;
+      const share = cardCount > 1 ? index / (cardCount - 1) - 0.5 : 0;
+      const angle = share * FAN_ANGLE * fan;
+      const radius = fanReach / Math.sin(FAN_ANGLE / 2);
+      const openedScale = packScale * PACK_SHAPE.openScale;
+      const packedHeight = spawnPosition[1] + PACKED_CENTER * openedScale + rise * RISE_HEIGHT * openedScale;
+      const fanHeight = spawnPosition[1] + FAN_HEIGHT * packScale + (Math.cos(angle) - 1) * radius;
       target.set(
-        spawnPosition[0] + Math.sin(fan) * 2.1 * travel,
-        spawnPosition[1] + 0.25 + arc * (1.15 + Math.cos(fan) * 0.45) - flight * flight * 0.5,
-        spawnPosition[2] - 0.35 - travel * 0.6 + Math.abs(fan) * 0.2 * travel,
+        spawnPosition[0] + Math.sin(angle) * radius,
+        packedHeight + (fanHeight - packedHeight) * fan,
+        spawnPosition[2] + (index - cardCount / 2) * PACKED_THICKNESS * (1 + fan * 3),
       );
-      group.visible = launch > 0;
-      group.rotation.set(
-        -0.35 + Math.sin(flight * 5 + index) * 0.25 * motion,
-        Math.PI + Math.sin(flight * Math.PI) * 0.5 * motion,
-        -fan * 0.55 * travel,
-      );
-      const vanish = playbackRate > 1 ? 1 - Math.min(1, Math.max(0, (flight - 0.55) / 0.45)) : 1;
-      scale = slotScale * (0.35 + travel * 0.55) * vanish;
+      group.visible = rise > 0;
+      faceReady = elapsed - riseStart * motion > (index + 1) * FACE_UPLOAD_INTERVAL_SECONDS;
+      group.rotation.set(-0.08 * rise * (1 - fan), Math.PI, angle);
+      const vanish = isRapid ? 1 - clampUnit((elapsed - RAPID_VANISH_START) / RAPID_VANISH_SECONDS) : 1;
+      scale = (PACKED_WIDTH * openedScale * (1 - fan) + slotScale * 1.15 * fan) * vanish;
+      group.scale.setScalar(scale);
       snap = true;
     } else if (revealState === CardRevealState.STACK.value) {
       target.set(
@@ -200,6 +243,15 @@ export function RevealedCard({
       rotationY = restTurn + (pointerTilt ? state.pointer.x * 0.32 : Math.sin(time * 1.1) * 0.06 * motion);
       rotationX = pointerTilt ? -state.pointer.y * 0.22 : 0;
       scale = focusScale;
+      if (hasSuspense) {
+        focusedAt.current ??= time;
+        const age = time - focusedAt.current;
+        flashLevel = getCardFlashLevel(age);
+        if (age < cardSuspense.holdSeconds) {
+          rotationY = Math.PI;
+          scale = focusScale * HELD_SCALE;
+        }
+      }
       haloLevel = foiled ? 0.6 : 0;
       rayLevel = rayStrength;
       if (foiled && revealedAt.current === undefined && Math.abs(group.rotation.y - restTurn) < 0.5) {
@@ -236,6 +288,7 @@ export function RevealedCard({
     backMaterial.depthWrite = !fountain;
     if (frontFace.current) {
       frontFace.current.renderOrder = renderOrder;
+      frontFace.current.visible = faceReady;
     }
     if (backFace.current) {
       backFace.current.renderOrder = renderOrder;
@@ -262,6 +315,10 @@ export function RevealedCard({
     const revealAge = startedAt === undefined ? -1 : time - startedAt;
     faceUniforms.uReveal!.value = revealAge < 0 || motion === 0 ? -1 : revealAge / REVEAL_SWEEP_SECONDS;
 
+    flashMaterial.uniforms.uLevel!.value = flashLevel;
+    if (flash.current) {
+      flash.current.visible = flashLevel > 0;
+    }
     const auraUniforms = auraMaterial.uniforms;
     auraUniforms.uTime!.value = reducedMotion ? 0 : time;
     auraUniforms.uHalo!.value += (haloLevel - auraUniforms.uHalo!.value) * ease;
@@ -335,7 +392,12 @@ export function RevealedCard({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
     >
-      {foiled ? (
+      {isSolo ? (
+        <mesh ref={flash} visible={false} material={flashMaterial} raycast={ignoreRaycast}>
+          <planeGeometry args={[CARD_DIMENSIONS.width * FLASH_SCALE, CARD_DIMENSIONS.height * FLASH_SCALE]} />
+        </mesh>
+      ) : null}
+      {foiled && !isSolo ? (
         <mesh position-z={-0.03} material={auraMaterial} raycast={ignoreRaycast}>
           <planeGeometry args={[AURA_SIZE, AURA_SIZE]} />
         </mesh>

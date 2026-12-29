@@ -1,3 +1,6 @@
+import { DeckCardMenuButton } from "@/screens/DeckCardMenuButton";
+import { DeckCopyCount } from "@/screens/DeckCopyCount";
+import { DeckMissingTag } from "@/screens/DeckMissingTag";
 import { useCardTranslations } from "@/i18n/useCardTranslations";
 import { getTranslatedCardName } from "@/i18n/getTranslatedCardName";
 import {
@@ -14,7 +17,9 @@ import { colorKey, kindOf } from "../design/theme";
 import { Icons } from "../design/icons";
 import { useTranslation } from "../i18n";
 import { isBetaCard } from "@/screens/isBetaCard";
+import { useCardMenuGesture } from "@/screens/useCardMenuGesture";
 import { sortCardIds } from "./cardSorting";
+import { countDeckLevels } from "@/screens/countDeckLevels";
 import { deckSectionLevel } from "@/screens/deckSectionLevel";
 import { countDeckCardTypes } from "@/screens/countDeckCardTypes";
 import { DeckCurveChart } from "@/screens/DeckCurveChart";
@@ -25,6 +30,7 @@ type CountMap = Record<string, number>;
 
 const GRID_CARD_WIDTH = 92;
 const LIST_ART_WIDTH = 40;
+const COMPACT_CARD_WIDTH = 112;
 
 /** Grid or list, saved as a deck builder preference. */
 export function useDeckView() {
@@ -59,9 +65,14 @@ export function DeckViewToggle({ view, onView }: { view: DeckView; onView: (view
   );
 }
 
+type DeckBoundedLimits = { isAtMax: (cardId: string) => boolean; owned: CountMap; disabled: boolean };
+
 interface DeckPreviewSectionsProps {
   view: DeckView;
-  boundedLimits?: { isAtMax: (cardId: string) => boolean; disabled: boolean };
+  isReadOnly?: boolean;
+  isCompact?: boolean;
+  boundedLimits?: DeckBoundedLimits;
+  onMenu?: (cardId: string) => void;
   format?: DeckFormat;
   arts?: Record<string, string[]>;
   sideDeck?: { cards: CountMap; onAdd: (cardId: string) => void; onRemove: (cardId: string) => void };
@@ -89,6 +100,8 @@ function countCards(cards: CountMap): number {
 /** Current-deck preview, arranged around how a player builds an evolution line. */
 export function DeckPreviewSections({
   view,
+  isReadOnly,
+  isCompact = false,
   format = "standard",
   main,
   egg,
@@ -97,6 +110,7 @@ export function DeckPreviewSections({
   coverCardId,
   pairConflictCardIds = new Set<string>(),
   boundedLimits,
+  onMenu,
   onOpen,
   onAdd,
   onRemove,
@@ -187,8 +201,11 @@ export function DeckPreviewSections({
               <Entry
                 key={cardId}
                 cardId={cardId}
-                cardWidth={cardWidth}
+                cardWidth={isCompact ? COMPACT_CARD_WIDTH : cardWidth}
+                isCompact={isCompact}
                 boundedLimits={boundedLimits}
+                onMenu={onMenu ? () => onMenu(cardId) : undefined}
+                isReadOnly={isReadOnly}
                 format={format}
                 artId={arts?.[cardId]?.[0]}
                 count={section.cards[cardId]!}
@@ -210,8 +227,15 @@ function countCardsFromIds(cards: CountMap, cardIds: readonly string[]): number 
   return cardIds.reduce((sum, cardId) => sum + (cards[cardId] ?? 0), 0);
 }
 
+function countMissing({ cardId, count, boundedLimits }: Pick<DeckEntryProps, "cardId" | "count" | "boundedLimits">) {
+  return boundedLimits ? count - (boundedLimits.owned[cardId] ?? 0) : 0;
+}
+
 interface DeckEntryProps {
-  boundedLimits?: { isAtMax: (cardId: string) => boolean; disabled: boolean };
+  isReadOnly?: boolean;
+  isCompact?: boolean;
+  boundedLimits?: DeckBoundedLimits;
+  onMenu?: () => void;
   cardWidth?: number;
   cardId: string;
   format?: DeckFormat;
@@ -266,6 +290,41 @@ export function DeckStepper({
   );
 }
 
+type DeckEntryCopiesProps = Pick<
+  DeckEntryProps,
+  "cardId" | "count" | "boundedLimits" | "onMenu" | "onAdd" | "onRemove"
+> & { name: string; addDisabled: boolean };
+
+function DeckEntryCopies({
+  name,
+  cardId,
+  count,
+  addDisabled,
+  boundedLimits,
+  onMenu,
+  onAdd,
+  onRemove,
+}: DeckEntryCopiesProps) {
+  const stepper = (
+    <DeckStepper
+      name={name}
+      count={count}
+      addDisabled={boundedLimits ? boundedLimits.isAtMax(cardId) : addDisabled}
+      removeDisabled={boundedLimits?.disabled}
+      onAdd={onAdd}
+      onRemove={onRemove}
+    />
+  );
+  return onMenu ? (
+    <div className="deck-card-keys">
+      {stepper}
+      <DeckCardMenuButton name={name} onMenu={onMenu} />
+    </div>
+  ) : (
+    stepper
+  );
+}
+
 function DeckGridCard({
   cardId,
   cardWidth = GRID_CARD_WIDTH,
@@ -275,12 +334,16 @@ function DeckGridCard({
   isCover,
   pairConflict,
   boundedLimits,
+  onMenu,
+  isReadOnly,
+  isCompact,
   onOpen,
   onAdd,
   onRemove,
 }: DeckEntryProps) {
   const { t } = useTranslation();
   const translations = useCardTranslations();
+  const gesture = useCardMenuGesture({ onMenu });
   if (!getCardDefinition(cardId)) return null;
   const { definition, banLabel, beta, banned, addDisabled } = entryLimits(
     cardId,
@@ -289,18 +352,24 @@ function DeckGridCard({
     t("deck.pairBadge"),
     format,
   );
+  const name = getTranslatedCardName({ name: definition.nameEn, translations });
+  const missingCount = countMissing({ cardId, count, boundedLimits });
   return (
     <div className="deck-grid-card" data-copies={Math.min(count, 3)}>
       <button
         type="button"
         className="deck-grid-card__open"
-        aria-label={t("deck.openCard", {
-          name: getTranslatedCardName({ name: definition.nameEn, translations }),
-          count,
-        })}
+        aria-label={t("deck.openCard", { name, count })}
         onClick={onOpen}
+        {...gesture}
       >
-        <CardFull cardId={cardId} artId={artId} width={cardWidth} count={count} />
+        <CardFull
+          cardId={cardId}
+          artId={artId}
+          width={cardWidth}
+          dim={missingCount === count}
+          count={isCompact ? undefined : count}
+        />
         {(!boundedLimits && banLabel) || beta ? (
           <span className="deck-grid-card__badges">
             {!boundedLimits && banLabel ? (
@@ -321,14 +390,21 @@ function DeckGridCard({
           </span>
         ) : null}
       </button>
-      <DeckStepper
-        name={getTranslatedCardName({ name: definition.nameEn, translations })}
-        count={count}
-        addDisabled={boundedLimits ? boundedLimits.isAtMax(cardId) : addDisabled}
-        removeDisabled={boundedLimits?.disabled}
-        onAdd={onAdd}
-        onRemove={onRemove}
-      />
+      <DeckMissingTag count={missingCount} />
+      {isReadOnly ? (
+        <DeckCopyCount inDeck={count} />
+      ) : (
+        <DeckEntryCopies
+          name={name}
+          addDisabled={addDisabled}
+          cardId={cardId}
+          count={count}
+          boundedLimits={boundedLimits}
+          onMenu={onMenu}
+          onAdd={onAdd}
+          onRemove={onRemove}
+        />
+      )}
     </div>
   );
 }
@@ -341,12 +417,15 @@ function DeckListRow({
   isCover,
   pairConflict,
   boundedLimits,
+  onMenu,
+  isReadOnly,
   onOpen,
   onAdd,
   onRemove,
 }: DeckEntryProps) {
   const { t } = useTranslation();
   const translations = useCardTranslations();
+  const gesture = useCardMenuGesture({ onMenu });
   if (!getCardDefinition(cardId)) return null;
   const { definition, banLabel, beta, banned, addDisabled } = entryLimits(
     cardId,
@@ -355,6 +434,8 @@ function DeckListRow({
     t("deck.pairBadge"),
     format,
   );
+  const name = getTranslatedCardName({ name: definition.nameEn, translations });
+  const missingCount = countMissing({ cardId, count, boundedLimits });
   const level = deckSectionLevel(definition);
   const typeLabel = level != null ? `Lv.${level}` : kindOf(definition);
   return (
@@ -362,20 +443,18 @@ function DeckListRow({
       <button
         type="button"
         className="deck-list-row__open"
-        aria-label={t("deck.openCard", {
-          name: getTranslatedCardName({ name: definition.nameEn, translations }),
-          count,
-        })}
+        aria-label={t("deck.openCard", { name, count })}
         onClick={onOpen}
+        {...gesture}
       >
         <span className="deck-list-row__art" aria-hidden="true">
-          <CardFull cardId={cardId} artId={artId} width={LIST_ART_WIDTH} />
+          <CardFull cardId={cardId} artId={artId} width={LIST_ART_WIDTH} dim={missingCount === count} />
         </span>
         <span className="deck-list-row__details">
           <ColorDot color={colorKey(definition.colors[0])} size={8} />
           <span className="deck-list-row__type">{typeLabel}</span>
           <span className="deck-list-row__name">
-            {getTranslatedCardName({ name: definition.nameEn, translations })}
+            {name}
             {isCover ? <Icons.Star size={11} /> : null}
           </span>
           {(!boundedLimits && banLabel) || beta ? (
@@ -392,17 +471,26 @@ function DeckListRow({
               ) : null}
             </span>
           ) : null}
+          <DeckMissingTag count={missingCount} />
           <span className="deck-list-row__id">{cardId}</span>
         </span>
       </button>
-      <DeckStepper
-        name={getTranslatedCardName({ name: definition.nameEn, translations })}
-        count={count}
-        addDisabled={boundedLimits ? boundedLimits.isAtMax(cardId) : addDisabled}
-        removeDisabled={boundedLimits?.disabled}
-        onAdd={onAdd}
-        onRemove={onRemove}
-      />
+      {isReadOnly ? (
+        <span className="deck-list-row__count" aria-hidden="true">
+          ×{count}
+        </span>
+      ) : (
+        <DeckEntryCopies
+          name={name}
+          addDisabled={addDisabled}
+          cardId={cardId}
+          count={count}
+          boundedLimits={boundedLimits}
+          onMenu={onMenu}
+          onAdd={onAdd}
+          onRemove={onRemove}
+        />
+      )}
     </div>
   );
 }
@@ -434,15 +522,12 @@ export function DeckKindCounts({ main }: { main: CountMap }) {
 /** Evolution curve: only Digimon are represented, never play cost. */
 export function DeckLevelCurve({ main, compact = false }: { main: CountMap; compact?: boolean }) {
   const { t } = useTranslation();
-  const counts = new Map<number, number>();
-  for (const [cardId, count] of Object.entries(main)) {
-    const definition = getCardDefinition(cardId);
-    const level = definition ? deckSectionLevel(definition) : undefined;
-    if (level == null) continue;
-    counts.set(level, (counts.get(level) ?? 0) + count);
-  }
-  const levels = [...new Set([2, 3, 4, 5, 6, 7, ...counts.keys()])].sort((a, b) => a - b);
-  const columns = levels.map((level) => ({ key: String(level), label: `Lv.${level}`, count: counts.get(level) ?? 0 }));
+  const columns = countDeckLevels({ main }).map(({ level, count }) => ({
+    key: String(level),
+    unit: "Lv.",
+    label: String(level),
+    count,
+  }));
 
   return <DeckCurveChart label={t("deck.levelCurve")} columns={columns} compact={compact} />;
 }

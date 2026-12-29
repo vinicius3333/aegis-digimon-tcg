@@ -32,7 +32,6 @@ export function BoosterPackHero({
       <span className="booster-pack" aria-hidden="true">
         <img src={boosterSet.coverUrl} alt="" decoding="async" />
         <span className="booster-pack__foil" />
-        <b className="booster-pack__label">{boosterSet.setId}</b>
       </span>
       <div className="booster-hero__info">
         <span className="booster-hero__eyebrow">{t("redesign.collection.booster.eyebrow")}</span>

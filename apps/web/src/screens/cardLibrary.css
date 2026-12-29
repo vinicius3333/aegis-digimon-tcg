@@ -501,6 +501,11 @@
     grid-area: summary;
   }
 
+  .card-detail-summary h2 {
+    font-size: clamp(0.85rem, 4.3vw, 1.5rem);
+    overflow-wrap: anywhere;
+  }
+
   .card-art-selector {
     grid-area: artworks;
     margin-bottom: 0;

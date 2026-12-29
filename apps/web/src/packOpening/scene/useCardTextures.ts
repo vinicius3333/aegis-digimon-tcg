@@ -1,78 +1,73 @@
-import { useEffect, useState } from "react";
-import { CanvasTexture, SRGBColorSpace, TextureLoader, type Texture } from "three";
 import type { PackCard } from "@aegis/shared/packOpening/PackCard";
-import { cardImageUrls } from "@aegis/shared/cards/images";
-
+import { useThree } from "@react-three/fiber";
+import { useEffect, useRef, useState } from "react";
+import type { Texture } from "three";
 import { getPackCardKey } from "@/packOpening/getPackCardKey";
-import { CARD_DIMENSIONS } from "@/design/webglCard/cardDimensions";
+import { loadPackCardTexture } from "@/packOpening/scene/loadPackCardTexture";
 
-const loader = new TextureLoader().setCrossOrigin("anonymous");
+type Params = { cards: readonly PackCard[]; upcomingCards: readonly PackCard[] };
 
-async function loadFirstTexture(urls: readonly string[]): Promise<Texture | undefined> {
-  for (const url of urls) {
-    try {
-      const texture = await loader.loadAsync(url);
-      texture.colorSpace = SRGBColorSpace;
-      texture.anisotropy = 8;
-      return texture;
-    } catch {
-      continue;
-    }
-  }
-  return undefined;
+function waitForFrame(): Promise<void> {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => resolve());
+  });
 }
 
-function buildPlaceholderTexture(card: PackCard): Texture {
-  const canvas = document.createElement("canvas");
-  canvas.width = CARD_DIMENSIONS.widthMillimeters * 4;
-  canvas.height = CARD_DIMENSIONS.heightMillimeters * 4;
-  const context = canvas.getContext("2d");
-  if (context) {
-    context.fillStyle = "#0d2238";
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.strokeStyle = "#5ff0ff";
-    context.lineWidth = 6;
-    context.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
-    context.fillStyle = "#e9fbff";
-    context.textAlign = "center";
-    context.font = "bold 22px sans-serif";
-    context.fillText(card.nameEn, canvas.width / 2, canvas.height / 2, canvas.width - 32);
-    context.font = "18px sans-serif";
-    context.fillText(card.cardId, canvas.width / 2, canvas.height / 2 + 30);
-  }
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  return texture;
+function disposeWhenLoaded(texture: Promise<Texture>) {
+  void texture.then((loaded) => loaded.dispose());
 }
 
-export function useCardTextures(cards: readonly PackCard[]): Map<string, Texture> {
-  const [textures, setTextures] = useState(() => new Map<string, Texture>());
+export function useCardTextures({ cards, upcomingCards }: Params): ReadonlyMap<string, Texture> {
+  const gl = useThree((state) => state.gl);
+  const held = useRef(new Map<string, Promise<Texture>>());
+  const lastUpload = useRef(Promise.resolve());
+  const [textures, setTextures] = useState<ReadonlyMap<string, Texture>>(() => new Map());
 
   useEffect(() => {
-    let cancelled = false;
-    setTextures(new Map());
-    const loaded = new Set<Texture>();
-    for (const card of new Map(cards.map((entry) => [getPackCardKey(entry), entry])).values()) {
-      const urls = cardImageUrls(card.cardId, card.artId);
-      void loadFirstTexture(card.artId ? urls.slice(0, 2) : urls).then((texture) => {
-        if (cancelled) {
-          texture?.dispose();
-          return;
-        }
-        const resolved = texture ?? buildPlaceholderTexture(card);
-        loaded.add(resolved);
-        if (!cancelled) {
-          setTextures((current) => new Map(current).set(getPackCardKey(card), resolved));
-        }
-      });
+    let isCurrent = true;
+    const wanted = new Map([...cards, ...upcomingCards].map((card) => [getPackCardKey(card), card]));
+    const shown = new Set(cards.map(getPackCardKey));
+
+    async function load(card: PackCard): Promise<Texture> {
+      const texture = await loadPackCardTexture(card);
+      lastUpload.current = lastUpload.current.then(waitForFrame);
+      await lastUpload.current;
+      gl.initTexture(texture);
+      return texture;
+    }
+
+    for (const [key, texture] of held.current) {
+      if (!wanted.has(key)) {
+        held.current.delete(key);
+        disposeWhenLoaded(texture);
+      }
+    }
+    setTextures((current) => new Map([...current].filter(([key]) => wanted.has(key))));
+    for (const [key, card] of wanted) {
+      const texture = held.current.get(key) ?? load(card);
+      held.current.set(key, texture);
+      if (shown.has(key)) {
+        void texture.then((loaded) => {
+          if (isCurrent) {
+            setTextures((current) => new Map(current).set(key, loaded));
+          }
+        });
+      }
     }
     return () => {
-      cancelled = true;
-      for (const texture of loaded) {
-        texture.dispose();
-      }
+      isCurrent = false;
     };
-  }, [cards]);
+  }, [cards, upcomingCards, gl]);
+
+  useEffect(() => {
+    const textureByKey = held.current;
+    return () => {
+      for (const texture of textureByKey.values()) {
+        disposeWhenLoaded(texture);
+      }
+      textureByKey.clear();
+    };
+  }, []);
 
   return textures;
 }

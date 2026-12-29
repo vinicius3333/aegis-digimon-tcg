@@ -1,10 +1,16 @@
 import { actingSeatOf } from "@/game/actingSeatOf";
+import { CareerLeagueBand } from "@aegis/shared/career/CareerLeagueBand";
 import { IntentReceipts } from "@/net/IntentReceipts";
 import type { TournamentSpectateTarget } from "@/tournaments/TournamentSpectateTarget";
 import { connectRankedMatch } from "@/ranked/connectRankedMatch";
 import type { BotSettings } from "@aegis/shared/bot/BotSettings";
 import { GameMode } from "@aegis/shared/manual/GameMode";
-import { ROOM_TYPE_MANUAL, ROOM_TYPE_MANUAL_PRIVATE, ROOM_TYPE_TOURNAMENT } from "@aegis/shared/protocol/messages";
+import {
+  ROOM_TYPE_CAREER_LEAGUE,
+  ROOM_TYPE_MANUAL,
+  ROOM_TYPE_MANUAL_PRIVATE,
+  ROOM_TYPE_TOURNAMENT,
+} from "@aegis/shared/protocol/messages";
 import { Client, type Room } from "@colyseus/sdk";
 import {
   GameState,
@@ -107,6 +113,9 @@ function publicRoomType(options: AegisJoinOptions): string {
   if (options.tournamentGameId && options.tournamentGameToken) {
     return ROOM_TYPE_TOURNAMENT;
   }
+  if (options.careerLeague) {
+    return ROOM_TYPE_CAREER_LEAGUE;
+  }
   if (options.gameMode === GameMode.MANUAL.value) {
     return ROOM_TYPE_MANUAL;
   }
@@ -120,7 +129,7 @@ function publicRoomType(options: AegisJoinOptions): string {
 
 /** Queues split on both settings, so each is always sent explicitly. */
 function withQueueFilters(options: AegisJoinOptions): AegisJoinOptions {
-  const format = deckFormat(options.format, options.unlimited);
+  const format = options.careerLeague ? CareerLeagueBand.STANDARD.value : deckFormat(options.format, options.unlimited);
   return {
     ...options,
     matchTimer: options.matchTimer === true,
@@ -328,11 +337,17 @@ export class AegisConnectionRouter {
 
   async findActiveMatch(): Promise<ResumableMatch | undefined> {
     const manifest = await this.dependencies.loadManifest();
+    let failure: unknown;
     for (const { slot } of [manifest.active, ...manifest.draining]) {
       const { http } = this.dependencies.endpointForSlot(slot);
-      const match = await requestActiveMatch({ http, fetcher: this.dependencies.fetcher });
-      if (match) return { ...match, slot };
+      try {
+        const match = await requestActiveMatch({ http, fetcher: this.dependencies.fetcher });
+        if (match) return { ...match, slot };
+      } catch (error) {
+        failure = error;
+      }
     }
+    if (failure) throw failure;
     return undefined;
   }
 

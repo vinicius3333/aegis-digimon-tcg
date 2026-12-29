@@ -17,6 +17,8 @@ import { tournamentDetailIt } from "@/i18n/tournamentDetail.it";
 import { tournamentSpectatorsIt } from "@/i18n/tournamentSpectators.it";
 import { publicReplaysIt } from "@/i18n/publicReplays.it";
 import { replayAnnotationsIt } from "@/i18n/replayAnnotations.it";
+import { packOpeningIt } from "@/i18n/packOpening.it";
+import { careerIt } from "@/i18n/career.it";
 import { achievementsIt } from "@/i18n/achievements.it";
 import { publicProfileIt } from "@/i18n/publicProfile.it";
 import { rankedIt } from "@/i18n/ranked.it";
@@ -1255,6 +1257,9 @@ const interfaceMessages = {
   "game.accountRequired": "Accedi per unirti a questa partita.",
   "game.alreadyInMatch":
     "Il tuo account è già in un'altra partita. Riprendila qui oppure terminala prima. Una partita che ha perso la connessione libera il tuo account entro un minuto.",
+  "game.alreadySearchingTitle": "Stai già cercando una partita",
+  "game.alreadySearching":
+    "Annulla la ricerca nell'altra scheda o sull'altro dispositivo, poi riprova. Se hai chiuso la scheda, aspetta un minuto.",
   "game.rankedSearchActive": "Il tuo account sta cercando una partita classificata. Annulla la ricerca, poi riprova.",
   "game.matchmakingCooldown":
     "Hai una pausa di matchmaking attiva per aver abbandonato una partita precedente senza arrenderti.",
@@ -3110,6 +3115,8 @@ const interfaceMessages = {
   ...tournamentSpectatorsIt,
   ...publicReplaysIt,
   ...replayAnnotationsIt,
+  ...packOpeningIt,
+  ...careerIt,
   ...tournamentCircuitsIt,
   ...tournamentOfficialRequestIt,
   ...matchQueueIt,

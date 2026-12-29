@@ -9,6 +9,7 @@ import { PackOpeningProgress } from "@/packOpening/PackOpeningProgress";
 import { listPackAlternateArts } from "@aegis/shared/packOpening/listPackAlternateArts";
 import { getPackCardRarity } from "@aegis/shared/packOpening/getPackCardRarity";
 import { getPackCardKey } from "@/packOpening/getPackCardKey";
+import { getPackRarityKey } from "@/packOpening/getPackRarityKey";
 import { Button, IconButton } from "@/design/primitives";
 import { Icons } from "@/design/icons";
 import { useFullscreen } from "@/game/screen/hooks/useFullscreen";
@@ -337,11 +338,11 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
 
   const bulkOpenControls = (
     <div className="pack-opening__bulk">
-      <div className="pack-opening__bulk-group" role="group" aria-label="Open several packs">
+      <div className="pack-opening__bulk-group" role="group" aria-label={t("packOpening.several")}>
         <button
           type="button"
           className="pack-opening__step"
-          aria-label="Fewer packs"
+          aria-label={t("packOpening.fewer")}
           disabled={chosenPackCount <= 1}
           onClick={() => setRequestedPackCount(chosenPackCount - 1)}
         >
@@ -351,7 +352,7 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
           className="pack-opening__count-input"
           type="number"
           inputMode="numeric"
-          aria-label="Packs to open"
+          aria-label={t("packOpening.count")}
           min={1}
           max={remainingPacks}
           value={chosenPackCount}
@@ -364,18 +365,18 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
         <button
           type="button"
           className="pack-opening__step"
-          aria-label="More packs"
+          aria-label={t("packOpening.more")}
           disabled={chosenPackCount >= remainingPacks}
           onClick={() => setRequestedPackCount(chosenPackCount + 1)}
         >
           +
         </button>
         <button type="button" className="pack-opening__bulk-open" onClick={() => openPacks(chosenPackCount)}>
-          Open {chosenPackCount} {chosenPackCount === 1 ? "pack" : "packs"}
+          {chosenPackCount === 1 ? t("packOpening.openOne") : t("packOpening.openMany", { count: chosenPackCount })}
         </button>
       </div>
       <button type="button" className="pack-opening__open-all" onClick={() => openPacks(remainingPacks)}>
-        Open all ({remainingPacks})
+        {t("packOpening.openAll", { count: remainingPacks })}
       </button>
     </div>
   );
@@ -396,6 +397,12 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
     setInspectedIndex(index);
     stage.current?.scrollIntoView({ block: "center", behavior: reducedMotion ? "auto" : "smooth" });
   }
+
+  useEffect(() => {
+    if (phase === PackOpeningPhase.CHARGING.value) {
+      stage.current?.scrollIntoView?.({ block: "center", behavior: reducedMotion ? "auto" : "smooth" });
+    }
+  }, [phase, reducedMotion]);
 
   useEffect(() => {
     if (wasFullscreen.current && !fullscreen.active) {
@@ -457,23 +464,26 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
   );
   const focusedCard = phase === PackOpeningPhase.REVEALING.value ? cards[revealedCount - 1] : undefined;
   const focusedRarity = findPackRarity(focusedCard?.rarity);
+  const focusedRarityKey = getPackRarityKey(focusedCard?.rarity);
   const detailCard = cards[inspectedIndex ?? Math.max(0, revealedCount - 1)];
+  const backText = backLabel ?? t("redesign.collection.booster.back");
+  const isAllocationDone = allocation !== undefined && remainingPacks === 0 && phase === PackOpeningPhase.SUMMARY.value;
 
   if (!boosterSet) {
-    return <main className="pack-opening pack-opening--empty">No booster sets are available.</main>;
+    return <main className="pack-opening pack-opening--empty">{t("packOpening.noSets")}</main>;
   }
 
   return (
-    <div className="pack-opening-page">
+    <div className="pack-opening-page" data-allocated={allocation ? true : undefined}>
       <div className="pack-opening-page__heading">
         <div>
-          <span className="aegis-eyebrow">{allocation ? t("sealed.open") : "Booster lab"}</span>
-          <h1>Pack opening</h1>
-          {allocation ? null : <p>Pick a set. Find your next favorite card.</p>}
+          {allocation ? null : <span className="aegis-eyebrow">{t("packOpening.eyebrow")}</span>}
+          <h1>{t("packOpening.title")}</h1>
+          {allocation ? null : <p>{t("packOpening.intro")}</p>}
         </div>
-        {onBack ? (
+        {onBack && !isAllocationDone ? (
           <Button variant="ghost" size="sm" icon={Icons.ArrowLeft} sound={false} onClick={onBack}>
-            {backLabel ?? t("redesign.collection.booster.back")}
+            {backText}
           </Button>
         ) : null}
       </div>
@@ -492,7 +502,7 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
         <Suspense
           fallback={
             <p className="pack-opening__loading" role="status">
-              Loading booster scene…
+              {t("packOpening.loading")}
             </p>
           }
         >
@@ -525,7 +535,7 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
             <button
               type="button"
               className="pack-opening__nav pack-opening__nav--previous"
-              aria-label="Previous pack"
+              aria-label={t("packOpening.previous")}
               disabled={!choosing}
               onClick={() => rotateBy(1)}
             >
@@ -534,7 +544,7 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
             <button
               type="button"
               className="pack-opening__nav pack-opening__nav--next"
-              aria-label="Next pack"
+              aria-label={t("packOpening.next")}
               disabled={!choosing}
               onClick={() => rotateBy(-1)}
             >
@@ -544,20 +554,20 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
         ) : null}
         {inspectedIndex !== undefined ? (
           <button type="button" className="pack-opening__zoom-back" onClick={() => setInspectedIndex(undefined)}>
-            ← Back to cards
+            ← {t("packOpening.backToCards")}
           </button>
         ) : null}
         {inspectedIndex !== undefined ? (
           <p className="pack-opening__zoom-hint" aria-hidden="true">
-            <span className="pack-opening__zoom-hint-mouse">Drag to turn the card · Scroll to zoom</span>
-            <span className="pack-opening__zoom-hint-touch">Drag to turn · Pinch to zoom and move</span>
+            <span className="pack-opening__zoom-hint-mouse">{t("packOpening.zoomMouse")}</span>
+            <span className="pack-opening__zoom-hint-touch">{t("packOpening.zoomTouch")}</span>
           </p>
         ) : null}
         <header className="pack-opening__top" hidden={inspectedIndex !== undefined}>
           <div className="pack-opening__title">
-            <span>Digimon card game</span>
+            <span>{t("packOpening.game")}</span>
             <h2>
-              {boosterSet.setId} <span>Booster pack</span>
+              {boosterSet.setId} <span>{t("packOpening.pack")}</span>
             </h2>
           </div>
           <div className="pack-opening__settings">
@@ -575,7 +585,7 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
                     }
                   }}
                 />{" "}
-                Skip animations
+                {t("packOpening.skipAnimations")}
               </label>
               <label className="pack-opening__skip">
                 <input
@@ -583,13 +593,13 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
                   checked={foilEnabled}
                   onChange={(event) => setFoilEnabled(event.target.checked)}
                 />{" "}
-                Foil effects
+                {t("packOpening.foil")}
               </label>
             </div>
             <label className="pack-opening__set">
-              <span>Set</span>
+              <span>{t("packOpening.set")}</span>
               <select
-                aria-label="Booster set"
+                aria-label={t("packOpening.setLabel")}
                 disabled={Boolean(allocation) || batch.length > 0}
                 value={boosterSet.setId}
                 onChange={(event) => {
@@ -603,13 +613,13 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
               >
                 {sets.map((set) => (
                   <option key={set.setId} value={set.setId}>
-                    {set.label}
+                    {set.setId} · {set.label}
                   </option>
                 ))}
               </select>
             </label>
             <IconButton
-              label={immersive ? "Exit full screen" : "Full screen"}
+              label={immersive ? t("packOpening.exitFullscreen") : t("packOpening.fullscreen")}
               variant="secondary"
               sound={false}
               className="pack-opening__fullscreen"
@@ -624,7 +634,7 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
         <footer className="pack-opening__bottom" aria-live="polite" hidden={inspectedIndex !== undefined}>
           {boxEmpty ? (
             <div className="pack-opening__panel">
-              <p className="pack-opening__hint">You opened all {totalPacks} packs in this box.</p>
+              <p className="pack-opening__hint">{t("packOpening.boxDone", { total: totalPacks })}</p>
               {allocation ? null : (
                 <Button
                   sound={false}
@@ -633,7 +643,7 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
                     restart();
                   }}
                 >
-                  Start next box
+                  {t("packOpening.nextBox")}
                 </Button>
               )}
             </div>
@@ -642,15 +652,15 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
               <p className="pack-opening__remaining">
                 <Icons.Package size={16} />
                 <span>
-                  <strong>{remainingPacks}</strong> / {totalPacks} packs left
+                  <strong>{remainingPacks}</strong> / {totalPacks} {t("packOpening.left")}
                 </span>
               </p>
               <div className="pack-opening__primary">
                 <button
                   type="button"
                   className="pack-opening__spin"
-                  aria-label="Spin"
-                  title="Spin"
+                  aria-label={t("packOpening.spin")}
+                  title={t("packOpening.spin")}
                   disabled={!choosing}
                   onClick={spinRoulette}
                 >
@@ -663,7 +673,7 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
                   className="pack-opening__open-pack"
                   onClick={openFrontPack}
                 >
-                  Open pack
+                  {t("packOpening.open")}
                 </Button>
               </div>
               {bulkOpenControls}
@@ -673,10 +683,12 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
           {phase === PackOpeningPhase.CHARGING.value || phase === PackOpeningPhase.BURST.value ? (
             <div className="pack-opening__panel">
               <p className="pack-opening__hint">
-                {batch.length > 0 ? `Opening pack ${batchIndex + 1} / ${bulkOpenedCount}` : "Opening…"}
+                {batch.length > 0
+                  ? t("packOpening.openingMany", { number: batchIndex + 1, total: bulkOpenedCount })
+                  : t("packOpening.opening")}
               </p>
               <Button sound={false} onClick={revealAll}>
-                Skip animation
+                {t("packOpening.skip")}
               </Button>
             </div>
           ) : null}
@@ -692,16 +704,16 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
                   className="pack-opening__rarity"
                   style={focusedRarity?.glowColor ? { borderColor: focusedRarity.glowColor } : undefined}
                 >
-                  {focusedRarity?.label ?? focusedCard.rarity}
+                  {focusedRarityKey ? t(focusedRarityKey) : focusedCard.rarity}
                   {focusedCard.artId ? " · AA" : ""}
                 </span>
               </div>
               <div className="pack-opening__actions">
                 <Button variant="secondary" sound={false} onClick={revealAll}>
-                  Reveal all
+                  {t("packOpening.revealAll")}
                 </Button>
                 <Button sound={false} onClick={revealNext}>
-                  {revealedCount >= cards.length ? "Finish" : "Next card"}
+                  {revealedCount >= cards.length ? t("packOpening.finish") : t("packOpening.nextCard")}
                 </Button>
               </div>
             </div>
@@ -710,11 +722,11 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
           {phase === PackOpeningPhase.SUMMARY.value ? (
             <div className="pack-opening__panel pack-opening__panel--hud">
               {cards.length > pageSize ? (
-                <div className="pack-opening__pager" role="group" aria-label="Opened packs">
+                <div className="pack-opening__pager" role="group" aria-label={t("packOpening.openedPacks")}>
                   <button
                     type="button"
                     className="pack-opening__page"
-                    aria-label="Previous opened pack"
+                    aria-label={t("packOpening.previousOpened")}
                     disabled={summaryPage === 0}
                     onClick={() => {
                       setInspectedIndex(undefined);
@@ -724,12 +736,13 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
                     <Icons.ChevronLeft size={18} />
                   </button>
                   <span className="pack-opening__pager-label" aria-live="polite">
-                    Pack <strong>{summaryPage + 1}</strong> / {Math.ceil(cards.length / pageSize)}
+                    {t("packOpening.packNumber")} <strong>{summaryPage + 1}</strong> /{" "}
+                    {Math.ceil(cards.length / pageSize)}
                   </span>
                   <button
                     type="button"
                     className="pack-opening__page"
-                    aria-label="Next opened pack"
+                    aria-label={t("packOpening.nextOpened")}
                     disabled={(summaryPage + 1) * pageSize >= cards.length}
                     onClick={() => {
                       setInspectedIndex(undefined);
@@ -743,14 +756,19 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
                 <p className="pack-opening__remaining">
                   <Icons.Package size={16} />
                   <span>
-                    <strong>{remainingPacks}</strong> / {totalPacks} packs left
+                    <strong>{remainingPacks}</strong> / {totalPacks} {t("packOpening.left")}
                   </span>
                 </p>
               )}
               <div className="pack-opening__primary">
+                {isAllocationDone && onBack ? (
+                  <Button size="lg" sound={false} className="pack-opening__open-pack" onClick={onBack}>
+                    {backText}
+                  </Button>
+                ) : null}
                 {remainingPacks > 0 ? (
                   <Button size="lg" sound={false} className="pack-opening__open-pack" onClick={openAnotherPack}>
-                    Open another pack
+                    {t("packOpening.openAnother")}
                   </Button>
                 ) : allocation ? null : (
                   <Button
@@ -762,7 +780,7 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
                       restart();
                     }}
                   >
-                    Start next box
+                    {t("packOpening.nextBox")}
                   </Button>
                 )}
               </div>
@@ -775,7 +793,7 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
         <PackOpeningResults cards={cards} foilEnabled={foilEnabled} onInspect={inspectCard} packSize={pageSize} />
       ) : null}
       {revealedCount > 0 && phase !== PackOpeningPhase.SUMMARY.value ? (
-        <nav className="pack-opening-card-links" aria-label="Zoom revealed cards">
+        <nav className="pack-opening-card-links" aria-label={t("packOpening.zoomLinks")}>
           {cards.slice(0, revealedCount).map((card, index) => (
             <button type="button" key={`${getPackCardKey(card)}-${index}`} onClick={() => setInspectedIndex(index)}>
               {card.nameEn}
@@ -786,7 +804,7 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
       ) : null}
       {saveFailed ? (
         <p role="alert" className="pack-opening-page__note">
-          Browser storage is unavailable or full. This session works, but the latest packs could not be saved.
+          {t("packOpening.storageFull")}
         </p>
       ) : null}
       <PackOpeningProgress
@@ -815,7 +833,7 @@ export function PackOpeningEngine({ source, onBack, backLabel, children }: PackO
       {children}
       {allocation ? null : (
         <div className="pack-opening-page__note">
-          <p>Practice opening · Cards are not added to your collection</p>
+          <p>{t("packOpening.practiceNote")}</p>
         </div>
       )}
       {allocation && detailCard && (phase === PackOpeningPhase.SUMMARY.value || revealedCount > 0) ? (
