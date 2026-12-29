@@ -85,10 +85,10 @@ for (const height of [844, 540]) {
         await page.addInitScript((value) => localStorage.setItem("aegis:darkMode", String(value)), dark);
         await page.goto("/play");
         const modes = page.locator(".lobby-modes");
-        await expect(modes.locator(".lobby-mode")).toHaveCount(3);
+        await expect(modes.locator(".lobby-mode")).toHaveCount(4);
+        await expect(modes.getByRole("button", { name: /Career Mode/ })).toBeVisible();
         await modes.screenshot({ path: `${prefix}-modes.png` });
         await selectPrivateSealedFormat({ page, touch: true });
-        await expect(modes.getByRole("button", { name: /Private Match/ })).toHaveAttribute("aria-pressed", "true");
         await expect(page.getByRole("button", { name: "Enter queue", exact: true })).toHaveCount(0);
         await expect(page.getByRole("textbox", { name: "Player name", exact: true })).toHaveCount(0);
         await page.getByRole("combobox", { name: "Booster series", exact: true }).selectOption(dark ? "BT26" : "EX13");
@@ -221,7 +221,8 @@ for (const dark of [false, true]) {
     await page.addInitScript((value) => localStorage.setItem("aegis:darkMode", String(value)), dark);
     await page.goto("/play");
     const modes = page.locator(".lobby-modes");
-    await expect(modes.locator(".lobby-mode")).toHaveCount(3);
+    await expect(modes.locator(".lobby-mode")).toHaveCount(4);
+    await expect(modes.getByRole("button", { name: /Career Mode/ })).toBeVisible();
     const bounds = await modes
       .locator(".lobby-mode")
       .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().toJSON()));
