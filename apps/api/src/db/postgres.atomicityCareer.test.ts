@@ -1,11 +1,12 @@
 import { careerRecords } from "#api/career/careerRecords";
+import { CareerErrorCode } from "@aegis/shared/career/CareerErrorCode";
 import { CareerStarter } from "@aegis/shared/career/CareerStarter";
 import { completeCareerJourney } from "#api/career/completeCareerJourney.fixture";
 import { randomUUID } from "node:crypto";
 import { CareerScope } from "@aegis/shared/career/CareerScope";
 import { careerLeagueCalendar } from "@aegis/shared/career/careerLeagueCalendar";
 import { Pool } from "pg";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { AccountStore } from "#api/accounts/AccountStore";
 import { CareerBattleStore } from "#api/career/CareerBattleStore";
 import { CareerStore } from "#api/career/CareerStore";
@@ -51,6 +52,59 @@ describe.skipIf(!enabled)("career transactions across connections", () => {
   function countFulfilled(results: readonly PromiseSettledResult<unknown>[]) {
     return results.filter((result) => result.status === "fulfilled").length;
   }
+
+  it("keeps the winning starter and reports a conflict when two devices start together", async () => {
+    const player = (await accounts.accountForIdentity("discord", randomUUID(), "New Tamer")).id;
+    const starters = [CareerStarter.AGUMON, CareerStarter.GABUMON] as const;
+    const results = await Promise.allSettled([
+      career.start({ accountId: player, starter: starters[0].value }),
+      otherCareer.start({ accountId: player, starter: starters[1].value }),
+    ]);
+    expect(countFulfilled(results)).toBe(1);
+    expect(results.find(({ status }) => status === "rejected")).toMatchObject({
+      reason: { status: 409, code: CareerErrorCode.ALREADY_OWNED.value },
+    });
+    const chosen = starters[results.findIndex(({ status }) => status === "fulfilled")]!;
+    const { profile } = await career.getState(player);
+    expect(profile!.starters).toEqual([chosen.value]);
+    expect(profile!.collection.decks).toHaveLength(1);
+    expect(profile!.collection.decks[0]!.mainDeck).toContain(chosen.coverCardId);
+  });
+
+  it("reads a boss reward, balance and card choice from the same snapshot during a win", async () => {
+    let now = clock.now();
+    const battles = new CareerBattleStore(otherAccounts, { now: () => ++now });
+    function win(foeId: string) {
+      return battles.recordBattle({
+        accountId,
+        matchId: randomUUID(),
+        foeId,
+        won: true,
+        mainDeck: getCareerFoeDeck({ foeId }).mainDeck,
+        turnCount: 9,
+        securityCount: 0,
+      });
+    }
+    for (const foe of ["agumon", "palmon", "kunemon"]) {
+      await win(foe);
+    }
+    const before = await career.getState(accountId);
+    const readProfile = careerRecords.readProfile;
+    const read = vi.spyOn(careerRecords, "readProfile").mockImplementationOnce(async (params) => {
+      const profile = await readProfile(params);
+      await win("greymon");
+      return profile;
+    });
+    try {
+      expect(await career.getState(accountId)).toEqual(before);
+    } finally {
+      read.mockRestore();
+    }
+    const { profile } = await career.getState(accountId);
+    expect(profile!.lastReward?.foeId).toBe("greymon");
+    expect(profile!.choice?.foeId).toBe("greymon");
+    expect(profile!.bits).toBe(before.profile!.bits + profile!.lastReward!.bits);
+  });
 
   it("opens a booster once when two devices open it at the same time", async () => {
     const order = { accountId, scope: CareerScope.JOURNEY.value, productId: "BT5", amount: 1 };

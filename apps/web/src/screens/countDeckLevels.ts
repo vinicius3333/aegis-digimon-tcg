@@ -1,4 +1,4 @@
-import { getCardDefinition } from "@aegis/shared";
+import { getCardDefinition } from "@aegis/shared/cards/registry";
 import type { CountMap } from "@/screens/deckCounts";
 import { deckSectionLevel } from "@/screens/deckSectionLevel";
 

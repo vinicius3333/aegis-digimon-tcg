@@ -1,7 +1,7 @@
 import type { CareerCounts, CareerDeck } from "@aegis/shared/career/CareerContracts";
 import { CareerDeckProblem } from "@aegis/shared/career/CareerDeckProblem";
 import { getCareerDeckProblem } from "@aegis/shared/career/getCareerDeckProblem";
-import type { DeckFormat } from "@aegis/shared";
+import type { DeckFormat } from "@aegis/shared/deckFormat";
 import type { Translate } from "@/i18n/translationTypes";
 
 const NAMED_CARDS = 3;

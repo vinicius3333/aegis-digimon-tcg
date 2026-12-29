@@ -66,7 +66,7 @@ type RecordParams = {
   winnerAccountId: string | null;
 };
 
-type ProgressParams = { accountId: string; victories: readonly string[] };
+type ProgressParams = { db: Queryable; accountId: string; victories: readonly string[] };
 
 type AccessParams = { db: Queryable; accountId: string };
 
@@ -127,42 +127,30 @@ export class CareerLeagueStore {
     return restoreCareerLeagueStarter({ collection, joinedAt: Number(current.joined_at) });
   }
 
-  async getLeague({ accountId, victories }: ProgressParams): Promise<CareerLeague> {
-    await this.accounts.ensureReady();
+  async getLeague({ db, accountId, victories }: ProgressParams): Promise<CareerLeague> {
     const { season, week, endsAt } = getCareerLeagueSeason({ now: this.now() });
     if (!getCareerJourneyProgress({ victories }).isComplete) {
       return { season, week, endsAt, entry: null, standings: [] };
     }
-    const db = await this.accounts.pool.connect();
-    try {
-      await db.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
-      const entry = await this.readEntry({ db, season, accountId });
-      const standings = await this.readStandings({ db, season, accountId, entry });
-      const player = entry
-        ? {
-            starter: entry.starter === CareerScope.JOURNEY.value ? null : entry.starter,
-            rating: entry.rating,
-            wins: entry.wins,
-            losses: entry.losses,
-            packsLeft: getCareerLeaguePackLimit({ week }) - entry.packs_claimed,
-            collection: await this.readSeasonCollection({ db, accountId, season, entry }),
-          }
-        : null;
-      await db.query("COMMIT");
-      return { season, week, endsAt, entry: player, standings };
-    } catch (error) {
-      await db.query("ROLLBACK");
-      throw error;
-    } finally {
-      db.release();
-    }
+    const entry = await this.readEntry({ db, season, accountId });
+    const standings = await this.readStandings({ db, season, accountId, entry });
+    const player = entry
+      ? {
+          starter: entry.starter === CareerScope.JOURNEY.value ? null : entry.starter,
+          rating: entry.rating,
+          wins: entry.wins,
+          losses: entry.losses,
+          packsLeft: getCareerLeaguePackLimit({ week }) - entry.packs_claimed,
+          collection: await this.readSeasonCollection({ db, accountId, season, entry }),
+        }
+      : null;
+    return { season, week, endsAt, entry: player, standings };
   }
 
-  async getRank({ accountId, victories }: ProgressParams): Promise<CareerLeagueRank | null> {
+  async getRank({ db, accountId, victories }: ProgressParams): Promise<CareerLeagueRank | null> {
     if (!getCareerJourneyProgress({ victories }).isComplete) {
       return null;
     }
-    const db = this.accounts.pool;
     const season = this.getSeason();
     const entry = await this.readEntry({ db, season, accountId });
     if (!entry) {

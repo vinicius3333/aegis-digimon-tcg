@@ -43,7 +43,8 @@ import type {
   TournamentRules,
   TournamentStructure,
 } from "@aegis/shared";
-import { MATCH_HISTORY_LIMIT, resolveCardArt } from "@aegis/shared";
+import { MATCH_HISTORY_LIMIT } from "@aegis/shared/replays";
+import { resolveCardArt } from "@aegis/shared/cards/arts";
 import { resolveAccountAvatar, type AccountAvatarRow } from "#api/accounts/resolveAccountAvatar";
 import { Pool, type PoolClient, type PoolConfig } from "pg";
 import type { BotExperimentRecord } from "#api/bot/experiment/BotExperimentRecord";

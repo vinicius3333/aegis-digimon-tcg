@@ -1,5 +1,5 @@
-import type { CareerBattleReward } from "@aegis/shared/career/CareerContracts";
-import { CareerFoeAccess } from "@aegis/shared/career/CareerFoeAccess";
+import type { CareerBattleReward, CareerDeckSnapshot } from "@aegis/shared/career/CareerContracts";
+import { canPlayCareerFoe } from "@aegis/shared/career/canPlayCareerFoe";
 import { CareerScope } from "@aegis/shared/career/CareerScope";
 import { CareerService } from "@aegis/shared/career/CareerService";
 import { careerEconomy } from "@aegis/shared/career/careerEconomy";
@@ -27,8 +27,6 @@ type Options = { now?: () => number; random?: () => number };
 
 type PrepareParams = { accountId: string; foeId: string; deckId: unknown };
 
-type PreparedDeck = { name: string; mainDeck: string[]; eggDeck: string[] };
-
 type RecordParams = {
   accountId: string;
   matchId: string;
@@ -38,8 +36,6 @@ type RecordParams = {
   turnCount: number;
   securityCount: number;
 };
-
-const playableAccess: readonly CareerFoeAccess[] = [CareerFoeAccess.OPEN.value, CareerFoeAccess.REMATCH.value];
 
 export class CareerBattleStore {
   private readonly now: () => number;
@@ -53,7 +49,7 @@ export class CareerBattleStore {
     this.random = random;
   }
 
-  async prepareDeck({ accountId, foeId, deckId }: PrepareParams): Promise<PreparedDeck | undefined> {
+  async prepareDeck({ accountId, foeId, deckId }: PrepareParams): Promise<CareerDeckSnapshot | undefined> {
     await this.accounts.ensureReady();
     const db = this.accounts.pool;
     const found = findCareerFoe(foeId);
@@ -61,7 +57,7 @@ export class CareerBattleStore {
       return undefined;
     }
     const victories = (await careerRecords.readVictories({ db, accountId })).map((victory) => victory.foeId);
-    if (!playableAccess.includes(getCareerFoeAccess({ foeId, victories }))) {
+    if (!canPlayCareerFoe(getCareerFoeAccess({ foeId, victories }))) {
       return undefined;
     }
     const { format } = found.region;

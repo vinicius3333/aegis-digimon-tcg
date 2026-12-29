@@ -3,7 +3,7 @@ import type { DeckFormat } from "@aegis/shared/deckFormat";
 import { getCareerAceCardId } from "@/career/decks/getCareerAceCardId";
 import { dominantColor, type DeckListing } from "@/game/decks";
 
-type Params = { deck: CareerDeck; format: DeckFormat };
+type Params = { deck: Omit<CareerDeck, "updatedAt">; format: DeckFormat };
 
 export function createCareerDeckListing({ deck, format }: Params): DeckListing {
   const { id, name, mainDeck, eggDeck } = deck;

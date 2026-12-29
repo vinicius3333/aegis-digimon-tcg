@@ -11,6 +11,7 @@ export const CareerSection = {
   CARDS: { name: "CARDS", value: "cards", path: "cards", hasDetail: false },
   DECKS: { name: "DECKS", value: "decks", path: "decks", hasDetail: true },
   LEAGUE: { name: "LEAGUE", value: "league", path: "league", hasDetail: true },
+  LEAGUE_STARTER: { name: "LEAGUE_STARTER", value: "league-starter", path: "league/starter", hasDetail: true },
   LEAGUE_DECKS: {
     name: "LEAGUE_DECKS",
     value: "league-decks",

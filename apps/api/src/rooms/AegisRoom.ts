@@ -61,6 +61,7 @@ import { StoryDifficulty } from "@aegis/shared/story/StoryDifficulty";
 import type { SoloBattle } from "#api/story/SoloBattle";
 import { botPersonaById } from "@aegis/shared/bot/personas/botPersonaById";
 import { CareerBattleStore } from "#api/career/CareerBattleStore";
+import type { CareerDeckSnapshot } from "@aegis/shared/career/CareerContracts";
 import { CareerLeagueStore } from "#api/career/CareerLeagueStore";
 import { getCareerLeagueSeason } from "@aegis/shared/career/getCareerLeagueSeason";
 import { StoryProgressStore } from "#api/story/StoryProgressStore";
@@ -281,6 +282,15 @@ interface RoomCreateOptions extends Partial<SeriesContinuationOptions> {
   replayPractice?: unknown;
   controlsBothSeats?: unknown;
   careerLeagueRoom?: boolean;
+}
+
+type CareerDeckParams = { options: AegisJoinOptions; deck: CareerDeckSnapshot };
+
+function applyCareerDeck({ options, deck }: CareerDeckParams): void {
+  options.deck = { mainDeck: [...deck.mainDeck], eggDeck: [...deck.eggDeck] };
+  options.deckId = undefined;
+  options.deckName = deck.name;
+  options.community = undefined;
 }
 
 function isRoomCode(value: unknown): value is string {
@@ -880,10 +890,7 @@ export class AegisRoom extends Room<{
       if (!deck) {
         return false;
       }
-      options.deck = { mainDeck: [...deck.mainDeck], eggDeck: [...deck.eggDeck] };
-      options.deckId = undefined;
-      options.deckName = deck.name;
-      options.community = undefined;
+      applyCareerDeck({ options, deck });
     }
     if (this.soloBattle?.career) {
       if (!account || options.storyBattleId !== this.storyBattleId) {
@@ -897,10 +904,7 @@ export class AegisRoom extends Room<{
       if (!deck) {
         return false;
       }
-      options.deck = { mainDeck: [...deck.mainDeck], eggDeck: [...deck.eggDeck] };
-      options.deckId = undefined;
-      options.deckName = deck.name;
-      options.community = undefined;
+      applyCareerDeck({ options, deck });
       this.storyAccountId = account.id;
     } else if (this.storyBattleId) {
       const guestHash = getStoryGuestHash(options.storyGuestToken);
@@ -1999,9 +2003,7 @@ export class AegisRoom extends Room<{
     return "loss";
   }
 
-  private async recordCareerBattle(
-    event: Extract<import("@aegis/shared").ServerEvent, { kind: "gameOver" }>,
-  ): Promise<void> {
+  private async recordCareerBattle(event: Extract<ServerEvent, { kind: "gameOver" }>): Promise<void> {
     const deck = this.initialDeckBySeat.get(0);
     if (!this.soloBattle?.career || !this.storyAccountId || !deck || event.result.outcome === "draw") {
       return;

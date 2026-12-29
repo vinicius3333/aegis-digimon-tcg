@@ -1,4 +1,4 @@
-import { CareerFoeAccess } from "@aegis/shared/career/CareerFoeAccess";
+import { canPlayCareerFoe } from "@aegis/shared/career/canPlayCareerFoe";
 import { getCareerFoeAccess } from "@aegis/shared/career/getCareerFoeAccess";
 import { TrailStopState } from "@/career/journey/trail/TrailStopState";
 
@@ -12,5 +12,5 @@ export function getTrailStopState({ foeId, victories, currentFoeId }: Params): T
     return TrailStopState.CURRENT.value;
   }
   const access = getCareerFoeAccess({ foeId, victories });
-  return access === CareerFoeAccess.OPEN.value ? TrailStopState.OPEN.value : TrailStopState.LOCKED.value;
+  return canPlayCareerFoe(access) ? TrailStopState.OPEN.value : TrailStopState.LOCKED.value;
 }

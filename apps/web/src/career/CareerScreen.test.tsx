@@ -2,6 +2,8 @@ import type { CareerProfile, CareerState } from "@aegis/shared/career/CareerCont
 import { careerBackDimension } from "@aegis/shared/career/careerBackDimension";
 import { careerRegions } from "@aegis/shared/career/careerRegions";
 import { CareerStarter } from "@aegis/shared/career/CareerStarter";
+import { CareerScope } from "@aegis/shared/career/CareerScope";
+import { getCareerStarterMain } from "@aegis/shared/career/getCareerStarterMain";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CareerRoute } from "@/career/CareerRoute";
@@ -9,6 +11,7 @@ import { CareerScreen } from "@/career/CareerScreen";
 import { CareerSection } from "@/career/CareerSection";
 import { expandCareerCounts } from "@/career/deckView/expandCareerCounts";
 import type { CareerLeagueGame } from "@/career/league/CareerLeagueGame";
+import { motionPreference } from "@/design/motion/motionPreference";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { DEFAULT_PLAYER } from "@/identity";
 
@@ -92,6 +95,7 @@ afterEach(() => {
   cleanup();
   localStorage.clear();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("the Career Mode HUD", () => {
@@ -104,6 +108,25 @@ describe("the Career Mode HUD", () => {
     expect(hud.queryByRole("button", { name: "City" })).toBeNull();
     fireEvent.click(hud.getByRole("button", { name: /^Pause/ }));
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Exit" }));
+    expect(onExit).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the deck draft if the player cancels Exit in the pause menu", async () => {
+    const { onExit } = renderCareer({ route: { section: CareerSection.DECKS.value, id: "new" }, saved: ready });
+    const addCard = () => document.querySelector<HTMLButtonElement>('[data-pool-card="ST1-03"] button');
+    await waitFor(() => expect(addCard()).toBeTruthy());
+    fireEvent.click(addCard()!);
+    await screen.findByText("Unsaved changes");
+    function requestExit() {
+      fireEvent.click(screen.getByRole("button", { name: /^Pause/ }));
+      fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Exit" }));
+      expect(screen.getAllByRole("dialog")).toHaveLength(1);
+      return within(screen.getByRole("dialog", { name: "Unsaved changes" }));
+    }
+    fireEvent.click(requestExit().getByRole("button", { name: "Cancel" }));
+    expect(onExit).not.toHaveBeenCalled();
+    expect(screen.getByText("Unsaved changes")).toBeTruthy();
+    fireEvent.click(requestExit().getByRole("button", { name: "Discard" }));
     expect(onExit).toHaveBeenCalledOnce();
   });
 
@@ -423,7 +446,38 @@ describe("Ranked", () => {
     fireEvent.click(page.getByRole("button", { name: "Starter decks" }));
     vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify(inLeague)));
     fireEvent.click(page.getByRole("button", { name: "Join with Gaia Red" }));
-    await waitFor(() => expect(onNavigate).toHaveBeenCalledWith({ section: CareerSection.STARTER.value, id: "ST1" }));
+    await waitFor(() =>
+      expect(onNavigate).toHaveBeenCalledWith({ section: CareerSection.LEAGUE_STARTER.value, id: "ST1" }),
+    );
+  });
+
+  it.each([
+    [CareerSection.LEAGUE_STARTER.value, "×1", CareerSection.LEAGUE.value],
+    [CareerSection.STARTER.value, "×4", CareerSection.CITY.value],
+  ] as const)("restores the correct Hammer Spark count and destination for %s", async (section, count, destination) => {
+    vi.spyOn(motionPreference, "useReduced").mockReturnValue(true);
+    const starter = CareerStarter.GABUMON;
+    const ranked = getCareerStarterMain({ starter, scope: CareerScope.LEAGUE.value });
+    const saved: CareerState = {
+      profile: {
+        ...completed,
+        starters: [starter.value],
+        collection: { ...collection, cards: Object.fromEntries(starter.main) },
+      },
+      league: {
+        ...inLeague.league,
+        entry: {
+          ...inLeague.league.entry!,
+          starter: starter.value,
+          collection: { ...collection, cards: Object.fromEntries(ranked) },
+        },
+      },
+    };
+    const { onNavigate } = renderCareer({ route: { section, id: starter.productId }, saved });
+    const hammerSpark = await screen.findByRole("button", { name: /ST2-13/ });
+    expect(hammerSpark.closest("li")?.textContent).toBe(count);
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    await waitFor(() => expect(onNavigate).toHaveBeenCalledWith({ section: destination }));
   });
 
   it("replays an owned starter on its own page and shows the shop for unowned boxes", async () => {
@@ -733,6 +787,33 @@ describe("the laboratory and the arena as places", () => {
     expect(review.getByText(/Gain 80 Data/)).toBeTruthy();
     expect(review.queryByRole("group", { name: /_P1$/ })).toBeNull();
     expect(review.getByText("Remaining: 3")).toBeTruthy();
+  });
+
+  it("updates Missing after crafting while keeping only the current selection visible", async () => {
+    const lab = { ...profile, victories: ["drimogemon"], data: 800 };
+    renderCareer({ route: { section: CareerSection.LAB.value }, saved: { ...state, profile: lab } });
+    fireEvent.click(await screen.findByRole("button", { name: "Name or code" }));
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "P-00" } });
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+    fireEvent.click(screen.getByRole("button", { name: "Missing" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show 9 cards" }));
+    const promo = document.querySelector<HTMLInputElement>('input[type="radio"][value="P-001"]')!;
+    fireEvent.click(promo);
+    vi.mocked(fetch).mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          ...state,
+          profile: { ...lab, data: 600, collection: { ...lab.collection, cards: { "P-001": 1 } } },
+        }),
+      ),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Create: 200 Data" }));
+    await screen.findByText("×1");
+    expect(screen.getByRole("radio", { checked: true })).toBe(promo);
+    fireEvent.click(screen.getAllByRole("radio", { checked: false })[0]!);
+    expect(document.body.contains(promo)).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Filters (1)" }));
+    expect(screen.getByRole("button", { name: "Show 8 cards" })).toBeTruthy();
   });
 
   it("keeps a crafted promo selected in the same search through its final copy", async () => {

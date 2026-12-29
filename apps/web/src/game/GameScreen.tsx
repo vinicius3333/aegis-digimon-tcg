@@ -382,7 +382,7 @@ function GameScreenSession({
   betaBattleMode?: boolean;
   unlimited?: boolean;
   onExit: (screen: Screen) => void;
-  onContinue?: (matchLogId: string) => void;
+  onContinue?: (result: { matchLogId: string; isDraw: boolean }) => void;
   queueStatus?: ReactNode;
   onResumeMatch?: () => void;
   onStartLesson?: (lessonId: string) => void;
@@ -2184,7 +2184,10 @@ function GameScreenSession({
                 !spectating && viewerSeat !== undefined && state.continueVsBotSeat === viewerSeat
                   ? () => room?.send(CONTINUE_VS_BOT_CHANNEL)
                   : undefined,
-              onContinue: onContinue && !spectating ? () => onContinue(state.matchLogId) : undefined,
+              onContinue:
+                onContinue && !spectating
+                  ? () => onContinue({ matchLogId: state.matchLogId, isDraw: gameOverResult === "draw" })
+                  : undefined,
               practice: state.practiceContinuation,
               reason: gameOverReason,
               revealed,

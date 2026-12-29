@@ -66,15 +66,12 @@ export function getCareerPlace({ route, origin, openingScope, state, t }: Params
     }
     case CareerSection.RESULT.value:
       return { title: cityName, back: home };
+    case CareerSection.LEAGUE_STARTER.value:
+      return { title: t("career.service.starters"), back: league };
     case CareerSection.STARTER.value:
       return {
         title: t("career.service.starters"),
-        back:
-          origin === CareerSection.LEAGUE.value || origin === CareerSection.LEAGUE_DECKS.value
-            ? league
-            : origin === CareerSection.SHOP.value
-              ? { section: origin }
-              : home,
+        back: origin === CareerSection.SHOP.value ? { section: origin } : home,
       };
     case CareerSection.SHOP.value:
       return { title: t("career.tab.shop"), back: home };

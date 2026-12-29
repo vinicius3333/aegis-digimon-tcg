@@ -1,4 +1,4 @@
-import type { CardDefinition } from "@aegis/shared";
+import type { CardDefinition } from "@aegis/shared/cards/types";
 import type { CareerCounts } from "@aegis/shared/career/CareerContracts";
 import type { CareerShopStarter } from "@aegis/shared/career/CareerShopStarter";
 import { getCareerCraftableCards } from "@aegis/shared/career/getCareerCraftableCards";

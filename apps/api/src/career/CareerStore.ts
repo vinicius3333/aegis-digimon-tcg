@@ -29,6 +29,7 @@ import { getCareerJourneyProgress } from "@aegis/shared/career/getCareerJourneyP
 import { getCareerOpenProducts } from "@aegis/shared/career/getCareerOpenProducts";
 import { isCareerServiceOpen } from "@aegis/shared/career/isCareerServiceOpen";
 import { getCardDefinition } from "@aegis/shared/cards/registry";
+import type { Queryable } from "#api/db/migrator";
 import type { AccountStore } from "#api/accounts/AccountStore";
 import { CareerError } from "#api/career/CareerError";
 import { CareerLeagueStore } from "#api/career/CareerLeagueStore";
@@ -45,6 +46,10 @@ import { parseCareerCardCounts } from "#api/career/parseCareerCardCounts";
 import { readCareerMissionTotals } from "#api/career/readCareerMissionTotals";
 import { requireCareerBoosterCount } from "#api/career/requireCareerBoosterCount";
 import { runRankedTransaction } from "#api/ranked/runRankedTransaction";
+
+type ReadParams = { db: Queryable; accountId: string };
+
+type ProfileParams = ReadParams & { mergedSeason: number | null };
 
 type Options = { now?: () => number; random?: () => number };
 
@@ -93,28 +98,46 @@ export class CareerStore {
 
   async getState(accountId: string): Promise<CareerState> {
     const mergedSeason = await this.league.mergeFinishedSeasons(accountId);
-    const profile = await this.readProfile(accountId, mergedSeason);
-    const league = await this.league.getLeague({ accountId, victories: profile?.victories ?? [] });
-    return { profile, league };
+    return this.readSnapshot(async (db) => {
+      const profile = await this.readProfile({ db, accountId, mergedSeason });
+      const league = await this.league.getLeague({ db, accountId, victories: profile?.victories ?? [] });
+      return { profile, league };
+    });
   }
 
   async getProgress(accountId: string): Promise<CareerProgress> {
     await this.accounts.ensureReady();
-    const db = this.accounts.pool;
+    return this.readSnapshot((db) => this.readProgress({ db, accountId }));
+  }
+
+  private async readSnapshot<T>(read: (db: Queryable) => Promise<T>): Promise<T> {
+    const db = await this.accounts.pool.connect();
+    try {
+      await db.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+      const result = await read(db);
+      await db.query("COMMIT");
+      return result;
+    } catch (error) {
+      await db.query("ROLLBACK");
+      throw error;
+    } finally {
+      db.release();
+    }
+  }
+
+  private async readProgress({ db, accountId }: ReadParams): Promise<CareerProgress> {
     const profile = await careerRecords.readProfile({ db, accountId });
     if (!profile) {
       return { victories: null };
     }
-    const [records, { packs }] = await Promise.all([
-      careerRecords.readVictories({ db, accountId }),
-      careerRecords.readCollection({ db, accountId, scope: CareerScope.JOURNEY.value }),
-    ]);
+    const records = await careerRecords.readVictories({ db, accountId });
+    const { packs } = await careerRecords.readCollection({ db, accountId, scope: CareerScope.JOURNEY.value });
     const victories = records.map((victory) => victory.foeId);
     const hasMissions = isCareerServiceOpen({ service: CareerService.MISSIONS.value, victories });
-    const [league, totals] = await Promise.all([
-      this.league.getRank({ accountId, victories }),
-      hasMissions ? readCareerMissionTotals({ db, accountId, victories: records, now: this.now() }) : undefined,
-    ]);
+    const league = await this.league.getRank({ db, accountId, victories });
+    const totals = hasMissions
+      ? await readCareerMissionTotals({ db, accountId, victories: records, now: this.now() })
+      : undefined;
     return {
       victories,
       starter: profile.starters[0]!,
@@ -135,10 +158,11 @@ export class CareerStore {
       accounts: this.accounts,
       serialize: false,
       work: async (db) => {
-        const now = this.now();
+        await db.query("SELECT id FROM accounts WHERE id=$1 FOR UPDATE", [accountId]);
         if (await careerRecords.readProfile({ db, accountId })) {
           throw new CareerError(CareerErrorCode.ALREADY_OWNED.value);
         }
+        const now = this.now();
         await db.query("INSERT INTO career_profiles (account_id, starters, created_at) VALUES ($1, $2, $3)", [
           accountId,
           JSON.stringify([chosen.value]),
@@ -432,20 +456,17 @@ export class CareerStore {
     });
   }
 
-  private async readProfile(accountId: string, mergedSeason: number | null): Promise<CareerProfile | null> {
-    const db = this.accounts.pool;
+  private async readProfile({ db, accountId, mergedSeason }: ProfileParams): Promise<CareerProfile | null> {
     const profile = await careerRecords.readProfile({ db, accountId });
     if (!profile) {
       return null;
     }
-    const [collection, victories, latest] = await Promise.all([
-      careerRecords.readCollection({ db, accountId, scope: CareerScope.JOURNEY.value }),
-      careerRecords.readVictories({ db, accountId }),
-      db.query<{ reward: CareerBattleReward }>(
-        "SELECT reward FROM career_battles WHERE account_id=$1 ORDER BY played_at DESC LIMIT 1",
-        [accountId],
-      ),
-    ]);
+    const collection = await careerRecords.readCollection({ db, accountId, scope: CareerScope.JOURNEY.value });
+    const victories = await careerRecords.readVictories({ db, accountId });
+    const latest = await db.query<{ reward: CareerBattleReward }>(
+      "SELECT reward FROM career_battles WHERE account_id=$1 ORDER BY played_at DESC LIMIT 1",
+      [accountId],
+    );
     const totals = await readCareerMissionTotals({ db, accountId, victories, now: this.now() });
     const { choices, ...balance } = profile;
     return {

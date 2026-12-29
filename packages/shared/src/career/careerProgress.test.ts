@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { careerAreas } from "#shared/career/careerAreas";
+import { canPlayCareerFoe } from "#shared/career/canPlayCareerFoe";
 import { careerBackDimension } from "#shared/career/careerBackDimension";
 import { careerRegions } from "#shared/career/careerRegions";
 import { careerStartingProducts } from "#shared/career/careerStartingProducts";
@@ -45,6 +46,14 @@ describe("career journey", () => {
   it("keeps rematches closed until Greymon joins the city", () => {
     expect(getCareerFoeAccess({ foeId: "agumon", victories: ["agumon"] })).toBe("arena-locked");
     expect(getCareerFoeAccess({ foeId: "agumon", victories: forestFoes })).toBe("rematch");
+  });
+
+  it("allows only unlocked fights and rematches", () => {
+    expect(canPlayCareerFoe(getCareerFoeAccess({ foeId: "agumon", victories: [] }))).toBe(true);
+    expect(canPlayCareerFoe(getCareerFoeAccess({ foeId: "agumon", victories: ["agumon"] }))).toBe(false);
+    expect(canPlayCareerFoe(getCareerFoeAccess({ foeId: "agumon", victories: forestFoes }))).toBe(true);
+    expect(canPlayCareerFoe(getCareerFoeAccess({ foeId: "greymon", victories: [] }))).toBe(false);
+    expect(canPlayCareerFoe(getCareerFoeAccess({ foeId: "drimogemon", victories: [] }))).toBe(false);
   });
 
   it("adds the region sets to the shop only after the whole region is complete", () => {

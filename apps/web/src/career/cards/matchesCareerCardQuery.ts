@@ -1,4 +1,4 @@
-import type { CardDefinition } from "@aegis/shared";
+import type { CardDefinition } from "@aegis/shared/cards/types";
 
 type Params = { card: CardDefinition; query: string; getCardName: (cardId: string) => string };
 

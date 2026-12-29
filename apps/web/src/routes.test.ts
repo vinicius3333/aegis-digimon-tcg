@@ -13,6 +13,7 @@ describe("application routes", () => {
     ["/career/result/match-1", { screen: "career", career: { section: "result", id: "match-1" } }],
     ["/career/league/decks/", { screen: "career", career: { section: "league-decks" } }],
     ["/career/league/decks/new", { screen: "career", career: { section: "league-decks", id: "new" } }],
+    ["/career/league/starter/ST2", { screen: "career", career: { section: "league-starter", id: "ST2" } }],
     ["/play/rooms", { screen: "watch" }],
     ["/play/watch", { screen: "watch" }],
     ["/decks", { screen: "deck" }],
@@ -57,12 +58,17 @@ describe("application routes", () => {
     );
   });
 
-  it.each(["/career", "/career/shop", "/career/journey/misty-trees", "/career/decks/deck-1", "/career/league/decks"])(
-    "round-trips the career page %s",
-    (pathname) => {
-      expect(pathForRoute(routeFromPathname(pathname)!)).toBe(pathname);
-    },
-  );
+  it.each([
+    "/career",
+    "/career/shop",
+    "/career/journey/misty-trees",
+    "/career/decks/deck-1",
+    "/career/league/decks",
+    "/career/starter/ST2",
+    "/career/league/starter/ST2",
+  ])("round-trips the career page %s", (pathname) => {
+    expect(pathForRoute(routeFromPathname(pathname)!)).toBe(pathname);
+  });
 
   it.each(["/career/unknown", "/career/shop/extra", "/career/journey/a%2Fb"])(
     "rejects the career path %s",

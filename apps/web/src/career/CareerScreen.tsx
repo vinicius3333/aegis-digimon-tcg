@@ -93,7 +93,9 @@ export function CareerScreen({
   const savedProfile = state?.profile;
   const isStarted = Boolean(savedProfile);
   const isInLeague = Boolean(state?.league.entry);
-  const isLeaguePage = section === CareerSection.LEAGUE.value || section === CareerSection.LEAGUE_DECKS.value;
+  const isLeagueStarter = section === CareerSection.LEAGUE_STARTER.value;
+  const isLeaguePage =
+    isLeagueStarter || section === CareerSection.LEAGUE.value || section === CareerSection.LEAGUE_DECKS.value;
   const journeyProgress = isLeaguePage && savedProfile ? getCareerJourneyProgress(savedProfile) : undefined;
   const leagueLock = journeyProgress?.isComplete ? undefined : journeyProgress;
 
@@ -105,7 +107,9 @@ export function CareerScreen({
 
   function showStarter(nextStarter: StarterOpening) {
     const product = Object.values(CareerShopStarter).find((entry) => entry.value === nextStarter.starter)!;
-    void goTo({ next: { section: CareerSection.STARTER.value, id: product.productId }, nextStarter });
+    const destination =
+      nextStarter.scope === CareerScope.LEAGUE.value ? CareerSection.LEAGUE_STARTER : CareerSection.STARTER;
+    void goTo({ next: { section: destination.value, id: product.productId }, nextStarter });
   }
 
   function goTo({ next, nextOpening, nextStarter }: NavigationParams) {
@@ -121,13 +125,20 @@ export function CareerScreen({
     void goTo({ next });
   }
 
-  function leaveTo(next: CareerRoute) {
-    const leave = () => onNavigate(next);
+  function requestLeave(leave: () => void) {
     if (leaveGuard.current) {
       leaveGuard.current(leave);
     } else {
       leave();
     }
+  }
+
+  function leaveTo(next: CareerRoute) {
+    requestLeave(() => onNavigate(next));
+  }
+
+  function exitCareer() {
+    requestLeave(onExit);
   }
 
   const showMessage: ShowCareerNotice = (message, isWarning) => setNotice({ message, isWarning });
@@ -171,7 +182,7 @@ export function CareerScreen({
     const currentFormat = findNextCareerFoe({ victories })?.region.format ?? formats.at(-1)!;
     const leaguePage = (
       <CareerLeaguePage
-        desk={id}
+        desk={section === CareerSection.LEAGUE.value ? id : undefined}
         onStarter={(starter) => showStarter({ starter, scope: CareerScope.LEAGUE.value })}
         accountDecks={accountDecks}
         league={league}
@@ -270,6 +281,7 @@ export function CareerScreen({
             onNavigate={onNavigate}
           />
         );
+      case CareerSection.LEAGUE_STARTER.value:
       case CareerSection.LEAGUE.value:
         return leaguePage;
       case CareerSection.LEAGUE_DECKS.value:
@@ -326,19 +338,23 @@ export function CareerScreen({
   }
 
   const product =
-    section === CareerSection.STARTER.value
+    section === CareerSection.STARTER.value || isLeagueStarter
       ? Object.values(CareerShopStarter).find((entry) => entry.productId === id)
       : undefined;
-  const selectedStarter = product && starterOpening?.starter === product.value ? starterOpening : undefined;
-  const isJourneyStarter = product && savedProfile?.starters.includes(product.value);
-  const isLeagueStarter = product && state?.league.entry?.starter === product.value;
-  const starterScope =
-    isLeagueStarter && (!isJourneyStarter || selectedStarter?.scope === CareerScope.LEAGUE.value)
-      ? CareerScope.LEAGUE.value
-      : CareerScope.JOURNEY.value;
+  const starterScope = isLeagueStarter ? CareerScope.LEAGUE.value : CareerScope.JOURNEY.value;
+  const ownsStarter =
+    product &&
+    (isLeagueStarter
+      ? !leagueLock && state?.league.entry?.starter === product.value
+      : savedProfile?.starters.includes(product.value));
+  const selectedStarter =
+    starterOpening?.scope === starterScope && starterOpening.starter === product?.value ? starterOpening : undefined;
   const isOpeningPacks = opening !== undefined && section === CareerSection.BOOSTERS.value;
   const place = getCareerPlace({
-    route: leagueLock || (isLeaguePage && !isInLeague) ? { section: CareerSection.LEAGUE.value } : route,
+    route:
+      leagueLock || (isLeaguePage && !isInLeague) || (isLeagueStarter && !ownsStarter)
+        ? { section: CareerSection.LEAGUE.value }
+        : route,
     origin,
     openingScope: isOpeningPacks ? opening.scope : undefined,
     state,
@@ -353,7 +369,7 @@ export function CareerScreen({
     return notice ? <CareerToast notice={notice} onDismiss={dismissNotice} /> : null;
   }
 
-  if (product && (isJourneyStarter || isLeagueStarter)) {
+  if (product && ownsStarter) {
     return (
       <CareerShell
         immersive
@@ -361,11 +377,11 @@ export function CareerScreen({
         place={place}
         profile={savedProfile}
         site={site}
-        onExit={onExit}
+        onExit={exitCareer}
         onNavigate={leaveTo}
       >
         <CareerStarterOpening
-          key={product.productId}
+          key={`${starterScope}-${product.productId}`}
           scope={starterScope}
           product={product}
           owned={getOwnedCards(starterScope)}
@@ -378,7 +394,14 @@ export function CareerScreen({
 
   return (
     <CareerNoticeStage notice={renderNotice()} preferFloating={!error && !notice?.isWarning}>
-      <CareerShell route={route} place={place} profile={savedProfile} site={site} onExit={onExit} onNavigate={leaveTo}>
+      <CareerShell
+        route={route}
+        place={place}
+        profile={savedProfile}
+        site={site}
+        onExit={exitCareer}
+        onNavigate={leaveTo}
+      >
         {isOpeningPacks ? (
           <CareerBoosters
             opening={opening}

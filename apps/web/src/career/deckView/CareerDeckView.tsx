@@ -1,4 +1,4 @@
-import type { CareerDeck } from "@aegis/shared/career/CareerContracts";
+import type { CareerDeckSnapshot } from "@aegis/shared/career/CareerContracts";
 import type { DeckFormat } from "@aegis/shared/deckFormat";
 import { useState, type ReactNode } from "react";
 import { createCareerDeckListing } from "@/career/createCareerDeckListing";
@@ -10,7 +10,7 @@ import "@/career/deckView/deckView.css";
 type Props = {
   title: string;
   line?: string;
-  deck: Pick<CareerDeck, "name" | "mainDeck" | "eggDeck"> | undefined;
+  deck: CareerDeckSnapshot | undefined;
   format?: DeckFormat;
   status?: ReactNode;
   children?: ReactNode;
@@ -32,9 +32,7 @@ export function CareerDeckView({ title, line, deck, format = "standard", status,
 type ContentProps = { deck: NonNullable<Props["deck"]>; format: DeckFormat };
 
 function DeckContent({ deck, format }: ContentProps) {
-  const [listing] = useState(() =>
-    createCareerDeckListing({ deck: { ...deck, id: "career-deck-view", updatedAt: 0 }, format }),
-  );
+  const [listing] = useState(() => createCareerDeckListing({ deck: { ...deck, id: "career-deck-view" }, format }));
   return (
     <DeckEditor isReadOnly deck={listing} onSave={() => undefined} onClose={() => undefined} onNav={() => undefined} />
   );

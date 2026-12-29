@@ -188,7 +188,14 @@ export function CareerPauseMenu({ site, onClose, onExit }: Props) {
           </div>
         ) : null}
         <div className="career-pause__leave">
-          <CareerButton onClick={onExit}>{t("career.mode.exit")}</CareerButton>
+          <CareerButton
+            onClick={() => {
+              onClose();
+              onExit();
+            }}
+          >
+            {t("career.mode.exit")}
+          </CareerButton>
         </div>
       </div>
     </CareerDialog>

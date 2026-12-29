@@ -95,6 +95,7 @@ import { roomCodeFromSearch } from "./roomInvite";
 import { isUiPreviewPath } from "./prototype/routes";
 import { SEQUENTIAL_PACING_ENABLED } from "./features";
 import { clearReconnectSession, loadReconnectSession } from "./net/reconnectSession";
+import { createMatchSessionItem } from "@/net/createMatchSessionItem";
 import { setRoomTicketAccount } from "./net/roomAccount";
 import { ClientErrorBoundary } from "@/clientErrors/ClientErrorBoundary";
 import { createLazyComponent } from "@/net/createLazyComponent";
@@ -292,6 +293,8 @@ const NAV_SCREENS: Screen[] = [
   "notifications",
   "privacy",
 ];
+
+const privateSealedPlaying = createMatchSessionItem("aegis:private-sealed-playing");
 
 const NOTIFICATION_TAB_BY_SCREEN = {
   notifications: NotificationsTab.ALL.value,
@@ -664,7 +667,7 @@ function LoadedAegisClient({
   );
   const [route, setRoute] = useState<AppRoute>(() => {
     if (initialScreen) return { screen: initialScreen };
-    if (window.location.pathname === "/play/game" && sessionStorage.getItem("aegis:private-sealed-playing")) {
+    if (window.location.pathname === "/play/game" && privateSealedPlaying.read()) {
       return { screen: "lobby" };
     }
     return initialAppRoute({
@@ -811,7 +814,7 @@ function LoadedAegisClient({
     setSeriesGame(undefined);
     setTournamentGame(undefined);
     setPrivateSealedGame(undefined);
-    sessionStorage.removeItem("aegis:private-sealed-playing");
+    privateSealedPlaying.write(undefined);
     clearReconnectSession();
     if (action) {
       action();
@@ -851,7 +854,7 @@ function LoadedAegisClient({
     clearReconnectSession();
     setSeriesGame(undefined);
     setPrivateSealedGame(undefined);
-    sessionStorage.removeItem("aegis:private-sealed-playing");
+    privateSealedPlaying.write(undefined);
     setAwaitNextSeriesGame(false);
     setTournamentGame(undefined);
     setSpectatedTournamentMatch(undefined);
@@ -1351,7 +1354,7 @@ function LoadedAegisClient({
                     if (loadReconnectSession()?.roomId !== ticket.roomId) {
                       clearReconnectSession();
                     }
-                    sessionStorage.setItem("aegis:private-sealed-playing", "true");
+                    privateSealedPlaying.write("true");
                     setPrivateSealedGame(ticket);
                     setSpectatedTournamentMatch(undefined);
                     setSeriesGame(undefined);
@@ -1475,7 +1478,7 @@ function LoadedAegisClient({
                   }}
                   onJoinGame={(ticket) => {
                     setPrivateSealedGame(undefined);
-                    sessionStorage.removeItem("aegis:private-sealed-playing");
+                    privateSealedPlaying.write(undefined);
                     clearReconnectSession();
                     setSeriesGame(undefined);
                     setSpectatedTournamentMatch(undefined);
@@ -1654,10 +1657,10 @@ function LoadedAegisClient({
                   onResumeMatch={account ? resumeMatchFromAnotherDevice : undefined}
                   onContinue={
                     careerMatch
-                      ? (matchLogId) =>
+                      ? (result) =>
                           navigate({
                             screen: "career",
-                            career: getCareerMatchRoute({ match: careerMatch, matchLogId }),
+                            career: getCareerMatchRoute({ match: careerMatch, ...result }),
                           })
                       : undefined
                   }
@@ -1688,7 +1691,7 @@ function LoadedAegisClient({
                     }
                     if (privateSealedGame) {
                       setPrivateSealedGame(undefined);
-                      sessionStorage.removeItem("aegis:private-sealed-playing");
+                      privateSealedPlaying.write(undefined);
                       clearReconnectSession();
                       navigateScreen("lobby");
                       return;
@@ -1716,7 +1719,7 @@ function LoadedAegisClient({
                   ) => {
                     if (privateSealedGame) {
                       setPrivateSealedGame(undefined);
-                      sessionStorage.removeItem("aegis:private-sealed-playing");
+                      privateSealedPlaying.write(undefined);
                       clearReconnectSession();
                       navigateScreen("lobby");
                       return;
