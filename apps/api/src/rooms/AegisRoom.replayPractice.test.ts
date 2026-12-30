@@ -424,6 +424,7 @@ describe("a friend playing the other seat", () => {
 
   it.each([
     ["a bot room that is also private", { private: true }],
+    ["a Career private room", { botRoom: false, private: true, careerPrivateRoom: true }],
     ["a public room", { botRoom: false }],
     ["a manual room", { ...friendRoom, manualRoom: true }],
     ["one player on both seats of a private room", { ...friendRoom, controlsBothSeats: true }],

@@ -1,4 +1,5 @@
 import {
+  ROOM_TYPE_CAREER_PRIVATE,
   ROOM_TYPE_CUSTOM,
   ROOM_TYPE_CUSTOM_PRIVATE,
   ROOM_TYPE_MANUAL,
@@ -92,6 +93,7 @@ export function installSpectatorRoutes(app: Express, { now = Date.now }: { now?:
         ROOM_TYPE_MANUAL_PRIVATE,
         ROOM_TYPE_CUSTOM,
         ROOM_TYPE_CUSTOM_PRIVATE,
+        ROOM_TYPE_CAREER_PRIVATE,
       ]).has(listing.name)
     ) {
       res.status(404).json({ error: "Match is not available to spectators" });

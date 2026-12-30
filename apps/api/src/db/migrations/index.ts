@@ -1,4 +1,5 @@
 import { career } from "#api/db/migrations/087-career";
+import { careerPlayers } from "#api/db/migrations/093-career-players";
 import { publicProfileCustomization } from "#api/db/migrations/077-public-profile-customization";
 import { sealedTournaments } from "#api/db/migrations/076-sealed-tournaments";
 import { privateSealedResults } from "#api/db/migrations/075-private-sealed-results";
@@ -191,4 +192,5 @@ export const migrations: readonly Migration[] = [
   customSetCopies,
   customSetIcon,
   replayArchetypes,
+  careerPlayers,
 ];

@@ -16,6 +16,7 @@ import type {
   CareerProgress,
   CareerState,
 } from "@aegis/shared/career/CareerContracts";
+import { CareerChallenge } from "@aegis/shared/career/CareerChallenge";
 import { CareerErrorCode } from "@aegis/shared/career/CareerErrorCode";
 import { CareerScope } from "@aegis/shared/career/CareerScope";
 import { CareerService } from "@aegis/shared/career/CareerService";
@@ -27,6 +28,7 @@ import { getCareerCraftCost } from "@aegis/shared/career/getCareerCraftCost";
 import { getCareerDismantleValue } from "@aegis/shared/career/getCareerDismantleValue";
 import { getCareerJourneyProgress } from "@aegis/shared/career/getCareerJourneyProgress";
 import { getCareerOpenProducts } from "@aegis/shared/career/getCareerOpenProducts";
+import { getCareerPrizeProducts } from "@aegis/shared/career/getCareerPrizeProducts";
 import { isCareerServiceOpen } from "@aegis/shared/career/isCareerServiceOpen";
 import { getCardDefinition } from "@aegis/shared/cards/registry";
 import type { Queryable } from "#api/db/migrator";
@@ -35,6 +37,7 @@ import { CareerError } from "#api/career/CareerError";
 import { CareerLeagueStore } from "#api/career/CareerLeagueStore";
 import { careerRecords, type CareerProfileRecord } from "#api/career/careerRecords";
 import { addCareerCounts } from "#api/career/addCareerCounts";
+import { getCareerChallengeProgress } from "#api/career/challenges/getCareerChallengeProgress";
 import { countCareerCards } from "#api/career/countCareerCards";
 import { createCareerStarterCollection } from "#api/career/createCareerStarterCollection";
 import { drawCareerPacks } from "#api/career/drawCareerPacks";
@@ -43,8 +46,11 @@ import { getCareerMissionProgress } from "#api/career/getCareerMissionProgress";
 import { getCareerScopeKey } from "#api/career/getCareerScopeKey";
 import { mergeCareerCollections } from "#api/career/mergeCareerCollections";
 import { parseCareerCardCounts } from "#api/career/parseCareerCardCounts";
+import { countCareerPlayerWins } from "#api/career/players/countCareerPlayerWins";
+import { readLastCareerMatch } from "#api/career/players/readLastCareerMatch";
 import { readCareerMissionTotals } from "#api/career/readCareerMissionTotals";
 import { requireCareerBoosterCount } from "#api/career/requireCareerBoosterCount";
+import { CareerTradeStore } from "#api/career/trades/CareerTradeStore";
 import { runRankedTransaction } from "#api/ranked/runRankedTransaction";
 
 type ReadParams = { db: Queryable; accountId: string };
@@ -63,6 +69,8 @@ type CardParams = { accountId: string; cardId: unknown };
 
 type CardsParams = { accountId: string; cards: unknown };
 
+type ClaimChallengeParams = { accountId: string; challenge: unknown; tier: unknown };
+
 type CraftParams = CardsParams & { expectedOwned: unknown; requiresDeckSlot?: unknown };
 
 type DismantleParams = CardsParams & { expectedOwned: unknown };
@@ -78,12 +86,24 @@ type SaveDeckParams = {
 
 type DeleteDeckParams = { accountId: string; scope: CareerScope; id: string; expectedDeck: unknown; season?: unknown };
 
-type Draft = { profile: CareerProfileRecord; collection: CareerCollection; victories: string[] };
+type Draft = {
+  db: Queryable;
+  profile: CareerProfileRecord;
+  collection: CareerCollection;
+  victories: string[];
+  goals: string[];
+};
 
-type EditParams = { accountId: string; season?: unknown; scope?: CareerScope; edit: (draft: Draft) => void };
+type EditParams = {
+  accountId: string;
+  season?: unknown;
+  scope?: CareerScope;
+  edit: (draft: Draft) => void | Promise<void>;
+};
 
 export class CareerStore {
   readonly league: CareerLeagueStore;
+  readonly trades: CareerTradeStore;
   private readonly now: () => number;
   private readonly random: () => number;
 
@@ -94,6 +114,7 @@ export class CareerStore {
     this.now = now;
     this.random = random;
     this.league = new CareerLeagueStore(accounts, now);
+    this.trades = new CareerTradeStore({ accounts, league: this.league, now });
   }
 
   async getState(accountId: string): Promise<CareerState> {
@@ -362,6 +383,36 @@ export class CareerStore {
     });
   }
 
+  async claimChallenge({ accountId, challenge, tier }: ClaimChallengeParams): Promise<void> {
+    const chosen = Object.values(CareerChallenge).find((entry) => entry.value === challenge);
+    const prize = chosen?.tiers.find((_, index) => index === tier);
+    if (!chosen || !prize) {
+      throw new CareerError(CareerErrorCode.INVALID.value);
+    }
+    await this.edit({
+      accountId,
+      edit: async ({ db, profile, collection, victories, goals }) => {
+        const progress = getCareerChallengeProgress({
+          goals,
+          collection,
+          playerWins: await countCareerPlayerWins({ db, accountId }),
+          claimed: profile.challenges,
+        }).find((entry) => entry.challenge === chosen.value)!;
+        if (progress.claimed !== tier) {
+          throw new CareerError(CareerErrorCode.COLLECTION_CHANGED.value);
+        }
+        if (progress.amount < prize.target) {
+          throw new CareerError(CareerErrorCode.LOCKED.value);
+        }
+        const products = getCareerPrizeProducts({ victories });
+        const packs = Array.from({ length: prize.packs }, () => products[Math.floor(this.random() * products.length)]!);
+        profile.bits += prize.bits;
+        profile.challenges[chosen.value] = progress.claimed + 1;
+        collection.packs = addCareerCounts({ counts: collection.packs, added: countCareerCards(packs) });
+      },
+    });
+  }
+
   async saveDeck({ accountId, scope, deck, id, expectedDeck, season }: SaveDeckParams): Promise<string> {
     const deckId = id ?? randomUUID();
     await this.edit({
@@ -442,14 +493,20 @@ export class CareerStore {
           throw new CareerError(CareerErrorCode.NOT_JOINED.value);
         }
         const victories = await careerRecords.readVictories({ db, accountId });
-        const draft: Draft = { profile, collection, victories: victories.map((victory) => victory.foeId) };
+        const draft: Draft = {
+          db,
+          profile,
+          collection,
+          victories: victories.map((victory) => victory.foeId),
+          goals: victories.filter((victory) => victory.goalMet).map((victory) => victory.foeId),
+        };
         if (
           scope === CareerScope.LEAGUE.value &&
           !getCareerJourneyProgress({ victories: draft.victories }).isComplete
         ) {
           throw new CareerError(CareerErrorCode.LOCKED.value);
         }
-        edit(draft);
+        await edit(draft);
         await careerRecords.saveProfile({ db, accountId, profile: draft.profile });
         await careerRecords.saveCollection({ db, accountId, scope: key, collection: draft.collection });
       },
@@ -468,15 +525,23 @@ export class CareerStore {
       [accountId],
     );
     const totals = await readCareerMissionTotals({ db, accountId, victories, now: this.now() });
-    const { choices, ...balance } = profile;
+    const { choices, challenges, ...balance } = profile;
+    const goals = victories.filter((victory) => victory.goalMet).map((victory) => victory.foeId);
     return {
       ...balance,
       choice: choices[0] ?? null,
       victories: victories.map((victory) => victory.foeId),
-      goals: victories.filter((victory) => victory.goalMet).map((victory) => victory.foeId),
+      goals,
       collection,
       missions: getCareerMissionProgress(totals),
       lastReward: latest.rows[0]?.reward ?? null,
+      lastMatch: await readLastCareerMatch({ db, accountId }),
+      challenges: getCareerChallengeProgress({
+        goals,
+        collection,
+        playerWins: await countCareerPlayerWins({ db, accountId }),
+        claimed: challenges,
+      }),
       mergedSeason,
     };
   }

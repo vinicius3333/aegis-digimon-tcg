@@ -1,5 +1,7 @@
 import { careerLeagueCalendar } from "@aegis/shared/career/careerLeagueCalendar";
 import { careerDeckLimits } from "@aegis/shared/career/careerDeckLimits";
+import type { CareerTradeResult } from "@aegis/shared/career/trades/CareerTradeContracts";
+import { addCareerCards } from "#api/career/trades/addCareerCards.fixture";
 import { careerRecords } from "#api/career/careerRecords";
 import type { CareerDeckSaveResult } from "@aegis/shared/career/CareerContracts";
 import { CareerScope } from "@aegis/shared/career/CareerScope";
@@ -236,5 +238,73 @@ describe("confirming changes against the collection the player saw", () => {
     const before = await store.getState(accountId);
     expect((await submit("cards/craft", { ...card, expectedOwned: 0 })).status).toBe(409);
     expect(await store.getState(accountId)).toEqual(before);
+  });
+});
+
+describe("challenges and trades over HTTP", () => {
+  function send(path: string, body?: unknown, headers: Record<string, string> = { cookie }) {
+    return fetch(`${baseUrl}/career/${path}`, {
+      method: body === undefined ? "GET" : "POST",
+      headers: { "content-type": "application/json", ...headers },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  }
+
+  let friendId: string;
+
+  beforeEach(async () => {
+    friendId = (await accounts.accountForIdentity("discord", "friend", "Friend")).id;
+    for (const id of [accountId, friendId]) {
+      await store.start({ accountId: id, starter: CareerStarter.AGUMON.value });
+    }
+    await accounts.pool.query("INSERT INTO friendships (account_id,friend_id,created_at) VALUES ($1,$2,1),($2,$1,1)", [
+      accountId,
+      friendId,
+    ]);
+    await addCareerCards({ accounts, accountId, printings: { "BT1-009": 1 } });
+    await addCareerCards({ accounts, accountId: friendId, printings: { "BT1-011": 1 } });
+  });
+
+  it("needs an account", async () => {
+    expect((await send("trades", undefined, {})).status).toBe(401);
+    expect((await send("trades", {}, {})).status).toBe(401);
+    expect((await send("challenges/claim", {}, {})).status).toBe(401);
+  });
+
+  it("refuses a challenge that is not reached", async () => {
+    const response = await send("challenges/claim", { challenge: "stars", tier: 0 });
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: "locked" });
+  });
+
+  it("lists the options, offers, accepts and returns the new state", async () => {
+    const options = await send(`trades/friends/${friendId}`);
+    expect(await options.json()).toEqual({ gives: { "BT1-009": 1 }, receives: { "BT1-011": 1 } });
+    const offered = await send("trades", { friendId, givesId: "BT1-009", receivesId: "BT1-011" });
+    expect(offered.status).toBe(200);
+    const { state, trades } = (await offered.json()) as CareerTradeResult;
+    expect(state.profile!.collection.cards["BT1-009"]).toBe(1);
+    expect(trades.trades).toHaveLength(1);
+    const cancelled = await send(`trades/${trades.trades[0]!.id}/cancel`, {});
+    expect(((await cancelled.json()) as CareerTradeResult).trades.trades).toEqual([]);
+    await store.trades.offer({ accountId: friendId, friendId: accountId, givesId: "BT1-011", receivesId: "BT1-009" });
+    const incoming = (await (await send("trades")).json()) as CareerTradeResult["trades"];
+    const accepted = await send(`trades/${incoming.trades[0]!.id}/accept`, {});
+    expect(accepted.status).toBe(200);
+    const after = (await accepted.json()) as CareerTradeResult;
+    expect(after.state.profile!.collection.cards["BT1-009"]).toBeUndefined();
+    expect(after.state.profile!.collection.cards["BT1-011"]).toBe(1);
+    expect(after.trades.tradesLeft).toBe(incoming.tradesLeft - 1);
+  });
+
+  it("treats a malformed trade ID as a closed trade and a malformed friend ID as a stranger", async () => {
+    for (const action of ["accept", "decline", "cancel"]) {
+      const response = await send(`trades/nope/${action}`, {});
+      expect(response.status).toBe(409);
+      expect(await response.json()).toEqual({ error: "trade-closed" });
+    }
+    const response = await send("trades/friends/nope");
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: "not-friends" });
   });
 });

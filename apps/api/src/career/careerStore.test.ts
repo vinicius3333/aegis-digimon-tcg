@@ -978,6 +978,7 @@ describe("career league", () => {
       format: CareerLeagueBand.BT5.value,
       accountIds: [rivalId, accountId],
       winnerAccountId: accountId,
+      turnCount: 8,
     });
     expect((await store.getState(accountId)).league.entry).toMatchObject({ rating: 1000, wins: 0 });
   });
@@ -990,6 +991,7 @@ describe("career league", () => {
         format: CareerLeagueBand.STANDARD.value,
         accountIds: [rivalId, accountId],
         winnerAccountId: accountId,
+        turnCount: 8,
       });
     await play("one");
     await play("one");

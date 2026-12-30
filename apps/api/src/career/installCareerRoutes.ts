@@ -2,6 +2,7 @@ import type { Express, Request, Response } from "express";
 import { CareerErrorCode } from "@aegis/shared/career/CareerErrorCode";
 import { CareerScope } from "@aegis/shared/career/CareerScope";
 import { findCareerFoe } from "@aegis/shared/career/findCareerFoe";
+import type { CareerTradeResult } from "@aegis/shared/career/trades/CareerTradeContracts";
 import type { AuthSession } from "#api/accounts/AccountStore";
 import { CareerError } from "#api/career/CareerError";
 import type { CareerStore } from "#api/career/CareerStore";
@@ -53,6 +54,13 @@ export function installCareerRoutes({ app, store, session }: Params): void {
       }
     };
   };
+
+  const handleTrade = (work: Handler) =>
+    handle(async (params): Promise<CareerTradeResult> => {
+      await work(params);
+      const { accountId } = params;
+      return { state: await store.getState(accountId), trades: await store.trades.getTrades(accountId) };
+    });
 
   app.get(
     "/career",
@@ -172,5 +180,40 @@ export function installCareerRoutes({ app, store, session }: Params): void {
     handle(({ accountId, body }) =>
       store.league.claimPacks({ accountId, season: body.season, productId: body.productId, amount: body.amount }),
     ),
+  );
+  app.post(
+    "/career/challenges/claim",
+    handle(({ accountId, body }) => store.claimChallenge({ accountId, challenge: body.challenge, tier: body.tier })),
+  );
+  app.get(
+    "/career/trades",
+    handle(({ accountId }) => store.trades.getTrades(accountId), false),
+  );
+  app.get(
+    "/career/trades/friends/:id",
+    handle(({ accountId, req }) => store.trades.getOptions({ accountId, friendId: req.params.id })),
+  );
+  app.post(
+    "/career/trades",
+    handleTrade(({ accountId, body }) =>
+      store.trades.offer({
+        accountId,
+        friendId: body.friendId,
+        givesId: body.givesId,
+        receivesId: body.receivesId,
+      }),
+    ),
+  );
+  app.post(
+    "/career/trades/:id/accept",
+    handleTrade(({ accountId, req }) => store.trades.accept({ accountId, tradeId: req.params.id })),
+  );
+  app.post(
+    "/career/trades/:id/decline",
+    handleTrade(({ accountId, req }) => store.trades.decline({ accountId, tradeId: req.params.id })),
+  );
+  app.post(
+    "/career/trades/:id/cancel",
+    handleTrade(({ accountId, req }) => store.trades.cancel({ accountId, tradeId: req.params.id })),
   );
 }

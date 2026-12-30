@@ -79,6 +79,7 @@ for (const missing of [null, "058-optional-ranked-region"]) {
         "090-custom-set-copies",
         "091-custom-set-icon",
         "092-replay-archetypes",
+        "093-career-players",
       ]);
       expect(
         (

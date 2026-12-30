@@ -72,6 +72,8 @@ import { botPersonaById } from "@aegis/shared/bot/personas/botPersonaById";
 import { CareerBattleStore } from "#api/career/CareerBattleStore";
 import type { CareerDeckSnapshot } from "@aegis/shared/career/CareerContracts";
 import { CareerLeagueStore } from "#api/career/CareerLeagueStore";
+import { CareerFriendStore } from "#api/career/players/CareerFriendStore";
+import { CareerLeagueBand } from "@aegis/shared/career/CareerLeagueBand";
 import { getCareerLeagueSeason } from "@aegis/shared/career/getCareerLeagueSeason";
 import { StoryProgressStore } from "#api/story/StoryProgressStore";
 import { getStorySeatDeck } from "#api/story/getStorySeatDeck";
@@ -298,9 +300,11 @@ export interface RoomCreateOptions extends Partial<SeriesContinuationOptions> {
   replayPractice?: unknown;
   controlsBothSeats?: unknown;
   careerLeagueRoom?: boolean;
+  careerPrivateRoom?: boolean;
 }
 
 type CareerDeckParams = { options: AegisJoinOptions; deck: CareerDeckSnapshot };
+type PrepareCareerDeckParams = { accountId: string; deckId: unknown };
 
 function applyCareerDeck({ options, deck }: CareerDeckParams): void {
   options.deck = { mainDeck: [...deck.mainDeck], eggDeck: [...deck.eggDeck] };
@@ -585,6 +589,7 @@ export class AegisRoom extends Room<{
   private storyShuffle: { seed: number; randomKey: string } | undefined;
   private storyOwnDeck = false;
   private isCareerLeagueRoom = false;
+  private isCareerPrivateRoom = false;
   private careerSeason = 0;
   private replayPractice = false;
   private botHandicapped = false;
@@ -837,7 +842,11 @@ export class AegisRoom extends Room<{
     if (account && this.guestApproval?.isDeclinedAccount(account.id)) {
       return refuseJoin({ roomId: this.roomId, reason: ConnectionErrorCode.GUEST_DECLINED.value });
     }
-    if (this.isMatchmakingRoom() && account && [...this.accountByClient.values()].includes(account.id)) {
+    if (
+      (this.isMatchmakingRoom() || this.isCareerPrivateRoom) &&
+      account &&
+      [...this.accountByClient.values()].includes(account.id)
+    ) {
       return refuseJoin({
         roomId: this.roomId,
         reason: ConnectionErrorCode.ALREADY_IN_MATCH.value,
@@ -930,16 +939,11 @@ export class AegisRoom extends Room<{
     // before a rejection would pin a bracket match or a Tournament Game to a room nobody ever
     // enters, and neither can be re-bound afterwards: the match would wedge (onDispose only
     // releases what was committed) and the game's UNIQUE room_id would refuse every later room.
-    if (this.isCareerLeagueRoom) {
+    if (this.isCareerLeagueRoom || this.isCareerPrivateRoom) {
       if (!account) {
         return refuseJoin({ roomId: this.roomId, reason: ConnectionErrorCode.ACCOUNT_REQUIRED.value });
       }
-      const deck = await new CareerLeagueStore(this.accounts()).prepareDeck({
-        season: this.careerSeason,
-        accountId: account.id,
-        deckId: options.careerDeckId,
-        format: this.state.format as DeckFormat,
-      });
+      const deck = await this.preparePlayerCareerDeck({ accountId: account.id, deckId: options.careerDeckId });
       if (!deck) {
         return false;
       }
@@ -1017,6 +1021,17 @@ export class AegisRoom extends Room<{
       }
     }
     return true;
+  }
+
+  private async preparePlayerCareerDeck(params: PrepareCareerDeckParams): Promise<CareerDeckSnapshot | undefined> {
+    if (this.isCareerPrivateRoom) {
+      return new CareerFriendStore(this.accounts()).prepareDeck(params);
+    }
+    return new CareerLeagueStore(this.accounts()).prepareDeck({
+      ...params,
+      season: this.careerSeason,
+      format: this.state.format as DeckFormat,
+    });
   }
 
   private async refuseCustomCardsJoin(account: Pick<Account, "id" | "isAdmin"> | undefined): Promise<void> {
@@ -1448,11 +1463,16 @@ export class AegisRoom extends Room<{
       options.timerStartSeconds = MATCH_TIMER_START_SECONDS;
       options.timerRefillSeconds = 60;
     }
+    this.isCareerPrivateRoom = options.careerPrivateRoom === true;
+    if (this.isCareerPrivateRoom) {
+      options.format = CareerLeagueBand.STANDARD.value;
+    }
     if (options.replayPractice !== undefined) {
       const battle = buildReplayPracticeBattle(options.replayPractice);
       if (
         !battle ||
         this.isBotRoom === (options.private === true) ||
+        this.isCareerPrivateRoom ||
         options.manualRoom ||
         options.rankedRoom ||
         options.tournamentRoom ||
@@ -2031,6 +2051,7 @@ export class AegisRoom extends Room<{
       !this.isRankedRoom &&
       !this.isTournamentRoom &&
       !this.isCareerLeagueRoom &&
+      !this.isCareerPrivateRoom &&
       !this.privateSealedGameId &&
       !this.replayPractice &&
       this.devScenario === undefined
@@ -2243,6 +2264,7 @@ export class AegisRoom extends Room<{
       });
       return;
     }
+    const { turnCount } = this.state;
     const accounts = ([0, 1] as Seat[]).map((seat) => {
       const player = this.state.players[seat];
       return player ? this.accountByClient.get(player.sessionId) : undefined;
@@ -2296,13 +2318,21 @@ export class AegisRoom extends Room<{
       return;
     }
     if (!accounts[0] || !accounts[1]) return;
-    if (this.isCareerLeagueRoom) {
-      await new CareerLeagueStore(this.accounts()).recordMatch({
+    if (this.isCareerLeagueRoom || this.isCareerPrivateRoom) {
+      const match = {
         matchId: this.state.matchLogId,
+        accountIds: [accounts[0], accounts[1]] as const,
+        winnerAccountId: event.result.outcome === "draw" ? null : accounts[event.result.winnerSeat]!,
+        turnCount,
+      };
+      if (this.isCareerPrivateRoom) {
+        await new CareerFriendStore(this.accounts()).recordMatch(match);
+        return;
+      }
+      await new CareerLeagueStore(this.accounts()).recordMatch({
+        ...match,
         season: this.careerSeason,
         format: this.state.format as DeckFormat,
-        accountIds: [accounts[0], accounts[1]],
-        winnerAccountId: event.result.outcome === "draw" ? null : accounts[event.result.winnerSeat]!,
       });
       return;
     }
@@ -2826,6 +2856,7 @@ export class AegisRoom extends Room<{
     turnOrder: PrivateTurnOrder;
     spectatorsSeeHands?: boolean;
     customBuild?: string;
+    isCareer?: boolean;
     spectatorsCanChat?: boolean;
     hostAccountId?: string;
     waiting: boolean;
@@ -2834,6 +2865,7 @@ export class AegisRoom extends Room<{
       turnOrder: this.turnOrder,
       ...(this.state.spectatorsSeeHands ? { spectatorsSeeHands: true } : {}),
       ...(this.customMatch ? { customBuild: this.customMatch.reference } : {}),
+      ...(this.isCareerPrivateRoom ? { isCareer: true } : {}),
       ...(this.state.spectatorsCanChat ? { spectatorsCanChat: true } : {}),
       hostAccountId: this.deckOwnerBySeat.get(0),
       waiting: !this.matchStartRequested && !this.state.gameOver && this.seatByClient.size === 1,

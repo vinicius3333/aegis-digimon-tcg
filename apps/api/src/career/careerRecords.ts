@@ -1,5 +1,6 @@
 import { getCareerBaseCardId } from "@aegis/shared/career/getCareerBaseCardId";
 import { getCareerPrintings } from "@aegis/shared/career/getCareerPrintings";
+import type { CareerChallenge } from "@aegis/shared/career/CareerChallenge";
 import type { CareerShopStarter } from "@aegis/shared/career/CareerShopStarter";
 import type { CareerCardChoice, CareerCollection, CareerDeck } from "@aegis/shared/career/CareerContracts";
 import type { CareerStarter } from "@aegis/shared/career/CareerStarter";
@@ -10,6 +11,7 @@ export type CareerProfileRecord = {
   bits: number;
   data: number;
   choices: CareerCardChoice[];
+  challenges: Partial<Record<CareerChallenge, number>>;
 };
 
 type AccountParams = { db: Queryable; accountId: string };
@@ -30,20 +32,24 @@ export type CareerVictoryRecord = { foeId: string; goalMet: boolean; firstAt: nu
 export const careerRecords = {
   async readProfile({ db, accountId, lock = false }: ReadProfileParams): Promise<CareerProfileRecord | undefined> {
     const { rows } = await db.query<CareerProfileRecord>(
-      `SELECT starters, bits, data, choices FROM career_profiles WHERE account_id=$1${lock ? " FOR UPDATE" : ""}`,
+      `SELECT starters, bits, data, choices, challenges FROM career_profiles WHERE account_id=$1${lock ? " FOR UPDATE" : ""}`,
       [accountId],
     );
     return rows[0];
   },
 
   async saveProfile({ db, accountId, profile }: SaveProfileParams): Promise<void> {
-    await db.query("UPDATE career_profiles SET starters=$2, bits=$3, data=$4, choices=$5 WHERE account_id=$1", [
-      accountId,
-      JSON.stringify(profile.starters),
-      profile.bits,
-      profile.data,
-      JSON.stringify(profile.choices),
-    ]);
+    await db.query(
+      "UPDATE career_profiles SET starters=$2, bits=$3, data=$4, choices=$5, challenges=$6 WHERE account_id=$1",
+      [
+        accountId,
+        JSON.stringify(profile.starters),
+        profile.bits,
+        profile.data,
+        JSON.stringify(profile.choices),
+        JSON.stringify(profile.challenges),
+      ],
+    );
   },
 
   async readAccountDeck({ db, accountId, deckId }: AccountDeckParams): Promise<SavedDeck | undefined> {

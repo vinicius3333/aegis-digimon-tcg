@@ -1,9 +1,11 @@
 import { careerRecords } from "#api/career/careerRecords";
 import { CareerErrorCode } from "@aegis/shared/career/CareerErrorCode";
+import { CareerLeagueBand } from "@aegis/shared/career/CareerLeagueBand";
 import { CareerStarter } from "@aegis/shared/career/CareerStarter";
 import { completeCareerJourney } from "#api/career/completeCareerJourney.fixture";
 import { randomUUID } from "node:crypto";
 import { CareerScope } from "@aegis/shared/career/CareerScope";
+import { careerEconomy } from "@aegis/shared/career/careerEconomy";
 import { careerLeagueCalendar } from "@aegis/shared/career/careerLeagueCalendar";
 import { Pool } from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -238,5 +240,45 @@ describe.skipIf(!enabled)("career transactions across connections", () => {
       packsLeft: 0,
       collection: { packs: { BT5: 11, BT4: 1 } },
     });
+  });
+
+  it("pays three of four simultaneous Ranked results while both players claim boosters", async () => {
+    const season = career.league.getSeason();
+    const rivalId = (await accounts.accountForIdentity("discord", randomUUID(), "Rival")).id;
+    await career.start({ accountId: rivalId, starter: CareerStarter.AGUMON.value });
+    for (const player of [accountId, rivalId]) {
+      await completeCareerJourney({ accounts, accountId: player });
+      await career.league.join({ accountId: player, season, starter: CareerStarter.GABUMON.value });
+    }
+    const countPacks = (packs: Record<string, number>) => Object.values(packs).reduce((sum, count) => sum + count, 0);
+    const before = countPacks((await career.getState(accountId)).profile!.collection.packs);
+    const record = (store: CareerStore, accountIds: [string, string]) =>
+      store.league.recordMatch({
+        matchId: randomUUID(),
+        season,
+        format: CareerLeagueBand.STANDARD.value,
+        accountIds,
+        winnerAccountId: accountId,
+        turnCount: careerEconomy.lossMinimumTurns,
+      });
+    const claim = (store: CareerStore, player: string) =>
+      store.league.claimPacks({ accountId: player, season, productId: "BT5", amount: 1 });
+    await Promise.all([
+      record(career, [accountId, rivalId]),
+      claim(otherCareer, accountId),
+      record(otherCareer, [rivalId, accountId]),
+      claim(career, rivalId),
+      record(career, [rivalId, accountId]),
+      claim(otherCareer, accountId),
+      record(otherCareer, [accountId, rivalId]),
+      claim(career, rivalId),
+    ]);
+    const winner = await career.getState(accountId);
+    const loser = await career.getState(rivalId);
+    expect(winner.profile!.bits).toBe(careerEconomy.leagueWinBits * 3);
+    expect(loser.profile!.bits).toBe(careerEconomy.leagueLossBits * 3);
+    expect(countPacks(winner.profile!.collection.packs)).toBe(before + 3);
+    expect(winner.league.entry).toMatchObject({ wins: 4, collection: { packs: { BT5: 2 } } });
+    expect(loser.league.entry).toMatchObject({ losses: 4, collection: { packs: { BT5: 2 } } });
   });
 });

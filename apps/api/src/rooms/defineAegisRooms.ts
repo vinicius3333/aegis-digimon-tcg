@@ -16,6 +16,7 @@ import {
   ROOM_TYPE_BOT,
   ROOM_TYPE_BETA_BOT,
   ROOM_TYPE_CAREER_LEAGUE,
+  ROOM_TYPE_CAREER_PRIVATE,
   ROOM_TYPE_PRIVATE,
   ROOM_TYPE_RANKED,
   ROOM_TYPE_TOURNAMENT,
@@ -34,6 +35,7 @@ const publicMode = {
   tournamentRoom: false,
   manualRoom: false,
   careerLeagueRoom: false,
+  careerPrivateRoom: false,
   customRoom: false,
 };
 
@@ -84,6 +86,12 @@ export function defineAegisRooms(gameServer: Pick<Server, "define">): void {
   gameServer.define(ROOM_TYPE_CAREER_LEAGUE, AegisRoom, {
     ...publicMode,
     careerLeagueRoom: true,
+    betaBattleRoom: false,
+  });
+  gameServer.define(ROOM_TYPE_CAREER_PRIVATE, AegisRoom, {
+    ...publicMode,
+    careerPrivateRoom: true,
+    private: true,
     betaBattleRoom: false,
   });
   gameServer.define(ROOM_TYPE_RANKED, AegisRoom, { ...publicMode, rankedRoom: true, betaBattleRoom: false });

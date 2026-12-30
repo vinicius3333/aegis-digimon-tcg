@@ -6,8 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Client } from "colyseus";
 import { careerAreas } from "@aegis/shared/career/careerAreas";
 import { createCareerBattleId } from "@aegis/shared/career/createCareerBattleId";
+import { RematchStatus } from "@aegis/shared/protocol/RematchStatus";
 import { AccountStore } from "#api/accounts/AccountStore";
 import { CareerStore } from "#api/career/CareerStore";
+import { readLastCareerMatch } from "#api/career/players/readLastCareerMatch";
 import { createMemoryPool } from "#api/db/memoryPool.fixture";
 import type { GameEngine } from "#api/engine/GameEngine";
 import { RED_DECK } from "#api/engine/testDecks";
@@ -215,6 +217,72 @@ describe("league matches", () => {
       expect((await store.getState(players[0]!.id)).league.entry).toMatchObject({ rating: 1016, wins: 1 });
       expect((await store.getState(players[1]!.id)).league.entry).toMatchObject({ rating: 984, losses: 1 });
     });
+  });
+});
+
+describe("friend matches", () => {
+  const settings = { careerPrivateRoom: true, private: true };
+
+  async function createFriend(name: string) {
+    const { id: accountId } = await createPlayer(name);
+    const careerDeckId = (await store.getState(accountId)).profile!.collection.decks[0]!.id;
+    return { accountId, careerDeckId };
+  }
+
+  function readLastMatch(accountId: string) {
+    return readLastCareerMatch({ db: accounts.pool, accountId });
+  }
+
+  it("plays a single Standard game with both saved Journey decks and pays the result", async () => {
+    const host = await createFriend("host");
+    const guest = await createFriend("guest");
+    const room = createRoom({ ...settings, format: CareerLeagueBand.BT5.value, bestOf: 3, unlimited: true });
+    const { roomCode, matchLogId } = room.state;
+    expect(room.state).toMatchObject({ format: CareerLeagueBand.STANDARD.value, unlimited: false });
+    expect(room.state.series.bestOf).toBe(1);
+    expect(await join(room, host.accountId, { careerDeckId: host.careerDeckId })).toBe(true);
+    expect(room.privateRoomInfo()).toMatchObject({ isCareer: true, waiting: true, hostAccountId: host.accountId });
+    expect(room.addBot()).toBe(false);
+    expect(await join(room, guest.accountId, { careerDeckId: guest.careerDeckId })).toBe(false);
+    expect(await join(room, guest.accountId, { careerDeckId: guest.careerDeckId, roomCode })).toBe(true);
+    const engine = getEngine(room);
+    engine.applyIntent(0, { type: "ready" });
+    engine.applyIntent(1, { type: "ready" });
+    for (const { hand, security, deck } of room.state.players) {
+      const cardIds = [...hand, ...security, ...deck].map(({ cardId }) => cardId);
+      expect(cardIds).toHaveLength(50);
+      expect(cardIds.every((cardId) => cardId.startsWith("ST1-"))).toBe(true);
+    }
+    engine.applyIntent(1, { type: "surrender" });
+    await vi.waitFor(async () => {
+      expect(await readLastMatch(host.accountId)).toMatchObject({
+        matchId: matchLogId,
+        kind: "friend",
+        outcome: "win",
+        isPaid: true,
+      });
+      expect(await readLastMatch(guest.accountId)).toMatchObject({ outcome: "loss", isPaid: false });
+    });
+    expect(room.state.series.rematchStatus).toBe(RematchStatus.NONE.value);
+  });
+
+  it("refuses guests, missing decks, hand-made lists, decks of another player and a second seat", async () => {
+    const host = await createFriend("host");
+    const guest = await createFriend("guest");
+    const room = createRoom(settings);
+    const { roomCode } = room.state;
+    expect(await join(room, host.accountId, { careerDeckId: host.careerDeckId, authTicket: undefined })).toBe(false);
+    expect(await join(room, host.accountId, { careerDeckId: host.careerDeckId })).toBe(true);
+    expect(await join(room, host.accountId, { careerDeckId: host.careerDeckId, roomCode })).toBe(false);
+    expect(await join(room, guest.accountId, { roomCode })).toBe(false);
+    expect(await join(room, guest.accountId, { deck: RED_DECK, deckId: guest.careerDeckId, roomCode })).toBe(false);
+    expect(await join(room, guest.accountId, { careerDeckId: host.careerDeckId, roomCode })).toBe(false);
+    expect(await join(room, guest.accountId, { careerDeckId: guest.careerDeckId, roomCode })).toBe(true);
+  });
+
+  it("refuses a player who has not started Career", async () => {
+    const { id } = await accounts.accountForIdentity("discord", "newcomer", "Newcomer");
+    expect(await join(createRoom(settings), id, { careerDeckId: "anything" })).toBe(false);
   });
 });
 

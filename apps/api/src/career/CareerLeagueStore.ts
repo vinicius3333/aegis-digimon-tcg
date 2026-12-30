@@ -11,6 +11,7 @@ import type {
 } from "@aegis/shared/career/CareerContracts";
 import { CareerErrorCode } from "@aegis/shared/career/CareerErrorCode";
 import { CareerLeagueBand } from "@aegis/shared/career/CareerLeagueBand";
+import { CareerMatchKind } from "@aegis/shared/career/CareerMatchKind";
 import { CareerScope } from "@aegis/shared/career/CareerScope";
 import { CareerStarter } from "@aegis/shared/career/CareerStarter";
 import { careerEconomy } from "@aegis/shared/career/careerEconomy";
@@ -27,8 +28,11 @@ import { CareerError } from "#api/career/CareerError";
 import { careerRecords } from "#api/career/careerRecords";
 import { addCareerCounts } from "#api/career/addCareerCounts";
 import { createCareerStarterCollection } from "#api/career/createCareerStarterCollection";
+import { drawCareerRandom } from "#api/career/drawCareerRandom";
 import { getCareerScopeKey } from "#api/career/getCareerScopeKey";
 import { mergeCareerCollections } from "#api/career/mergeCareerCollections";
+import { lockCareerPlayers } from "#api/career/players/lockCareerPlayers";
+import { payCareerMatch } from "#api/career/players/payCareerMatch";
 import { requireCareerBoosterCount } from "#api/career/requireCareerBoosterCount";
 import type { Queryable } from "#api/db/migrator";
 import { calculateElo } from "#api/ranked/calculateElo";
@@ -64,6 +68,7 @@ type RecordParams = {
   format: DeckFormat;
   accountIds: readonly [string, string];
   winnerAccountId: string | null;
+  turnCount: number;
 };
 
 type ProgressParams = { db: Queryable; accountId: string; victories: readonly string[] };
@@ -105,6 +110,7 @@ export class CareerLeagueStore {
   constructor(
     private readonly accounts: AccountStore,
     private readonly now: () => number = Date.now,
+    private readonly random: () => number = drawCareerRandom,
   ) {}
 
   getSeason(): number {
@@ -278,7 +284,8 @@ export class CareerLeagueStore {
     return deck;
   }
 
-  async recordMatch({ matchId, season, format, accountIds, winnerAccountId }: RecordParams): Promise<void> {
+  async recordMatch(params: RecordParams): Promise<void> {
+    const { matchId, season, format, accountIds, winnerAccountId, turnCount } = params;
     if (format !== CareerLeagueBand.STANDARD.value) {
       return;
     }
@@ -286,11 +293,15 @@ export class CareerLeagueStore {
       accounts: this.accounts,
       serialize: false,
       work: async (db) => {
-        const [firstId, secondId] = [...accountIds].sort() as [string, string];
+        const players = await lockCareerPlayers({ db, accountIds });
+        if (!players) {
+          return;
+        }
+        const [{ accountId: firstId }, { accountId: secondId }] = players;
         const first = await this.readEntry({ db, season, accountId: firstId, lock: true });
         const second = await this.readEntry({ db, season, accountId: secondId, lock: true });
         const repeated = await db.query("SELECT match_id FROM career_league_matches WHERE match_id=$1", [matchId]);
-        if (!first || !second || firstId === secondId || repeated.rows.length > 0) {
+        if (!first || !second || repeated.rows.length > 0) {
           return;
         }
         if (
@@ -336,6 +347,18 @@ export class CareerLeagueStore {
             ],
           );
         }
+        await payCareerMatch({
+          db,
+          players,
+          kind: CareerMatchKind.RANKED.value,
+          matchId,
+          winnerAccountId,
+          turnCount,
+          isWithinPairLimit: rated,
+          ratingChanges: changes,
+          now,
+          random: this.random,
+        });
       },
     });
   }

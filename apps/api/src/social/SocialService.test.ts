@@ -15,6 +15,7 @@ let presence: LocalPresence;
 let service: SocialService;
 let now: number;
 let roomOpen: boolean;
+let isCareer: boolean | undefined;
 const privateCode = "ABCDEF";
 
 beforeEach(async () => {
@@ -27,11 +28,13 @@ beforeEach(async () => {
   presence = new LocalPresence();
   now = 100_000;
   roomOpen = true;
+  isCareer = undefined;
   service = new SocialService({
     accounts,
     presence,
     now: () => now,
-    resolveRoom: async (code) => (code === privateCode ? { waiting: roomOpen, hostAccountId: first.id } : undefined),
+    resolveRoom: async (code) =>
+      code === privateCode ? { waiting: roomOpen, hostAccountId: first.id, isCareer } : undefined,
   });
 });
 afterEach(async () => {
@@ -183,6 +186,15 @@ describe("social presence and invitations", () => {
     roomOpen = true;
     await new BlockStore(accounts).block({ accountId: second.id, otherId: first.id });
     expect(await service.invite({ senderId: first.id, recipientId: second.id, roomCode: privateCode })).toBeUndefined();
+  });
+
+  it("marks only the invites to a Career room, so the guest can be asked for a Career deck", async () => {
+    const params = { senderId: first.id, recipientId: second.id, roomCode: privateCode };
+    expect(await service.invite(params)).not.toHaveProperty("isCareer");
+    isCareer = true;
+    const invite = await service.invite(params);
+    expect(invite).toMatchObject({ isCareer: true });
+    expect(await service.readInvites(second.id)).toContainEqual(invite);
   });
 
   it("allows only the recipient to answer once and publishes the result to both accounts", async () => {
