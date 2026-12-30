@@ -32,7 +32,7 @@ export const replayAnalysisId: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.stat.trash": "Trash",
   "replayAnalysis.stat.deck": "Deck",
   "replayAnalysis.timelineHelp":
-    "Jumlah di akhir tiap giliran. Angka di bawah giliran adalah perubahannya, berwarna pemain yang diuntungkan. Giliran yang disorot adalah titik balik. Pilih giliran untuk menuju ke sana.",
+    "Jumlah di akhir tiap giliran. Angka di samping pemain menunjukkan seberapa besar giliran itu menguntungkannya. Giliran yang disorot adalah titik balik. Pilih giliran untuk menuju ke sana.",
   "replayAnalysis.decisionsFor": "Keputusan giliran {turn}",
   "replayAnalysis.noDecisions": "Tidak ada keputusan pada giliran ini.",
   "replayAnalysis.decisionAt": "Aksi {action}",
@@ -73,9 +73,6 @@ export const replayAnalysisId: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.graph.action": "Aksi {action}",
   "replayAnalysis.graph.position": "Posisi grafik keunggulan",
   "replayAnalysis.hideBest": "Sembunyikan terbaik",
-  "replayAnalysis.legend": "Keterangan kolom",
-  "replayAnalysis.memoryHelp":
-    "Memory ditampilkan dari sisi tiap pemain. Di bawah 0 berarti pemain itu memberi memory ke lawan.",
   "replayAnalysis.players.byEffect": "efek",
   "replayAnalysis.players.draws": "Kartu yang di-draw per giliran",
   "replayAnalysis.players.hands": "Tangan dan draw",

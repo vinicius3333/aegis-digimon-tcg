@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Check, Star } from "lucide-react";
+import { Egg, SkipForward, Star, type LucideIcon } from "lucide-react";
 import type { MatchReplay } from "@aegis/shared/replays";
 import { ReplayDecisionAction } from "@aegis/shared/replays/analysis/ReplayDecisionAction";
 import { ReplayDecisionContext } from "@aegis/shared/replays/analysis/ReplayDecisionContext";
 import type { ReplayDecisionOption, ReplayDecisionPoint } from "@aegis/shared/replays/analysis/ReplayDecisionPoint";
+import { Button } from "@/design/primitives";
 import { cardName } from "@/design/theme";
+import { LogCardThumbnail } from "@/game/log/LogCardThumbnail";
 import { useTranslation } from "@/i18n/useTranslation";
 import type { Translate } from "@/i18n/translationTypes";
 import { getReplayDecisionOptionLabel } from "@/replays/analysis/getReplayDecisionOptionLabel";
@@ -19,6 +21,8 @@ type Props = {
 
 type OptionProps = { option: ReplayDecisionOption; chosen: boolean; revealed: boolean; best: boolean };
 
+const ACTION_ICONS: Partial<Record<ReplayDecisionAction, LucideIcon>> = { endPhase: SkipForward, hatch: Egg };
+
 function getContextLabel({ decision, t }: { decision: ReplayDecisionPoint; t: Translate }): string {
   const definition = Object.values(ReplayDecisionContext).find((entry) => entry.value === decision.context)!;
   const context = t(definition.label);
@@ -27,15 +31,21 @@ function getContextLabel({ decision, t }: { decision: ReplayDecisionPoint; t: Tr
 
 function DecisionOption({ option, chosen, revealed, best }: OptionProps) {
   const { t } = useTranslation();
+  const Icon = ACTION_ICONS[option.action];
   const showsRoute = option.action === ReplayDecisionAction.DIGIVOLVE.value && option.text !== undefined;
   return (
     <li data-chosen={chosen || undefined} data-best={(revealed && best) || undefined}>
-      {chosen ? <Check size={14} role="img" aria-label={t("replayAnalysis.chosen")} /> : null}
-      {revealed && best && !chosen ? <Star size={14} role="img" aria-label={t("replayAnalysis.bestOption")} /> : null}
-      <span>
+      {option.cardId === undefined ? null : <LogCardThumbnail cardId={option.cardId} />}
+      {Icon === undefined ? null : (
+        <span className="play-log__card" aria-hidden="true">
+          <Icon size={14} />
+        </span>
+      )}
+      <span className="replay-analysis__option-label">
         {getReplayDecisionOptionLabel({ option, t })}
-        {showsRoute ? <small className="replay-analysis__route">{option.text}</small> : null}
+        {showsRoute ? <small>{option.text}</small> : null}
       </span>
+      {revealed && best ? <Star size={14} role="img" aria-label={t("replayAnalysis.bestOption")} /> : null}
       {revealed && option.value !== undefined ? (
         <span className="replay-analysis__value" title={t("replayAnalysis.valueHelp")}>
           {Math.round(option.value * 100)}%
@@ -51,11 +61,12 @@ function DecisionOption({ option, chosen, revealed, best }: OptionProps) {
 }
 
 function getVerdictText({ decision, t }: { decision: ReplayDecisionPoint; t: Translate }): string {
-  if (decision.loss === undefined || decision.loss <= 0) {
+  const amount = Math.round((decision.loss ?? 0) * 100);
+  if (amount <= 0) {
     return t("replayAnalysis.topPick");
   }
   return t("replayAnalysis.lostRange", {
-    amount: Math.round(decision.loss * 100),
+    amount,
     margin: Math.round((decision.lossMargin ?? 0) * 100),
   });
 }
@@ -64,6 +75,17 @@ export function ReplayDecisionList({ replay, index, onSeek }: Props) {
   const { t } = useTranslation();
   const [revealed, setRevealed] = useState<ReadonlySet<number>>(new Set());
   const turn = replay.frames[index]?.state.turnCount ?? 0;
+
+  function toggle(inputIndex: number) {
+    setRevealed((previous) => {
+      const next = new Set(previous);
+      if (!next.delete(inputIndex)) {
+        next.add(inputIndex);
+      }
+      return next;
+    });
+  }
+
   if (replay.decisions === undefined) {
     return <p className="replay-analysis__hint">{t("replayAnalysis.unavailable")}</p>;
   }
@@ -90,20 +112,17 @@ export function ReplayDecisionList({ replay, index, onSeek }: Props) {
             >
               <button type="button" className="replay-analysis__decision" onClick={() => onSeek(decision.frameIndex)}>
                 <span className="replay-analysis__seat-dot" aria-hidden="true" />
-                <span className="replay-analysis__decision-title">
-                  <strong>{replay.players[decision.seat]}</strong>
-                  <small>{getContextLabel({ decision, t })}</small>
-                </span>
-                <small className="replay-analysis__action">
+                <span className="replay-analysis__decision-player">{replay.players[decision.seat]}</span>
+                <span className="replay-analysis__decision-context">{getContextLabel({ decision, t })}</span>
+                <span className="replay-analysis__action">
                   {t("replayAnalysis.decisionAt", { action: decision.frameIndex + 1 })}
-                </small>
+                </span>
               </button>
               {showPrompt ? <p className="replay-analysis__prompt">{decision.prompt}</p> : null}
-              <ul className="replay-analysis__options">
+              <ul className="replay-analysis__options" aria-label={t("replayAnalysis.chosen")}>
                 {decision.chosen.length === 0 ? (
                   <li data-chosen>
-                    <Check size={14} role="img" aria-label={t("replayAnalysis.chosen")} />
-                    <span>{t("replayAnalysis.noSelection")}</span>
+                    <span className="replay-analysis__option-label">{t("replayAnalysis.noSelection")}</span>
                   </li>
                 ) : (
                   decision.chosen.map((position) => (
@@ -120,26 +139,12 @@ export function ReplayDecisionList({ replay, index, onSeek }: Props) {
               {decision.quality === undefined ? null : (
                 <div className="replay-analysis__verdict">
                   <ReplayDecisionQualityTip quality={decision.quality} />
-                  <span>{getVerdictText({ decision, t })}</span>
+                  <p>{getVerdictText({ decision, t })}</p>
                   <ReplayDecisionWhyTip decision={decision} />
                   {decision.bestOption === undefined ? null : (
-                    <button
-                      type="button"
-                      aria-pressed={shown}
-                      onClick={() =>
-                        setRevealed((previous) => {
-                          const next = new Set(previous);
-                          if (shown) {
-                            next.delete(decision.inputIndex);
-                          } else {
-                            next.add(decision.inputIndex);
-                          }
-                          return next;
-                        })
-                      }
-                    >
+                    <Button size="sm" variant="ghost" aria-pressed={shown} onClick={() => toggle(decision.inputIndex)}>
                       {t(shown ? "replayAnalysis.hideBest" : "replayAnalysis.showBest")}
-                    </button>
+                    </Button>
                   )}
                 </div>
               )}

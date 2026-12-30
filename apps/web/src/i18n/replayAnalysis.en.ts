@@ -30,7 +30,7 @@ export const replayAnalysisEn = {
   "replayAnalysis.stat.trash": "Trash",
   "replayAnalysis.stat.deck": "Deck",
   "replayAnalysis.timelineHelp":
-    "Counts at the end of each turn. The number under the turn is its swing, in the color of the player it helped. Highlighted turns are turning points. Select a turn to go there.",
+    "Counts at the end of each turn. The number beside a player is how far the turn swung toward them. Highlighted turns are turning points. Select a turn to go there.",
   "replayAnalysis.decisionsFor": "Turn {turn} decisions",
   "replayAnalysis.noDecisions": "No decisions on this turn.",
   "replayAnalysis.decisionAt": "Action {action}",
@@ -71,9 +71,6 @@ export const replayAnalysisEn = {
   "replayAnalysis.graph.action": "Action {action}",
   "replayAnalysis.graph.position": "Advantage graph position",
   "replayAnalysis.hideBest": "Hide best",
-  "replayAnalysis.legend": "Column key",
-  "replayAnalysis.memoryHelp":
-    "Memory is shown from each player's side. Below 0 means that player gave memory to the opponent.",
   "replayAnalysis.players.byEffect": "effect",
   "replayAnalysis.players.draws": "Cards drawn by turn",
   "replayAnalysis.players.hands": "Hands and draws",

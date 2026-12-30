@@ -32,7 +32,7 @@ export const replayAnalysisDe: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.stat.trash": "Ablage",
   "replayAnalysis.stat.deck": "Deck",
   "replayAnalysis.timelineHelp":
-    "Werte am Ende jedes Zugs. Die Zahl unter dem Zug ist seine Wendung, in der Farbe des Spielers, dem sie half. Hervorgehobene Züge sind Wendepunkte. Wählen Sie einen Zug, um dorthin zu springen.",
+    "Werte am Ende jedes Zugs. Die Zahl neben einem Spieler zeigt, wie stark sich der Zug zu seinen Gunsten gewendet hat. Hervorgehobene Züge sind Wendepunkte. Wählen Sie einen Zug, um dorthin zu springen.",
   "replayAnalysis.decisionsFor": "Entscheidungen in Zug {turn}",
   "replayAnalysis.noDecisions": "Keine Entscheidungen in diesem Zug.",
   "replayAnalysis.decisionAt": "Aktion {action}",
@@ -73,9 +73,6 @@ export const replayAnalysisDe: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.graph.action": "Aktion {action}",
   "replayAnalysis.graph.position": "Position im Vorteilsdiagramm",
   "replayAnalysis.hideBest": "Beste ausblenden",
-  "replayAnalysis.legend": "Spaltenlegende",
-  "replayAnalysis.memoryHelp":
-    "Memory wird aus Sicht jedes Spielers gezeigt. Unter 0 heißt, dass dieser Spieler Memory an den Gegner abgegeben hat.",
   "replayAnalysis.players.byEffect": "Effekt",
   "replayAnalysis.players.draws": "Gezogene Karten pro Zug",
   "replayAnalysis.players.hands": "Hände und Züge",

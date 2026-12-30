@@ -32,7 +32,7 @@ export const replayAnalysisPtBR: Record<keyof typeof replayAnalysisEn, string> =
   "replayAnalysis.stat.trash": "Lixo",
   "replayAnalysis.stat.deck": "Deck",
   "replayAnalysis.timelineHelp":
-    "Valores no fim de cada turno. O número abaixo do turno é a virada, na cor do jogador que ela ajudou. Turnos destacados são pontos de virada. Selecione um turno para ir até ele.",
+    "Valores no fim de cada turno. O número ao lado de um jogador mostra quanto o turno virou a favor dele. Turnos destacados são pontos de virada. Selecione um turno para ir até ele.",
   "replayAnalysis.decisionsFor": "Decisões do turno {turn}",
   "replayAnalysis.noDecisions": "Nenhuma decisão neste turno.",
   "replayAnalysis.decisionAt": "Ação {action}",
@@ -73,9 +73,6 @@ export const replayAnalysisPtBR: Record<keyof typeof replayAnalysisEn, string> =
   "replayAnalysis.graph.action": "Ação {action}",
   "replayAnalysis.graph.position": "Posição no gráfico de vantagem",
   "replayAnalysis.hideBest": "Ocultar a melhor",
-  "replayAnalysis.legend": "Legenda das colunas",
-  "replayAnalysis.memoryHelp":
-    "A memória aparece do lado de cada jogador. Abaixo de 0 quer dizer que esse jogador passou memória ao oponente.",
   "replayAnalysis.players.byEffect": "efeito",
   "replayAnalysis.players.draws": "Cartas compradas por turno",
   "replayAnalysis.players.hands": "Mãos e compras",

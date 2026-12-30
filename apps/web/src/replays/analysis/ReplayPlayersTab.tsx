@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
 import type { MatchReplay } from "@aegis/shared/replays";
 import type { Seat } from "@aegis/shared/schema/enums";
+import { SegmentedControl } from "@/customCards/components/SegmentedControl";
 import { cardName } from "@/design/theme";
 import { HelpTip } from "@/design/HelpTip";
+import { LogCardThumbnail } from "@/game/log/LogCardThumbnail";
 import { useTranslation } from "@/i18n/useTranslation";
 import type { TranslationKey } from "@/i18n/translationTypes";
 import {
@@ -36,8 +38,9 @@ function CardList({ cards }: CardListProps) {
   return (
     <ul className="replay-analysis__cards">
       {cards.map((card, position) => (
-        <li key={position} title={card.cardId}>
-          {cardName(card.cardId)}
+        <li key={position}>
+          <LogCardThumbnail cardId={card.cardId} />
+          <span className="aegis-sr-only">{cardName(card.cardId)}</span>
           {card.byEffect ? <small>{t("replayAnalysis.players.byEffect")}</small> : null}
         </li>
       ))}
@@ -51,6 +54,12 @@ export function ReplayPlayersTab({ replay, onSeek }: Props) {
   const [seat, setSeat] = useState<Seat>(0);
   const report = reports[seat];
   const asCards = (cardIds: readonly string[]) => cardIds.map((cardId) => ({ cardId, byEffect: false }));
+
+  function renderStat(key: keyof ReplayPlayerStats, entry: Seat) {
+    const value = reports[entry].stats[key];
+    return <td data-leads={value > reports[entry === 0 ? 1 : 0].stats[key] || undefined}>{value}</td>;
+  }
+
   return (
     <>
       <section className="replay-analysis__section" aria-labelledby="replay-analysis-stats">
@@ -59,31 +68,27 @@ export function ReplayPlayersTab({ replay, onSeek }: Props) {
           <thead>
             <tr>
               <th scope="col">
+                <span title={replay.players[0]}>{replay.players[0]}</span>
+              </th>
+              <th scope="col">
                 <span className="aegis-sr-only">{t("replayAnalysis.players.stat")}</span>
               </th>
-              {SEATS.map((entry) => (
-                <th key={entry} scope="col" data-seat={entry}>
-                  <span className="replay-analysis__seat-dot" aria-hidden="true" />
-                  {replay.players[entry]}
-                </th>
-              ))}
+              <th scope="col">
+                <span title={replay.players[1]}>{replay.players[1]}</span>
+              </th>
             </tr>
           </thead>
           <tbody>
             {STAT_ROWS.map((row) => (
               <tr key={row.key}>
+                {renderStat(row.key, 0)}
                 <th scope="row">
-                  <span className="replay-analysis__stat-name">
-                    {t(row.label)}
-                    <HelpTip label={t(row.label)}>
-                      <strong>{t(row.label)}</strong>
-                      <p>{t(row.help)}</p>
-                    </HelpTip>
-                  </span>
+                  <HelpTip label={t(row.label)} triggerClassName="replay-analysis__term" trigger={t(row.label)}>
+                    <strong>{t(row.label)}</strong>
+                    <p>{t(row.help)}</p>
+                  </HelpTip>
                 </th>
-                {SEATS.map((entry) => (
-                  <td key={entry}>{reports[entry].stats[row.key]}</td>
-                ))}
+                {renderStat(row.key, 1)}
               </tr>
             ))}
           </tbody>
@@ -91,23 +96,15 @@ export function ReplayPlayersTab({ replay, onSeek }: Props) {
       </section>
       <section className="replay-analysis__section" aria-labelledby="replay-analysis-hands">
         <h3 id="replay-analysis-hands">{t("replayAnalysis.players.hands")}</h3>
-        <div className="replay-analysis__seat-switch" role="group" aria-label={t("replayAnalysis.player")}>
-          {SEATS.map((entry) => (
-            <button
-              key={entry}
-              type="button"
-              data-seat={entry}
-              aria-pressed={seat === entry}
-              onClick={() => setSeat(entry)}
-            >
-              <span className="replay-analysis__seat-dot" aria-hidden="true" />
-              {replay.players[entry]}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          label={t("replayAnalysis.player")}
+          options={SEATS.map((entry) => ({ value: String(entry), label: replay.players[entry]! }))}
+          value={String(seat)}
+          onChange={(value) => setSeat(value === "1" ? 1 : 0)}
+        />
         <h4>{t("replayAnalysis.players.openingHand")}</h4>
         <CardList cards={asCards(report.openingHand)} />
-        <p className="replay-analysis__result">
+        <p className="replay-analysis__hint">
           {t(report.redrew ? "replayAnalysis.players.redrew" : "replayAnalysis.players.kept")}
         </p>
         {report.redrew ? (

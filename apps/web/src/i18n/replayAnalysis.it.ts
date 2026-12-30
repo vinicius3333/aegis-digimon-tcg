@@ -32,7 +32,7 @@ export const replayAnalysisIt: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.stat.trash": "Trash",
   "replayAnalysis.stat.deck": "Mazzo",
   "replayAnalysis.timelineHelp":
-    "Valori alla fine di ogni turno. Il numero sotto il turno è la sua svolta, nel colore del giocatore che ha aiutato. I turni evidenziati sono punti di svolta. Seleziona un turno per andarci.",
+    "Valori alla fine di ogni turno. Il numero accanto a un giocatore indica quanto il turno è girato a suo favore. I turni evidenziati sono punti di svolta. Seleziona un turno per andarci.",
   "replayAnalysis.decisionsFor": "Decisioni del turno {turn}",
   "replayAnalysis.noDecisions": "Nessuna decisione in questo turno.",
   "replayAnalysis.decisionAt": "Azione {action}",
@@ -73,9 +73,6 @@ export const replayAnalysisIt: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.graph.action": "Azione {action}",
   "replayAnalysis.graph.position": "Posizione nel grafico del vantaggio",
   "replayAnalysis.hideBest": "Nascondi la migliore",
-  "replayAnalysis.legend": "Legenda delle colonne",
-  "replayAnalysis.memoryHelp":
-    "La memoria è mostrata dal lato di ogni giocatore. Sotto 0 significa che quel giocatore ha ceduto memoria all’avversario.",
   "replayAnalysis.players.byEffect": "effetto",
   "replayAnalysis.players.draws": "Carte pescate per turno",
   "replayAnalysis.players.hands": "Mani e pescate",

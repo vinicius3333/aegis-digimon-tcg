@@ -32,7 +32,7 @@ export const replayAnalysisEs: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.stat.trash": "Descarte",
   "replayAnalysis.stat.deck": "Mazo",
   "replayAnalysis.timelineHelp":
-    "Valores al final de cada turno. El número bajo el turno es su giro, en el color del jugador al que ayudó. Los turnos resaltados son puntos de inflexión. Elige un turno para ir allí.",
+    "Valores al final de cada turno. El número junto a un jugador indica cuánto giró el turno a su favor. Los turnos resaltados son puntos de inflexión. Elige un turno para ir allí.",
   "replayAnalysis.decisionsFor": "Decisiones del turno {turn}",
   "replayAnalysis.noDecisions": "No hay decisiones en este turno.",
   "replayAnalysis.decisionAt": "Acción {action}",
@@ -73,9 +73,6 @@ export const replayAnalysisEs: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.graph.action": "Acción {action}",
   "replayAnalysis.graph.position": "Posición en el gráfico de ventaja",
   "replayAnalysis.hideBest": "Ocultar la mejor",
-  "replayAnalysis.legend": "Leyenda de columnas",
-  "replayAnalysis.memoryHelp":
-    "La memoria se muestra desde el lado de cada jugador. Por debajo de 0 significa que ese jugador cedió memoria al rival.",
   "replayAnalysis.players.byEffect": "efecto",
   "replayAnalysis.players.draws": "Cartas robadas por turno",
   "replayAnalysis.players.hands": "Manos y robos",

@@ -31,7 +31,7 @@ export const replayAnalysisZhTW: Record<keyof typeof replayAnalysisEn, string> =
   "replayAnalysis.stat.trash": "廢棄區",
   "replayAnalysis.stat.deck": "卡組",
   "replayAnalysis.timelineHelp":
-    "每個回合結束時的數值。回合下方的數字是該回合的局勢變化，顏色對應受益的玩家。醒目標示的回合是轉折點。選擇一個回合即可跳轉。",
+    "每個回合結束時的數值。玩家旁邊的數字表示該回合局勢向其傾斜了多少。醒目標示的回合是轉折點。選擇一個回合即可跳轉。",
   "replayAnalysis.decisionsFor": "第 {turn} 回合的決策",
   "replayAnalysis.noDecisions": "這個回合沒有決策。",
   "replayAnalysis.decisionAt": "動作 {action}",
@@ -72,8 +72,6 @@ export const replayAnalysisZhTW: Record<keyof typeof replayAnalysisEn, string> =
   "replayAnalysis.graph.action": "動作 {action}",
   "replayAnalysis.graph.position": "優勢圖位置",
   "replayAnalysis.hideBest": "隱藏最佳",
-  "replayAnalysis.legend": "欄位說明",
-  "replayAnalysis.memoryHelp": "記憶體依每位玩家的視角顯示。低於 0 表示該玩家把記憶體讓給了對手。",
   "replayAnalysis.players.byEffect": "效果",
   "replayAnalysis.players.draws": "每回合抽到的卡",
   "replayAnalysis.players.hands": "手牌與抽牌",

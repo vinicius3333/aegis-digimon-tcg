@@ -32,7 +32,7 @@ export const replayAnalysisKo: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.stat.trash": "트래시",
   "replayAnalysis.stat.deck": "덱",
   "replayAnalysis.timelineHelp":
-    "각 턴 종료 시점의 값입니다. 턴 아래 숫자는 그 턴의 흐름 변화이며, 이득을 본 플레이어의 색으로 표시합니다. 강조된 턴이 전환점입니다. 턴을 선택하면 그 장면으로 이동합니다.",
+    "각 턴 종료 시점의 값입니다. 플레이어 옆의 숫자는 그 턴에 얼마나 유리해졌는지를 나타냅니다. 강조된 턴이 전환점입니다. 턴을 선택하면 그 장면으로 이동합니다.",
   "replayAnalysis.decisionsFor": "{turn}턴의 선택",
   "replayAnalysis.noDecisions": "이 턴에는 선택이 없습니다.",
   "replayAnalysis.decisionAt": "액션 {action}",
@@ -73,9 +73,6 @@ export const replayAnalysisKo: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.graph.action": "액션 {action}",
   "replayAnalysis.graph.position": "우위 그래프 위치",
   "replayAnalysis.hideBest": "최선 숨기기",
-  "replayAnalysis.legend": "열 설명",
-  "replayAnalysis.memoryHelp":
-    "메모리는 각 플레이어 쪽에서 본 값입니다. 0보다 작으면 그 플레이어가 상대에게 메모리를 넘겼다는 뜻입니다.",
   "replayAnalysis.players.byEffect": "효과",
   "replayAnalysis.players.draws": "턴별 드로우",
   "replayAnalysis.players.hands": "패와 드로우",

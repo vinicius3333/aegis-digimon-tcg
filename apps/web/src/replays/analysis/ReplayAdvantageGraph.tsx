@@ -3,6 +3,7 @@ import type { MatchReplay } from "@aegis/shared/replays";
 import type { ReplayDecisionPoint } from "@aegis/shared/replays/analysis/ReplayDecisionPoint";
 import { ReplayDecisionQuality } from "@aegis/shared/replays/analysis/ReplayDecisionQuality";
 import type { Seat } from "@aegis/shared/schema/enums";
+import { SegmentedControl } from "@/customCards/components/SegmentedControl";
 import { HelpTip } from "@/design/HelpTip";
 import { useTranslation } from "@/i18n/useTranslation";
 import type { Translate } from "@/i18n/translationTypes";
@@ -175,21 +176,12 @@ export function ReplayAdvantageGraph({ replay, analysis, index, onSeek, onJump }
 
   return (
     <section className="replay-analysis__graph" aria-labelledby={`${graphId}-title`}>
-      <header>
-        <h4 id={`${graphId}-title`}>{t(source.label)}</h4>
-        <div className="replay-analysis__graph-detail" role="group" aria-label={t("replayAnalysis.graph.detail")}>
-          {Object.values(ReplayGraphDetail).map((entry) => (
-            <button
-              key={entry.value}
-              type="button"
-              aria-pressed={detail === entry.value}
-              onClick={() => setDetail(entry.value)}
-            >
-              {t(entry.label)}
-            </button>
-          ))}
-        </div>
-      </header>
+      <h4 id={`${graphId}-title`}>
+        <HelpTip label={t(source.label)} triggerClassName="replay-analysis__term" trigger={t(source.label)}>
+          <strong>{t(source.label)}</strong>
+          <p>{t(source.help)}</p>
+        </HelpTip>
+      </h4>
       <div
         ref={surface}
         className="replay-analysis__graph-surface"
@@ -219,7 +211,9 @@ export function ReplayAdvantageGraph({ replay, analysis, index, onSeek, onJump }
           />
           <line className="replay-analysis__graph-mid" x1="0" x2={WIDTH} y1={HEIGHT / 2} y2={HEIGHT / 2} />
           <polyline className="replay-analysis__graph-line" points={line} />
-          <line className="replay-analysis__graph-cursor" x1={x(shown)} x2={x(shown)} y1="0" y2={HEIGHT} />
+          {shown > 0 ? (
+            <line className="replay-analysis__graph-cursor" x1={x(shown)} x2={x(shown)} y1="0" y2={HEIGHT} />
+          ) : null}
         </svg>
         <input
           type="range"
@@ -232,21 +226,23 @@ export function ReplayAdvantageGraph({ replay, analysis, index, onSeek, onJump }
         {analysis.turns.map(renderTurnPoint)}
         {clusters.map(renderCluster)}
       </div>
-      <p className="replay-analysis__graph-readout" aria-live="polite">
-        {[
-          t("replayAnalysis.graph.action", { action: shown + 1 }),
-          shownTurn === undefined ? undefined : t("replayAnalysis.players.turn", { turn: shownTurn.turn }),
-          analysis.source === ReplayAdvantageSource.BOT.value
-            ? getChance({ value: analysis.series[shown] ?? 0.5, players: replay.players, t })
-            : undefined,
-        ]
-          .filter(Boolean)
-          .join(" · ")}
-      </p>
-      <div className="replay-analysis__graph-axis" aria-hidden="true">
-        <span data-seat="0">{replay.players[0]}</span>
-        <span data-seat="1">{replay.players[1]}</span>
-      </div>
+      <footer>
+        <p className="replay-analysis__graph-readout" aria-live="polite">
+          <span>
+            {t("replayAnalysis.graph.action", { action: shown + 1 })}
+            {shownTurn === undefined ? null : ` · ${t("replayAnalysis.players.turn", { turn: shownTurn.turn })}`}
+          </span>
+          {analysis.source === ReplayAdvantageSource.BOT.value ? (
+            <span>{getChance({ value: analysis.series[shown] ?? 0.5, players: replay.players, t })}</span>
+          ) : null}
+        </p>
+        <SegmentedControl
+          label={t("replayAnalysis.graph.detail")}
+          options={Object.values(ReplayGraphDetail).map((entry) => ({ value: entry.value, label: t(entry.label) }))}
+          value={detail}
+          onChange={setDetail}
+        />
+      </footer>
     </section>
   );
 }

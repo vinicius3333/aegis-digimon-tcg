@@ -32,7 +32,7 @@ export const replayAnalysisFr: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.stat.trash": "Défausse",
   "replayAnalysis.stat.deck": "Deck",
   "replayAnalysis.timelineHelp":
-    "Valeurs à la fin de chaque tour. Le nombre sous le tour est son retournement, dans la couleur du joueur qu’il a aidé. Les tours surlignés sont des tournants. Sélectionnez un tour pour y aller.",
+    "Valeurs à la fin de chaque tour. Le nombre à côté d’un joueur indique de combien le tour a tourné en sa faveur. Les tours surlignés sont des tournants. Sélectionnez un tour pour y aller.",
   "replayAnalysis.decisionsFor": "Décisions du tour {turn}",
   "replayAnalysis.noDecisions": "Aucune décision pendant ce tour.",
   "replayAnalysis.decisionAt": "Action {action}",
@@ -73,9 +73,6 @@ export const replayAnalysisFr: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.graph.action": "Action {action}",
   "replayAnalysis.graph.position": "Position dans le graphique d’avantage",
   "replayAnalysis.hideBest": "Masquer la meilleure",
-  "replayAnalysis.legend": "Légende des colonnes",
-  "replayAnalysis.memoryHelp":
-    "La mémoire est affichée du côté de chaque joueur. Sous 0, ce joueur a cédé de la mémoire à l’adversaire.",
   "replayAnalysis.players.byEffect": "effet",
   "replayAnalysis.players.draws": "Cartes piochées par tour",
   "replayAnalysis.players.hands": "Mains et pioches",

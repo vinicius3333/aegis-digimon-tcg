@@ -9,7 +9,11 @@ import { Button } from "@/design/primitives";
 import { isGameOverReason, type GameOverReason } from "@/game/gameOverSplash";
 import { useTranslation } from "@/i18n/useTranslation";
 import type { TranslationKey } from "@/i18n/translationTypes";
-import { buildReplayAnalysis, type ReplaySeatStats } from "@/replays/analysis/buildReplayAnalysis";
+import {
+  buildReplayAnalysis,
+  type ReplaySeatStats,
+  type ReplayTurnStats,
+} from "@/replays/analysis/buildReplayAnalysis";
 import { ReplayAnalysisTab } from "@/replays/analysis/ReplayAnalysisTab";
 import { ReplayDecisionList } from "@/replays/analysis/ReplayDecisionList";
 import { ReplayAdvantageGraph } from "@/replays/analysis/ReplayAdvantageGraph";
@@ -20,8 +24,10 @@ import { ReplayAnalysisRequest } from "@/replays/analysis/ReplayAnalysisRequest"
 import { useReplayAnalysis } from "@/replays/analysis/useReplayAnalysis";
 import { HelpTip } from "@/design/HelpTip";
 import { ReplayPlayersTab } from "@/replays/analysis/ReplayPlayersTab";
-import { getReplayAccuracy } from "@/replays/analysis/getReplayAccuracy";
-import { describeReplayTurnChanges } from "@/replays/analysis/describeReplayTurnChanges";
+import { findReplayMomentCard } from "@/replays/analysis/findReplayMomentCard";
+import { ReplayScoreboard } from "@/replays/analysis/ReplayScoreboard";
+import { LogCardThumbnail } from "@/game/log/LogCardThumbnail";
+import { getReplayTurnChanges } from "@/replays/analysis/getReplayTurnChanges";
 import "@/replays/analysis/replayAnalysis.css";
 
 type Props = {
@@ -109,108 +115,105 @@ export function ReplayAnalysisPanel({ replay: recorded, index, onJump, onSeek, o
   }, [index, tab]);
   const analysis = useMemo(() => buildReplayAnalysis({ replay }), [replay]);
   const worstQualities = useMemo(() => findWorstQualities(replay), [replay]);
-  const source = Object.values(ReplayAdvantageSource).find((entry) => entry.value === analysis.source)!;
   const formatSwing = (swing: number) =>
     analysis.source === ReplayAdvantageSource.BOT.value ? `${Math.abs(swing)}%` : String(Math.abs(swing));
-  const accuracies = SEATS.map((seat) => getReplayAccuracy({ decisions: replay.decisions ?? [], seat }));
   const currentTurn = analysis.turns.filter((turn) => turn.startIndex <= index).at(-1);
   const lastTurn = replay.frames.at(-1)!.state.turnCount;
   const reason = getEndReason(replay);
   const loser = replay.winnerSeat === 0 || replay.winnerSeat === 1 ? replay.players[1 - replay.winnerSeat]! : "";
 
   function renderSummary() {
+    const winner = replay.players[replay.winnerSeat] ?? "";
+    const outcome =
+      replay.winnerSeat < 0
+        ? t("replayAnalysis.draw", { turn: lastTurn })
+        : t("replayAnalysis.result", { name: winner, turn: lastTurn });
+    const result = reason === undefined ? outcome : `${outcome} ${t(REASON_KEYS[reason], { name: loser })}`;
     return (
-      <section className="replay-analysis__section" aria-labelledby="replay-analysis-decided">
-        <h3 id="replay-analysis-decided">{t("replayAnalysis.decided")}</h3>
-        <p className="replay-analysis__result">
-          {replay.winnerSeat < 0
-            ? t("replayAnalysis.draw", { turn: lastTurn })
-            : t("replayAnalysis.result", { name: replay.players[replay.winnerSeat]!, turn: lastTurn })}{" "}
-          {reason === undefined ? null : t(REASON_KEYS[reason], { name: loser })}
-        </p>
-        {accuracies.some(Boolean) ? (
-          <>
-            <h4>{t("replayAnalysis.accuracy")}</h4>
-            <ul className="replay-analysis__accuracy">
-              {SEATS.map((seat) => {
-                const accuracy = accuracies[seat];
-                return accuracy === undefined ? null : (
-                  <li key={seat} data-seat={seat}>
-                    <span className="replay-analysis__seat-dot" aria-hidden="true" />
-                    <span>{replay.players[seat]}</span>
-                    <strong>{accuracy.accuracy}%</strong>
-                    <small>{t("replayAnalysis.accuracyRated", { count: accuracy.rated })}</small>
-                  </li>
-                );
-              })}
-            </ul>
-            <p className="replay-analysis__hint">{t("replayAnalysis.accuracyHelp")}</p>
-          </>
-        ) : null}
-        <ReplayAdvantageGraph replay={replay} analysis={analysis} index={index} onSeek={onSeek} onJump={onJump} />
-        <h4>{t("replayAnalysis.keyMoments")}</h4>
-        {analysis.keyMoments.length === 0 ? (
-          <p className="replay-analysis__hint">{t("replayAnalysis.noKeyMoments")}</p>
-        ) : (
-          <ol className="replay-analysis__moments">
-            {analysis.keyMoments.map((moment, rank) => {
-              const favored = getFavoredSeat(moment.swing);
-              return (
-                <li key={moment.turn} aria-current={currentTurn === moment ? "step" : undefined}>
-                  <button type="button" onClick={() => onJump(moment.peakIndex)}>
-                    <span className="replay-analysis__rank" aria-hidden="true">
-                      {rank + 1}
-                    </span>
-                    <span className="replay-analysis__moment-text">
-                      <strong>
-                        {t("replayAnalysis.moment", { turn: moment.turn, name: replay.players[moment.seat]! })}
-                      </strong>
-                      <small>{describeReplayTurnChanges({ turn: moment, players: replay.players, t })}</small>
-                    </span>
-                    <span className="replay-analysis__swing" data-seat={favored}>
-                      {t("replayAnalysis.swingFor", {
-                        amount: formatSwing(moment.swing),
-                        name: replay.players[favored]!,
-                      })}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-        <p className="replay-analysis__hint">{t(source.help)}</p>
-      </section>
+      <>
+        <ReplayScoreboard replay={replay} result={result} advantage={analysis.series[index] ?? 0.5}>
+          <ReplayAdvantageGraph replay={replay} analysis={analysis} index={index} onSeek={onSeek} onJump={onJump} />
+        </ReplayScoreboard>
+        <section className="replay-analysis__section" aria-labelledby="replay-analysis-moments">
+          <h3 id="replay-analysis-moments">{t("replayAnalysis.keyMoments")}</h3>
+          {analysis.keyMoments.length === 0 ? (
+            <p className="replay-analysis__hint">{t("replayAnalysis.noKeyMoments")}</p>
+          ) : (
+            <ol className="replay-analysis__moments">{analysis.keyMoments.map(renderMoment)}</ol>
+          )}
+        </section>
+      </>
+    );
+  }
+
+  function renderMoment(moment: ReplayTurnStats) {
+    const favored = getFavoredSeat(moment.swing);
+    const cardId = findReplayMomentCard({ replay, moment });
+    return (
+      <li key={moment.turn} aria-current={currentTurn === moment ? "step" : undefined}>
+        <button type="button" onClick={() => onJump(moment.peakIndex)}>
+          {cardId === undefined ? <span className="play-log__card" /> : <LogCardThumbnail cardId={cardId} />}
+          <span className="replay-analysis__row-text">
+            <strong>{t("replayAnalysis.moment", { turn: moment.turn, name: replay.players[moment.seat]! })}</strong>
+            <small className="replay-analysis__changes">
+              {getReplayTurnChanges({ turn: moment, t }).map(({ seat, text }) => (
+                <span key={seat} data-seat={seat} title={replay.players[seat]}>
+                  <span className="aegis-sr-only">{replay.players[seat]}: </span>
+                  {text}
+                </span>
+              ))}
+            </small>
+          </span>
+          <span className="replay-analysis__swing" data-seat={favored}>
+            <span aria-hidden="true">+{formatSwing(moment.swing)}</span>
+            <span className="aegis-sr-only">
+              {t("replayAnalysis.swingFor", { amount: formatSwing(moment.swing), name: replay.players[favored]! })}
+            </span>
+          </span>
+        </button>
+      </li>
     );
   }
 
   function renderTimeline() {
     return (
       <section className="replay-analysis__section" aria-labelledby="replay-analysis-timeline">
-        <h3 id="replay-analysis-timeline">{t("replayAnalysis.tab.timeline")}</h3>
-        <ul className="replay-analysis__legend" aria-label={t("replayAnalysis.legend")}>
-          {STAT_COLUMNS.map((column) => (
-            <li key={column.key}>
-              <column.icon size={13} aria-hidden="true" />
-              {t(column.label)}
-              <HelpTip label={t(column.label)}>
-                <strong>{t(column.label)}</strong>
-                <p>{t(column.help)}</p>
-              </HelpTip>
-            </li>
+        <h3 id="replay-analysis-timeline" className="aegis-sr-only">
+          {t("replayAnalysis.tab.timeline")}
+        </h3>
+        <div className="replay-analysis__players" aria-hidden="true">
+          {SEATS.map((seat) => (
+            <span key={seat} data-seat={seat}>
+              {replay.players[seat]}
+            </span>
           ))}
-        </ul>
+        </div>
         <table className="replay-analysis__table">
           <thead>
             <tr>
-              <th scope="col">{t("replayAnalysis.turn")}</th>
+              <th scope="col">
+                <HelpTip
+                  label={t("replayAnalysis.turn")}
+                  triggerClassName="replay-analysis__term"
+                  trigger={t("replayAnalysis.turn")}
+                >
+                  <strong>{t("replayAnalysis.turn")}</strong>
+                  <p>{t("replayAnalysis.timelineHelp")}</p>
+                </HelpTip>
+              </th>
               <th scope="col">
                 <span className="aegis-sr-only">{t("replayAnalysis.player")}</span>
               </th>
               {STAT_COLUMNS.map((column) => (
-                <th key={column.key} scope="col" title={t(column.label)}>
-                  <column.icon size={14} aria-hidden="true" />
-                  <span className="aegis-sr-only">{t(column.label)}</span>
+                <th key={column.key} scope="col">
+                  <HelpTip
+                    label={t(column.label)}
+                    triggerClassName="replay-analysis__column"
+                    trigger={<column.icon size={16} aria-hidden="true" />}
+                  >
+                    <strong>{t(column.label)}</strong>
+                    <p>{t(column.help)}</p>
+                  </HelpTip>
                 </th>
               ))}
             </tr>
@@ -230,19 +233,21 @@ export function ReplayAnalysisPanel({ replay: recorded, index, onJump, onSeek, o
                         title={t("replayAnalysis.moment", { turn: turn.turn, name: replay.players[turn.seat]! })}
                         onClick={() => onSeek(turn.startIndex)}
                       >
-                        <span className="replay-analysis__turn-number">{turn.turn}</span>
-                        <span className="replay-analysis__swing" data-seat={getFavoredSeat(turn.swing)}>
-                          {turn.turningPoint ? (
-                            <Zap size={11} role="img" aria-label={t("replayAnalysis.turningPoint")} />
-                          ) : null}
-                          {formatSwing(turn.swing)}
-                        </span>
+                        {turn.turn}
                       </button>
                     </th>
                   ) : null}
                   <th scope="row" className="replay-analysis__player" data-active={turn.seat === seat || undefined}>
                     <span className="replay-analysis__seat-dot" aria-hidden="true" />
-                    <span>{replay.players[seat]}</span>
+                    <span className="aegis-sr-only">{replay.players[seat]}</span>
+                    {getFavoredSeat(turn.swing) === seat ? (
+                      <span className="replay-analysis__turn-swing">
+                        {turn.turningPoint ? (
+                          <Zap size={11} role="img" aria-label={t("replayAnalysis.turningPoint")} />
+                        ) : null}
+                        +{formatSwing(turn.swing)}
+                      </span>
+                    ) : null}
                     {worstQualities.has(`${turn.turn}:${seat}`) ? (
                       <ReplayDecisionQualityTip quality={worstQualities.get(`${turn.turn}:${seat}`)!} />
                     ) : null}
@@ -257,8 +262,6 @@ export function ReplayAnalysisPanel({ replay: recorded, index, onJump, onSeek, o
             </tbody>
           ))}
         </table>
-        <p className="replay-analysis__hint">{t("replayAnalysis.timelineHelp")}</p>
-        <p className="replay-analysis__hint">{t("replayAnalysis.memoryHelp")}</p>
       </section>
     );
   }
@@ -266,24 +269,24 @@ export function ReplayAnalysisPanel({ replay: recorded, index, onJump, onSeek, o
   return (
     <aside ref={panel} id="replay-analysis" className="replay-analysis" aria-label={t("replayAnalysis.title")}>
       <header>
-        <h2>{t("replayAnalysis.title")}</h2>
+        <h2 className="aegis-sr-only">{t("replayAnalysis.title")}</h2>
+        <div className="replay-analysis__tabs" role="tablist" aria-label={t("replayAnalysis.tabs")}>
+          {Object.values(ReplayAnalysisTab).map((entry) => (
+            <button
+              key={entry.value}
+              type="button"
+              role="tab"
+              id={`replay-analysis-tab-${entry.value}`}
+              aria-selected={tab === entry.value}
+              aria-controls="replay-analysis-tabpanel"
+              onClick={() => setTab(entry.value)}
+            >
+              {t(entry.label)}
+            </button>
+          ))}
+        </div>
         <Button size="sm" variant="ghost" icon={Icons.X} aria-label={t("replayAnalysis.close")} onClick={onClose} />
       </header>
-      <div className="replay-analysis__tabs" role="tablist" aria-label={t("replayAnalysis.tabs")}>
-        {Object.values(ReplayAnalysisTab).map((entry) => (
-          <button
-            key={entry.value}
-            type="button"
-            role="tab"
-            id={`replay-analysis-tab-${entry.value}`}
-            aria-selected={tab === entry.value}
-            aria-controls="replay-analysis-tabpanel"
-            onClick={() => setTab(entry.value)}
-          >
-            {t(entry.label)}
-          </button>
-        ))}
-      </div>
       <ReplayAnalysisRequest analysis={request} />
       <div id="replay-analysis-tabpanel" role="tabpanel" aria-labelledby={`replay-analysis-tab-${tab}`}>
         {tab === ReplayAnalysisTab.SUMMARY.value ? renderSummary() : null}

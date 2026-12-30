@@ -32,7 +32,7 @@ export const replayAnalysisJa: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.stat.trash": "トラッシュ",
   "replayAnalysis.stat.deck": "デッキ",
   "replayAnalysis.timelineHelp":
-    "各ターン終了時の値です。ターンの下の数字はその変化量で、得をしたプレイヤーの色で表示します。強調されたターンが転機です。ターンを選ぶとその場面に移動します。",
+    "各ターン終了時の値です。プレイヤーの横の数字は、そのターンでどれだけ有利になったかを示します。強調されたターンが転機です。ターンを選ぶとその場面に移動します。",
   "replayAnalysis.decisionsFor": "ターン{turn}の判断",
   "replayAnalysis.noDecisions": "このターンの判断はありません。",
   "replayAnalysis.decisionAt": "アクション{action}",
@@ -73,9 +73,6 @@ export const replayAnalysisJa: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.graph.action": "アクション{action}",
   "replayAnalysis.graph.position": "優勢グラフの位置",
   "replayAnalysis.hideBest": "最善手を隠す",
-  "replayAnalysis.legend": "列の説明",
-  "replayAnalysis.memoryHelp":
-    "メモリーは各プレイヤーの側から表示します。0未満は、そのプレイヤーが相手にメモリーを渡したことを示します。",
   "replayAnalysis.players.byEffect": "効果",
   "replayAnalysis.players.draws": "ターンごとのドロー",
   "replayAnalysis.players.hands": "手札とドロー",
