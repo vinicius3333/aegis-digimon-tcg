@@ -1,3 +1,4 @@
+import { getSeatedCustomBuilds } from "#api/replays/inputs/getSeatedCustomBuilds";
 import { GameRulesPolicy } from "@aegis/shared/sealed/GameRulesPolicy";
 import type { TournamentBanlistCard } from "@aegis/shared/tournaments/index";
 import { GameMode } from "@aegis/shared/manual/GameMode";
@@ -9,10 +10,12 @@ import { createInterface } from "node:readline";
 import type { DeckFormat, Intent, Seat } from "@aegis/shared";
 import type { ScenarioFixture } from "../../engine/scenario/types.js";
 import { REPLAY_LINE_NAMES } from "#api/replays/inputs/replayLineNames";
+import { parseClickReport } from "#api/rooms/parseClickReport";
 import { isOpeningHands } from "#api/replays/inputs/isOpeningHands";
 import { isSecurityStackSizes } from "#api/replays/inputs/isSecurityStackSizes";
 import {
   REPLAY_FORMAT,
+  type ReplayClick,
   type ReplayDeck,
   type ReplayDeckRules,
   type ReplayClock,
@@ -53,7 +56,7 @@ const INTENT_FIELDS: { [T in Intent["type"]]: readonly Exclude<keyof Extract<Int
   activateEffect: ["sourceInstanceId", "effectKey"],
   linkCard: ["instanceId", "targetPermanentId"],
   dnaDigivolve: ["materialPermanentIds", "instanceId", "useBlastDigivolve"],
-  endPhase: [],
+  endPhase: ["source"],
   attack: ["attackerPermanentId", "target", "vortex"],
   declareBlock: ["blockerPermanentId"],
   declineBlock: [],
@@ -90,6 +93,8 @@ interface Entry {
   position: number;
   loggedAt?: number;
 }
+
+const MAX_CLICKS_PER_SEAT = 1_000;
 
 const SITES = new Set<string>([
   "beforeTurn",
@@ -211,6 +216,7 @@ function buildRecord(entries: Entry[], matchId: string): ReplayRecord {
   }
 
   const inputs: ReplayInput[] = [];
+  const clicks: ReplayClick[] = [];
   const seats: (ReplaySeat | undefined)[] = [undefined, undefined];
   let started = false;
   let versionOffset = 0;
@@ -233,6 +239,10 @@ function buildRecord(entries: Entry[], matchId: string): ReplayRecord {
       ...(typeof payload.engineEvents === "number" ? { engineEvents: payload.engineEvents } : {}),
       ...timingOf(loggedAt, headerEntry?.loggedAt, payload.clock),
     };
+    if (name === "replay.clicks") {
+      clicks.push(...clicksOf(payload, placed.atMs));
+      continue;
+    }
     if (name === "replay.seat") {
       const seat = seatOf(payload.seat);
       const deck = deckOf(payload.deck);
@@ -279,6 +289,8 @@ function buildRecord(entries: Entry[], matchId: string): ReplayRecord {
     );
 
   const firstSeat = seatOf(header.firstSeat);
+  const customBuild =
+    getSeatedCustomBuilds(inputs) ?? (typeof header.customBuild === "string" ? header.customBuild : undefined);
   return {
     format: REPLAY_FORMAT,
     matchId,
@@ -300,11 +312,32 @@ function buildRecord(entries: Entry[], matchId: string): ReplayRecord {
       ...(header.smoothLevel3Opening === true ? { smoothLevel3Opening: true as const } : {}),
       ...(header.smoothOpeningHands === true ? { smoothOpeningHands: true as const } : {}),
       ...(isSecurityStackSizes(header.securityStackSizes) ? { securityStackSizes: header.securityStackSizes } : {}),
+      ...(customBuild ? { customBuild } : {}),
       ...(isOpeningHands(header.openingHands) ? { openingHands: header.openingHands } : {}),
     },
     seats: [seats[0]!, seats[1]!],
     inputs,
+    ...(clicks.length > 0 ? { clicks: latestClicks(clicks) } : {}),
   };
+}
+
+function latestClicks(clicks: ReplayClick[]): ReplayClick[] {
+  const ordered = clicks.sort((a, b) => a.atMs - b.atMs);
+  return ([0, 1] as const)
+    .flatMap((seat) => ordered.filter((click) => click.seat === seat).slice(-MAX_CLICKS_PER_SEAT))
+    .sort((a, b) => a.atMs - b.atMs);
+}
+
+function clicksOf(payload: Record<string, unknown>, loggedAtMs: number | undefined): ReplayClick[] {
+  const seat = seatOf(payload.seat);
+  const report = parseClickReport(payload);
+  if (seat === undefined || !report || loggedAtMs === undefined) return [];
+  return report.clicks.map(({ ageMs, ...click }) => ({
+    seat,
+    atMs: Math.max(0, loggedAtMs - ageMs),
+    ...click,
+    viewport: report.viewport,
+  }));
 }
 
 function roomInputOf(
@@ -400,6 +433,7 @@ function deckRulesOf(value: unknown): ReplayDeckRules {
     ...(typeof value.betaBattleMode === "boolean" ? { betaBattleMode: value.betaBattleMode } : {}),
     ...(typeof value.unlimited === "boolean" ? { unlimited: value.unlimited } : {}),
     ...(typeof value.format === "string" ? { format: value.format as DeckFormat } : {}),
+    ...(typeof value.customBuild === "string" ? { customBuild: value.customBuild } : {}),
     ...(Array.isArray(value.banlistCards) ? { banlistCards: value.banlistCards.map(parseBanlistCard) } : {}),
   };
 }

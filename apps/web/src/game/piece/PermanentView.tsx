@@ -5,9 +5,9 @@ import { CardAceBadge } from "@/design/CardAceBadge";
 import { CardZoomPreview } from "@/design/CardZoomPreview";
 import { useBoardHoverZoom } from "@/game/piece/useBoardHoverZoom";
 import { memo, useRef, useState, type CSSProperties } from "react";
+import { useCustomBuildVersion } from "@/customCards/builds/useCustomBuildVersion";
 import { useCardTranslations } from "@/i18n/useCardTranslations";
-import { formatFieldReference } from "@/design/fieldReference/formatFieldReference";
-import { useBoardFieldReferenceVisible } from "@/design/fieldReference/useBoardFieldReferenceVisible";
+import { useBoardFieldReferences } from "@/design/fieldReference/useBoardFieldReferences";
 import { getTranslatedCardName } from "@/i18n/getTranslatedCardName";
 import { CardKind, getCardDefinition, type Permanent } from "@aegis/shared";
 import { CardMini } from "../../design/cards";
@@ -166,14 +166,15 @@ function PermanentViewBody({
     trailingOverhang > 0 ? `calc(${reservedTurnMargin} + ${trailingOverhang}px)` : reservedTurnMargin;
   const { t } = useTranslation();
   const translations = useCardTranslations();
+  useCustomBuildVersion();
   const beginInspection = usePermanentInspection(onInspect);
-  const fieldReferenceVisible = useBoardFieldReferenceVisible();
+  const {
+    full: fieldReference,
+    short: shortFieldReference,
+    visible: fieldReferenceVisible,
+  } = useBoardFieldReferences(fieldReferenceIds ?? [perm.permanentId]);
   const movedEntrance = useRef<string | undefined>(undefined);
   const fieldIdentity = entranceKey ?? perm.permanentId;
-  const fieldReferences = (fieldReferenceIds ?? [perm.permanentId]).map(formatFieldReference);
-  const fieldReference = fieldReferences.join(", ");
-  const shortFieldReference =
-    fieldReferences.length > 1 ? `${fieldReferences[0]} +${fieldReferences.length - 1}` : fieldReferences[0];
   const landingBurst = burst?.moveFromBreeding ? undefined : burst;
   if (burst?.moveFromBreeding) movedEntrance.current = fieldIdentity;
   else if (landingBurst) movedEntrance.current = undefined;

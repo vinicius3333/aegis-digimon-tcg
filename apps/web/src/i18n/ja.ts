@@ -1,3 +1,11 @@
+import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
+import { customCardsJa } from "@/i18n/customCards.ja";
+import { customCardsLabJa } from "@/i18n/customCardsLab.ja";
+import { customCardsEditorJa } from "@/i18n/customCardsEditor.ja";
+import { customCardsDeckJa } from "@/i18n/customCardsDeck.ja";
+import { customCardsPasteJa } from "@/i18n/customCardsPaste.ja";
+import { customCardsPlayJa } from "@/i18n/customCardsPlay.ja";
+import { customCardsStaffJa } from "@/i18n/customCardsStaff.ja";
 import { homeAboutJa } from "@/i18n/homeAbout.ja";
 import { ideaForumJa } from "@/i18n/ideaForum.ja";
 import { bugForumJa } from "@/i18n/bugForum.ja";
@@ -161,6 +169,14 @@ const interfaceMessages = {
   "replay.timeline.group": "アクション {action} 付近の {count} 件のイベント",
   "replay.timeline.seek": "アクション {action} へ移動",
 
+  ...customCardsReadbackEn,
+  ...customCardsJa,
+  ...customCardsLabJa,
+  ...customCardsEditorJa,
+  ...customCardsDeckJa,
+  ...customCardsPasteJa,
+  ...customCardsPlayJa,
+  ...customCardsStaffJa,
   ...manualEn,
   "settings.arenaInput": "キーボードとコントローラー",
   "settings.arenaInputDesc": "矢印キーやコントローラーでカーソルを動かし、各操作のボタンを表示します。",
@@ -287,7 +303,7 @@ const interfaceMessages = {
   "roadmap.admin.failure.source_not_found": "この報告はもう存在しません。",
   "settings.shareDeckAfterMatch": "対戦後にデッキを共有",
   "settings.shareDeckAfterMatchDesc":
-    "対戦終了後、対戦相手が開始時のデッキリストを閲覧・コピーできるようにします。初期設定で有効です。",
+    "対戦終了後、対戦相手が開始時のデッキリストを閲覧・コピーできるようにします。対戦のリプレイには、デッキの順番とセキュリティのカードも含まれます。初期設定で有効です。",
   "settings.shareDeckAfterMatchFailed": "設定を読み込むか保存できませんでした。再試行するか設定を開き直してください。",
   "overlay.useNegamon": "ネガーモンを使う",
   "overlay.negamonPlayDetail":
@@ -452,13 +468,13 @@ const interfaceMessages = {
   "replay.flip": "盤面を反転",
   "replay.playFromHere": "ここからプレイ",
   "replay.playFromHereHint":
-    "表示中の側として、この盤面からボットと対戦します。ターンは最初からやり直しになり、非公開のカードはデッキリストから再シャッフルされ、継続効果はなくなります。この対戦は戦績に含まれません。",
+    "表示中の側として、この盤面からボットと対戦します。ターンは最初からやり直しになり、リプレイで後から公開されるカードは順番を保ち、その他の非公開カードはシャッフルされ、継続効果はなくなります。この対戦は戦績に含まれません。",
   "replay.playBothSides": "両方の側をプレイ",
   "replay.playBothSidesHint":
-    "この盤面を一人でプレイし、両方のプレイヤーを操作します。画面は行動する側に切り替わり、両方の手札が表示されます。ターンは最初からやり直しになり、非公開のカードはデッキリストから再シャッフルされ、継続効果はなくなります。この対戦は戦績に含まれません。",
+    "この盤面を一人でプレイし、両方のプレイヤーを操作します。画面は行動する側に切り替わり、両方の手札が表示されます。ターンは最初からやり直しになり、リプレイで後から公開されるカードは順番を保ち、その他の非公開カードはシャッフルされ、継続効果はなくなります。この対戦は戦績に含まれません。",
   "replay.playWithFriend": "友達とプレイ",
   "replay.playWithFriendHint":
-    "この盤面でプライベートルームを開き、リンクまたはコードを共有します。あなたは表示中の側を、友達はもう一方の側をプレイします。ターンは最初からやり直しになり、非公開のカードはデッキリストから再シャッフルされ、継続効果はなくなります。この対戦は戦績に含まれません。",
+    "この盤面でプライベートルームを開き、リンクまたはコードを共有します。あなたは表示中の側を、友達はもう一方の側をプレイします。ターンは最初からやり直しになり、リプレイで後から公開されるカードは順番を保ち、その他の非公開カードはシャッフルされ、継続効果はなくなります。この対戦は戦績に含まれません。",
   "replay.log": "行動履歴",
   "replay.copyLog": "行動履歴をコピー",
   "replay.copyLogFailed": "コピーできませんでした。もう一度お試しください。",
@@ -1458,6 +1474,7 @@ const interfaceMessages = {
   "game.counter.trash": "トラッシュ: {count}枚",
   "game.yourTurnEnded": "あなたのターンが終了しました",
   "game.opponentsTurn": "相手のターン",
+  "game.playerTurn": "{name}のターン",
   "game.yourTurn": "あなたのターン",
   "game.titleAlert": "あなたの番です！",
   "game.acting.you": "あなたの番",
@@ -1474,10 +1491,13 @@ const interfaceMessages = {
   "game.breedingArea": "育成エリア",
   "game.yourBattleArea": "あなたのバトルエリア",
   "game.oppBattleArea": "相手のバトルエリア",
+  "game.playerBattleArea": "{name}のバトルエリア",
   "game.yourDigimonArea": "あなたのデジモン",
   "game.oppDigimonArea": "相手のデジモン",
+  "game.playerDigimonArea": "{name}のデジモン",
   "game.yourSupportArea": "あなたのテイマーとオプション",
   "game.oppSupportArea": "相手のテイマーとオプション",
+  "game.playerSupportArea": "{name}のテイマーとオプション",
   "game.fieldCopies": "{count}枚",
   "game.fieldCopiesHint":
     "同じカードは1枚にまとめて表示されます。タップすると1枚を使用します。効果で選ばれたカードは自動的に分かれて表示されます。",
@@ -1641,6 +1661,8 @@ const interfaceMessages = {
   "settings.transparencyOpaque": "不透明（標準）",
   "settings.transparencySubtle": "わずかに透過",
   "settings.transparencyClear": "透過",
+  "settings.memoryMarkerColors": "メモリーマーカーの色",
+  "settings.memoryMarkerCustom": "カスタム",
   "settings.resetArenaAppearance": "盤面の外観をリセット",
   "game.restriction.protectedFromBattleDeletion": "バトル消滅耐性",
   "redesign.arena.restriction.protectedFromBattleDeletion": "このデジモンはバトルで消滅しません。",
@@ -1846,6 +1868,7 @@ const interfaceMessages = {
   "overlay.activatePartitionPrompt": "《分割》を発動しますか？",
   "overlay.activateBlitzPrompt": "《ブリッツ》を発動しますか？",
   "overlay.digivolveHostPrompt": "進化させるカードを選んでください。",
+  "overlay.digivolveIntoPrompt": "{card}の進化先のカードを選んでください。",
   "overlay.linkRecipientPrompt": "{card}をリンクするデジモンを選んでください（{position}/{total}）。",
   "overlay.armorPurgePrompt": "《アーマー解除》を使いますか？",
   "overlay.attackAlreadyResolving": "このアタックの処理中は、別のアタックを開始できません。",
@@ -2170,6 +2193,12 @@ const interfaceMessages = {
   "showcase.opponentRevealedWith": "相手が{source}で公開",
   "showcase.opponentTook": "相手が手札に加えた",
   "showcase.opponentTookWith": "相手が{source}で手札に加えた",
+  "showcase.playerPlayed": "{player}は{card}を登場させました",
+  "showcase.playerDigivolved": "{player}は{card}に進化しました",
+  "showcase.playerRevealed": "{player}が公開",
+  "showcase.playerRevealedWith": "{player}が{source}で公開",
+  "showcase.playerTook": "{player}が手札に加えた",
+  "showcase.playerTookWith": "{player}が{source}で手札に加えた",
   "showcase.addedToHand": "手札へ",
   "showcase.underTamer": "テイマーの下",
   "showcase.placedUnder": "下に配置",
@@ -2210,6 +2239,7 @@ const interfaceMessages = {
   "notice.stackStrip.trashTop": "一番上のカードをトラッシュしました",
   "notice.stackStripSentence.trashTop.you": "{source}があなたの{card}をデジモンの上からトラッシュしました",
   "notice.stackStripSentence.trashTop.opp": "{source}が相手の{card}をデジモンの上からトラッシュしました",
+  "notice.stackStripSentence.trashTop.player": "{source}が{player}の{card}をデジモンの上からトラッシュしました",
   "notice.keywordDescription.scapegoat":
     "このデジモンが自分の効果以外で消滅するとき、自分の他のデジモン1体を消滅させることで、その消滅を防ぐ。",
   "notice.keywordDescription.decoy":
@@ -2414,14 +2444,13 @@ const interfaceMessages = {
   "tournaments.error.action": "その操作を実行できませんでした",
   "tournaments.create.title": "新しいトーナメント",
   "tournaments.reason.descriptionTooLong": "Description must contain at most 1,000 characters.",
-  "tournaments.clocks.custom": "Customize timers",
-  "tournaments.clocks.description": "Custom timers make this event use custom rules. Values are in minutes.",
-  "tournaments.clocks.round": "Swiss round (minutes)",
-  "tournaments.clocks.elimination": "Elimination round (minutes)",
-  "tournaments.clocks.untimedFinal": "Untimed final",
-  "tournaments.clocks.final": "Final (minutes)",
-  "tournaments.clocks.overtime": "Overtime (minutes)",
-  "tournaments.reason.clockSettingsInvalid": "Use whole minutes: rounds from 1 to 240, overtime from 0 to 60.",
+  "tournaments.clocks.custom": "時間を変更",
+  "tournaments.clocks.description": "単位は分。カスタムルールの大会になります。",
+  "tournaments.clocks.round": "スイスラウンド",
+  "tournaments.clocks.elimination": "決勝ラウンド",
+  "tournaments.clocks.join": "参加期限",
+  "tournaments.clocks.untimed": "無制限",
+  "tournaments.reason.clockSettingsInvalid": "整数の分で入力してください。ラウンドと参加期限は1~240、延長は0~60です。",
   "tournaments.create.password": "Event password (optional)",
   "tournaments.detail.password": "Event password",
   "tournaments.passwordProtected": "Password protected",

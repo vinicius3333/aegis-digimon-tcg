@@ -1,4 +1,286 @@
 {
+  "releases.1.124.0-beta.summary": {
+    "en": "\"Play from here\" in a replay now continues with the real order of the deck, Digi-Eggs and security stack.",
+    "pt-BR": "\"Jogar daqui\" em um replay agora continua com a ordem real do deck, dos Digi-Eggs e da segurança.",
+    "es": "\"Jugar desde aquí\" en un replay ahora continúa con el orden real del deck, los Digi-Eggs y la seguridad.",
+    "it": "\"Gioca da qui\" in un replay ora continua con l'ordine reale del mazzo, dei Digi-Egg e della sicurezza."
+  },
+  "releases.1.124.0-beta.feature.replayCardOrder": {
+    "en": "\"Play from here\" now keeps cards that the replay never showed in their real place. This works in matches played from this version on.",
+    "pt-BR": "\"Jogar daqui\" agora mantém no lugar real as cartas que o replay nunca mostrou. Isso vale para partidas jogadas a partir desta versão.",
+    "es": "\"Jugar desde aquí\" ahora mantiene en su lugar real las cartas que el replay nunca mostró. Funciona en partidas jugadas a partir de esta versión.",
+    "it": "\"Gioca da qui\" ora mantiene al loro posto reale le carte che il replay non ha mai mostrato. Vale per le partite giocate da questa versione in poi."
+  },
+  "releases.1.124.0-beta.feature.sharedOrder": {
+    "en": "The replay includes the deck order and security cards only after the match ends, and only when both players share their decks. Tournaments and private sealed games never include them.",
+    "pt-BR": "O replay só inclui a ordem do deck e as cartas de segurança depois que a partida termina, e só quando os dois jogadores compartilham o deck. Torneios e partidas de sealed privado nunca incluem esses dados.",
+    "es": "El replay solo incluye el orden del deck y las cartas de seguridad cuando la partida termina, y solo si ambos jugadores comparten su deck. Los torneos y las partidas de sealed privado nunca los incluyen.",
+    "it": "Il replay include l'ordine del mazzo e le carte di sicurezza solo dopo la fine della partita, e solo se entrambi i giocatori condividono il mazzo. I tornei e le partite sealed private non li includono mai."
+  },
+  "releases.1.123.1-beta.summary": {
+    "en": "This version brings the v1.123.0-BETA changes to the site. The v1.123.0-BETA build stopped before it went live.",
+    "pt-BR": "Esta versão leva ao site as mudanças da v1.123.0-BETA. A publicação da v1.123.0-BETA parou antes de entrar no ar.",
+    "es": "Esta versión lleva al sitio los cambios de la v1.123.0-BETA. La publicación de la v1.123.0-BETA se detuvo antes de estar disponible.",
+    "it": "Questa versione porta sul sito le modifiche della v1.123.0-BETA. La pubblicazione della v1.123.0-BETA si è fermata prima di andare online."
+  },
+  "releases.1.123.0-beta.summary": {
+    "en": "Tournament organizers now choose how long players have to join a match, spectators see the reveals of both players, and \"Play from here\" in a replay continues with the real cards.",
+    "pt-BR": "Quem organiza torneios agora escolhe quanto tempo os jogadores têm para entrar na partida, espectadores veem as revelações dos dois jogadores e \"Jogar daqui\" em um replay continua com as cartas reais.",
+    "es": "Quien organiza torneos ahora elige cuánto tiempo tienen los jugadores para entrar en la partida, los espectadores ven lo que revelan ambos jugadores y \"Jugar desde aquí\" en un replay continúa con las cartas reales.",
+    "it": "Chi organizza tornei ora sceglie quanto tempo hanno i giocatori per entrare in partita, gli spettatori vedono le carte rivelate da entrambi i giocatori e \"Gioca da qui\" in un replay continua con le carte reali."
+  },
+  "releases.1.123.0-beta.feature.joinLimit": {
+    "en": "Tournament organizers can set the time to join a match, from 1 to 240 minutes. Tournaments without this setting keep five minutes.",
+    "pt-BR": "Quem organiza um torneio pode definir o prazo para entrar na partida, de 1 a 240 minutos. Torneios sem essa opção continuam com cinco minutos.",
+    "es": "Quien organiza un torneo puede definir el tiempo para entrar en la partida, de 1 a 240 minutos. Los torneos sin esta opción mantienen cinco minutos.",
+    "it": "Chi organizza un torneo può impostare il tempo per entrare in partita, da 1 a 240 minuti. I tornei senza questa opzione mantengono cinque minuti."
+  },
+  "releases.1.123.0-beta.feature.spectatorReveals": {
+    "en": "Spectators and replay viewers now see the cards that both players reveal. The board uses the players' names instead of \"You\" and \"Opponent\".",
+    "pt-BR": "Espectadores e quem assiste a replays agora veem as cartas que os dois jogadores revelam. A mesa mostra os nomes dos jogadores em vez de \"Você\" e \"Oponente\".",
+    "es": "Los espectadores y quienes ven replays ahora ven las cartas que revelan ambos jugadores. El tablero muestra los nombres de los jugadores en lugar de \"Tú\" y \"Oponente\".",
+    "it": "Gli spettatori e chi guarda i replay ora vedono le carte rivelate da entrambi i giocatori. Il tavolo mostra i nomi dei giocatori invece di \"Tu\" e \"Avversario\"."
+  },
+  "releases.1.123.0-beta.feature.replayArchetypes": {
+    "en": "You can filter public replays by deck archetype. Replays saved before this version do not show an archetype.",
+    "pt-BR": "Você pode filtrar os replays públicos pelo arquétipo do deck. Replays salvos antes desta versão não mostram arquétipo.",
+    "es": "Puedes filtrar los replays públicos por arquetipo de deck. Los replays guardados antes de esta versión no muestran arquetipo.",
+    "it": "Puoi filtrare i replay pubblici per archetipo del mazzo. I replay salvati prima di questa versione non mostrano l'archetipo."
+  },
+  "releases.1.123.0-beta.feature.effectNumbers": {
+    "en": "When you choose the order of effects from copies of a card, the prompt and the field now use the same numbers. Notices also say whose effect it is.",
+    "pt-BR": "Quando você escolhe a ordem dos efeitos de cópias de uma carta, a janela e o campo agora usam os mesmos números. Os avisos também dizem de quem é o efeito.",
+    "es": "Cuando eliges el orden de los efectos de copias de una carta, la ventana y el campo ahora usan los mismos números. Los avisos también indican de quién es el efecto.",
+    "it": "Quando scegli l'ordine degli effetti di copie di una carta, la finestra e il campo ora usano gli stessi numeri. Gli avvisi indicano anche di chi è l'effetto."
+  },
+  "releases.1.123.0-beta.feature.trashButton": {
+    "en": "On phones, a button above the enlarged hand opens your trash. It also works while you pick a card from your hand.",
+    "pt-BR": "No celular, um botão acima da mão ampliada abre o seu descarte. Ele também funciona enquanto você escolhe uma carta da mão.",
+    "es": "En el móvil, un botón sobre la mano ampliada abre tu papelera. También funciona mientras eliges una carta de la mano.",
+    "it": "Sul telefono, un pulsante sopra la mano ingrandita apre i tuoi scarti. Funziona anche mentre scegli una carta dalla mano."
+  },
+  "releases.1.123.0-beta.feature.dualOption": {
+    "en": "The Option effect of a dual card now also appears when the card is under another card. Open \"Printed effect\" on that card.",
+    "pt-BR": "O efeito de Option de uma carta dupla agora também aparece quando ela está embaixo de outra carta. Abra \"Efeito impresso\" nessa carta.",
+    "es": "El efecto de Option de una carta doble ahora también aparece cuando está debajo de otra carta. Abre \"Efecto impreso\" en esa carta.",
+    "it": "L'effetto Option di una carta doppia ora appare anche quando la carta è sotto un'altra. Apri \"Effetto stampato\" su quella carta."
+  },
+  "releases.1.123.0-beta.feature.lastSecurity": {
+    "en": "Effects no longer ask for the top or bottom security card when only one card is left.",
+    "pt-BR": "Os efeitos não perguntam mais se é a carta do topo ou do fundo da segurança quando só resta uma.",
+    "es": "Los efectos ya no preguntan por la carta superior o inferior de la seguridad cuando solo queda una.",
+    "it": "Gli effetti non chiedono più se scegliere la prima o l'ultima carta della sicurezza quando ne resta solo una."
+  },
+  "releases.1.123.0-beta.feature.matchClicks": {
+    "en": "To find bugs faster, a match report now includes where the players clicked. We never record what you type. The privacy policy has the details.",
+    "pt-BR": "Para achar bugs mais rápido, o relato de uma partida agora inclui onde os jogadores clicaram. Nunca registramos o que você digita. A política de privacidade tem os detalhes.",
+    "es": "Para encontrar errores más rápido, el reporte de una partida ahora incluye dónde hicieron clic los jugadores. Nunca registramos lo que escribes. La política de privacidad tiene los detalles.",
+    "it": "Per trovare i bug più in fretta, la segnalazione di una partita ora include dove hanno cliccato i giocatori. Non registriamo mai ciò che scrivi. I dettagli sono nell'informativa sulla privacy."
+  },
+  "releases.1.123.0-beta.fix.endTurnClick": {
+    "en": "A second click on \"Attack\" no longer ends your turn. \"End turn\" stays off while you choose the target of an attack or a link.",
+    "pt-BR": "Um segundo clique em \"Atacar\" não encerra mais o seu turno. \"Encerrar turno\" fica desativado enquanto você escolhe o alvo de um ataque ou de um link.",
+    "es": "Un segundo clic en \"Atacar\" ya no termina tu turno. \"Terminar turno\" queda desactivado mientras eliges el objetivo de un ataque o de un link.",
+    "it": "Un secondo clic su \"Attacca\" non termina più il tuo turno. \"Termina il turno\" resta disattivato mentre scegli il bersaglio di un attacco o di un link."
+  },
+  "releases.1.123.0-beta.fix.practiceCards": {
+    "en": "\"Play from here\" now draws and checks the same cards as the replay, and keeps the alternate arts. Cards that the replay never shows stay in random order.",
+    "pt-BR": "\"Jogar daqui\" agora compra e revela na segurança as mesmas cartas do replay, e mantém as artes alternativas. Cartas que o replay nunca mostra ficam em ordem aleatória.",
+    "es": "\"Jugar desde aquí\" ahora roba y revela en la seguridad las mismas cartas que el replay, y mantiene las ilustraciones alternativas. Las cartas que el replay nunca muestra quedan en orden aleatorio.",
+    "it": "\"Gioca da qui\" ora pesca e rivela dalla sicurezza le stesse carte del replay, e mantiene le illustrazioni alternative. Le carte che il replay non mostra mai restano in ordine casuale."
+  },
+  "releases.1.123.0-beta.fix.practiceStart": {
+    "en": "\"Play from here\" no longer refuses to start with some Digi-Eggs, such as BT13-007, or with a facedown card under a Digimon.",
+    "pt-BR": "\"Jogar daqui\" não se recusa mais a começar com alguns Digi-Eggs, como o BT13-007, ou com uma carta virada para baixo embaixo de um Digimon.",
+    "es": "\"Jugar desde aquí\" ya no se niega a empezar con algunos Digi-Eggs, como BT13-007, o con una carta boca abajo debajo de un Digimon.",
+    "it": "\"Gioca da qui\" non si rifiuta più di iniziare con alcuni Digi-Egg, come BT13-007, o con una carta coperta sotto un Digimon."
+  },
+  "releases.1.122.0-beta.summary": {
+    "en": "Authors of custom sets can now choose the art of one card as the icon of the set.",
+    "pt-BR": "Quem cria um set customizado agora pode escolher a arte de uma carta como ícone do set.",
+    "es": "Quien crea un set personalizado ahora puede elegir la ilustración de una carta como icono del set.",
+    "it": "Chi crea un set personalizzato ora può scegliere l'illustrazione di una carta come icona del set."
+  },
+  "releases.1.122.0-beta.feature.setIcon": {
+    "en": "In Card Lab, open your set, go to About and use \"Choose icon\". The icon appears on the set page, in Browse sets and when players build a deck. Without a choice, the set keeps its pixel symbol.",
+    "pt-BR": "No Card Lab, abra seu set, vá em Sobre e use \"Escolher ícone\". O ícone aparece na página do set, em Explorar sets e na montagem de decks. Sem escolha, o set mantém o símbolo em pixels.",
+    "es": "En Card Lab, abre tu set, ve a Acerca de y usa \"Elegir icono\". El icono aparece en la página del set, en Explorar sets y al crear un deck. Si no eliges, el set conserva su símbolo de píxeles.",
+    "it": "In Card Lab, apri il tuo set, vai su Info e usa \"Scegli icona\". L'icona appare nella pagina del set, in Esplora i set e quando si crea un mazzo. Senza una scelta, il set mantiene il suo simbolo in pixel."
+  },
+  "releases.1.122.0-beta.fix.customMark": {
+    "en": "The CUSTOM mark no longer covers the text of small custom cards, for example when you build a deck.",
+    "pt-BR": "A marca CUSTOM não cobre mais o texto das cartas customizadas pequenas, por exemplo na montagem de decks.",
+    "es": "La marca CUSTOM ya no tapa el texto de las cartas personalizadas pequeñas, por ejemplo al crear un deck.",
+    "it": "Il segno CUSTOM non copre più il testo delle carte personalizzate piccole, per esempio quando crei un mazzo."
+  },
+  "releases.1.122.0-beta.fix.conDelWords": {
+    "en": "The word filter no longer refuses the Spanish words \"con\" and \"del\" in deck names, set descriptions, comments and the forum.",
+    "pt-BR": "O filtro de palavras não recusa mais as palavras espanholas \"con\" e \"del\" em nomes de deck, descrições de set, comentários e no fórum.",
+    "es": "El filtro de palabras ya no rechaza las palabras \"con\" y \"del\" en nombres de decks, descripciones de sets, comentarios y el foro.",
+    "it": "Il filtro delle parole non rifiuta più le parole spagnole \"con\" e \"del\" nei nomi dei mazzi, nelle descrizioni dei set, nei commenti e nel forum."
+  },
+  "releases.1.121.0-beta.summary": {
+    "en": "You can now make your own cards in Card Lab, publish them as a set and play them in the Custom queue, against the bot or in a private room.",
+    "pt-BR": "Agora você pode criar suas próprias cartas no Card Lab, publicar como um set e jogar com elas na Fila Custom, contra o bot ou em uma sala privada.",
+    "es": "Ahora puedes crear tus propias cartas en Card Lab, publicarlas como un set y jugarlas en la Cola Custom, contra el bot o en una sala privada.",
+    "it": "Ora puoi creare le tue carte in Card Lab, pubblicarle come set e giocarle nella Coda Custom, contro il bot o in una stanza privata."
+  },
+  "releases.1.121.0-beta.feature.cardLab": {
+    "en": "In Card Lab, you can make cards and group them into sets. Write the effect text, and Aegis suggests how the effect works in a match. You can also paste many cards at once.",
+    "pt-BR": "No Card Lab, você cria cartas e junta elas em sets. Escreva o texto do efeito, e o Aegis sugere como ele funciona na partida. Também dá para colar várias cartas de uma vez.",
+    "es": "En Card Lab, puedes crear cartas y agruparlas en sets. Escribe el texto del efecto y Aegis sugiere cómo funciona en la partida. También puedes pegar varias cartas a la vez.",
+    "it": "In Card Lab puoi creare carte e raggrupparle in set. Scrivi il testo dell'effetto e Aegis suggerisce come funziona in partita. Puoi anche incollare più carte insieme."
+  },
+  "releases.1.121.0-beta.feature.customPlay": {
+    "en": "Play with custom cards in the Custom queue, against the bot or in a private room. These matches do not count for Ranked.",
+    "pt-BR": "Jogue com cartas customizadas na Fila Custom, contra o bot ou em uma sala privada. Essas partidas não contam para a Ranked.",
+    "es": "Juega con cartas personalizadas en la Cola Custom, contra el bot o en una sala privada. Estas partidas no cuentan para Ranked.",
+    "it": "Gioca con carte personalizzate nella Coda Custom, contro il bot o in una stanza privata. Queste partite non contano per la Ranked."
+  },
+  "releases.1.121.0-beta.feature.shareSets": {
+    "en": "Share your set with a link, or ask the staff to show it in Browse sets. If you allow copies, other players can use \"Copy and edit\" to start from your set.",
+    "pt-BR": "Compartilhe seu set com um link ou peça à equipe para mostrar ele em Explorar sets. Se você permitir cópias, outros jogadores podem usar \"Copiar e editar\" para começar a partir do seu set.",
+    "es": "Comparte tu set con un enlace o pide al equipo que lo muestre en Explorar sets. Si permites copias, otros jugadores pueden usar \"Copiar y editar\" para empezar desde tu set.",
+    "it": "Condividi il tuo set con un link o chiedi allo staff di mostrarlo in Esplora i set. Se permetti le copie, altri giocatori possono usare \"Copia e modifica\" per partire dal tuo set."
+  },
+  "releases.1.121.0-beta.fix.lalamonDp": {
+    "en": "Lalamon (ST24-08) now has 2000 DP, as printed on the card. Before, it had 1000 DP.",
+    "pt-BR": "Lalamon (ST24-08) agora tem 2000 DP, como está impresso na carta. Antes, tinha 1000 DP.",
+    "es": "Lalamon (ST24-08) ahora tiene 2000 DP, como está impreso en la carta. Antes tenía 1000 DP.",
+    "it": "Lalamon (ST24-08) ora ha 2000 DP, come stampato sulla carta. Prima aveva 1000 DP."
+  },
+  "releases.1.121.0-beta.fix.hardWord": {
+    "en": "The word filter no longer refuses the English word \"hard\" in deck names, comments and the forum.",
+    "pt-BR": "O filtro de palavras não recusa mais a palavra inglesa \"hard\" em nomes de deck, comentários e no fórum.",
+    "es": "El filtro de palabras ya no rechaza la palabra inglesa \"hard\" en nombres de decks, comentarios y el foro.",
+    "it": "Il filtro delle parole non rifiuta più la parola inglese \"hard\" nei nomi dei mazzi, nei commenti e nel forum."
+  },
+  "releases.1.120.0-beta.summary": {
+    "en": "Shakamon (EX14-025) is now playable. Artiomon and three other cards show the right effect text in prompts, and long keywords fit inside effect notices.",
+    "pt-BR": "Shakamon (EX14-025) já está disponível para jogar. Artiomon e mais três cartas mostram o texto de efeito certo nos pedidos, e palavras-chave longas cabem nos avisos de efeito.",
+    "es": "Shakamon (EX14-025) ya se puede jugar. Artiomon y otras tres cartas muestran el texto de efecto correcto en las peticiones, y las palabras clave largas caben en los avisos de efectos.",
+    "it": "Shakamon (EX14-025) è ora giocabile. Artiomon e altre tre carte mostrano il testo dell'effetto corretto nelle richieste, e le parole chiave lunghe entrano negli avvisi degli effetti."
+  },
+  "releases.1.120.0-beta.feature.shakamon": {
+    "en": "Shakamon (EX14-025) is now playable, with English and Japanese artwork.",
+    "pt-BR": "Shakamon (EX14-025) já está disponível para jogar, com artes em inglês e japonês.",
+    "es": "Shakamon (EX14-025) ya se puede jugar, con ilustraciones en inglés y japonés.",
+    "it": "Shakamon (EX14-025) è ora giocabile, con illustrazioni in inglese e giapponese."
+  },
+  "releases.1.120.0-beta.fix.printedWatcherText": {
+    "en": "When several effects wait to resolve, Artiomon (BT27-067), Locomon (BT17-056), Kenta Kitagawa (EX2-057) and Apollomon (EX5-014) now show the right effect text. If the card says \"you may\", you can decline the effect.",
+    "pt-BR": "Quando vários efeitos esperam para ser resolvidos, Artiomon (BT27-067), Locomon (BT17-056), Kenta Kitagawa (EX2-057) e Apollomon (EX5-014) agora mostram o texto de efeito certo. Se a carta diz \"você pode\", dá para recusar o efeito.",
+    "es": "Cuando varios efectos esperan para resolverse, Artiomon (BT27-067), Locomon (BT17-056), Kenta Kitagawa (EX2-057) y Apollomon (EX5-014) ahora muestran el texto de efecto correcto. Si la carta dice \"puedes\", puedes rechazar el efecto.",
+    "it": "Quando più effetti attendono di essere risolti, Artiomon (BT27-067), Locomon (BT17-056), Kenta Kitagawa (EX2-057) e Apollomon (EX5-014) ora mostrano il testo dell'effetto corretto. Se la carta dice \"puoi\", puoi rifiutare l'effetto."
+  },
+  "releases.1.120.0-beta.fix.digiXrosMaterialsLeave": {
+    "en": "When you play a card with DigiXros, your Digimon placed under it now count as leaving the battle area. Effects that react to this, such as the one on Gankoomon (X Antibody) (BT27-068), now activate.",
+    "pt-BR": "Quando você joga uma carta com DigiXros, os seus Digimon colocados embaixo dela agora contam como saindo da área de batalha. Efeitos que reagem a isso, como o de Gankoomon (X Antibody) (BT27-068), agora ativam.",
+    "es": "Cuando juegas una carta con DigiXros, tus Digimon colocados debajo ahora cuentan como que salen del área de batalla. Los efectos que reaccionan a eso, como el de Gankoomon (X Antibody) (BT27-068), ahora se activan.",
+    "it": "Quando giochi una carta con DigiXros, i tuoi Digimon messi sotto di essa ora contano come usciti dall'area di battaglia. Gli effetti che reagiscono a questo, come quello di Gankoomon (X Antibody) (BT27-068), ora si attivano."
+  },
+  "releases.1.120.0-beta.fix.faceUpSecurityArt": {
+    "en": "Face-up security cards that only have SAMPLE artwork no longer show a broken image. The word \"Security\" no longer covers face-up cards.",
+    "pt-BR": "Cartas viradas para cima na segurança que só têm arte SAMPLE não mostram mais uma imagem quebrada. A palavra \"Security\" não cobre mais as cartas viradas para cima.",
+    "es": "Las cartas boca arriba en la seguridad que solo tienen ilustración SAMPLE ya no muestran una imagen rota. La palabra \"Security\" ya no tapa las cartas boca arriba.",
+    "it": "Le carte scoperte nella sicurezza che hanno solo l'illustrazione SAMPLE non mostrano più un'immagine rotta. La parola \"Security\" non copre più le carte scoperte."
+  },
+  "releases.1.120.0-beta.fix.longKeywordNotices": {
+    "en": "Long keywords, such as Decode, now wrap inside effect notices instead of being cut off.",
+    "pt-BR": "Palavras-chave longas, como Decode, agora quebram a linha dentro dos avisos de efeito em vez de serem cortadas.",
+    "es": "Las palabras clave largas, como Decode, ahora pasan a la línea siguiente dentro de los avisos de efectos en lugar de cortarse.",
+    "it": "Le parole chiave lunghe, come Decode, ora vanno a capo negli avvisi degli effetti invece di essere tagliate."
+  },
+  "releases.1.119.0-beta.summary": {
+    "en": "When you pick a card from your hand, the valid cards now come first and nothing covers the prompt. Enmamon (EX14-061) is now playable.",
+    "pt-BR": "Ao escolher uma carta da mão, as cartas válidas agora aparecem primeiro e nada cobre o pedido. Enmamon (EX14-061) já está disponível para jogar.",
+    "es": "Al elegir una carta de la mano, las cartas válidas ahora aparecen primero y nada tapa la petición. Enmamon (EX14-061) ya se puede jugar.",
+    "it": "Quando scegli una carta dalla mano, le carte valide ora compaiono per prime e nulla copre la richiesta. Enmamon (EX14-061) è ora giocabile."
+  },
+  "releases.1.119.0-beta.feature.enmamon": {
+    "en": "Enmamon (EX14-061) is now playable, with English and Japanese artwork.",
+    "pt-BR": "Enmamon (EX14-061) já está disponível para jogar, com artes em inglês e japonês.",
+    "es": "Enmamon (EX14-061) ya se puede jugar, con ilustraciones en inglés y japonés.",
+    "it": "Enmamon (EX14-061) è ora giocabile, con illustrazioni in inglese e giapponese."
+  },
+  "releases.1.119.0-beta.feature.promptReports": {
+    "en": "If a prompt stays open for 30 seconds, the game may send a short technical report that helps us fix stuck matches. It contains no card data. The privacy policy explains what it includes.",
+    "pt-BR": "Se um pedido ficar aberto por 30 segundos, o jogo pode enviar um breve relatório técnico que nos ajuda a corrigir partidas travadas. Ele não contém dados de cartas. A política de privacidade explica o que ele inclui.",
+    "es": "Si una petición sigue abierta 30 segundos, el juego puede enviar un breve informe técnico que nos ayuda a corregir partidas bloqueadas. No contiene datos de cartas. La política de privacidad explica qué incluye.",
+    "it": "Se una richiesta resta aperta per 30 secondi, il gioco può inviare un breve rapporto tecnico che ci aiuta a correggere le partite bloccate. Non contiene dati sulle carte. L'informativa sulla privacy spiega cosa include."
+  },
+  "releases.1.119.0-beta.fix.validHandCardsFirst": {
+    "en": "When you pick a card from a full hand, the valid cards now move to the left. Before, they could be out of view, for example with Blue Scramble (LM-028).",
+    "pt-BR": "Ao escolher uma carta com a mão cheia, as cartas válidas agora ficam à esquerda. Antes, elas podiam ficar fora da tela, por exemplo com Blue Scramble (LM-028).",
+    "es": "Al elegir una carta con la mano llena, las cartas válidas ahora se colocan a la izquierda. Antes podían quedar fuera de la vista, por ejemplo con Blue Scramble (LM-028).",
+    "it": "Quando scegli una carta con la mano piena, le carte valide ora si spostano a sinistra. Prima potevano restare fuori dalla vista, per esempio con Blue Scramble (LM-028)."
+  },
+  "releases.1.119.0-beta.fix.promptAboveNotices": {
+    "en": "On laptop screens, effect notices no longer cover the hand selection prompt and its buttons.",
+    "pt-BR": "Em telas de notebook, os avisos de efeito não cobrem mais o painel de escolha da mão e seus botões.",
+    "es": "En pantallas de portátil, los avisos de efectos ya no tapan el panel de selección de la mano ni sus botones.",
+    "it": "Sugli schermi dei portatili, gli avvisi degli effetti non coprono più il pannello di selezione della mano e i suoi pulsanti."
+  },
+  "releases.1.119.0-beta.fix.digivolvingDigimonNamed": {
+    "en": "When an effect digivolves a Digimon, the prompt now names that Digimon and the board marks it.",
+    "pt-BR": "Quando um efeito digievolui um Digimon, o pedido agora diz qual é o Digimon, e ele aparece marcado na mesa.",
+    "es": "Cuando un efecto digievoluciona a un Digimon, la petición ahora indica cuál es y la mesa lo marca.",
+    "it": "Quando un effetto fa digievolvere un Digimon, la richiesta ora indica quale e il campo lo evidenzia."
+  },
+  "releases.1.119.0-beta.fix.confirmFromBoardView": {
+    "en": "After you choose View board, you can now confirm a hand pick without returning to the prompt.",
+    "pt-BR": "Depois de tocar em Ver mesa, agora você pode confirmar a escolha da mão sem voltar ao painel.",
+    "es": "Después de elegir Ver mesa, ahora puedes confirmar la selección de la mano sin volver al panel.",
+    "it": "Dopo aver scelto Mostra il campo, ora puoi confermare la scelta dalla mano senza tornare al pannello."
+  },
+  "releases.1.119.0-beta.fix.keywordLines": {
+    "en": "Effect notices, prompts and the match log no longer show the keyword lines printed below an effect as part of that effect.",
+    "pt-BR": "Os avisos de efeito, os pedidos e o registro da partida não mostram mais as linhas de palavras-chave impressas abaixo de um efeito como parte dele.",
+    "es": "Los avisos de efectos, las peticiones y el registro de la partida ya no muestran las líneas de palabras clave impresas debajo de un efecto como parte de él.",
+    "it": "Gli avvisi degli effetti, le richieste e il registro della partita non mostrano più le righe di parole chiave stampate sotto un effetto come parte di esso."
+  },
+  "releases.1.118.0-beta.summary": {
+    "en": "The memory marker now shows whose turn it is, 13 official sleeves join the collection, and effects resolve in the right order in two more situations.",
+    "pt-BR": "O marcador de memória agora mostra de quem é o turno, 13 sleeves oficiais entram na coleção e os efeitos se resolvem na ordem certa em mais duas situações.",
+    "es": "El marcador de memoria ahora muestra de quién es el turno, se añaden 13 fundas oficiales y los efectos se resuelven en el orden correcto en dos situaciones más.",
+    "it": "Il segnalino memoria ora mostra di chi è il turno, arrivano 13 bustine ufficiali e gli effetti si risolvono nell'ordine corretto in altre due situazioni."
+  },
+  "releases.1.118.0-beta.feature.memoryMarker": {
+    "en": "The memory marker is blue on your turn and gold on your opponent's turn. In the board settings, pick a preset or your own color for each turn.",
+    "pt-BR": "O marcador de memória fica azul no seu turno e dourado no turno do oponente. Nas configurações do tabuleiro, escolha uma cor pronta ou a sua própria para cada turno.",
+    "es": "El marcador de memoria es azul en tu turno y dorado en el turno del rival. En los ajustes del tablero, elige un color predefinido o uno propio para cada turno.",
+    "it": "Il segnalino memoria è blu nel tuo turno e dorato nel turno dell'avversario. Nelle impostazioni del campo, scegli un colore predefinito o uno tuo per ogni turno."
+  },
+  "releases.1.118.0-beta.feature.officialSleeves": {
+    "en": "Pick from 13 more official Bandai sleeves, including the ones from ST-14 Beelzemon, ST-17 Double Typhoon, ST-22 Amethyst Mandala and Premium Deck Set PD-01.",
+    "pt-BR": "Escolha entre mais 13 sleeves oficiais da Bandai, incluindo os de ST-14 Beelzemon, ST-17 Double Typhoon, ST-22 Amethyst Mandala e Premium Deck Set PD-01.",
+    "es": "Elige entre 13 fundas oficiales más de Bandai, incluidas las de ST-14 Beelzemon, ST-17 Double Typhoon, ST-22 Amethyst Mandala y Premium Deck Set PD-01.",
+    "it": "Scegli tra altre 13 bustine ufficiali Bandai, comprese quelle di ST-14 Beelzemon, ST-17 Double Typhoon, ST-22 Amethyst Mandala e Premium Deck Set PD-01."
+  },
+  "releases.1.118.0-beta.fix.battleDeletionOrder": {
+    "en": "When Karakurumon (EX12-063) is deleted in battle and Sanmyojin Arrival (EX12-070) plays other Digimon, you now order all the effects that trigger together, including the [On Play] effects of those Digimon.",
+    "pt-BR": "Quando Karakurumon (EX12-063) é excluído em batalha e Sanmyojin Arrival (EX12-070) joga outros Digimon, agora você ordena todos os efeitos ativados juntos, inclusive os efeitos [On Play] desses Digimon.",
+    "es": "Cuando Karakurumon (EX12-063) es eliminado en batalla y Sanmyojin Arrival (EX12-070) juega otros Digimon, ahora ordenas todos los efectos que se activan a la vez, incluidos los efectos [On Play] de esos Digimon.",
+    "it": "Quando Karakurumon (EX12-063) viene eliminato in battaglia e Sanmyojin Arrival (EX12-070) gioca altri Digimon, ora ordini tutti gli effetti che si attivano insieme, compresi gli effetti [On Play] di quei Digimon."
+  },
+  "releases.1.118.0-beta.fix.securityHandTrash": {
+    "en": "If a hand is trashed during a security check, Plutomon (BT26-059) now reacts before the [On Play] effect of the Digimon that the security card played.",
+    "pt-BR": "Se cartas da mão são descartadas durante uma checagem de segurança, Plutomon (BT26-059) agora reage antes do efeito [On Play] do Digimon que a carta de segurança jogou.",
+    "es": "Si se descartan cartas de la mano durante una comprobación de seguridad, Plutomon (BT26-059) ahora reacciona antes del efecto [On Play] del Digimon que jugó la carta de seguridad.",
+    "it": "Se vengono scartate carte dalla mano durante un controllo della sicurezza, Plutomon (BT26-059) ora reagisce prima dell'effetto [On Play] del Digimon giocato dalla carta sicurezza."
+  },
+  "releases.1.118.0-beta.fix.handScroll": {
+    "en": "In a long hand, the raised card no longer covers the buttons that scroll the hand.",
+    "pt-BR": "Com muitas cartas na mão, a carta levantada não cobre mais os botões que rolam a mão.",
+    "es": "Con muchas cartas en la mano, la carta levantada ya no tapa los botones para desplazar la mano.",
+    "it": "Con molte carte in mano, la carta sollevata non copre più i pulsanti per scorrere la mano."
+  },
+  "releases.1.118.0-beta.fix.doubleTapCost": {
+    "en": "A double tap on a Digimon to digivolve no longer picks a cost for you. The cost options ignore taps for the first half second.",
+    "pt-BR": "Um toque duplo no Digimon que vai digievoluir não escolhe mais um custo por você. As opções de custo ignoram toques durante o primeiro meio segundo.",
+    "es": "Un doble toque en el Digimon que va a digievolucionar ya no elige un coste por ti. Las opciones de coste ignoran los toques durante el primer medio segundo.",
+    "it": "Un doppio tocco sul Digimon da far digievolvere non sceglie più un costo al posto tuo. Le opzioni di costo ignorano i tocchi per il primo mezzo secondo."
+  },
   "releases.1.117.0-beta.summary": {
     "en": "Mandatory card choices now show how many cards you need to select. You can still skip optional effects.",
     "pt-BR": "As escolhas obrigatórias agora mostram quantas cartas você precisa selecionar. Você ainda pode pular efeitos opcionais.",

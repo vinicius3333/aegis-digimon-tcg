@@ -1,6 +1,7 @@
 import { DeckCardMenuButton } from "@/screens/DeckCardMenuButton";
 import { DeckCopyCount } from "@/screens/DeckCopyCount";
 import { DeckMissingTag } from "@/screens/DeckMissingTag";
+import { getCardDisplayId } from "@/customCards/getCardDisplayId";
 import { useCardTranslations } from "@/i18n/useCardTranslations";
 import { getTranslatedCardName } from "@/i18n/getTranslatedCardName";
 import {
@@ -472,7 +473,7 @@ function DeckListRow({
             </span>
           ) : null}
           <DeckMissingTag count={missingCount} />
-          <span className="deck-list-row__id">{cardId}</span>
+          <span className="deck-list-row__id">{getCardDisplayId(cardId)}</span>
         </span>
       </button>
       {isReadOnly ? (

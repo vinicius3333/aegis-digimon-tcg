@@ -1,3 +1,11 @@
+import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
+import { customCardsDe } from "@/i18n/customCards.de";
+import { customCardsLabDe } from "@/i18n/customCardsLab.de";
+import { customCardsEditorDe } from "@/i18n/customCardsEditor.de";
+import { customCardsDeckDe } from "@/i18n/customCardsDeck.de";
+import { customCardsPasteDe } from "@/i18n/customCardsPaste.de";
+import { customCardsPlayDe } from "@/i18n/customCardsPlay.de";
+import { customCardsStaffDe } from "@/i18n/customCardsStaff.de";
 import { homeAboutDe } from "@/i18n/homeAbout.de";
 import { ideaForumDe } from "@/i18n/ideaForum.de";
 import { bugForumDe } from "@/i18n/bugForum.de";
@@ -163,6 +171,14 @@ const interfaceMessages = {
   "replay.timeline.group": "{count} Ereignisse bei Aktion {action}",
   "replay.timeline.seek": "Zu Aktion {action}",
 
+  ...customCardsReadbackEn,
+  ...customCardsDe,
+  ...customCardsLabDe,
+  ...customCardsEditorDe,
+  ...customCardsDeckDe,
+  ...customCardsPasteDe,
+  ...customCardsPlayDe,
+  ...customCardsStaffDe,
   ...manualEn,
   "settings.arenaInput": "Tastatur und Controller",
   "settings.arenaInputDesc":
@@ -287,7 +303,7 @@ const interfaceMessages = {
   "roadmap.admin.failure.source_not_found": "Dieser Bericht existiert nicht mehr.",
   "settings.shareDeckAfterMatch": "Mein Deck nach dem Spiel teilen",
   "settings.shareDeckAfterMatchDesc":
-    "Erlauben Sie Ihrem Gegner, Ihre ursprüngliche Deckliste nach dem Spiel anzusehen und zu kopieren. Standardmäßig aktiviert.",
+    "Erlauben Sie Ihrem Gegner, Ihre ursprüngliche Deckliste nach dem Spiel anzusehen und zu kopieren. Replays des Spiels enthalten auch die Reihenfolge Ihres Decks und Ihre Security-Karten. Standardmäßig aktiviert.",
   "settings.shareDeckAfterMatchFailed":
     "Diese Einstellung konnte nicht geladen oder gespeichert werden. Versuchen Sie es erneut oder öffnen Sie die Einstellungen neu.",
   "overlay.useNegamon": "Negamon verwenden",
@@ -457,13 +473,13 @@ const interfaceMessages = {
   "replay.flip": "Spielfeld drehen",
   "replay.playFromHere": "Ab hier spielen",
   "replay.playFromHereHint":
-    "Spielen Sie dieses Brett gegen den Bot als die angezeigte Seite. Der Zug beginnt von vorn, verdeckte Karten werden aus den Decklisten neu gemischt und andauernde Effekte entfallen. Das Spiel zählt nicht für Ihre Statistiken.",
+    "Spielen Sie dieses Brett gegen den Bot als die angezeigte Seite. Der Zug beginnt von vorn, verdeckte Karten, die die Aufzeichnung später zeigt, behalten ihre Reihenfolge, die übrigen werden gemischt und andauernde Effekte entfallen. Das Spiel zählt nicht für Ihre Statistiken.",
   "replay.playBothSides": "Beide Seiten spielen",
   "replay.playBothSidesHint":
-    "Spielen Sie dieses Brett allein und steuern Sie beide Spieler. Die Ansicht folgt der Seite, die handeln muss, und beide Hände bleiben sichtbar. Der Zug beginnt von vorn, verdeckte Karten werden aus den Decklisten neu gemischt und andauernde Effekte entfallen. Das Spiel zählt nicht für Ihre Statistiken.",
+    "Spielen Sie dieses Brett allein und steuern Sie beide Spieler. Die Ansicht folgt der Seite, die handeln muss, und beide Hände bleiben sichtbar. Der Zug beginnt von vorn, verdeckte Karten, die die Aufzeichnung später zeigt, behalten ihre Reihenfolge, die übrigen werden gemischt und andauernde Effekte entfallen. Das Spiel zählt nicht für Ihre Statistiken.",
   "replay.playWithFriend": "Mit einem Freund spielen",
   "replay.playWithFriendHint":
-    "Öffnen Sie einen privaten Raum mit diesem Brett und teilen Sie den Link oder den Code. Sie spielen die Seite, die Sie gerade ansehen, und Ihr Freund spielt die andere. Der Zug beginnt von vorn, verdeckte Karten werden aus den Decklisten neu gemischt und andauernde Effekte entfallen. Das Spiel zählt nicht für Ihre Statistiken.",
+    "Öffnen Sie einen privaten Raum mit diesem Brett und teilen Sie den Link oder den Code. Sie spielen die Seite, die Sie gerade ansehen, und Ihr Freund spielt die andere. Der Zug beginnt von vorn, verdeckte Karten, die die Aufzeichnung später zeigt, behalten ihre Reihenfolge, die übrigen werden gemischt und andauernde Effekte entfallen. Das Spiel zählt nicht für Ihre Statistiken.",
   "replay.log": "Aktionsverlauf",
   "replay.copyLog": "Aktionsverlauf kopieren",
   "replay.copyLogFailed": "Kopieren fehlgeschlagen. Bitte erneut versuchen.",
@@ -1502,6 +1518,7 @@ const interfaceMessages = {
   "game.counter.trash": "Ablage: {count} abgelegte Karten",
   "game.yourTurnEnded": "Ihr Zug ist beendet",
   "game.opponentsTurn": "Zug des Gegners",
+  "game.playerTurn": "Zug von {name}",
   "game.yourTurn": "Ihr Zug",
   "game.titleAlert": "Sie sind am Zug!",
   "game.acting.you": "Sie sind dran",
@@ -1518,10 +1535,13 @@ const interfaceMessages = {
   "game.breedingArea": "Aufzuchtbereich",
   "game.yourBattleArea": "Ihr Kampfbereich",
   "game.oppBattleArea": "Kampfbereich des Gegners",
+  "game.playerBattleArea": "Kampfbereich von {name}",
   "game.yourDigimonArea": "Ihre Digimon",
   "game.oppDigimonArea": "Digimon des Gegners",
+  "game.playerDigimonArea": "Digimon von {name}",
   "game.yourSupportArea": "Ihre Tamer und Optionen",
   "game.oppSupportArea": "Tamer und Optionen des Gegners",
+  "game.playerSupportArea": "Tamer und Optionen von {name}",
   "game.fieldCopies": "{count} Kopien",
   "game.fieldCopiesHint":
     "Identische Karten werden als eine angezeigt. Ein Tippen verwendet eine Kopie; eine Karte, die ein Effekt auswählt, wird einzeln herausgestellt.",
@@ -1689,6 +1709,8 @@ const interfaceMessages = {
   "settings.transparencyOpaque": "Undurchsichtig (Standard)",
   "settings.transparencySubtle": "Dezent",
   "settings.transparencyClear": "Transparent",
+  "settings.memoryMarkerColors": "Farben des Memory-Markers",
+  "settings.memoryMarkerCustom": "Eigene Farbe",
   "settings.resetArenaAppearance": "Spielfeldansicht zurücksetzen",
   "game.restriction.protectedFromBattleDeletion": "Kampfschutz",
   "redesign.arena.restriction.protectedFromBattleDeletion": "Dieses Digimon kann nicht im Kampf gelöscht werden.",
@@ -1898,6 +1920,7 @@ const interfaceMessages = {
   "overlay.activatePartitionPrompt": "Möchten Sie ＜Partition＞ aktivieren?",
   "overlay.activateBlitzPrompt": "Möchten Sie ＜Blitz＞ aktivieren?",
   "overlay.digivolveHostPrompt": "Wählen Sie die Karte, die digitieren soll.",
+  "overlay.digivolveIntoPrompt": "Wählen Sie die Karte, zu der {card} digitieren soll.",
   "overlay.linkRecipientPrompt": "Wählen Sie das Digimon, mit dem {card} verlinkt wird ({position} von {total}).",
   "overlay.armorPurgePrompt": "＜Armor Purge＞ einsetzen?",
   "overlay.attackAlreadyResolving": "Solange dieser Angriff abgehandelt wird, kann kein weiterer Angriff beginnen.",
@@ -2226,6 +2249,12 @@ const interfaceMessages = {
   "showcase.opponentRevealedWith": "Der Gegner deckt mit {source} auf",
   "showcase.opponentTook": "Der Gegner nahm",
   "showcase.opponentTookWith": "Der Gegner nahm mit {source} auf die Hand",
+  "showcase.playerPlayed": "{player} hat {card} ausgespielt",
+  "showcase.playerDigivolved": "{player} hat zu {card} digitiert",
+  "showcase.playerRevealed": "{player} deckt auf",
+  "showcase.playerRevealedWith": "{player} deckt mit {source} auf",
+  "showcase.playerTook": "{player} nahm",
+  "showcase.playerTookWith": "{player} nahm mit {source} auf die Hand",
   "showcase.addedToHand": "Auf die Hand",
   "showcase.underTamer": "Unter Tamer",
   "showcase.placedUnder": "Darunter gelegt",
@@ -2266,6 +2295,8 @@ const interfaceMessages = {
   "notice.stackStrip.trashTop": "Oberste Karte abgelegt",
   "notice.stackStripSentence.trashTop.you": "{source} hat Ihre Karte {card} oben von ihrem Digimon abgelegt",
   "notice.stackStripSentence.trashTop.opp": "{source} hat die gegnerische Karte {card} oben von ihrem Digimon abgelegt",
+  "notice.stackStripSentence.trashTop.player":
+    "{source} hat die Karte {card} von {player} oben von ihrem Digimon abgelegt",
   "notice.keywordDescription.scapegoat":
     "Wenn dieses Digimon anders als durch Ihre Effekte gelöscht würde, können Sie 1 Ihrer anderen Digimon löschen, um die Löschung zu verhindern.",
   "notice.keywordDescription.decoy":
@@ -2472,14 +2503,14 @@ const interfaceMessages = {
   "tournaments.error.action": "Das hat nicht geklappt",
   "tournaments.create.title": "Neues Turnier",
   "tournaments.reason.descriptionTooLong": "Description must contain at most 1,000 characters.",
-  "tournaments.clocks.custom": "Customize timers",
-  "tournaments.clocks.description": "Custom timers make this event use custom rules. Values are in minutes.",
-  "tournaments.clocks.round": "Swiss round (minutes)",
-  "tournaments.clocks.elimination": "Elimination round (minutes)",
-  "tournaments.clocks.untimedFinal": "Untimed final",
-  "tournaments.clocks.final": "Final (minutes)",
-  "tournaments.clocks.overtime": "Overtime (minutes)",
-  "tournaments.reason.clockSettingsInvalid": "Use whole minutes: rounds from 1 to 240, overtime from 0 to 60.",
+  "tournaments.clocks.custom": "Zeiten anpassen",
+  "tournaments.clocks.description": "In Minuten. Das Event nutzt eigene Regeln.",
+  "tournaments.clocks.round": "Schweizer Runde",
+  "tournaments.clocks.elimination": "K.-o.-Runde",
+  "tournaments.clocks.join": "Zeit zum Beitreten",
+  "tournaments.clocks.untimed": "Kein Limit",
+  "tournaments.reason.clockSettingsInvalid":
+    "Verwenden Sie ganze Minuten: Runden und Zeitlimit zum Beitreten von 1 bis 240, Verlängerung von 0 bis 60.",
   "tournaments.create.password": "Event password (optional)",
   "tournaments.detail.password": "Event password",
   "tournaments.passwordProtected": "Password protected",

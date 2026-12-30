@@ -197,6 +197,7 @@ export function MatchOverlays({
         onContinueVsBot?: () => void;
         onContinue?: () => void;
         practice?: boolean;
+        notice?: ReactNode;
       })
     | undefined;
   overlays: ReturnType<typeof useOverlayState>;
@@ -391,6 +392,7 @@ export function MatchOverlays({
           cardDetailOpen={Boolean(overlays.zoomCard)}
           compact={collapseNotices}
           boardElement={boardRef.current}
+          playerNames={logViewerSeat === undefined ? seatNames : undefined}
           stowBranches={
             decisionView.answerOnBoard &&
             allPermanents.some(

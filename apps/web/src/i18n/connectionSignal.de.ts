@@ -6,7 +6,7 @@ export const connectionSignalDe = {
   "connectionSignal.disconnected": "Getrennt",
   "connectionSignal.withLatency": "{status} · {ms} ms",
   "connectionSignal.poorHint": "Instabile Verbindung. Ihre Aktionen kommen eventuell verzögert an.",
-  "connectionSignal.pendingAction": "Warten auf die Bestätigung Ihres Spielzugs durch den Server.",
+  "connectionSignal.pendingAction": "Der Server hat Ihren Spielzug noch nicht bestätigt.",
   "connectionSignal.unconfirmedAction":
     "Ihr letzter Spielzug wurde nicht bestätigt. Prüfen Sie das Spielfeld, bevor Sie es erneut versuchen.",
   "connectionSignal.offline": "Sie sind offline. Prüfen Sie Ihre Internetverbindung.",

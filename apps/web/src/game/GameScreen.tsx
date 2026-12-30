@@ -106,7 +106,9 @@ import { presentedSeats } from "./screen/model/presentedSeats";
 import { visibleBoard } from "./screen/model/visibleBoard";
 import { appFusionLive } from "./screen/model/appFusionLive";
 import { memoryPreviewInputs } from "./screen/model/memoryPreviewInputs";
+import { orderHandCandidatesFirst } from "@/game/screen/model/orderHandCandidatesFirst";
 import { spotlightRequest } from "./screen/model/spotlightRequest";
+import { getFieldCopyLabels } from "@/game/screen/model/getFieldCopyLabels";
 import { triggerDetailsFor } from "./screen/model/triggerDetails";
 import { combatAnswers } from "./screen/combatAnswers";
 import { playChoiceAnswers } from "./screen/playChoiceAnswers";
@@ -149,6 +151,7 @@ import { useTurnAttentionSound } from "./useTurnAttentionSound";
 import { useDecisionPing } from "@/game/useDecisionPing";
 import { resolveDecisionPromptKeys } from "@/game/resolveDecisionPromptKeys";
 import { isDecisionPingEnabled } from "@/design/decisionPing";
+import { useUnansweredPromptReport } from "@/game/useUnansweredPromptReport";
 import { titleAlertPreference } from "@/design/titleAlertPreference";
 import { useTitleAlert } from "@/game/useTitleAlert";
 import { useLowTimeWarning } from "@/game/useLowTimeWarning";
@@ -193,12 +196,16 @@ import { useMatchCues } from "./useMatchCues";
 import { useAnimationSpeedReport } from "./useAnimationSpeedReport";
 import type { PresentationPacing, PresentationProbe } from "./presentationProbe";
 import { TIMINGS } from "./timings";
+import { CustomMatchFailureNotice } from "@/customCards/match/CustomMatchFailureNotice";
+import { MatchCustomBuild } from "@/customCards/match/MatchCustomBuild";
+import { CustomWaitingStatus } from "@/customCards/play/CustomWaitingStatus";
 import { loadReconnectSession } from "../net/reconnectSession";
 import { pendingFateBadges } from "./pendingFate";
 import { useEffectConfirmationHold } from "./effectConfirmationHold";
 import { findEffectSourceMarks } from "@/game/effectMarks/findEffectSourceMarks";
 import { useFieldReferenceVisible } from "@/design/fieldReference/useFieldReferenceVisible";
-import { FieldReferenceForcedContext } from "@/design/fieldReference/FieldReferenceForcedContext";
+import { WatchedPlayersProvider } from "@/game/watchedPlayers/WatchedPlayersProvider";
+import { FieldCopyLabelsProvider } from "@/design/fieldReference/FieldCopyLabelsProvider";
 
 export type SeriesDeckPickerParams = Pick<
   SeriesDeckDialogProps,
@@ -206,6 +213,7 @@ export type SeriesDeckPickerParams = Pick<
 >;
 
 const SERIES_HOP_DELAY_MS = 1500;
+const NO_FIELD_COPY_LABELS: ReadonlyMap<string, string> = new Map();
 
 type GameScreenProps = Omit<
   Parameters<typeof GameScreenSession>[0],
@@ -291,6 +299,7 @@ export function GameScreen(props: GameScreenProps) {
   }, [startMode, liveConnection.roomCode, onPrivateRoomReady]);
   return (
     <>
+      <MatchCustomBuild customBuild={state?.customBuild} />
       <GameScreenSession
         key={`${room?.roomId ?? "preview"}:${state?.rollbackRevision ?? 0}`}
         {...props}
@@ -834,6 +843,7 @@ function GameScreenSession({
   const chatWindow = useMatchChatWindow({
     chat: liveChat,
     resultShown: !!state?.gameOver && !cues.resultPending,
+    opensWithResult: !state?.customFailureReason,
   });
   const you = state?.players[viewerSeat];
   const opp = state?.players[otherSeat(viewerSeat)];
@@ -891,6 +901,21 @@ function GameScreenSession({
   const lowTimeWarning = useLowTimeWarning({ state, viewerSeat, spectating });
   const viewerTimerRunning =
     !spectating && state?.matchTimer === true && !state.gameOver && state.timerActiveSeat === viewerSeat;
+  const viewerPendingDecision = state?.pendingDecision;
+  useUnansweredPromptReport({
+    prompt:
+      !spectating &&
+      status === "connected" &&
+      !state?.gameOver &&
+      viewerPendingDecision?.seat === viewerSeat &&
+      viewerPendingDecision.kind !== "mulligan"
+        ? viewerPendingDecision
+        : undefined,
+    received: decision !== undefined && decision.decisionId === viewerPendingDecision?.decisionId,
+    heldByAnimation: cues.decisionAnimationsPending,
+    roomId: room?.roomId,
+    matchId: state?.matchLogId,
+  });
   const viewerPromptKey = cues.decisionAnimationsPending
     ? undefined
     : decisionPendingForViewer
@@ -1264,6 +1289,7 @@ function GameScreenSession({
             reconnectAttempt={"reconnectAttempt" in notice ? notice.reconnectAttempt : undefined}
             actionLabel={notice.actionLabel}
             roomCode={notice.roomCode}
+            customRoom={joinOptions.customBuild !== undefined}
             guestRequest={guestRequest}
             onAnswerGuest={
               guestRequest
@@ -1271,7 +1297,7 @@ function GameScreenSession({
                 : undefined
             }
             status={
-              "searchingQueue" in notice && notice.searchingQueue ? (
+              "searchingQueue" in notice && notice.searchingQueue && !joinOptions.customBuild ? (
                 (queueStatus ?? (
                   <MatchQueueActivity
                     className="waiting-dialog__queue-activity"
@@ -1288,6 +1314,14 @@ function GameScreenSession({
                 ))
               ) : "resumable" in notice && notice.resumable && onResumeMatch ? (
                 <ResumeActiveMatchAction onResume={onResumeMatch} />
+              ) : joinOptions.customBuild && notice.spinner ? (
+                <CustomWaitingStatus
+                  customBuild={joinOptions.customBuild}
+                  customQueue={
+                    "searchingQueue" in notice && notice.searchingQueue ? joinOptions.customQueue : undefined
+                  }
+                  isRoom={isPrivateMatch}
+                />
               ) : undefined
             }
             onAction={notice.exitTo ? () => onExit(notice.exitTo!) : undefined}
@@ -1343,6 +1377,7 @@ function GameScreenSession({
     optimisticPlayedInstanceId,
   });
   const dnaChoosing = actionConfirm?.kind === "dna";
+  const choosingBoardTarget = state.gameMode !== GameMode.MANUAL.value && (selPerm !== null || linkSel !== null);
   const dnaPicks = dnaMaterialPicks(actionConfirm, overlayState.dnaMaterialSelection);
   const dnaChoice = dnaFieldChoice(
     handEntries.find((entry) => entry.instanceId === actionConfirm?.instanceId)?.dnaDigivolveRoutes ?? [],
@@ -1633,6 +1668,8 @@ function GameScreenSession({
 
   const rematch = spectating ? undefined : getRematchView({ series: state.series, viewerSeat });
   const series = spectating || rematch?.stage === "accepted" ? undefined : seriesView(state.series, viewerSeat);
+  const resumedCustomMatch = !spectating && Boolean(state.customBuild) && !joinOptions.customBuild;
+  const copyUsedDeck = state.customBuild ? undefined : onCopyUsedDeck;
   const editableUsedDeckId =
     usedDeck?.deckId && ownDeckIds?.has(usedDeck.deckId) && (!series || series.stage === "over")
       ? usedDeck.deckId
@@ -1754,6 +1791,12 @@ function GameScreenSession({
             onInspect: setHandPreview,
           }
         : undefined;
+  const handPickCandidateIds = combatWindows.counterWindow
+    ? eligibleCounterHandIds
+    : (decisionView.viewerDecision?.options?.candidateInstanceIds ?? []);
+  const dockHandEntries = handSelection
+    ? orderHandCandidatesFirst({ entries: shownHandEntries, candidateInstanceIds: handPickCandidateIds })
+    : shownHandEntries;
   if (enlargedHandCount !== null && enlargedHandCount !== shownHandEntries.length)
     setEnlargedHandCount(shownHandEntries.length < enlargedHandCount ? null : shownHandEntries.length);
   const foldsHandForBoard = isViewingBoard && handSelection !== undefined;
@@ -1831,11 +1874,16 @@ function GameScreenSession({
     opponent: opp,
   });
 
+  const triggerCopyLabels =
+    viewerDecision?.kind === "orderTriggers"
+      ? getFieldCopyLabels({ viewer: you, opponent: opp, fieldOrder: fieldOrderStore.getIds(state.matchLogId) })
+      : NO_FIELD_COPY_LABELS;
   const triggerDetails = triggerDetailsFor({
     decision: viewerDecision,
     viewer: you,
     opponent: opp,
     handInstanceIds: shownHandEntries.map((entry) => entry.instanceId),
+    fieldCopyLabels: triggerCopyLabels,
     t,
     getCardName,
     showFieldReferences,
@@ -1843,6 +1891,7 @@ function GameScreenSession({
   const triggerNeedsFieldReferences = triggerDetails.some(
     (detail) => detail.fieldReference !== undefined || detail.subjectFieldReference !== undefined,
   );
+  const fieldCopyLabels = triggerNeedsFieldReferences ? triggerCopyLabels : NO_FIELD_COPY_LABELS;
   const effectSourceMarks = findEffectSourceMarks({
     events,
     presentedStateVersion: cues.presentedStateVersion,
@@ -2131,7 +2180,7 @@ function GameScreenSession({
                         dialog: (onClose: () => void) => (
                           <UsedDeckDialog
                             snapshot={{ ...deck, deckId: null }}
-                            onCopy={onCopyUsedDeck}
+                            onCopy={copyUsedDeck}
                             onClose={onClose}
                           />
                         ),
@@ -2144,7 +2193,7 @@ function GameScreenSession({
                   ? (onClose: () => void) => (
                       <UsedDeckDialog
                         snapshot={liveConnection.opponentDeck!}
-                        onCopy={onCopyUsedDeck}
+                        onCopy={copyUsedDeck}
                         onClose={onClose}
                         opponent
                       />
@@ -2154,7 +2203,7 @@ function GameScreenSession({
                 ? (onClose: () => void) => (
                     <UsedDeckDialog
                       snapshot={usedDeck}
-                      onCopy={editableUsedDeckId ? undefined : onCopyUsedDeck}
+                      onCopy={editableUsedDeckId ? undefined : copyUsedDeck}
                       onEdit={
                         editableUsedDeckId && onEditUsedDeck ? () => onEditUsedDeck(editableUsedDeckId) : undefined
                       }
@@ -2189,6 +2238,14 @@ function GameScreenSession({
                   ? () => onContinue({ matchLogId: state.matchLogId, isDraw: gameOverResult === "draw" })
                   : undefined,
               practice: state.practiceContinuation,
+              notice: state.customFailureReason ? (
+                <CustomMatchFailureNotice
+                  customBuild={state.customBuild}
+                  reason={state.customFailureReason}
+                  cardId={state.customFailureCardId}
+                  signedIn={signedIn}
+                />
+              ) : undefined,
               reason: gameOverReason,
               revealed,
               series: series && {
@@ -2204,28 +2261,29 @@ function GameScreenSession({
                 onAnswer: (accept) => room?.send(SERIES_CHANNEL, { action: "answerRematch", accept }),
                 onChooseTurnOrder: (goFirst) => room?.send(SERIES_CHANNEL, { action: "chooseTurnOrder", goFirst }),
                 onKeepDeck: () => room?.send(SERIES_CHANNEL, { action: "chooseSeriesDeck" }),
-                deckPicker: renderSeriesDeckPicker
-                  ? (onClose) =>
-                      renderSeriesDeckPicker({
-                        format: state.format as DeckFormat,
-                        unlimited: state.unlimited,
-                        betaAllowed: startMode === "beta" || isPrivateMatch,
-                        onChoose: (deck) =>
-                          room?.send(SERIES_CHANNEL, {
-                            action: "chooseSeriesDeck",
-                            deck: {
-                              deckId: deck.id,
-                              deckName: deck.name,
-                              mainDeck: deck.mainDeck,
-                              eggDeck: deck.eggDeck,
-                              mainDeckArts: deck.mainDeckArts,
-                              eggDeckArts: deck.eggDeckArts,
-                              community: deck.community,
-                            },
-                          }),
-                        onClose,
-                      })
-                  : undefined,
+                deckPicker:
+                  renderSeriesDeckPicker && !state.customBuild
+                    ? (onClose) =>
+                        renderSeriesDeckPicker({
+                          format: state.format as DeckFormat,
+                          unlimited: state.unlimited,
+                          betaAllowed: startMode === "beta" || isPrivateMatch,
+                          onChoose: (deck) =>
+                            room?.send(SERIES_CHANNEL, {
+                              action: "chooseSeriesDeck",
+                              deck: {
+                                deckId: deck.id,
+                                deckName: deck.name,
+                                mainDeck: deck.mainDeck,
+                                eggDeck: deck.eggDeck,
+                                mainDeckArts: deck.mainDeckArts,
+                                eggDeckArts: deck.eggDeckArts,
+                                community: deck.community,
+                              },
+                            }),
+                          onClose,
+                        })
+                    : undefined,
               },
               spectatorResult: namesWinner
                 ? state.winnerSeat < 0
@@ -2256,7 +2314,7 @@ function GameScreenSession({
       mainActionBlocked={mainActionBlocked || dnaChoosing}
       linkTargetsOfPermanent={linkTargetsOfPermanent}
       handEntries={handEntries}
-      shownHandEntries={shownHandEntries}
+      shownHandEntries={dockHandEntries}
       effectSourceMarks={effectSourceMarks}
       viewerTurnOrder={viewerTurnOrder}
       boardRef={boardRef}
@@ -2266,9 +2324,15 @@ function GameScreenSession({
       returnsToRoom={isPrivateMatch}
       arenaDeckColors={arenaLook.deckColors}
       mulliganHeld={matchIntroVisible}
-      onRematch={namesWinner || !onRematch ? () => onExit("lobby") : () => requestRematch()}
+      onRematch={
+        resumedCustomMatch
+          ? () => onExit("customPlay")
+          : namesWinner || !onRematch
+            ? () => onExit("lobby")
+            : () => requestRematch()
+      }
       onRematchSameBotDeck={
-        !spectating && onRematch && offersSameBotDeckRematch && seatedBotDeckId
+        !spectating && !state.customBuild && onRematch && offersSameBotDeckRematch && seatedBotDeckId
           ? () => requestRematch(seatedBotDeckId)
           : undefined
       }
@@ -2390,7 +2454,7 @@ function GameScreenSession({
         shownOpponent: shownOpp,
         breedingViewer: breedingYou,
         breedingOpponent: breedingOpp,
-        shownHandEntries,
+        shownHandEntries: dockHandEntries,
         shownHandCount,
         shownOpponentHandCount,
         revealed,
@@ -2398,7 +2462,7 @@ function GameScreenSession({
       guards={{
         ...guards,
         mainActionBlocked: guards.mainActionBlocked || dnaChoosing,
-        endPhaseBlocked: guards.endPhaseBlocked || dnaChoosing,
+        endPhaseBlocked: guards.endPhaseBlocked || dnaChoosing || choosingBoardTarget,
       }}
       readouts={{
         memory,
@@ -2468,7 +2532,7 @@ function GameScreenSession({
                 expanded: handSize.enlarged,
                 onToggle: () => setEnlargedHandCount(handSize.compact ? shownHandEntries.length : null),
                 onDismiss: () => {
-                  if (!handPreview) setEnlargedHandCount(null);
+                  if (!handPreview && !overlayState.trashView) setEnlargedHandCount(null);
                 },
               },
       }}
@@ -2550,9 +2614,15 @@ function GameScreenSession({
   );
   return (
     <>
-      <FieldReferenceForcedContext.Provider value={triggerNeedsFieldReferences}>
-        <ViewerCardArtIdsContext.Provider value={viewerCardArtIds}>{board}</ViewerCardArtIdsContext.Provider>
-      </FieldReferenceForcedContext.Provider>
+      <WatchedPlayersProvider
+        spectating={spectating}
+        viewerName={seatNames[you.seat as Seat]}
+        opponentName={seatNames[opp.seat as Seat]}
+      >
+        <FieldCopyLabelsProvider labels={fieldCopyLabels}>
+          <ViewerCardArtIdsContext.Provider value={viewerCardArtIds}>{board}</ViewerCardArtIdsContext.Provider>
+        </FieldCopyLabelsProvider>
+      </WatchedPlayersProvider>
       {!spectating && !replayMode && !demoConnection && !state.gameOver ? (
         <MatchConnectionNotice connection={liveConnection} />
       ) : null}

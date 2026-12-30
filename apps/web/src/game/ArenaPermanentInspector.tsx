@@ -1,3 +1,5 @@
+import { HalfScriptedList } from "@/customCards/components/HalfScriptedList";
+import { getCardDisplayId } from "@/customCards/getCardDisplayId";
 import { CardAceBadge } from "@/design/CardAceBadge";
 import { getTranslatedCardText } from "@/i18n/getTranslatedCardText";
 import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
@@ -228,7 +230,7 @@ export function ArenaPermanentInspector({
             >
               <summary>{t("deck.cardDetails")}</summary>
               <p className="arena-permanent-inspector__meta">
-                <span>{detail.cardId}</span>
+                <span>{getCardDisplayId(detail.cardId)}</span>
                 {top?.kinds.length ? (
                   <span>{top.kinds.map((kind) => t(`library.kind.${kind}`)).join(" / ")}</span>
                 ) : null}
@@ -317,6 +319,17 @@ export function ArenaPermanentInspector({
                 </p>
               </div>
             ) : null}
+            {top?.optionEffect ? (
+              <div className="arena-permanent-inspector__effect" data-role="printed-option">
+                <span className="arena-permanent-inspector__effect-label">
+                  {t("library.optionEffect")}
+                  {top.dualEffect ? ` · ${top.dualEffect}` : ""}
+                </span>
+                <p>
+                  <EffectText inspector asciiBrackets text={top.optionEffect} cardId={detail.cardId} />
+                </p>
+              </div>
+            ) : null}
             {detail.forcedAttackGrants.map((grant, index) => (
               <div
                 key={`forced-attack-${index}`}
@@ -337,17 +350,7 @@ export function ArenaPermanentInspector({
                 </p>
               </div>
             ))}
-            {top?.optionEffect ? (
-              <div className="arena-permanent-inspector__effect" data-role="printed-option">
-                <span className="arena-permanent-inspector__effect-label">
-                  {t("library.optionEffect")}
-                  {top.dualEffect ? ` · ${top.dualEffect}` : ""}
-                </span>
-                <p>
-                  <EffectText inspector asciiBrackets text={top.optionEffect} cardId={detail.cardId} />
-                </p>
-              </div>
-            ) : null}
+            <HalfScriptedList sentences={top?.custom} />
             {[
               {
                 role: "printed-inherited",

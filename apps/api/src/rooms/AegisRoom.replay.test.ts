@@ -1,5 +1,6 @@
 import { SPECTATOR_REPLAY_SEAT } from "@aegis/shared/replays/spectatorReplaySeat";
 import { OPPONENT_DECK_CHANNEL } from "@aegis/shared/decks/OPPONENT_DECK_CHANNEL";
+import { GameRulesPolicy } from "@aegis/shared/sealed/GameRulesPolicy";
 import { SpectatorAccess } from "@aegis/shared/account/SpectatorAccess";
 import { buildDeckCompositionKey } from "#api/accounts/buildDeckCompositionKey";
 import { gunzipSync } from "node:zlib";
@@ -126,7 +127,8 @@ describe("room replay delivery", () => {
     const [owner, exported, context] = record.mock.calls[0]!;
     expect(owner).toBe("trusted-owner");
     expect(exported).toMatchObject({ kind: "ready", viewerSeat: 0 });
-    expect(context).toEqual({ format: room.state.format, playerAccountIds: [null, null] });
+    expect(context).toMatchObject({ format: room.state.format, playerAccountIds: [null, null] });
+    expect(context?.decks?.map((deck) => deck?.mainDeck)).toEqual([RED_DECK.mainDeck, BLUE_DECK.mainDeck]);
     const exportedFile = JSON.parse(gunzipSync(Buffer.from(exported.data, "base64")).toString()) as MatchReplay;
     expect({ ...exportedFile, frames: decodeReplayFrames(exportedFile.frames) }).toEqual(replayOf(signedIn));
     Reflect.get(room, "sendReplayDownload").call(room, signedIn);
@@ -175,10 +177,14 @@ describe("room replay delivery", () => {
     const record = indexWith(room, async () => "index-id");
     send(opponent, "surrender");
     await vi.waitFor(() => expect(readyMessage(signedIn)?.indexId).toBe("index-id"));
-    expect(record).toHaveBeenCalledExactlyOnceWith("trusted-owner", expect.objectContaining({ viewerSeat: 0 }), {
-      format: room.state.format,
-      playerAccountIds: ["trusted-owner", "opponent-account"],
-    });
+    expect(record).toHaveBeenCalledExactlyOnceWith(
+      "trusted-owner",
+      expect.objectContaining({ viewerSeat: 0 }),
+      expect.objectContaining({
+        format: room.state.format,
+        playerAccountIds: ["trusted-owner", "opponent-account"],
+      }),
+    );
   });
   it("still delivers the file without an index id when the index write fails, and retries later", async () => {
     const { room, players, send } = await start();
@@ -321,14 +327,30 @@ it("exports the own deck but omits an opponent that disabled post-match sharing"
   Reflect.set(room, "accounts", () => ({
     preferences: vi.fn<AccountStore["preferences"]>(async () => ({ shareDeckAfterMatch: false })),
   }));
+  signIn(room, players[0]!, "replay-owner");
+  const record = indexWith(room, async () => "index-id");
   send(players[1]!, "surrender");
   await vi.waitFor(() => expect(replayOf(players[0]!)?.decks).toBeDefined());
+  expect(record.mock.calls[0]![2]?.decks).toMatchObject([{ mainDeck: RED_DECK.mainDeck }, null]);
   const replay = replayOf(players[0]!)!;
   expect(replay.decks?.[0]?.mainDeck).toEqual(RED_DECK.mainDeck);
   expect(replay.decks?.[1]).toBeNull();
   expect(replay.deckIcons?.[1]).toBeNull();
   expect(readyMessage(players[0]!)?.summary).not.toHaveProperty("decks");
   expect(replayOf(players[1]!)?.decks?.[1]?.mainDeck).toEqual(BLUE_DECK.mainDeck);
+});
+
+it.each([
+  { match: "sealed", mark: (room: AegisRoom) => (room.state.rulesPolicy = GameRulesPolicy.SEALED.value) },
+  { match: "custom card", mark: (room: AegisRoom) => Reflect.set(room, "customMatch", { release: () => {} }) },
+])("indexes a $match match without naming its decks", async ({ mark }) => {
+  const { room, players, send } = await start();
+  signIn(room, players[0]!, "replay-owner");
+  const record = indexWith(room, async () => "index-id");
+  mark(room);
+  send(players[1]!, "surrender");
+  await vi.waitFor(() => expect(record).toHaveBeenCalledOnce());
+  expect(record.mock.calls[0]![2]).not.toHaveProperty("decks");
 });
 
 type AddSpectatorParams = { room: AegisRoom; accountId?: string };
@@ -349,6 +371,72 @@ function addSpectator({ room, accountId }: AddSpectatorParams): Client {
   return client;
 }
 
+describe("hidden cards in replays", () => {
+  const everySent = (room: AegisRoom, clients: Client[]) =>
+    JSON.stringify([
+      vi.mocked(room.broadcast).mock.calls,
+      ...clients.map((client) => vi.mocked(client.send).mock.calls),
+    ]);
+
+  it("delivers the real card order to players and spectators only after the match ends", async () => {
+    const { room, players, send } = await start();
+    const spectator = addSpectator({ room });
+    const clients = [...players, spectator];
+    const orders = room.state.players.map(({ deck, eggDeck, security }) =>
+      [deck, eggDeck, security].map((zone) => zone.map(({ cardId, instanceId }) => ({ cardId, instanceId }))),
+    );
+    const hiddenIds = orders.flat(2).map(({ instanceId }) => instanceId);
+    const sentDuringMatch = everySent(room, clients);
+    expect(hiddenIds.length).toBeGreaterThan(80);
+    expect(hiddenIds.filter((instanceId) => sentDuringMatch.includes(instanceId))).toEqual([]);
+    expect(sentDuringMatch).not.toContain(REPLAY_CHANNEL + '"');
+
+    send(players[0]!, "surrender");
+    for (const client of clients) {
+      await vi.waitFor(() => expect(replayOf(client)).toBeDefined());
+      const { hiddenCards } = replayOf(client)!;
+      const recorded = hiddenCards!.map(({ cards, changes }) => {
+        const last = (zone: "deck" | "eggDeck" | "security") => changes.filter((change) => change[zone]).at(-1)![zone]!;
+        return (["deck", "eggDeck", "security"] as const).map((zone) =>
+          last(zone).map((index) => ({ cardId: cards[index]!.cardId, instanceId: cards[index]!.instanceId })),
+        );
+      });
+      expect(recorded).toEqual(orders);
+    }
+  });
+
+  it.each([
+    { match: "a running series", bestOf: 3, mark: () => undefined },
+    { match: "a tournament", bestOf: 1, mark: (room: AegisRoom) => Reflect.set(room, "isTournamentRoom", true) },
+    {
+      match: "a private sealed game",
+      bestOf: 1,
+      mark: (room: AegisRoom) => Reflect.set(room, "privateSealedGameId", "g"),
+    },
+    {
+      match: "a match whose opponent does not share the deck",
+      bestOf: 1,
+      mark: (room: AegisRoom) => {
+        (Reflect.get(room, "deckOwnerBySeat") as Map<number, string>).set(1, "private-opponent");
+        Reflect.set(room, "accounts", () => ({
+          preferences: vi.fn<AccountStore["preferences"]>(async () => ({ shareDeckAfterMatch: false })),
+          recordRecentMatch: vi.fn<AccountStore["recordRecentMatch"]>(async () => {}),
+          pool: { query: async () => ({ rows: [] }) },
+        }));
+      },
+    },
+  ])("keeps the card order out of $match", async ({ bestOf, mark }) => {
+    const { room, players, send } = await start(bestOf);
+    const spectator = addSpectator({ room });
+    mark(room);
+    send(players[1]!, "surrender");
+    for (const client of [players[0]!, spectator]) {
+      await vi.waitFor(() => expect(replayOf(client)).toBeDefined());
+      expect(replayOf(client)).not.toHaveProperty("hiddenCards");
+    }
+  });
+});
+
 describe("spectator replay saving", () => {
   it("indexes a signed-in spectator's public recording and reuses the export on retry", async () => {
     const { room, players, send } = await start();
@@ -361,13 +449,33 @@ describe("spectator replay saving", () => {
     expect(record).toHaveBeenCalledExactlyOnceWith(
       "spectator-owner",
       expect.objectContaining({ viewerSeat: SPECTATOR_REPLAY_SEAT }),
-      { format: room.state.format, playerAccountIds: [null, null] },
+      expect.objectContaining({ format: room.state.format, playerAccountIds: [null, null] }),
     );
     const original = readyMessage(spectator)!;
     vi.mocked(spectator.send).mockClear();
     Reflect.get(room, "sendReplayDownload").call(room, spectator);
     await vi.waitFor(() => expect(readyMessage(spectator)).toEqual(original));
     expect(record).toHaveBeenCalledOnce();
+  });
+
+  it("indexes again without a deck that its player stopped sharing", async () => {
+    const { room, players, send } = await start();
+    const spectator = addSpectator({ room, accountId: "spectator-owner" });
+    const record = indexWith(room, async () => "spectator-index");
+    send(players[0]!, "surrender");
+    await vi.waitFor(() => expect(record).toHaveBeenCalledOnce());
+    (Reflect.get(room, "deckOwnerBySeat") as Map<number, string>).set(1, "private-deck");
+    Reflect.set(room, "accounts", () => ({
+      preferences: vi.fn<AccountStore["preferences"]>(async () => ({ shareDeckAfterMatch: false })),
+      ensureReady: vi.fn<AccountStore["ensureReady"]>(async () => {}),
+      pool: { query: async () => ({ rows: [] }) },
+    }));
+    Reflect.get(room, "sendReplayDownload").call(room, spectator);
+    await vi.waitFor(() => expect(record).toHaveBeenCalledTimes(2));
+    expect(record.mock.calls.map(([, , context]) => context?.decks?.map((deck) => deck !== null))).toEqual([
+      [true, true],
+      [true, false],
+    ]);
   });
 
   it("lets an anonymous spectator save the full match while preserving identity and deck privacy", async () => {

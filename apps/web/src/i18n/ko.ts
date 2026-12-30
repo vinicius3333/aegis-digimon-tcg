@@ -1,3 +1,11 @@
+import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
+import { customCardsKo } from "@/i18n/customCards.ko";
+import { customCardsLabKo } from "@/i18n/customCardsLab.ko";
+import { customCardsEditorKo } from "@/i18n/customCardsEditor.ko";
+import { customCardsDeckKo } from "@/i18n/customCardsDeck.ko";
+import { customCardsPasteKo } from "@/i18n/customCardsPaste.ko";
+import { customCardsPlayKo } from "@/i18n/customCardsPlay.ko";
+import { customCardsStaffKo } from "@/i18n/customCardsStaff.ko";
 import { homeAboutKo } from "@/i18n/homeAbout.ko";
 import { ideaForumKo } from "@/i18n/ideaForum.ko";
 import { bugForumKo } from "@/i18n/bugForum.ko";
@@ -160,6 +168,14 @@ const interfaceMessages = {
   "replay.timeline.group": "행동 {action} 근처의 이벤트 {count}개",
   "replay.timeline.seek": "행동 {action}(으)로 이동",
 
+  ...customCardsReadbackEn,
+  ...customCardsKo,
+  ...customCardsLabKo,
+  ...customCardsEditorKo,
+  ...customCardsDeckKo,
+  ...customCardsPasteKo,
+  ...customCardsPlayKo,
+  ...customCardsStaffKo,
   ...manualEn,
   "settings.arenaInput": "키보드 및 컨트롤러",
   "settings.arenaInputDesc": "방향키나 컨트롤러로 커서를 움직이고 각 동작의 버튼을 표시합니다.",
@@ -288,7 +304,7 @@ const interfaceMessages = {
   "roadmap.admin.failure.source_not_found": "이 신고는 더 이상 존재하지 않습니다.",
   "settings.shareDeckAfterMatch": "경기 후 내 덱 공유",
   "settings.shareDeckAfterMatchDesc":
-    "경기 종료 후 상대가 시작 덱 목록을 보고 복사할 수 있습니다. 기본으로 활성화됩니다.",
+    "경기 종료 후 상대가 시작 덱 목록을 보고 복사할 수 있습니다. 경기 리플레이에는 덱 순서와 시큐리티 카드도 포함됩니다. 기본으로 활성화됩니다.",
   "settings.shareDeckAfterMatchFailed": "설정을 불러오거나 저장하지 못했습니다. 다시 시도하거나 설정을 다시 여세요.",
   "overlay.useNegamon": "네거몬 사용",
   "overlay.negamonPlayDetail":
@@ -451,13 +467,13 @@ const interfaceMessages = {
   "replay.flip": "보드 뒤집기",
   "replay.playFromHere": "여기서부터 플레이",
   "replay.playFromHereHint":
-    "보고 있는 쪽으로 이 보드에서 봇과 대전합니다. 턴은 처음부터 다시 시작하고, 비공개 카드는 덱 리스트에서 다시 섞이며, 지속 효과는 사라집니다. 이 게임은 전적에 포함되지 않습니다.",
+    "보고 있는 쪽으로 이 보드에서 봇과 대전합니다. 턴은 처음부터 다시 시작하고, 리플레이에서 나중에 공개되는 카드는 순서를 유지하고 나머지 비공개 카드는 섞이며, 지속 효과는 사라집니다. 이 게임은 전적에 포함되지 않습니다.",
   "replay.playBothSides": "양쪽 모두 플레이",
   "replay.playBothSidesHint":
-    "이 보드를 혼자 플레이하며 두 플레이어를 모두 조작합니다. 화면은 행동해야 하는 쪽을 따라가고 양쪽 패가 모두 보입니다. 턴은 처음부터 다시 시작하고, 비공개 카드는 덱 리스트에서 다시 섞이며, 지속 효과는 사라집니다. 이 게임은 전적에 포함되지 않습니다.",
+    "이 보드를 혼자 플레이하며 두 플레이어를 모두 조작합니다. 화면은 행동해야 하는 쪽을 따라가고 양쪽 패가 모두 보입니다. 턴은 처음부터 다시 시작하고, 리플레이에서 나중에 공개되는 카드는 순서를 유지하고 나머지 비공개 카드는 섞이며, 지속 효과는 사라집니다. 이 게임은 전적에 포함되지 않습니다.",
   "replay.playWithFriend": "친구와 플레이",
   "replay.playWithFriendHint":
-    "이 보드로 비공개 방을 열고 링크나 코드를 공유합니다. 내가 보고 있는 쪽은 내가, 반대쪽은 친구가 플레이합니다. 턴은 처음부터 다시 시작하고, 비공개 카드는 덱 리스트에서 다시 섞이며, 지속 효과는 사라집니다. 이 게임은 전적에 포함되지 않습니다.",
+    "이 보드로 비공개 방을 열고 링크나 코드를 공유합니다. 내가 보고 있는 쪽은 내가, 반대쪽은 친구가 플레이합니다. 턴은 처음부터 다시 시작하고, 리플레이에서 나중에 공개되는 카드는 순서를 유지하고 나머지 비공개 카드는 섞이며, 지속 효과는 사라집니다. 이 게임은 전적에 포함되지 않습니다.",
   "replay.log": "행동 기록",
   "replay.copyLog": "행동 기록 복사",
   "replay.copyLogFailed": "복사하지 못했습니다. 다시 시도하세요.",
@@ -1443,6 +1459,7 @@ const interfaceMessages = {
   "game.counter.trash": "트래시: {count}장",
   "game.yourTurnEnded": "내 턴이 끝났습니다",
   "game.opponentsTurn": "상대 턴",
+  "game.playerTurn": "{name}의 턴",
   "game.yourTurn": "내 턴",
   "game.titleAlert": "내 차례입니다!",
   "game.acting.you": "내 차례",
@@ -1459,10 +1476,13 @@ const interfaceMessages = {
   "game.breedingArea": "육성 에어리어",
   "game.yourBattleArea": "내 배틀 에어리어",
   "game.oppBattleArea": "상대 배틀 에어리어",
+  "game.playerBattleArea": "{name}의 배틀 에어리어",
   "game.yourDigimonArea": "내 디지몬",
   "game.oppDigimonArea": "상대의 디지몬",
+  "game.playerDigimonArea": "{name}의 디지몬",
   "game.yourSupportArea": "내 테이머와 옵션",
   "game.oppSupportArea": "상대의 테이머와 옵션",
+  "game.playerSupportArea": "{name}의 테이머와 옵션",
   "game.fieldCopies": "{count}장",
   "game.fieldCopiesHint":
     "같은 카드는 하나로 묶어 표시합니다. 탭하면 그중 한 장을 사용하며, 효과로 선택된 카드는 따로 표시됩니다.",
@@ -1625,6 +1645,8 @@ const interfaceMessages = {
   "settings.transparencyOpaque": "불투명 (기본)",
   "settings.transparencySubtle": "약하게",
   "settings.transparencyClear": "투명하게",
+  "settings.memoryMarkerColors": "메모리 마커 색상",
+  "settings.memoryMarkerCustom": "사용자 지정",
   "settings.resetArenaAppearance": "게임판 외관 초기화",
   "game.restriction.protectedFromBattleDeletion": "배틀 소멸 보호",
   "redesign.arena.restriction.protectedFromBattleDeletion": "이 디지몬은 배틀로 소멸하지 않습니다.",
@@ -1828,6 +1850,7 @@ const interfaceMessages = {
   "overlay.activatePartitionPrompt": "≪분할≫을 발동하시겠습니까?",
   "overlay.activateBlitzPrompt": "≪블리츠≫를 발동하시겠습니까?",
   "overlay.digivolveHostPrompt": "진화할 카드를 선택하세요.",
+  "overlay.digivolveIntoPrompt": "{card}이(가) 진화할 카드를 선택하세요.",
   "overlay.linkRecipientPrompt": "{card}을(를) 링크할 디지몬을 선택하세요 ({position}/{total}).",
   "overlay.armorPurgePrompt": "≪아머 해제≫를 사용하시겠습니까?",
   "overlay.attackAlreadyResolving": "이 어택을 처리하는 동안에는 다른 어택을 시작할 수 없습니다.",
@@ -2151,6 +2174,12 @@ const interfaceMessages = {
   "showcase.opponentRevealedWith": "상대가 {source}의 효과로 공개",
   "showcase.opponentTook": "상대가 패에 추가",
   "showcase.opponentTookWith": "상대가 {source}의 효과로 패에 추가",
+  "showcase.playerPlayed": "{player}: {card}을(를) 등장시켰습니다",
+  "showcase.playerDigivolved": "{player}: {card}(으)로 진화했습니다",
+  "showcase.playerRevealed": "{player} 공개",
+  "showcase.playerRevealedWith": "{player}: {source}의 효과로 공개",
+  "showcase.playerTook": "{player} 패에 추가",
+  "showcase.playerTookWith": "{player}: {source}의 효과로 패에 추가",
   "showcase.addedToHand": "패로",
   "showcase.underTamer": "테이머 아래",
   "showcase.placedUnder": "아래에 배치",
@@ -2191,6 +2220,8 @@ const interfaceMessages = {
   "notice.stackStrip.trashTop": "맨 위 카드 트래시",
   "notice.stackStripSentence.trashTop.you": "{source}의 효과로 내 디지몬의 맨 위 카드 {card}이(가) 트래시되었습니다",
   "notice.stackStripSentence.trashTop.opp": "{source}의 효과로 상대 디지몬의 맨 위 카드 {card}이(가) 트래시되었습니다",
+  "notice.stackStripSentence.trashTop.player":
+    "{source}의 효과로 {player}의 디지몬의 맨 위 카드 {card}이(가) 트래시되었습니다",
   "notice.keywordDescription.scapegoat":
     "이 디지몬이 자신의 효과 이외로 소멸할 때, 자신의 다른 디지몬 1마리를 소멸시켜 그 소멸을 막습니다.",
   "notice.keywordDescription.decoy":
@@ -2392,14 +2423,14 @@ const interfaceMessages = {
   "tournaments.error.action": "처리하지 못했습니다",
   "tournaments.create.title": "새 대회",
   "tournaments.reason.descriptionTooLong": "Description must contain at most 1,000 characters.",
-  "tournaments.clocks.custom": "Customize timers",
-  "tournaments.clocks.description": "Custom timers make this event use custom rules. Values are in minutes.",
-  "tournaments.clocks.round": "Swiss round (minutes)",
-  "tournaments.clocks.elimination": "Elimination round (minutes)",
-  "tournaments.clocks.untimedFinal": "Untimed final",
-  "tournaments.clocks.final": "Final (minutes)",
-  "tournaments.clocks.overtime": "Overtime (minutes)",
-  "tournaments.reason.clockSettingsInvalid": "Use whole minutes: rounds from 1 to 240, overtime from 0 to 60.",
+  "tournaments.clocks.custom": "시간 설정",
+  "tournaments.clocks.description": "단위는 분입니다. 사용자 지정 규칙이 적용됩니다.",
+  "tournaments.clocks.round": "스위스 라운드",
+  "tournaments.clocks.elimination": "토너먼트 라운드",
+  "tournaments.clocks.join": "참가 제한 시간",
+  "tournaments.clocks.untimed": "제한 없음",
+  "tournaments.reason.clockSettingsInvalid":
+    "분 단위 정수를 입력하세요. 라운드와 참가 제한 시간은 1~240, 연장은 0~60입니다.",
   "tournaments.create.password": "Event password (optional)",
   "tournaments.detail.password": "Event password",
   "tournaments.passwordProtected": "Password protected",

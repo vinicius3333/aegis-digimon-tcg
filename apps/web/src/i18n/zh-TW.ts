@@ -1,3 +1,11 @@
+import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
+import { customCardsZhTW } from "@/i18n/customCards.zh-TW";
+import { customCardsLabZhTW } from "@/i18n/customCardsLab.zh-TW";
+import { customCardsEditorZhTW } from "@/i18n/customCardsEditor.zh-TW";
+import { customCardsDeckZhTW } from "@/i18n/customCardsDeck.zh-TW";
+import { customCardsPasteZhTW } from "@/i18n/customCardsPaste.zh-TW";
+import { customCardsPlayZhTW } from "@/i18n/customCardsPlay.zh-TW";
+import { customCardsStaffZhTW } from "@/i18n/customCardsStaff.zh-TW";
 import { homeAboutZhTW } from "@/i18n/homeAbout.zh-TW";
 import { ideaForumZhTW } from "@/i18n/ideaForum.zh-TW";
 import { bugForumZhTW } from "@/i18n/bugForum.zh-TW";
@@ -160,6 +168,14 @@ const interfaceMessages = {
   "replay.timeline.group": "操作 {action} 附近的 {count} 個事件",
   "replay.timeline.seek": "跳至操作 {action}",
 
+  ...customCardsReadbackEn,
+  ...customCardsZhTW,
+  ...customCardsLabZhTW,
+  ...customCardsEditorZhTW,
+  ...customCardsDeckZhTW,
+  ...customCardsPasteZhTW,
+  ...customCardsPlayZhTW,
+  ...customCardsStaffZhTW,
   ...manualEn,
   "settings.arenaInput": "鍵盤與控制器",
   "settings.arenaInputDesc": "使用方向鍵或控制器移動游標，並顯示每個操作的按鍵。",
@@ -279,7 +295,8 @@ const interfaceMessages = {
   "roadmap.admin.failure.already_published": "此回報已在路線圖上。",
   "roadmap.admin.failure.source_not_found": "此回報已不存在。",
   "settings.shareDeckAfterMatch": "對局結束後分享我的卡組",
-  "settings.shareDeckAfterMatchDesc": "允許對手在對局結束後查看並複製我的初始卡組列表。預設開啟。",
+  "settings.shareDeckAfterMatchDesc":
+    "允許對手在對局結束後查看並複製我的初始卡組列表。對局重播還會包含我的卡組順序和安防卡。預設開啟。",
   "settings.shareDeckAfterMatchFailed": "無法載入或儲存此設定。請重試或重新開啟設定。",
   "overlay.useNegamon": "使用尼格獸",
   "overlay.negamonPlayDetail":
@@ -437,13 +454,13 @@ const interfaceMessages = {
   "replay.flip": "翻轉場地",
   "replay.playFromHere": "從這裡開始對戰",
   "replay.playFromHereHint":
-    "以你正在查看的一方，從這個局面與機器人對戰。回合會從頭開始，隱藏的卡牌會依卡組清單重新洗牌，持續效果會被清除。這局不計入你的戰績。",
+    "以你正在查看的一方，從這個局面與機器人對戰。回合會從頭開始，重播之後會展示的隱藏卡牌保持原有順序，其餘隱藏卡牌會洗牌，持續效果會被清除。這局不計入你的戰績。",
   "replay.playBothSides": "操控雙方",
   "replay.playBothSidesHint":
-    "獨自從這個局面開始對戰，並操控雙方玩家。視角會跟隨需要行動的一方，雙方手牌都可見。回合會從頭開始，隱藏的卡牌會依卡組清單重新洗牌，持續效果會被清除。這局不計入你的戰績。",
+    "獨自從這個局面開始對戰，並操控雙方玩家。視角會跟隨需要行動的一方，雙方手牌都可見。回合會從頭開始，重播之後會展示的隱藏卡牌保持原有順序，其餘隱藏卡牌會洗牌，持續效果會被清除。這局不計入你的戰績。",
   "replay.playWithFriend": "和朋友對戰",
   "replay.playWithFriendHint":
-    "用這個局面開一個私人房間，並分享連結或代碼。你操控目前查看的一方，朋友操控另一方。回合會從頭開始，隱藏的卡牌會依卡組清單重新洗牌，持續效果會被清除。這局不計入你的戰績。",
+    "用這個局面開一個私人房間，並分享連結或代碼。你操控目前查看的一方，朋友操控另一方。回合會從頭開始，重播之後會展示的隱藏卡牌保持原有順序，其餘隱藏卡牌會洗牌，持續效果會被清除。這局不計入你的戰績。",
   "replay.log": "操作記錄",
   "replay.copyLog": "複製操作記錄",
   "replay.copyLogFailed": "複製失敗，請再試一次。",
@@ -1396,6 +1413,7 @@ const interfaceMessages = {
   "game.counter.trash": "廢棄區：{count} 張已廢棄的卡片",
   "game.yourTurnEnded": "你的回合結束了",
   "game.opponentsTurn": "輪到對手了",
+  "game.playerTurn": "輪到{name}了",
   "game.yourTurn": "輪到你了",
   "game.titleAlert": "輪到你了！",
   "game.noDigimon": "場上沒有數碼寶貝",
@@ -1412,10 +1430,13 @@ const interfaceMessages = {
   "game.breedingArea": "培育區",
   "game.yourBattleArea": "你的戰鬥區",
   "game.oppBattleArea": "對手的戰鬥區",
+  "game.playerBattleArea": "{name}的戰鬥區",
   "game.yourDigimonArea": "你的數碼寶貝",
   "game.oppDigimonArea": "對手的數碼寶貝",
+  "game.playerDigimonArea": "{name}的數碼寶貝",
   "game.yourSupportArea": "你的馴獸師和選項",
   "game.oppSupportArea": "對手的馴獸師和選項",
+  "game.playerSupportArea": "{name}的馴獸師和選項",
   "game.fieldCopies": "{count} 張",
   "game.fieldCopiesHint": "相同的卡片合併顯示為一張。點擊會使用其中一張；被效果選中的卡片會單獨顯示。",
   "game.memoryGauge": "記憶體：{memory}",
@@ -1576,6 +1597,8 @@ const interfaceMessages = {
   "settings.transparencyOpaque": "不透明（預設）",
   "settings.transparencySubtle": "輕微透明",
   "settings.transparencyClear": "透明",
+  "settings.memoryMarkerColors": "記憶標記顏色",
+  "settings.memoryMarkerCustom": "自訂",
   "settings.resetArenaAppearance": "重設棋盤外觀",
   "game.restriction.protectedFromBattleDeletion": "戰鬥消滅保護",
   "redesign.arena.restriction.protectedFromBattleDeletion": "這隻數碼寶貝不會在戰鬥中被消滅。",
@@ -1777,6 +1800,7 @@ const interfaceMessages = {
   "overlay.activatePartitionPrompt": "要發動＜分割＞嗎？",
   "overlay.activateBlitzPrompt": "要發動＜閃擊＞嗎？",
   "overlay.digivolveHostPrompt": "選擇將會進化的卡片。",
+  "overlay.digivolveIntoPrompt": "選擇{card}要進化成的卡片。",
   "overlay.linkRecipientPrompt": "選擇要連結{card}的數碼寶貝（{position}/{total}）。",
   "overlay.armorPurgePrompt": "使用＜裝甲解除＞？",
   "overlay.attackAlreadyResolving": "本次攻擊結算完畢前，無法開始另一次攻擊。",
@@ -2100,6 +2124,12 @@ const interfaceMessages = {
   "showcase.opponentRevealedWith": "對手透過{source}公開了",
   "showcase.opponentTook": "對手加入手牌",
   "showcase.opponentTookWith": "對手透過{source}加入手牌",
+  "showcase.playerPlayed": "{player}登場了{card}",
+  "showcase.playerDigivolved": "{player}進化為{card}",
+  "showcase.playerRevealed": "{player}公開了",
+  "showcase.playerRevealedWith": "{player}透過{source}公開了",
+  "showcase.playerTook": "{player}加入手牌",
+  "showcase.playerTookWith": "{player}透過{source}加入手牌",
   "showcase.addedToHand": "加入手牌",
   "showcase.underTamer": "馴獸師下方",
   "showcase.placedUnder": "置於下方",
@@ -2140,6 +2170,7 @@ const interfaceMessages = {
   "notice.stackStrip.trashTop": "頂部卡片被廢棄",
   "notice.stackStripSentence.trashTop.you": "{source}將你的{card}從其數碼寶貝的頂部廢棄",
   "notice.stackStripSentence.trashTop.opp": "{source}將對手的{card}從其數碼寶貝的頂部廢棄",
+  "notice.stackStripSentence.trashTop.player": "{source}將{player}的{card}從其數碼寶貝的頂部廢棄",
   "notice.keywordDescription.scapegoat":
     "這隻數碼寶貝將因你的效果以外的原因被消滅時，透過消滅你的 1 隻其他數碼寶貝，防止該消滅。",
   "notice.keywordDescription.decoy":
@@ -2339,14 +2370,13 @@ const interfaceMessages = {
   "tournaments.error.action": "無法完成該操作",
   "tournaments.create.title": "新賽事",
   "tournaments.reason.descriptionTooLong": "Description must contain at most 1,000 characters.",
-  "tournaments.clocks.custom": "Customize timers",
-  "tournaments.clocks.description": "Custom timers make this event use custom rules. Values are in minutes.",
-  "tournaments.clocks.round": "Swiss round (minutes)",
-  "tournaments.clocks.elimination": "Elimination round (minutes)",
-  "tournaments.clocks.untimedFinal": "Untimed final",
-  "tournaments.clocks.final": "Final (minutes)",
-  "tournaments.clocks.overtime": "Overtime (minutes)",
-  "tournaments.reason.clockSettingsInvalid": "Use whole minutes: rounds from 1 to 240, overtime from 0 to 60.",
+  "tournaments.clocks.custom": "自訂時間",
+  "tournaments.clocks.description": "單位為分鐘。賽事將使用自訂規則。",
+  "tournaments.clocks.round": "瑞士輪",
+  "tournaments.clocks.elimination": "淘汰賽",
+  "tournaments.clocks.join": "進場時限",
+  "tournaments.clocks.untimed": "不限時",
+  "tournaments.reason.clockSettingsInvalid": "請填寫整數分鐘：輪次和進場時限為 1 到 240，加時為 0 到 60。",
   "tournaments.create.password": "Event password (optional)",
   "tournaments.detail.password": "Event password",
   "tournaments.passwordProtected": "Password protected",

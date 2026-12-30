@@ -1,3 +1,11 @@
+import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
+import { customCardsEs } from "@/i18n/customCards.es";
+import { customCardsLabEs } from "@/i18n/customCardsLab.es";
+import { customCardsEditorEs } from "@/i18n/customCardsEditor.es";
+import { customCardsDeckEs } from "@/i18n/customCardsDeck.es";
+import { customCardsPasteEs } from "@/i18n/customCardsPaste.es";
+import { customCardsPlayEs } from "@/i18n/customCardsPlay.es";
+import { customCardsStaffEs } from "@/i18n/customCardsStaff.es";
 import { homeAboutEs } from "@/i18n/homeAbout.es";
 import { ideaForumEs } from "@/i18n/ideaForum.es";
 import { bugForumEs } from "@/i18n/bugForum.es";
@@ -123,6 +131,14 @@ export const es: Record<keyof typeof en, string> = {
   "sealed.submit": "Listo",
   "sealed.error": "No se pudo guardar el mazo. Actualiza tu reserva y reintenta.",
 
+  ...customCardsReadbackEn,
+  ...customCardsEs,
+  ...customCardsLabEs,
+  ...customCardsEditorEs,
+  ...customCardsDeckEs,
+  ...customCardsPasteEs,
+  ...customCardsPlayEs,
+  ...customCardsStaffEs,
   ...lessonCatalogEs,
   ...rulesLayoutEs,
   ...advancedBattlesEs,
@@ -177,7 +193,7 @@ export const es: Record<keyof typeof en, string> = {
 
   "settings.shareDeckAfterMatch": "Compartir mi deck al finalizar la partida",
   "settings.shareDeckAfterMatchDesc":
-    "Permite que tu rival vea y copie la lista inicial de tu deck al finalizar la partida. Activado por defecto.",
+    "Permite que tu rival vea y copie la lista inicial de tu deck al finalizar la partida. Los replays de la partida también incluyen el orden de tu deck y tus cartas de seguridad. Activado por defecto.",
   "settings.shareDeckAfterMatchFailed":
     "No se pudo cargar o guardar esta opción. Inténtalo de nuevo o abre los ajustes otra vez.",
   "overlay.useNegamon": "Usar Negamon",
@@ -1186,6 +1202,7 @@ export const es: Record<keyof typeof en, string> = {
   "game.counter.trash": "Descarte: {count} cartas descartadas",
   "game.yourTurnEnded": "Tu turno terminó",
   "game.opponentsTurn": "Turno del oponente",
+  "game.playerTurn": "Turno de {name}",
   "game.yourTurn": "Tu turno",
   "game.titleAlert": "¡Te toca!",
   "game.acting.you": "Te toca",
@@ -1202,10 +1219,13 @@ export const es: Record<keyof typeof en, string> = {
   "game.breedingArea": "Área de crianza",
   "game.yourBattleArea": "Tu área de batalla",
   "game.oppBattleArea": "Área de batalla del oponente",
+  "game.playerBattleArea": "Área de batalla de {name}",
   "game.yourDigimonArea": "Tus Digimon",
   "game.oppDigimonArea": "Digimon del oponente",
+  "game.playerDigimonArea": "Digimon de {name}",
   "game.yourSupportArea": "Tus Tamers y Options",
   "game.oppSupportArea": "Tamers y Options del oponente",
+  "game.playerSupportArea": "Tamers y Options de {name}",
   "game.fieldCopies": "{count} copias",
   "game.fieldCopiesHint":
     "Las cartas iguales se muestran como una sola. Al tocarla usas una copia; una carta que elige un efecto se muestra aparte.",
@@ -1377,6 +1397,8 @@ export const es: Record<keyof typeof en, string> = {
   "settings.transparencyOpaque": "Opaco (predeterminado)",
   "settings.transparencySubtle": "Sutil",
   "settings.transparencyClear": "Transparente",
+  "settings.memoryMarkerColors": "Colores del marcador de memoria",
+  "settings.memoryMarkerCustom": "Personalizado",
   "settings.resetArenaAppearance": "Restablecer apariencia del tablero",
   "game.restriction.protectedFromBattleDeletion": "Protegido en batalla",
   "redesign.arena.restriction.protectedFromBattleDeletion": "Este Digimon no puede ser eliminado en batalla.",
@@ -1575,6 +1597,7 @@ export const es: Record<keyof typeof en, string> = {
   "overlay.activatePartitionPrompt": "¿Quieres activar Partition?",
   "overlay.activateBlitzPrompt": "¿Quieres activar Blitz?",
   "overlay.digivolveHostPrompt": "Elige la carta que va a digievolucionar.",
+  "overlay.digivolveIntoPrompt": "Elige la carta a la que va a digievolucionar {card}.",
   "overlay.linkRecipientPrompt": "Elige el Digimon al que vincular {card} ({position} de {total}).",
   "overlay.armorPurgePrompt": "¿Usar ＜Armor Purge＞?",
   "overlay.attackAlreadyResolving": "No se puede iniciar otro ataque mientras se resuelve este ataque.",
@@ -1887,6 +1910,12 @@ export const es: Record<keyof typeof en, string> = {
   "showcase.opponentRevealedWith": "El oponente reveló con {source}",
   "showcase.opponentTook": "El oponente tomó",
   "showcase.opponentTookWith": "El oponente añadió a la mano con {source}",
+  "showcase.playerPlayed": "{player} jugó {card}",
+  "showcase.playerDigivolved": "{player} digievolucionó en {card}",
+  "showcase.playerRevealed": "{player} reveló",
+  "showcase.playerRevealedWith": "{player} reveló con {source}",
+  "showcase.playerTook": "{player} tomó",
+  "showcase.playerTookWith": "{player} añadió a la mano con {source}",
   "showcase.addedToHand": "A la mano",
   "showcase.underTamer": "Debajo de Tamer",
   "showcase.placedUnder": "Colocada debajo",
@@ -1928,6 +1957,8 @@ export const es: Record<keyof typeof en, string> = {
   "notice.stackStripSentence.trashTop.you": "{source} descartó tu {card} de la parte superior de su Digimon",
   "notice.stackStripSentence.trashTop.opp":
     "{source} descartó la carta {card} del oponente de la parte superior de su Digimon",
+  "notice.stackStripSentence.trashTop.player":
+    "{source} descartó la carta {card} de {player} de la parte superior de su Digimon",
   "notice.keywordDescription.scapegoat":
     "Cuando este Digimon fuera a ser eliminado por algo que no sean tus efectos, puedes eliminar 1 de tus otros Digimon para evitar esa eliminación.",
   "notice.keywordDescription.decoy":
@@ -2133,14 +2164,13 @@ export const es: Record<keyof typeof en, string> = {
   "tournaments.create.title": "Nuevo torneo",
   "tournaments.reason.descriptionTooLong": "La descripción debe tener como máximo 1000 caracteres.",
   "tournaments.clocks.custom": "Personalizar tiempos",
-  "tournaments.clocks.description":
-    "Los tiempos personalizados convierten las reglas del evento en personalizadas. Valores en minutos.",
-  "tournaments.clocks.round": "Ronda suiza (minutos)",
-  "tournaments.clocks.elimination": "Ronda eliminatoria (minutos)",
-  "tournaments.clocks.untimedFinal": "Final sin límite de tiempo",
-  "tournaments.clocks.final": "Final (minutos)",
-  "tournaments.clocks.overtime": "Prórroga (minutos)",
-  "tournaments.reason.clockSettingsInvalid": "Usa minutos enteros: rondas de 1 a 240 y prórroga de 0 a 60.",
+  "tournaments.clocks.description": "En minutos. El evento usa reglas personalizadas.",
+  "tournaments.clocks.round": "Ronda suiza",
+  "tournaments.clocks.elimination": "Ronda eliminatoria",
+  "tournaments.clocks.join": "Tiempo para entrar",
+  "tournaments.clocks.untimed": "Sin límite",
+  "tournaments.reason.clockSettingsInvalid":
+    "Usa minutos enteros: rondas y límite para entrar de 1 a 240 y prórroga de 0 a 60.",
   "tournaments.create.password": "Contraseña del evento (opcional)",
   "tournaments.detail.password": "Contraseña del evento",
   "tournaments.passwordProtected": "Protegido con contraseña",

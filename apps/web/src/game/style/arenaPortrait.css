@@ -479,6 +479,8 @@
     color: #c4e6ed;
     font: 600 8px/10px var(--ds-font-body);
     text-align: center;
+    max-width: 125%;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
 
@@ -639,7 +641,7 @@
     clip-path: none;
     transform: translate(-50%, -50%);
     animation: none;
-    background: radial-gradient(circle at 35% 25%, #657453, #2a493f);
+    background: var(--memory-marker-color);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 50%),
       0 0 0 2px rgb(255 233 128 / 22%),
@@ -657,7 +659,7 @@
     display: block !important;
     top: 50%;
     left: 50%;
-    color: #fff8c5;
+    color: var(--memory-marker-ink);
     transform: translate(-50%, -50%);
     font: 800 16px/1 var(--ds-font-mono);
   }

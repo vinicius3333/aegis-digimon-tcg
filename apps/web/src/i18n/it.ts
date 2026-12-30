@@ -1,3 +1,11 @@
+import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
+import { customCardsIt } from "@/i18n/customCards.it";
+import { customCardsLabIt } from "@/i18n/customCardsLab.it";
+import { customCardsEditorIt } from "@/i18n/customCardsEditor.it";
+import { customCardsDeckIt } from "@/i18n/customCardsDeck.it";
+import { customCardsPasteIt } from "@/i18n/customCardsPaste.it";
+import { customCardsPlayIt } from "@/i18n/customCardsPlay.it";
+import { customCardsStaffIt } from "@/i18n/customCardsStaff.it";
 import { homeAboutIt } from "@/i18n/homeAbout.it";
 import { ideaForumIt } from "@/i18n/ideaForum.it";
 import { bugForumIt } from "@/i18n/bugForum.it";
@@ -152,6 +160,14 @@ const interfaceMessages = {
   "home.decks.description": "{count} mazzi salvati",
   "home.decks.empty": "Non hai ancora mazzi salvati.",
   "home.decks.edit": "Modifica {name}",
+  ...customCardsReadbackEn,
+  ...customCardsIt,
+  ...customCardsLabIt,
+  ...customCardsEditorIt,
+  ...customCardsDeckIt,
+  ...customCardsPasteIt,
+  ...customCardsPlayIt,
+  ...customCardsStaffIt,
   ...manualEn,
   "settings.arenaInput": "Tastiera e controller",
   "settings.arenaInputDesc": "Muovi un cursore con le frecce o un controller e mostra il tasto di ogni azione.",
@@ -228,7 +244,7 @@ const interfaceMessages = {
 
   "settings.shareDeckAfterMatch": "Condividi il mio mazzo dopo la partita",
   "settings.shareDeckAfterMatchDesc":
-    "Consenti all’avversario di vedere e copiare la lista iniziale del tuo mazzo dopo la partita. Attivo per impostazione predefinita.",
+    "Consenti all’avversario di vedere e copiare la lista iniziale del tuo mazzo dopo la partita. I replay della partita includono anche l’ordine del tuo mazzo e le tue carte sicurezza. Attivo per impostazione predefinita.",
   "settings.shareDeckAfterMatchFailed":
     "Impossibile caricare o salvare questa opzione. Riprova o riapri le impostazioni.",
   "overlay.useNegamon": "Usa Negamon",
@@ -1362,6 +1378,7 @@ const interfaceMessages = {
   "game.counter.trash": "Trash: {count} carte scartate",
   "game.yourTurnEnded": "Il tuo turno è terminato",
   "game.opponentsTurn": "Turno avversario",
+  "game.playerTurn": "Turno di {name}",
   "game.yourTurn": "Il tuo turno",
   "game.titleAlert": "Tocca a te!",
   "game.acting.you": "Tocca a te",
@@ -1378,10 +1395,13 @@ const interfaceMessages = {
   "game.breedingArea": "Area di allevamento",
   "game.yourBattleArea": "La tua area di battaglia",
   "game.oppBattleArea": "Area di battaglia avversaria",
+  "game.playerBattleArea": "Area di battaglia di {name}",
   "game.yourDigimonArea": "I tuoi Digimon",
   "game.oppDigimonArea": "Digimon avversari",
+  "game.playerDigimonArea": "Digimon di {name}",
   "game.yourSupportArea": "I tuoi Tamer e Option",
   "game.oppSupportArea": "Tamer e Option avversari",
+  "game.playerSupportArea": "Tamer e Option di {name}",
   "game.fieldCopies": "{count} copie",
   "game.fieldCopiesHint":
     "Le carte identiche sono mostrate insieme. Toccare usa una copia; una carta scelta da un effetto viene mostrata separatamente.",
@@ -1544,6 +1564,8 @@ const interfaceMessages = {
   "settings.transparencyOpaque": "Opaco (predefinito)",
   "settings.transparencySubtle": "Leggera",
   "settings.transparencyClear": "Trasparente",
+  "settings.memoryMarkerColors": "Colori del segnalino memoria",
+  "settings.memoryMarkerCustom": "Personalizzato",
   "settings.resetArenaAppearance": "Ripristina aspetto del campo",
   "game.restriction.protectedFromBattleDeletion": "Protezione in battaglia",
   "redesign.arena.restriction.protectedFromBattleDeletion": "Questo Digimon non può essere eliminato in battaglia.",
@@ -1750,6 +1772,7 @@ const interfaceMessages = {
   "overlay.activatePartitionPrompt": "Vuoi attivare Partition?",
   "overlay.activateBlitzPrompt": "Vuoi attivare Blitz?",
   "overlay.digivolveHostPrompt": "Scegli la carta che digievolverà.",
+  "overlay.digivolveIntoPrompt": "Scegli la carta in cui {card} digievolverà.",
   "overlay.linkRecipientPrompt": "Scegli il Digimon a cui collegare {card} ({position} di {total}).",
   "overlay.armorPurgePrompt": "Usare ＜Armor Purge＞?",
   "overlay.attackAlreadyResolving": "Non puoi iniziare un altro attacco mentre questo attacco è in corso.",
@@ -2077,6 +2100,12 @@ const interfaceMessages = {
   "showcase.opponentRevealedWith": "L'avversario ha rivelato con {source}",
   "showcase.opponentTook": "L'avversario ha preso",
   "showcase.opponentTookWith": "L'avversario ha aggiunto alla mano con {source}",
+  "showcase.playerPlayed": "{player} ha giocato {card}",
+  "showcase.playerDigivolved": "{player} ha digievoluto in {card}",
+  "showcase.playerRevealed": "{player} ha rivelato",
+  "showcase.playerRevealedWith": "{player} ha rivelato con {source}",
+  "showcase.playerTook": "{player} ha preso",
+  "showcase.playerTookWith": "{player} ha aggiunto alla mano con {source}",
   "showcase.addedToHand": "In mano",
   "showcase.underTamer": "Sotto un Tamer",
   "showcase.placedUnder": "Messa sotto",
@@ -2117,6 +2146,7 @@ const interfaceMessages = {
   "notice.stackStrip.trashTop": "Carta superiore scartata",
   "notice.stackStripSentence.trashTop.you": "{source} ha scartato il tuo {card} dalla cima del Digimon",
   "notice.stackStripSentence.trashTop.opp": "{source} ha scartato il {card} avversario dalla cima del Digimon",
+  "notice.stackStripSentence.trashTop.player": "{source} ha scartato il {card} di {player} dalla cima del Digimon",
   "notice.keywordDescription.scapegoat":
     "Quando questo Digimon sta per essere eliminato, tranne dai tuoi effetti, puoi eliminare un altro tuo Digimon per impedirne l'eliminazione.",
   "notice.keywordDescription.decoy":
@@ -2323,14 +2353,14 @@ const interfaceMessages = {
   "tournaments.error.action": "Operazione non riuscita",
   "tournaments.create.title": "Nuovo torneo",
   "tournaments.reason.descriptionTooLong": "Description must contain at most 1,000 characters.",
-  "tournaments.clocks.custom": "Customize timers",
-  "tournaments.clocks.description": "Custom timers make this event use custom rules. Values are in minutes.",
-  "tournaments.clocks.round": "Swiss round (minutes)",
-  "tournaments.clocks.elimination": "Elimination round (minutes)",
-  "tournaments.clocks.untimedFinal": "Untimed final",
-  "tournaments.clocks.final": "Final (minutes)",
-  "tournaments.clocks.overtime": "Overtime (minutes)",
-  "tournaments.reason.clockSettingsInvalid": "Use whole minutes: rounds from 1 to 240, overtime from 0 to 60.",
+  "tournaments.clocks.custom": "Personalizza i tempi",
+  "tournaments.clocks.description": "In minuti. L'evento usa regole personalizzate.",
+  "tournaments.clocks.round": "Turno svizzero",
+  "tournaments.clocks.elimination": "Turno a eliminazione",
+  "tournaments.clocks.join": "Tempo per entrare",
+  "tournaments.clocks.untimed": "Senza limite",
+  "tournaments.reason.clockSettingsInvalid":
+    "Usa minuti interi: turni e tempo limite per entrare da 1 a 240, tempo supplementare da 0 a 60.",
   "tournaments.create.password": "Event password (optional)",
   "tournaments.detail.password": "Event password",
   "tournaments.passwordProtected": "Password protected",

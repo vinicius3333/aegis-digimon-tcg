@@ -1,3 +1,4 @@
+import { containCustomMatchError } from "#api/engine/customCards/containCustomMatchError";
 import { GameRulesPolicy } from "@aegis/shared/sealed/GameRulesPolicy";
 import { resumeMainPhaseInput } from "#api/engine/gameEngine/resumeMainPhaseInput";
 import { createResolutionCandidateReader } from "#api/engine/effects/resolution/createResolutionCandidateReader";
@@ -758,6 +759,9 @@ export function attackDeps(engine: GameEngine): AttackDeps {
     continuous: engine.continuous,
     onCombatComplete: () => checkTurnEndAfterVerb(engine),
     onCombatError: (err) => {
+      if (containCustomMatchError({ state: engine.state, error: err })) {
+        return;
+      }
       logError("[engine] combat resolve failed:", err);
       engine.hooks.emit({
         kind: "actionRejected",
@@ -938,6 +942,10 @@ export function digiXrosDeps(engine: GameEngine): DigiXrosDeps {
         isBounce: true,
       });
       materialInterruptPending.push(...takeLeaveReplacementPending(engine));
+      for (const permanentId of fieldPermanentIds) {
+        if (prevented.has(permanentId)) continue;
+        await engine.fireSubTrigger("whenLeavesPlay", { deletedPermanentId: permanentId, removalCause: "byRule" });
+      }
       return prevented;
     },
     canSuspendExpander: (permanent) => canPaySuspendCost(permanent, engine.continuous),

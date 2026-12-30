@@ -1,17 +1,19 @@
+import type { CustomBuildPayload } from "@aegis/shared/customCards/CustomBuildContracts";
 import type { OpeningHands } from "#api/engine/random/OpeningHands";
 import type { GameRulesPolicy } from "@aegis/shared/sealed/GameRulesPolicy";
 import type { TournamentBanlistCard } from "@aegis/shared/tournaments/index";
 import type { GameMode } from "@aegis/shared/manual/GameMode";
 import type { DeckFormat, Intent, Seat } from "@aegis/shared";
+import type { ReportedClick } from "@aegis/shared/protocol/ClickReport";
 import type { ScenarioFixture } from "../../engine/scenario/types.js";
 
 /**
  * A match replay: everything needed to rebuild one match on a fresh engine and feed it the same
- * inputs in the same order, and nothing else.
+ * inputs in the same order, plus where each player clicked.
  *
  * It is sanitized by construction. {@link extractReplay} builds it field by field from the room's
- * `replay.*` and `intent.*` log lines, so chat, session ids, display names, account ids, room codes
- * and client metadata never reach it: there is no field for them to land in.
+ * `replay.*` and `intent.*` log lines, so chat, session ids, display names, account ids and room
+ * codes never reach it: there is no field for them to land in.
  */
 export const REPLAY_FORMAT = "aegis-replay-inputs/1";
 
@@ -28,10 +30,18 @@ export interface ReplayRecord {
   firstSeat?: Seat;
   /** Room-level rules mirrored into the state, and the dev scenario a non-production bot room laid. */
   rules: ReplayRules;
+  customBuilds?: CustomBuildPayload[];
   /** The deck each seat started the match with (the last seating of each seat). */
   seats: [ReplaySeat, ReplaySeat];
   /** Every input that changed engine state, in the order the room applied it. */
   inputs: ReplayInput[];
+  clicks?: ReplayClick[];
+}
+
+export interface ReplayClick extends Omit<ReportedClick, "ageMs"> {
+  seat: Seat;
+  atMs: number;
+  viewport: [number, number];
 }
 
 export interface ReplayRules {
@@ -46,6 +56,7 @@ export interface ReplayRules {
   smoothLevel3Opening?: true;
   smoothOpeningHands?: true;
   securityStackSizes?: [number, number];
+  customBuild?: string;
   openingHands?: OpeningHands;
 }
 
@@ -62,6 +73,7 @@ export interface ReplayDeckRules {
   betaBattleMode?: boolean;
   unlimited?: boolean;
   format?: DeckFormat;
+  customBuild?: string;
 }
 
 export interface ReplaySeat {

@@ -1,3 +1,11 @@
+import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
+import { customCardsId } from "@/i18n/customCards.id";
+import { customCardsLabId } from "@/i18n/customCardsLab.id";
+import { customCardsEditorId } from "@/i18n/customCardsEditor.id";
+import { customCardsDeckId } from "@/i18n/customCardsDeck.id";
+import { customCardsPasteId } from "@/i18n/customCardsPaste.id";
+import { customCardsPlayId } from "@/i18n/customCardsPlay.id";
+import { customCardsStaffId } from "@/i18n/customCardsStaff.id";
 import { homeAboutId } from "@/i18n/homeAbout.id";
 import { ideaForumId } from "@/i18n/ideaForum.id";
 import { bugForumId } from "@/i18n/bugForum.id";
@@ -162,6 +170,14 @@ const interfaceMessages = {
   "replay.timeline.group": "{count} peristiwa di dekat aksi {action}",
   "replay.timeline.seek": "Ke aksi {action}",
 
+  ...customCardsReadbackEn,
+  ...customCardsId,
+  ...customCardsLabId,
+  ...customCardsEditorId,
+  ...customCardsDeckId,
+  ...customCardsPasteId,
+  ...customCardsPlayId,
+  ...customCardsStaffId,
   ...manualEn,
   "settings.arenaInput": "Keyboard dan pengontrol",
   "settings.arenaInputDesc":
@@ -284,7 +300,7 @@ const interfaceMessages = {
   "roadmap.admin.failure.source_not_found": "Laporan ini sudah tidak ada.",
   "settings.shareDeckAfterMatch": "Bagikan deck saya setelah pertandingan",
   "settings.shareDeckAfterMatchDesc":
-    "Izinkan lawan melihat dan menyalin daftar deck awal setelah pertandingan. Aktif secara bawaan.",
+    "Izinkan lawan melihat dan menyalin daftar deck awal setelah pertandingan. Replay pertandingan juga memuat urutan deck dan kartu Security Anda. Aktif secara bawaan.",
   "settings.shareDeckAfterMatchFailed": "Gagal memuat atau menyimpan pengaturan. Coba lagi atau buka ulang pengaturan.",
   "overlay.useNegamon": "Gunakan Negamon",
   "overlay.negamonPlayDetail":
@@ -450,13 +466,13 @@ const interfaceMessages = {
   "replay.flip": "Balik board",
   "replay.playFromHere": "Main dari sini",
   "replay.playFromHereHint":
-    "Mainkan papan ini melawan bot sebagai sisi yang sedang Anda lihat. Giliran dimulai ulang dari awal, kartu tersembunyi dikocok ulang dari daftar deck, dan efek berkelanjutan dihapus. Permainan ini tidak dihitung dalam statistik Anda.",
+    "Mainkan papan ini melawan bot sebagai sisi yang sedang Anda lihat. Giliran dimulai ulang dari awal, kartu tersembunyi yang nanti diperlihatkan replay tetap pada urutannya, kartu tersembunyi lainnya dikocok, dan efek berkelanjutan dihapus. Permainan ini tidak dihitung dalam statistik Anda.",
   "replay.playBothSides": "Mainkan kedua sisi",
   "replay.playBothSidesHint":
-    "Mainkan papan ini sendirian dan kendalikan kedua pemain. Tampilan mengikuti sisi yang harus beraksi dan kedua tangan tetap terlihat. Giliran dimulai ulang dari awal, kartu tersembunyi dikocok ulang dari daftar deck, dan efek berkelanjutan dihapus. Permainan ini tidak dihitung dalam statistik Anda.",
+    "Mainkan papan ini sendirian dan kendalikan kedua pemain. Tampilan mengikuti sisi yang harus beraksi dan kedua tangan tetap terlihat. Giliran dimulai ulang dari awal, kartu tersembunyi yang nanti diperlihatkan replay tetap pada urutannya, kartu tersembunyi lainnya dikocok, dan efek berkelanjutan dihapus. Permainan ini tidak dihitung dalam statistik Anda.",
   "replay.playWithFriend": "Main dengan teman",
   "replay.playWithFriendHint":
-    "Buka ruang privat di papan ini dan bagikan tautan atau kodenya. Anda memainkan sisi yang sedang Anda lihat dan teman Anda memainkan sisi lainnya. Giliran dimulai ulang dari awal, kartu tersembunyi dikocok ulang dari daftar deck, dan efek berkelanjutan dihapus. Permainan ini tidak dihitung dalam statistik Anda.",
+    "Buka ruang privat di papan ini dan bagikan tautan atau kodenya. Anda memainkan sisi yang sedang Anda lihat dan teman Anda memainkan sisi lainnya. Giliran dimulai ulang dari awal, kartu tersembunyi yang nanti diperlihatkan replay tetap pada urutannya, kartu tersembunyi lainnya dikocok, dan efek berkelanjutan dihapus. Permainan ini tidak dihitung dalam statistik Anda.",
   "replay.log": "Riwayat aksi",
   "replay.copyLog": "Salin riwayat aksi",
   "replay.copyLogFailed": "Penyalinan gagal. Coba lagi.",
@@ -1466,6 +1482,7 @@ const interfaceMessages = {
   "game.counter.trash": "Trash: {count} kartu di trash",
   "game.yourTurnEnded": "Giliran Anda berakhir",
   "game.opponentsTurn": "Giliran lawan",
+  "game.playerTurn": "Giliran {name}",
   "game.yourTurn": "Giliran Anda",
   "game.titleAlert": "Giliran Anda!",
   "game.acting.you": "Giliran Anda",
@@ -1482,10 +1499,13 @@ const interfaceMessages = {
   "game.breedingArea": "Breeding area",
   "game.yourBattleArea": "Battle area Anda",
   "game.oppBattleArea": "Battle area lawan",
+  "game.playerBattleArea": "Battle area {name}",
   "game.yourDigimonArea": "Digimon Anda",
   "game.oppDigimonArea": "Digimon lawan",
+  "game.playerDigimonArea": "Digimon {name}",
   "game.yourSupportArea": "Tamer dan Option Anda",
   "game.oppSupportArea": "Tamer dan Option lawan",
+  "game.playerSupportArea": "Tamer dan Option {name}",
   "game.fieldCopies": "{count} salinan",
   "game.fieldCopiesHint":
     "Kartu identik ditampilkan sebagai satu. Mengetuknya memakai satu salinan; kartu yang dipilih oleh efek dipisahkan sendiri.",
@@ -1652,6 +1672,8 @@ const interfaceMessages = {
   "settings.transparencyOpaque": "Buram (bawaan)",
   "settings.transparencySubtle": "Halus",
   "settings.transparencyClear": "Transparan",
+  "settings.memoryMarkerColors": "Warna penanda memori",
+  "settings.memoryMarkerCustom": "Kustom",
   "settings.resetArenaAppearance": "Atur ulang tampilan papan",
   "game.restriction.protectedFromBattleDeletion": "Perlindungan pertempuran",
   "redesign.arena.restriction.protectedFromBattleDeletion": "Digimon ini tidak dapat di-delete dalam pertempuran.",
@@ -1858,6 +1880,7 @@ const interfaceMessages = {
   "overlay.activatePartitionPrompt": "Apakah Anda ingin mengaktifkan Partition?",
   "overlay.activateBlitzPrompt": "Apakah Anda ingin mengaktifkan Blitz?",
   "overlay.digivolveHostPrompt": "Pilih kartu yang akan digivolve.",
+  "overlay.digivolveIntoPrompt": "Pilih kartu tujuan digivolve {card}.",
   "overlay.linkRecipientPrompt": "Pilih Digimon yang akan menerima link {card} ({position} dari {total}).",
   "overlay.armorPurgePrompt": "Gunakan ＜Armor Purge＞?",
   "overlay.attackAlreadyResolving": "Serangan lain tidak dapat dimulai saat serangan ini sedang diproses.",
@@ -2184,6 +2207,12 @@ const interfaceMessages = {
   "showcase.opponentRevealedWith": "Lawan membuka dengan {source}",
   "showcase.opponentTook": "Lawan mengambil",
   "showcase.opponentTookWith": "Lawan menambahkan ke tangan dengan {source}",
+  "showcase.playerPlayed": "{player} memainkan {card}",
+  "showcase.playerDigivolved": "{player} digivolve menjadi {card}",
+  "showcase.playerRevealed": "{player} membuka",
+  "showcase.playerRevealedWith": "{player} membuka dengan {source}",
+  "showcase.playerTook": "{player} mengambil",
+  "showcase.playerTookWith": "{player} menambahkan ke tangan dengan {source}",
   "showcase.addedToHand": "Ke tangan",
   "showcase.underTamer": "Di bawah Tamer",
   "showcase.placedUnder": "Diletakkan di bawah",
@@ -2224,6 +2253,7 @@ const interfaceMessages = {
   "notice.stackStrip.trashTop": "Kartu teratas di-trash",
   "notice.stackStripSentence.trashTop.you": "{source} men-trash {card} Anda dari atas Digimon-nya",
   "notice.stackStripSentence.trashTop.opp": "{source} men-trash {card} lawan dari atas Digimon-nya",
+  "notice.stackStripSentence.trashTop.player": "{source} men-trash {card} milik {player} dari atas Digimon-nya",
   "notice.keywordDescription.scapegoat":
     "Saat Digimon ini akan di-delete selain oleh efek Anda, dengan men-delete 1 Digimon Anda yang lain, cegah delete tersebut.",
   "notice.keywordDescription.decoy":
@@ -2429,14 +2459,14 @@ const interfaceMessages = {
   "tournaments.error.action": "Kami tidak bisa melakukan itu",
   "tournaments.create.title": "Turnamen baru",
   "tournaments.reason.descriptionTooLong": "Description must contain at most 1,000 characters.",
-  "tournaments.clocks.custom": "Customize timers",
-  "tournaments.clocks.description": "Custom timers make this event use custom rules. Values are in minutes.",
-  "tournaments.clocks.round": "Swiss round (minutes)",
-  "tournaments.clocks.elimination": "Elimination round (minutes)",
-  "tournaments.clocks.untimedFinal": "Untimed final",
-  "tournaments.clocks.final": "Final (minutes)",
-  "tournaments.clocks.overtime": "Overtime (minutes)",
-  "tournaments.reason.clockSettingsInvalid": "Use whole minutes: rounds from 1 to 240, overtime from 0 to 60.",
+  "tournaments.clocks.custom": "Sesuaikan waktu",
+  "tournaments.clocks.description": "Dalam menit. Acara memakai aturan khusus.",
+  "tournaments.clocks.round": "Ronde Swiss",
+  "tournaments.clocks.elimination": "Ronde eliminasi",
+  "tournaments.clocks.join": "Waktu bergabung",
+  "tournaments.clocks.untimed": "Tanpa batas",
+  "tournaments.reason.clockSettingsInvalid":
+    "Gunakan menit bulat: ronde dan batas waktu bergabung dari 1 sampai 240, perpanjangan dari 0 sampai 60.",
   "tournaments.create.password": "Event password (optional)",
   "tournaments.detail.password": "Event password",
   "tournaments.passwordProtected": "Password protected",

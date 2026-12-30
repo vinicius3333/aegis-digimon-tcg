@@ -1,3 +1,11 @@
+import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
+import { customCardsEn } from "@/i18n/customCards.en";
+import { customCardsLabEn } from "@/i18n/customCardsLab.en";
+import { customCardsEditorEn } from "@/i18n/customCardsEditor.en";
+import { customCardsDeckEn } from "@/i18n/customCardsDeck.en";
+import { customCardsPasteEn } from "@/i18n/customCardsPaste.en";
+import { customCardsPlayEn } from "@/i18n/customCardsPlay.en";
+import { customCardsStaffEn } from "@/i18n/customCardsStaff.en";
 import { homeAboutEn } from "@/i18n/homeAbout.en";
 import { ideaForumEn } from "@/i18n/ideaForum.en";
 import { bugForumEn } from "@/i18n/bugForum.en";
@@ -125,6 +133,14 @@ export const en = {
   "sealed.submit": "Ready",
   "sealed.error": "Could not save your deck. Refresh your pool and try again.",
 
+  ...customCardsReadbackEn,
+  ...customCardsEn,
+  ...customCardsLabEn,
+  ...customCardsEditorEn,
+  ...customCardsDeckEn,
+  ...customCardsPasteEn,
+  ...customCardsPlayEn,
+  ...customCardsStaffEn,
   ...lessonCatalogEn,
   ...rulesLayoutEn,
   ...advancedBattlesEn,
@@ -178,7 +194,7 @@ export const en = {
 
   "settings.shareDeckAfterMatch": "Share my deck after the match",
   "settings.shareDeckAfterMatchDesc":
-    "Allow your opponent to view and copy your starting deck list after the match. Enabled by default.",
+    "Allow your opponent to view and copy your starting deck list after the match. Replays of the match also include your deck order and security cards. Enabled by default.",
   "settings.shareDeckAfterMatchFailed": "Could not load or save deck sharing. Try again or reopen settings.",
   "overlay.useNegamon": "Use Negamon",
   "overlay.negamonPlayDetail":
@@ -1189,6 +1205,7 @@ export const en = {
   "game.counter.trash": "Trash: {count} discarded cards",
   "game.yourTurnEnded": "Your turn ended",
   "game.opponentsTurn": "Opponent's turn",
+  "game.playerTurn": "{name}'s turn",
   "game.yourTurn": "Your turn",
   "game.titleAlert": "Your move!",
   "game.acting.you": "Your move",
@@ -1205,10 +1222,13 @@ export const en = {
   "game.breedingArea": "Breeding area",
   "game.yourBattleArea": "Your battle area",
   "game.oppBattleArea": "Opponent's battle area",
+  "game.playerBattleArea": "{name}'s battle area",
   "game.yourDigimonArea": "Your Digimon",
   "game.oppDigimonArea": "Opponent's Digimon",
+  "game.playerDigimonArea": "{name}'s Digimon",
   "game.yourSupportArea": "Your Tamers and Options",
   "game.oppSupportArea": "Opponent's Tamers and Options",
+  "game.playerSupportArea": "{name}'s Tamers and Options",
   "game.fieldCopies": "{count} copies",
   "game.fieldCopiesHint":
     "Identical cards are shown as one. Tapping it uses one copy; a card an effect picks steps out on its own.",
@@ -1374,6 +1394,8 @@ export const en = {
   "settings.transparencyOpaque": "Opaque (default)",
   "settings.transparencySubtle": "Subtle",
   "settings.transparencyClear": "Clear",
+  "settings.memoryMarkerColors": "Memory marker colors",
+  "settings.memoryMarkerCustom": "Custom",
   "settings.resetArenaAppearance": "Reset board appearance",
   "game.restriction.protectedFromBattleDeletion": "Battle protection",
   "redesign.arena.restriction.protectedFromBattleDeletion": "This Digimon cannot be deleted in battle.",
@@ -1580,6 +1602,7 @@ export const en = {
   "overlay.activatePartitionPrompt": "Do you want to activate Partition?",
   "overlay.activateBlitzPrompt": "Do you want to activate Blitz?",
   "overlay.digivolveHostPrompt": "Choose the card that will digivolve.",
+  "overlay.digivolveIntoPrompt": "Choose the card {card} will digivolve into.",
   "overlay.linkRecipientPrompt": "Choose the Digimon to link {card} to ({position} of {total}).",
   "overlay.armorPurgePrompt": "Use ＜Armor Purge＞?",
   "overlay.attackAlreadyResolving": "Another attack cannot start while this attack is resolving.",
@@ -1906,6 +1929,12 @@ export const en = {
   "showcase.opponentRevealedWith": "Opponent revealed with {source}",
   "showcase.opponentTook": "Opponent took",
   "showcase.opponentTookWith": "Opponent added to hand with {source}",
+  "showcase.playerPlayed": "{player} played {card}",
+  "showcase.playerDigivolved": "{player} digivolved into {card}",
+  "showcase.playerRevealed": "{player} revealed",
+  "showcase.playerRevealedWith": "{player} revealed with {source}",
+  "showcase.playerTook": "{player} took",
+  "showcase.playerTookWith": "{player} added to hand with {source}",
   "showcase.addedToHand": "Added to hand",
   "showcase.underTamer": "Under Tamer",
   "showcase.placedUnder": "Placed under",
@@ -1947,6 +1976,7 @@ export const en = {
   "notice.stackStrip.trashTop": "Top card trashed",
   "notice.stackStripSentence.trashTop.you": "{source} trashed your {card} from the top of its Digimon",
   "notice.stackStripSentence.trashTop.opp": "{source} trashed the opponent's {card} from the top of its Digimon",
+  "notice.stackStripSentence.trashTop.player": "{source} trashed {player}'s {card} from the top of its Digimon",
   "notice.keywordDescription.scapegoat":
     "When this Digimon would be deleted other than by your effects, by deleting 1 of your other Digimon, prevent that deletion.",
   "notice.keywordDescription.decoy":
@@ -2158,13 +2188,13 @@ export const en = {
   "tournaments.create.title": "New tournament",
   "tournaments.reason.descriptionTooLong": "Description must contain at most 1,000 characters.",
   "tournaments.clocks.custom": "Customize timers",
-  "tournaments.clocks.description": "Custom timers make this event use custom rules. Values are in minutes.",
-  "tournaments.clocks.round": "Swiss round (minutes)",
-  "tournaments.clocks.elimination": "Elimination round (minutes)",
-  "tournaments.clocks.untimedFinal": "Untimed final",
-  "tournaments.clocks.final": "Final (minutes)",
-  "tournaments.clocks.overtime": "Overtime (minutes)",
-  "tournaments.reason.clockSettingsInvalid": "Use whole minutes: rounds from 1 to 240, overtime from 0 to 60.",
+  "tournaments.clocks.description": "In minutes. The event uses custom rules.",
+  "tournaments.clocks.round": "Swiss round",
+  "tournaments.clocks.elimination": "Elimination round",
+  "tournaments.clocks.join": "Time to join",
+  "tournaments.clocks.untimed": "No limit",
+  "tournaments.reason.clockSettingsInvalid":
+    "Use whole minutes: rounds and the time limit to join from 1 to 240, overtime from 0 to 60.",
   "tournaments.create.password": "Event password (optional)",
   "tournaments.detail.password": "Event password",
   "tournaments.passwordProtected": "Password protected",

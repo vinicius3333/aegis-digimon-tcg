@@ -1,3 +1,11 @@
+import { customCardsReadbackEn } from "@/i18n/customCardsReadback.en";
+import { customCardsZhCN } from "@/i18n/customCards.zh-CN";
+import { customCardsLabZhCN } from "@/i18n/customCardsLab.zh-CN";
+import { customCardsEditorZhCN } from "@/i18n/customCardsEditor.zh-CN";
+import { customCardsDeckZhCN } from "@/i18n/customCardsDeck.zh-CN";
+import { customCardsPasteZhCN } from "@/i18n/customCardsPaste.zh-CN";
+import { customCardsPlayZhCN } from "@/i18n/customCardsPlay.zh-CN";
+import { customCardsStaffZhCN } from "@/i18n/customCardsStaff.zh-CN";
 import { homeAboutZhCN } from "@/i18n/homeAbout.zh-CN";
 import { ideaForumZhCN } from "@/i18n/ideaForum.zh-CN";
 import { bugForumZhCN } from "@/i18n/bugForum.zh-CN";
@@ -161,6 +169,14 @@ const interfaceMessages = {
   "replay.timeline.group": "操作 {action} 附近的 {count} 个事件",
   "replay.timeline.seek": "跳转至操作 {action}",
 
+  ...customCardsReadbackEn,
+  ...customCardsZhCN,
+  ...customCardsLabZhCN,
+  ...customCardsEditorZhCN,
+  ...customCardsDeckZhCN,
+  ...customCardsPasteZhCN,
+  ...customCardsPlayZhCN,
+  ...customCardsStaffZhCN,
   ...manualEn,
   "settings.arenaInput": "键盘与手柄",
   "settings.arenaInputDesc": "使用方向键或手柄移动光标，并显示每个操作的按键。",
@@ -280,7 +296,8 @@ const interfaceMessages = {
   "roadmap.admin.failure.already_published": "此报告已在路线图上。",
   "roadmap.admin.failure.source_not_found": "此报告已不存在。",
   "settings.shareDeckAfterMatch": "对局结束后分享我的卡组",
-  "settings.shareDeckAfterMatchDesc": "允许对手在对局结束后查看并复制我的初始卡组列表。默认开启。",
+  "settings.shareDeckAfterMatchDesc":
+    "允许对手在对局结束后查看并复制我的初始卡组列表。对局回放还会包含我的卡组顺序和安防卡。默认开启。",
   "settings.shareDeckAfterMatchFailed": "无法加载或保存此设置。请重试或重新打开设置。",
   "overlay.useNegamon": "使用尼格兽",
   "overlay.negamonPlayDetail":
@@ -438,13 +455,13 @@ const interfaceMessages = {
   "replay.flip": "翻转棋盘",
   "replay.playFromHere": "从这里开始对战",
   "replay.playFromHereHint":
-    "以你正在查看的一方，从这个局面与机器人对战。回合会从头开始，隐藏的卡牌会按卡组列表重新洗牌，持续效果会被清除。这局不计入你的战绩。",
+    "以你正在查看的一方，从这个局面与机器人对战。回合会从头开始，回放之后会展示的隐藏卡牌保持原有顺序，其余隐藏卡牌会洗牌，持续效果会被清除。这局不计入你的战绩。",
   "replay.playBothSides": "操控双方",
   "replay.playBothSidesHint":
-    "独自从这个局面开始对战，并操控双方玩家。视角会跟随需要行动的一方，双方手牌都可见。回合会从头开始，隐藏的卡牌会按卡组列表重新洗牌，持续效果会被清除。这局不计入你的战绩。",
+    "独自从这个局面开始对战，并操控双方玩家。视角会跟随需要行动的一方，双方手牌都可见。回合会从头开始，回放之后会展示的隐藏卡牌保持原有顺序，其余隐藏卡牌会洗牌，持续效果会被清除。这局不计入你的战绩。",
   "replay.playWithFriend": "和朋友对战",
   "replay.playWithFriendHint":
-    "用这个局面开一个私人房间，并分享链接或房间码。你操控当前查看的一方，朋友操控另一方。回合会从头开始，隐藏的卡牌会按卡组列表重新洗牌，持续效果会被清除。这局不计入你的战绩。",
+    "用这个局面开一个私人房间，并分享链接或房间码。你操控当前查看的一方，朋友操控另一方。回合会从头开始，回放之后会展示的隐藏卡牌保持原有顺序，其余隐藏卡牌会洗牌，持续效果会被清除。这局不计入你的战绩。",
   "replay.log": "操作历史",
   "replay.copyLog": "复制操作历史",
   "replay.copyLogFailed": "复制失败，请重试。",
@@ -1392,6 +1409,7 @@ const interfaceMessages = {
   "game.counter.trash": "废弃区：已弃置 {count} 张",
   "game.yourTurnEnded": "你的回合已结束",
   "game.opponentsTurn": "对手回合",
+  "game.playerTurn": "{name} 的回合",
   "game.yourTurn": "你的回合",
   "game.titleAlert": "轮到你了！",
   "game.noDigimon": "场上没有数码宝贝",
@@ -1408,10 +1426,13 @@ const interfaceMessages = {
   "game.breedingArea": "养成区",
   "game.yourBattleArea": "你的战斗区",
   "game.oppBattleArea": "对手的战斗区",
+  "game.playerBattleArea": "{name} 的战斗区",
   "game.yourDigimonArea": "你的数码宝贝",
   "game.oppDigimonArea": "对手的数码宝贝",
+  "game.playerDigimonArea": "{name} 的数码宝贝",
   "game.yourSupportArea": "你的驯兽师和选项卡",
   "game.oppSupportArea": "对手的驯兽师和选项卡",
+  "game.playerSupportArea": "{name} 的驯兽师和选项卡",
   "game.fieldCopies": "{count} 份",
   "game.fieldCopiesHint": "相同的卡牌会合并显示。点击其中一张会使用一张；效果指定的卡牌会自动单独跳出。",
   "game.memoryGauge": "内存值：{memory}",
@@ -1572,6 +1593,8 @@ const interfaceMessages = {
   "settings.transparencyOpaque": "不透明（默认）",
   "settings.transparencySubtle": "轻微透明",
   "settings.transparencyClear": "透明",
+  "settings.memoryMarkerColors": "记忆标记颜色",
+  "settings.memoryMarkerCustom": "自定义",
   "settings.resetArenaAppearance": "重置棋盘外观",
   "game.restriction.protectedFromBattleDeletion": "战斗消灭保护",
   "redesign.arena.restriction.protectedFromBattleDeletion": "这只数码宝贝不会在战斗中被消灭。",
@@ -1773,6 +1796,7 @@ const interfaceMessages = {
   "overlay.activatePartitionPrompt": "要发动 Partition 吗？",
   "overlay.activateBlitzPrompt": "要发动进击吗？",
   "overlay.digivolveHostPrompt": "选择要进化的卡牌。",
+  "overlay.digivolveIntoPrompt": "选择{card}要进化成的卡牌。",
   "overlay.linkRecipientPrompt": "选择要链接{card}的数码宝贝（{position}/{total}）。",
   "overlay.armorPurgePrompt": "使用＜装甲解除＞？",
   "overlay.attackAlreadyResolving": "本次攻击处理中，无法开始另一次攻击。",
@@ -2096,6 +2120,12 @@ const interfaceMessages = {
   "showcase.opponentRevealedWith": "对手用{source}公开了卡牌",
   "showcase.opponentTook": "对手加入手牌",
   "showcase.opponentTookWith": "对手用{source}加入手牌",
+  "showcase.playerPlayed": "{player}登场了{card}",
+  "showcase.playerDigivolved": "{player}进化为{card}",
+  "showcase.playerRevealed": "{player}公开了卡牌",
+  "showcase.playerRevealedWith": "{player}用{source}公开了卡牌",
+  "showcase.playerTook": "{player}加入手牌",
+  "showcase.playerTookWith": "{player}用{source}加入手牌",
   "showcase.addedToHand": "加入手牌",
   "showcase.underTamer": "驯兽师下方",
   "showcase.placedUnder": "置于下方",
@@ -2136,6 +2166,7 @@ const interfaceMessages = {
   "notice.stackStrip.trashTop": "顶部卡牌被送入废弃区",
   "notice.stackStripSentence.trashTop.you": "{source}将你数码宝贝顶部的{card}送入了废弃区",
   "notice.stackStripSentence.trashTop.opp": "{source}将对手数码宝贝顶部的{card}送入了废弃区",
+  "notice.stackStripSentence.trashTop.player": "{source}将 {player} 的数码宝贝顶部的{card}送入了废弃区",
   "notice.keywordDescription.scapegoat":
     "当此数码宝贝将因你以外的效果被消灭时，消灭你自己的另一只数码宝贝，防止此次消灭。",
   "notice.keywordDescription.decoy":
@@ -2335,14 +2366,13 @@ const interfaceMessages = {
   "tournaments.error.action": "操作失败",
   "tournaments.create.title": "新建赛事",
   "tournaments.reason.descriptionTooLong": "Description must contain at most 1,000 characters.",
-  "tournaments.clocks.custom": "Customize timers",
-  "tournaments.clocks.description": "Custom timers make this event use custom rules. Values are in minutes.",
-  "tournaments.clocks.round": "Swiss round (minutes)",
-  "tournaments.clocks.elimination": "Elimination round (minutes)",
-  "tournaments.clocks.untimedFinal": "Untimed final",
-  "tournaments.clocks.final": "Final (minutes)",
-  "tournaments.clocks.overtime": "Overtime (minutes)",
-  "tournaments.reason.clockSettingsInvalid": "Use whole minutes: rounds from 1 to 240, overtime from 0 to 60.",
+  "tournaments.clocks.custom": "自定义时间",
+  "tournaments.clocks.description": "单位为分钟。赛事将使用自定义规则。",
+  "tournaments.clocks.round": "瑞士轮",
+  "tournaments.clocks.elimination": "淘汰赛",
+  "tournaments.clocks.join": "进场时限",
+  "tournaments.clocks.untimed": "不限时",
+  "tournaments.reason.clockSettingsInvalid": "请填写整数分钟：轮次和进场时限为 1 到 240，加时为 0 到 60。",
   "tournaments.create.password": "Event password (optional)",
   "tournaments.detail.password": "Event password",
   "tournaments.passwordProtected": "Password protected",

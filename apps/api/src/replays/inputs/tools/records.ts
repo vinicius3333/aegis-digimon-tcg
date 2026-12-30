@@ -27,6 +27,9 @@ export function asReplayRecord(value: unknown, source: string): ReplayRecord {
     if (typeof input !== "object" || input === null || typeof (input as { kind?: unknown }).kind !== "string")
       fail(`input #${index} has no kind`);
   }
+  if (record.customBuilds !== undefined && !Array.isArray(record.customBuilds)) {
+    fail("customBuilds is not an array");
+  }
   return value as ReplayRecord;
 }
 
@@ -54,7 +57,7 @@ export function writeJson(path: string, value: unknown): void {
 
 /** The record with only the inputs up to and including `lastInput`: what a fixture needs, no more. */
 export function trimRecord(record: ReplayRecord, lastInput: number): ReplayRecord {
-  return { ...record, inputs: record.inputs.slice(0, lastInput + 1) };
+  return { ...record, clicks: undefined, inputs: record.inputs.slice(0, lastInput + 1) };
 }
 
 const PRINT_WIDTH = 120;
