@@ -115,9 +115,9 @@ describe("match settings outside a match", () => {
         <MatchSettings />
       </I18nProvider>,
     );
-    const labels = [...match.container.querySelectorAll("[role=switch] strong, label")].map((label) =>
-      label.firstChild?.textContent?.trim(),
-    );
+    const labels = [...match.container.querySelectorAll("[role=switch] strong, legend, label")]
+      .filter((label) => !label.closest(".memory-color-picker"))
+      .map((label) => label.firstChild?.textContent?.trim());
     match.unmount();
     expect(labels.length).toBeGreaterThan(0);
 

@@ -325,6 +325,9 @@ it("exports the own deck but omits an opponent that disabled post-match sharing"
   const { room, players, send } = await start();
   (Reflect.get(room, "deckOwnerBySeat") as Map<number, string>).set(1, "private-opponent");
   Reflect.set(room, "accounts", () => ({
+    ensureReady: async () => {},
+    pool: { query: async () => ({ rows: [] }) },
+    recordRecentMatch: async () => {},
     preferences: vi.fn<AccountStore["preferences"]>(async () => ({ shareDeckAfterMatch: false })),
   }));
   signIn(room, players[0]!, "replay-owner");

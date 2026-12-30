@@ -142,7 +142,7 @@ describe("design primitives", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "Open the player menu" })[0]!);
     expect(onOpenPlayerMenu).toHaveBeenCalled();
 
-    const careerLinks = screen.getAllByRole("button", { name: "Career" });
+    const careerLinks = screen.getAllByRole("link", { name: "Career" });
     expect(careerLinks.map((link) => link.closest("nav")?.className)).toEqual(["aegis-top-nav__links"]);
     fireEvent.click(careerLinks[0]!);
     expect(onNav).toHaveBeenLastCalledWith("career");
