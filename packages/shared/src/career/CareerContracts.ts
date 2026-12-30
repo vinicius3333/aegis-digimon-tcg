@@ -1,6 +1,8 @@
 import type { DigimonWorldAvatarId } from "#shared/account/avatars";
 import type { CareerShopStarter } from "#shared/career/CareerShopStarter";
 import type { CareerLeagueBand } from "#shared/career/CareerLeagueBand";
+import type { CareerChallengeProgress } from "#shared/career/CareerChallengeProgress";
+import type { CareerMatchReward } from "#shared/career/CareerMatchReward";
 import type { CareerMission } from "#shared/career/CareerMission";
 import type { CareerScope } from "#shared/career/CareerScope";
 import type { CareerStarter } from "#shared/career/CareerStarter";
@@ -84,6 +86,8 @@ export type CareerProfile = {
   missions: CareerMissionProgress[];
   choice: CareerCardChoice | null;
   lastReward: CareerBattleReward | null;
+  lastMatch: CareerMatchReward | null;
+  challenges: CareerChallengeProgress[];
   mergedSeason: number | null;
 };
 

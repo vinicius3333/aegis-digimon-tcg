@@ -20,6 +20,7 @@ export const ROOM_TYPE_BETA_BOT = "aegis_beta_bot" as const;
 /** Public matchmaking queue whose result affects player statistics. */
 export const ROOM_TYPE_RANKED = "aegis_ranked" as const;
 export const ROOM_TYPE_CAREER_LEAGUE = "aegis_career_league" as const;
+export const ROOM_TYPE_CAREER_PRIVATE = "aegis_career_private" as const;
 
 /**
  * How long a seat whose socket dropped stays reserved before the drop resolves as a

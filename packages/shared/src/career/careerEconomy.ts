@@ -22,4 +22,12 @@ export const careerEconomy = {
   leagueWeeklyPacks: 4,
   leagueStartingRating: 1000,
   leagueRatedGamesPerPair: 3,
+  leagueWinBits: 3000,
+  leagueLossBits: 1000,
+  leagueWinPacks: 1,
+  friendWinBits: 200,
+  friendLossBits: 50,
+  tradesPerDay: 5,
+  openTradesPerPlayer: 10,
+  tradeDays: 7,
 } as const;
