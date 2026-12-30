@@ -4197,6 +4197,16 @@ export class AegisRoom extends Room<{
     return !this.isTournamentRoom && !this.privateSealedGameId && (this.casualSeries?.over ?? true);
   }
 
+  private get allowsReplayAnalysis(): boolean {
+    return (
+      this.state.gameMode === GameMode.AUTOMATIC.value &&
+      !this.customMatch &&
+      !this.privateSealedGameId &&
+      !this.seriesHidesOpponentCards &&
+      this.state.rollbackRevision === 0
+    );
+  }
+
   private get seriesHidesOpponentCards(): boolean {
     return this.casualSeries !== undefined && this.state.series.bestOf > 1 && !this.casualSeries.over;
   }
@@ -4415,6 +4425,7 @@ export class AegisRoom extends Room<{
           format: this.state.format as DeckFormat,
           playerAccountIds: [this.deckOwnerBySeat.get(0) ?? null, this.deckOwnerBySeat.get(1) ?? null],
           ...(namesDecks ? { decks } : {}),
+          ...(this.allowsReplayAnalysis ? { matchLogId: this.state.matchLogId } : {}),
         })
         .catch((error: unknown) => {
           this.replayIndexes.delete(key);

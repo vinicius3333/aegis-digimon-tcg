@@ -6,6 +6,11 @@ import { installDeckSimulationRoutes } from "#api/deckSimulation/installDeckSimu
 import { DeckMatchupResultStore } from "#api/deckSimulation/DeckMatchupResultStore";
 import { matchupOwnerPath } from "#api/deckSimulation/matchupOwnerPath";
 import { MatchupSimulator } from "#api/deckSimulation/MatchupSimulator";
+import { spawnMatchupWorker } from "#api/deckSimulation/spawnMatchupWorker";
+import { logDirectory } from "#api/logger";
+import { installReplayAnalysisRoutes } from "#api/replays/analysis/installReplayAnalysisRoutes";
+import { ReplayAnalysisStore } from "#api/replays/analysis/ReplayAnalysisStore";
+import { ReplayAnalyzer } from "#api/replays/analysis/ReplayAnalyzer";
 import { playsScoredRounds } from "@aegis/shared/tournaments/playsScoredRounds";
 import type { TournamentOwnDeck } from "@aegis/shared/tournaments/TournamentOwnDeck";
 import { TournamentRoundStartMode } from "@aegis/shared/tournaments/TournamentRoundStartMode";
@@ -177,19 +182,27 @@ export function installAccountRoutes(
   installReplayRoutes({ app, library: replays, session: sessionFromRequest, series });
   const communityDecks = new CommunityDeckStore(store);
   const matchupResults = new DeckMatchupResultStore(store);
+  const analysisStore = new ReplayAnalysisStore(store);
+  const analyzer = new ReplayAnalyzer({ store: analysisStore, isBlocked: () => simulator.hasWorker });
+  const simulator = new MatchupSimulator({
+    spawnWorker: () => {
+      analyzer.pause();
+      return spawnMatchupWorker();
+    },
+    onFinished: (finished) =>
+      void matchupResults
+        .save(finished)
+        .catch((error: unknown) => console.error("[deck-simulation] save failed", error)),
+  });
   installDeckSimulationRoutes({
     app,
-    simulator: new MatchupSimulator({
-      onFinished: (finished) =>
-        void matchupResults
-          .save(finished)
-          .catch((error: unknown) => console.error("[deck-simulation] save failed", error)),
-    }),
+    simulator,
     communityDecks,
     results: matchupResults,
     owner: matchupOwnerPath(process.env),
     session: sessionFromRequest,
   });
+  installReplayAnalysisRoutes({ app, store: analysisStore, analyzer, logDirectory, session: sessionFromRequest });
   installReplayAnnotationRoutes({ app, store: replays.annotations, session: sessionFromRequest });
   installReplayCommentRoutes({ app, store: replays.comments, session: sessionFromRequest });
   installStoryRoutes({ app, store: new StoryProgressStore(store), session: sessionFromRequest });

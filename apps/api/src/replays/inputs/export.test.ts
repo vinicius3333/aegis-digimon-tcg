@@ -4,6 +4,7 @@ import { gunzipSync } from "node:zlib";
 import type { GameState, MatchReplay, ReplayFrame } from "@aegis/shared";
 import { beforeAll, describe, expect, it } from "vitest";
 import { decodeReplayFrames } from "@aegis/shared/replays/decodeReplayFrames";
+import { collectReplayDecisions } from "#api/replays/analysis/collectReplayDecisions";
 import { exportPlayerReplay } from "./export.js";
 import { extractReplay } from "./extract.js";
 import { comparableState, recordRoomMatch } from "./roomMatch.fixture.js";
@@ -262,4 +263,26 @@ describe("exportPlayerReplay", () => {
     beta.rules = { ...beta.rules, betaBattle: true };
     expect(open((await exportPlayerReplay(beta, { until })).file).mode).toBe("beta");
   }, 120_000);
+});
+
+describe("collectReplayDecisions", () => {
+  it("collects one seat's decisions at state versions the room's own frames carry", async () => {
+    const collected = await collectReplayDecisions({ record, seat: 0, candidateLimit: 6 });
+    const frameVersions = new Set(roomFrames.map((frame) => frame.state.stateVersion));
+
+    expect(collected.diverged).toBe(false);
+    expect(collected.decisions.length).toBeGreaterThan(0);
+    expect(collected.decisions.every((decision) => decision.seat === 0)).toBe(true);
+    expect(collected.decisions.filter((decision) => !frameVersions.has(decision.stateVersion))).toEqual([]);
+    expect(collected.advantage.filter((point) => !frameVersions.has(point.stateVersion))).toEqual([]);
+    const ratable = collected.decisions.filter((decision) => collected.evaluations.has(decision.inputIndex));
+    expect(ratable.length).toBeGreaterThan(0);
+    expect(ratable.every((decision) => decision.context === "main")).toBe(true);
+  });
+
+  it("reports a record that no longer replays the same way", async () => {
+    const changed = structuredClone(record);
+    changed.seed += 1;
+    expect((await collectReplayDecisions({ record: changed, seat: 0, candidateLimit: 6 })).diverged).toBe(true);
+  });
 });

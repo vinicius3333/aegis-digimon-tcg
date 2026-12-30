@@ -83,6 +83,7 @@ export type ReplayIndexContext = {
   format?: DeckFormat;
   playerAccountIds: readonly [string | null, string | null];
   decks?: ReplayDecks;
+  matchLogId?: string;
 };
 
 type PublicReplayQuery = {
@@ -167,8 +168,8 @@ export class ReplayLibrary {
     const result = await this.accounts.pool.query<{ id: string }>(
       `INSERT INTO account_replays
          (id,account_id,match_id,viewer_seat,summary,byte_size,created_at,
-          format,player0_account_id,player1_account_id,identities_recorded,player0_archetype,player1_archetype)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+          format,player0_account_id,player1_account_id,identities_recorded,player0_archetype,player1_archetype,match_log_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
        ON CONFLICT (account_id,match_id,viewer_seat) DO UPDATE
          SET player0_archetype=EXCLUDED.player0_archetype,player1_archetype=EXCLUDED.player1_archetype
        RETURNING id`,
@@ -185,6 +186,7 @@ export class ReplayLibrary {
         context?.playerAccountIds[1] ?? null,
         context !== undefined,
         ...archetypes,
+        context?.matchLogId ?? null,
       ],
     );
     return result.rows[0]!.id;

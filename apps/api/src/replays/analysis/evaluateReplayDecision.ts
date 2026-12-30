@@ -5,6 +5,7 @@ import type {
   ReplayDecisionPoint,
   ReplayRolloutFacts,
 } from "@aegis/shared/replays/analysis/ReplayDecisionPoint";
+import { ReplayDecisionQuality } from "@aegis/shared/replays/analysis/ReplayDecisionQuality";
 import type { ReplayEvaluationFactor } from "@aegis/shared/replays/analysis/ReplayEvaluationFactor";
 import { evaluateSearchPosition } from "#api/bot/evolution/evaluateSearchPosition";
 import type { HeuristicProgram } from "#api/bot/evolution/heuristic";
@@ -18,7 +19,11 @@ import { runBotSearchTask } from "#api/bot/search/runBotSearchTask";
 import { mainActionReady } from "#api/bot/training/actions";
 import { trainingObservation, type TrainingObservation } from "#api/bot/training/observation";
 import type { ReplayDecisionEvaluationJob } from "#api/replays/analysis/prepareReplayDecisionEvaluation";
-import { rateReplayDecision, type ReplayRolloutSample } from "#api/replays/analysis/rateReplayDecision";
+import {
+  rateReplayDecision,
+  type ReplayDecisionRating,
+  type ReplayRolloutSample,
+} from "#api/replays/analysis/rateReplayDecision";
 
 type Params = {
   job: ReplayDecisionEvaluationJob;
@@ -27,6 +32,7 @@ type Params = {
   randomKey?: string;
   seed: number;
   calibrate: boolean;
+  maxDurationMs?: number;
 };
 
 export type ReplayDecisionEvaluation = {
@@ -48,6 +54,7 @@ type RolloutParams = {
 const MIN_ROUNDS = 3;
 const MAX_ROUNDS = 12;
 const MAX_ROLLOUT_MS = 10_000;
+const UNEXPECTED_RANK = 2;
 const MASTER_SIMULATIONS = 20;
 const MASTER_CANDIDATES = 8;
 const MASTER_BUDGET_MS = 120_000;
@@ -59,7 +66,9 @@ export async function evaluateReplayDecision({
   randomKey,
   seed,
   calibrate,
+  maxDurationMs = Infinity,
 }: Params): Promise<ReplayDecisionEvaluation> {
+  const startedAt = performance.now();
   const expectedInformation = informationKey(job.root);
   const chosen = job.optionByCandidate.indexOf(decision.chosen[0]!);
   if (chosen < 0) {
@@ -84,7 +93,8 @@ export async function evaluateReplayDecision({
       rootValue,
     });
     active = rating.active;
-    if (round + 1 >= MIN_ROUNDS && rating.settled) {
+    const outOfTime = performance.now() - startedAt >= maxDurationMs;
+    if (outOfTime || (round + 1 >= MIN_ROUNDS && rating.settled)) {
       break;
     }
   }
@@ -109,7 +119,9 @@ export async function evaluateReplayDecision({
     bestOption: job.optionByCandidate[rating.best]!,
     loss: round3(rating.loss),
     ...(rating.lossMargin === undefined ? {} : { lossMargin: round3(rating.lossMargin) }),
-    quality: rating.quality,
+    quality: isUnexpectedBest({ rating, priors: job.priors, chosen })
+      ? ReplayDecisionQuality.BRILLIANT.value
+      : rating.quality,
   };
   if (!calibrate) {
     return { decision: evaluated, rollouts: total };
@@ -188,6 +200,13 @@ function getFacts({ observation, seat }: { observation: TrainingObservation; sea
     ownHand: own.handCount,
     memory: observation.turnSeat === seat ? observation.memory : -observation.memory,
   };
+}
+
+type UnexpectedParams = { rating: ReplayDecisionRating; priors: readonly number[]; chosen: number };
+
+function isUnexpectedBest({ rating, priors, chosen }: UnexpectedParams): boolean {
+  const expectedAbove = priors.filter((prior) => prior > priors[chosen]!).length;
+  return rating.quality === ReplayDecisionQuality.GREAT.value && expectedAbove >= UNEXPECTED_RANK;
 }
 
 type DescribeParams = {

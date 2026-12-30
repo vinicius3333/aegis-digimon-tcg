@@ -26,6 +26,8 @@ const TERMINAL_CEILING = 0.95;
 const SPREAD_FLOOR = 0.1;
 const SETTLED_MARGIN = 0.05;
 const MIN_SAMPLES_FOR_ERROR = 6;
+const GREAT_LEAD = 0.2;
+const GREAT_LEAD_FLOOR = 0.1;
 const STUDENT_T_975 = [
   12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179, 2.16, 2.145, 2.131, 2.12,
 ];
@@ -44,7 +46,7 @@ export function rateReplayDecision({ samples, chosen, rootValue }: Params): Repl
   const difference = rival === undefined ? summarize([]) : summarizePairs({ rewards, best, rival });
   const loss = best === chosen ? 0 : Math.max(0, difference.mean ?? 0);
   const lossMargin = best === chosen ? undefined : difference.margin;
-  const quality = classify({ best, chosen, loss, margin: difference.margin, count: difference.count });
+  const quality = classify({ best, chosen, loss, difference });
   const bestSummary = summaries[best]!;
   return {
     values: summaries.map((summary) => summary.mean),
@@ -121,43 +123,55 @@ function findRunnerUp({ summaries, best }: { summaries: readonly Summary[]; best
   return runnerUp;
 }
 
-type ClassifyParams = { best: number; chosen: number; loss: number; margin: number | undefined; count: number };
+type ClassifyParams = { best: number; chosen: number; loss: number; difference: Summary };
 
-function classify({ best, chosen, loss, margin, count }: ClassifyParams): ReplayDecisionQuality {
+function classify({ best, chosen, loss, difference }: ClassifyParams): ReplayDecisionQuality {
+  const margin = difference.margin ?? Infinity;
   if (best === chosen) {
-    return ReplayDecisionQuality.BEST.value;
+    return isClearlyAhead(difference) ? ReplayDecisionQuality.GREAT.value : ReplayDecisionQuality.BEST.value;
   }
-  const lower = Math.max(0, loss - (margin ?? Infinity));
-  const upper = loss + (margin ?? Infinity);
-  if (upper <= ReplayDecisionQuality.GOOD.maxLoss) {
+  const lower = Math.max(0, loss - margin);
+  if (loss + margin <= ReplayDecisionQuality.GOOD.maxLoss) {
     return getBand(loss);
   }
-  if (lower < ReplayDecisionQuality.INACCURACY.minLoss || count < MIN_SAMPLES_FOR_ERROR) {
+  if (lower < ReplayDecisionQuality.INACCURACY.minLoss || difference.count < MIN_SAMPLES_FOR_ERROR) {
     return ReplayDecisionQuality.UNCERTAIN.value;
   }
   return getBand(lower);
+}
+
+function isClearlyAhead({ mean = 0, margin = Infinity, count }: Summary): boolean {
+  return count >= MIN_SAMPLES_FOR_ERROR && mean >= GREAT_LEAD && mean - margin >= GREAT_LEAD_FLOOR;
 }
 
 function getBand(loss: number): ReplayDecisionQuality {
   return GRADED.find((entry) => loss <= entry.maxLoss)!.value;
 }
 
-type SettledParams = { best: number; chosen: number; difference: Summary; quality: ReplayDecisionQuality };
+type SettledParams = {
+  best: number;
+  chosen: number;
+  difference: Summary;
+  quality: ReplayDecisionQuality;
+};
 
 function isSettled({ best, chosen, difference, quality }: SettledParams): boolean {
-  if (difference.margin === undefined) {
+  const { mean = 0, margin } = difference;
+  if (margin === undefined) {
     return false;
   }
-  if (difference.margin <= SETTLED_MARGIN) {
+  if (margin <= SETTLED_MARGIN) {
     return true;
   }
-  const lower = Math.max(0, (difference.mean ?? 0) - difference.margin);
-  const upper = (difference.mean ?? 0) + difference.margin;
   if (best === chosen) {
-    return lower > ReplayDecisionQuality.BEST.maxLoss;
+    const mayBeGreat = mean >= GREAT_LEAD && quality !== ReplayDecisionQuality.GREAT.value;
+    return !mayBeGreat && mean - margin >= -ReplayDecisionQuality.GOOD.maxLoss;
   }
   if (quality === ReplayDecisionQuality.UNCERTAIN.value) {
     return false;
   }
-  return getBand(lower) === getBand(upper) || upper <= ReplayDecisionQuality.GOOD.maxLoss;
+  return (
+    getBand(Math.max(0, mean - margin)) === getBand(mean + margin) ||
+    mean + margin <= ReplayDecisionQuality.GOOD.maxLoss
+  );
 }

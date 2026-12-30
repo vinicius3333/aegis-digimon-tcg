@@ -56,7 +56,7 @@ describe("rating a replay decision from paired rollouts", () => {
   });
 
   it("calls the chosen option best when it leads, and good when the loss stays small", () => {
-    expect(rateReplayDecision({ samples: [spread(0.6, 6), spread(0.4, 6)], chosen: 0, rootValue: 0.5 }).quality).toBe(
+    expect(rateReplayDecision({ samples: [spread(0.6, 6), spread(0.5, 6)], chosen: 0, rootValue: 0.5 }).quality).toBe(
       "best",
     );
     const close = rateReplayDecision({
@@ -65,6 +65,24 @@ describe("rating a replay decision from paired rollouts", () => {
       rootValue: 0.5,
     });
     expect(close.quality).toBe("good");
+  });
+
+  it("reserves great for a best option that clearly beats the runner-up", () => {
+    const rate = (runnerUp: number, count: number) =>
+      rateReplayDecision({ samples: [spread(0.7, count), spread(runnerUp, count)], chosen: 0, rootValue: 0.5 });
+
+    expect(rate(0.3, 8).quality).toBe("great");
+    expect(rate(0.6, 8).quality).toBe("best");
+    expect(rate(0.3, 4).quality).toBe("best");
+    expect(rate(0.3, 4).settled).toBe(false);
+  });
+
+  it("stops early when the chosen option leads and cannot be more than a small loss", () => {
+    const rate = (count: number) =>
+      rateReplayDecision({ samples: [spread(0.6, count), spread(0.57, count)], chosen: 0, rootValue: 0.5 });
+
+    expect(rate(3).settled).toBe(false);
+    expect(rate(6)).toMatchObject({ quality: "best", settled: true });
   });
 
   it("stops sampling options that are clearly worse than the leader", () => {

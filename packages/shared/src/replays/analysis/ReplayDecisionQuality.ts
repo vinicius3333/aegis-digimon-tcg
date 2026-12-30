@@ -1,4 +1,24 @@
 export const ReplayDecisionQuality = {
+  BRILLIANT: {
+    name: "BRILLIANT",
+    value: "brilliant",
+    label: "replayAnalysis.quality.brilliant",
+    help: "replayAnalysis.qualityHelp.brilliant",
+    glyph: "!!",
+    isGraded: false,
+    minLoss: 0,
+    maxLoss: 0,
+  },
+  GREAT: {
+    name: "GREAT",
+    value: "great",
+    label: "replayAnalysis.quality.great",
+    help: "replayAnalysis.qualityHelp.great",
+    glyph: "!",
+    isGraded: false,
+    minLoss: 0,
+    maxLoss: 0,
+  },
   BEST: {
     name: "BEST",
     value: "best",

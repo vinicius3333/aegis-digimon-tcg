@@ -124,7 +124,11 @@ describe("room replay delivery", () => {
     const [owner, exported, context] = record.mock.calls[0]!;
     expect(owner).toBe("trusted-owner");
     expect(exported).toMatchObject({ kind: "ready", viewerSeat: 0 });
-    expect(context).toMatchObject({ format: room.state.format, playerAccountIds: [null, null] });
+    expect(context).toMatchObject({
+      format: room.state.format,
+      playerAccountIds: [null, null],
+      matchLogId: room.state.matchLogId,
+    });
     expect(context?.decks?.map((deck) => deck?.mainDeck)).toEqual([RED_DECK.mainDeck, BLUE_DECK.mainDeck]);
     const exportedFile = JSON.parse(gunzipSync(Buffer.from(exported.data, "base64")).toString()) as MatchReplay;
     expect({ ...exportedFile, frames: decodeReplayFrames(exportedFile.frames) }).toEqual(replayOf(signedIn));
@@ -430,6 +434,18 @@ describe("hidden cards in replays", () => {
       await vi.waitFor(() => expect(replayOf(client)).toBeDefined());
       expect(replayOf(client)).not.toHaveProperty("hiddenCards");
     }
+  });
+});
+
+describe("replay analysis eligibility", () => {
+  it("withholds the match log of a game that was rolled back", async () => {
+    const { room, players, send } = await start();
+    signIn(room, players[0]!, "trusted-owner");
+    const record = indexWith(room, async () => "index-id");
+    room.state.rollbackRevision = 1;
+    send(players[1]!, "surrender");
+    await vi.waitFor(() => expect(readyMessage(players[0]!)).toBeDefined());
+    expect(record.mock.calls[0]?.[2]).not.toHaveProperty("matchLogId");
   });
 });
 
