@@ -25,6 +25,7 @@ import { tournamentDetailJa } from "@/i18n/tournamentDetail.ja";
 import { tournamentSpectatorsJa } from "@/i18n/tournamentSpectators.ja";
 import { publicReplaysJa } from "@/i18n/publicReplays.ja";
 import { replayAnnotationsJa } from "@/i18n/replayAnnotations.ja";
+import { replayAnalysisJa } from "@/i18n/replayAnalysis.ja";
 import { achievementsJa } from "@/i18n/achievements.ja";
 import { publicProfileJa } from "@/i18n/publicProfile.ja";
 import { rankedJa } from "@/i18n/ranked.ja";
@@ -3372,6 +3373,7 @@ const interfaceMessages = {
   ...tournamentSpectatorsJa,
   ...publicReplaysJa,
   ...replayAnnotationsJa,
+  ...replayAnalysisJa,
   ...tournamentCircuitsJa,
   ...tournamentOfficialRequestJa,
   ...matchQueueJa,

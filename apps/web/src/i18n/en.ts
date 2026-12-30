@@ -25,6 +25,7 @@ import { tournamentDetailEn } from "@/i18n/tournamentDetail.en";
 import { tournamentSpectatorsEn } from "@/i18n/tournamentSpectators.en";
 import { publicReplaysEn } from "@/i18n/publicReplays.en";
 import { replayAnnotationsEn } from "@/i18n/replayAnnotations.en";
+import { replayAnalysisEn } from "@/i18n/replayAnalysis.en";
 import { achievementsEn } from "@/i18n/achievements.en";
 import { publicProfileEn } from "@/i18n/publicProfile.en";
 import { rankedEn } from "@/i18n/ranked.en";
@@ -2560,6 +2561,7 @@ export const en = {
   ...tournamentSpectatorsEn,
   ...publicReplaysEn,
   ...replayAnnotationsEn,
+  ...replayAnalysisEn,
   ...tournamentCircuitsEn,
   ...tournamentOfficialRequestEn,
   ...matchQueueEn,
