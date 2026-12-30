@@ -31,8 +31,6 @@ export const replayAnalysisEn = {
   "replayAnalysis.stat.deck": "Deck",
   "replayAnalysis.timelineHelp":
     "Counts at the end of each turn. The number under the turn is its swing, in the color of the player it helped. Highlighted turns are turning points. Select a turn to go there.",
-  "replayAnalysis.unavailable":
-    "This replay file has no decision data. Export it from the match record to see the options at each decision.",
   "replayAnalysis.decisionsFor": "Turn {turn} decisions",
   "replayAnalysis.noDecisions": "No decisions on this turn.",
   "replayAnalysis.decisionAt": "Action {action}",
@@ -68,7 +66,6 @@ export const replayAnalysisEn = {
   "replayAnalysis.accuracy": "Decision accuracy (bot estimate)",
   "replayAnalysis.accuracyHelp":
     "Accuracy rates each checked Main-phase choice against the best option the bot found. It comes from short bot play-outs, so treat it as a rough guide, not a verdict.",
-  "replayAnalysis.accuracyNone": "No rated decisions",
   "replayAnalysis.accuracyRated": "Decisions rated: {count}",
   "replayAnalysis.bestOption": "Bot's best option",
   "replayAnalysis.graph.action": "Action {action}",
@@ -110,9 +107,6 @@ export const replayAnalysisEn = {
   "replayAnalysis.tab.players": "Players",
   "replayAnalysis.topPick": "Matches the bot's best option",
   "replayAnalysis.valueHelp": "Bot estimate of the win chance after this option",
-  "replayAnalysis.experimental": "Experimental: rate decisions",
-  "replayAnalysis.experimentalHelp":
-    "Shows the bot's ratings of Main-phase choices. They are estimates and can be wrong.",
   "replayAnalysis.factor.attack": "Attack pressure",
   "replayAnalysis.factor.board": "Board",
   "replayAnalysis.factor.deck": "Deck",
@@ -176,4 +170,26 @@ export const replayAnalysisEn = {
   "replayAnalysis.why.stronger": "{factor} scores higher in the bot's estimate.",
   "replayAnalysis.why.title": "Why the bot rates it this way",
   "replayAnalysis.why.weaker": "{factor} scores lower in the bot's estimate.",
+  "replayAnalysis.quality.brilliant": "Brilliant (bot estimate)",
+  "replayAnalysis.quality.great": "Great (bot estimate)",
+  "replayAnalysis.qualityHelp.brilliant":
+    "A great choice that the bot's quick read ranked below at least two other options.",
+  "replayAnalysis.qualityHelp.great":
+    "The chosen option was the bot's top pick by a wide margin: the next best option scored at least 20 win-chance points lower.",
+  "replayAnalysis.request.dailyLimit": "You reached the daily analysis limit. Try again tomorrow.",
+  "replayAnalysis.request.failed": "The request failed. Try again.",
+  "replayAnalysis.request.help":
+    "The bot can replay this match and rate your Main-phase choices. It can take several minutes. You can ask up to 12 hours after the match.",
+  "replayAnalysis.request.interrupted": "The analysis was interrupted.",
+  "replayAnalysis.request.jobInProgress": "Another of your matches is being analyzed. Wait for it to finish.",
+  "replayAnalysis.request.queued": "Waiting for a free server. You can close the replay and come back later.",
+  "replayAnalysis.request.queueFull": "Too many matches are waiting. Try again in a few minutes.",
+  "replayAnalysis.request.retry": "Try again",
+  "replayAnalysis.request.rulesChanged": "The game was updated after this match, so the bot can no longer replay it.",
+  "replayAnalysis.request.running": "Rating your choices: {rated} of {total}",
+  "replayAnalysis.request.start": "Analyze my choices",
+  "replayAnalysis.request.timedOut": "The server was too busy to finish the analysis.",
+  "replayAnalysis.request.unreadable": "The bot could not replay this match.",
+  "replayAnalysis.unavailable":
+    "This match has no decision ratings. You can ask for them on your own matches, up to 12 hours after they end.",
 } as const;

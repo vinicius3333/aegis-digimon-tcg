@@ -33,8 +33,6 @@ export const replayAnalysisKo: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.stat.deck": "덱",
   "replayAnalysis.timelineHelp":
     "각 턴 종료 시점의 값입니다. 턴 아래 숫자는 그 턴의 흐름 변화이며, 이득을 본 플레이어의 색으로 표시합니다. 강조된 턴이 전환점입니다. 턴을 선택하면 그 장면으로 이동합니다.",
-  "replayAnalysis.unavailable":
-    "이 리플레이 파일에는 선택 데이터가 없습니다. 경기 기록에서 내보내면 각 선택의 옵션을 볼 수 있습니다.",
   "replayAnalysis.decisionsFor": "{turn}턴의 선택",
   "replayAnalysis.noDecisions": "이 턴에는 선택이 없습니다.",
   "replayAnalysis.decisionAt": "액션 {action}",
@@ -70,7 +68,6 @@ export const replayAnalysisKo: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.accuracy": "선택 정확도(봇 추정)",
   "replayAnalysis.accuracyHelp":
     "정확도는 확인한 메인 페이즈 선택을 봇이 찾은 최선의 선택지와 비교한 값입니다. 봇의 짧은 시뮬레이션에서 나온 값이므로 대략적인 참고로만 보세요.",
-  "replayAnalysis.accuracyNone": "평가한 선택이 없습니다",
   "replayAnalysis.accuracyRated": "평가한 선택: {count}",
   "replayAnalysis.bestOption": "봇의 최선 선택지",
   "replayAnalysis.graph.action": "액션 {action}",
@@ -112,8 +109,6 @@ export const replayAnalysisKo: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.tab.players": "플레이어",
   "replayAnalysis.topPick": "봇의 최선 선택지와 같음",
   "replayAnalysis.valueHelp": "이 선택지 뒤의 승률(봇 추정)",
-  "replayAnalysis.experimental": "실험적: 선택 평가",
-  "replayAnalysis.experimentalHelp": "메인 페이즈 선택에 대한 봇의 평가를 보여 줍니다. 추정이므로 틀릴 수 있습니다.",
   "replayAnalysis.factor.attack": "공격 압박",
   "replayAnalysis.factor.board": "필드",
   "replayAnalysis.factor.deck": "덱",
@@ -172,4 +167,25 @@ export const replayAnalysisKo: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.why.stronger": "봇 추정에서 {factor} 점수가 더 높습니다.",
   "replayAnalysis.why.title": "봇이 이렇게 평가하는 이유",
   "replayAnalysis.why.weaker": "봇 추정에서 {factor} 점수가 더 낮습니다.",
+  "replayAnalysis.quality.brilliant": "절묘함 (봇 추정)",
+  "replayAnalysis.quality.great": "훌륭함 (봇 추정)",
+  "replayAnalysis.qualityHelp.brilliant": "봇의 빠른 판단에서는 다른 선택지 두 개 이상보다 낮았던 훌륭한 선택입니다.",
+  "replayAnalysis.qualityHelp.great":
+    "고른 선택지는 봇의 최선이었고, 다음으로 좋은 선택지보다 승률이 20포인트 이상 높았습니다.",
+  "replayAnalysis.request.dailyLimit": "하루 분석 한도에 도달했습니다. 내일 다시 시도하세요.",
+  "replayAnalysis.request.failed": "요청에 실패했습니다. 다시 시도하세요.",
+  "replayAnalysis.request.help":
+    "봇이 이 대전을 다시 진행해 메인 페이즈에서 한 선택을 평가합니다. 몇 분 걸릴 수 있습니다. 대전이 끝난 뒤 12시간까지 요청할 수 있습니다.",
+  "replayAnalysis.request.interrupted": "분석이 중단되었습니다.",
+  "replayAnalysis.request.jobInProgress": "다른 대전을 분석하고 있습니다. 끝날 때까지 기다리세요.",
+  "replayAnalysis.request.queued": "서버에 여유가 생기기를 기다리는 중입니다. 리플레이를 닫고 나중에 다시 와도 됩니다.",
+  "replayAnalysis.request.queueFull": "대기 중인 대전이 너무 많습니다. 몇 분 뒤에 다시 시도하세요.",
+  "replayAnalysis.request.retry": "다시 시도",
+  "replayAnalysis.request.rulesChanged": "이 대전 이후 게임이 업데이트되어 봇이 더 이상 대전을 재현할 수 없습니다.",
+  "replayAnalysis.request.running": "내 선택 평가 중: {rated}/{total}",
+  "replayAnalysis.request.start": "내 선택 분석하기",
+  "replayAnalysis.request.timedOut": "서버가 너무 바빠 분석을 끝내지 못했습니다.",
+  "replayAnalysis.request.unreadable": "봇이 이 대전을 재현하지 못했습니다.",
+  "replayAnalysis.unavailable":
+    "이 대전에는 선택 평가가 없습니다. 내 대전은 끝난 뒤 12시간까지 평가를 요청할 수 있습니다.",
 } as const;

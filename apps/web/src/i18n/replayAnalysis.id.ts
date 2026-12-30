@@ -33,8 +33,6 @@ export const replayAnalysisId: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.stat.deck": "Deck",
   "replayAnalysis.timelineHelp":
     "Jumlah di akhir tiap giliran. Angka di bawah giliran adalah perubahannya, berwarna pemain yang diuntungkan. Giliran yang disorot adalah titik balik. Pilih giliran untuk menuju ke sana.",
-  "replayAnalysis.unavailable":
-    "File replay ini tidak punya data keputusan. Ekspor dari catatan pertandingan untuk melihat pilihan di tiap keputusan.",
   "replayAnalysis.decisionsFor": "Keputusan giliran {turn}",
   "replayAnalysis.noDecisions": "Tidak ada keputusan pada giliran ini.",
   "replayAnalysis.decisionAt": "Aksi {action}",
@@ -70,7 +68,6 @@ export const replayAnalysisId: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.accuracy": "Akurasi keputusan (perkiraan bot)",
   "replayAnalysis.accuracyHelp":
     "Akurasi membandingkan setiap pilihan Main phase yang diperiksa dengan pilihan terbaik yang ditemukan bot. Nilainya berasal dari simulasi singkat bot, jadi anggap sebagai panduan kasar, bukan vonis.",
-  "replayAnalysis.accuracyNone": "Tidak ada keputusan yang dinilai",
   "replayAnalysis.accuracyRated": "Keputusan dinilai: {count}",
   "replayAnalysis.bestOption": "Pilihan terbaik bot",
   "replayAnalysis.graph.action": "Aksi {action}",
@@ -112,8 +109,6 @@ export const replayAnalysisId: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.tab.players": "Pemain",
   "replayAnalysis.topPick": "Sama dengan pilihan terbaik bot",
   "replayAnalysis.valueHelp": "Perkiraan bot tentang peluang menang setelah pilihan ini",
-  "replayAnalysis.experimental": "Eksperimental: nilai keputusan",
-  "replayAnalysis.experimentalHelp": "Menampilkan penilaian bot atas pilihan Main phase. Ini perkiraan dan bisa salah.",
   "replayAnalysis.factor.attack": "Tekanan serangan",
   "replayAnalysis.factor.board": "Papan",
   "replayAnalysis.factor.deck": "Deck",
@@ -178,4 +173,27 @@ export const replayAnalysisId: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.why.stronger": "{factor} bernilai lebih tinggi dalam perkiraan bot.",
   "replayAnalysis.why.title": "Mengapa bot menilai seperti ini",
   "replayAnalysis.why.weaker": "{factor} bernilai lebih rendah dalam perkiraan bot.",
+  "replayAnalysis.quality.brilliant": "Brilian (perkiraan bot)",
+  "replayAnalysis.quality.great": "Hebat (perkiraan bot)",
+  "replayAnalysis.qualityHelp.brilliant":
+    "Pilihan hebat yang pada penilaian cepat bot berada di bawah setidaknya dua pilihan lain.",
+  "replayAnalysis.qualityHelp.great":
+    "Pilihan ini adalah pilihan terbaik bot dengan selisih besar: pilihan berikutnya setidaknya 20 poin peluang menang lebih rendah.",
+  "replayAnalysis.request.dailyLimit": "Anda sudah mencapai batas analisis harian. Coba lagi besok.",
+  "replayAnalysis.request.failed": "Permintaan gagal. Coba lagi.",
+  "replayAnalysis.request.help":
+    "Bot bisa memutar ulang pertandingan ini dan menilai pilihan Anda di Main phase. Ini bisa memakan waktu beberapa menit. Anda bisa memintanya hingga 12 jam setelah pertandingan.",
+  "replayAnalysis.request.interrupted": "Analisis terputus.",
+  "replayAnalysis.request.jobInProgress": "Pertandingan Anda yang lain sedang dianalisis. Tunggu sampai selesai.",
+  "replayAnalysis.request.queued": "Menunggu server yang kosong. Anda bisa menutup replay dan kembali nanti.",
+  "replayAnalysis.request.queueFull": "Terlalu banyak pertandingan yang menunggu. Coba lagi dalam beberapa menit.",
+  "replayAnalysis.request.retry": "Coba lagi",
+  "replayAnalysis.request.rulesChanged":
+    "Game diperbarui setelah pertandingan ini, jadi bot tidak bisa memutarnya ulang lagi.",
+  "replayAnalysis.request.running": "Menilai pilihan Anda: {rated} dari {total}",
+  "replayAnalysis.request.start": "Analisis pilihan saya",
+  "replayAnalysis.request.timedOut": "Server terlalu sibuk untuk menyelesaikan analisis.",
+  "replayAnalysis.request.unreadable": "Bot tidak bisa memutar ulang pertandingan ini.",
+  "replayAnalysis.unavailable":
+    "Pertandingan ini tidak punya penilaian keputusan. Anda bisa memintanya untuk pertandingan Anda sendiri hingga 12 jam setelah selesai.",
 } as const;

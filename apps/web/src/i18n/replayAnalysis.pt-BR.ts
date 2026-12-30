@@ -33,8 +33,6 @@ export const replayAnalysisPtBR: Record<keyof typeof replayAnalysisEn, string> =
   "replayAnalysis.stat.deck": "Deck",
   "replayAnalysis.timelineHelp":
     "Valores no fim de cada turno. O número abaixo do turno é a virada, na cor do jogador que ela ajudou. Turnos destacados são pontos de virada. Selecione um turno para ir até ele.",
-  "replayAnalysis.unavailable":
-    "Este arquivo de replay não tem dados de decisão. Exporte-o do registro da partida para ver as opções de cada decisão.",
   "replayAnalysis.decisionsFor": "Decisões do turno {turn}",
   "replayAnalysis.noDecisions": "Nenhuma decisão neste turno.",
   "replayAnalysis.decisionAt": "Ação {action}",
@@ -70,7 +68,6 @@ export const replayAnalysisPtBR: Record<keyof typeof replayAnalysisEn, string> =
   "replayAnalysis.accuracy": "Precisão das decisões (estimativa do bot)",
   "replayAnalysis.accuracyHelp":
     "A precisão compara cada escolha verificada da fase principal com a melhor opção que o bot encontrou. Ela vem de simulações curtas do bot, então use como um guia aproximado, não como um veredito.",
-  "replayAnalysis.accuracyNone": "Nenhuma decisão avaliada",
   "replayAnalysis.accuracyRated": "Decisões avaliadas: {count}",
   "replayAnalysis.bestOption": "Melhor opção do bot",
   "replayAnalysis.graph.action": "Ação {action}",
@@ -112,9 +109,6 @@ export const replayAnalysisPtBR: Record<keyof typeof replayAnalysisEn, string> =
   "replayAnalysis.tab.players": "Jogadores",
   "replayAnalysis.topPick": "Igual à melhor opção do bot",
   "replayAnalysis.valueHelp": "Estimativa do bot da chance de vitória depois desta opção",
-  "replayAnalysis.experimental": "Experimental: avaliar decisões",
-  "replayAnalysis.experimentalHelp":
-    "Mostra as avaliações do bot das escolhas na fase principal. São estimativas e podem errar.",
   "replayAnalysis.factor.attack": "Pressão de ataque",
   "replayAnalysis.factor.board": "Campo",
   "replayAnalysis.factor.deck": "Deck",
@@ -179,4 +173,27 @@ export const replayAnalysisPtBR: Record<keyof typeof replayAnalysisEn, string> =
   "replayAnalysis.why.stronger": "{factor} pontua mais na estimativa do bot.",
   "replayAnalysis.why.title": "Por que o bot avalia assim",
   "replayAnalysis.why.weaker": "{factor} pontua menos na estimativa do bot.",
+  "replayAnalysis.quality.brilliant": "Brilhante (estimativa do bot)",
+  "replayAnalysis.quality.great": "Ótima (estimativa do bot)",
+  "replayAnalysis.qualityHelp.brilliant":
+    "Uma ótima escolha que a leitura rápida do bot colocou abaixo de pelo menos duas outras opções.",
+  "replayAnalysis.qualityHelp.great":
+    "A opção escolhida foi a melhor do bot com folga: a segunda melhor ficou pelo menos 20 pontos de chance de vitória abaixo.",
+  "replayAnalysis.request.dailyLimit": "Você atingiu o limite diário de análises. Tente de novo amanhã.",
+  "replayAnalysis.request.failed": "O pedido falhou. Tente de novo.",
+  "replayAnalysis.request.help":
+    "O bot pode refazer esta partida e avaliar suas escolhas na fase principal. Pode levar alguns minutos. Você pode pedir até 12 horas depois da partida.",
+  "replayAnalysis.request.interrupted": "A análise foi interrompida.",
+  "replayAnalysis.request.jobInProgress": "Outra partida sua está em análise. Espere ela terminar.",
+  "replayAnalysis.request.queued": "Esperando um servidor livre. Você pode fechar o replay e voltar depois.",
+  "replayAnalysis.request.queueFull": "Há partidas demais na fila. Tente de novo em alguns minutos.",
+  "replayAnalysis.request.retry": "Tentar de novo",
+  "replayAnalysis.request.rulesChanged":
+    "O jogo foi atualizado depois desta partida, e o bot não consegue mais refazê-la.",
+  "replayAnalysis.request.running": "Avaliando suas escolhas: {rated} de {total}",
+  "replayAnalysis.request.start": "Analisar minhas escolhas",
+  "replayAnalysis.request.timedOut": "O servidor estava ocupado demais para terminar a análise.",
+  "replayAnalysis.request.unreadable": "O bot não conseguiu refazer esta partida.",
+  "replayAnalysis.unavailable":
+    "Esta partida não tem avaliação de decisões. Você pode pedir a avaliação das suas próprias partidas até 12 horas depois do fim.",
 } as const;

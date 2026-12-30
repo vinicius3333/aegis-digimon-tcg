@@ -33,8 +33,6 @@ export const replayAnalysisJa: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.stat.deck": "デッキ",
   "replayAnalysis.timelineHelp":
     "各ターン終了時の値です。ターンの下の数字はその変化量で、得をしたプレイヤーの色で表示します。強調されたターンが転機です。ターンを選ぶとその場面に移動します。",
-  "replayAnalysis.unavailable":
-    "このリプレイファイルには判断データがありません。対戦記録から書き出すと、各判断の選択肢を確認できます。",
   "replayAnalysis.decisionsFor": "ターン{turn}の判断",
   "replayAnalysis.noDecisions": "このターンの判断はありません。",
   "replayAnalysis.decisionAt": "アクション{action}",
@@ -70,7 +68,6 @@ export const replayAnalysisJa: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.accuracy": "判断の精度（ボットの推定）",
   "replayAnalysis.accuracyHelp":
     "精度は、確認したメインフェイズの選択を、ボットが見つけた最善の選択肢と比べたものです。ボットの短いシミュレーションに基づくため、目安として見てください。",
-  "replayAnalysis.accuracyNone": "評価した判断はありません",
   "replayAnalysis.accuracyRated": "評価した判断: {count}",
   "replayAnalysis.bestOption": "ボットの最善手",
   "replayAnalysis.graph.action": "アクション{action}",
@@ -112,9 +109,6 @@ export const replayAnalysisJa: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.tab.players": "プレイヤー",
   "replayAnalysis.topPick": "ボットの最善手と一致",
   "replayAnalysis.valueHelp": "この選択肢の後の勝率（ボットの推定）",
-  "replayAnalysis.experimental": "実験的: 判断を評価",
-  "replayAnalysis.experimentalHelp":
-    "メインフェイズの選択に対するボットの評価を表示します。推定なので誤ることがあります。",
   "replayAnalysis.factor.attack": "攻撃の圧力",
   "replayAnalysis.factor.board": "場",
   "replayAnalysis.factor.deck": "デッキ",
@@ -175,4 +169,26 @@ export const replayAnalysisJa: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.why.stronger": "ボットの推定では{factor}が高くなります。",
   "replayAnalysis.why.title": "ボットがこう評価する理由",
   "replayAnalysis.why.weaker": "ボットの推定では{factor}が低くなります。",
+  "replayAnalysis.quality.brilliant": "絶妙（ボットの推定）",
+  "replayAnalysis.quality.great": "素晴らしい（ボットの推定）",
+  "replayAnalysis.qualityHelp.brilliant":
+    "ボットの最初の読みでは、ほかの2つ以上の選択肢より下だった素晴らしい選択です。",
+  "replayAnalysis.qualityHelp.great":
+    "選んだ選択肢はボットの最善手で、次に良い選択肢より勝率が20ポイント以上高い結果でした。",
+  "replayAnalysis.request.dailyLimit": "1日の分析回数の上限に達しました。明日もう一度お試しください。",
+  "replayAnalysis.request.failed": "リクエストに失敗しました。もう一度お試しください。",
+  "replayAnalysis.request.help":
+    "ボットがこの対戦を再現し、メインフェイズでのあなたの選択を評価します。数分かかることがあります。対戦終了後12時間まで依頼できます。",
+  "replayAnalysis.request.interrupted": "分析が中断されました。",
+  "replayAnalysis.request.jobInProgress": "あなたの別の対戦を分析中です。終わるまでお待ちください。",
+  "replayAnalysis.request.queued": "サーバーの空きを待っています。リプレイを閉じて、後で戻ってきても構いません。",
+  "replayAnalysis.request.queueFull": "待機中の対戦が多すぎます。数分後にもう一度お試しください。",
+  "replayAnalysis.request.retry": "もう一度試す",
+  "replayAnalysis.request.rulesChanged": "この対戦の後にゲームが更新されたため、ボットは対戦を再現できません。",
+  "replayAnalysis.request.running": "あなたの選択を評価中: {rated}/{total}",
+  "replayAnalysis.request.start": "自分の選択を分析",
+  "replayAnalysis.request.timedOut": "サーバーが混み合っていたため、分析を完了できませんでした。",
+  "replayAnalysis.request.unreadable": "ボットはこの対戦を再現できませんでした。",
+  "replayAnalysis.unavailable":
+    "この対戦には判断の評価がありません。自分の対戦なら、終了後12時間まで評価を依頼できます。",
 } as const;

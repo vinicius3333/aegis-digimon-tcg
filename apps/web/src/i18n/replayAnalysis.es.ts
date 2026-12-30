@@ -33,8 +33,6 @@ export const replayAnalysisEs: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.stat.deck": "Mazo",
   "replayAnalysis.timelineHelp":
     "Valores al final de cada turno. El número bajo el turno es su giro, en el color del jugador al que ayudó. Los turnos resaltados son puntos de inflexión. Elige un turno para ir allí.",
-  "replayAnalysis.unavailable":
-    "Este archivo de repetición no tiene datos de decisiones. Expórtalo desde el registro de la partida para ver las opciones de cada decisión.",
   "replayAnalysis.decisionsFor": "Decisiones del turno {turn}",
   "replayAnalysis.noDecisions": "No hay decisiones en este turno.",
   "replayAnalysis.decisionAt": "Acción {action}",
@@ -70,7 +68,6 @@ export const replayAnalysisEs: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.accuracy": "Precisión de decisiones (estimación del bot)",
   "replayAnalysis.accuracyHelp":
     "La precisión compara cada elección revisada de la fase principal con la mejor opción que encontró el bot. Sale de simulaciones cortas del bot, así que tómala como una guía aproximada, no como un veredicto.",
-  "replayAnalysis.accuracyNone": "Sin decisiones evaluadas",
   "replayAnalysis.accuracyRated": "Decisiones evaluadas: {count}",
   "replayAnalysis.bestOption": "Mejor opción del bot",
   "replayAnalysis.graph.action": "Acción {action}",
@@ -112,9 +109,6 @@ export const replayAnalysisEs: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.tab.players": "Jugadores",
   "replayAnalysis.topPick": "Coincide con la mejor opción del bot",
   "replayAnalysis.valueHelp": "Estimación del bot de la probabilidad de ganar tras esta opción",
-  "replayAnalysis.experimental": "Experimental: evaluar decisiones",
-  "replayAnalysis.experimentalHelp":
-    "Muestra las evaluaciones del bot de las elecciones en la fase principal. Son estimaciones y pueden fallar.",
   "replayAnalysis.factor.attack": "Presión de ataque",
   "replayAnalysis.factor.board": "Tablero",
   "replayAnalysis.factor.deck": "Mazo",
@@ -180,4 +174,27 @@ export const replayAnalysisEs: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.why.stronger": "{factor} puntúa más en la estimación del bot.",
   "replayAnalysis.why.title": "Por qué el bot lo evalúa así",
   "replayAnalysis.why.weaker": "{factor} puntúa menos en la estimación del bot.",
+  "replayAnalysis.quality.brilliant": "Brillante (estimación del bot)",
+  "replayAnalysis.quality.great": "Excelente (estimación del bot)",
+  "replayAnalysis.qualityHelp.brilliant":
+    "Una elección excelente que la lectura rápida del bot puso por debajo de al menos otras dos opciones.",
+  "replayAnalysis.qualityHelp.great":
+    "La opción elegida fue la mejor del bot por un amplio margen: la siguiente quedó al menos 20 puntos de probabilidad de ganar por debajo.",
+  "replayAnalysis.request.dailyLimit": "Alcanzaste el límite diario de análisis. Inténtalo de nuevo mañana.",
+  "replayAnalysis.request.failed": "La solicitud falló. Inténtalo de nuevo.",
+  "replayAnalysis.request.help":
+    "El bot puede repetir esta partida y evaluar tus elecciones en la fase principal. Puede tardar varios minutos. Puedes pedirlo hasta 12 horas después de la partida.",
+  "replayAnalysis.request.interrupted": "El análisis se interrumpió.",
+  "replayAnalysis.request.jobInProgress": "Se está analizando otra de tus partidas. Espera a que termine.",
+  "replayAnalysis.request.queued": "Esperando un servidor libre. Puedes cerrar la repetición y volver más tarde.",
+  "replayAnalysis.request.queueFull": "Hay demasiadas partidas en espera. Inténtalo de nuevo en unos minutos.",
+  "replayAnalysis.request.retry": "Reintentar",
+  "replayAnalysis.request.rulesChanged":
+    "El juego se actualizó después de esta partida, así que el bot ya no puede repetirla.",
+  "replayAnalysis.request.running": "Evaluando tus elecciones: {rated} de {total}",
+  "replayAnalysis.request.start": "Analizar mis elecciones",
+  "replayAnalysis.request.timedOut": "El servidor estaba demasiado ocupado para terminar el análisis.",
+  "replayAnalysis.request.unreadable": "El bot no pudo repetir esta partida.",
+  "replayAnalysis.unavailable":
+    "Esta partida no tiene evaluación de decisiones. Puedes pedirla en tus propias partidas hasta 12 horas después de que terminen.",
 } as const;

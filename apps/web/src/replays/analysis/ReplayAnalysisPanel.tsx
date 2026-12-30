@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Cpu, Hand, Layers, LayoutGrid, Shield, Trash2, Zap, type LucideIcon } from "lucide-react";
 import type { MatchReplay } from "@aegis/shared/replays";
 import { ReplayDecisionQuality } from "@aegis/shared/replays/analysis/ReplayDecisionQuality";
+import { ReplayAnalysisStatus } from "@aegis/shared/replays/analysis/ReplayAnalysisStatus";
 import type { Seat } from "@aegis/shared/schema/enums";
 import { Icons } from "@/design/icons";
 import { Button } from "@/design/primitives";
@@ -14,7 +15,9 @@ import { ReplayDecisionList } from "@/replays/analysis/ReplayDecisionList";
 import { ReplayAdvantageGraph } from "@/replays/analysis/ReplayAdvantageGraph";
 import { ReplayAdvantageSource } from "@/replays/analysis/ReplayAdvantageSource";
 import { ReplayDecisionQualityTip } from "@/replays/analysis/ReplayDecisionQualityTip";
-import { useExperimentalReplayRatings } from "@/replays/analysis/useExperimentalReplayRatings";
+import { applyReplayAnalysis } from "@/replays/analysis/applyReplayAnalysis";
+import { ReplayAnalysisRequest } from "@/replays/analysis/ReplayAnalysisRequest";
+import { useReplayAnalysis } from "@/replays/analysis/useReplayAnalysis";
 import { HelpTip } from "@/design/HelpTip";
 import { ReplayPlayersTab } from "@/replays/analysis/ReplayPlayersTab";
 import { getReplayAccuracy } from "@/replays/analysis/getReplayAccuracy";
@@ -82,8 +85,18 @@ function getEndReason(replay: MatchReplay): GameOverReason | undefined {
   return event.reason;
 }
 
-export function ReplayAnalysisPanel({ replay, index, onJump, onSeek, onClose }: Props) {
+export function ReplayAnalysisPanel({ replay: recorded, index, onJump, onSeek, onClose }: Props) {
   const { t } = useTranslation();
+  const request = useReplayAnalysis({ matchId: recorded.id, enabled: recorded.decisions === undefined });
+  const result = request.report?.result;
+  const replay = useMemo(
+    () => (result === undefined ? recorded : applyReplayAnalysis({ replay: recorded, result })),
+    [recorded, result],
+  );
+  const isWaitingForRatings =
+    replay.decisions === undefined &&
+    request.report !== undefined &&
+    request.report.status !== ReplayAnalysisStatus.UNAVAILABLE.value;
   const [tab, setTab] = useState<ReplayAnalysisTab>(ReplayAnalysisTab.SUMMARY.value);
   const panel = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -95,7 +108,6 @@ export function ReplayAnalysisPanel({ replay, index, onJump, onSeek, onClose }: 
     panel.current?.querySelector('[aria-current="step"]')?.scrollIntoView({ block: "nearest" });
   }, [index, tab]);
   const analysis = useMemo(() => buildReplayAnalysis({ replay }), [replay]);
-  const [ratings, setRatings] = useExperimentalReplayRatings();
   const worstQualities = useMemo(() => findWorstQualities(replay), [replay]);
   const source = Object.values(ReplayAdvantageSource).find((entry) => entry.value === analysis.source)!;
   const formatSwing = (swing: number) =>
@@ -116,14 +128,26 @@ export function ReplayAnalysisPanel({ replay, index, onJump, onSeek, onClose }: 
             : t("replayAnalysis.result", { name: replay.players[replay.winnerSeat]!, turn: lastTurn })}{" "}
           {reason === undefined ? null : t(REASON_KEYS[reason], { name: loser })}
         </p>
-        <ReplayAdvantageGraph
-          replay={replay}
-          analysis={analysis}
-          index={index}
-          ratings={ratings}
-          onSeek={onSeek}
-          onJump={onJump}
-        />
+        {accuracies.some(Boolean) ? (
+          <>
+            <h4>{t("replayAnalysis.accuracy")}</h4>
+            <ul className="replay-analysis__accuracy">
+              {SEATS.map((seat) => {
+                const accuracy = accuracies[seat];
+                return accuracy === undefined ? null : (
+                  <li key={seat} data-seat={seat}>
+                    <span className="replay-analysis__seat-dot" aria-hidden="true" />
+                    <span>{replay.players[seat]}</span>
+                    <strong>{accuracy.accuracy}%</strong>
+                    <small>{t("replayAnalysis.accuracyRated", { count: accuracy.rated })}</small>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="replay-analysis__hint">{t("replayAnalysis.accuracyHelp")}</p>
+          </>
+        ) : null}
+        <ReplayAdvantageGraph replay={replay} analysis={analysis} index={index} onSeek={onSeek} onJump={onJump} />
         <h4>{t("replayAnalysis.keyMoments")}</h4>
         {analysis.keyMoments.length === 0 ? (
           <p className="replay-analysis__hint">{t("replayAnalysis.noKeyMoments")}</p>
@@ -156,31 +180,6 @@ export function ReplayAnalysisPanel({ replay, index, onJump, onSeek, onClose }: 
           </ol>
         )}
         <p className="replay-analysis__hint">{t(source.help)}</p>
-        {ratings && accuracies.some(Boolean) ? (
-          <>
-            <h4>{t("replayAnalysis.accuracy")}</h4>
-            <ul className="replay-analysis__accuracy">
-              {SEATS.map((seat) => {
-                const accuracy = accuracies[seat];
-                return (
-                  <li key={seat} data-seat={seat}>
-                    <span className="replay-analysis__seat-dot" aria-hidden="true" />
-                    <span>{replay.players[seat]}</span>
-                    {accuracy === undefined ? (
-                      <small>{t("replayAnalysis.accuracyNone")}</small>
-                    ) : (
-                      <>
-                        <strong>{accuracy.accuracy}%</strong>
-                        <small>{t("replayAnalysis.accuracyRated", { count: accuracy.rated })}</small>
-                      </>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-            <p className="replay-analysis__hint">{t("replayAnalysis.accuracyHelp")}</p>
-          </>
-        ) : null}
       </section>
     );
   }
@@ -244,7 +243,7 @@ export function ReplayAnalysisPanel({ replay, index, onJump, onSeek, onClose }: 
                   <th scope="row" className="replay-analysis__player" data-active={turn.seat === seat || undefined}>
                     <span className="replay-analysis__seat-dot" aria-hidden="true" />
                     <span>{replay.players[seat]}</span>
-                    {ratings && worstQualities.has(`${turn.turn}:${seat}`) ? (
+                    {worstQualities.has(`${turn.turn}:${seat}`) ? (
                       <ReplayDecisionQualityTip quality={worstQualities.get(`${turn.turn}:${seat}`)!} />
                     ) : null}
                   </th>
@@ -285,17 +284,12 @@ export function ReplayAnalysisPanel({ replay, index, onJump, onSeek, onClose }: 
           </button>
         ))}
       </div>
+      <ReplayAnalysisRequest analysis={request} />
       <div id="replay-analysis-tabpanel" role="tabpanel" aria-labelledby={`replay-analysis-tab-${tab}`}>
         {tab === ReplayAnalysisTab.SUMMARY.value ? renderSummary() : null}
         {tab === ReplayAnalysisTab.TIMELINE.value ? renderTimeline() : null}
-        {tab === ReplayAnalysisTab.DECISIONS.value ? (
-          <ReplayDecisionList
-            replay={replay}
-            index={index}
-            ratings={ratings}
-            onRatingsChange={setRatings}
-            onSeek={onSeek}
-          />
+        {tab === ReplayAnalysisTab.DECISIONS.value && !isWaitingForRatings ? (
+          <ReplayDecisionList replay={replay} index={index} onSeek={onSeek} />
         ) : null}
         {tab === ReplayAnalysisTab.PLAYERS.value ? <ReplayPlayersTab replay={replay} onSeek={onSeek} /> : null}
       </div>

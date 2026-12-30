@@ -7,7 +7,6 @@ import type { ReplayDecisionOption, ReplayDecisionPoint } from "@aegis/shared/re
 import { cardName } from "@/design/theme";
 import { useTranslation } from "@/i18n/useTranslation";
 import type { Translate } from "@/i18n/translationTypes";
-import { Switch } from "@/design/primitives";
 import { getReplayDecisionOptionLabel } from "@/replays/analysis/getReplayDecisionOptionLabel";
 import { ReplayDecisionQualityTip } from "@/replays/analysis/ReplayDecisionQualityTip";
 import { ReplayDecisionWhyTip } from "@/replays/analysis/ReplayDecisionWhyTip";
@@ -15,8 +14,6 @@ import { ReplayDecisionWhyTip } from "@/replays/analysis/ReplayDecisionWhyTip";
 type Props = {
   replay: MatchReplay;
   index: number;
-  ratings: boolean;
-  onRatingsChange: (enabled: boolean) => void;
   onSeek: (index: number) => void;
 };
 
@@ -63,7 +60,7 @@ function getVerdictText({ decision, t }: { decision: ReplayDecisionPoint; t: Tra
   });
 }
 
-export function ReplayDecisionList({ replay, index, ratings, onRatingsChange, onSeek }: Props) {
+export function ReplayDecisionList({ replay, index, onSeek }: Props) {
   const { t } = useTranslation();
   const [revealed, setRevealed] = useState<ReadonlySet<number>>(new Set());
   const turn = replay.frames[index]?.state.turnCount ?? 0;
@@ -75,16 +72,6 @@ export function ReplayDecisionList({ replay, index, ratings, onRatingsChange, on
   return (
     <section className="replay-analysis__section" aria-labelledby="replay-analysis-decisions">
       <h3 id="replay-analysis-decisions">{t("replayAnalysis.decisionsFor", { turn })}</h3>
-      {replay.decisions.some((decision) => decision.quality !== undefined) ? (
-        <div className="replay-analysis__experimental">
-          <Switch
-            checked={ratings}
-            label={t("replayAnalysis.experimental")}
-            description={t("replayAnalysis.experimentalHelp")}
-            onChange={onRatingsChange}
-          />
-        </div>
-      ) : null}
       {decisions.length === 0 ? <p className="replay-analysis__hint">{t("replayAnalysis.noDecisions")}</p> : null}
       <ol className="replay-analysis__decisions">
         {decisions.map((decision) => {
@@ -130,7 +117,7 @@ export function ReplayDecisionList({ replay, index, ratings, onRatingsChange, on
                   ))
                 )}
               </ul>
-              {decision.quality === undefined || !ratings ? null : (
+              {decision.quality === undefined ? null : (
                 <div className="replay-analysis__verdict">
                   <ReplayDecisionQualityTip quality={decision.quality} />
                   <span>{getVerdictText({ decision, t })}</span>

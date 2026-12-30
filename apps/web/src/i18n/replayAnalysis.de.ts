@@ -33,8 +33,6 @@ export const replayAnalysisDe: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.stat.deck": "Deck",
   "replayAnalysis.timelineHelp":
     "Werte am Ende jedes Zugs. Die Zahl unter dem Zug ist seine Wendung, in der Farbe des Spielers, dem sie half. Hervorgehobene Züge sind Wendepunkte. Wählen Sie einen Zug, um dorthin zu springen.",
-  "replayAnalysis.unavailable":
-    "Diese Replay-Datei enthält keine Entscheidungsdaten. Exportieren Sie sie aus dem Match-Protokoll, um die Optionen jeder Entscheidung zu sehen.",
   "replayAnalysis.decisionsFor": "Entscheidungen in Zug {turn}",
   "replayAnalysis.noDecisions": "Keine Entscheidungen in diesem Zug.",
   "replayAnalysis.decisionAt": "Aktion {action}",
@@ -70,7 +68,6 @@ export const replayAnalysisDe: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.accuracy": "Entscheidungsgenauigkeit (Bot-Schätzung)",
   "replayAnalysis.accuracyHelp":
     "Die Genauigkeit vergleicht jede geprüfte Wahl in der Hauptphase mit der besten Option, die der Bot gefunden hat. Sie stammt aus kurzen Bot-Simulationen und ist nur ein grober Anhaltspunkt.",
-  "replayAnalysis.accuracyNone": "Keine bewerteten Entscheidungen",
   "replayAnalysis.accuracyRated": "Bewertete Entscheidungen: {count}",
   "replayAnalysis.bestOption": "Beste Option des Bots",
   "replayAnalysis.graph.action": "Aktion {action}",
@@ -112,9 +109,6 @@ export const replayAnalysisDe: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.tab.players": "Spieler",
   "replayAnalysis.topPick": "Entspricht der besten Bot-Option",
   "replayAnalysis.valueHelp": "Bot-Schätzung der Siegchance nach dieser Option",
-  "replayAnalysis.experimental": "Experimentell: Entscheidungen bewerten",
-  "replayAnalysis.experimentalHelp":
-    "Zeigt die Bewertungen des Bots für Entscheidungen in der Hauptphase. Es sind Schätzungen, die falsch sein können.",
   "replayAnalysis.factor.attack": "Angriffsdruck",
   "replayAnalysis.factor.board": "Spielfeld",
   "replayAnalysis.factor.deck": "Deck",
@@ -179,4 +173,30 @@ export const replayAnalysisDe: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.why.stronger": "{factor} schneidet in der Bot-Schätzung besser ab.",
   "replayAnalysis.why.title": "Warum der Bot so bewertet",
   "replayAnalysis.why.weaker": "{factor} schneidet in der Bot-Schätzung schlechter ab.",
+  "replayAnalysis.quality.brilliant": "Brillant (Bot-Schätzung)",
+  "replayAnalysis.quality.great": "Großartig (Bot-Schätzung)",
+  "replayAnalysis.qualityHelp.brilliant":
+    "Eine großartige Wahl, die der Bot auf den ersten Blick hinter mindestens zwei andere Optionen gesetzt hatte.",
+  "replayAnalysis.qualityHelp.great":
+    "Die gewählte Option war mit großem Abstand die beste des Bots: Die nächstbeste lag mindestens 20 Siegchance-Punkte darunter.",
+  "replayAnalysis.request.dailyLimit":
+    "Sie haben das Tageslimit für Analysen erreicht. Versuchen Sie es morgen erneut.",
+  "replayAnalysis.request.failed": "Die Anfrage ist fehlgeschlagen. Versuchen Sie es erneut.",
+  "replayAnalysis.request.help":
+    "Der Bot kann dieses Match nachspielen und Ihre Entscheidungen in der Hauptphase bewerten. Das kann mehrere Minuten dauern. Sie können es bis zu 12 Stunden nach dem Match anfordern.",
+  "replayAnalysis.request.interrupted": "Die Analyse wurde unterbrochen.",
+  "replayAnalysis.request.jobInProgress":
+    "Ein anderes Match von Ihnen wird gerade analysiert. Warten Sie, bis es fertig ist.",
+  "replayAnalysis.request.queued":
+    "Warten auf einen freien Server. Sie können das Replay schließen und später wiederkommen.",
+  "replayAnalysis.request.queueFull": "Es warten zu viele Matches. Versuchen Sie es in ein paar Minuten erneut.",
+  "replayAnalysis.request.retry": "Erneut versuchen",
+  "replayAnalysis.request.rulesChanged":
+    "Das Spiel wurde nach diesem Match aktualisiert, daher kann der Bot es nicht mehr nachspielen.",
+  "replayAnalysis.request.running": "Ihre Entscheidungen werden bewertet: {rated} von {total}",
+  "replayAnalysis.request.start": "Meine Entscheidungen analysieren",
+  "replayAnalysis.request.timedOut": "Der Server war zu ausgelastet, um die Analyse abzuschließen.",
+  "replayAnalysis.request.unreadable": "Der Bot konnte dieses Match nicht nachspielen.",
+  "replayAnalysis.unavailable":
+    "Für dieses Match gibt es keine Bewertungen. Sie können sie für eigene Matches bis zu 12 Stunden nach dem Ende anfordern.",
 } as const;

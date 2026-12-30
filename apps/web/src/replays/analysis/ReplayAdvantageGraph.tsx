@@ -17,7 +17,6 @@ type Props = {
   replay: MatchReplay;
   analysis: ReplayAnalysis;
   index: number;
-  ratings: boolean;
   onSeek: (index: number) => void;
   onJump: (index: number) => void;
 };
@@ -29,6 +28,8 @@ const HEIGHT = 100;
 const CLUSTER_DISTANCE = 0.05;
 const QUALITY_ORDER = Object.values(ReplayDecisionQuality).map((entry) => entry.value);
 const FLAGGED_QUALITIES = new Set<string>([
+  ReplayDecisionQuality.BRILLIANT.value,
+  ReplayDecisionQuality.GREAT.value,
   ReplayDecisionQuality.INACCURACY.value,
   ReplayDecisionQuality.MISTAKE.value,
   ReplayDecisionQuality.BLUNDER.value,
@@ -64,7 +65,7 @@ function getChance({ value, players, t }: { value: number; players: readonly str
   });
 }
 
-export function ReplayAdvantageGraph({ replay, analysis, index, ratings, onSeek, onJump }: Props) {
+export function ReplayAdvantageGraph({ replay, analysis, index, onSeek, onJump }: Props) {
   const { t } = useTranslation();
   const graphId = useId();
   const surface = useRef<HTMLDivElement>(null);
@@ -82,14 +83,12 @@ export function ReplayAdvantageGraph({ replay, analysis, index, ratings, onSeek,
   );
   const line = frames.map((frame) => `${x(frame).toFixed(1)},${y(analysis.series[frame]!).toFixed(1)}`).join(" ");
   const area = `0,${HEIGHT / 2} ${line} ${WIDTH},${HEIGHT / 2}`;
-  const clusters = ratings
-    ? clusterDecisions({
-        decisions: (replay.decisions ?? []).filter(
-          (decision) => decision.quality !== undefined && FLAGGED_QUALITIES.has(decision.quality),
-        ),
-        last,
-      })
-    : [];
+  const clusters = clusterDecisions({
+    decisions: (replay.decisions ?? []).filter(
+      (decision) => decision.quality !== undefined && FLAGGED_QUALITIES.has(decision.quality),
+    ),
+    last,
+  });
   const source = Object.values(ReplayAdvantageSource).find((entry) => entry.value === analysis.source)!;
   const shown = hoverIndex ?? index;
   const shownTurn = analysis.turns.filter((turn) => turn.startIndex <= shown).at(-1);

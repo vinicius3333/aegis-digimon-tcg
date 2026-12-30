@@ -762,10 +762,10 @@ it("says when a replay file carries no decision data", () => {
   );
   fireEvent.click(screen.getByRole("button", { name: "Show analysis" }));
   fireEvent.click(screen.getByRole("tab", { name: "Decisions" }));
-  expect(screen.getByText(/This replay file has no decision data/)).toBeTruthy();
+  expect(screen.getByText(/This match has no decision ratings/)).toBeTruthy();
 });
 
-it("keeps experimental ratings off by default and explains a rating as a bot estimate when turned on", () => {
+it("explains a rating carried by the replay file as a bot estimate", () => {
   Object.defineProperty(HTMLElement.prototype, "getAnimations", { configurable: true, value: () => [] });
   Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: vi.fn<() => void>() });
   vi.stubGlobal(
@@ -776,7 +776,6 @@ it("keeps experimental ratings off by default and explains a rating as a bot est
       disconnect() {}
     },
   );
-  localStorage.removeItem("aegis:replayExperimentalRatings");
   const decisions: MatchReplay["decisions"] = [
     {
       frameIndex: 0,
@@ -818,11 +817,8 @@ it("keeps experimental ratings off by default and explains a rating as a bot est
   );
   fireEvent.click(screen.getByRole("button", { name: "Show analysis" }));
   expect(screen.getByText("Win chance (bot estimate)")).toBeTruthy();
-  expect(screen.queryByText("Decision accuracy (bot estimate)")).toBeNull();
   fireEvent.click(screen.getByRole("tab", { name: "Decisions" }));
-  expect(screen.queryByRole("button", { name: "Blunder (bot estimate)" })).toBeNull();
   expect(screen.queryByText("62%")).toBeNull();
-  fireEvent.click(screen.getByRole("switch", { name: /Experimental: rate decisions/ }));
   expect(screen.getByRole("button", { name: "Blunder (bot estimate)" })).toBeTruthy();
   expect(screen.getByText("Lost about 42 win-chance points (±9) against the bot's top pick")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Why the bot rates it this way" }));
@@ -837,5 +833,4 @@ it("keeps experimental ratings off by default and explains a rating as a bot est
   fireEvent.click(screen.getByRole("tab", { name: "Players" }));
   expect(screen.getByRole("columnheader", { name: "Player 0" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Attacks declared" })).toBeTruthy();
-  localStorage.removeItem("aegis:replayExperimentalRatings");
 });
