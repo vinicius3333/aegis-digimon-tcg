@@ -30,7 +30,7 @@ const STATEMENTS = [
 ];
 
 export const careerPlayers: Migration = {
-  id: "093-career-players",
+  id: "094-career-players",
   up: async (db) => {
     for (const statement of STATEMENTS) {
       await db.query(statement);
