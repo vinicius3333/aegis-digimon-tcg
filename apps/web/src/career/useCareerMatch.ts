@@ -20,7 +20,10 @@ function parseCareerMatch(value: unknown): CareerMatch | undefined {
   if (!isRecord(value) || typeof value.deckId !== "string" || !value.deckId) {
     return undefined;
   }
-  const { deckId, foeId, leagueGame } = value;
+  const { deckId, foeId, leagueGame, isFriendGame } = value;
+  if (isFriendGame === true) {
+    return foeId === undefined && leagueGame === undefined ? { deckId, isFriendGame } : undefined;
+  }
   if (leagueGame === undefined) {
     const rival = findCareerFoe(foeId);
     return rival ? { deckId, foeId: rival.foe.id } : undefined;

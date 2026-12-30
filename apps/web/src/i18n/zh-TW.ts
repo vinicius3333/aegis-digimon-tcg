@@ -27,6 +27,8 @@ import { publicReplaysZhTW } from "@/i18n/publicReplays.zh-TW";
 import { replayAnnotationsZhTW } from "@/i18n/replayAnnotations.zh-TW";
 import { packOpeningZhTW } from "@/i18n/packOpening.zh-TW";
 import { careerZhTW } from "@/i18n/career.zh-TW";
+import { careerFriendsZhTW } from "@/i18n/careerFriends.zh-TW";
+import { careerPlayersZhTW } from "@/i18n/careerPlayers.zh-TW";
 import { achievementsZhTw } from "@/i18n/achievements.zh-TW";
 import { publicProfileZhTw } from "@/i18n/publicProfile.zh-TW";
 import { rankedZhTw } from "@/i18n/ranked.zh-TW";
@@ -1298,14 +1300,14 @@ const interfaceMessages = {
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
   "settings.musicTrackBolero": "Boléro",
-  "settings.musicTrackRandom": "隨機",
-  "settings.musicTrackEdits": "已調整音量；過渡更柔和。",
   "settings.musicTrackBoleroPiano": "Boléro（鋼琴）",
   "settings.musicTrackBoleroOrchestra": "Boléro（管弦樂）",
-  "settings.volume": "音量",
-  "settings.community": "社群",
+  "settings.musicTrackRandom": "隨機",
+  "settings.musicTrackEdits": "已調整音量；過渡更柔和。",
   "settings.musicTrackExcerpt": "節錄",
   "settings.musicTrackCareerNote": "所選曲目會在生涯對戰中播放。對戰之外仍播放鋼琴曲。",
+  "settings.volume": "音量",
+  "settings.community": "社群",
   "settings.communityDesc": "在我們的 Discord 伺服器上取得新聞、尋找對手、討論卡組。",
   "settings.joinDiscord": "加入 Discord",
   "settings.language": "語言",
@@ -3273,6 +3275,8 @@ const interfaceMessages = {
   ...replayAnnotationsZhTW,
   ...packOpeningZhTW,
   ...careerZhTW,
+  ...careerFriendsZhTW,
+  ...careerPlayersZhTW,
   ...tournamentCircuitsZhTW,
   ...tournamentOfficialRequestZhTW,
   ...matchQueueZhTW,

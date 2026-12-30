@@ -9,6 +9,13 @@ import { Badge } from "@/design/primitives";
 import { formatTournamentDateTime } from "@/tournaments/formatTournamentDateTime";
 import { useTranslation } from "@/i18n/useTranslation";
 
+const friendNoticeKeys = {
+  friend_request: "friends.notification.friend_request",
+  friend_accepted: "friends.notification.friend_accepted",
+  career_trade_offered: "careerFriends.notification.offered",
+  career_trade_accepted: "careerFriends.notification.accepted",
+} as const satisfies Partial<Record<AccountNotification["kind"], TranslationKey>>;
+
 type NotificationItemParams = { notification: AccountNotification; onSelect: () => void };
 
 export function NotificationItem({ notification, onSelect }: NotificationItemParams) {
@@ -129,14 +136,19 @@ export function NotificationItem({ notification, onSelect }: NotificationItemPar
       </button>
     );
   }
-  if (notification.kind === "friend_request" || notification.kind === "friend_accepted") {
+  if (
+    notification.kind === "friend_request" ||
+    notification.kind === "friend_accepted" ||
+    notification.kind === "career_trade_offered" ||
+    notification.kind === "career_trade_accepted"
+  ) {
     return (
       <button className="aegis-notifications__item" data-unread={unread || undefined} onClick={onSelect}>
         <span className="aegis-notifications__dot" aria-hidden="true" />
         <span className="aegis-notifications__copy">
           <span className="aegis-notifications__headline">
             {unread ? <span className="aegis-sr-only">{t("notifications.unread")} </span> : null}
-            {t(`friends.notification.${notification.kind}`, { name: notification.payload.displayName })}
+            {t(friendNoticeKeys[notification.kind], { name: notification.payload.displayName })}
           </span>
           {when}
         </span>

@@ -27,6 +27,8 @@ import { publicReplaysFr } from "@/i18n/publicReplays.fr";
 import { replayAnnotationsFr } from "@/i18n/replayAnnotations.fr";
 import { packOpeningFr } from "@/i18n/packOpening.fr";
 import { careerFr } from "@/i18n/career.fr";
+import { careerFriendsFr } from "@/i18n/careerFriends.fr";
+import { careerPlayersFr } from "@/i18n/careerPlayers.fr";
 import { achievementsFr } from "@/i18n/achievements.fr";
 import { publicProfileFr } from "@/i18n/publicProfile.fr";
 import { rankedFr } from "@/i18n/ranked.fr";
@@ -1378,15 +1380,15 @@ const interfaceMessages = {
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
   "settings.musicTrackBolero": "Boléro",
-  "settings.musicTrackRandom": "Aléatoire",
-  "settings.musicTrackEdits": "Volume ajusté ; les transitions sont adoucies.",
   "settings.musicTrackBoleroPiano": "Boléro (piano)",
   "settings.musicTrackBoleroOrchestra": "Boléro (orchestre)",
-  "settings.volume": "Volume",
-  "settings.community": "Communauté",
+  "settings.musicTrackRandom": "Aléatoire",
+  "settings.musicTrackEdits": "Volume ajusté ; les transitions sont adoucies.",
   "settings.musicTrackExcerpt": "Extrait",
   "settings.musicTrackCareerNote":
     "La piste choisie est jouée pendant les combats du mode Carrière. En dehors, le piano reste.",
+  "settings.volume": "Volume",
+  "settings.community": "Communauté",
   "settings.communityDesc":
     "Actualités, recherche d'adversaires et discussions sur les decks sur notre serveur Discord.",
   "settings.joinDiscord": "Rejoindre Discord",
@@ -3472,6 +3474,8 @@ const interfaceMessages = {
   ...replayAnnotationsFr,
   ...packOpeningFr,
   ...careerFr,
+  ...careerFriendsFr,
+  ...careerPlayersFr,
   ...tournamentCircuitsFr,
   ...tournamentOfficialRequestFr,
   ...matchQueueFr,

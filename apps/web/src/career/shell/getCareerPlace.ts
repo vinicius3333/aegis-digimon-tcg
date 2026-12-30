@@ -52,6 +52,8 @@ export function getCareerPlace({ route, origin, openingScope, state, t }: Params
       return { title: t("career.home.lab"), back: home };
     case CareerSection.ARENA.value:
       return { title: t("career.service.arena"), back: home };
+    case CareerSection.FRIENDS.value:
+      return { title: t("careerFriends.title"), back: home };
     case CareerSection.JOURNEY.value:
       return { title: t("career.tab.journey"), back: home };
     case CareerSection.FIGHT.value: {

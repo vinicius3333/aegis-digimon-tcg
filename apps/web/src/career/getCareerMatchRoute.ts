@@ -5,10 +5,14 @@ import { CareerSection } from "@/career/CareerSection";
 type Params = { match: CareerMatch; matchLogId?: string; isDraw?: boolean };
 
 export function getCareerMatchRoute({ match, matchLogId, isDraw }: Params): CareerRoute {
-  if (!match.foeId) {
-    return { section: CareerSection.LEAGUE.value };
+  const { foeId, leagueGame, isFriendGame } = match;
+  if (foeId) {
+    return matchLogId && !isDraw
+      ? { section: CareerSection.RESULT.value, id: matchLogId }
+      : { section: CareerSection.FIGHT.value, id: foeId };
   }
-  return matchLogId && !isDraw
-    ? { section: CareerSection.RESULT.value, id: matchLogId }
-    : { section: CareerSection.FIGHT.value, id: match.foeId };
+  if (matchLogId && !leagueGame?.isPractice) {
+    return { section: CareerSection.RESULT.value, id: matchLogId };
+  }
+  return { section: isFriendGame ? CareerSection.FRIENDS.value : CareerSection.LEAGUE.value };
 }

@@ -2,7 +2,9 @@ import { createCareerBattleId } from "@aegis/shared/career/createCareerBattleId"
 import { findCareerFoe } from "@aegis/shared/career/findCareerFoe";
 import { CareerSection } from "@/career/CareerSection";
 import { getCareerAvatarColor } from "@/career/getCareerAvatarColor";
+import { getCareerMatchMusic } from "@/career/getCareerMatchMusic";
 import { getCareerMatchRoute } from "@/career/getCareerMatchRoute";
+import type { CareerFriendGame } from "@/career/friends/CareerFriendGame";
 import type { CareerLeagueGame } from "@/career/league/CareerLeagueGame";
 import { useCareerMatch } from "@/career/useCareerMatch";
 import type { PrivateSealedGameTicket } from "@aegis/shared/sealed/private/PrivateSealedContracts";
@@ -967,6 +969,19 @@ function LoadedAegisClient({
     setMatchNumber((current) => current + 1);
   };
 
+  const startCareerFriendGame = ({ deckId, roomCode: joinedCode, friend }: CareerFriendGame) => {
+    startMatch(joinedCode ? "private_guest" : "private_host", joinedCode);
+    setPrivateRoom(undefined);
+    setCareerMatch({ deckId, isFriendGame: true });
+    setChallengeTarget(friend);
+    setMatchNumber((current) => current + 1);
+  };
+
+  const openCareerRoom = (code: string) => {
+    setInvitedRoomCode(undefined);
+    navigate({ screen: "career", career: { section: CareerSection.FRIENDS.value, id: code } });
+  };
+
   const availableDecks = useMemo(() => {
     const selectable = selectableDecks({ personalDecks: decks, famousDecks });
     return borrowedDeck ? [borrowedDeck, ...selectable] : selectable;
@@ -1003,12 +1018,13 @@ function LoadedAegisClient({
     startMode === "careerLeague" ||
     tournamentGame ||
     privateSealedGame ||
+    careerMatch ||
     replayPractice
       ? GameMode.AUTOMATIC.value
       : gameMode;
   const effectiveGameMode = customMatch ? customGameMode : standardGameMode;
   const joinBestOf = startMode === "ranked" ? rankedBestOf : bestOf;
-  const hostsOfficialRoom = startMode === "private_host" && !customMatch;
+  const hostsOfficialRoom = startMode === "private_host" && !customMatch && !careerMatch;
   const joinOptions = useMemo<AegisJoinOptions>(
     () => ({
       ...(customMatch ? DEFAULT_TIMER_OPTIONS : timerOptions),
@@ -1113,6 +1129,10 @@ function LoadedAegisClient({
     },
     onAccept: (invite) => {
       setChallengeTarget(undefined);
+      if (invite.isCareer) {
+        openCareerRoom(invite.roomCode);
+        return;
+      }
       setInvitedRoomCode(undefined);
       startMatch("private_guest", invite.roomCode);
     },
@@ -1354,6 +1374,7 @@ function LoadedAegisClient({
                   onSignIn={() => navigateScreen("login")}
                   onFight={startCareerBattle}
                   onLeagueGame={startCareerLeagueGame}
+                  onFriendGame={startCareerFriendGame}
                 />
               )}
               {customPlayTarget && lockedFallback ? <ScreenFallback /> : null}
@@ -1437,6 +1458,7 @@ function LoadedAegisClient({
                     setInvitedRoomCode(undefined);
                     navigate(customCardsRoutes.play({ roomCode: code }));
                   }}
+                  onOpenCareerRoom={openCareerRoom}
                   onStartPrivateSealedGame={(ticket) => {
                     if (loadReconnectSession()?.roomId !== ticket.roomId) {
                       clearReconnectSession();
@@ -1761,6 +1783,7 @@ function LoadedAegisClient({
                   onLeaveForfeitsChange={setLeaveForfeitsMatch}
                   onStartLesson={startLesson}
                   onResumeMatch={account ? resumeMatchFromAnotherDevice : undefined}
+                  musicTheme={careerMatch ? getCareerMatchMusic(careerMatch) : undefined}
                   onContinue={
                     careerMatch
                       ? (result) =>
@@ -1784,6 +1807,7 @@ function LoadedAegisClient({
                   onExit={(next) => {
                     setSeriesGame(undefined);
                     if (careerMatch) {
+                      setChallengeTarget(undefined);
                       navigate({ screen: "career", career: getCareerMatchRoute({ match: careerMatch }) });
                       return;
                     }
@@ -1849,6 +1873,10 @@ function LoadedAegisClient({
                     setSeriesGame(undefined);
                     if (!customMatch) {
                       setGameMode(roomGameMode ?? GameMode.AUTOMATIC.value);
+                    }
+                    if (roomStartMode === "private_host") {
+                      navigate({ screen: "career", career: { section: CareerSection.FRIENDS.value } });
+                      return;
                     }
                     if (privateRoomCode && customMatch) {
                       navigate(

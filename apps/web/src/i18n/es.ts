@@ -27,6 +27,8 @@ import { publicReplaysEs } from "@/i18n/publicReplays.es";
 import { replayAnnotationsEs } from "@/i18n/replayAnnotations.es";
 import { packOpeningEs } from "@/i18n/packOpening.es";
 import { careerEs } from "@/i18n/career.es";
+import { careerFriendsEs } from "@/i18n/careerFriends.es";
+import { careerPlayersEs } from "@/i18n/careerPlayers.es";
 import { achievementsEs } from "@/i18n/achievements.es";
 import { publicProfileEs } from "@/i18n/publicProfile.es";
 import { rankedEs } from "@/i18n/ranked.es";
@@ -2523,15 +2525,15 @@ export const es: Record<keyof typeof en, string> = {
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
   "settings.musicTrackBolero": "Boléro",
-  "settings.musicTrackRandom": "Aleatoria",
-  "settings.musicTrackEdits": "Volumen ajustado; transiciones suavizadas.",
   "settings.musicTrackBoleroPiano": "Boléro (piano)",
   "settings.musicTrackBoleroOrchestra": "Boléro (orquesta)",
-  "overlay.showResult": "Ver resultado",
-  "overlay.reveal.hint": "Haz clic en una pila para ver sus cartas",
+  "settings.musicTrackRandom": "Aleatoria",
+  "settings.musicTrackEdits": "Volumen ajustado; transiciones suavizadas.",
   "settings.musicTrackExcerpt": "Fragmento",
   "settings.musicTrackCareerNote":
     "La pista que elijas suena en los combates de Carrera. Fuera de ellos sigue el piano.",
+  "overlay.showResult": "Ver resultado",
+  "overlay.reveal.hint": "Haz clic en una pila para ver sus cartas",
   "overlay.reveal.deck": "Deck de {name}",
   "overlay.reveal.yourDeck": "Tu deck",
   "overlay.reveal.eggDeck": "Deck de huevos de {name}",
@@ -2821,6 +2823,8 @@ export const es: Record<keyof typeof en, string> = {
   ...replayAnnotationsEs,
   ...packOpeningEs,
   ...careerEs,
+  ...careerFriendsEs,
+  ...careerPlayersEs,
   ...tournamentCircuitsEs,
   ...tournamentOfficialRequestEs,
   ...matchQueueEs,

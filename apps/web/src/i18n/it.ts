@@ -27,6 +27,8 @@ import { publicReplaysIt } from "@/i18n/publicReplays.it";
 import { replayAnnotationsIt } from "@/i18n/replayAnnotations.it";
 import { packOpeningIt } from "@/i18n/packOpening.it";
 import { careerIt } from "@/i18n/career.it";
+import { careerFriendsIt } from "@/i18n/careerFriends.it";
+import { careerPlayersIt } from "@/i18n/careerPlayers.it";
 import { achievementsIt } from "@/i18n/achievements.it";
 import { publicProfileIt } from "@/i18n/publicProfile.it";
 import { rankedIt } from "@/i18n/ranked.it";
@@ -1247,15 +1249,15 @@ const interfaceMessages = {
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
   "settings.musicTrackBolero": "Boléro",
-  "settings.musicTrackRandom": "Casuale",
-  "settings.musicTrackEdits": "Volume regolato; transizioni sfumate.",
   "settings.musicTrackBoleroPiano": "Boléro (pianoforte)",
   "settings.musicTrackBoleroOrchestra": "Boléro (orchestra)",
-  "settings.volume": "Volume",
-  "settings.community": "Community",
+  "settings.musicTrackRandom": "Casuale",
+  "settings.musicTrackEdits": "Volume regolato; transizioni sfumate.",
   "settings.musicTrackExcerpt": "Estratto",
   "settings.musicTrackCareerNote":
     "La traccia scelta suona nelle lotte della Carriera. Fuori dalle lotte resta il pianoforte.",
+  "settings.volume": "Volume",
+  "settings.community": "Community",
   "settings.communityDesc": "Notizie, ricerca di avversari e discussioni sui mazzi sul nostro server Discord.",
   "settings.joinDiscord": "Entra su Discord",
   "settings.language": "Lingua",
@@ -3152,6 +3154,8 @@ const interfaceMessages = {
   ...replayAnnotationsIt,
   ...packOpeningIt,
   ...careerIt,
+  ...careerFriendsIt,
+  ...careerPlayersIt,
   ...tournamentCircuitsIt,
   ...tournamentOfficialRequestIt,
   ...matchQueueIt,

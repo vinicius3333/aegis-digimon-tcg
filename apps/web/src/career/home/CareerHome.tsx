@@ -9,6 +9,7 @@ import { careerDeckPreference } from "@/career/careerDeckPreference";
 import type { CareerRoute } from "@/career/CareerRoute";
 import { CareerSection } from "@/career/CareerSection";
 import { CareerCityBackdrop } from "@/career/city/scene/CareerCityBackdrop";
+import { getCityStillPath } from "@/career/city/stills/getCityStillPath";
 import { findNextCareerFoe } from "@/career/findNextCareerFoe";
 import { CareerFeaturedCard } from "@/career/home/CareerFeaturedCard";
 import { getCareerRegionTilePath } from "@/career/getCareerRegionTilePath";
@@ -68,14 +69,7 @@ export function CareerHome({ profile, league, busy, onNavigate, onOpenMissions, 
       <CareerCityBackdrop victories={victories} />
       <div className="career-home__body">
         <div className="career-home__notes">
-          <CareerMissionStrip
-            profile={profile}
-            {...guard({
-              service: CareerService.MISSIONS,
-              title: t("career.service.missions"),
-              open: onOpenMissions,
-            })}
-          />
+          <CareerMissionStrip profile={profile} onClick={onOpenMissions} />
           {choice ? <CareerPendingChoice choice={choice} busy={busy} onChoose={onChooseCard} /> : null}
         </div>
         <CareerFeaturedCard deck={deck} owned={collection.cards} />
@@ -122,6 +116,12 @@ export function CareerHome({ profile, league, busy, onNavigate, onOpenMissions, 
               title: t("career.service.arena"),
               open: goTo(CareerSection.ARENA.value),
             })}
+          />
+          <CareerModeTile
+            picture="arena"
+            still={getCityStillPath({ name: "shop" })}
+            title={t("careerFriends.title")}
+            onClick={goTo(CareerSection.FRIENDS.value)}
           />
           <CareerHomeTile icon="decks" title={t("career.home.decks")} onClick={goTo(CareerSection.DECKS.value)} />
           <CareerHomeTile icon="shop" title={t("career.tab.shop")} onClick={goTo(CareerSection.SHOP.value)} />

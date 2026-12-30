@@ -27,6 +27,8 @@ import { publicReplaysDe } from "@/i18n/publicReplays.de";
 import { replayAnnotationsDe } from "@/i18n/replayAnnotations.de";
 import { packOpeningDe } from "@/i18n/packOpening.de";
 import { careerDe } from "@/i18n/career.de";
+import { careerFriendsDe } from "@/i18n/careerFriends.de";
+import { careerPlayersDe } from "@/i18n/careerPlayers.de";
 import { achievementsDe } from "@/i18n/achievements.de";
 import { publicProfileDe } from "@/i18n/publicProfile.de";
 import { rankedDe } from "@/i18n/ranked.de";
@@ -1382,15 +1384,15 @@ const interfaceMessages = {
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
   "settings.musicTrackBolero": "Boléro",
-  "settings.musicTrackRandom": "Zufällig",
-  "settings.musicTrackEdits": "Lautstärke angepasst; Übergänge geglättet.",
   "settings.musicTrackBoleroPiano": "Boléro (Klavier)",
   "settings.musicTrackBoleroOrchestra": "Boléro (Orchester)",
-  "settings.volume": "Lautstärke",
-  "settings.community": "Community",
+  "settings.musicTrackRandom": "Zufällig",
+  "settings.musicTrackEdits": "Lautstärke angepasst; Übergänge geglättet.",
   "settings.musicTrackExcerpt": "Ausschnitt",
   "settings.musicTrackCareerNote":
     "Der gewählte Titel läuft in den Karrierekämpfen. Außerhalb der Kämpfe bleibt das Klavier.",
+  "settings.volume": "Lautstärke",
+  "settings.community": "Community",
   "settings.communityDesc": "Neuigkeiten, Matchmaking und Deck-Diskussionen auf unserem Discord-Server.",
   "settings.joinDiscord": "Discord beitreten",
   "settings.language": "Sprache",
@@ -3484,6 +3486,8 @@ const interfaceMessages = {
   ...replayAnnotationsDe,
   ...packOpeningDe,
   ...careerDe,
+  ...careerFriendsDe,
+  ...careerPlayersDe,
   ...tournamentCircuitsDe,
   ...tournamentOfficialRequestDe,
   ...matchQueueDe,

@@ -65,6 +65,10 @@
   background: linear-gradient(112deg, #07406e, #0a5fa6);
 }
 
+.career-banner[data-draw]::after {
+  background: linear-gradient(112deg, #2c4058, #4d6684);
+}
+
 .career-banner > span::after {
   position: absolute;
   bottom: -10px;
@@ -120,6 +124,30 @@
 .career-result__line > .career-charm {
   max-width: 64px;
   height: 52px;
+}
+
+.career-result__match {
+  justify-content: space-between;
+}
+
+.career-result__match > p:first-child {
+  overflow-wrap: anywhere;
+}
+
+.career-result__match > p:last-child:not(:first-child) {
+  flex: none;
+}
+
+.career-result__match strong {
+  font: 700 22px / 1 var(--ds-font-display);
+}
+
+.career-result__unpaid {
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.35;
+  border-radius: var(--hud-radius-small);
+  background: var(--hud-inner);
 }
 
 .career-result__details {
@@ -409,6 +437,10 @@
 
   .career-result__commands > .career-button:last-child:not(:nth-child(2)) {
     grid-column: auto;
+  }
+
+  .career-result__commands > .career-button[data-main]:only-child {
+    grid-column: 1 / -1;
   }
 
   .career-rewards > li:only-child {

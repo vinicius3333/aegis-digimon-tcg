@@ -4,6 +4,7 @@ export const CareerSection = {
   JOURNEY: { name: "JOURNEY", value: "journey", path: "journey", hasDetail: true },
   FIGHT: { name: "FIGHT", value: "fight", path: "fight", hasDetail: true },
   ARENA: { name: "ARENA", value: "arena", path: "arena", hasDetail: false },
+  FRIENDS: { name: "FRIENDS", value: "friends", path: "friends", hasDetail: true },
   RESULT: { name: "RESULT", value: "result", path: "result", hasDetail: true },
   SHOP: { name: "SHOP", value: "shop", path: "shop", hasDetail: false },
   STARTER: { name: "STARTER", value: "starter", path: "starter", hasDetail: true },

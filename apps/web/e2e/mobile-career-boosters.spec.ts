@@ -35,6 +35,8 @@ for (const locale of ["en", "pt-BR"]) {
           choice: null,
           lastReward: null,
           mergedSeason: null,
+          lastMatch: null,
+          challenges: [],
         },
         league: { season: 1, week: 1, endsAt: Date.now() + 864e5, entry: null, standings: [] },
       };

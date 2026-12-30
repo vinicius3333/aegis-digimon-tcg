@@ -1,4 +1,5 @@
 import type { AccountNotification } from "@aegis/shared/feedback/types";
+import { CareerSection } from "@/career/CareerSection";
 import { findReplayCommentLink } from "@/replays/comments/findReplayCommentLink";
 import { pathForRoute } from "@/routes";
 
@@ -38,6 +39,10 @@ export function openNotification({ notification, onOpenFeedback }: OpenNotificat
   }
   if (notification.kind === "friend_request" || notification.kind === "friend_accepted") {
     window.location.assign("/friends");
+    return;
+  }
+  if (notification.kind === "career_trade_offered" || notification.kind === "career_trade_accepted") {
+    window.location.assign(pathForRoute({ screen: "career", career: { section: CareerSection.FRIENDS.value } }));
     return;
   }
   onOpenFeedback(notification.payload.feedbackId);

@@ -10,6 +10,13 @@ import type {
   CareerProgress,
   CareerState,
 } from "@aegis/shared/career/CareerContracts";
+import type { CareerChallenge } from "@aegis/shared/career/CareerChallenge";
+import type {
+  CareerTradeOffer,
+  CareerTradeOptions,
+  CareerTradeResult,
+  CareerTrades,
+} from "@aegis/shared/career/trades/CareerTradeContracts";
 import type { CareerScope } from "@aegis/shared/career/CareerScope";
 import type { CareerStarter } from "@aegis/shared/career/CareerStarter";
 import { request } from "@/account/client";
@@ -47,4 +54,12 @@ export const careerApi = {
     }),
   joinLeague: (choice: CareerLeagueJoin & { season: number }) => post("/league/join", choice),
   claimLeaguePacks: (order: CareerPackOrder & { season: number }) => post("/league/packs", order),
+  claimChallenge: (challenge: CareerChallenge, tier: number) => post("/challenges/claim", { challenge, tier }),
+  loadTrades: () => request<CareerTrades>("/career/trades"),
+  loadTradeOptions: (friendId: string) =>
+    request<CareerTradeOptions>(`/career/trades/friends/${encodeURIComponent(friendId)}`),
+  offerTrade: (offer: CareerTradeOffer) => post<CareerTradeResult>("/trades", offer),
+  acceptTrade: (id: string) => post<CareerTradeResult>(`/trades/${encodeURIComponent(id)}/accept`, {}),
+  declineTrade: (id: string) => post<CareerTradeResult>(`/trades/${encodeURIComponent(id)}/decline`, {}),
+  cancelTrade: (id: string) => post<CareerTradeResult>(`/trades/${encodeURIComponent(id)}/cancel`, {}),
 };

@@ -97,6 +97,16 @@ describe("community deck notifications", () => {
   });
 });
 
+describe("career trade notifications", () => {
+  it.each([
+    ["career_trade_offered", "Tai offered you a card trade."],
+    ["career_trade_accepted", "Tai accepted your card trade."],
+  ] as const)("names the friend of %s", (kind, text) => {
+    renderItem({ id: 7, kind, payload: { accountId: "tai", displayName: "Tai" }, createdAt, readAt: null });
+    expect(screen.getByRole("button").textContent).toContain(text);
+  });
+});
+
 describe("replay comment notifications", () => {
   it("tells a player who commented on their match and what they said", () => {
     renderItem({

@@ -27,6 +27,8 @@ import { publicReplaysEn } from "@/i18n/publicReplays.en";
 import { replayAnnotationsEn } from "@/i18n/replayAnnotations.en";
 import { packOpeningEn } from "@/i18n/packOpening.en";
 import { careerEn } from "@/i18n/career.en";
+import { careerFriendsEn } from "@/i18n/careerFriends.en";
+import { careerPlayersEn } from "@/i18n/careerPlayers.en";
 import { achievementsEn } from "@/i18n/achievements.en";
 import { publicProfileEn } from "@/i18n/publicProfile.en";
 import { rankedEn } from "@/i18n/ranked.en";
@@ -1076,14 +1078,14 @@ export const en = {
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
   "settings.musicTrackBolero": "Boléro",
-  "settings.musicTrackRandom": "Random",
-  "settings.musicTrackEdits": "Volume adjusted; transitions softened.",
   "settings.musicTrackBoleroPiano": "Boléro (piano)",
   "settings.musicTrackBoleroOrchestra": "Boléro (orchestra)",
-  "settings.volume": "Volume",
-  "settings.community": "Community",
+  "settings.musicTrackRandom": "Random",
+  "settings.musicTrackEdits": "Volume adjusted; transitions softened.",
   "settings.musicTrackExcerpt": "Excerpt",
   "settings.musicTrackCareerNote": "The track you pick plays in Career battles. Outside battles the piano stays.",
+  "settings.volume": "Volume",
+  "settings.community": "Community",
   "settings.communityDesc": "News, matchmaking and deck talk on our Discord server.",
   "settings.joinDiscord": "Join Discord",
   "settings.language": "Language",
@@ -2571,6 +2573,8 @@ export const en = {
   ...replayAnnotationsEn,
   ...packOpeningEn,
   ...careerEn,
+  ...careerFriendsEn,
+  ...careerPlayersEn,
   ...tournamentCircuitsEn,
   ...tournamentOfficialRequestEn,
   ...matchQueueEn,

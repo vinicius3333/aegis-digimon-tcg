@@ -20,6 +20,8 @@ import { CareerDecks } from "@/career/decks/CareerDecks";
 import { listCareerFormats } from "@/career/decks/listCareerFormats";
 import { CareerFight } from "@/career/fight/CareerFight";
 import { findNextCareerFoe } from "@/career/findNextCareerFoe";
+import type { CareerFriendGame } from "@/career/friends/CareerFriendGame";
+import { CareerFriends } from "@/career/friends/CareerFriends";
 import { CareerHome } from "@/career/home/CareerHome";
 import { CareerJourney } from "@/career/journey/CareerJourney";
 import { CareerLab } from "@/career/lab/CareerLab";
@@ -45,6 +47,7 @@ import { CareerStart } from "@/career/start/CareerStart";
 import { CareerStarterOpening } from "@/career/start/CareerStarterOpening";
 import { CareerWelcome } from "@/career/start/CareerWelcome";
 import { useCareer } from "@/career/useCareer";
+import { useCareerMusic } from "@/career/useCareerMusic";
 import type { DeckListing } from "@/game/decks";
 import { homeCareerRecord } from "@/home/homeCareerRecord";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -66,6 +69,7 @@ type Props = {
   onSignIn: () => void;
   onFight: (fight: { foeId: string; deckId: string }) => void;
   onLeagueGame: (game: CareerLeagueGame) => void;
+  onFriendGame: (game: CareerFriendGame) => void;
 };
 
 export function CareerScreen({
@@ -78,7 +82,9 @@ export function CareerScreen({
   onSignIn,
   onFight,
   onLeagueGame,
+  onFriendGame,
 }: Props) {
+  useCareerMusic();
   const { t } = useTranslation();
   const page = useRef<HTMLElement>(null);
   const leaveGuard = useRef<CareerLeaveGuard>(undefined);
@@ -219,6 +225,8 @@ export function CareerScreen({
         return <CareerLab {...shared} onNavigate={onNavigate} />;
       case CareerSection.ARENA.value:
         return <CareerArena profile={profile} onNavigate={onNavigate} />;
+      case CareerSection.FRIENDS.value:
+        return <CareerFriends key={id} code={id} {...shared} onNavigate={onNavigate} onFriendGame={onFriendGame} />;
       case CareerSection.FIGHT.value:
         return rival ? (
           <CareerFight key={rival.foe.id} {...rival} profile={profile} onNavigate={onNavigate} onFight={onFight} />
@@ -414,7 +422,13 @@ export function CareerScreen({
           </main>
         )}
         {isBoardOpen && savedProfile ? (
-          <CareerMissionBoard missions={savedProfile.missions} onClose={() => setIsBoardOpen(false)} />
+          <CareerMissionBoard
+            profile={savedProfile}
+            busy={busy}
+            run={run}
+            onNotice={showMessage}
+            onClose={() => setIsBoardOpen(false)}
+          />
         ) : null}
       </CareerShell>
     </CareerNoticeStage>

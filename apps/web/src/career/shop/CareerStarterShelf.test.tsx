@@ -16,6 +16,8 @@ const newcomer: CareerProfile = {
   missions: [],
   choice: null,
   mergedSeason: null,
+  lastMatch: null,
+  challenges: [],
   lastReward: null,
 };
 

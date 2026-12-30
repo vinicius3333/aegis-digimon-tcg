@@ -27,6 +27,8 @@ import { publicReplaysKo } from "@/i18n/publicReplays.ko";
 import { replayAnnotationsKo } from "@/i18n/replayAnnotations.ko";
 import { packOpeningKo } from "@/i18n/packOpening.ko";
 import { careerKo } from "@/i18n/career.ko";
+import { careerFriendsKo } from "@/i18n/careerFriends.ko";
+import { careerPlayersKo } from "@/i18n/careerPlayers.ko";
 import { achievementsKo } from "@/i18n/achievements.ko";
 import { publicProfileKo } from "@/i18n/publicProfile.ko";
 import { rankedKo } from "@/i18n/ranked.ko";
@@ -1335,14 +1337,14 @@ const interfaceMessages = {
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
   "settings.musicTrackBolero": "Boléro",
-  "settings.musicTrackRandom": "무작위",
-  "settings.musicTrackEdits": "볼륨을 조정하고 전환을 부드럽게 했습니다.",
   "settings.musicTrackBoleroPiano": "Boléro (피아노)",
   "settings.musicTrackBoleroOrchestra": "Boléro (오케스트라)",
-  "settings.volume": "볼륨",
-  "settings.community": "커뮤니티",
+  "settings.musicTrackRandom": "무작위",
+  "settings.musicTrackEdits": "볼륨을 조정하고 전환을 부드럽게 했습니다.",
   "settings.musicTrackExcerpt": "발췌",
   "settings.musicTrackCareerNote": "선택한 곡은 커리어 대전에서 재생됩니다. 대전이 아닐 때는 피아노가 재생됩니다.",
+  "settings.volume": "볼륨",
+  "settings.community": "커뮤니티",
   "settings.communityDesc": "Discord 서버에서 소식, 대전 상대 찾기, 덱 이야기를 나눕니다.",
   "settings.joinDiscord": "Discord 참가",
   "settings.language": "언어",
@@ -3356,6 +3358,8 @@ const interfaceMessages = {
   ...replayAnnotationsKo,
   ...packOpeningKo,
   ...careerKo,
+  ...careerFriendsKo,
+  ...careerPlayersKo,
   ...tournamentCircuitsKo,
   ...tournamentOfficialRequestKo,
   ...matchQueueKo,

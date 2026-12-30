@@ -27,6 +27,8 @@ import { publicReplaysJa } from "@/i18n/publicReplays.ja";
 import { replayAnnotationsJa } from "@/i18n/replayAnnotations.ja";
 import { packOpeningJa } from "@/i18n/packOpening.ja";
 import { careerJa } from "@/i18n/career.ja";
+import { careerFriendsJa } from "@/i18n/careerFriends.ja";
+import { careerPlayersJa } from "@/i18n/careerPlayers.ja";
 import { achievementsJa } from "@/i18n/achievements.ja";
 import { publicProfileJa } from "@/i18n/publicProfile.ja";
 import { rankedJa } from "@/i18n/ranked.ja";
@@ -1347,14 +1349,14 @@ const interfaceMessages = {
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
   "settings.musicTrackBolero": "Boléro",
-  "settings.musicTrackRandom": "ランダム",
-  "settings.musicTrackEdits": "音量を調整し、曲の切り替わりをなめらかにしました。",
   "settings.musicTrackBoleroPiano": "Boléro（ピアノ）",
   "settings.musicTrackBoleroOrchestra": "Boléro（オーケストラ）",
-  "settings.volume": "音量",
-  "settings.community": "コミュニティ",
+  "settings.musicTrackRandom": "ランダム",
+  "settings.musicTrackEdits": "音量を調整し、曲の切り替わりをなめらかにしました。",
   "settings.musicTrackExcerpt": "抜粋",
   "settings.musicTrackCareerNote": "選んだ曲はキャリアの対戦中に流れます。対戦以外の画面ではピアノが流れます。",
+  "settings.volume": "音量",
+  "settings.community": "コミュニティ",
   "settings.communityDesc": "Discordサーバーでニュース、対戦相手探し、デッキの話題。",
   "settings.joinDiscord": "Discordに参加",
   "settings.language": "言語",
@@ -3383,6 +3385,8 @@ const interfaceMessages = {
   ...replayAnnotationsJa,
   ...packOpeningJa,
   ...careerJa,
+  ...careerFriendsJa,
+  ...careerPlayersJa,
   ...tournamentCircuitsJa,
   ...tournamentOfficialRequestJa,
   ...matchQueueJa,

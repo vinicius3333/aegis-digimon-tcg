@@ -3,6 +3,7 @@ import { careerBackDimension } from "@aegis/shared/career/careerBackDimension";
 import { careerRegions } from "@aegis/shared/career/careerRegions";
 import { CareerStarter } from "@aegis/shared/career/CareerStarter";
 import { CareerScope } from "@aegis/shared/career/CareerScope";
+import type { CareerTrades } from "@aegis/shared/career/trades/CareerTradeContracts";
 import { getCareerStarterMain } from "@aegis/shared/career/getCareerStarterMain";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -10,6 +11,7 @@ import type { CareerRoute } from "@/career/CareerRoute";
 import { CareerScreen } from "@/career/CareerScreen";
 import { CareerSection } from "@/career/CareerSection";
 import { expandCareerCounts } from "@/career/deckView/expandCareerCounts";
+import type { CareerFriendGame } from "@/career/friends/CareerFriendGame";
 import type { CareerLeagueGame } from "@/career/league/CareerLeagueGame";
 import { motionPreference } from "@/design/motion/motionPreference";
 import { I18nProvider } from "@/i18n/I18nProvider";
@@ -26,7 +28,11 @@ const profile: CareerProfile = {
   choice: null,
   mergedSeason: null,
   lastReward: null,
+  lastMatch: null,
+  challenges: [],
 };
+
+const noTrades: CareerTrades = { friends: [], trades: [], tradesLeft: 5 };
 
 const state: CareerState = {
   profile,
@@ -66,13 +72,17 @@ type RenderParams = { route: CareerRoute; signedIn?: boolean; saved?: CareerStat
 function renderCareer({ route, signedIn = true, saved = state }: RenderParams) {
   vi.stubGlobal(
     "fetch",
-    vi.fn<() => Promise<Response>>(async () => new Response(JSON.stringify(saved), { status: 200 })),
+    vi.fn<(url: string) => Promise<Response>>(async (url) => {
+      const body = String(url).endsWith("/career/trades") ? noTrades : saved;
+      return new Response(JSON.stringify(body), { status: 200 });
+    }),
   );
   const onExit = vi.fn<() => void>();
   const onNavigate = vi.fn<(next: CareerRoute) => void>();
   const onSignIn = vi.fn<() => void>();
   const onFight = vi.fn<(fight: { foeId: string; deckId: string }) => void>();
   const onLeagueGame = vi.fn<(game: CareerLeagueGame) => void>();
+  const onFriendGame = vi.fn<(game: CareerFriendGame) => void>();
   render(
     <I18nProvider>
       <CareerScreen
@@ -85,10 +95,11 @@ function renderCareer({ route, signedIn = true, saved = state }: RenderParams) {
         onSignIn={onSignIn}
         onFight={onFight}
         onLeagueGame={onLeagueGame}
+        onFriendGame={onFriendGame}
       />
     </I18nProvider>,
   );
-  return { onExit, onNavigate, onSignIn, onFight, onLeagueGame };
+  return { onExit, onNavigate, onSignIn, onFight, onLeagueGame, onFriendGame };
 }
 
 afterEach(() => {
@@ -146,6 +157,7 @@ describe("the Career Mode HUD", () => {
     CareerSection.CARDS.value,
     CareerSection.DECKS.value,
     CareerSection.LEAGUE.value,
+    CareerSection.FRIENDS.value,
     CareerSection.ARENA.value,
     CareerSection.LAB.value,
   ])("goes home with the back arrow from %s", async (section) => {
@@ -189,6 +201,12 @@ describe("home", () => {
     expect(onNavigate).toHaveBeenCalledExactlyOnceWith({ section: CareerSection.FIGHT.value, id: "palmon" });
   });
 
+  it("opens the friends page as soon as the Career started", async () => {
+    const { onNavigate } = renderCareer({ route: { section: CareerSection.CITY.value } });
+    fireEvent.click(await screen.findByRole("button", { name: "Friends" }));
+    expect(onNavigate).toHaveBeenCalledExactlyOnceWith({ section: CareerSection.FRIENDS.value });
+  });
+
   it("opens the trail from the stage tab", async () => {
     const { onNavigate } = renderCareer({ route: { section: CareerSection.CITY.value } });
     fireEvent.click(await screen.findByRole("button", { name: /Native Forest/ }));
@@ -199,7 +217,6 @@ describe("home", () => {
     [/^Lab/, "Lab: beat Drimogemon (2-1)"],
     [/^Arena/, "Arena: beat Greymon (1-4)"],
     [/^Ranked/, "Beat every rival in Journey and Back Dimension (1/42). Bonus goals are optional."],
-    [/^Missions/, "Missions: beat Palmon (1-2)"],
   ])("tells who opens %s when the player taps it early", async (name, message) => {
     const { onNavigate } = renderCareer({ route: { section: CareerSection.CITY.value } });
     fireEvent.click(await screen.findByRole("button", { name }));

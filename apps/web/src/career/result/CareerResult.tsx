@@ -17,6 +17,7 @@ import { getCareerRegionScene } from "@/career/getCareerRegionScene";
 import { useTrailStageSize } from "@/career/journey/trail/useTrailStageSize";
 import { CareerCharm } from "@/career/portrait/CareerCharm";
 import { CareerCardPicker } from "@/career/result/CareerCardPicker";
+import { CareerMatchResult } from "@/career/result/CareerMatchResult";
 import { CareerNewsTiles } from "@/career/result/CareerNewsTiles";
 import { CareerRewardTiles } from "@/career/result/CareerRewardTiles";
 import { listCareerNews } from "@/career/result/listCareerNews";
@@ -51,7 +52,8 @@ export function CareerResult({ matchId, profile, busy, onReload, onNavigate, onC
   const { t } = useTranslation();
   const [attempts, setAttempts] = useState(0);
   const reward = profile.lastReward?.matchId === matchId ? profile.lastReward : undefined;
-  const isWaiting = !reward && attempts < RETRY_LIMIT;
+  const match = profile.lastMatch?.matchId === matchId ? profile.lastMatch : undefined;
+  const isWaiting = !reward && !match && attempts < RETRY_LIMIT;
 
   useEffect(() => {
     if (!isWaiting) {
@@ -73,6 +75,9 @@ export function CareerResult({ matchId, profile, busy, onReload, onNavigate, onC
         onChooseCard={onChooseCard}
       />
     );
+  }
+  if (match) {
+    return <CareerMatchResult match={match} onNavigate={onNavigate} />;
   }
   return (
     <CareerNotice still="stage-middle">

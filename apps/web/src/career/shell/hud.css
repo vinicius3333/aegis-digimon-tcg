@@ -1259,11 +1259,6 @@ svg.career-hud-icon {
   background: var(--hud-bar);
 }
 
-.career-window.career-missions {
-  display: grid;
-  gap: 10px;
-}
-
 .career-missions .career-dialog__header > .career-mission-track {
   margin-right: 6px;
 }
@@ -1343,7 +1338,10 @@ svg.career-hud-icon {
   background: linear-gradient(140deg, #76ffff, #23caff);
 }
 
-.career-missions > p {
+.career-missions__note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding: 0 8px;
   color: var(--hud-muted);
   font-size: 14px;

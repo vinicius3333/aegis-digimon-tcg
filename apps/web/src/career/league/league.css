@@ -435,6 +435,11 @@
   background: var(--hud-row);
 }
 
+.career-league-rules__reward > ul {
+  display: grid;
+  gap: 6px;
+}
+
 @container career (min-width: 901px) and (min-height: 501px) {
   .career-league .career-scene__body {
     align-items: safe center;

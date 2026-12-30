@@ -22,6 +22,8 @@ function renderResult(reward: Partial<CareerBattleReward>, victories: string[] =
     missions: [],
     choice: null,
     mergedSeason: null,
+    lastMatch: null,
+    challenges: [],
     lastReward: {
       matchId: "match",
       foeId: "agumon",

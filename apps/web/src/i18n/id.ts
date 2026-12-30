@@ -27,6 +27,8 @@ import { publicReplaysId } from "@/i18n/publicReplays.id";
 import { replayAnnotationsId } from "@/i18n/replayAnnotations.id";
 import { packOpeningId } from "@/i18n/packOpening.id";
 import { careerId } from "@/i18n/career.id";
+import { careerFriendsId } from "@/i18n/careerFriends.id";
+import { careerPlayersId } from "@/i18n/careerPlayers.id";
 import { achievementsId } from "@/i18n/achievements.id";
 import { publicProfileId } from "@/i18n/publicProfile.id";
 import { rankedId } from "@/i18n/ranked.id";
@@ -1351,15 +1353,15 @@ const interfaceMessages = {
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
   "settings.musicTrackBolero": "Boléro",
-  "settings.musicTrackRandom": "Acak",
-  "settings.musicTrackEdits": "Volume disesuaikan; transisi diperhalus.",
   "settings.musicTrackBoleroPiano": "Boléro (piano)",
   "settings.musicTrackBoleroOrchestra": "Boléro (orkestra)",
-  "settings.volume": "Volume",
-  "settings.community": "Komunitas",
+  "settings.musicTrackRandom": "Acak",
+  "settings.musicTrackEdits": "Volume disesuaikan; transisi diperhalus.",
   "settings.musicTrackExcerpt": "Cuplikan",
   "settings.musicTrackCareerNote":
     "Lagu pilihan Anda diputar dalam pertarungan Karier. Di luar pertarungan, piano tetap diputar.",
+  "settings.volume": "Volume",
+  "settings.community": "Komunitas",
   "settings.communityDesc": "Berita, cari lawan, dan diskusi deck di server Discord kami.",
   "settings.joinDiscord": "Gabung ke Discord",
   "settings.language": "Bahasa",
@@ -3416,6 +3418,8 @@ const interfaceMessages = {
   ...replayAnnotationsId,
   ...packOpeningId,
   ...careerId,
+  ...careerFriendsId,
+  ...careerPlayersId,
   ...tournamentCircuitsId,
   ...tournamentOfficialRequestId,
   ...matchQueueId,

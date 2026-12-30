@@ -620,6 +620,51 @@ it("preserves Unlimited and beta bot flags on the production and private paths",
   expect(create).toHaveBeenLastCalledWith("aegis_private", expect.objectContaining({ unlimited: true, private: true }));
 });
 
+it("hosts a Career battle in its own private room with the Career deck", async () => {
+  const create = vi.fn<ColyseusClientPort["create"]>(async () => room("career-room"));
+  const client = router({
+    manifest: { version: 1, active: { slot: "green", revision: "new" }, draining: [] },
+    blue: clientPort(),
+    green: clientPort({ create }),
+  });
+  await client.createPrivate({ ...OPTIONS, careerDeckId: "deck-1" });
+  expect(create).toHaveBeenCalledExactlyOnceWith(
+    "aegis_career_private",
+    expect.objectContaining({ careerDeckId: "deck-1", private: true }),
+  );
+});
+
+function privateHostRouter({ isCareer }: { isCareer?: boolean }) {
+  const joinById = vi.fn<ColyseusClientPort["joinById"]>(async () => room("host-room"));
+  const client = new AegisConnectionRouter({
+    loadManifest: async () => ({ version: 1, active: { slot: "green", revision: "new" }, draining: [] }),
+    endpointForSlot: (slot) => ({ http: `https://example.test/api/${slot}`, websocket: "" }),
+    createClient: () => clientPort({ joinById }),
+    fetcher: vi.fn<typeof fetch>(async () => Response.json({ roomId: "host-room", isCareer })),
+  });
+  return { client, joinById };
+}
+
+it("joins a Career room by code with the Career deck", async () => {
+  const { client, joinById } = privateHostRouter({ isCareer: true });
+  await client.joinPrivateByCode("abc234", { ...OPTIONS, careerDeckId: "deck-1" });
+  expect(joinById).toHaveBeenCalledExactlyOnceWith(
+    "host-room",
+    expect.objectContaining({ careerDeckId: "deck-1", roomCode: "ABC234" }),
+  );
+});
+
+it.each([
+  { isCareer: true, careerDeckId: undefined },
+  { isCareer: undefined, careerDeckId: "deck-1" },
+])("refuses a private room for other decks before taking a seat (%o)", async ({ isCareer, careerDeckId }) => {
+  const { client, joinById } = privateHostRouter({ isCareer });
+  await expect(client.joinPrivateByCode("abc234", { ...OPTIONS, careerDeckId })).rejects.toThrow(
+    "AEGIS_ROOM_SETTINGS_MISMATCH",
+  );
+  expect(joinById).not.toHaveBeenCalled();
+});
+
 it("reads the private host rules from a draining slot before joining there", async () => {
   const joined = room("private-blue");
   const joinById = vi.fn<ColyseusClientPort["joinById"]>(async () => joined);

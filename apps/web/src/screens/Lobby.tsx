@@ -271,6 +271,7 @@ export function Lobby({
   privateRoom,
   onLeavePrivateRoom,
   onOpenCustomRoom,
+  onOpenCareerRoom,
   customPlay,
   timerOptions,
   onTimerOptionsChange,
@@ -356,6 +357,7 @@ export function Lobby({
   privateRoom?: PrivateRoom;
   onLeavePrivateRoom?: () => void;
   onOpenCustomRoom?: (code: string) => void;
+  onOpenCareerRoom?: (code: string) => void;
   customPlay?: CustomMatchOptions;
 }) {
   const [privateSealed, setPrivateSealed] = useState(() => {
@@ -440,6 +442,8 @@ export function Lobby({
   const guestCode = privateRoom?.code ?? roomCodeInput;
   const onOpenCustomRoomRef = useRef(onOpenCustomRoom);
   onOpenCustomRoomRef.current = onOpenCustomRoom;
+  const onOpenCareerRoomRef = useRef(onOpenCareerRoom);
+  onOpenCareerRoomRef.current = onOpenCareerRoom;
   const privateGuest = !usingCustom && mode === "private" && (privateRoom ? !privateRoom.host : privateSub === "join");
   useEffect(() => {
     if (!privateGuest || privateRoom) return;
@@ -454,6 +458,10 @@ export function Lobby({
           }
           if (rules.customBuild && onOpenCustomRoomRef.current) {
             onOpenCustomRoomRef.current(guestCode);
+            return;
+          }
+          if (rules.isCareer && onOpenCareerRoomRef.current) {
+            onOpenCareerRoomRef.current(guestCode);
             return;
           }
           setGuestRules({

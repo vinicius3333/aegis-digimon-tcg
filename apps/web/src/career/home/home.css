@@ -282,6 +282,7 @@
 
 .career-mode:not([data-picture="journey"]) {
   overflow: hidden;
+  grid-column: span 4;
   border: 1.5px solid var(--hud-rim);
   border-radius: var(--hud-radius);
   box-shadow: var(--hud-raised);
@@ -299,6 +300,21 @@
 
 .career-mode:not([data-picture="journey"]) .career-mode__picture {
   inset: 0 0 var(--caption);
+}
+
+.career-mode:not([data-picture="journey"]) .career-mode__caption {
+  justify-content: center;
+  padding: 0 4px;
+  text-align: center;
+}
+
+.career-mode:not([data-picture="journey"]) .career-mode__caption > strong {
+  font-size: clamp(15px, 1.7cqw, 20px);
+}
+
+.career-mode:not([data-picture="journey"]) .career-mode__caption::before,
+.career-mode:not([data-picture="journey"]) .career-mode__caption > svg {
+  display: none;
 }
 
 .career-mode[data-picture="journey"] {
@@ -442,17 +458,9 @@
     font-size: 12px;
   }
 
-  .career-mode__caption > strong {
-    font-size: 15px;
-  }
-
-  .career-mode__caption > strong:lang(ja) {
+  .career-mode:not([data-picture="journey"]) .career-mode__caption > strong:lang(ja) {
     font-size: 14px;
     white-space: nowrap;
-  }
-
-  .career-mode__caption > svg {
-    display: none;
   }
 
   .career-mode__action {
@@ -467,19 +475,13 @@
 
   .career-mode[data-picture] {
     --cut: 12px;
+    --caption: 26px;
 
-    height: 56px;
-  }
-
-  .career-mode:not([data-picture="journey"]) .career-mode__picture {
-    inset: 0 0 0 42%;
+    height: 62px;
   }
 
   .career-mode:not([data-picture="journey"]) .career-mode__caption {
-    min-height: 0;
-    flex: 1;
-    border-top: 0;
-    background: linear-gradient(90deg, var(--hud-fill) 62%, transparent 92%);
+    min-height: 26px;
   }
 
   .career-mode[data-picture="journey"] {
@@ -505,21 +507,6 @@
   .career-lock {
     top: 3px;
     right: 3px;
-  }
-
-  .career-mode[data-picture="league"][data-locked] .career-mode__caption {
-    gap: 7px;
-    padding: 0 8px 22px;
-  }
-
-  .career-mode .career-lock:has(> b) {
-    inset: auto auto 5px 18px;
-    height: 19px;
-    padding: 0;
-    gap: 2px;
-    border: 0;
-    font-size: 12px;
-    background: none;
   }
 
   .career-stage {

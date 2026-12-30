@@ -11,6 +11,7 @@ const deck = createCareerDeckListing({
   deck: { id: "deck", name: "Blue", mainDeck: ["ST2-03"], eggDeck: ["ST2-01"] },
   format: band,
 });
+const friendly = { deckId: "deck", isFriendGame: true as const };
 const ranked = { deckId: deck.id, leagueGame: { band, isPractice: false, deck } };
 
 function saveSeat() {
@@ -41,6 +42,7 @@ it.each([
   "null",
   JSON.stringify({ ...journey, foeId: "unknown" }),
   JSON.stringify({ ...ranked, leagueGame: {} }),
+  JSON.stringify({ ...ranked, isFriendGame: true }),
   JSON.stringify({ ...ranked, leagueGame: { ...ranked.leagueGame, deck: { ...deck, mainDeck: [null] } } }),
 ])("ignores damaged match data without losing the reconnectable seat (%#)", (stored) => {
   saveSeat();
@@ -49,7 +51,7 @@ it.each([
   expect(sessionStorage.getItem("aegis:matchSession")).toBeTruthy();
 });
 
-it.each([journey, ranked])("restores only a career match with a reconnectable seat (%#)", (match) => {
+it.each([journey, ranked, friendly])("restores only a career match with a reconnectable seat (%#)", (match) => {
   const { result } = renderHook(useCareerMatch);
   act(() => result.current[1](match));
   expect(renderHook(useCareerMatch).result.current[0]).toBeUndefined();

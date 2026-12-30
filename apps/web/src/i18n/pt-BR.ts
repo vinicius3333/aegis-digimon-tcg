@@ -27,6 +27,8 @@ import { publicReplaysPtBR } from "@/i18n/publicReplays.pt-BR";
 import { replayAnnotationsPtBR } from "@/i18n/replayAnnotations.pt-BR";
 import { packOpeningPtBR } from "@/i18n/packOpening.pt-BR";
 import { careerPtBR } from "@/i18n/career.pt-BR";
+import { careerFriendsPtBR } from "@/i18n/careerFriends.pt-BR";
+import { careerPlayersPtBR } from "@/i18n/careerPlayers.pt-BR";
 import { achievementsPt } from "@/i18n/achievements.pt-BR";
 import { publicProfilePt } from "@/i18n/publicProfile.pt-BR";
 import { rankedPt } from "@/i18n/ranked.pt-BR";
@@ -1085,14 +1087,14 @@ export const ptBR: Record<keyof typeof en, string> = {
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
   "settings.musicTrackBolero": "Boléro",
-  "settings.musicTrackRandom": "Aleatória",
-  "settings.musicTrackEdits": "Volume ajustado; transições suavizadas.",
   "settings.musicTrackBoleroPiano": "Boléro (piano)",
   "settings.musicTrackBoleroOrchestra": "Boléro (orquestra)",
-  "settings.volume": "Volume",
-  "settings.community": "Comunidade",
+  "settings.musicTrackRandom": "Aleatória",
+  "settings.musicTrackEdits": "Volume ajustado; transições suavizadas.",
   "settings.musicTrackExcerpt": "Trecho",
   "settings.musicTrackCareerNote": "A faixa escolhida toca nas batalhas da Carreira. Fora delas, o piano continua.",
+  "settings.volume": "Volume",
+  "settings.community": "Comunidade",
   "settings.communityDesc": "Novidades, partidas e papo de deck no nosso servidor do Discord.",
   "settings.joinDiscord": "Entrar no Discord",
   "settings.language": "Idioma",
@@ -2589,6 +2591,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   ...replayAnnotationsPtBR,
   ...packOpeningPtBR,
   ...careerPtBR,
+  ...careerFriendsPtBR,
+  ...careerPlayersPtBR,
   ...tournamentCircuitsPtBR,
   ...tournamentOfficialRequestPtBR,
   ...matchQueuePtBR,

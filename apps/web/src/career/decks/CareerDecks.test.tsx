@@ -52,6 +52,8 @@ const profile: CareerProfile = {
   choice: null,
   lastReward: null,
   mergedSeason: null,
+  lastMatch: null,
+  challenges: [],
 };
 
 type RenderParams = { startId?: string; overrides?: Partial<CareerProfile>; sources?: DeckListing[] };

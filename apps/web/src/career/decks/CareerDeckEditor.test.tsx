@@ -23,6 +23,8 @@ const profile: CareerProfile = {
   choice: null,
   lastReward: null,
   mergedSeason: null,
+  lastMatch: null,
+  challenges: [],
 };
 
 type RenderParams = { mainDeck?: string[]; owned?: number; data?: number };

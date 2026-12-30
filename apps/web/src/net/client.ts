@@ -5,8 +5,10 @@ import type { TournamentSpectateTarget } from "@/tournaments/TournamentSpectateT
 import { connectRankedMatch } from "@/ranked/connectRankedMatch";
 import type { BotSettings } from "@aegis/shared/bot/BotSettings";
 import { GameMode } from "@aegis/shared/manual/GameMode";
+import { ConnectionErrorCode } from "@aegis/shared/protocol/ConnectionErrorCode";
 import {
   ROOM_TYPE_CAREER_LEAGUE,
+  ROOM_TYPE_CAREER_PRIVATE,
   ROOM_TYPE_CUSTOM,
   ROOM_TYPE_CUSTOM_BOT,
   ROOM_TYPE_CUSTOM_PRIVATE,
@@ -133,9 +135,12 @@ function publicRoomType(options: AegisJoinOptions): string {
   return options.betaBattleMode ? ROOM_TYPE_BETA : options.ranked ? ROOM_TYPE_RANKED : ROOM_TYPE;
 }
 
-function privateRoomType({ customBuild, gameMode }: AegisJoinOptions): string {
+function privateRoomType({ customBuild, careerDeckId, gameMode }: AegisJoinOptions): string {
   if (customBuild) {
     return ROOM_TYPE_CUSTOM_PRIVATE;
+  }
+  if (careerDeckId) {
+    return ROOM_TYPE_CAREER_PRIVATE;
   }
   return gameMode === GameMode.MANUAL.value ? ROOM_TYPE_MANUAL_PRIVATE : ROOM_TYPE_PRIVATE;
 }
@@ -277,6 +282,7 @@ export class AegisConnectionRouter {
     for (const { slot } of deployments) {
       const rules = await this.resolveRoomCode(code, slot);
       if (!rules) continue;
+      requireSameDecks(rules, options);
       const joined = await this.client(slot).joinById(rules.roomId, {
         ...(await this.withRoomTicket(options, slot)),
         roomCode: code.toUpperCase(),
@@ -654,6 +660,13 @@ export interface PrivateRoomRules {
   turnOrder: PrivateTurnOrder;
   spectatorsSeeHands?: boolean;
   spectatorsCanChat?: boolean;
+  isCareer?: boolean;
+}
+
+function requireSameDecks({ isCareer }: PrivateRoomRules, { careerDeckId }: AegisJoinOptions): void {
+  if (Boolean(isCareer) !== Boolean(careerDeckId)) {
+    throw new Error(ConnectionErrorCode.ROOM_SETTINGS_MISMATCH.value);
+  }
 }
 
 function privateRoomRules(value: {
@@ -665,6 +678,7 @@ function privateRoomRules(value: {
   spectatorsSeeHands?: boolean;
   customBuild?: string;
   spectatorsCanChat?: boolean;
+  isCareer?: boolean;
 }): PrivateRoomRules {
   return {
     roomId: value.roomId,
@@ -675,6 +689,7 @@ function privateRoomRules(value: {
     turnOrder: getPrivateTurnOrderEntry({ turnOrder: value.turnOrder }).value,
     ...(value.spectatorsSeeHands === true ? { spectatorsSeeHands: true } : {}),
     ...(value.spectatorsCanChat === true ? { spectatorsCanChat: true } : {}),
+    ...(value.isCareer === true ? { isCareer: true } : {}),
   };
 }
 
@@ -704,6 +719,7 @@ export async function joinPrivateByCode(code: string, options: AegisJoinOptions)
     throw new Error((body as { error?: string }).error ?? "room not found");
   }
   const rules = privateRoomRules(await response.json());
+  requireSameDecks(rules, options);
   const { roomId } = rules;
   const joined = await getLegacyClient().joinById<GameState>(roomId, {
     ...(await withLegacyRoomTicket(options)),
