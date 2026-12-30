@@ -2525,8 +2525,13 @@ export const es: Record<keyof typeof en, string> = {
   "settings.musicTrackBolero": "Boléro",
   "settings.musicTrackRandom": "Aleatoria",
   "settings.musicTrackEdits": "Volumen ajustado; transiciones suavizadas.",
+  "settings.musicTrackBoleroPiano": "Boléro (piano)",
+  "settings.musicTrackBoleroOrchestra": "Boléro (orquesta)",
   "overlay.showResult": "Ver resultado",
   "overlay.reveal.hint": "Haz clic en una pila para ver sus cartas",
+  "settings.musicTrackExcerpt": "Fragmento",
+  "settings.musicTrackCareerNote":
+    "La pista que elijas suena en los combates de Carrera. Fuera de ellos sigue el piano.",
   "overlay.reveal.deck": "Deck de {name}",
   "overlay.reveal.yourDeck": "Tu deck",
   "overlay.reveal.eggDeck": "Deck de huevos de {name}",

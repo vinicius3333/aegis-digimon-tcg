@@ -1384,8 +1384,13 @@ const interfaceMessages = {
   "settings.musicTrackBolero": "Boléro",
   "settings.musicTrackRandom": "Zufällig",
   "settings.musicTrackEdits": "Lautstärke angepasst; Übergänge geglättet.",
+  "settings.musicTrackBoleroPiano": "Boléro (Klavier)",
+  "settings.musicTrackBoleroOrchestra": "Boléro (Orchester)",
   "settings.volume": "Lautstärke",
   "settings.community": "Community",
+  "settings.musicTrackExcerpt": "Ausschnitt",
+  "settings.musicTrackCareerNote":
+    "Der gewählte Titel läuft in den Karrierekämpfen. Außerhalb der Kämpfe bleibt das Klavier.",
   "settings.communityDesc": "Neuigkeiten, Matchmaking und Deck-Diskussionen auf unserem Discord-Server.",
   "settings.joinDiscord": "Discord beitreten",
   "settings.language": "Sprache",

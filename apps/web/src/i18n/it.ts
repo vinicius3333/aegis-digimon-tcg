@@ -1249,8 +1249,13 @@ const interfaceMessages = {
   "settings.musicTrackBolero": "Boléro",
   "settings.musicTrackRandom": "Casuale",
   "settings.musicTrackEdits": "Volume regolato; transizioni sfumate.",
+  "settings.musicTrackBoleroPiano": "Boléro (pianoforte)",
+  "settings.musicTrackBoleroOrchestra": "Boléro (orchestra)",
   "settings.volume": "Volume",
   "settings.community": "Community",
+  "settings.musicTrackExcerpt": "Estratto",
+  "settings.musicTrackCareerNote":
+    "La traccia scelta suona nelle lotte della Carriera. Fuori dalle lotte resta il pianoforte.",
   "settings.communityDesc": "Notizie, ricerca di avversari e discussioni sui mazzi sul nostro server Discord.",
   "settings.joinDiscord": "Entra su Discord",
   "settings.language": "Lingua",

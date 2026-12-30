@@ -1353,8 +1353,13 @@ const interfaceMessages = {
   "settings.musicTrackBolero": "Boléro",
   "settings.musicTrackRandom": "Acak",
   "settings.musicTrackEdits": "Volume disesuaikan; transisi diperhalus.",
+  "settings.musicTrackBoleroPiano": "Boléro (piano)",
+  "settings.musicTrackBoleroOrchestra": "Boléro (orkestra)",
   "settings.volume": "Volume",
   "settings.community": "Komunitas",
+  "settings.musicTrackExcerpt": "Cuplikan",
+  "settings.musicTrackCareerNote":
+    "Lagu pilihan Anda diputar dalam pertarungan Karier. Di luar pertarungan, piano tetap diputar.",
   "settings.communityDesc": "Berita, cari lawan, dan diskusi deck di server Discord kami.",
   "settings.joinDiscord": "Gabung ke Discord",
   "settings.language": "Bahasa",

@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CareerPauseMenu } from "@/career/shell/CareerPauseMenu";
+import { CareerMusicTheme } from "@/design/CareerMusicTheme";
+import { setMusicChoice, startMusic, stopMusic } from "@/design/sound";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import type { NotificationInbox } from "@/notifications/useNotificationInbox";
 
@@ -60,6 +62,25 @@ describe("the pause menu", () => {
     expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy();
     expect(onClose).not.toHaveBeenCalled();
     expect(onExit).not.toHaveBeenCalled();
+  });
+
+  it("marks the Career soundtrack until a track is picked and always credits the one playing", () => {
+    setMusicChoice(undefined);
+    startMusic({ theme: CareerMusicTheme.SCREENS.value });
+    renderPause();
+    const currentTrack = () => screen.getByRole("button", { current: true }).textContent;
+    const pianoCredit = () => screen.getByRole("link", { name: "[Creative Commons] Boléro (Ravel) — YuuhiPiano" });
+    fireEvent.click(screen.getByRole("button", { name: "Soundtrack Career Mode" }));
+    expect(currentTrack()).toBe("Career Mode");
+    expect(pianoCredit()).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cipher" }));
+    expect(currentTrack()).toBe("Cipher");
+    expect(pianoCredit()).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    fireEvent.click(screen.getByRole("button", { name: "Soundtrack Cipher" }));
+    fireEvent.click(screen.getByRole("button", { name: "Career Mode" }));
+    expect(currentTrack()).toBe("Career Mode");
+    stopMusic();
   });
 
   it("moves with the arrow keys and closes with Escape", () => {

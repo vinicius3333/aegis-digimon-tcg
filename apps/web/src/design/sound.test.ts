@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { customMusicStore } from "./customMusicStore";
 import * as sound from "./sound";
 import { AUDIO_CUES } from "./audioBank";
+import { CareerMusicTheme } from "./CareerMusicTheme";
 import { MUSIC_TRACK_URLS } from "./musicTracks";
 
 function param() {
@@ -69,6 +70,7 @@ class Context {
   }
 }
 beforeEach(async () => {
+  sound.stopMusic();
   sound.disposeAudio();
   Context.instances = [];
   vi.stubGlobal("AudioContext", Context);
@@ -271,11 +273,11 @@ describe("prepared original AudioBuffer mixer", () => {
     sound.setMusicChoice("random");
     const played: string[] = [];
     for (let match = 0; match < 12; match++) {
-      sound.startMusic(`match-${match}`);
+      sound.startMusic({ matchId: `match-${match}` });
       const track = sound.getMusicTrack();
       sound.stopMusic();
       sound.startMusic();
-      sound.startMusic(`match-${match}`);
+      sound.startMusic({ matchId: `match-${match}` });
       expect(sound.getMusicTrack()).toBe(track);
       sound.stopMusic();
       played.push(track);
@@ -283,6 +285,119 @@ describe("prepared original AudioBuffer mixer", () => {
     expect(played.every((track, match) => track !== played[match - 1])).toBe(true);
     expect(sound.getMusicChoice()).toBe("random");
     expect(localStorage.getItem("aegis.music.track")).toBe("random");
+  });
+  describe("Career soundtrack", () => {
+    const { SCREENS, BATTLE, BOSS } = CareerMusicTheme;
+    beforeEach(() => sound.setMusicChoice(undefined));
+    async function loadFreshSound() {
+      vi.resetModules();
+      return import("./sound");
+    }
+
+    it.each([
+      { theme: SCREENS, track: "boleroPiano" },
+      { theme: BATTLE, track: "bolero" },
+      { theme: BOSS, track: "boleroOrchestra" },
+    ] as const)("plays $track for the $theme.name theme and names it as the one playing", async ({ theme, track }) => {
+      const fresh = await loadFreshSound();
+      fresh.startMusic({ theme: theme.value });
+      fresh.unlockAudio();
+      await fresh.prepareAudio();
+      expect(vi.mocked(fetch).mock.calls.filter(([url]) => String(url).includes("/music/"))).toEqual([
+        [MUSIC_TRACK_URLS[track]],
+      ]);
+      expect(Context.instances.at(-1)!.sources).toHaveLength(1);
+      expect(fresh.getMusicTrack()).toBe(track);
+      expect(fresh.getMusicChoice()).toBe(track);
+      expect(fresh.getMusicPick()).toBeUndefined();
+      fresh.disposeAudio();
+    });
+
+    it("plays the track the player picked in battles and keeps the piano on the screens", () => {
+      sound.setMusicChoice("digitalBattle");
+      expect(localStorage.getItem("aegis.music.track")).toBe("digitalBattle");
+      for (const { theme, track } of [
+        { theme: BATTLE, track: "digitalBattle" },
+        { theme: BOSS, track: "digitalBattle" },
+        { theme: SCREENS, track: "boleroPiano" },
+      ]) {
+        sound.startMusic({ theme: theme.value });
+        expect(sound.getMusicTrack()).toBe(track);
+      }
+      sound.setMusicChoice(undefined);
+      expect(localStorage.getItem("aegis.music.track")).toBeNull();
+      sound.startMusic({ theme: BOSS.value });
+      expect(sound.getMusicTrack()).toBe("boleroOrchestra");
+    });
+
+    it("plays the player's own file on every Career surface", async () => {
+      const fresh = await loadFreshSound();
+      vi.stubGlobal("URL", { createObjectURL: () => "blob:own", revokeObjectURL: () => undefined });
+      fresh.setCustomMusicFile(new File(["music"], "own.mp3", { type: "audio/mpeg" }));
+      for (const [index, { value }] of [SCREENS, BATTLE, BOSS].entries()) {
+        fresh.startMusic({ theme: value });
+        fresh.unlockAudio();
+        await fresh.prepareAudio();
+        expect(Context.instances.at(-1)!.sources).toHaveLength(index + 1);
+        fresh.stopMusic();
+      }
+      expect(fetch).toHaveBeenCalledWith("blob:own");
+      expect(fetch).not.toHaveBeenCalledWith(expect.stringContaining("/audio/music/"));
+      fresh.clearCustomMusic();
+      fresh.disposeAudio();
+    });
+
+    it.each([
+      { name: "the music is off", silence: () => sound.setMusicEnabled(false) },
+      { name: "the volume is zero", silence: () => sound.setMusicVolume(0) },
+    ])("stays silent when $name", async ({ silence }) => {
+      silence();
+      sound.startMusic({ theme: BOSS.value });
+      const ctx = await ready();
+      expect(ctx.sources).toHaveLength(0);
+    });
+
+    it("stops the piano before the battle music starts and goes back after the match", async () => {
+      sound.startMusic({ theme: SCREENS.value });
+      const ctx = await ready();
+      for (const theme of [BOSS.value, SCREENS.value]) {
+        const previous = ctx.sources.at(-1)!;
+        const count = ctx.sources.length;
+        sound.stopMusic();
+        sound.startMusic({ matchId: "career-match", theme });
+        expect(previous.stop).toHaveBeenCalledWith(1.12);
+        expect(ctx.sources).toHaveLength(count);
+        await sound.prepareAudio();
+        expect(ctx.sources).toHaveLength(count + 1);
+        expect(ctx.sources.at(-1)!.stop).not.toHaveBeenCalled();
+      }
+    });
+
+    it("leaves no Career music behind for the next match outside Career", async () => {
+      sound.startMusic({ theme: SCREENS.value });
+      const ctx = await ready();
+      const piano = ctx.sources[0]!.buffer;
+      sound.stopMusic();
+      expect(sound.getMusicTrack()).toBe("digitalBattle");
+      sound.startMusic({ matchId: "casual-match" });
+      expect(ctx.sources).toHaveLength(1);
+      await sound.prepareAudio();
+      expect(ctx.sources).toHaveLength(2);
+      expect(ctx.sources[1]!.buffer).not.toBe(piano);
+    });
+
+    it("keeps the theme when the page comes back from the browser cache", async () => {
+      const cleanup = sound.installAudioLifecycle();
+      sound.startMusic({ theme: BOSS.value });
+      await ready();
+      window.dispatchEvent(new Event("pagehide"));
+      window.dispatchEvent(new Event("pageshow"));
+      const ctx = await ready();
+      expect(ctx.sources).toHaveLength(1);
+      expect(sound.getMusicTrack()).toBe("boleroOrchestra");
+      sound.stopMusic();
+      cleanup();
+    });
   });
   it("GitHub #5208: plays a local file, releases replaced URLs and restores the built-in track", async () => {
     const create = vi.fn<(file: Blob) => string>().mockReturnValueOnce("blob:first").mockReturnValueOnce("blob:second");

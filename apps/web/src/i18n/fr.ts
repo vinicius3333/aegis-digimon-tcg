@@ -1380,8 +1380,13 @@ const interfaceMessages = {
   "settings.musicTrackBolero": "Boléro",
   "settings.musicTrackRandom": "Aléatoire",
   "settings.musicTrackEdits": "Volume ajusté ; les transitions sont adoucies.",
+  "settings.musicTrackBoleroPiano": "Boléro (piano)",
+  "settings.musicTrackBoleroOrchestra": "Boléro (orchestre)",
   "settings.volume": "Volume",
   "settings.community": "Communauté",
+  "settings.musicTrackExcerpt": "Extrait",
+  "settings.musicTrackCareerNote":
+    "La piste choisie est jouée pendant les combats du mode Carrière. En dehors, le piano reste.",
   "settings.communityDesc":
     "Actualités, recherche d'adversaires et discussions sur les decks sur notre serveur Discord.",
   "settings.joinDiscord": "Rejoindre Discord",

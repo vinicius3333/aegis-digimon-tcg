@@ -1,191 +1,25 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { readFile, writeFile } from "node:fs/promises";
+import { boleroTranscription } from "./bolero/boleroTranscription.mjs";
+import { getMidiPitch } from "./bolero/getMidiPitch.mjs";
+import { masterTrack } from "./bolero/masterTrack.mjs";
+import { publishTrack } from "./bolero/publishTrack.mjs";
 
 const SAMPLE_RATE = 44100;
 const QUARTERS_PER_MINUTE = 86;
-const TICKS_PER_QUARTER = 24;
-const TICKS_PER_BAR = 3 * TICKS_PER_QUARTER;
+const {
+  ticksPerQuarter: TICKS_PER_QUARTER,
+  ticksPerBar: TICKS_PER_BAR,
+  themeA,
+  themeB,
+  finaleLine,
+  finaleLowerVoice,
+  closingRun,
+  snareHits,
+  ostinato,
+} = boleroTranscription;
 const SAMPLES_PER_TICK = (60 / QUARTERS_PER_MINUTE / TICKS_PER_QUARTER) * SAMPLE_RATE;
 const LEAD_IN_SAMPLES = Math.round(0.06 * SAMPLE_RATE);
 const TOTAL_BARS = 124;
-const PEAK_CEILING = 10 ** (-24.5 / 20);
-const CLIMAX_CREST_DECIBELS = 11.5;
-const TRANSCRIPTION_SHA256 = "f598d7c5a1bb8ea9203b8ba35086fd88eb01e095ab1ec8910f9d2a1c344d9c45";
-
-const THEME_A = `
-  C5/4~ C5/8 B4 C5 D5 C5 B4 A4 |
-  C5/8 C5 A4 C5/4~ C5/8 B4 C5 |
-  A4 G4 E4 F4 G4/2~ |
-  G4 F4 E4 D4 E4 F4 G4 A4 G4/4~ |
-  G4/4~ G4 A4 B4 A4 G4 F4 E4 D4 |
-  E4 D4 C4/8~ C4/8 C4 D4 E4/8 F4/8 |
-  D4/4 G4/2~ |
-  G4/2~ G4/8 r/8 |
-  D5/4~ D5/8. C5 B4 A4 B4 C5 |
-  D5 C5 B4/8~ B4 C5 B4 A4 C5 B4 A4 F4~ |
-  F4/8 F4 F4 F4/8 A4/8 C5 A4 B4 G4 |
-  F4/8 F4 F4 F4/8 A4/8 B4 G4 A4 F4 |
-  D4/8 D4 C4 D4/4~ D4/8 D4 D4 |
-  D4/8 F4/8 A4 F4 G4 E4 D4/8 D4 C4 |
-  D4/4~ D4/8 D4 C4 D4/8 E4 F4 |
-  G4/2~ G4 F4 E4 D4 |
-  C4/8`;
-
-const THEME_B = `
-  Bb4/4~ Bb4 A4 G4 F4 Bb4 C5 A4 G4 |
-  Bb4/8 A4 G4 Bb4/4 A4 Bb4 A4 G4~ |
-  G4/4~ G4 F4 E4 D4 E4/4~ |
-  E4/4 r/8 Bb4/8 C5/8 Db5/8~ |
-  Db5/8 Db5/4 Db5/8 Db5/8 Db5/8 |
-  Db5/8t Db5/8t Db5/8t Db5/8 C5 Bb4 Db5/8 C5 Bb4 |
-  Db5 C5 Bb4 Ab4 G4 F4 E4/8~ E4/4~ |
-  E4/2~ E4/8 r/8 |
-  D4/4. E4/8 D4 E4 F4/8~ |
-  F4/4 G4/8 Ab4/8 F4/8t G4/8t E4/8t |
-  D4 E4 D4 C4~ C4/8 Bb3/8~ Bb3/4~ |
-  Bb3 C4 Bb3 C4 D4 E4 D4 C4 D4 C4 Bb3 Ab3 |
-  Bb3 Ab3 G3/8~ G3/8 F3/8~ F3/4~ |
-  F3/4~ F3 G3 F3 Eb3~ Eb3/4~ |
-  Eb3/4 F3 Eb3 F3 Db3~ Db3/4~ |
-  Db3/4~ Db3 Db3 Eb3 Db3 F3 Eb3 Db3 C3~ |
-  C3/4`;
-
-const FINALE_BRIDGE_AND_E_MAJOR = `
-  Bb4 Ab4 G4/8~ G4/2~ |
-  G4/2 r/8 D5/8~ |
-  D5/4. E5/8~ E5/4 |
-  D5 E5 F5/8~ F5/4 G5/8 B5/8~ |
-  B5/4~ B5 A5 G#5 F#5 G#5 A5 B5 C6 |
-  B5/4~ B5 C6 D6 C6 B5 A5 G#5 F#5 |
-  G#5 A5 B5/8~ B5 C6 D6 C6 B5 A5 G#5 F#5 |
-  G#5 F#5 E5/8~ E5/4 D5 C5 D5 E5~ |
-  E5/2 F5 G5 F5 E5~ |
-  E5/2 D5 C5 D5 E5~ |
-  E5/2 F#5 G#5 F#5 E5~ |
-  E5/2 D5 E5 D5 C5~ |
-  C5/8`;
-
-const FINALE_LOWER_VOICE = `
-  r/2. |
-  r/2. |
-  r/2. |
-  r/2 D5/8 G#5/8~ |
-  G#5/4~ G#5 F#5 E5 D5 E5 F#5 G#5 A5 |
-  G#5/4~ G#5 A5 B5 A5 G#5 F#5 E5 D5 |
-  E5 F#5 G#5/8~ G#5 A5 B5 A5 G#5 F#5 E5 D5 |
-  E5 D5 B4/8~ B4/4 A4 G4 A4 B4~ |
-  B4/2 C5 D5 C5 B4~ |
-  B4/2 A4 G4 A4 B4~ |
-  B4/2 C#5 D#5 C#5 B4~ |
-  B4/2 A4 B4 A4 G4~ |
-  G4/8`;
-
-const CLOSING_RUN = `
-  r/8 Db6/16t C6/16t Bb5/16t~ Bb5/4~ Bb5/16t Ab5/16t Gb5/16t F5/16t Eb5/16t Db5/16t |
-  C5/8`;
-
-const SNARE_RITORNELLO = [12, 4, 4, 4, 12, 4, 4, 4, 12, 12, 12, 4, 4, 4, 12, 4, 4, 4, 4, 4, 4, 4, 4, 4];
-
-const OSTINATO_RITORNELLO = [
-  { tick: 0, ticks: 20, pitches: ["C3", "G3"], pan: 0 },
-  { tick: 24, ticks: 20, pitches: ["G3", "G4"], pan: -0.35 },
-  { tick: 48, ticks: 20, pitches: ["G2", "G3"], pan: 0.35 },
-  { tick: 72, ticks: 20, pitches: ["C3", "G3"], pan: 0 },
-  { tick: 96, ticks: 20, pitches: ["G3", "G4"], pan: -0.35 },
-  { tick: 120, ticks: 10, pitches: ["G2", "G3"], pan: 0.35 },
-  { tick: 132, ticks: 10, pitches: ["G3"], pan: 0.35 },
-];
-
-const DURATION_TICKS = { "2.": 72, 2: 48, "4.": 36, 4: 24, "8.": 18, 8: 12, "8t": 8, 16: 6, "16t": 4 };
-const SEMITONES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-const ACCIDENTALS = { "#": 1, b: -1 };
-
-function midi(name) {
-  const [, letter, accidental, octave] = /^([A-G])([#b]?)(\d)$/.exec(name);
-  return 12 * (Number(octave) + 1) + SEMITONES[letter] + (ACCIDENTALS[accidental] ?? 0);
-}
-
-function parseLine(line) {
-  const notes = [];
-  const bars = line.trim().split("|");
-  let tick = 0;
-  let tied;
-  bars.forEach((bar, barIndex) => {
-    const barStart = tick;
-    for (const token of bar.trim().split(/\s+/)) {
-      const match = /^(r|[A-G][#b]?\d)(?:\/(2\.|2|4\.|4|8\.|8t|8|16t|16))?(~?)$/.exec(token);
-      assert(match, `Unreadable note: ${token}`);
-      const [, name, duration = "16", tie] = match;
-      const ticks = DURATION_TICKS[duration];
-      if (name === "r") {
-        assert(!tied, `Tie into a rest in bar ${barIndex + 1}`);
-      } else if (tied) {
-        assert.equal(midi(name), tied.pitch, `Tie between different pitches in bar ${barIndex + 1}`);
-        tied.ticks += ticks;
-      } else {
-        notes.push({ tick, ticks, pitch: midi(name) });
-      }
-      tied = tie ? notes.at(-1) : undefined;
-      tick += ticks;
-    }
-    if (barIndex < bars.length - 1) assert.equal(tick - barStart, TICKS_PER_BAR, `Bar ${barIndex + 1} length`);
-  });
-  assert(!tied, "Tie left open");
-  return notes;
-}
-
-const themeA = parseLine(THEME_A);
-const themeB = parseLine(THEME_B);
-const finaleBridge = parseLine(FINALE_BRIDGE_AND_E_MAJOR);
-const finaleLowerVoice = parseLine(FINALE_LOWER_VOICE);
-const closingRun = parseLine(CLOSING_RUN);
-const finaleLine = [
-  ...themeB.filter((note) => note.tick < 12 * TICKS_PER_BAR).map((note) => ({ ...note, pitch: note.pitch + 12 })),
-  ...finaleBridge.map((note) => ({ ...note, tick: note.tick + 12 * TICKS_PER_BAR })),
-];
-const snareHits = SNARE_RITORNELLO.map((ticks, index) => ({
-  ticks,
-  tick: SNARE_RITORNELLO.slice(0, index).reduce((sum, value) => sum + value, 0),
-}));
-
-function assertTranscription() {
-  const pitches = (notes) => notes.map((note) => note.pitch);
-  const longestRun = (notes, pitch) =>
-    notes.reduce(
-      ({ streak, longest }, note) => {
-        const next = note.pitch === pitch ? streak + 1 : 0;
-        return { streak: next, longest: Math.max(longest, next) };
-      },
-      { streak: 0, longest: 0 },
-    ).longest;
-  assert.equal(themeA[0].pitch, midi("C5"));
-  assert.equal(Math.max(...pitches(themeA)), midi("D5"));
-  assert.equal(Math.min(...pitches(themeA)), midi("C4"));
-  assert(themeA.every((note) => Object.values(SEMITONES).includes(note.pitch % 12)));
-  assert.deepEqual(themeA.at(-1), { tick: 16 * TICKS_PER_BAR, ticks: 12, pitch: midi("C4") });
-  assert.equal(themeB[0].pitch, midi("Bb4"));
-  assert.equal(Math.max(...pitches(themeB)), midi("Db5"));
-  assert.equal(Math.min(...pitches(themeB)), midi("C3"));
-  assert.equal(longestRun(themeB, midi("Db5")), 9);
-  assert.deepEqual(themeB.at(-1), { tick: 16 * TICKS_PER_BAR - 6, ticks: 30, pitch: midi("C3") });
-  assert.equal(snareHits.length, 24);
-  assert.equal(snareHits.at(-1).tick + snareHits.at(-1).ticks, 2 * TICKS_PER_BAR);
-  assert.equal(finaleBridge.find((note) => note.pitch === midi("G4")).ticks, 4.5 * TICKS_PER_QUARTER);
-  assert.equal(finaleBridge.filter((note) => note.pitch === midi("E5") && note.ticks === 54).length, 4);
-  assert.deepEqual(finaleBridge.at(-1), { tick: 12 * TICKS_PER_BAR - 6, ticks: 18, pitch: midi("C5") });
-  for (const lower of finaleLowerVoice) {
-    const upper = finaleBridge.find((note) => note.tick === lower.tick);
-    assert.equal(upper?.ticks, lower.ticks);
-    assert([3, 4, 5].includes(upper.pitch - lower.pitch));
-  }
-  assert.deepEqual(closingRun.at(-1), { tick: TICKS_PER_BAR, ticks: 12, pitch: midi("C5") });
-  const digest = createHash("sha256")
-    .update(JSON.stringify([themeA, themeB, finaleBridge, finaleLowerVoice, closingRun, snareHits]))
-    .digest("hex");
-  assert.equal(digest, TRANSCRIPTION_SHA256, "Transcription changed");
-}
 
 const totalSamples = LEAD_IN_SAMPLES + Math.ceil(TOTAL_BARS * TICKS_PER_BAR * SAMPLES_PER_TICK);
 const left = new Float32Array(totalSamples);
@@ -367,7 +201,7 @@ function playSnare({ first, level, brightness, reverb = 0.22 }) {
   playNoise({ first, duration: 0.16, level, pan: -0.1, highpass: 1100, lowpass: brightness, halfLife: 0.022, reverb });
   playTone({
     timbre: "sine",
-    pitch: midi("G3"),
+    pitch: getMidiPitch("G3"),
     first,
     samples: seconds(0.05),
     level: level * 0.45,
@@ -454,13 +288,13 @@ function playRitornello(firstBar) {
       brightness: SNARE_BRIGHTNESS[stage],
     });
   }
-  for (const beat of OSTINATO_RITORNELLO) {
+  for (const beat of ostinato) {
     for (const name of beat.pitches)
       playPluck({
         bar: firstBar,
         tick: beat.tick,
         ticks: beat.ticks,
-        pitch: midi(name) + key,
+        pitch: getMidiPitch(name) + key,
         level: 0.5,
         pan: beat.pan,
       });
@@ -471,7 +305,7 @@ function playRitornello(firstBar) {
           bar: firstBar,
           tick: beat.tick,
           ticks: beat.ticks,
-          pitch: midi(name) + key,
+          pitch: getMidiPitch(name) + key,
           level: 0.3,
           pan: beat.pan,
         });
@@ -499,7 +333,7 @@ function playRitornello(firstBar) {
       for (const note of bass)
         playTone({
           timbre: "sub",
-          pitch: midi(note.name) + key,
+          pitch: getMidiPitch(note.name) + key,
           first: sampleAt(bar, note.tick),
           samples: samplesIn(note.ticks),
           level: 0.45,
@@ -517,7 +351,7 @@ function playRitornello(firstBar) {
       arpeggio.forEach((name, index) =>
         playTone({
           timbre: "glass",
-          pitch: midi(name) + key + (stage === TUTTI_STAGE ? 12 : 0),
+          pitch: getMidiPitch(name) + key + (stage === TUTTI_STAGE ? 12 : 0),
           first: sampleAt(bar, index * 12),
           samples: samplesIn(8),
           level: 0.17,
@@ -536,7 +370,7 @@ function playRitornello(firstBar) {
       for (const side of [-1, 1])
         playTone({
           timbre: "pad",
-          pitch: midi(name) + key,
+          pitch: getMidiPitch(name) + key,
           first: sampleAt(firstBar),
           samples: samplesIn(2 * TICKS_PER_BAR),
           level: 0.1,
@@ -644,7 +478,7 @@ function playChord({ bar, tick, ticks, names, timbre, level, release = 0.08, att
   names.forEach((name, index) =>
     playTone({
       timbre,
-      pitch: midi(name) + key,
+      pitch: getMidiPitch(name) + key,
       first: sampleAt(bar, tick),
       samples: samplesIn(ticks),
       level,
@@ -685,7 +519,14 @@ function playCollapseAndFinalChord() {
     level: 0.3,
     attack: 0.03,
   });
-  playTone({ timbre: "sub", pitch: midi("F1"), first: collapse, samples: samplesIn(70), level: 0.6, attack: 0.01 });
+  playTone({
+    timbre: "sub",
+    pitch: getMidiPitch("F1"),
+    first: collapse,
+    samples: samplesIn(70),
+    level: 0.6,
+    attack: 0.01,
+  });
   for (let tick = 0; tick < TICKS_PER_BAR; tick += 4)
     playSnare({
       first: sampleAt(COLLAPSE_BAR, tick),
@@ -705,7 +546,14 @@ function playCollapseAndFinalChord() {
     level: 0.3,
     release: 0.3,
   });
-  playTone({ timbre: "sub", pitch: midi("C2"), first: finalChord, samples: samplesIn(14), level: 0.7, release: 0.3 });
+  playTone({
+    timbre: "sub",
+    pitch: getMidiPitch("C2"),
+    first: finalChord,
+    samples: samplesIn(14),
+    level: 0.7,
+    release: 0.3,
+  });
 }
 
 function assertRenderedLeadMatchesTranscription() {
@@ -766,28 +614,6 @@ function addEcho() {
   }
 }
 
-function removeDirectCurrent() {
-  const pole = Math.exp((-2 * Math.PI * 22) / SAMPLE_RATE);
-  for (const channel of [left, right]) {
-    let previousInput = 0;
-    let previousOutput = 0;
-    for (let index = 0; index < totalSamples; index++) {
-      const input = channel[index];
-      previousOutput = input - previousInput + pole * previousOutput;
-      previousInput = input;
-      channel[index] = previousOutput;
-    }
-  }
-}
-
-const decibels = (ratio) => 20 * Math.log10(ratio);
-
-function rootMeanSquare(first, end) {
-  let square = 0;
-  for (let index = first; index < end; index++) square += left[index] ** 2 + right[index] ** 2;
-  return Math.sqrt(square / (2 * (end - first)));
-}
-
 const BUILD = [
   { name: "opening ritornellos", firstBar: 0, endBar: 4, decibels: -12 },
   { name: "pass 1", firstBar: 4, endBar: 20, decibels: -9.5 },
@@ -800,127 +626,6 @@ const BUILD = [
   { name: "return to C and cadence", firstBar: 118, endBar: FINAL_BAR, decibels: 0 },
 ];
 
-function compressBuild() {
-  const climaxLevel = PEAK_CEILING / 10 ** (CLIMAX_CREST_DECIBELS / 20);
-  const anchors = BUILD.map((section) => ({
-    sample: (sampleAt(section.firstBar) + sampleAt(section.endBar)) / 2,
-    gain:
-      decibels(climaxLevel / rootMeanSquare(sampleAt(section.firstBar), sampleAt(section.endBar))) + section.decibels,
-  }));
-  let next = 1;
-  for (let index = 0; index < totalSamples; index++) {
-    while (next < anchors.length - 1 && index > anchors[next].sample) next++;
-    const from = anchors[next - 1];
-    const to = anchors[next];
-    const progress = Math.min(1, Math.max(0, (index - from.sample) / (to.sample - from.sample)));
-    const gain = 10 ** ((from.gain + (to.gain - from.gain) * progress) / 20);
-    left[index] *= gain;
-    right[index] *= gain;
-  }
-}
-
-function limitPeaks() {
-  const lookAhead = seconds(0.004);
-  const recoverPerSample = 1 - Math.exp(-1 / seconds(0.09));
-  const required = new Float32Array(totalSamples);
-  for (let index = 0; index < totalSamples; index++)
-    required[index] = Math.min(1, PEAK_CEILING / Math.max(Math.abs(left[index]), Math.abs(right[index]), 1e-9));
-  const held = new Float32Array(totalSamples);
-  const candidates = new Int32Array(totalSamples);
-  let head = 0;
-  let tail = 0;
-  let ahead = 0;
-  let recovering = 1;
-  for (let index = 0; index < totalSamples; index++) {
-    for (; ahead < Math.min(totalSamples, index + lookAhead + 1); ahead++) {
-      while (tail > head && required[candidates[tail - 1]] >= required[ahead]) tail--;
-      candidates[tail++] = ahead;
-    }
-    while (candidates[head] < index) head++;
-    recovering = Math.min(required[candidates[head]], recovering + (1 - recovering) * recoverPerSample);
-    held[index] = recovering;
-  }
-  let sum = 0;
-  let reduced = 0;
-  let deepest = 1;
-  for (let index = 0; index < totalSamples; index++) {
-    sum += held[index] - (index >= lookAhead ? held[index - lookAhead] : 1);
-    const gain = Math.min(held[index], sum / lookAhead + 1);
-    if (gain < 0.999) reduced++;
-    deepest = Math.min(deepest, gain);
-    left[index] *= gain;
-    right[index] *= gain;
-  }
-  return { reducedShare: reduced / totalSamples, deepestDecibels: decibels(deepest) };
-}
-
-function fadeEnds() {
-  const opening = seconds(0.05);
-  const closing = seconds(0.15);
-  for (const channel of [left, right]) {
-    for (let index = 0; index < opening; index++) channel[index] *= index / opening;
-    for (let index = 0; index < closing; index++) channel[totalSamples - 1 - index] *= index / closing;
-  }
-}
-
-function measureRender() {
-  let peak = 0;
-  let sum = 0;
-  let largestStep = 0;
-  for (const channel of [left, right])
-    for (let index = 0; index < totalSamples; index++) {
-      peak = Math.max(peak, Math.abs(channel[index]));
-      sum += channel[index];
-      if (index) largestStep = Math.max(largestStep, Math.abs(channel[index] - channel[index - 1]));
-    }
-  return {
-    seconds: totalSamples / SAMPLE_RATE,
-    peakDbFS: decibels(peak),
-    rmsDbFS: decibels(rootMeanSquare(0, totalSamples)),
-    openingRmsDbFS: decibels(rootMeanSquare(0, sampleAt(4))),
-    climaxRmsDbFS: decibels(rootMeanSquare(sampleAt(118), sampleAt(FINAL_BAR))),
-    closingRmsDbFS: decibels(rootMeanSquare(totalSamples - seconds(0.5), totalSamples)),
-    directCurrent: sum / (2 * totalSamples),
-    largestStep,
-    loopStep: Math.max(Math.abs(left.at(-1) - left[0]), Math.abs(right.at(-1) - right[0])),
-  };
-}
-
-function run(command, args, input) {
-  const result = spawnSync(command, args, { input, maxBuffer: 16 * 1024 * 1024 });
-  if (result.error || result.status !== 0) throw result.error ?? new Error(result.stderr.toString());
-  return { stdout: result.stdout.toString(), stderr: result.stderr.toString() };
-}
-
-function measureFile(file) {
-  const probe = JSON.parse(
-    run("ffprobe", ["-v", "error", "-show_entries", "format=duration:stream=sample_rate,channels", "-of", "json", file])
-      .stdout,
-  );
-  const log = run("ffmpeg", ["-hide_banner", "-i", file, "-af", "astats=metadata=0:reset=0", "-f", "null", "-"]).stderr;
-  const level = (name) => Number([...log.matchAll(new RegExp(`${name}: (-?[\\d.]+)`, "g"))].at(-1)?.[1]);
-  const peakDbFS = level("Peak level dB");
-  const rmsDbFS = level("RMS level dB");
-  assert([peakDbFS, rmsDbFS].every(Number.isFinite), `Cannot measure ${file}`);
-  return {
-    seconds: Number(probe.format.duration),
-    sampleRate: Number(probe.streams[0].sample_rate),
-    channels: probe.streams[0].channels,
-    peakDbFS,
-    rmsDbFS,
-    peak: 10 ** (peakDbFS / 20),
-    rms: 10 ** (rmsDbFS / 20),
-  };
-}
-
-async function updateJson(url, update) {
-  const json = JSON.parse(await readFile(url, "utf8"));
-  const before = JSON.stringify(json);
-  update(json);
-  if (JSON.stringify(json) !== before) await writeFile(url, `${JSON.stringify(json, null, 2)}\n`);
-}
-
-assertTranscription();
 for (let bar = 0; bar < STAGE_FIRST_BARS[TUTTI_STAGE]; bar += 2) playRitornello(bar);
 for (const bar of [118, 120]) {
   playRitornello(bar);
@@ -931,79 +636,30 @@ playCollapseAndFinalChord();
 assertRenderedLeadMatchesTranscription();
 addReverb();
 addEcho();
-removeDirectCurrent();
-compressBuild();
-const limiting = limitPeaks();
-fadeEnds();
-const render = measureRender();
-assert(render.seconds > 180 && render.seconds < 270, "Length must stay between 3:00 and 4:30");
-assert(render.peakDbFS <= -24.4, "Peak above the music bus ceiling");
-assert(render.openingRmsDbFS >= -50, "Opening too quiet for a game");
-assert(Math.abs(render.directCurrent) < 1e-5, "Direct current offset");
-assert(render.largestStep < 10 ** (render.peakDbFS / 20), "Click-sized sample step");
-assert(render.loopStep < 1e-6 && render.closingRmsDbFS < -60, "Loop boundary is not silent");
-
-const output = new URL("../../apps/web/public/audio/music/", import.meta.url);
-const file = new URL("bolero.mp3", output);
-const interleaved = new Float32Array(2 * totalSamples);
-for (let index = 0; index < totalSamples; index++) {
-  interleaved[2 * index] = left[index];
-  interleaved[2 * index + 1] = right[index];
-}
-run(
-  "ffmpeg",
-  [
-    "-hide_banner",
-    "-y",
-    "-f",
-    "f32le",
-    "-ar",
-    String(SAMPLE_RATE),
-    "-ac",
-    "2",
-    "-i",
-    "pipe:0",
-    "-map_metadata",
-    "-1",
-    "-fflags",
-    "+bitexact",
-    "-flags:a",
-    "+bitexact",
-    "-codec:a",
-    "libmp3lame",
-    "-b:a",
-    "128k",
-    file.pathname,
-  ],
-  Buffer.from(interleaved.buffer),
-);
-const metrics = measureFile(file.pathname);
-assert(metrics.peak < 0.08 && Math.abs(metrics.seconds - render.seconds) < 0.15, "Unsafe encoded output");
-const bytes = await readFile(file);
-const sha256 = createHash("sha256").update(bytes).digest("hex");
-assert(bytes.length < 5e6, "Encoded track above 5 MB");
-const track = {
-  id: "bolero",
-  file: "bolero.mp3",
-  title: "Boléro (Aegis remix)",
-  artist: "Maurice Ravel",
-  sourceUrl: "https://imslp.org/wiki/Bol%C3%A9ro_(Ravel,_Maurice)",
-  license: "Public domain",
-  licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/",
-  url: `/audio/music/bolero.mp3?v=${sha256.slice(0, 12)}`,
-  generator: "tools/diagnostics/render-bolero-remix.mjs",
-  sha256,
-  bytes: bytes.length,
-  modifications: "Arranged and synthesized in code from the public-domain score; no recording or sample used",
-  metrics,
-};
-const addTrack = (manifest) => {
-  manifest.tracks.bolero = track;
-};
-await updateJson(new URL("manifest.json", output), addTrack);
-await updateJson(new URL("../../apps/web/src/design/musicManifest.json", import.meta.url), addTrack);
-await updateJson(new URL("../manifest.json", output), (bank) => {
-  bank.music.alternativeIds = [...new Set([...bank.music.alternativeIds, track.id])];
+const { render, limiting } = masterTrack({
+  left,
+  right,
+  climaxCrestDecibels: 11.5,
+  sections: BUILD.map(({ firstBar, endBar, ...section }) => ({
+    ...section,
+    first: sampleAt(firstBar),
+    end: sampleAt(endBar),
+  })),
+});
+const encoded = await publishTrack({
+  left,
+  right,
+  track: {
+    id: "bolero",
+    file: "bolero.mp3",
+    title: "Boléro (Aegis remix)",
+    artist: "Maurice Ravel",
+    sourceUrl: "https://imslp.org/wiki/Bol%C3%A9ro_(Ravel,_Maurice)",
+    license: "Public domain",
+    licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/",
+    generator: "tools/diagnostics/render-bolero-remix.mjs",
+    modifications: "Arranged and synthesized in code from the public-domain score; no recording or sample used",
+  },
 });
 console.log(
   JSON.stringify(
@@ -1017,13 +673,9 @@ console.log(
         { seconds: sampleAt(COLLAPSE_BAR) / SAMPLE_RATE, section: "Closing run over F" },
         { seconds: sampleAt(FINAL_BAR) / SAMPLE_RATE, section: "Final C chord and decay" },
       ],
-      build: BUILD.map((section) => ({
-        section: section.name,
-        rmsDbFS: decibels(rootMeanSquare(sampleAt(section.firstBar), sampleAt(section.endBar))),
-      })),
       limiting,
       render,
-      encoded: { ...metrics, bytes: bytes.length, sha256 },
+      encoded,
     },
     null,
     2,

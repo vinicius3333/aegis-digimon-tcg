@@ -158,6 +158,7 @@ import { useLowTimeWarning } from "@/game/useLowTimeWarning";
 import { viewerDecisionSeconds } from "@/game/viewerDecisionSeconds";
 import { isSecurityDepleted } from "@/game/match/present/isSecurityDepleted";
 import { usePresentationAudio, useReadoutAudio } from "./usePresentationAudio";
+import type { CareerMusicTheme } from "@/design/CareerMusicTheme";
 import { audioBoardFromPresentedSeats } from "./match/present/presentationAudio";
 import { cardConfirmationPreference } from "@/game/cardConfirmation/cardConfirmationPreference";
 import { isKeepAwakeEnabled } from "../design/keepAwake";
@@ -347,6 +348,7 @@ function GameScreenSession({
   botSettings,
   onExit,
   onContinue,
+  musicTheme,
   queueStatus,
   onResumeMatch,
   onStartLesson,
@@ -392,6 +394,7 @@ function GameScreenSession({
   unlimited?: boolean;
   onExit: (screen: Screen) => void;
   onContinue?: (result: { matchLogId: string; isDraw: boolean }) => void;
+  musicTheme?: CareerMusicTheme;
   queueStatus?: ReactNode;
   onResumeMatch?: () => void;
   onStartLesson?: (lessonId: string) => void;
@@ -890,6 +893,7 @@ function GameScreenSession({
       : undefined;
   usePresentationAudio({
     matchId: state?.matchId,
+    musicTheme,
     cues,
     board: seats ? audioBoardFromPresentedSeats(seats, viewerSeat) : undefined,
     securityDepleted: !!shownState && !!seats && isSecurityDepleted({ shownState, seats, viewerSeat, cues }),

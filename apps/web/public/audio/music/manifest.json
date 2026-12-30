@@ -2,7 +2,7 @@
   "version": 1,
   "preparedAt": "2026-10-07",
   "defaultTrack": "digitalBattle",
-  "preparation": "Full compositions; gain adjustment, 50 ms opening fade, 150 ms closing fade, stereo 44.1 kHz 128 kbps MP3",
+  "preparation": "Full compositions, or the excerpt listed with the track; gain adjustment, 50 ms opening fade, 150 ms closing fade (50 ms for an excerpt), stereo 44.1 kHz 128 kbps MP3",
   "ffmpegVersion": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
   "tracks": {
     "digitalBattle": {
@@ -130,6 +130,66 @@
         "rmsDbFS": -40.904363,
         "peak": 0.06132600159972333,
         "rms": 0.009011183840858517
+      }
+    },
+    "boleroOrchestra": {
+      "id": "boleroOrchestra",
+      "file": "bolero-orchestra.mp3",
+      "title": "Boléro (Aegis orchestra)",
+      "artist": "Maurice Ravel",
+      "sourceUrl": "https://imslp.org/wiki/Bol%C3%A9ro_(Ravel,_Maurice)",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "samples": {
+        "title": "VSCO 2: Community Edition",
+        "artist": "Versilian Studios",
+        "sourceUrl": "https://versilian-studios.com/vsco-community/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "url": "/audio/music/bolero-orchestra.mp3?v=cd2537f7dfc2",
+      "generator": "tools/diagnostics/render-bolero-orchestra.mjs",
+      "sha256": "cd2537f7dfc281ffe4f23032cf0e4191de21585309ad4724b4f9f496897b17cb",
+      "bytes": 4041266,
+      "modifications": "Arranged in code from the public-domain score and played with CC0 samples; no recording used",
+      "metrics": {
+        "seconds": 252.51263,
+        "sampleRate": 44100,
+        "channels": 2,
+        "peakDbFS": -24.31233,
+        "rmsDbFS": -41.101422,
+        "peak": 0.06086722468215105,
+        "rms": 0.008809046449553128
+      }
+    },
+    "boleroPiano": {
+      "id": "boleroPiano",
+      "file": "bolero-piano.mp3",
+      "title": "[Creative Commons] Boléro (Ravel)",
+      "artist": "YuuhiPiano",
+      "sourceUrl": "https://www.youtube.com/watch?v=5tRi1vtUuXE",
+      "downloadUrl": "https://archive.org/download/creative-commons-bolero-ravel-4/%5BCreative%20Commons%5D%20Bol%C3%A9ro%20%28Ravel%29%204.mp3",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "sourceSha256": "9db172fe81aa19c3beb1bb7a63b75890282d329742e1557a4f864aa1ab2263a6",
+      "excerpt": {
+        "startSeconds": 8.4181,
+        "seconds": 238.2353
+      },
+      "url": "/audio/music/bolero-piano.mp3?v=9c82ead7f55b",
+      "sha256": "9c82ead7f55b0fe04b6162844ac21654eb2f671d405524c7c70135ec6f7f4eb5",
+      "bytes": 3812666,
+      "sourceSeconds": 907.923458,
+      "gainDb": -9.29315,
+      "modifications": "Volume adjusted; opening and closing fades; MP3 conversion; excerpt only",
+      "metrics": {
+        "seconds": 238.235306,
+        "sampleRate": 44100,
+        "channels": 2,
+        "peakDbFS": -24.402993,
+        "rmsDbFS": -42.170846,
+        "peak": 0.06023519907407768,
+        "rms": 0.007788569506988873
       }
     }
   }

@@ -12,6 +12,7 @@ import { moveMenuFocus } from "@/career/shell/moveMenuFocus";
 import { PauseView } from "@/career/shell/PauseView";
 import { setDarkMode, useDarkMode } from "@/design/darkMode";
 import { InterfaceThemePicker } from "@/design/InterfaceThemePicker";
+import { MusicCredits } from "@/design/MusicCredits";
 import { MUSIC_CHOICE_LABEL_KEYS } from "@/design/musicTracks";
 import {
   getSoundVolume,
@@ -20,7 +21,7 @@ import {
   setSoundVolume,
   useCustomMusicName,
   useMusicEnabled,
-  useMusicChoice,
+  useMusicPick,
 } from "@/design/sound";
 import type { TranslationKey } from "@/i18n/translationTypes";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -49,7 +50,7 @@ export function CareerPauseMenu({ site, onClose, onExit }: Props) {
   const [view, setView] = useState<PauseView>(PauseView.MENU.value);
   const menu = useRef<HTMLDivElement>(null);
   const shownView = useRef(view);
-  const track = useMusicChoice();
+  const pick = useMusicPick();
   const customTrack = useCustomMusicName();
   const isMusicOn = useMusicEnabled();
   const isDark = useDarkMode();
@@ -73,7 +74,13 @@ export function CareerPauseMenu({ site, onClose, onExit }: Props) {
 
   function renderView(): ReactNode {
     if (view === PauseView.MUSIC.value) {
-      return <CareerTrackList />;
+      return (
+        <>
+          <CareerTrackList />
+          <p className="music-credits">{t("settings.musicTrackCareerNote")}</p>
+          <MusicCredits />
+        </>
+      );
     }
     if (view === PauseView.COLORS.value) {
       return <InterfaceThemePicker dark={isDark} onToggleDark={setDarkMode} />;
@@ -134,7 +141,7 @@ export function CareerPauseMenu({ site, onClose, onExit }: Props) {
           </CareerCommand>
           <CareerCommand
             opensView
-            value={customTrack ?? t(MUSIC_CHOICE_LABEL_KEYS[track])}
+            value={customTrack ?? t(pick ? MUSIC_CHOICE_LABEL_KEYS[pick] : "career.mode.name")}
             onClick={() => setView(PauseView.MUSIC.value)}
           >
             {t(titleKeys[PauseView.MUSIC.value])}

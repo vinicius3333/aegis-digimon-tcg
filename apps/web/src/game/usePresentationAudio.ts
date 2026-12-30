@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import type { CareerMusicTheme } from "@/design/CareerMusicTheme";
 import { playSound, setMusicClimax, startMusic, stopMusic } from "../design/sound";
 import { EFFECT_SPEED_SCALE, getEffectSpeed } from "./pacing";
 import type { MatchCues } from "./match/types";
@@ -12,12 +13,19 @@ import { soundsForReadouts, type AudioReadouts } from "./match/present/readoutAu
 
 type PresentationAudioParams = {
   matchId: string | undefined;
+  musicTheme?: CareerMusicTheme;
   cues: MatchCues;
   board: PresentationAudioBoard | undefined;
   securityDepleted: boolean;
 };
 
-export function usePresentationAudio({ matchId, cues, board, securityDepleted }: PresentationAudioParams): void {
+export function usePresentationAudio({
+  matchId,
+  musicTheme,
+  cues,
+  board,
+  securityDepleted,
+}: PresentationAudioParams): void {
   const seen = useRef(new Set<string>());
   const outcome = securityOutcomeSound(cues.securityClash);
   const outcomeId = outcome?.id;
@@ -32,7 +40,7 @@ export function usePresentationAudio({ matchId, cues, board, securityDepleted }:
     }, outcomeDelay * EFFECT_SPEED_SCALE[getEffectSpeed()]);
     return () => clearTimeout(timer);
   }, [outcomeId, outcomeKind, outcomeDelay]);
-  useEffect(() => startMusic(matchId), [matchId]);
+  useEffect(() => startMusic({ matchId, theme: musicTheme }), [matchId, musicTheme]);
   useEffect(() => stopMusic, []);
   useEffect(() => {
     if (!securityDepleted) return;
