@@ -84,11 +84,11 @@ export const replayAnalysisJa: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.players.stat": "項目",
   "replayAnalysis.players.stats": "対戦の統計",
   "replayAnalysis.players.turn": "ターン{turn}",
-  "replayAnalysis.quality.best": "最善（ボットの推定）",
-  "replayAnalysis.quality.good": "良い（ボットの推定）",
-  "replayAnalysis.quality.inaccuracy": "不正確（ボットの推定）",
-  "replayAnalysis.quality.mistake": "ミス（ボットの推定）",
-  "replayAnalysis.quality.blunder": "大きなミス（ボットの推定）",
+  "replayAnalysis.quality.best": "最善",
+  "replayAnalysis.quality.good": "良い",
+  "replayAnalysis.quality.inaccuracy": "不正確",
+  "replayAnalysis.quality.mistake": "ミス",
+  "replayAnalysis.quality.blunder": "大きなミス",
   "replayAnalysis.showBest": "最善手を表示",
   "replayAnalysis.source.bot": "勝率（ボットの推定）",
   "replayAnalysis.source.heuristic": "盤面の優勢",
@@ -123,7 +123,7 @@ export const replayAnalysisJa: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.graph.turnPoint": "ターン{turn} · {name}",
   "replayAnalysis.graph.turns": "ターン",
   "replayAnalysis.lostRange": "ボットの最善手と比べて勝率を約{amount}ポイント（±{margin}）失いました",
-  "replayAnalysis.quality.uncertain": "不確か（ボットの推定）",
+  "replayAnalysis.quality.uncertain": "不確か",
   "replayAnalysis.qualityHelp.best": "選んだ選択肢はボットの最善手か、その差が{max}ポイント以内でした。",
   "replayAnalysis.qualityHelp.blunder":
     "推定の不確かさを考えても、選んだ選択肢は勝率を少なくとも{min}ポイント失いました。",
@@ -155,6 +155,8 @@ export const replayAnalysisJa: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.statsHelp.securityChecks": "このプレイヤーが相手に対して行ったセキュリティチェック。",
   "replayAnalysis.why.board":
     "場のデジモン: あなたは{ownChosen}ではなく{ownReference}、相手は{opponentChosen}ではなく{opponentReference}。",
+  "replayAnalysis.why.boardOpponent": "場のデジモン: 相手は{chosen}ではなく{reference}。",
+  "replayAnalysis.why.boardOwn": "場のデジモン: あなたは{chosen}ではなく{reference}。",
   "replayAnalysis.why.compareBest": "ボットの最善手{option}なら、あなたの次のターン開始時はたいていこうなります:",
   "replayAnalysis.why.compareRunnerUp": "次に良い選択肢{option}なら、あなたの次のターン開始時はたいていこうなります:",
   "replayAnalysis.why.estimate": "{option}: {value}% ±{margin}（{samples}回のシミュレーション）",
@@ -163,11 +165,13 @@ export const replayAnalysisJa: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.why.noFactors": "両方の選択肢で、ボットの評価の内訳はほぼ同じです。",
   "replayAnalysis.why.security":
     "セキュリティ: あなたは{ownChosen}ではなく{ownReference}、相手は{opponentChosen}ではなく{opponentReference}。",
+  "replayAnalysis.why.securityOpponent": "セキュリティ: 相手は{chosen}ではなく{reference}。",
+  "replayAnalysis.why.securityOwn": "セキュリティ: あなたは{chosen}ではなく{reference}。",
   "replayAnalysis.why.stronger": "ボットの推定では{factor}が高くなります。",
   "replayAnalysis.why.title": "ボットがこう評価する理由",
   "replayAnalysis.why.weaker": "ボットの推定では{factor}が低くなります。",
-  "replayAnalysis.quality.brilliant": "絶妙（ボットの推定）",
-  "replayAnalysis.quality.great": "素晴らしい（ボットの推定）",
+  "replayAnalysis.quality.brilliant": "絶妙",
+  "replayAnalysis.quality.great": "素晴らしい",
   "replayAnalysis.qualityHelp.brilliant":
     "ボットの最初の読みでは、ほかの2つ以上の選択肢より下だった素晴らしい選択です。",
   "replayAnalysis.qualityHelp.great":
@@ -188,4 +192,15 @@ export const replayAnalysisJa: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.request.unreadable": "ボットはこの対戦を再現できませんでした。",
   "replayAnalysis.unavailable":
     "この対戦には判断の評価がありません。自分の対戦なら、終了後12時間まで評価を依頼できます。",
+  "replayAnalysis.review.ratings": "ボットの評価",
+  "replayAnalysis.review.rating": "評価",
+  "replayAnalysis.review.title": "見直したい選択",
+  "replayAnalysis.review.none": "ボットは明らかなミスを見つけませんでした。",
+  "replayAnalysis.review.better": "より良い選択: {option}",
+  "replayAnalysis.review.count": "見直し: {count}",
+  "replayAnalysis.review.previous": "前の見直したい選択",
+  "replayAnalysis.review.next": "次の見直したい選択",
+  "replayAnalysis.review.helpLabel": "これらの選択が表示される理由",
+  "replayAnalysis.review.help":
+    "別の選択肢のほうが、勝率がおそらく10ポイント以上高くなっていました。±の後の数字は推定の誤差です。~が付いた選択の損失は10ポイント未満の可能性があります。",
 } as const;

@@ -84,11 +84,11 @@ export const replayAnalysisDe: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.players.stat": "Wert",
   "replayAnalysis.players.stats": "Match-Statistik",
   "replayAnalysis.players.turn": "Zug {turn}",
-  "replayAnalysis.quality.best": "Beste (Bot-Schätzung)",
-  "replayAnalysis.quality.good": "Gut (Bot-Schätzung)",
-  "replayAnalysis.quality.inaccuracy": "Ungenauigkeit (Bot-Schätzung)",
-  "replayAnalysis.quality.mistake": "Fehler (Bot-Schätzung)",
-  "replayAnalysis.quality.blunder": "Grober Fehler (Bot-Schätzung)",
+  "replayAnalysis.quality.best": "Beste",
+  "replayAnalysis.quality.good": "Gut",
+  "replayAnalysis.quality.inaccuracy": "Ungenauigkeit",
+  "replayAnalysis.quality.mistake": "Fehler",
+  "replayAnalysis.quality.blunder": "Grober Fehler",
   "replayAnalysis.showBest": "Beste zeigen",
   "replayAnalysis.source.bot": "Siegchance (Bot-Schätzung)",
   "replayAnalysis.source.heuristic": "Vorteil auf dem Spielfeld",
@@ -123,7 +123,7 @@ export const replayAnalysisDe: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.graph.turnPoint": "Zug {turn} · {name}",
   "replayAnalysis.graph.turns": "Züge",
   "replayAnalysis.lostRange": "Etwa {amount} Siegchance-Punkte (±{margin}) gegenüber der besten Bot-Option verloren",
-  "replayAnalysis.quality.uncertain": "Unsicher (Bot-Schätzung)",
+  "replayAnalysis.quality.uncertain": "Unsicher",
   "replayAnalysis.qualityHelp.best":
     "Die gewählte Option war die beste Bot-Option oder lag höchstens {max} Siegchance-Punkte darunter.",
   "replayAnalysis.qualityHelp.blunder":
@@ -157,6 +157,8 @@ export const replayAnalysisDe: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.statsHelp.securityChecks": "Security-Karten, die dieser Spieler beim Gegner geprüft hat.",
   "replayAnalysis.why.board":
     "Digimon auf dem Spielfeld: Sie {ownReference} statt {ownChosen}, der Gegner {opponentReference} statt {opponentChosen}.",
+  "replayAnalysis.why.boardOpponent": "Digimon auf dem Spielfeld: der Gegner {reference} statt {chosen}.",
+  "replayAnalysis.why.boardOwn": "Digimon auf dem Spielfeld: Sie {reference} statt {chosen}.",
   "replayAnalysis.why.compareBest":
     "Mit {option}, der besten Bot-Option, steht das Spiel zu Beginn Ihres nächsten Zugs meist so:",
   "replayAnalysis.why.compareRunnerUp":
@@ -167,11 +169,13 @@ export const replayAnalysisDe: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.why.noFactors": "Die Teile der Bot-Bewertung sind für beide Optionen fast gleich.",
   "replayAnalysis.why.security":
     "Security: Sie {ownReference} statt {ownChosen}, der Gegner {opponentReference} statt {opponentChosen}.",
+  "replayAnalysis.why.securityOpponent": "Security: der Gegner {reference} statt {chosen}.",
+  "replayAnalysis.why.securityOwn": "Security: Sie {reference} statt {chosen}.",
   "replayAnalysis.why.stronger": "{factor} schneidet in der Bot-Schätzung besser ab.",
   "replayAnalysis.why.title": "Warum der Bot so bewertet",
   "replayAnalysis.why.weaker": "{factor} schneidet in der Bot-Schätzung schlechter ab.",
-  "replayAnalysis.quality.brilliant": "Brillant (Bot-Schätzung)",
-  "replayAnalysis.quality.great": "Großartig (Bot-Schätzung)",
+  "replayAnalysis.quality.brilliant": "Brillant",
+  "replayAnalysis.quality.great": "Großartig",
   "replayAnalysis.qualityHelp.brilliant":
     "Eine großartige Wahl, die der Bot auf den ersten Blick hinter mindestens zwei andere Optionen gesetzt hatte.",
   "replayAnalysis.qualityHelp.great":
@@ -196,4 +200,15 @@ export const replayAnalysisDe: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.request.unreadable": "Der Bot konnte dieses Match nicht nachspielen.",
   "replayAnalysis.unavailable":
     "Für dieses Match gibt es keine Bewertungen. Sie können sie für eigene Matches bis zu 12 Stunden nach dem Ende anfordern.",
+  "replayAnalysis.review.ratings": "Bot-Bewertung",
+  "replayAnalysis.review.rating": "Bewertung",
+  "replayAnalysis.review.title": "Entscheidungen zum Prüfen",
+  "replayAnalysis.review.none": "Der Bot hat keine klaren Fehler gefunden.",
+  "replayAnalysis.review.better": "Besser: {option}",
+  "replayAnalysis.review.count": "Zu prüfen: {count}",
+  "replayAnalysis.review.previous": "Vorherige Entscheidung zum Prüfen",
+  "replayAnalysis.review.next": "Nächste Entscheidung zum Prüfen",
+  "replayAnalysis.review.helpLabel": "Warum diese Entscheidungen hier stehen",
+  "replayAnalysis.review.help":
+    "Eine andere Option hätte die Siegchance wahrscheinlich um mindestens 10 Punkte erhöht. Die Zahl nach ± ist die Unsicherheit der Schätzung. Eine Entscheidung mit ~ kann weniger als 10 Punkte gekostet haben.",
 } as const;

@@ -1,6 +1,6 @@
 import type { ReplayPosition } from "@aegis/shared/replays/practice/ReplayPosition";
 import { useEffect } from "react";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { GameState, PlayerState, type MatchReplay } from "@aegis/shared";
 import { I18nProvider } from "@/i18n";
@@ -819,11 +819,11 @@ it("explains a rating carried by the replay file as a bot estimate", () => {
   expect(screen.getByText("Win chance (bot estimate)")).toBeTruthy();
   fireEvent.click(screen.getByRole("tab", { name: "Decisions" }));
   expect(screen.queryByText("62%")).toBeNull();
-  expect(screen.getByRole("button", { name: "Blunder (bot estimate)" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Blunder" })).toBeTruthy();
   expect(screen.getByText("Lost about 42 win-chance points (±9) against the bot's top pick")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Why the bot rates it this way" }));
   expect(screen.getByText("Digimon on the board: you 3 instead of 1; the opponent 2 instead of 3.")).toBeTruthy();
-  expect(screen.getByText("Security: you 5 instead of 3; the opponent 4 instead of 4.")).toBeTruthy();
+  expect(screen.getByText("Security: you 5 instead of 3.")).toBeTruthy();
   expect(screen.getByText("End the phase: 20% ±8 after 8 play-outs")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Show best" }));
   expect(screen.getByText("62%")).toBeTruthy();
@@ -833,4 +833,57 @@ it("explains a rating carried by the replay file as a bot estimate", () => {
   fireEvent.click(screen.getByRole("tab", { name: "Players" }));
   expect(screen.getByRole("columnheader", { name: "Player 0" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Attacks declared" })).toBeTruthy();
+});
+
+it("lists the choices to review and steps through them", () => {
+  Object.defineProperty(HTMLElement.prototype, "getAnimations", { configurable: true, value: () => [] });
+  Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: vi.fn<() => void>() });
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  const createChoice = (frameIndex: number, loss: number) =>
+    ({
+      frameIndex,
+      inputIndex: frameIndex,
+      seat: 0,
+      turn: 0,
+      context: "main",
+      options: [
+        { action: "endPhase", value: 0.5 - loss, factors: { board: 0 } },
+        { action: "hatch", value: 0.5, factors: { board: 0.4 } },
+      ],
+      chosen: [0],
+      bestOption: 1,
+      loss,
+      lossMargin: 0.05,
+      quality: loss > 0.3 ? "blunder" : "uncertain",
+    }) satisfies NonNullable<MatchReplay["decisions"]>[number];
+  render(
+    <I18nProvider>
+      <ReplayPlayer
+        replay={{ ...buildReplay(), decisions: [createChoice(0, 0.12), createChoice(1, 0.4)] }}
+        onClose={vi.fn<() => void>()}
+      />
+    </I18nProvider>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Show analysis" }));
+  expect(screen.getByRole("row", { name: "Blunder 1" })).toBeTruthy();
+  const choices = within(screen.getByRole("region", { name: "Choices to review" })).getAllByRole("button", {
+    name: /Turn/,
+  });
+  expect(choices.map((choice) => /−\d+%/.exec(choice.textContent)?.[0])).toEqual(["−40%", "−12%"]);
+  expect(choices[1]!.textContent).toContain("Better: Hatch a Digi-Egg");
+  expect(choices[1]!.textContent).toContain("Board scores higher in the bot's estimate.");
+
+  fireEvent.click(choices[1]!);
+  expect(screen.getByRole("tab", { name: "Decisions" }).getAttribute("aria-selected")).toBe("true");
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Previous choice to review" }).disabled).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "Next choice to review" }));
+  expect(screen.getByText("Action 2 of 2")).toBeTruthy();
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Next choice to review" }).disabled).toBe(true);
 });

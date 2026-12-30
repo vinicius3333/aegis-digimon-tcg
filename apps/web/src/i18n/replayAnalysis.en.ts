@@ -82,11 +82,11 @@ export const replayAnalysisEn = {
   "replayAnalysis.players.stat": "Stat",
   "replayAnalysis.players.stats": "Match stats",
   "replayAnalysis.players.turn": "Turn {turn}",
-  "replayAnalysis.quality.best": "Best (bot estimate)",
-  "replayAnalysis.quality.good": "Good (bot estimate)",
-  "replayAnalysis.quality.inaccuracy": "Inaccuracy (bot estimate)",
-  "replayAnalysis.quality.mistake": "Mistake (bot estimate)",
-  "replayAnalysis.quality.blunder": "Blunder (bot estimate)",
+  "replayAnalysis.quality.best": "Best",
+  "replayAnalysis.quality.good": "Good",
+  "replayAnalysis.quality.inaccuracy": "Inaccuracy",
+  "replayAnalysis.quality.mistake": "Mistake",
+  "replayAnalysis.quality.blunder": "Blunder",
   "replayAnalysis.showBest": "Show best",
   "replayAnalysis.source.bot": "Win chance (bot estimate)",
   "replayAnalysis.source.heuristic": "Board lead",
@@ -121,7 +121,7 @@ export const replayAnalysisEn = {
   "replayAnalysis.graph.turnPoint": "Turn {turn} · {name}",
   "replayAnalysis.graph.turns": "Turns",
   "replayAnalysis.lostRange": "Lost about {amount} win-chance points (±{margin}) against the bot's top pick",
-  "replayAnalysis.quality.uncertain": "Uncertain (bot estimate)",
+  "replayAnalysis.quality.uncertain": "Uncertain",
   "replayAnalysis.qualityHelp.best":
     "The chosen option was the bot's top pick, or within {max} win-chance points of it.",
   "replayAnalysis.qualityHelp.blunder":
@@ -154,6 +154,8 @@ export const replayAnalysisEn = {
   "replayAnalysis.statsHelp.securityChecks": "Security cards this player checked against the opponent.",
   "replayAnalysis.why.board":
     "Digimon on the board: you {ownReference} instead of {ownChosen}; the opponent {opponentReference} instead of {opponentChosen}.",
+  "replayAnalysis.why.boardOpponent": "Digimon on the board: the opponent {reference} instead of {chosen}.",
+  "replayAnalysis.why.boardOwn": "Digimon on the board: you {reference} instead of {chosen}.",
   "replayAnalysis.why.compareBest":
     "With {option}, the bot's top pick, play usually stands like this at your next turn:",
   "replayAnalysis.why.compareRunnerUp":
@@ -164,11 +166,13 @@ export const replayAnalysisEn = {
   "replayAnalysis.why.noFactors": "The parts of the bot's score are almost the same for both options.",
   "replayAnalysis.why.security":
     "Security: you {ownReference} instead of {ownChosen}; the opponent {opponentReference} instead of {opponentChosen}.",
+  "replayAnalysis.why.securityOpponent": "Security: the opponent {reference} instead of {chosen}.",
+  "replayAnalysis.why.securityOwn": "Security: you {reference} instead of {chosen}.",
   "replayAnalysis.why.stronger": "{factor} scores higher in the bot's estimate.",
   "replayAnalysis.why.title": "Why the bot rates it this way",
   "replayAnalysis.why.weaker": "{factor} scores lower in the bot's estimate.",
-  "replayAnalysis.quality.brilliant": "Brilliant (bot estimate)",
-  "replayAnalysis.quality.great": "Great (bot estimate)",
+  "replayAnalysis.quality.brilliant": "Brilliant",
+  "replayAnalysis.quality.great": "Great",
   "replayAnalysis.qualityHelp.brilliant":
     "A great choice that the bot's quick read ranked below at least two other options.",
   "replayAnalysis.qualityHelp.great":
@@ -189,4 +193,15 @@ export const replayAnalysisEn = {
   "replayAnalysis.request.unreadable": "The bot could not replay this match.",
   "replayAnalysis.unavailable":
     "This match has no decision ratings. You can ask for them on your own matches, up to 12 hours after they end.",
+  "replayAnalysis.review.ratings": "Bot ratings",
+  "replayAnalysis.review.rating": "Rating",
+  "replayAnalysis.review.title": "Choices to review",
+  "replayAnalysis.review.none": "The bot found no clear mistakes.",
+  "replayAnalysis.review.better": "Better: {option}",
+  "replayAnalysis.review.count": "To review: {count}",
+  "replayAnalysis.review.previous": "Previous choice to review",
+  "replayAnalysis.review.next": "Next choice to review",
+  "replayAnalysis.review.helpLabel": "Why these choices are listed",
+  "replayAnalysis.review.help":
+    "Another option probably gave a win chance at least 10 points higher. The number after ± is the margin of the estimate. A choice marked ~ may have cost less than 10 points.",
 } as const;

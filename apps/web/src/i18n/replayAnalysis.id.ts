@@ -84,11 +84,11 @@ export const replayAnalysisId: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.players.stat": "Statistik",
   "replayAnalysis.players.stats": "Statistik pertandingan",
   "replayAnalysis.players.turn": "Giliran {turn}",
-  "replayAnalysis.quality.best": "Terbaik (perkiraan bot)",
-  "replayAnalysis.quality.good": "Bagus (perkiraan bot)",
-  "replayAnalysis.quality.inaccuracy": "Kurang tepat (perkiraan bot)",
-  "replayAnalysis.quality.mistake": "Kesalahan (perkiraan bot)",
-  "replayAnalysis.quality.blunder": "Kesalahan fatal (perkiraan bot)",
+  "replayAnalysis.quality.best": "Terbaik",
+  "replayAnalysis.quality.good": "Bagus",
+  "replayAnalysis.quality.inaccuracy": "Kurang tepat",
+  "replayAnalysis.quality.mistake": "Kesalahan",
+  "replayAnalysis.quality.blunder": "Kesalahan fatal",
   "replayAnalysis.showBest": "Tampilkan terbaik",
   "replayAnalysis.source.bot": "Peluang menang (perkiraan bot)",
   "replayAnalysis.source.heuristic": "Keunggulan papan",
@@ -124,7 +124,7 @@ export const replayAnalysisId: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.graph.turns": "Giliran",
   "replayAnalysis.lostRange":
     "Kehilangan sekitar {amount} poin peluang menang (±{margin}) dibanding pilihan terbaik bot",
-  "replayAnalysis.quality.uncertain": "Tidak pasti (perkiraan bot)",
+  "replayAnalysis.quality.uncertain": "Tidak pasti",
   "replayAnalysis.qualityHelp.best":
     "Pilihan yang diambil adalah pilihan terbaik bot, atau paling jauh {max} poin di bawahnya.",
   "replayAnalysis.qualityHelp.blunder":
@@ -157,6 +157,8 @@ export const replayAnalysisId: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.statsHelp.securityChecks": "Kartu security lawan yang diperiksa pemain ini.",
   "replayAnalysis.why.board":
     "Digimon di papan: Anda {ownReference}, bukan {ownChosen}; lawan {opponentReference}, bukan {opponentChosen}.",
+  "replayAnalysis.why.boardOpponent": "Digimon di papan: lawan {reference}, bukan {chosen}.",
+  "replayAnalysis.why.boardOwn": "Digimon di papan: Anda {reference}, bukan {chosen}.",
   "replayAnalysis.why.compareBest":
     "Dengan {option}, pilihan terbaik bot, keadaan biasanya seperti ini di awal giliran Anda berikutnya:",
   "replayAnalysis.why.compareRunnerUp":
@@ -167,11 +169,13 @@ export const replayAnalysisId: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.why.noFactors": "Bagian skor bot hampir sama untuk kedua pilihan.",
   "replayAnalysis.why.security":
     "Security: Anda {ownReference}, bukan {ownChosen}; lawan {opponentReference}, bukan {opponentChosen}.",
+  "replayAnalysis.why.securityOpponent": "Security: lawan {reference}, bukan {chosen}.",
+  "replayAnalysis.why.securityOwn": "Security: Anda {reference}, bukan {chosen}.",
   "replayAnalysis.why.stronger": "{factor} bernilai lebih tinggi dalam perkiraan bot.",
   "replayAnalysis.why.title": "Mengapa bot menilai seperti ini",
   "replayAnalysis.why.weaker": "{factor} bernilai lebih rendah dalam perkiraan bot.",
-  "replayAnalysis.quality.brilliant": "Brilian (perkiraan bot)",
-  "replayAnalysis.quality.great": "Hebat (perkiraan bot)",
+  "replayAnalysis.quality.brilliant": "Brilian",
+  "replayAnalysis.quality.great": "Hebat",
   "replayAnalysis.qualityHelp.brilliant":
     "Pilihan hebat yang pada penilaian cepat bot berada di bawah setidaknya dua pilihan lain.",
   "replayAnalysis.qualityHelp.great":
@@ -193,4 +197,15 @@ export const replayAnalysisId: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.request.unreadable": "Bot tidak bisa memutar ulang pertandingan ini.",
   "replayAnalysis.unavailable":
     "Pertandingan ini tidak punya penilaian keputusan. Anda bisa memintanya untuk pertandingan Anda sendiri hingga 12 jam setelah selesai.",
+  "replayAnalysis.review.ratings": "Penilaian bot",
+  "replayAnalysis.review.rating": "Penilaian",
+  "replayAnalysis.review.title": "Pilihan untuk ditinjau",
+  "replayAnalysis.review.none": "Bot tidak menemukan kesalahan yang jelas.",
+  "replayAnalysis.review.better": "Lebih baik: {option}",
+  "replayAnalysis.review.count": "Perlu ditinjau: {count}",
+  "replayAnalysis.review.previous": "Pilihan sebelumnya untuk ditinjau",
+  "replayAnalysis.review.next": "Pilihan berikutnya untuk ditinjau",
+  "replayAnalysis.review.helpLabel": "Mengapa pilihan ini ditampilkan",
+  "replayAnalysis.review.help":
+    "Pilihan lain kemungkinan memberi peluang menang setidaknya 10 poin lebih tinggi. Angka setelah ± adalah margin perkiraan. Pilihan bertanda ~ mungkin merugikan kurang dari 10 poin.",
 } as const;

@@ -84,11 +84,11 @@ export const replayAnalysisFr: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.players.stat": "Statistique",
   "replayAnalysis.players.stats": "Statistiques du match",
   "replayAnalysis.players.turn": "Tour {turn}",
-  "replayAnalysis.quality.best": "Meilleur (estimation du bot)",
-  "replayAnalysis.quality.good": "Bon (estimation du bot)",
-  "replayAnalysis.quality.inaccuracy": "Imprécision (estimation du bot)",
-  "replayAnalysis.quality.mistake": "Erreur (estimation du bot)",
-  "replayAnalysis.quality.blunder": "Gaffe (estimation du bot)",
+  "replayAnalysis.quality.best": "Meilleur",
+  "replayAnalysis.quality.good": "Bon",
+  "replayAnalysis.quality.inaccuracy": "Imprécision",
+  "replayAnalysis.quality.mistake": "Erreur",
+  "replayAnalysis.quality.blunder": "Gaffe",
   "replayAnalysis.showBest": "Afficher la meilleure",
   "replayAnalysis.source.bot": "Chances de victoire (estimation du bot)",
   "replayAnalysis.source.heuristic": "Avantage sur le terrain",
@@ -124,7 +124,7 @@ export const replayAnalysisFr: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.graph.turns": "Tours",
   "replayAnalysis.lostRange":
     "Environ {amount} points de chances de victoire perdus (±{margin}) face au meilleur choix du bot",
-  "replayAnalysis.quality.uncertain": "Incertain (estimation du bot)",
+  "replayAnalysis.quality.uncertain": "Incertain",
   "replayAnalysis.qualityHelp.best": "L’option choisie était le meilleur choix du bot, ou à {max} points au plus.",
   "replayAnalysis.qualityHelp.blunder":
     "Même en tenant compte de l’incertitude, l’option choisie a perdu au moins {min} points de chances de victoire.",
@@ -159,6 +159,8 @@ export const replayAnalysisFr: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.statsHelp.securityChecks": "Cartes de sécurité de l’adversaire vérifiées par ce joueur.",
   "replayAnalysis.why.board":
     "Digimon sur le terrain : vous {ownReference} au lieu de {ownChosen} ; l’adversaire {opponentReference} au lieu de {opponentChosen}.",
+  "replayAnalysis.why.boardOpponent": "Digimon sur le terrain : l’adversaire {reference} au lieu de {chosen}.",
+  "replayAnalysis.why.boardOwn": "Digimon sur le terrain : vous {reference} au lieu de {chosen}.",
   "replayAnalysis.why.compareBest":
     "Avec {option}, le meilleur choix du bot, la partie se présente souvent ainsi au début de votre prochain tour :",
   "replayAnalysis.why.compareRunnerUp":
@@ -169,11 +171,13 @@ export const replayAnalysisFr: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.why.noFactors": "Les parties de la note du bot sont presque identiques pour les deux options.",
   "replayAnalysis.why.security":
     "Sécurité : vous {ownReference} au lieu de {ownChosen} ; l’adversaire {opponentReference} au lieu de {opponentChosen}.",
+  "replayAnalysis.why.securityOpponent": "Sécurité : l’adversaire {reference} au lieu de {chosen}.",
+  "replayAnalysis.why.securityOwn": "Sécurité : vous {reference} au lieu de {chosen}.",
   "replayAnalysis.why.stronger": "{factor} obtient un meilleur score dans l’estimation du bot.",
   "replayAnalysis.why.title": "Pourquoi le bot note ainsi",
   "replayAnalysis.why.weaker": "{factor} obtient un moins bon score dans l’estimation du bot.",
-  "replayAnalysis.quality.brilliant": "Brillant (estimation du bot)",
-  "replayAnalysis.quality.great": "Excellent (estimation du bot)",
+  "replayAnalysis.quality.brilliant": "Brillant",
+  "replayAnalysis.quality.great": "Excellent",
   "replayAnalysis.qualityHelp.brilliant":
     "Un excellent choix que la lecture rapide du bot plaçait derrière au moins deux autres options.",
   "replayAnalysis.qualityHelp.great":
@@ -194,4 +198,15 @@ export const replayAnalysisFr: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.request.unreadable": "Le bot n’a pas pu rejouer ce match.",
   "replayAnalysis.unavailable":
     "Ce match n’a pas de décisions notées. Vous pouvez le demander pour vos propres matchs, jusqu’à 12 heures après la fin.",
+  "replayAnalysis.review.ratings": "Évaluation du bot",
+  "replayAnalysis.review.rating": "Évaluation",
+  "replayAnalysis.review.title": "Choix à revoir",
+  "replayAnalysis.review.none": "Le bot n’a trouvé aucune erreur nette.",
+  "replayAnalysis.review.better": "Mieux : {option}",
+  "replayAnalysis.review.count": "À revoir : {count}",
+  "replayAnalysis.review.previous": "Choix précédent à revoir",
+  "replayAnalysis.review.next": "Choix suivant à revoir",
+  "replayAnalysis.review.helpLabel": "Pourquoi ces choix sont listés",
+  "replayAnalysis.review.help":
+    "Une autre option donnait probablement une chance de victoire supérieure d’au moins 10 points. Le nombre après ± est la marge de l’estimation. Un choix marqué ~ peut avoir coûté moins de 10 points.",
 } as const;

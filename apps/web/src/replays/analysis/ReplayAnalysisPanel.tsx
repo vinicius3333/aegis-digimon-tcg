@@ -24,6 +24,7 @@ import { ReplayAnalysisRequest } from "@/replays/analysis/ReplayAnalysisRequest"
 import { useReplayAnalysis } from "@/replays/analysis/useReplayAnalysis";
 import { HelpTip } from "@/design/HelpTip";
 import { ReplayPlayersTab } from "@/replays/analysis/ReplayPlayersTab";
+import { ReplayChoiceReview } from "@/replays/analysis/ReplayChoiceReview";
 import { findReplayMomentCard } from "@/replays/analysis/findReplayMomentCard";
 import { ReplayScoreboard } from "@/replays/analysis/ReplayScoreboard";
 import { LogCardThumbnail } from "@/game/log/LogCardThumbnail";
@@ -134,6 +135,13 @@ export function ReplayAnalysisPanel({ replay: recorded, index, onJump, onSeek, o
         <ReplayScoreboard replay={replay} result={result} advantage={analysis.series[index] ?? 0.5}>
           <ReplayAdvantageGraph replay={replay} analysis={analysis} index={index} onSeek={onSeek} onJump={onJump} />
         </ReplayScoreboard>
+        <ReplayChoiceReview
+          replay={replay}
+          onReview={(decision) => {
+            onSeek(decision.frameIndex);
+            setTab(ReplayAnalysisTab.DECISIONS.value);
+          }}
+        />
         <section className="replay-analysis__section" aria-labelledby="replay-analysis-moments">
           <h3 id="replay-analysis-moments">{t("replayAnalysis.keyMoments")}</h3>
           {analysis.keyMoments.length === 0 ? (

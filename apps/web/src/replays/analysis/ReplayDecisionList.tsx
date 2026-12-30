@@ -1,17 +1,19 @@
 import { useState } from "react";
-import { Egg, SkipForward, Star, type LucideIcon } from "lucide-react";
+import { Star } from "lucide-react";
 import type { MatchReplay } from "@aegis/shared/replays";
 import { ReplayDecisionAction } from "@aegis/shared/replays/analysis/ReplayDecisionAction";
 import { ReplayDecisionContext } from "@aegis/shared/replays/analysis/ReplayDecisionContext";
 import type { ReplayDecisionOption, ReplayDecisionPoint } from "@aegis/shared/replays/analysis/ReplayDecisionPoint";
+import { Icons } from "@/design/icons";
 import { Button } from "@/design/primitives";
 import { cardName } from "@/design/theme";
-import { LogCardThumbnail } from "@/game/log/LogCardThumbnail";
 import { useTranslation } from "@/i18n/useTranslation";
 import type { Translate } from "@/i18n/translationTypes";
+import { findReplayChoicesToReview } from "@/replays/analysis/findReplayChoicesToReview";
 import { getReplayDecisionOptionLabel } from "@/replays/analysis/getReplayDecisionOptionLabel";
 import { ReplayDecisionQualityTip } from "@/replays/analysis/ReplayDecisionQualityTip";
 import { ReplayDecisionWhyTip } from "@/replays/analysis/ReplayDecisionWhyTip";
+import { ReplayOptionThumbnail } from "@/replays/analysis/ReplayOptionThumbnail";
 
 type Props = {
   replay: MatchReplay;
@@ -21,8 +23,6 @@ type Props = {
 
 type OptionProps = { option: ReplayDecisionOption; chosen: boolean; revealed: boolean; best: boolean };
 
-const ACTION_ICONS: Partial<Record<ReplayDecisionAction, LucideIcon>> = { endPhase: SkipForward, hatch: Egg };
-
 function getContextLabel({ decision, t }: { decision: ReplayDecisionPoint; t: Translate }): string {
   const definition = Object.values(ReplayDecisionContext).find((entry) => entry.value === decision.context)!;
   const context = t(definition.label);
@@ -31,16 +31,10 @@ function getContextLabel({ decision, t }: { decision: ReplayDecisionPoint; t: Tr
 
 function DecisionOption({ option, chosen, revealed, best }: OptionProps) {
   const { t } = useTranslation();
-  const Icon = ACTION_ICONS[option.action];
   const showsRoute = option.action === ReplayDecisionAction.DIGIVOLVE.value && option.text !== undefined;
   return (
     <li data-chosen={chosen || undefined} data-best={(revealed && best) || undefined}>
-      {option.cardId === undefined ? null : <LogCardThumbnail cardId={option.cardId} />}
-      {Icon === undefined ? null : (
-        <span className="play-log__card" aria-hidden="true">
-          <Icon size={14} />
-        </span>
-      )}
+      <ReplayOptionThumbnail option={option} />
       <span className="replay-analysis__option-label">
         {getReplayDecisionOptionLabel({ option, t })}
         {showsRoute ? <small>{option.text}</small> : null}
@@ -91,9 +85,37 @@ export function ReplayDecisionList({ replay, index, onSeek }: Props) {
   }
   const decisions = replay.decisions.filter((decision) => decision.turn === turn);
   const current = decisions.filter((decision) => decision.frameIndex <= index).at(-1);
+  const choicesToReview = findReplayChoicesToReview({ decisions: replay.decisions });
+  const previousChoice = choicesToReview.filter((decision) => decision.frameIndex < index).at(-1);
+  const nextChoice = choicesToReview.find((decision) => decision.frameIndex > index);
   return (
     <section className="replay-analysis__section" aria-labelledby="replay-analysis-decisions">
-      <h3 id="replay-analysis-decisions">{t("replayAnalysis.decisionsFor", { turn })}</h3>
+      <div className="replay-analysis__heading" data-sticky>
+        <h3 id="replay-analysis-decisions">{t("replayAnalysis.decisionsFor", { turn })}</h3>
+        {choicesToReview.length === 0 ? null : (
+          <div role="group" aria-label={t("replayAnalysis.review.title")}>
+            <span>{t("replayAnalysis.review.count", { count: choicesToReview.length })}</span>
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={Icons.ChevronLeft}
+              aria-label={t("replayAnalysis.review.previous")}
+              title={t("replayAnalysis.review.previous")}
+              disabled={previousChoice === undefined}
+              onClick={() => previousChoice && onSeek(previousChoice.frameIndex)}
+            />
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={Icons.ChevronRight}
+              aria-label={t("replayAnalysis.review.next")}
+              title={t("replayAnalysis.review.next")}
+              disabled={nextChoice === undefined}
+              onClick={() => nextChoice && onSeek(nextChoice.frameIndex)}
+            />
+          </div>
+        )}
+      </div>
       {decisions.length === 0 ? <p className="replay-analysis__hint">{t("replayAnalysis.noDecisions")}</p> : null}
       <ol className="replay-analysis__decisions">
         {decisions.map((decision) => {
