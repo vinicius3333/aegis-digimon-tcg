@@ -352,7 +352,7 @@ export const careerPtBR: Record<keyof typeof careerEn, string> = {
   "career.rival.ninjamon.intro": "Não me viu no capim alto? Teste seus reflexos.",
   "career.rival.ninjamon.hint": "Verde. Chega a um chefe que ignora efeitos quando suspenso.",
   "career.rival.ninjamon.win": "Um ninja honra a derrota; me ache em File City.",
-  "career.rival.ninjamon.loss": "Bateu na minha sombra—aguçe a visão pra próxima.",
+  "career.rival.ninjamon.loss": "Bateu na minha sombra—aguce a visão pra próxima.",
   "career.rival.etemon.intro": "Suba no palco principal! Quero ver um bom show.",
   "career.rival.etemon.hint": "Preto-Amarelo. Enche o campo rápido e enfraquece seus Digimon.",
   "career.rival.etemon.win": "Roubou meu holofote? File City precisa de uma estrela.",
