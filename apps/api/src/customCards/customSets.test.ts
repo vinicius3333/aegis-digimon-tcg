@@ -1,4 +1,5 @@
 import { CustomPublishBlockerCode } from "@aegis/shared/customCards/CustomPublishBlockerCode";
+import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getOfficialCustomScript } from "@aegis/shared/customCards/script/getOfficialCustomScript";
@@ -392,21 +393,22 @@ describe("custom set cards", () => {
     }
   });
 
-  it("keeps at most three showcase decks", async () => {
+  it("stops at the showcase deck limit but still replaces a saved deck", async () => {
     const path = `/account/custom-sets/${setId}/showcase-decks`;
     const deck = { name: "Starter", mainDeck: ["#001", "BT1-010"], eggDeck: ["BT1-001"] };
-    for (const deckId of ["a", "b", "c", "a"]) {
+    const deckIds = Array.from({ length: customCardLimits.showcaseDecksPerSet }, (_, index) => `deck-${index}`);
+    for (const deckId of [...deckIds, "deck-0"]) {
       expect(await server.read({ method: "PUT", path: `${path}/${deckId}`, user: author, body: deck })).toEqual({
         deckId,
         ...deck,
       });
     }
-    expect(await server.getFailure({ method: "PUT", path: `${path}/d`, user: author, body: deck })).toEqual({
+    expect(await server.getFailure({ method: "PUT", path: `${path}/one-more`, user: author, body: deck })).toEqual({
       status: 409,
       error: "limit_reached",
     });
-    expect((await server.call({ method: "DELETE", path: `${path}/a`, user: author })).status).toBe(204);
-    expect(await server.getFailure({ method: "DELETE", path: `${path}/a`, user: author })).toEqual({
+    expect((await server.call({ method: "DELETE", path: `${path}/deck-0`, user: author })).status).toBe(204);
+    expect(await server.getFailure({ method: "DELETE", path: `${path}/deck-0`, user: author })).toEqual({
       status: 404,
       error: "deck_not_found",
     });

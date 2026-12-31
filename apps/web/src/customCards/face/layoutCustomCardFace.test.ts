@@ -181,6 +181,12 @@ describe("card face labels", () => {
 });
 
 describe("card face mark", () => {
+  it("prints the longest artist name at a readable size", () => {
+    const creatorName = "x".repeat(customCardLimits.creatorNameMaxLength);
+    const credit = layout({ creatorName }).texts.find(({ text }) => text === creatorName);
+    expect(credit!.font.size).toBeGreaterThan(20);
+  });
+
   it.each(Object.values(CustomCardArtMode))("stays between 21% and 52% of the width in $value mode", ({ value }) => {
     const { texts } = layout({}, value);
     const letters = texts.filter((command) => command.isSideways);

@@ -1,7 +1,7 @@
 export const customCardLimits = {
   setsPerAccount: 3,
   cardsPerSet: 120,
-  showcaseDecksPerSet: 3,
+  showcaseDecksPerSet: 10,
   keywordsPerSet: 10,
   keywordNameMaxLength: 24,
   keywordReminderMaxLength: 300,
@@ -27,7 +27,7 @@ export const customCardLimits = {
   reportDetailsMaxLength: 500,
   staffNoteMaxLength: 500,
   cardNameMaxLength: 60,
-  creatorNameMaxLength: 24,
+  creatorNameMaxLength: 40,
   cardTextMaxLength: 1000,
   pastedCardTextMaxLength: 8000,
   pastedCardsTextMaxLength: 240_000,
