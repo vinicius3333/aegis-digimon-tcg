@@ -70,12 +70,14 @@ export function ScriptJsonGuide({ sentence, rules, messages, onAdd }: Props) {
             <li>{t("customCards.editor.json.guide.trigger")}</li>
           </>
         )}
-        <li>
-          {t("customCards.editor.json.guide.start", {
-            options: t("customCards.editor.effects.options"),
-            copy: t("customCards.editor.copy.title"),
-          })}
-        </li>
+        {rules?.isKeywordBody ? null : (
+          <li>
+            {t("customCards.editor.json.guide.start", {
+              options: t("customCards.editor.effects.options"),
+              copy: t("customCards.editor.copy.title"),
+            })}
+          </li>
+        )}
         <li>{t("customCards.editor.json.guide.check")}</li>
       </ol>
       {requirementKey ? null : (

@@ -115,6 +115,22 @@ describe("the keywords of a set", () => {
     expect(JSON.parse(saved[0]!.script!)).toMatchObject(draw(1));
   });
 
+  it("saves effects written as JSON and blocks JSON with problems", async () => {
+    const saved = await openKeywords(createOwnSet({ keywords: [berserk] }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit Berserk" }));
+    expect(await screen.findByText("Aegis does not understand this text yet")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "JSON (advanced)" }));
+    const save = screen.getByRole<HTMLButtonElement>("button", { name: "Save" });
+    type("Script JSON", "{");
+    expect(save.disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Close JSON" }).disabled).toBe(true);
+    type("Script JSON", JSON.stringify(draw(2)));
+    expect(save.disabled).toBe(false);
+    fireEvent.click(save);
+    await waitFor(() => expect(saved).toHaveLength(1));
+    expect(JSON.parse(saved[0]!.script!)).toMatchObject(draw(2));
+  });
+
   it("keeps the effects when only the explanation changes", async () => {
     const script = JSON.stringify({
       effects: [{ trigger: "WhenAttacking", actions: [{ kind: "Draw", controller: "mine", amount: 1 }] }],
