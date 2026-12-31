@@ -40,12 +40,20 @@ describe("choosing the number of a card", () => {
     expect(savedCards[0]).not.toHaveProperty("previousCardNumber");
   });
 
-  it.each([
-    { owner: "another card", number: "2" },
-    { owner: "a deleted card", number: "9" },
-  ])("does not send a number that $owner used", async ({ number }) => {
-    const { requests } = openCardEditor({ set: createOwnSet({ retiredCardNumbers: [9] }), cardNumber: 1 });
-    await typeCardNumber(number);
+  it("reuses the number of a deleted card and warns about decks that list it", async () => {
+    const { savedCards } = openCardEditor({ set: createOwnSet({ retiredCardNumbers: [9] }), savedNumber: 9 });
+    fireEvent.change(await screen.findByLabelText("Card name"), { target: { value: "Ninemon" } });
+    await typeCardNumber("9");
+    expect(screen.getByText(/This number belonged to a deleted card/)).toBeTruthy();
+    clickSave();
+    await screen.findByText("Saved");
+    expect(savedCards).toMatchObject([{ expectedUpdatedAt: null, facts: { name: "Ninemon" } }]);
+    expect(screen.queryByText(/This number belonged to a deleted card/)).toBeNull();
+  });
+
+  it("does not send a number that another card uses", async () => {
+    const { requests } = openCardEditor({ set: createOwnSet(), cardNumber: 1 });
+    await typeCardNumber("2");
     expect(screen.getByRole("alert").textContent).toContain("Another card uses this number");
     clickSave();
     expect(requests.some((request) => request.startsWith("PUT"))).toBe(false);

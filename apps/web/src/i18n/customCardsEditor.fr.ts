@@ -91,6 +91,8 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.name": "Nom de la carte",
   "customCards.editor.details.number": "Numéro de carte",
   "customCards.editor.details.numberHint": "La carte affiche {card}. Une carte publiée garde son numéro.",
+  "customCards.editor.details.numberReused":
+    "Ce numéro appartenait à une carte supprimée. Les decks qui l’utilisent encore prendront cette carte.",
   "customCards.editor.details.rarity": "Rareté",
   "customCards.editor.details.noRarity": "Aucune rareté",
   "customCards.editor.details.stats": "Coûts et statistiques",

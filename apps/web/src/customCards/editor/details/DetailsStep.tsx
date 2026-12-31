@@ -46,6 +46,7 @@ type Props = {
   displayId: string;
   cardNumber: number;
   isNumberTaken: boolean;
+  isNumberReused: boolean;
   onNumberChange: (cardNumber: number) => void;
   problems: readonly CustomCardFactsProblem[];
   onChange: (change: Partial<CustomCardFacts>) => void;
@@ -59,6 +60,7 @@ export function DetailsStep({
   displayId,
   cardNumber,
   isNumberTaken,
+  isNumberReused,
   onNumberChange,
   problems,
   onChange,
@@ -371,6 +373,7 @@ export function DetailsStep({
                 <select
                   className="aegis-field__control"
                   value={facts.rarity ?? ""}
+                  {isNumberReused ? ` ${t("customCards.editor.details.numberReused")}` : null}
                   onChange={(event) =>
                     onChange({
                       rarity: Object.values(PackRarity).find(({ value }) => value === event.target.value)?.value,

@@ -143,6 +143,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
   const shownNumber = chosenNumber ?? assignedNumber ?? getNextCardNumber(set) ?? 1;
   const isNumberTaken =
     chosenNumber !== undefined && isCardNumberTaken({ set, cardNumber: chosenNumber, ownNumber: assignedNumber });
+  const isNumberReused = chosenNumber !== undefined && set.retiredCardNumbers?.includes(chosenNumber) === true;
   const displayId = formatCustomCardDisplayId({ setCode, cardNumber: shownNumber });
   const shownArtMode = art.blob === null && art.hash === null ? CustomCardArtMode.NONE.value : artMode;
 
@@ -476,6 +477,7 @@ export function CardEditor({ set, cardNumber, navigate, onNewCard, onSetChanged 
               displayId={displayId}
               cardNumber={shownNumber}
               isNumberTaken={isNumberTaken}
+              isNumberReused={isNumberReused}
               onNumberChange={setChosenNumber}
               problems={problems}
               onChange={changeText}

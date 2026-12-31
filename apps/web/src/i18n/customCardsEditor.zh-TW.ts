@@ -82,6 +82,7 @@ export const customCardsEditorZhTW: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.details.name": "卡牌名稱",
   "customCards.editor.details.number": "卡牌編號",
   "customCards.editor.details.numberHint": "卡牌上顯示 {card}。已發布的卡牌無法更改編號。",
+  "customCards.editor.details.numberReused": "此編號曾屬於一張已刪除的卡牌。仍包含該編號的卡組將使用這張卡牌。",
   "customCards.editor.details.rarity": "稀有度",
   "customCards.editor.details.noRarity": "無稀有度",
   "customCards.editor.details.stats": "費用與數值",

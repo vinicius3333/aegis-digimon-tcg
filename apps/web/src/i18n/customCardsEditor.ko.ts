@@ -86,6 +86,8 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.name": "카드 이름",
   "customCards.editor.details.number": "카드 번호",
   "customCards.editor.details.numberHint": "카드에 {card}로 표시됩니다. 공개된 카드의 번호는 바꿀 수 없습니다.",
+  "customCards.editor.details.numberReused":
+    "이 번호는 삭제된 카드의 번호였습니다. 이 번호가 남아 있는 덱은 이 카드를 사용합니다.",
   "customCards.editor.details.rarity": "레어리티",
   "customCards.editor.details.noRarity": "레어리티 없음",
   "customCards.editor.details.stats": "코스트 및 능력치",
