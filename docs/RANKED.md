@@ -23,6 +23,8 @@ Queues are scoped to deployment slot, format and match length, so a player who a
 
 Search starts at a 100-point Elo difference, expands by 50 every 10 seconds, and stops at 400. The wait that counts is the longer of the two players' waits, so a player who waited long can meet a player who just arrived. Players prefer their own region for the first 30 seconds; a player with no region pairs at once. South America is the initial selector default; players can change it before searching. The region recorded for season statistics is frozen on first participation across formats.
 
+Among the opponents a player can meet, the queue picks the one with the closest Elo. If two are equally close, it picks the one who waited longest.
+
 The queue avoids repeat opponents. A player's last opponent is the opponent of the latest ranked match that player started, while that match had a heartbeat in the last 30 minutes. The queue pairs any other suitable player first, and pairs the two again only after one of them has waited 15 seconds. Migration 083 indexes `ranked_pairs(heartbeat_at)` for this check.
 
 Waiting clients heartbeat every two seconds and expire after 30 seconds without a heartbeat. Seat reservations last 60 seconds; once both players have claimed seats, readiness has a separate 90-second allowance. Expired reservations requeue opponents still polling. Playing rooms heartbeat every 15 seconds; after two minutes without a heartbeat, maintenance voids the unresolved pair without inventing a result. In a series the heartbeat continues between games, until the series ends. A linked account cannot reserve another room while its room lease is active. The room lease expires after two minutes without renewal.

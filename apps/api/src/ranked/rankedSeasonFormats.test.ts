@@ -194,6 +194,31 @@ describe("ranked season balance", () => {
       ]),
     );
   });
+
+  it("pairs the closest rating before the longest wait", async () => {
+    for (const [seat, rating] of [1090, 1010, 1000].entries()) {
+      await accounts.pool.query("INSERT INTO ranked_ratings (account_id,format,rating) VALUES ($1,'standard',$2)", [
+        players[seat],
+        rating,
+      ]);
+    }
+    const waitingQueue = new RankedStore(accounts);
+    for (const seat of [0, 1]) {
+      await waitingQueue.joinQueue({
+        accountId: players[seat]!,
+        deckId: decks[seat]!,
+        format: "standard",
+        slot: "blue",
+        now: SEASON_TWO + seat,
+      });
+    }
+
+    const newcomer = await joinQueue(2, "standard", SEASON_TWO + 2);
+
+    expect(newcomer.status).toBe(RankedQueueStatus.RESERVED.value);
+    expect((await waitingQueue.pollQueue(players[1]!, SEASON_TWO + 3)).pairId).toBe(newcomer.pairId);
+    expect((await waitingQueue.pollQueue(players[0]!, SEASON_TWO + 3)).status).toBe(RankedQueueStatus.WAITING.value);
+  });
 });
 
 describe("ranked queue route with Standard and Pauper", () => {
