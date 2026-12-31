@@ -29,9 +29,13 @@ import { ReplayQuickAnnotate } from "@/replays/annotations/ReplayQuickAnnotate";
 import { ReplayAnnotationPanel } from "@/replays/annotations/ReplayAnnotationPanel";
 import { useReplayAnnotations } from "@/replays/annotations/useReplayAnnotations";
 import { buildReplayAnnotationEntries } from "@/replays/annotations/buildReplayAnnotationEntries";
+import { openReplayLine } from "@/replays/analysis/openReplayLine";
+import type { ReplayLine } from "@/replays/analysis/ReplayLine";
+import { ReplayLineHeading } from "@/replays/analysis/ReplayLineHeading";
 import { ReplayAnalysisPanel } from "@/replays/analysis/ReplayAnalysisPanel";
 import { ReplayLogCopyButton } from "@/replays/ReplayLogCopyButton";
 import type { DeckListing } from "@/game/decks";
+import type { ReplayDecisionPoint } from "@aegis/shared/replays/analysis/ReplayDecisionPoint";
 import type { ReplayPosition } from "@aegis/shared/replays/practice/ReplayPosition";
 import { buildReplayPosition } from "@/replays/practice/buildReplayPosition";
 import { ReplayPracticeButtons } from "@/replays/practice/ReplayPracticeButtons";
@@ -46,7 +50,7 @@ const CHROME_IN_USE =
 const acknowledgeDecision = () => undefined;
 
 export function ReplayPlayer({
-  replay,
+  replay: recorded,
   onClose,
   devProbe,
   initialIndex = 0,
@@ -65,6 +69,8 @@ export function ReplayPlayer({
   const observer = useRef(devProbe);
   observer.current = devProbe;
   const { t, locale } = useTranslation();
+  const [line, setLine] = useState<ReplayLine>();
+  const replay = line?.replay ?? recorded;
   const fullscreen = useFullscreen();
   const [cursor, setCursor] = useState(() => {
     const start = Math.max(0, Math.min(replay.frames.length - 1, initialIndex));
@@ -99,7 +105,8 @@ export function ReplayPlayer({
   const [controlsVisible, setControlsVisible] = useState(true);
   const [controlsInset, setControlsInset] = useState(0);
   const [idle, setIdle] = useState(false);
-  const annotationSheet = useMediaQuery(ANNOTATION_SHEET_QUERY) && (annotationsOpen || analysisOpen);
+  const annotationSheet =
+    useMediaQuery(ANNOTATION_SHEET_QUERY) && line === undefined && (annotationsOpen || analysisOpen);
   const [recordingMode, setRecordingMode] = useState(false);
   const history = useRef<HTMLElement>(null);
   const historyToggle = useRef<HTMLButtonElement>(null);
@@ -134,7 +141,8 @@ export function ReplayPlayer({
     () => (onPlayFromHere ? buildReplayPosition({ replay, index: shownIndex, seat: viewerSeat }) : undefined),
     [onPlayFromHere, replay, shownIndex, viewerSeat],
   );
-  const resultVisible = atEnd && settled && !playing;
+  const reachesResult = line === undefined || replay.frames.at(-1)!.state.gameOver;
+  const resultVisible = atEnd && settled && !playing && reachesResult;
   const endingFinished = useReplayEnding({ visible: resultVisible });
   const result = useMemo(() => getReplayResult({ replay, viewerSeat }), [replay, viewerSeat]);
   const [clockProgress, setClockProgress] = useState(0);
@@ -380,8 +388,8 @@ export function ReplayPlayer({
     controls.current?.queue.resume();
     setCursor((current) => ({ ...current, from: start, index: presentationEnd(replay, start), animate: true }));
   }
-  function seek(index: number) {
-    const target = Math.max(0, Math.min(replay.frames.length - 1, index));
+  function seek(index: number, { frames } = replay) {
+    const target = Math.max(0, Math.min(frames.length - 1, index));
     pendingJump.current = undefined;
     segmentPassed.current = false;
     setPlaying(false);
@@ -408,6 +416,17 @@ export function ReplayPlayer({
     }
     seek(target - 1);
     pendingJump.current = target;
+  }
+  function seekMatch(index: number) {
+    setLine(undefined);
+    seek(index, recorded);
+  }
+  async function showLine(decision: ReplayDecisionPoint) {
+    const opened = await openReplayLine({ replay: recorded, decision });
+    setLine(opened);
+    setSegment(undefined);
+    seek(0, opened.replay);
+    setPlaying(true);
   }
   function openMoment(index: number, endIndex?: number) {
     jump(index);
@@ -439,6 +458,7 @@ export function ReplayPlayer({
     setSegment(undefined);
     setPlaying(true);
   }
+  const backLabel = t(line === undefined ? "replay.back" : "replayAnalysis.line.back");
   const currentTurn = turns.filter((turn) => turn.index <= shownIndex).at(-1)!;
   const stopped = replay.stoppedAtRulesChange === true;
   const outcome = stopped
@@ -446,43 +466,57 @@ export function ReplayPlayer({
     : replay.winnerSeat < 0
       ? t("replay.draw")
       : t("replay.winner", { name: replay.players[replay.winnerSeat]! });
+  const chapter = atEnd && settled && line === undefined ? t("replay.finished") : labels[shownIndex];
 
   return (
     <section
       ref={surface}
       className={`replay-player${recordingMode ? " replay-player--recording" : ""}`}
-      data-idle={idle && !historyOpen && !annotationsOpen && !analysisOpen && deckSeat === undefined ? true : undefined}
+      data-idle={
+        idle && line === undefined && !historyOpen && !annotationsOpen && !analysisOpen && deckSeat === undefined
+          ? true
+          : undefined
+      }
       data-analysis={analysisOpen || undefined}
+      data-line={line !== undefined || undefined}
       aria-label={t("replay.title")}
       style={{ "--replay-controls-inset": `${controlsInset}px` } as CSSProperties}
     >
-      <ReplayRecording
-        replayId={replay.id}
-        finished={endingFinished}
-        onStart={startRecordingPlayback}
-        onStop={pausePlayback}
-        onActiveChange={setRecordingMode}
-      />
+      {line === undefined ? (
+        <ReplayRecording
+          replayId={replay.id}
+          finished={endingFinished}
+          onStart={startRecordingPlayback}
+          onStop={pausePlayback}
+          onActiveChange={setRecordingMode}
+        />
+      ) : null}
       <header className="replay-player__heading">
         <Button
           variant="secondary"
           size="sm"
           icon={Icons.ChevronLeft}
-          onClick={onClose}
-          aria-label={t("replay.back")}
-          title={t("replay.back")}
+          onClick={line === undefined ? onClose : () => seekMatch(line.decision.frameIndex)}
+          aria-label={backLabel}
+          title={backLabel}
         >
-          <span className="replay-player__back-label">{t("replay.back")}</span>
+          <span className="replay-player__back-label">{backLabel}</span>
         </Button>
-        <h1>
-          {replay.players[0]} <span>vs</span> {replay.players[1]}
-        </h1>
-        <div className="replay-player__metadata">
-          <time dateTime={new Date(replay.startedAt).toISOString()}>
-            {new Date(replay.startedAt).toLocaleDateString(locale)}
-          </time>
-          <span className="replay-player__outcome">{outcome}</span>
-        </div>
+        {line === undefined ? (
+          <>
+            <h1>
+              {replay.players[0]} <span>vs</span> {replay.players[1]}
+            </h1>
+            <div className="replay-player__metadata">
+              <time dateTime={new Date(replay.startedAt).toISOString()}>
+                {new Date(replay.startedAt).toLocaleDateString(locale)}
+              </time>
+              <span className="replay-player__outcome">{outcome}</span>
+            </div>
+          </>
+        ) : (
+          <ReplayLineHeading decision={line.decision} />
+        )}
       </header>
       {deckSeat !== undefined && replay.decks?.[deckSeat] ? (
         <UsedDeckDialog
@@ -537,11 +571,12 @@ export function ReplayPlayer({
         ) : null}
         {analysisOpen ? (
           <ReplayAnalysisPanel
-            replay={replay}
-            index={cursor.index}
-            onJump={jump}
-            onSeek={seek}
+            replay={recorded}
+            index={line?.decision.frameIndex ?? cursor.index}
+            onJump={line === undefined ? jump : seekMatch}
+            onSeek={seekMatch}
             onClose={() => setAnalysisOpen(false)}
+            onShowLine={showLine}
           />
         ) : null}
         {historyOpen ? (
@@ -622,6 +657,7 @@ export function ReplayPlayer({
           title={t("replayAnnotations.toggle")}
           aria-expanded={annotationsOpen}
           aria-controls="replay-annotations"
+          disabled={line !== undefined}
           onClick={() => {
             setHistoryOpen(false);
             setAnalysisOpen(false);
@@ -663,7 +699,7 @@ export function ReplayPlayer({
           replay={replay}
           logLines={logLines}
           index={shownIndex}
-          annotations={annotationEntries}
+          annotations={line === undefined ? annotationEntries : []}
           onSeek={seek}
           onJump={openMoment}
         />
@@ -725,16 +761,12 @@ export function ReplayPlayer({
             <span className="replay-controls__time">
               {t("replay.action", { current: shownIndex + 1, total: replay.frames.length })}
             </span>
-            <span
-              className="replay-controls__chapter"
-              role="status"
-              title={atEnd && settled ? t("replay.finished") : labels[shownIndex]}
-            >
-              {atEnd && settled ? t("replay.finished") : labels[shownIndex]}
+            <span className="replay-controls__chapter" role="status" title={chapter}>
+              {chapter}
             </span>
           </span>
           <div className="replay-controls__end">
-            {annotations.canAnnotate ? (
+            {annotations.canAnnotate && line === undefined ? (
               <ReplayQuickAnnotate
                 annotations={annotations}
                 index={shownIndex}

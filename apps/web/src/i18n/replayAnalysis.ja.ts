@@ -208,4 +208,9 @@ export const replayAnalysisJa: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.review.helpLabel": "これらの選択が表示される理由",
   "replayAnalysis.review.help":
     "別の選択肢のほうが、勝率がおそらく10ポイント以上高くなっていました。±の後の数字は推定の誤差です。~が付いた選択の損失は10ポイント未満の可能性があります。",
+  "replayAnalysis.line.show": "最善手を盤面で見る",
+  "replayAnalysis.line.back": "対戦に戻る",
+  "replayAnalysis.line.title": "シミュレーション: {option}",
+  "replayAnalysis.line.note": "ボットが両方のプレイヤーを操作します。見えなかったカードは推測です。",
+  "replayAnalysis.line.failed": "このシミュレーションを開けませんでした。",
 } as const;

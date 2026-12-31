@@ -275,7 +275,10 @@ function isValidDecisionPoint({ value, frameCount }: DecisionPointParams): boole
     optional(value.bestOption, position) &&
     optional(value.loss, probability) &&
     optional(value.lossMargin, (margin) => number(margin) && margin >= 0) &&
-    optional(value.quality, (quality) => Object.values(ReplayDecisionQuality).some((entry) => entry.value === quality))
+    optional(value.quality, (quality) =>
+      Object.values(ReplayDecisionQuality).some((entry) => entry.value === quality),
+    ) &&
+    optional(value.bestLine, string)
   );
 }
 
@@ -363,10 +366,10 @@ function hasValidHiddenCards({ hiddenCards }: RecordValue): boolean {
   );
 }
 
-export function validateReplay(value: unknown): value is MatchReplay {
+export function validateReplay(value: unknown, { allowsUnfinished = false } = {}): value is MatchReplay {
   validatedObjects = new WeakSet();
   try {
-    return isValidReplay(value);
+    return isValidReplay(value) && (allowsUnfinished || value.frames.at(-1)!.state.gameOver);
   } finally {
     validatedObjects = undefined;
   }
@@ -453,5 +456,5 @@ function isValidReplay(value: unknown): value is MatchReplay {
     previousTime = frame.atMs;
     previousVersion = state.stateVersion;
   }
-  return value.frames.at(-1).state.gameOver === true;
+  return true;
 }

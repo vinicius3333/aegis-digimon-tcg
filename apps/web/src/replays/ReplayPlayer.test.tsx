@@ -1,3 +1,5 @@
+import { Blob as NodeBlob } from "node:buffer";
+import { gzipSync } from "node:zlib";
 import type { ReplayPosition } from "@aegis/shared/replays/practice/ReplayPosition";
 import { useEffect } from "react";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
@@ -707,6 +709,8 @@ it("validates decision analysis carried by a replay file", () => {
   expect(validateReplay({ ...replay, decisions: [{ ...decision, frameIndex: 2 }] })).toBe(false);
   expect(validateReplay({ ...replay, decisions: [{ ...decision, options: [{ action: "constructor" }] }] })).toBe(false);
   expect(validateReplay({ ...replay, decisions: [{ ...decision, context: "toString" }] })).toBe(false);
+  expect(validateReplay({ ...replay, decisions: [{ ...decision, bestLine: "H4sI" }] })).toBe(true);
+  expect(validateReplay({ ...replay, decisions: [{ ...decision, bestLine: [] }] })).toBe(false);
 });
 
 it("explains how the game ended and lists each decision with its chosen and other options", () => {
@@ -891,4 +895,89 @@ it("lists the choices to review and steps through them", () => {
   fireEvent.click(screen.getByRole("button", { name: "Next choice to review" }));
   expect(screen.getByText("Action 2 of 2")).toBeTruthy();
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Next choice to review" }).disabled).toBe(true);
+});
+
+function buildLineReplay(): MatchReplay {
+  const replay = buildReplay();
+  const [first] = replay.frames;
+  return {
+    ...replay,
+    id: "",
+    players: ["", ""],
+    winnerSeat: -1,
+    visibleHandSeats: [0],
+    frames: [first!, { ...first!, atMs: 1000, state: { ...first!.state, stateVersion: 2 } as unknown as GameState }],
+  };
+}
+
+function renderChoiceToReview(bestLine: string) {
+  Object.defineProperty(HTMLElement.prototype, "getAnimations", { configurable: true, value: () => [] });
+  Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: vi.fn<() => void>() });
+  vi.stubGlobal("Blob", NodeBlob);
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  const onClose = vi.fn<() => void>();
+  const decisions: MatchReplay["decisions"] = [
+    {
+      frameIndex: 0,
+      inputIndex: 4,
+      seat: 0,
+      turn: 0,
+      context: "main",
+      options: [
+        { action: "endPhase", value: 0.2 },
+        { action: "hatch", value: 0.62 },
+      ],
+      chosen: [0],
+      bestOption: 1,
+      loss: 0.42,
+      lossMargin: 0.09,
+      quality: "blunder",
+      bestLine,
+    },
+  ];
+  render(
+    <I18nProvider>
+      <ReplayPlayer replay={{ ...buildReplay(), decisions }} onClose={onClose} />
+    </I18nProvider>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Show analysis" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Decisions" }));
+  return { onClose };
+}
+
+it("plays the bot's better option as a labelled simulation and goes back to the match", async () => {
+  expect(validateReplay(buildLineReplay())).toBe(false);
+  expect(validateReplay(buildLineReplay(), { allowsUnfinished: true })).toBe(true);
+  const { onClose } = renderChoiceToReview(gzipSync(JSON.stringify(buildLineReplay())).toString("base64"));
+  fireEvent.click(screen.getByRole("button", { name: "See the best on the board" }));
+
+  expect(await screen.findByRole("heading", { name: "Simulation: Hatch a Digi-Egg" })).toBeTruthy();
+  expect(screen.getByText("The bot plays both sides. Cards you could not see are a guess.")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Pause" })).toBeTruthy();
+  expect(playback.probe).toBeDefined();
+  expect(screen.getByRole("tab", { name: "Decisions" }).getAttribute("aria-selected")).toBe("true");
+  fireEvent.click(screen.getByRole("button", { name: "Go to end" }));
+  expect(screen.queryByText("Draw")).toBeNull();
+  expect(screen.queryByText("Victory")).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "Back to the match" }));
+  expect(onClose).not.toHaveBeenCalled();
+  expect(screen.queryByRole("heading", { name: "Simulation: Hatch a Digi-Egg" })).toBeNull();
+  expect(screen.getByText("Action 1 of 2")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Go to end" }));
+  expect(screen.getByText("Victory")).toBeTruthy();
+});
+
+it("says when a simulation cannot be opened", async () => {
+  renderChoiceToReview("not a replay");
+  fireEvent.click(screen.getByRole("button", { name: "See the best on the board" }));
+  expect((await screen.findByRole("alert")).textContent).toBe("This simulation could not be opened.");
+  expect(screen.getByText("Action 1 of 2")).toBeTruthy();
 });

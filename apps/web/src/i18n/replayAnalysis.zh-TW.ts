@@ -199,4 +199,9 @@ export const replayAnalysisZhTW: Record<keyof typeof replayAnalysisEn, string> =
   "replayAnalysis.review.helpLabel": "為什麼列出這些選擇",
   "replayAnalysis.review.help":
     "其他選項的勝率很可能至少高出 10 個百分點。± 後的數字是估計的誤差。標有 ~ 的選擇，損失可能不到 10 個百分點。",
+  "replayAnalysis.line.show": "在場上查看最佳",
+  "replayAnalysis.line.back": "返回對局",
+  "replayAnalysis.line.title": "模擬：{option}",
+  "replayAnalysis.line.note": "雙方皆由機器人操作。你當時看不到的卡牌是推測的。",
+  "replayAnalysis.line.failed": "無法開啟此模擬。",
 } as const;

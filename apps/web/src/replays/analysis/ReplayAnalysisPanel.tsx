@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Cpu, Hand, Layers, LayoutGrid, Shield, Trash2, Zap, type LucideIcon } from "lucide-react";
 import type { MatchReplay } from "@aegis/shared/replays";
+import type { ReplayDecisionPoint } from "@aegis/shared/replays/analysis/ReplayDecisionPoint";
 import { ReplayDecisionQuality } from "@aegis/shared/replays/analysis/ReplayDecisionQuality";
 import { ReplayAnalysisStatus } from "@aegis/shared/replays/analysis/ReplayAnalysisStatus";
 import type { Seat } from "@aegis/shared/schema/enums";
@@ -37,6 +38,7 @@ type Props = {
   onJump: (index: number) => void;
   onSeek: (index: number) => void;
   onClose: () => void;
+  onShowLine: (decision: ReplayDecisionPoint) => Promise<void>;
 };
 
 type StatColumn = { key: keyof ReplaySeatStats; label: TranslationKey; help: TranslationKey; icon: LucideIcon };
@@ -92,7 +94,7 @@ function getEndReason(replay: MatchReplay): GameOverReason | undefined {
   return event.reason;
 }
 
-export function ReplayAnalysisPanel({ replay: recorded, index, onJump, onSeek, onClose }: Props) {
+export function ReplayAnalysisPanel({ replay: recorded, index, onJump, onSeek, onClose, onShowLine }: Props) {
   const { t } = useTranslation();
   const request = useReplayAnalysis({ matchId: recorded.id, enabled: recorded.decisions === undefined });
   const result = request.report?.result;
@@ -300,7 +302,7 @@ export function ReplayAnalysisPanel({ replay: recorded, index, onJump, onSeek, o
         {tab === ReplayAnalysisTab.SUMMARY.value ? renderSummary() : null}
         {tab === ReplayAnalysisTab.TIMELINE.value ? renderTimeline() : null}
         {tab === ReplayAnalysisTab.DECISIONS.value && !isWaitingForRatings ? (
-          <ReplayDecisionList replay={replay} index={index} onSeek={onSeek} />
+          <ReplayDecisionList replay={replay} index={index} onSeek={onSeek} onShowLine={onShowLine} />
         ) : null}
         {tab === ReplayAnalysisTab.PLAYERS.value ? <ReplayPlayersTab replay={replay} onSeek={onSeek} /> : null}
       </div>

@@ -207,4 +207,9 @@ export const replayAnalysisEn = {
   "replayAnalysis.review.helpLabel": "Why these choices are listed",
   "replayAnalysis.review.help":
     "Another option probably gave a win chance at least 10 points higher. The number after ± is the margin of the estimate. A choice marked ~ may have cost less than 10 points.",
+  "replayAnalysis.line.show": "See the best on the board",
+  "replayAnalysis.line.back": "Back to the match",
+  "replayAnalysis.line.title": "Simulation: {option}",
+  "replayAnalysis.line.note": "The bot plays both sides. Cards you could not see are a guess.",
+  "replayAnalysis.line.failed": "This simulation could not be opened.",
 } as const;

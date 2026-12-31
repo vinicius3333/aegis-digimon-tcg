@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Star } from "lucide-react";
+import { Play, Star } from "lucide-react";
 import type { MatchReplay } from "@aegis/shared/replays";
 import { ReplayDecisionAction } from "@aegis/shared/replays/analysis/ReplayDecisionAction";
 import { ReplayDecisionContext } from "@aegis/shared/replays/analysis/ReplayDecisionContext";
@@ -19,6 +19,7 @@ type Props = {
   replay: MatchReplay;
   index: number;
   onSeek: (index: number) => void;
+  onShowLine: (decision: ReplayDecisionPoint) => Promise<void>;
 };
 
 type OptionProps = { option: ReplayDecisionOption; chosen: boolean; revealed: boolean; best: boolean };
@@ -65,9 +66,10 @@ function getVerdictText({ decision, t }: { decision: ReplayDecisionPoint; t: Tra
   });
 }
 
-export function ReplayDecisionList({ replay, index, onSeek }: Props) {
+export function ReplayDecisionList({ replay, index, onSeek, onShowLine }: Props) {
   const { t } = useTranslation();
   const [revealed, setRevealed] = useState<ReadonlySet<number>>(new Set());
+  const [failedLine, setFailedLine] = useState<number>();
   const turn = replay.frames[index]?.state.turnCount ?? 0;
 
   function toggle(inputIndex: number) {
@@ -78,6 +80,16 @@ export function ReplayDecisionList({ replay, index, onSeek }: Props) {
       }
       return next;
     });
+  }
+
+  async function showLine(decision: ReplayDecisionPoint) {
+    setFailedLine(undefined);
+    setRevealed((previous) => new Set(previous).add(decision.inputIndex));
+    try {
+      await onShowLine(decision);
+    } catch {
+      setFailedLine(decision.inputIndex);
+    }
   }
 
   if (replay.decisions === undefined) {
@@ -170,6 +182,22 @@ export function ReplayDecisionList({ replay, index, onSeek }: Props) {
                   )}
                 </div>
               )}
+              {decision.bestLine === undefined ? null : (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="replay-analysis__line"
+                  icon={Play}
+                  onClick={() => void showLine(decision)}
+                >
+                  {t("replayAnalysis.line.show")}
+                </Button>
+              )}
+              {failedLine === decision.inputIndex ? (
+                <p className="replay-analysis__hint" role="alert">
+                  {t("replayAnalysis.line.failed")}
+                </p>
+              ) : null}
               {others.length === 0 ? (
                 <p className="replay-analysis__hint">{t("replayAnalysis.onlyOption")}</p>
               ) : (

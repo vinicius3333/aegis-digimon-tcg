@@ -199,4 +199,9 @@ export const replayAnalysisZhCN: Record<keyof typeof replayAnalysisEn, string> =
   "replayAnalysis.review.helpLabel": "为什么列出这些选择",
   "replayAnalysis.review.help":
     "其他选项的胜率很可能至少高出 10 个百分点。± 后的数字是估计的误差。标有 ~ 的选择，损失可能不到 10 个百分点。",
+  "replayAnalysis.line.show": "在场上查看最佳",
+  "replayAnalysis.line.back": "返回对局",
+  "replayAnalysis.line.title": "模拟：{option}",
+  "replayAnalysis.line.note": "双方均由机器人操作。你当时看不到的卡牌是推测的。",
+  "replayAnalysis.line.failed": "无法打开此模拟。",
 } as const;

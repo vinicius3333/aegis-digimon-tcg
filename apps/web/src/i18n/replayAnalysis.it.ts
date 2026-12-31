@@ -211,4 +211,9 @@ export const replayAnalysisIt: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.review.helpLabel": "Perché queste scelte sono in elenco",
   "replayAnalysis.review.help":
     "Un’altra opzione dava probabilmente una possibilità di vittoria più alta di almeno 10 punti. Il numero dopo ± è il margine della stima. Una scelta segnata con ~ può essere costata meno di 10 punti.",
+  "replayAnalysis.line.show": "Guarda la migliore sul campo",
+  "replayAnalysis.line.back": "Torna alla partita",
+  "replayAnalysis.line.title": "Simulazione: {option}",
+  "replayAnalysis.line.note": "Il bot gioca per entrambi. Le carte che non potevi vedere sono un’ipotesi.",
+  "replayAnalysis.line.failed": "Impossibile aprire questa simulazione.",
 } as const;

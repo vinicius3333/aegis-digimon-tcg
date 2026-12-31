@@ -204,4 +204,9 @@ export const replayAnalysisKo: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.review.helpLabel": "이 선택이 표시되는 이유",
   "replayAnalysis.review.help":
     "다른 선택지의 승률이 10포인트 이상 높았을 가능성이 큽니다. ± 뒤의 숫자는 추정 오차입니다. ~ 표시가 있는 선택의 손실은 10포인트보다 작을 수 있습니다.",
+  "replayAnalysis.line.show": "최선을 보드에서 보기",
+  "replayAnalysis.line.back": "대전으로 돌아가기",
+  "replayAnalysis.line.title": "시뮬레이션: {option}",
+  "replayAnalysis.line.note": "봇이 양쪽을 모두 플레이합니다. 볼 수 없었던 카드는 추측입니다.",
+  "replayAnalysis.line.failed": "이 시뮬레이션을 열 수 없습니다.",
 } as const;

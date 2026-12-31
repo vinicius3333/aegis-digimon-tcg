@@ -214,4 +214,9 @@ export const replayAnalysisDe: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.review.helpLabel": "Warum diese Entscheidungen hier stehen",
   "replayAnalysis.review.help":
     "Eine andere Option hätte die Siegchance wahrscheinlich um mindestens 10 Punkte erhöht. Die Zahl nach ± ist die Unsicherheit der Schätzung. Eine Entscheidung mit ~ kann weniger als 10 Punkte gekostet haben.",
+  "replayAnalysis.line.show": "Beste auf dem Spielfeld zeigen",
+  "replayAnalysis.line.back": "Zurück zum Match",
+  "replayAnalysis.line.title": "Simulation: {option}",
+  "replayAnalysis.line.note": "Der Bot spielt beide Seiten. Karten, die Sie nicht sehen konnten, sind geschätzt.",
+  "replayAnalysis.line.failed": "Diese Simulation konnte nicht geöffnet werden.",
 } as const;

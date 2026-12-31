@@ -211,4 +211,9 @@ export const replayAnalysisId: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.review.helpLabel": "Mengapa pilihan ini ditampilkan",
   "replayAnalysis.review.help":
     "Pilihan lain kemungkinan memberi peluang menang setidaknya 10 poin lebih tinggi. Angka setelah ± adalah margin perkiraan. Pilihan bertanda ~ mungkin merugikan kurang dari 10 poin.",
+  "replayAnalysis.line.show": "Lihat yang terbaik di papan",
+  "replayAnalysis.line.back": "Kembali ke pertandingan",
+  "replayAnalysis.line.title": "Simulasi: {option}",
+  "replayAnalysis.line.note": "Bot memainkan kedua sisi. Kartu yang tidak bisa Anda lihat hanyalah tebakan.",
+  "replayAnalysis.line.failed": "Simulasi ini tidak dapat dibuka.",
 } as const;
