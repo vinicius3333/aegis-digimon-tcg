@@ -91,7 +91,7 @@ describe("accepted facts", () => {
   });
 
   it("prints the Option side of a Dual Card under the official definition fields", () => {
-    const colors = ["Blue", "Red"];
+    const colors = ["Red"];
     const result = parseCustomCardFacts({ ...digimon, ...optionSide, colors, inheritedEffectText: "" });
     expect(result).toEqual({ ok: true, facts: { ...digimon, ...optionSide, colors } });
     if (!result.ok) {
@@ -308,7 +308,7 @@ describe("rejected facts", () => {
     [{ ...optionSide, optionEffectText: undefined }, ["optionEffectText"], "required"],
     [{ ...optionSide, optionEffectText: "x".repeat(1001) }, ["optionEffectText"], "too_long"],
     [{ ...optionSide, optionColors: [] }, ["optionColors"], "required"],
-    [{ ...optionSide, optionColors: ["Red"] }, ["optionColors", 0], "invalid_value"],
+    [{ ...optionSide, optionColors: ["None"] }, ["optionColors", 0], "invalid_value"],
     [
       { ...optionSide, colors: ["Red", "Blue", "Green"], optionColors: ["Red", "Blue", "Green"] },
       ["optionColors"],

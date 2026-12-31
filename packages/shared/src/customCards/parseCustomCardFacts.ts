@@ -16,8 +16,6 @@ type UnknownRecord = Record<string, unknown>;
 type FieldParams = { value: unknown; path: CustomCardFactsProblem["path"]; problems: CustomCardFactsProblem[] };
 type NumberParams = FieldParams & { min: number; max: number; step?: number };
 type TextParams = FieldParams & { maxLength: number; isMultiline?: boolean };
-type ColorParams = FieldParams & { choices?: readonly CardColor[] };
-type ColorListParams = ColorParams & { maxItems: number };
 type ListParams = FieldParams & { maxItems: number };
 type ChoiceParams<Choice extends string> = FieldParams & { choices: readonly Choice[] };
 type KindFieldParams = { record: UnknownRecord; kind: CardKind; problems: CustomCardFactsProblem[] };
@@ -35,9 +33,9 @@ const factFields: readonly (keyof CustomCardFacts)[] = [
   "level",
   "playCost",
   "dp",
-  "gradeEvoCost",
   "overflowMemory",
   "evoCosts",
+  "gradeEvoCost",
   "form",
   "secondForm",
   "attributes",
@@ -57,10 +55,10 @@ const factFields: readonly (keyof CustomCardFacts)[] = [
 const optionFields = ["optionName", "optionEffectText", "optionColors"] as const;
 const linkFields = ["linkDp", "linkRequirementText", "linkEffectText"] as const;
 const printedCosts = /\bCost\s+\d+/gi;
-const gradeEvoCostFields: readonly (keyof GradeEvoCost)[] = ["grade", "memoryCost"];
-const grades = Object.values(AppmonGrade).map((entry) => entry.value);
 const lastPrintedCost = /:\s*Cost\s+\d{1,2}$/i;
 const evoCostFields: readonly (keyof EvoCost)[] = ["color", "level", "memoryCost"];
+const gradeEvoCostFields: readonly (keyof GradeEvoCost)[] = ["grade", "memoryCost"];
+const grades = Object.values(AppmonGrade).map((entry) => entry.value);
 const printedColors = Object.values(CardColor).filter((color) => color !== CardColor.None);
 const rarities = Object.values(PackRarity).map((entry) => entry.value);
 
@@ -166,7 +164,6 @@ export function parseCustomCardFacts(input: unknown): Result {
           value: input.optionColors,
           path: ["optionColors"],
           problems,
-          choices: colors,
           maxItems: customCardLimits.optionColorsMax,
         }),
       }
@@ -223,10 +220,10 @@ export function parseCustomCardFacts(input: unknown): Result {
       colors,
       ...(level !== undefined && { level }),
       ...(playCost !== undefined && { playCost }),
-      ...(gradeEvoCost && { gradeEvoCost }),
       ...(dp !== undefined && { dp }),
       ...(overflowMemory !== undefined && { overflowMemory }),
       evoCosts,
+      ...(gradeEvoCost && { gradeEvoCost }),
       ...(form && { form }),
       ...(secondForm && { secondForm }),
       attributes,
@@ -404,14 +401,14 @@ function readList({ value, path, problems, maxItems }: ListParams): unknown[] {
   return value;
 }
 
-function readColors({ value, path, problems, choices, maxItems }: ColorListParams): CardColor[] {
+function readColors({ value, path, problems, maxItems }: ListParams): CardColor[] {
   if (isEmptyField(value)) {
     problems.push({ path, code: CustomCardFactsProblemCode.REQUIRED.value });
     return [];
   }
   const colors: CardColor[] = [];
   for (const [index, item] of readList({ value, path, problems, maxItems }).entries()) {
-    const color = readRequiredColor({ value: item, path: [...path, index], problems, choices });
+    const color = readRequiredColor({ value: item, path: [...path, index], problems });
     if (color === undefined) {
       continue;
     }
@@ -423,11 +420,11 @@ function readColors({ value, path, problems, choices, maxItems }: ColorListParam
   return colors;
 }
 
-function readRequiredColor({ value, path, problems, choices = printedColors }: ColorParams): CardColor | undefined {
+function readRequiredColor({ value, path, problems }: FieldParams): CardColor | undefined {
   if (isAbsent(value)) {
     problems.push({ path, code: CustomCardFactsProblemCode.REQUIRED.value });
   }
-  return readChoice({ value, path, problems, choices });
+  return readChoice({ value, path, problems, choices: printedColors });
 }
 
 function readRequiredNumber({ value, path, problems, ...range }: NumberParams): number | undefined {
@@ -487,6 +484,9 @@ function readEvoCosts({ value, path, problems }: FieldParams): EvoCost[] {
       problems.push({ path: itemPath, code: CustomCardFactsProblemCode.DUPLICATE.value });
     }
     costs.push({ color, level, memoryCost });
+  }
+  return costs;
+}
 
 function readGradeEvoCost({ value, path, problems }: FieldParams): GradeEvoCost | undefined {
   if (isAbsent(value)) {
@@ -509,7 +509,4 @@ function readGradeEvoCost({ value, path, problems }: FieldParams): GradeEvoCost 
     max: customCardLimits.evoMemoryCostMax,
   });
   return grade === undefined || memoryCost === undefined ? undefined : { grade, memoryCost };
-}
-  }
-  return costs;
 }

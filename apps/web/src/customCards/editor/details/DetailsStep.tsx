@@ -23,7 +23,6 @@ import { Stepper } from "@/customCards/editor/details/Stepper";
 import { TraitListField } from "@/customCards/editor/details/TraitListField";
 import { isDualDraft } from "@/customCards/editor/draft/isDualDraft";
 import { isTokenDraft } from "@/customCards/editor/draft/isTokenDraft";
-import { keepOptionColors } from "@/customCards/editor/draft/keepOptionColors";
 import { listDraftFields } from "@/customCards/editor/draft/listDraftFields";
 import type { PreviewedCard } from "@/customCards/editor/preview/PreviewedCard";
 import type { CustomCardTextBlock } from "@/customCards/face/CustomCardTextBlock";
@@ -199,14 +198,7 @@ export function DetailsStep({
             colors={facts.colors}
             maxColors={customCardLimits.colorsMax}
             problem={getMessage("colors")}
-            onChange={(colors) =>
-              onChange({
-                colors,
-                ...(facts.optionColors && {
-                  optionColors: keepOptionColors({ colors, optionColors: facts.optionColors }),
-                }),
-              })
-            }
+            onChange={(colors) => onChange({ colors })}
           />
         }
       />
