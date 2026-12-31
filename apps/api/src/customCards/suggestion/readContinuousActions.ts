@@ -1,6 +1,7 @@
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import type { Filter, Target } from "@aegis/shared/effects/ir/filters/filter";
 import type { Keyword } from "@aegis/shared/effects/ir/keywords";
+import type { Condition } from "@aegis/shared/effects/ir/predicates/conditions";
 import type { PartWording } from "#api/customCards/suggestion/readPartWordings";
 
 const abilities: readonly Keyword[] = [
@@ -17,6 +18,8 @@ const abilities: readonly Keyword[] = [
   "Collision",
   "Barrier",
 ];
+const traitedSelfGrant =
+  /^this digimon with(?: the)? ?\[\*\](?:(?:,or|,|\/|or)\[\*\])* ?trait gains?(<[^<>]+>(?:(?:,|,?and)<[^<>]+>)*)$/;
 const grant = /^all (?:of )?your ?\{cards\} ?gain(<[^<>]+>(?:(?:,|,?and)<[^<>]+>)*)$/;
 const protection =
   /^when any of your ?\{cards\} ?would leave the battle area other than by your effects,by deleting # of your ?\{cards\} ?,they don't leave$/;
@@ -42,6 +45,14 @@ export function readContinuousActions({ template, values, phrases, isAllTurns }:
       },
     ];
   }
+  const selfKeywords = traitedSelfGrant.exec(template)?.[1];
+  if (selfKeywords) {
+    return grantKeywords({
+      keywords: selfKeywords,
+      target: { filter: { isSelfRef: true }, count: 1, isSelf: true },
+      condition: { kind: "selfHasTrait", filter: { nameOrTrait: [{ tokens: values.map(String), match: "trait" }] } },
+    });
+  }
   const [affected, payment] = phrases.map((phrase): Filter => JSON.parse(phrase));
   if (!affected?.kind?.length || !affected.kind.every((kind) => kind === "Digimon" || kind === "Tamer")) {
     return undefined;
@@ -56,15 +67,7 @@ export function readContinuousActions({ template, values, phrases, isAllTurns }:
     affected.kind.length === 1 &&
     affected.kind[0] === "Digimon"
   ) {
-    const actions: Action[] = [];
-    for (const [, name] of keywords.matchAll(/<([^<>]+)>/g)) {
-      const keyword = abilities.find((ability) => ability.toLowerCase() === name);
-      if (!keyword) {
-        return undefined;
-      }
-      actions.push({ kind: "GainKeyword", keyword: { keyword }, target, duration: "permanent" });
-    }
-    return actions;
+    return grantKeywords({ keywords, target });
   }
   if (protection.test(template) && values[0] === 1 && payment?.kind?.length === 1 && payment.kind[0] === "Tamer") {
     return [
@@ -82,4 +85,23 @@ export function readContinuousActions({ template, values, phrases, isAllTurns }:
     ];
   }
   return undefined;
+}
+
+type GrantParams = { keywords: string; target: Target; condition?: Condition };
+function grantKeywords({ keywords, target, condition }: GrantParams): Action[] | undefined {
+  const actions: Action[] = [];
+  for (const [, name] of keywords.matchAll(/<([^<>]+)>/g)) {
+    const keyword = abilities.find((ability) => ability.toLowerCase() === name);
+    if (!keyword) {
+      return undefined;
+    }
+    actions.push({
+      kind: "GainKeyword",
+      keyword: { keyword },
+      target,
+      duration: "permanent",
+      ...(condition && { condition }),
+    });
+  }
+  return actions;
 }

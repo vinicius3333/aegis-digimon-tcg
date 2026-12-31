@@ -258,6 +258,61 @@ describe("suggesting a script for a known sentence about other cards", () => {
     ]);
   });
 
+  it("reads a revealed card that goes to the hand or links with a reduced cost", async () => {
+    const { matches, effects } = await suggest({
+      effectText:
+        "[On Play] [When Attacking] Reveal the top 3 cards of your deck. Among them you may add 1 [Tidefolk], [Harbor] or [Relay] trait card to your hand or link 1 such card to this Digimon with the cost reduced by 2. Trash the rest.",
+    });
+    expect(matches).toEqual(["combined"]);
+    expect(effects).toEqual(
+      ["OnPlay", "WhenAttacking"].map((trigger) => ({
+        trigger,
+        actions: [
+          {
+            kind: "RevealAdd",
+            revealCount: 3,
+            add: [
+              {
+                filter: { nameOrTrait: [{ match: "trait", tokens: ["Tidefolk", "Harbor", "Relay"] }] },
+                count: 1,
+                to: "hand",
+                optional: true,
+                costDelta: 2,
+                orDispositions: [{ to: "link" }],
+              },
+            ],
+            rest: "trash",
+          },
+        ],
+      })),
+    );
+  });
+
+  it("grants a keyword only while this Digimon has one of the printed traits", async () => {
+    const { matches, effects } = await suggest({
+      linkEffectText: "[Your Turn] This Digimon with the [Tidefolk] or [Harbor] trait gains <Rush>.",
+    });
+    expect(matches).toEqual(["combined"]);
+    expect(effects).toMatchObject([
+      {
+        trigger: "YourTurn",
+        isLinked: true,
+        actions: [
+          {
+            kind: "GainKeyword",
+            keyword: { keyword: "Rush" },
+            target: { filter: { isSelfRef: true }, count: 1, isSelf: true },
+            duration: "permanent",
+            condition: {
+              kind: "selfHasTrait",
+              filter: { nameOrTrait: [{ match: "trait", tokens: ["Tidefolk", "Harbor"] }] },
+            },
+          },
+        ],
+      },
+    ]);
+  });
+
   it("reads the kind of a card next to its trait", async () => {
     const { effects } = await suggest({
       effectText:

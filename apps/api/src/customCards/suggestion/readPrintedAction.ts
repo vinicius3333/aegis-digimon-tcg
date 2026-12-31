@@ -17,6 +17,8 @@ const securityPlacement =
   /^(you may )?place # \{cards\} from (hand or trash|trash|hand) as your (top|bottom) security card$/;
 const reveal =
   /^reveal the top # cards? of your deck\.add # \{cards\} among them to hand\.return the rest to the (top|bottom) of the deck$/;
+const revealToHandOrLink =
+  /^reveal the top # cards? of your deck\.(?:among them,? ?)?you may add # \{cards\} (?:among them )?to hand or link # (?:such card|of them|of those cards) to this digimon(?: (with the cost reduced by #|without paying the cost))?\.(?:return the rest to the (top|bottom) of the deck|trash the rest)$/;
 
 type Params = PartWording & { part: SentencePart };
 
@@ -182,6 +184,27 @@ export function readPrintedAction({ part, template, values, phrases }: Params): 
       rest: deck[1] === "top" ? "deckTop" : "deckBottom",
     };
   }
+  const linkable = revealToHandOrLink.exec(text);
+  const [, , linked, reduction] = values;
+  if (linkable && second === 1 && linked === 1) {
+    const [, payment, deckEnd] = linkable;
+    return {
+      kind: "RevealAdd",
+      revealCount: count,
+      add: [
+        {
+          filter,
+          count: 1,
+          to: "hand",
+          optional: true,
+          ...(typeof reduction === "number" && { costDelta: reduction }),
+          ...(payment === "without paying the cost" && { payCost: false }),
+          orDispositions: [{ to: "link" }],
+        },
+      ],
+      rest: getRevealRest(deckEnd),
+    };
+  }
   const placement = securityPlacement.exec(text);
   if (placement) {
     return {
@@ -202,6 +225,13 @@ export function readPrintedAction({ part, template, values, phrases }: Params): 
 
 function isPermanent(filter: Filter): boolean {
   return filter.kind?.every((kind) => kind === "Digimon" || kind === "Tamer") === true;
+}
+
+function getRevealRest(deckEnd: string | undefined): "deckTop" | "deckBottom" | "trash" {
+  if (!deckEnd) {
+    return "trash";
+  }
+  return deckEnd === "top" ? "deckTop" : "deckBottom";
 }
 
 function getZones(source: string | undefined): ZoneRef[] {

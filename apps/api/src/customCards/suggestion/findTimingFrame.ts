@@ -4,6 +4,8 @@ import type { SuggestionIndex } from "#api/customCards/suggestion/SuggestionInde
 import type { TimingFrame } from "#api/customCards/suggestion/TimingFrame";
 import { TimingGroup } from "#api/customCards/suggestion/TimingGroup";
 
+const turnLabel = /^link:\[(?:your turn|opponent's turn|all turns)\]$/;
+
 type Params = { index: SuggestionIndex; section: CustomTextSection; timing: string };
 
 export function findTimingFrame({ index, section, timing }: Params): TimingFrame | undefined {
@@ -13,6 +15,12 @@ export function findTimingFrame({ index, section, timing }: Params): TimingFrame
   }
   if (section === CustomTextSection.SECURITY.value || section === CustomTextSection.OPTION.value) {
     return undefined;
+  }
+  if (section === CustomTextSection.LINK.value) {
+    const onCard = turnLabel.test(timing) && index.timingFrames.get(timing.replace("link:", "card:"));
+    if (onCard) {
+      return { ...onCard, effects: onCard.effects.map((effect) => ({ ...effect, isLinked: true })) };
+    }
   }
   const printed = readPrintedTiming(timing.slice(timing.indexOf(":") + 1));
   if (!printed) {
