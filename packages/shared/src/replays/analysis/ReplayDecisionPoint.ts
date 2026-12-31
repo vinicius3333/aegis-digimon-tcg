@@ -40,4 +40,5 @@ export interface ReplayDecisionPoint {
   bestOption?: number;
   loss?: number;
   lossMargin?: number;
+  bestLine?: string;
 }

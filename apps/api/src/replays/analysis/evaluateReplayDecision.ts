@@ -6,6 +6,7 @@ import type {
   ReplayRolloutFacts,
 } from "@aegis/shared/replays/analysis/ReplayDecisionPoint";
 import { ReplayDecisionQuality } from "@aegis/shared/replays/analysis/ReplayDecisionQuality";
+import { isReplayChoiceToReview } from "@aegis/shared/replays/analysis/isReplayChoiceToReview";
 import type { ReplayEvaluationFactor } from "@aegis/shared/replays/analysis/ReplayEvaluationFactor";
 import { evaluateSearchPosition } from "#api/bot/evolution/evaluateSearchPosition";
 import type { HeuristicProgram } from "#api/bot/evolution/heuristic";
@@ -18,6 +19,7 @@ import { isSearchLeaf } from "#api/bot/search/isSearchLeaf";
 import { runBotSearchTask } from "#api/bot/search/runBotSearchTask";
 import { mainActionReady } from "#api/bot/training/actions";
 import { trainingObservation, type TrainingObservation } from "#api/bot/training/observation";
+import { createReplayLineRecorder } from "#api/replays/analysis/createReplayLineRecorder";
 import type { ReplayDecisionEvaluationJob } from "#api/replays/analysis/prepareReplayDecisionEvaluation";
 import {
   rateReplayDecision,
@@ -49,12 +51,14 @@ type RolloutParams = {
   sampleSeed: number;
   candidate: number;
   expectedInformation: string;
+  observe?: Parameters<typeof runReplayContinuation>[0]["observe"];
 };
 
 const MIN_ROUNDS = 3;
 const MAX_ROUNDS = 12;
 const MAX_ROLLOUT_MS = 10_000;
 const UNEXPECTED_RANK = 2;
+const SAMPLE_SEED_STEP = 104729;
 const MASTER_SIMULATIONS = 20;
 const MASTER_CANDIDATES = 8;
 const MASTER_BUDGET_MS = 120_000;
@@ -80,7 +84,7 @@ export async function evaluateReplayDecision({
   let rating = rateReplayDecision({ samples: [], chosen, rootValue });
   let total = 0;
   for (let round = 0; round < MAX_ROUNDS; round++) {
-    const sampleSeed = (seed + round * 104729) >>> 0;
+    const sampleSeed = getSampleSeed({ seed, round });
     for (let candidate = 0; candidate < job.root.actions.length; candidate++) {
       rollouts[candidate]![round] = active[candidate]
         ? await runRollout({ job, program, randomKey, sampleSeed, candidate, expectedInformation })
@@ -123,6 +127,19 @@ export async function evaluateReplayDecision({
       ? ReplayDecisionQuality.BRILLIANT.value
       : rating.quality,
   };
+  if (isReplayChoiceToReview(evaluated)) {
+    const bestLine = await recordTypicalLine({
+      job,
+      program,
+      randomKey,
+      expectedInformation,
+      candidate: rating.best,
+      seed,
+      rollouts: rollouts[rating.best]!,
+      value: rating.values[rating.best]!,
+    });
+    Object.assign(evaluated, bestLine === undefined ? {} : { bestLine });
+  }
   if (!calibrate) {
     return { decision: evaluated, rollouts: total };
   }
@@ -134,6 +151,36 @@ export async function evaluateReplayDecision({
   };
 }
 
+function getSampleSeed({ seed, round }: { seed: number; round: number }): number {
+  return (seed + round * SAMPLE_SEED_STEP) >>> 0;
+}
+
+type TypicalLineParams = Omit<RolloutParams, "sampleSeed" | "observe"> & {
+  seed: number;
+  rollouts: readonly (Rollout | undefined)[];
+  value: number;
+};
+
+async function recordTypicalLine({
+  seed,
+  rollouts,
+  value,
+  ...rollout
+}: TypicalLineParams): Promise<string | undefined> {
+  const distances = rollouts.map((entry) => (entry === undefined ? Infinity : Math.abs(entry.sample.reward - value)));
+  const round = distances.indexOf(Math.min(...distances));
+  let recorder: ReturnType<typeof createReplayLineRecorder> | undefined;
+  const recorded = await runRollout({
+    ...rollout,
+    sampleSeed: getSampleSeed({ seed, round }),
+    observe: (engine) => {
+      recorder = createReplayLineRecorder({ engine, seat: rollout.job.seat });
+      return recorder.onEvent;
+    },
+  });
+  return recorded === undefined ? undefined : recorder?.getFile();
+}
+
 async function runRollout({
   job,
   program,
@@ -141,6 +188,7 @@ async function runRollout({
   sampleSeed,
   candidate,
   expectedInformation,
+  observe,
 }: RolloutParams): Promise<Rollout | undefined> {
   try {
     const result = await runReplayContinuation({
@@ -164,6 +212,7 @@ async function runRollout({
           createEvaluationPolicy({ profile: DEFAULT_BOT_PROFILE, seed: sampleSeed + seat * 7919 }),
         canChooseMainAction: mainActionReady,
       },
+      ...(observe === undefined ? {} : { observe }),
     });
     if (!isSearchLeaf(result)) {
       return undefined;

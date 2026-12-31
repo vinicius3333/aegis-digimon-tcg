@@ -1,0 +1,1 @@
+export const MAX_REPLAY_LINE_LENGTH = 65_536;
