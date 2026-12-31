@@ -1,3 +1,4 @@
+import { chooseDeckTrashAmount } from "#api/engine/effects/interpreter/actions/chooseDeckTrashAmount";
 import { effectProvenanceKinds } from "#api/engine/effects/effectProvenance";
 // Memory, deck draw, and cost modification.
 import type { CostModifierMatchParams } from "#api/engine/effects/interpreter/costModifiers/CostModifierMatchParams";
@@ -121,19 +122,13 @@ export async function runResourceAction(ctx: EffectContext, action: Action, scop
             ? [ctx.game.opponentOf(ctx.source.ownerSeat)]
             : [ctx.source.ownerSeat];
       let totalTrashed = 0;
-      const maximum = action.amount * (scale ?? 1);
-      const minimum = Math.min(action.minimum ?? maximum, maximum);
-      const amount =
-        action.upTo === true && minimum < maximum
-          ? minimum +
-            (await ctx.ask.chooseOption(
-              ctx,
-              Array.from(
-                { length: maximum - minimum + 1 },
-                (_, index) => `Trash ${minimum + index} card${minimum + index === 1 ? "" : "s"}`,
-              ),
-            ))
-          : maximum;
+      const amount = await chooseDeckTrashAmount({
+        ctx,
+        maximum: action.amount * (scale ?? 1),
+        minimum: action.minimum,
+        upTo: action.upTo,
+        optional: action.optional,
+      });
       const finishAnnouncement =
         action.effectTextPart !== undefined && ctx.activeTiming !== undefined
           ? ctx.fx.announceEffect?.(ctx, {

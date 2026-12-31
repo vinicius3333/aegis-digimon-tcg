@@ -1,5 +1,6 @@
 // Deleting, trashing, and returning cards.
 
+import { chooseDeckTrashAmount } from "#api/engine/effects/interpreter/actions/chooseDeckTrashAmount";
 import { requireOpponentAsk } from "../../../decisions/decisionApi.js";
 import { hasPlayCost } from "../../../cards/cardData.js";
 import type { ActionScope } from "../dispatch.js";
@@ -655,7 +656,13 @@ export async function runRemovalAction(ctx: EffectContext, action: Action, scope
         const seat =
           target.filter.controller === "opponent" ? ctx.game.opponentOf(ctx.source.ownerSeat) : ctx.source.ownerSeat;
         const deck = ctx.game.player(seat).deck;
-        const n = target.count === "all" ? deck.length : target.count;
+        const n = await chooseDeckTrashAmount({
+          ctx,
+          maximum: target.count === "all" ? deck.length : target.count,
+          minimum: target.minimum,
+          upTo: target.upTo,
+          optional: action.optional,
+        });
         const topCards = deck.slice(0, n);
         const topIds = topCards.map((card) => card.instanceId);
         if (topIds.length > 0) {

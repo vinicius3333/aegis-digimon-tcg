@@ -13,6 +13,7 @@ const colorNames = Object.values(CardColor).filter((color) => color !== CardColo
 const colorList = { array: { min: 1, max: colorNames.length, items: { values: colorNames } } };
 const lowerCaseColors = colorNames.map((color) => color.toLowerCase());
 const fewestCounted = { number: { min: 1, max: 15 } };
+const allStacksUnit = { values: ["digivolutionCardsOfAllFiltered"] };
 
 export const customOnlyScriptGrammar: ScriptGrammar = {
   builtInReferences: [],
@@ -55,8 +56,10 @@ export const customOnlyScriptGrammar: ScriptGrammar = {
       },
     },
     "PlayWithoutCostAction.dpCeilingModifier": { variants: { "": { keys: { amount: dpLimit } } } },
-    Scaling: { variants: { "": { keys: { bonus: dpChange, floor: fewestCounted } } } },
-    "Scaling+amount": { variants: { "": { keys: { amount: dpChange, bonus: dpChange, floor: fewestCounted } } } },
+    Scaling: { variants: { "": { keys: { bonus: dpChange, floor: fewestCounted, unit: allStacksUnit } } } },
+    "Scaling+amount": {
+      variants: { "": { keys: { amount: dpChange, bonus: dpChange, floor: fewestCounted, unit: allStacksUnit } } },
+    },
     "RevealAddAction.add.orDispositions": { variants: { "": { keys: { to: { values: ["link"] } } } } },
     "DnaDigivolveRequirement.materials": { variants: { "": { keys: {}, needs: [["level"]] } } },
     GrantStaticObjectGrant: {

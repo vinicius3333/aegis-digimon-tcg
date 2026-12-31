@@ -7989,9 +7989,13 @@
         "trigger": "WhenAttacking",
         "actions": [
           {
-            "kind": "Trash",
-            "target": { "filter": { "controller": "mine", "zone": "deck" }, "count": 3, "upTo": true },
-            "optional": true
+            "kind": "TrashTopDeck",
+            "controller": "mine",
+            "amount": 3,
+            "upTo": true,
+            "minimum": 1,
+            "optional": true,
+            "abortOnDecline": true
           }
         ]
       },
@@ -124004,7 +124008,8 @@
                 "minimum": 1
               },
               "raw": "＜Digi-Burst up to 4＞"
-            }
+            },
+            "scaling": { "per": 1, "unit": "cards", "usePaidCount": true }
           }
         ]
       }
@@ -240950,6 +240955,7 @@
               },
               "raw": "By trashing up to 3 [Three Musketeers] text cards from any of your Digimon's digivolution cards"
             },
+            "scaling": { "per": 1, "unit": "cards", "usePaidCount": true },
             "optional": true,
             "raw": "By trashing up to 3 [Three Musketeers] text cards from any of your Digimon's digivolution cards, for each one trashed, delete 1 of your opponent's play cost 7 or lower Digimon."
           }
@@ -240974,6 +240980,7 @@
               },
               "raw": "By trashing up to 3 [Three Musketeers] text cards from any of your Digimon's digivolution cards"
             },
+            "scaling": { "per": 1, "unit": "cards", "usePaidCount": true },
             "optional": true,
             "raw": "By trashing up to 3 [Three Musketeers] text cards from any of your Digimon's digivolution cards, for each one trashed, delete 1 of your opponent's play cost 7 or lower Digimon."
           }
