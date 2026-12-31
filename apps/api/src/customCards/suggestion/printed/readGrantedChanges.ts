@@ -1,5 +1,4 @@
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
-import type { Target } from "@aegis/shared/effects/ir/filters/filter";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
 import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
 import type { PrintedPartParams } from "#api/customCards/suggestion/printed/PrintedPartParams";
@@ -9,20 +8,23 @@ import { readPrintedKeyword } from "#api/customCards/suggestion/printed/readPrin
 import { readPrintedLimit } from "#api/customCards/suggestion/printed/readPrintedLimit";
 import { readPrintedScaling } from "#api/customCards/suggestion/printed/readPrintedScaling";
 import { readPrintedTarget } from "#api/customCards/suggestion/printed/readPrintedTarget";
+import { repeatTarget } from "#api/customCards/suggestion/printed/repeatTarget";
 
 const { duration, target } = printedPatterns;
-const change = "(?:[+-]# dp|<[^<>]+>|can't (?:(?! and )[a-z '])+?)";
+const change =
+  "(?:[+-]# dp|<[^<>]+>|can't (?:(?! and (?!\\[))[a-z '[\\]])+?|(?:isn't|aren't) affected by (?:(?! and )[a-z '<>{}-])+?)";
 const changes = `(?<changes>${change}(?:(?:,| and |,and )(?:gets? |gains? )?${change})*)`;
-const lasting = `(?: (?<duration>${duration}))?`;
+const lasting = `(?:[ ,](?<duration>${duration}))?`;
 const wordings = [
-  `(?<target>${target}) (?:gets? |gains? |(?=can't))${changes}`,
+  `(?<target>${target})(?: all)?(?: |,(?=gets?|gains?))(?<choice>may )?(?:gets? |gains? |(?=can't|isn't|aren't))${changes}`,
+  `(?<choice>you may )?have (?<target>${target}) (?:get|gain) ${changes}`,
   `give (?<target>${target}) ${changes}`,
   `to (?<target>${target}),give ${changes}`,
 ].flatMap((wording) => [
   new RegExp(`^(?:(?<count>for (?:each|every) [^,]+),)?${wording}${lasting}$`),
   new RegExp(`^${wording}${lasting} (?<count>for (?:each|every) .+)$`),
 ]);
-const separator = /(?:,| and |,and )(?:gets? |gains? )?/;
+const separator = /(?:,and | and (?!\[)|,)(?:gets? |gains? )?/;
 
 export function readGrantedChanges({ clause, subject, isContinuous }: PrintedPartParams): Action[] | undefined {
   for (const pattern of wordings) {
@@ -39,12 +41,12 @@ export function readGrantedChanges({ clause, subject, isContinuous }: PrintedPar
       !affected ||
       !lasts ||
       (printed.count && (!scaling || parts.length > 1 || !parts[0]?.text.endsWith(" dp"))) ||
-      (isContinuous && !isWide && !affected.isSelf)
+      (isContinuous && !isWide && !affected.isSelf) ||
+      (printed.choice && isContinuous)
     ) {
       return undefined;
     }
-    const isChosen = !isWide && !affected.isSelf && affected.sourceRef === undefined;
-    const repeated: Target = isChosen ? { filter: {}, count: affected.count, sameTarget: true } : affected;
+    const repeated = repeatTarget(affected);
     const actions = parts.map((part, position): Action[] | undefined => {
       const terms = { target: position > 0 ? repeated : affected, duration: lasts };
       const wide = isWide && !isContinuous && { playerWide: true };
@@ -62,23 +64,38 @@ export function readGrantedChanges({ clause, subject, isContinuous }: PrintedPar
             ]
           : undefined;
       }
-      if (part.text.startsWith("can't")) {
-        return readPrintedLimit({ text: part.text, ...terms });
+      if (/^(?:can't|isn't|aren't) /.test(part.text)) {
+        return readPrintedLimit({ change: part, ...terms });
       }
       const keyword = readPrintedKeyword(part);
       return keyword && [{ kind: "GainKeyword", keyword, ...terms, ...wide }];
     });
     const known = actions.filter((action) => action !== undefined);
-    return known.length === actions.length ? known.flat() : undefined;
+    if (known.length < actions.length) {
+      return undefined;
+    }
+    return printed.choice ? makeOptional(known.flat()) : known.flat();
   }
   return undefined;
 }
 
-function splitChanges({ text, values }: FoldedClause): FoldedClause[] {
-  let next = 0;
+function makeOptional(actions: Action[]): Action[] {
+  const [action] = actions;
+  return action && actions.length === 1
+    ? [{ ...action, optional: true } as Action]
+    : [{ kind: "Modal", choose: 1, optional: true, options: [actions] }];
+}
+
+function splitChanges({ text, values, filters }: FoldedClause): FoldedClause[] {
+  let [nextValue, nextFilter] = [0, 0];
   return text.split(separator).map((part) => {
-    const count = part.match(/#/g)?.length ?? 0;
-    next += count;
-    return { text: part.trim(), values: values.slice(next - count, next), filters: [] };
+    const [valueStart, filterStart] = [nextValue, nextFilter];
+    nextValue += part.match(/#/g)?.length ?? 0;
+    nextFilter += part.match(/\{cards\}/g)?.length ?? 0;
+    return {
+      text: part.trim(),
+      values: values.slice(valueStart, nextValue),
+      filters: filters.slice(filterStart, nextFilter),
+    };
   });
 }

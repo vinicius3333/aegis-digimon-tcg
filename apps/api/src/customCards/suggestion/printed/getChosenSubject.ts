@@ -7,21 +7,35 @@ const choosingKinds: ReadonlySet<Action["kind"]> = new Set([
   "ModifyDP",
   "GainKeyword",
   "Restrict",
+  "DisableTimingEffect",
+  "GrantCanAttackUnsuspended",
+  "GrantStatic",
+  "SetBaseDP",
+  "StackTrashLock",
   "DeDigivolve",
   "TrashDigivolution",
 ]);
 
+const actedKinds: ReadonlySet<Action["kind"]> = new Set(["Digivolve", "DnaDigivolve", "PlayWithoutCost"]);
+
 export function getChosenSubject(actions: readonly Action[]): Target | undefined {
   const action = actions.at(-1);
-  if (action?.kind === "PlayWithoutCost" && action.bindResultAs) {
-    return { filter: { boundRef: action.bindResultAs }, count: 1 };
+  if (action?.condition) {
+    return undefined;
+  }
+  if (action && "bindResultAs" in action && action.bindResultAs && actedKinds.has(action.kind)) {
+    const isMany = action.kind === "PlayWithoutCost" && action.target?.count !== 1;
+    return { filter: { boundRef: action.bindResultAs }, count: isMany ? "all" : 1 };
+  }
+  if (action?.kind === "SelectBind" && action.target.bindAs) {
+    return { filter: {}, count: 1, fromSelectionRef: action.target.bindAs };
   }
   if (!action || !choosingKinds.has(action.kind) || !("target" in action)) {
     return undefined;
   }
   const target = action.target as Target | undefined;
-  if (target?.isSelf) {
+  if (target?.isSelf || (target?.count === "all" && target.filter.suspended === undefined)) {
     return target;
   }
-  return target?.count === 1 ? { filter: {}, count: 1, sameTarget: true } : undefined;
+  return typeof target?.count === "number" ? { filter: {}, count: target.count, sameTarget: true } : undefined;
 }

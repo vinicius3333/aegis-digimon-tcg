@@ -1,160 +1,151 @@
-import type { Filter } from "@aegis/shared/effects/ir/filters/filter";
+import type { Filter, Target } from "@aegis/shared/effects/ir/filters/filter";
 import type { Cost } from "@aegis/shared/effects/ir/predicates/costs";
+import { CardPlace } from "#api/customCards/suggestion/printed/CardPlace";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
 import { getPrintedCount } from "#api/customCards/suggestion/printed/getPrintedCount";
-import { isFieldFilter } from "#api/customCards/suggestion/printed/isFieldFilter";
+import { isNameOnlyFilter } from "#api/customCards/suggestion/printed/isNameOnlyFilter";
 import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
+import type { PrintedPartParams } from "#api/customCards/suggestion/printed/PrintedPartParams";
 import { type PrintedForm, readFirstMatch } from "#api/customCards/suggestion/printed/readFirstMatch";
+import { readActionCost } from "#api/customCards/suggestion/printed/readActionCost";
+import { readFieldCost } from "#api/customCards/suggestion/printed/readFieldCost";
+import type { ReadingContext } from "#api/customCards/suggestion/printed/ReadingContext";
+import { readPlacedCost } from "#api/customCards/suggestion/printed/readPlacedCost";
+import { readSecurityCost } from "#api/customCards/suggestion/printed/readSecurityCost";
+import { readStackCost } from "#api/customCards/suggestion/printed/readStackCost";
+import { restateCost } from "#api/customCards/suggestion/printed/restateCost";
 import { selfTarget } from "#api/customCards/suggestion/printed/selfTarget";
 
-const self = "this (?:digimon|tamer)";
-const loose = String.raw`(?<cards># (?:\{cards\}|cards?))`;
-const permanents = String.raw`(?<cards># (?<owner>of your )?\{cards\})`;
-const topSecurity =
-  "(?:your top (?<count># )?security cards?|the top (?:(?<more># )?cards|card) of your security stack)";
+type Params = PrintedPartParams & Pick<ReadingContext, "event">;
 
 const forms: readonly PrintedForm<Cost>[] = [
-  [new RegExp(`^suspending ${self}$`), () => ({ kind: "suspend", target: selfTarget })],
-  [new RegExp(`^unsuspending ${self}$`), () => ({ kind: "unsuspend", target: selfTarget })],
-  [new RegExp(`^deleting ${self}$`), () => ({ kind: "deleteOwn", target: selfTarget })],
   [
-    new RegExp(`^returning ${self} to (?:the bottom of (?:the|your) deck|(?<hand>hand))$`),
-    ({ hand }) => ({ kind: "return", target: selfTarget, to: hand ? "hand" : "deckBottom" }),
-  ],
-  [
-    new RegExp(`^(?<verb>suspending|deleting) ${permanents}$`),
-    ({ verb, cards, owner }) => {
-      const target = readFieldTarget({ cards, controller: owner ? "mine" : "any" });
-      return target && { kind: verb?.text === "suspending" ? "suspend" : "deleteOwn", target };
-    },
-  ],
-  [
-    /^returning (?<cards># of your \{cards\}) to (?:the bottom of (?:the|your) deck|(?<hand>hand))$/,
-    ({ cards, hand }) => {
-      const target = readFieldTarget({ cards, controller: "mine" });
-      return target && { kind: "return", target, to: hand ? "hand" : "deckBottom" };
-    },
-  ],
-  [
-    new RegExp(`^trashing ${loose} from hand$`),
-    ({ cards }) => {
+    /^trashing (?<cards>(?<upTo>up to )?# (?:\{cards\}|cards?)) from hand$/,
+    ({ cards, upTo }) => {
       const target = readLooseTarget({ cards, zone: "hand" });
+      return target && { kind: "trash", target: { ...target, ...(upTo && { upTo: true }) } };
+    },
+  ],
+  [
+    /^trashing (?<cards># \{cards\})$/,
+    ({ cards }) => {
+      const [filter] = cards?.filters ?? [];
+      const isLoose = filter && !isNameOnlyFilter(filter) && !filter.or && filter.kind?.join() !== "Option";
+      const target = isLoose ? readLooseTarget({ cards, zone: "hand" }) : undefined;
       return target && { kind: "trash", target };
     },
   ],
   [
-    new RegExp(`^trashing ${topSecurity}$`),
-    ({ count, more }) => ({
-      kind: "trash",
-      target: {
-        filter: { controller: "mine", zone: "security", position: "top" },
-        count: getPrintedCount(count ?? more) ?? 1,
-      },
-    }),
-  ],
-  [
-    /^adding (?:your top security card|the top card of your security stack) to hand$/,
-    () => ({ kind: "securityToHand", controller: "mine", count: 1 }),
-  ],
-  [
-    /^trashing (?<cards>(?:any )?# (?:of (?:this digimon's|its) (?<zone>digivolution|link) cards|(?<only>digivolution|link) cards? (?:of|from|under) this digimon))$/,
-    ({ cards, zone, only }) => {
-      const count = getPrintedCount(cards);
-      return count === undefined
-        ? undefined
-        : {
-            kind: "trash",
-            target: {
-              filter: {
-                isSelfRef: true,
-                zone: (zone ?? only)?.text === "link" ? "linked" : "digivolutionCards",
-              },
-              count,
-            },
-          };
+    /^returning (?<cards># (?:\{cards\}|cards?)) from (?<zone>hand or trash|trash or hand|hand|trash) to the (?<end>top|bottom) of (?:the|your) (?:(?<egg>\{cards\}) )?deck$/,
+    ({ cards, zone, end, egg }) => {
+      const target = readLooseTarget({ cards, zone: zone?.text.includes(" or ") ? ["hand", "trash"] : getZone(zone) });
+      const isOtherDeck = egg && !(isDigiEgg(egg) && isDigiEgg(cards) && end?.text === "bottom");
+      return target && !isOtherDeck
+        ? { kind: "return", target, to: end?.text === "top" ? "deckTop" : "deckBottom" }
+        : undefined;
     },
   ],
   [
-    new RegExp(`^returning ${loose} from (?<zone>hand|trash) to the (?<end>top|bottom) of (?:the|your) deck$`),
-    ({ cards, zone, end }) => {
-      const target = readLooseTarget({ cards, zone: zone?.text === "hand" ? "hand" : "trash" });
-      return target && { kind: "return", target, to: end?.text === "top" ? "deckTop" : "deckBottom" };
-    },
-  ],
-  [
-    new RegExp(
-      `^placing ${loose} from (?<zone>hand|trash) (?:(?:at|on) the (?<end>top|bottom) of your security stack|as your (?<place>top|bottom) security card)$`,
-    ),
-    ({ cards, zone, end, place }) => {
-      const target = readLooseTarget({ cards, zone: zone?.text === "hand" ? "hand" : "trash" });
-      const position = (end ?? place)?.text === "top" ? "top" : "bottom";
-      return target && { kind: "place", target, destination: "security", position };
-    },
-  ],
-  [
-    new RegExp(
-      `^placing ${loose} from (?<zone>hand|trash) (?<face>face down )?(?:as this digimon's bottom digivolution card|under this digimon)$`,
-    ),
-    ({ cards, zone, face }) => {
-      const source = zone?.text === "hand" ? "hand" : "trash";
-      const target = readLooseTarget({ cards, zone: source });
+    /^returning (?<cards>up to # (?:\{cards\}|cards?)) from trash to the (?<end>top|bottom) of (?:the|your) deck$/,
+    ({ cards, end }) => {
+      const target = readLooseTarget({ cards, zone: "trash" });
       return (
         target && {
-          kind: "place",
-          target: { ...target, from: [source] },
-          destination: "digivolutionStack",
-          position: "bottom",
-          host: "self",
-          ...(face && { faceDown: true }),
+          kind: "return",
+          target: { ...target, upTo: true },
+          to: end?.text === "top" ? "deckTop" : "deckBottom",
         }
       );
     },
   ],
   [
-    /^placing (?<cards># of your \{cards\}) (?:as this digimon's bottom digivolution card|under this digimon(?: as its bottom digivolution card)?)$/,
+    /^returning (?<cards># (?:\{cards\}|cards?)) (?:in|from) (?:both players' )?trashes to the bottom of (?:the|your) deck$/,
     ({ cards }) => {
-      const target = readFieldTarget({ cards, controller: "mine" });
-      return target?.filter.excludeSelf
+      const target = readLooseTarget({ cards, zone: "trash" });
+      return (
+        target && {
+          kind: "return",
+          target: { ...target, filter: { ...target.filter, controller: "any" } },
+          to: "deckBottom",
+        }
+      );
+    },
+  ],
+  [
+    /^returning (?<first># \{cards\}) and (?<second># \{cards\}) from hand to the bottom of (?:the|your) deck$/,
+    ({ first, second }) => {
+      const names = [first, second].map((cards) => (getPrintedCount(cards) === 1 ? getExactName(cards) : undefined));
+      const [name, otherName] = names;
+      return name !== undefined && otherName !== undefined && name !== otherName
         ? {
-            kind: "place",
-            targetIsPermanent: true,
-            shedOwnCards: true,
-            target,
-            destination: "digivolutionStack",
-            position: "bottom",
-            host: "self",
+            kind: "return",
+            target: {
+              filter: { controller: "mine", zone: "hand" },
+              count: 2,
+              requiredNamesExact: [name, otherName],
+            },
+            to: "deckBottom",
           }
         : undefined;
     },
   ],
+];
+
+const ownForms: readonly PrintedForm<Cost>[] = [
+  [/^trashing this card$/, () => ({ kind: "trash", target: selfTarget })],
+];
+
+const triggerTarget: Target = { filter: {}, count: 1, sourceRef: "triggerSubject" };
+
+const trashForms: readonly PrintedForm<Cost>[] = [
   [
-    /^paying # (?:cost|memory)$/,
-    ({ all }) => {
-      const memory = getPrintedCount(all);
-      return memory === undefined ? undefined : { kind: "payMemory", memory };
-    },
+    /^returning this card to the (?<end>top|bottom) of (?:the|your) deck$/,
+    ({ end }) => ({
+      kind: "return",
+      target: { ...selfTarget, filter: { isSelfRef: true, zone: "trash" } },
+      to: end?.text === "top" ? "deckTop" : "deckBottom",
+    }),
   ],
 ];
 
-export function readPrintedCost(clause: FoldedClause): Cost | undefined {
-  const cost = readFirstMatch({ clause, forms });
+export function readPrintedCost({ clause: printed, subject, cardPlace, event }: Params): Cost | undefined {
+  const isInTrash = cardPlace === CardPlace.TRASH.value;
+  const paidSubject = event && !subject ? triggerTarget : subject;
+  const clause = restateCost({ clause: printed, subject: paidSubject });
+  const readSingleCost = (single: FoldedClause): Cost | undefined =>
+    readFirstMatch({
+      clause: single,
+      forms: isInTrash ? [...forms, ...trashForms] : [...forms, ...ownForms],
+      subject,
+    }) ??
+    readFieldCost({ clause: single, subject }) ??
+    readSecurityCost(single) ??
+    readActionCost(single) ??
+    readPlacedCost({ clause: single, subject: paidSubject, isInTrash }) ??
+    readStackCost({ clause: single, subject: paidSubject });
+  const cost = readSingleCost(clause);
   if (cost) {
     return cost;
   }
   const joined = matchFoldedClause({ clause, pattern: /^(?<first>.+?) and (?<second>[a-z]+ing .+)$/ });
-  const first = joined?.first && readFirstMatch({ clause: joined.first, forms });
-  const second = first && joined?.second && readFirstMatch({ clause: joined.second, forms });
+  const first = joined?.first && readSingleCost(joined.first);
+  const second = first && joined?.second && readSingleCost(joined.second);
   return first && second && { kind: "compound", costs: [first, second] };
 }
 
-type FieldParams = { cards: FoldedClause | undefined; controller: "mine" | "any" };
+function getZone(zone: FoldedClause | undefined): "hand" | "trash" {
+  return zone?.text === "hand" ? "hand" : "trash";
+}
 
-function readFieldTarget({ cards, controller }: FieldParams): Cost["target"] {
+function isDigiEgg(cards: FoldedClause | undefined): boolean {
+  return JSON.stringify(cards?.filters) === '[{"kind":["DigiEgg"]}]';
+}
+
+function getExactName(cards: FoldedClause | undefined): string | undefined {
   const [filter] = cards?.filters ?? [];
-  const count = getPrintedCount(cards);
-  return filter && count !== undefined && isFieldFilter(filter)
-    ? { filter: { ...filter, controller }, count }
-    : undefined;
+  const [name, ...others] =
+    filter && isNameOnlyFilter(filter) ? (filter.nameOrTrait?.flatMap(({ tokens }) => tokens) ?? []) : [];
+  return others.length === 0 ? name : undefined;
 }
 
 type LooseParams = { cards: FoldedClause | undefined; zone: NonNullable<Filter["zone"]> };

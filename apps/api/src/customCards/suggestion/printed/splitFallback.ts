@@ -1,23 +1,32 @@
-import type { Condition } from "@aegis/shared/effects/ir/predicates/conditions";
+import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import type { ClauseTemplate } from "#api/customCards/suggestion/ClauseTemplate";
+import { foldClause } from "#api/customCards/suggestion/printed/foldClause";
+import { type EffectOutcome, readEffectOutcome } from "#api/customCards/suggestion/printed/readEffectOutcome";
 import { sliceClauseTemplate } from "#api/customCards/suggestion/sliceClauseTemplate";
 
-type Fallback = { first: ClauseTemplate; rest: ClauseTemplate; condition: Condition };
+export type Fallback = EffectOutcome & { first: ClauseTemplate; rest: ClauseTemplate };
 
-const fallback =
-  /\.?if (?:(?:this effect|this) (?:didn't|did not) (?<failed>delete|suspend)(?: (?:a|any|an opponent's) digimon)?|you do|this effect deleted(?: (?:a|any|an opponent's) digimon)?),/;
-const failures: Readonly<Record<string, Condition["kind"]>> = {
-  delete: "ifThisEffectDidNotDelete",
-  suspend: "ifThisEffectDidNotSuspend",
-};
+const link = /[.;]? ?\bif (?<stated>[^,.:・"]{1,160}),/g;
+const rivalChoice = /\byour opponent may [^.]*$/;
+const declined = /^they (?:don't|do not|didn't|did not)(?: trash(?: a card)?)?$/;
+const declinableKinds: readonly Action["kind"][] = ["PlayWithoutCost", "SecurityManipulation", "Trash"];
 
 export function splitFallback(clause: ClauseTemplate): Fallback | undefined {
-  const link = fallback.exec(clause.template);
-  return link && link.index > 0
-    ? {
-        first: sliceClauseTemplate({ clause, start: 0, end: link.index }),
-        rest: sliceClauseTemplate({ clause, start: link.index + link[0].length }),
-        condition: { kind: failures[link.groups?.failed ?? ""] ?? "ifThisEffectActed" },
-      }
-    : undefined;
+  const { template } = clause;
+  for (const { 0: text, index, groups } of template.matchAll(link)) {
+    const stated = groups?.stated ?? "";
+    const end = index + text.length;
+    const outcome: EffectOutcome | undefined =
+      declined.test(stated) && rivalChoice.test(template.slice(0, index))
+        ? { condition: { kind: "ifThisEffectDidNotAct" }, kinds: declinableKinds }
+        : readEffectOutcome(foldClause(sliceClauseTemplate({ clause, start: end - 1 - stated.length, end: end - 1 })));
+    if (index > 0 && outcome) {
+      return {
+        ...outcome,
+        first: sliceClauseTemplate({ clause, start: 0, end: index }),
+        rest: sliceClauseTemplate({ clause, start: end }),
+      };
+    }
+  }
+  return undefined;
 }

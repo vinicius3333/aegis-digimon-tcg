@@ -10,6 +10,7 @@ const names = /\[\*\](?:(?:,or|,|\/|or)\[\*\])*/g;
 const otherUse = /^s? ?(?:token|trait|in (?:its|their|one|any) (?!digivolution cards))/;
 const slot = /#|\[\*\]/g;
 const spacing: readonly (readonly [RegExp, string])[] = [
+  [/\{cards\} ?cards?(?![\w-])/g, "{cards}"],
   [/ ?(<[^<>]*>|\[[^[\]]*\]|\{cards\}) ?/g, " $1 "],
   [/ {2,}/g, " "],
   [/ (?=[,.:]|'s\b)/g, ""],

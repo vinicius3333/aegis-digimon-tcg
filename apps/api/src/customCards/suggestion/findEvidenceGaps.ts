@@ -17,6 +17,7 @@ const scaledRequirementCost = /^\[digivolve\].*: ?cost \d+ for each\b/i;
 const otherEffectReference = /(?<!n't )\bactivate\b[^.]*\[(?:main|security)\][^.]*\beffects?\b/i;
 const tokenDescription = /\(digimon\/[^)]*\)?/gi;
 const plainTokenDescription = /\([^()]*tokens are[^()]*\)?/gi;
+const multicolored = /\bmulti-?colou?r(?:ed)?\b/i;
 const severalColors = /\b2 or more colors\b|\b2-color\b/gi;
 const droppedToZero = /\b0 dp\b/gi;
 const fusedPair = /\b2 of your digimon\b/gi;
@@ -92,7 +93,10 @@ function findNumberGaps({ clause, rules, keywordTexts, json }: Evidence): Eviden
   const scriptText = [...rules, ...keywordTexts].map(({ value }) => (typeof value === "string" ? value : "")).join(" ");
   const textNumbers = new Set((scriptText.match(/\d+/g) ?? []).map(Number));
   const withoutNames = clause.replace(/\[[^\]]*\]/g, "");
-  const clauseNumbers = new Set((withoutNames.match(/\d+/g) ?? []).map(Number));
+  const clauseNumbers = new Set([
+    ...(withoutNames.match(/\d+/g) ?? []).map(Number),
+    ...(multicolored.test(withoutNames) ? [2] : []),
+  ]);
   const withoutImplied = [
     ...(/"multicolor":true/.test(json) ? [severalColors] : []),
     ...(/dpZero|dpReachedZero/i.test(json) ? [droppedToZero] : []),

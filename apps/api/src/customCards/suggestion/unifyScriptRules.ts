@@ -2,6 +2,7 @@ import { isFields } from "#api/customCards/suggestion/isFields";
 import type { Filter } from "@aegis/shared/effects/ir/filters/filter";
 import { canonicalizeScript } from "#api/customCards/suggestion/canonicalizeScript";
 import { getCardPredicates } from "#api/customCards/suggestion/getCardPredicates";
+import { isNameOnlyFilter } from "#api/customCards/suggestion/printed/isNameOnlyFilter";
 import { unifyEquivalentForms } from "#api/customCards/suggestion/unifyEquivalentForms";
 import { unifyScriptForms } from "#api/customCards/suggestion/unifyScriptForms";
 
@@ -15,6 +16,7 @@ const immunitySources = new Map<unknown, readonly string[] | undefined>([
   ["immuneToOpponentDigimonEffects", ["Digimon"]],
   ["immuneToOpponentOptionEffects", ["Option"]],
 ]);
+const actionKeywords: ReadonlySet<unknown> = new Set(["Mind Link", "Recovery", "Save"]);
 const fieldActions: ReadonlySet<unknown> = new Set(["Delete", "GainKeyword", "ModifyDP", "Restrict", "Suspend"]);
 
 export function unifyScriptRules(script: unknown): unknown {
@@ -24,13 +26,20 @@ export function unifyScriptRules(script: unknown): unknown {
 }
 
 function unifyLoneCosts(script: unknown): unknown {
-  return JSON.parse(JSON.stringify(script), (_, value: unknown) => (isFields(value) ? unifyLoneCost(value) : value));
+  return JSON.parse(JSON.stringify(script), (key: string, value: unknown) => {
+    if (key === "allowCostWithoutTarget") {
+      return undefined;
+    }
+    return isFields(value) ? unifyLastCost(value) : value;
+  });
 }
 
 function unifyWatchers(script: unknown): unknown {
   return JSON.parse(JSON.stringify(script), (_, value: unknown) =>
     isFields(value)
-      ? unifyFieldTarget(unifyImmunity(unifyAura(unifyLinkTiming(unifyEffect(withoutAnyPlayCost(value))))))
+      ? unifyFieldTarget(
+          unifyImmunity(unifyAura(unifyLinkTiming(unifyEffect(withoutImpliedTiming(withoutAnyPlayCost(value)))))),
+        )
       : value,
   );
 }
@@ -39,14 +48,22 @@ function withoutAnyPlayCost({ playCostLte, ...fields }: Fields): Fields {
   return playCostLte === undefined || playCostLte === anyPlayCost ? fields : { ...fields, playCostLte };
 }
 
-function unifyLoneCost(holder: Fields): Fields {
-  const [action, ...others] = Array.isArray(holder.actions) ? (holder.actions as unknown[]) : [];
-  const runsActions = holder.trigger !== undefined || holder.kind === "SubTrigger";
-  if (!runsActions || others.length > 0 || !isFields(action) || action.cost === undefined) {
+function withoutImpliedTiming({ isSecurity, timing, ...fields }: Fields): Fields {
+  return {
+    ...fields,
+    ...(isSecurity !== undefined && fields.trigger !== "Security" && { isSecurity }),
+    ...(timing !== undefined && timing !== "endOfBattle" && { timing }),
+  };
+}
+
+function unifyLastCost(holder: Fields): Fields {
+  const actions = Array.isArray(holder.actions) ? (holder.actions as unknown[]) : [];
+  const last = actions.at(-1);
+  if (!isFields(last)) {
     return holder;
   }
-  const { abortOnDecline: _, ...paid } = action;
-  return { ...holder, actions: [paid] };
+  const { abortOnDecline: _, ...paid } = last;
+  return { ...holder, actions: [...actions.slice(0, -1), paid] };
 }
 
 function unifyEffect(fields: Fields): Fields {
@@ -57,8 +74,10 @@ function unifyEffect(fields: Fields): Fields {
   }
   const movesCondition = condition !== undefined && action.condition === undefined;
   const { oncePerTurnKey: _, ...watcher } = action;
+  const labels = Array.isArray(effect.keywords) ? effect.keywords.filter(isRuleKeyword) : [];
   return {
     ...effect,
+    keywords: labels,
     ...(!movesCondition && condition !== undefined && { condition }),
     actions: [
       {
@@ -68,6 +87,10 @@ function unifyEffect(fields: Fields): Fields {
       },
     ],
   };
+}
+
+function isRuleKeyword(label: unknown): boolean {
+  return !isFields(label) || !actionKeywords.has(label.keyword);
 }
 
 function unifyImmunity(action: Fields): Fields {
@@ -119,6 +142,15 @@ function unifyAura(action: Fields): Fields {
   return effect.kind === "modifyDP" ? { ...lasting, kind: "ModifyDP", amount: effect.amount } : action;
 }
 
+function withoutNamedKind({ kind, ...filter }: Filter): Filter {
+  const isNamed = isNameOnlyFilter({ nameOrTrait: filter.nameOrTrait });
+  return {
+    ...filter,
+    ...(kind && !isNamed && { kind }),
+    ...(filter.or && { or: filter.or.map(withoutNamedKind) }),
+  };
+}
+
 function unifyPredicates(value: unknown): unknown {
   if (Array.isArray(value)) {
     return value.map(unifyPredicates);
@@ -127,7 +159,10 @@ function unifyPredicates(value: unknown): unknown {
     return value;
   }
   const isRule = "kind" in value && typeof value.kind === "string";
-  const { predicates, others } = isRule ? { predicates: "{}", others: value } : getCardPredicates(value as Filter);
+  const { controller, ...cards } = value;
+  const { predicates, others } = isRule
+    ? { predicates: "{}", others: value }
+    : getCardPredicates(withoutNamedKind(controller === "any" ? cards : value));
   return {
     ...Object.fromEntries(Object.entries(others).map(([key, child]) => [key, unifyPredicates(child)])),
     ...(predicates !== "{}" && { cards: predicates.toLowerCase() }),

@@ -7,11 +7,12 @@ import { readPrintedDuration } from "#api/customCards/suggestion/printed/readPri
 
 const lasting = `(?: (?<duration>${printedPatterns.duration}))?`;
 const securityPower = new RegExp(
-  `^all of (?<owner>your opponent's|your) security digimon gets? (?<sign>[+-])# dp${lasting}$`,
+  `^(?:have )?all of (?<owner>your opponent's|their|your) security digimon (?:gets?|have) (?<sign>[+-])# dp${lasting}$`,
 );
 const blockedPlay = new RegExp(
   `^your opponent can't (?<verb>play|use) (?:any )?(?<cards>\\{cards\\})(?<effect> by effects)?${lasting}$`,
 );
+const closedSecurity = new RegExp(`^your opponent can't add cards to (?:the |their )?security stacks?${lasting}$`);
 
 export function readSeatWideChange({ clause, isContinuous }: PrintedPartParams): Action | undefined {
   const power = matchFoldedClause({ clause, pattern: securityPower });
@@ -26,6 +27,11 @@ export function readSeatWideChange({ clause, isContinuous }: PrintedPartParams):
           duration,
         }
       : undefined;
+  }
+  const closed = matchFoldedClause({ clause, pattern: closedSecurity });
+  const closedFor = closed && !isContinuous && readPrintedDuration({ clause: closed.duration });
+  if (closedFor) {
+    return { kind: "GlobalRestrict", restriction: "opponentCannotAddToSecurity", duration: closedFor };
   }
   const blocked = matchFoldedClause({ clause, pattern: blockedPlay });
   const duration = blocked && readPrintedDuration({ clause: blocked.duration, isContinuous });

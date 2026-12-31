@@ -1,26 +1,27 @@
 import type { ClauseTemplate } from "#api/customCards/suggestion/ClauseTemplate";
+import { effectReference } from "#api/customCards/suggestion/effectReference";
+import { hideQuotedText } from "#api/customCards/suggestion/hideQuotedText";
+import { sliceClauseTemplate } from "#api/customCards/suggestion/sliceClauseTemplate";
 import { suggestionLimits } from "#api/customCards/suggestion/suggestionLimits";
 
-const connector = /(?:[.,]|(?<=>))then(?:,| |(?=<))/;
-const slot = /#|\[\*\]/g;
-const boundToOnePart = /・|<save>|\bif you d(?:o|id)\b|\bthis effect\b/;
-const leadingCondition = /^(?:when|whenever|if|while|for|during)\b/;
+type Params = ClauseTemplate & { isConditional?: boolean };
 
-export function splitClauseChain({ template, values }: ClauseTemplate): ClauseTemplate[] | undefined {
-  const parts = template.split(connector);
-  const canChain =
-    parts.length > 1 &&
-    parts.length <= suggestionLimits.chainPartsMax &&
-    !boundToOnePart.test(template) &&
-    !parts.slice(0, -1).some((part) => leadingCondition.test(part));
-  if (!canChain) {
+const connector = /(?:[.,]|(?<=>)|(?<=_) ?)then(?:,| |(?=<))/g;
+const boundToOnePart = new RegExp(`・|${effectReference}`);
+const leadingCondition = /^(?:when|whenever|while|for(?! (?:the turn|each|every)\b)|during)\b/;
+const conditionalSentence = /(?:^|\.|then[, ])if\b[^.]*$/;
+
+export function splitClauseChain({ isConditional = false, ...clause }: Params): ClauseTemplate[] | undefined {
+  const visible = hideQuotedText(clause.template);
+  const staysInSentence = ({ 0: text, index }: RegExpExecArray) =>
+    text.startsWith(",") && conditionalSentence.test(`${isConditional ? "if " : ""}${visible.slice(0, index)}`);
+  const links = [...visible.matchAll(connector)].filter((link) => !staysInSentence(link));
+  if (links.length === 0 || links.length >= suggestionLimits.chainPartsMax || boundToOnePart.test(visible)) {
     return undefined;
   }
-  let start = 0;
-  return parts.map((part) => {
-    const end = start + (part.match(slot)?.length ?? 0);
-    const partValues = values.slice(start, end);
-    start = end;
-    return { template: part, values: partValues };
+  const parts = [...links, undefined].map((link, position) => {
+    const last = links[position - 1];
+    return sliceClauseTemplate({ clause, start: last ? last.index + last[0].length : 0, end: link?.index });
   });
+  return parts.slice(0, -1).some(({ template }) => leadingCondition.test(template)) ? undefined : parts;
 }

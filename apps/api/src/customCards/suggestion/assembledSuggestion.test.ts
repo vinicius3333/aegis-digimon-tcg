@@ -401,10 +401,42 @@ describe("suggesting a script for a new combination of known parts", () => {
     });
   });
 
+  it("leaves the sentence after a condition free of it", async () => {
+    const { effects } = await suggest({
+      effectText: "[On Play] If you have 2 or more Tamers, gain 1 memory. Then, <Draw 1>.",
+    });
+    const [gain, draw] = effects?.[0]?.actions ?? [];
+    expect(gain).toMatchObject({ kind: "GainMemory", condition: { kind: "youHave", count: 2 } });
+    expect(draw).toEqual({ kind: "Draw", controller: "mine", amount: 1 });
+  });
+
+  it("asks for a cost only in front of the action it pays for", async () => {
+    const { effects } = await suggest({
+      effectText: "[On Play] <Draw 1>. Then, by trashing 1 card in your hand, gain 1 memory.",
+    });
+    const [draw, gain] = effects?.[0]?.actions ?? [];
+    expect(draw).toEqual({ kind: "Draw", controller: "mine", amount: 1 });
+    expect(gain).toMatchObject({ kind: "GainMemory", cost: { kind: "trash" }, optional: true });
+  });
+
+  it("keeps the sentence after a cost behind that cost", async () => {
+    const { effects } = await suggest({
+      effectText: "[On Play] By trashing 1 card in your hand, <Draw 2>. Then, gain 1 memory.",
+    });
+    expect(effects?.[0]?.actions).toMatchObject([
+      {
+        kind: "CostGatedBlock",
+        cost: { kind: "trash" },
+        abortOnDecline: true,
+        actions: [
+          { kind: "Draw", amount: 2 },
+          { kind: "GainMemory", amount: 1 },
+        ],
+      },
+    ]);
+  });
+
   it.each([
-    ["a condition that may cover the next sentence", "If you have 2 or more Tamers, gain 1 memory. Then, <Draw 1>."],
-    ["a cost in the middle of a chain", "<Draw 1>. Then, by trashing 1 card in your hand, gain 1 memory."],
-    ["a cost with a second sentence", "By trashing 1 card in your hand, <Draw 2>. Then, gain 1 memory."],
     ["a reference to an earlier choice", "Choose 1 of your opponent's Digimon. Delete the chosen Digimon."],
     ["an unknown part", "<Draw 1> and shuffle 2 cards into the tide."],
     ["an unknown description of cards", "<Draw 1> and trash 2 soaked cards in your hand."],
@@ -508,13 +540,23 @@ describe("reading wordings that players write", () => {
     ]);
   });
 
+  it("returns the Digimon of both players when no owner is named", async () => {
+    expect((await suggest({ effectText: "[When Digivolving] Return all Digimon to the hand." })).effects).toEqual([
+      {
+        trigger: "WhenDigivolving",
+        actions: [
+          { kind: "Return", target: { filter: { controller: "any", kind: ["Digimon"] }, count: "all" }, to: "hand" },
+        ],
+      },
+    ]);
+  });
+
   it.each([
     ["a protection that never says when it ends", "This Digimon is unaffected by your opponent's Option effects."],
     [
       "a protection the match cannot limit",
       "For the turn, this Digimon isn't affected by your opponent's Tamer cards.",
     ],
-    ["cards without an owner", "Return all Digimon to the hand."],
   ])("gives no script for %s", async (_reason, body) => {
     expect((await suggest({ effectText: `[When Digivolving] ${body}` })).effects).toBeUndefined();
   });

@@ -1,80 +1,99 @@
-import type { ReplacementAction } from "@aegis/shared/effects/ir/actions/replacement";
-import type { SubTriggerAction, SubTriggerEvent } from "@aegis/shared/effects/ir/actions/subTrigger";
 import type { Filter } from "@aegis/shared/effects/ir/filters/filter";
+import type { SubTriggerAction, SubTriggerEvent } from "@aegis/shared/effects/ir/actions/subTrigger";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
+import { getEitherCards } from "#api/customCards/suggestion/printed/getEitherCards";
+import { getHeldCards } from "#api/customCards/suggestion/printed/getHeldCards";
+import { getPrintedCount } from "#api/customCards/suggestion/printed/getPrintedCount";
 import { isFieldFilter } from "#api/customCards/suggestion/printed/isFieldFilter";
-import { printedLeaveCauses } from "#api/customCards/suggestion/printed/printedLeaveCauses";
-import { type PrintedForm, readFirstMatch } from "#api/customCards/suggestion/printed/readFirstMatch";
+import { isPlayableFilter } from "#api/customCards/suggestion/printed/isPlayableFilter";
+import { isNameOnlyFilter } from "#api/customCards/suggestion/printed/isNameOnlyFilter";
+import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
+import { readDigivolutionCardEvent } from "#api/customCards/suggestion/printed/readDigivolutionCardEvent";
+import { readDigivolutionEvent } from "#api/customCards/suggestion/printed/readDigivolutionEvent";
+import { readEffectEvent } from "#api/customCards/suggestion/printed/readEffectEvent";
+import { readFieldEvent } from "#api/customCards/suggestion/printed/readFieldEvent";
+import {
+  type PrintedForm,
+  type PrintedGroups,
+  readFirstMatch,
+} from "#api/customCards/suggestion/printed/readFirstMatch";
+import { readSecurityEvent } from "#api/customCards/suggestion/printed/readSecurityEvent";
+import type { Watcher } from "#api/customCards/suggestion/printed/Watcher";
 
-type Watcher = SubTriggerAction | ReplacementAction;
-
-const own = "(?:any of your|one of your|your)";
-const rival = "(?:any of your opponent's|one of your opponent's|your opponent's|an opponent's)";
-const selfEvents: Readonly<Record<string, SubTriggerEvent>> = {
-  "gets linked": "whenLinked",
-  "is linked": "whenLinked",
-  suspends: "whenSuspended",
-  unsuspends: "whenUnsuspended",
-  attacks: "whenAttacking",
-  "is blocked": "whenBlocked",
-  "gets blocked": "whenBlocked",
-  "wins a battle": "whenBattleWon",
-  "deletes your opponent's digimon in battle": "whenDeletesInBattle",
-  "deletes an opponent's digimon in battle": "whenDeletesInBattle",
-};
+const described = String.raw`(?:an? )?(?<cards>\{cards\}(?:,? or (?:an? )?\{cards\})?)`;
 
 const forms: readonly PrintedForm<Watcher>[] = [
   [
-    new RegExp(`^this digimon (?<event>${Object.keys(selfEvents).join("|")})$`),
-    ({ event }) => watch({ event: selfEvents[event?.text ?? ""], sourceFilter: { isSelfRef: true } }),
+    /^you play (?:an? )?(?<cards>\{cards\})$/,
+    ({ cards }) => {
+      const { isSameName, ...filter } = cards?.filters[0] ?? {};
+      const watcher =
+        cards &&
+        isSameName &&
+        watchField({
+          event: "whenPlayed",
+          cards: { ...cards, filters: [filter] },
+          controller: "mine",
+          details: { nameMatchesInheritedHost: true },
+        });
+      return watcher ? { ...watcher, oncePerTiming: true } : undefined;
+    },
   ],
   [
-    new RegExp(`^(?:${own}|(?<rival>${rival})) (?<cards>\\{cards\\}) attacks?$`),
-    ({ cards, rival: isRival }) =>
-      watchField({
-        event: isRival ? "whenOpponentAttacks" : "whenAttacking",
-        cards,
-        controller: isRival ? "opponent" : "mine",
-      }),
+    new RegExp(
+      String.raw`^(?:you|(?<rival>(?:your|an) opponent)|(?<any>a player|you or your opponent)) (?:plays?|(?<attack>attacks? with)) ${described}(?: (?:that has|with) (?:an? )?(?<held>\{cards\}) in (?:its|their) digivolution cards)?(?:(?<stack> from (?:(?:any|one) of your \{cards\}'s? )?digivolution cards)|(?<trash> from trash)|(?<effect> (?:by|using) (?:an effect|effects)))?$`,
+    ),
+    ({ rival, any, attack, cards, held, stack, trash, effect }) => {
+      const heldCards = getHeldCards(held);
+      const isMixed = attack ? (any ?? stack ?? trash ?? effect) : held;
+      return isMixed || (held && !heldCards)
+        ? undefined
+        : watchField({
+            event: attack ? (rival ? "whenOpponentAttacks" : "whenAttacking") : "whenPlayed",
+            cards,
+            controller: getController({ rival, any }),
+            details: {
+              ...heldCards,
+              ...(stack && { fromDigivolution: true }),
+              ...(trash && { zone: "trash" as const }),
+              ...(effect && { byEffect: true }),
+            },
+          });
+    },
   ],
   [
-    /^(?:a|any) (?<cards>\{cards\}) (?:is|are) deleted$/,
+    /^you attack with (?:an? )?(?<cards>\{cards\}) or is level (?<level>#) or higher$/,
+    ({ cards, level }) => {
+      const { nameOrTrait, ...filter } = cards?.filters[0] ?? {};
+      const value = getPrintedCount(level);
+      return (
+        cards &&
+        nameOrTrait &&
+        watchField({
+          event: "whenAttacking",
+          cards: { ...cards, filters: [filter] },
+          controller: "mine",
+          details: { or: [{ nameOrTrait }, { levelComparison: { op: "gte", value } }] },
+        })
+      );
+    },
+  ],
+  [
+    /^(?:you )?place (?:an? )?(?<cards>\{cards\}) in (?:your|the) battle area$/,
     ({ cards }) => {
       const [filter] = cards?.filters ?? [];
-      return filter && isFieldFilter(filter) ? watch({ event: "onDeletionOf", sourceFilter: filter }) : undefined;
+      return filter && (isNameOnlyFilter(filter) || filter.kind?.join() === "Option")
+        ? watch({ event: "whenOptionPlayed", sourceFilter: { ...filter, controller: "mine" } })
+        : undefined;
     },
   ],
   [
-    new RegExp(`^${rival} (?<cards>\\{cards\\}) (?:is|are) deleted$`),
-    ({ cards }) => watchField({ event: "onDeletionOf", cards, controller: "opponent" }),
-  ],
-  [
-    new RegExp(
-      `^(?:you play (?:a )?(?<cards>\\{cards\\})|${own} (?<moved>\\{cards\\}) (?:is|are) played)(?<effect> by (?:an effect|effects))?$`,
-    ),
-    ({ cards, moved, effect }) => {
-      const watcher = watchField({ event: "whenPlayed", cards: cards ?? moved, controller: "mine" });
-      return watcher && effect ? { ...watcher, sourceFilter: { ...watcher.sourceFilter, byEffect: true } } : watcher;
-    },
-  ],
-  [
-    new RegExp(
-      `^(?:(?:your|an) opponent plays (?:a )?(?<cards>\\{cards\\})|${rival} (?<moved>\\{cards\\}) (?:is|are) played)$`,
-    ),
-    ({ cards, moved }) => watchField({ event: "whenPlayed", cards: cards ?? moved, controller: "opponent" }),
-  ],
-  [
-    new RegExp(`^(?:${rival} )(?<cards>\\{cards\\}) (?<un>un)?suspends?$`),
-    ({ cards, un }) => watchField({ event: un ? "whenUnsuspended" : "whenSuspended", cards, controller: "opponent" }),
-  ],
-  [
-    new RegExp(`^${own} digimon digivolves? into (?:a )?(?<cards>\\{cards\\})$`),
-    ({ cards }) => watchField({ event: "whenOneOfYoursDigivolves", cards, controller: "mine" }),
-  ],
-  [
-    /^(?:your (?<rival>opponent's )?security stack is removed from|(?:a card is|cards are) removed from your (?<holder>opponent's )?security stack)$/,
-    ({ rival, holder }) =>
-      watch({ event: "whenSecurityRemoved", sourceFilter: { controller: rival || holder ? "opponent" : "mine" } }),
+    /^(?:an? )?(?<cards>\{cards\}|card) returns? from trash to hand$/,
+    ({ cards }) =>
+      watch({
+        event: "whenCardReturnsFromTrashToHand",
+        sourceFilter: { ...cards?.filters[0], controllerDefault: "mine" },
+      }),
   ],
   [
     /^(?:your hand is trashed from|(?:a card is|cards are) trashed from hand|an effect trashes (?:a card|cards) from hand|effects trash cards from hand)$/,
@@ -90,83 +109,109 @@ const forms: readonly PrintedForm<Watcher>[] = [
     () => watch({ event: "onAddDigivolutionCards", sourceFilter: { isSelfRef: true } }),
   ],
   [
-    new RegExp(
-      `^this digimon would (?<event>leave the battle area|be deleted)(?: (?<cause>${Object.keys(printedLeaveCauses).join("|")}))?$`,
-    ),
-    ({ event, cause }) => ({
-      kind: "Replacement",
-      event: event?.text === "be deleted" ? "wouldBeDeleted" : "wouldLeavePlay",
-      sourceFilter: { isSelfRef: true },
-      ...(cause && { leaveCause: printedLeaveCauses[cause.text] }),
-      actions: [],
-    }),
-  ],
-  [
-    /^this digimon attacks (?:a player|your opponent)$/,
-    () => ({
-      kind: "SubTrigger",
-      event: "whenAttacking",
-      sourceFilter: { isSelfRef: true },
-      fireCondition: { kind: "attackTargetsPlayer" },
-      actions: [],
-    }),
-  ],
-  [
     /^(?:a digivolution card is|digivolution cards are) trashed (?:from (?:under )?this digimon|from this digimon's digivolution cards)$/,
     () => watch({ event: "whenDigivolutionTrashed", sourceFilter: { isSelfRef: true } }),
   ],
   [
-    /^you would play (?:a )?(?<cards>\{cards\})$/,
-    ({ cards }) => {
-      const [filter] = cards?.filters ?? [];
-      return (
-        filter && {
-          kind: "Replacement",
-          event: "wouldBePlayed",
-          sourceFilter: { ...filter, controllerDefault: "mine" },
-          actions: [],
-        }
-      );
-    },
+    /^(?:your opponent's|an opponent's) effects? would delete this digimon$/,
+    () => ({
+      kind: "Replacement",
+      event: "wouldBeDeleted",
+      leaveCause: "byOpponentEffect",
+      sourceFilter: { isSelfRef: true },
+      actions: [],
+    }),
+  ],
+  [
+    /^an effect would remove this digimon from the battle area$/,
+    () => ({
+      kind: "Replacement",
+      event: "wouldLeavePlay",
+      leaveCause: "byEffect",
+      sourceFilter: { isSelfRef: true },
+      actions: [],
+    }),
   ],
   [
     new RegExp(
-      `^(?:(?<self>this digimon)|${own} (?<cards>\\{cards\\})) would digivolve into (?:a )?(?<into>\\{cards\\})$`,
+      String.raw`^you would (?:play|(?<use>use)) (?:(?<count>#) )?${described}(?<xros> with (?:a )?digixros requirements?)?(?<hand> from hand)?$`,
     ),
-    ({ self, cards, into }) => {
-      const [filter] = cards?.filters ?? [];
-      const [result] = into?.filters ?? [];
-      const isReadable = self || (filter && isFieldFilter(filter));
-      return result && isReadable
-        ? {
+    ({ use, count, cards, xros, hand }) => {
+      const filter = getEitherCards(cards);
+      return !filter || (count && count.values[0] !== 1) || (use && (xros || filter.kind?.join() !== "Option"))
+        ? undefined
+        : {
             kind: "Replacement",
-            event: "wouldDigivolve",
-            sourceFilter: self ? { isSelfRef: true } : { ...filter, controller: "mine" },
-            into: { ...result, controllerDefault: "mine" },
+            event: "wouldBePlayed",
+            sourceFilter: {
+              ...filter,
+              controllerDefault: "mine",
+              ...(xros && { hasDigiXrosRequirement: true }),
+              ...(hand && { zone: "hand" as const }),
+            },
             actions: [],
-          }
-        : undefined;
+          };
     },
   ],
 ];
 
-export function readPrintedTrigger(clause: FoldedClause): Watcher | undefined {
-  return readFirstMatch({ clause, forms });
+export function readPrintedTrigger(clause: FoldedClause): Watcher[] | undefined {
+  return readSingleEvent(clause) ?? readEitherEvent(clause);
 }
 
-type WatchParams = { event: SubTriggerEvent | undefined; sourceFilter: Filter };
+function readSingleEvent(clause: FoldedClause): Watcher[] | undefined {
+  const single =
+    readFirstMatch({ clause, forms }) ??
+    readDigivolutionEvent(clause) ??
+    readDigivolutionCardEvent(clause) ??
+    readSecurityEvent(clause);
+  return single ? [single] : (readEffectEvent(clause) ?? readFieldEvent(clause));
+}
 
-function watch({ event, sourceFilter }: WatchParams): SubTriggerAction | undefined {
-  return event && { kind: "SubTrigger", event, sourceFilter, actions: [] };
+function readEitherEvent(clause: FoldedClause): Watcher[] | undefined {
+  for (const { index } of clause.text.matchAll(/(?:,| )or (?:when )?/g)) {
+    const joined = matchFoldedClause({
+      clause,
+      pattern: new RegExp(`^(?<first>.{${index}})(?:,| )or (?:when )?(?<second>.+)$`),
+    });
+    const first = joined?.first && readSingleEvent(joined.first);
+    const [actor] = /^(?:an effect|effects|you|(?:your|an) opponent|a player) /.exec(joined?.first?.text ?? "") ?? [];
+    const second =
+      first &&
+      joined?.second &&
+      (readPrintedTrigger(joined.second) ??
+        (actor && readSingleEvent({ ...joined.second, text: actor + joined.second.text })));
+    if (first && second) {
+      return [...first, ...second];
+    }
+  }
+  return undefined;
+}
+
+type WatchParams = { event: SubTriggerEvent; sourceFilter: Filter };
+
+function watch({ event, sourceFilter }: WatchParams): SubTriggerAction {
+  return { kind: "SubTrigger", event, sourceFilter, actions: [] };
+}
+
+type Seat = "any" | "mine" | "opponent";
+
+function getController({ rival, any }: PrintedGroups): Seat {
+  if (any) {
+    return "any";
+  }
+  return rival ? "opponent" : "mine";
 }
 
 type FieldParams = {
   event: SubTriggerEvent;
   cards: FoldedClause | undefined;
-  controller: "mine" | "opponent";
+  controller: Seat;
+  details?: Filter;
 };
 
-function watchField({ event, cards, controller }: FieldParams): SubTriggerAction | undefined {
-  const [filter] = cards?.filters ?? [];
-  return filter && isFieldFilter(filter) ? watch({ event, sourceFilter: { ...filter, controller } }) : undefined;
+function watchField({ event, cards, controller, details }: FieldParams): SubTriggerAction | undefined {
+  const filter = getEitherCards(cards);
+  const isKnown = event === "whenPlayed" ? isPlayableFilter : isFieldFilter;
+  return filter && isKnown(filter) ? watch({ event, sourceFilter: { ...filter, ...details, controller } }) : undefined;
 }

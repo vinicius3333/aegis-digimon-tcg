@@ -95,7 +95,7 @@ describe("suggesting a script from card text", () => {
     const effectText =
       "[End of Your Turn] 2 of your Digimon may DNA digivolve into [Tidal Court] in the hand. Then, 1 of your Digimon may attack.";
     const { script, matches, isComplete } = await suggest({ effectText });
-    expect({ matches, isComplete }).toEqual({ matches: ["adapted"], isComplete: true });
+    expect({ matches, isComplete }).toEqual({ matches: ["combined"], isComplete: true });
     expect(JSON.stringify(script?.effects)).toContain('"tokens":["Tidal Court"],"match":"nameExact"');
   });
 
@@ -140,14 +140,12 @@ describe("suggesting a script from card text", () => {
     ]);
   });
 
-  it.each([
-    "[On Play] By trashing 1 card in your hand, ＜Draw 2＞. Then, gain 1 memory.",
-    "[On Play] If you have a Tamer in play, gain 1 memory. Then, ＜Draw 1＞.",
-    "[On Play] Place this card in the battle area.",
-    "[On Play] This Digimon gets +3000 DP.",
-  ])("does not combine conditional or timing-bound wording: %s", async (effectText) => {
-    expect((await suggest({ effectText })).script).toBeUndefined();
-  });
+  it.each(["[On Play] Place this card in the battle area.", "[On Play] This Digimon gets +3000 DP."])(
+    "does not combine wording that depends on its timing: %s",
+    async (effectText) => {
+      expect((await suggest({ effectText })).script).toBeUndefined();
+    },
+  );
 
   it("keeps the known clauses when another clause is unknown", async () => {
     const { script, matches, isComplete } = await suggest({

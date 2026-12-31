@@ -23,7 +23,12 @@ export function isFaithfulVariation(params: Params): boolean {
 }
 
 function writesNewValues({ official, varied, derived }: Params): boolean {
-  const written = new Set([...listLeaves(varied.script).values()].map(formatValue));
+  const written = new Set(
+    [
+      ...listLeaves(varied.script).values(),
+      ...listScriptLeaves({ value: JSON.parse(varied.script) }).map(({ value }) => value),
+    ].map(formatValue),
+  );
   const isComputed = (slot: number) =>
     derived?.unwritten?.includes(slot) === true ||
     derived?.rules.some((rule) => "slot" in rule && rule.slot === slot) === true;

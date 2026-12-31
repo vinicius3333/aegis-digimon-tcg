@@ -1,29 +1,26 @@
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
-import type { Target } from "@aegis/shared/effects/ir/filters/filter";
 import { CardPlace } from "#api/customCards/suggestion/printed/CardPlace";
+import { effectActivationForms } from "#api/customCards/suggestion/printed/effectActivationForms";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
+import { readPrintedDuration } from "#api/customCards/suggestion/printed/readPrintedDuration";
 import { readPrintedScaling } from "#api/customCards/suggestion/printed/readPrintedScaling";
 import { getPrintedCount } from "#api/customCards/suggestion/printed/getPrintedCount";
 import { getPrintedOwner } from "#api/customCards/suggestion/printed/getPrintedOwner";
-import { isFieldFilter } from "#api/customCards/suggestion/printed/isFieldFilter";
 import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
 import type { PrintedPartParams } from "#api/customCards/suggestion/printed/PrintedPartParams";
 import { printedPatterns } from "#api/customCards/suggestion/printed/printedPatterns";
 import { type PrintedForm, readFirstMatch } from "#api/customCards/suggestion/printed/readFirstMatch";
 import { readPrintedTarget } from "#api/customCards/suggestion/printed/readPrintedTarget";
+import { selfRestoreForms } from "#api/customCards/suggestion/printed/selfRestoreForms";
 import { selfTarget } from "#api/customCards/suggestion/printed/selfTarget";
 
 const cards = String.raw`(?<cards># (?:\{cards\}|cards?))`;
-const effectTypes: Readonly<Record<string, Extract<Action, { kind: "ActivateEffect" }>["effectType"]>> = {
-  "when digivolving": "WhenDigivolving",
-  "on play": "OnPlay",
-  "when attacking": "WhenAttacking",
-};
 const subjectKinds: Readonly<Record<string, "Unsuspend" | "Suspend" | "Delete">> = {
   unsuspend: "Unsuspend",
   suspend: "Suspend",
   delete: "Delete",
 };
+const memoryLimit = 10;
 const phase = "(?:your opponent's|their) next unsuspend phase";
 
 const forms: readonly PrintedForm<Action>[] = [
@@ -38,7 +35,50 @@ const forms: readonly PrintedForm<Action>[] = [
     },
   ],
   [
-    /^trash the top (?:(?<count>#) cards|card) of (?:(?<both>both players' decks)|(?<owner>your|your opponent's) deck)$/,
+    /^at the next end of your opponent's turn,(?<verb>return|delete) (?:it|that digimon)(?: to hand)?$/,
+    ({ all, verb }, subject) => {
+      const isReturn = verb?.text === "return";
+      return subject?.filter.boundRef && isReturn === all?.text.endsWith(" to hand")
+        ? {
+            kind: "SubTrigger",
+            event: "endOfTurn",
+            turnScope: "opponentsTurn",
+            once: true,
+            on: subject,
+            actions: [
+              isReturn ? { kind: "Return", target: selfTarget, to: "hand" } : { kind: "Delete", target: selfTarget },
+            ],
+          }
+        : undefined;
+    },
+  ],
+  [
+    /^at (?:the )?end of (?:the |this )?turn,lose # memory$/,
+    ({ all }) => {
+      const amount = getPrintedCount(all);
+      return amount === undefined ? undefined : { kind: "GainMemory", amount: -amount, at: "endOfTurn" };
+    },
+  ],
+  [
+    new RegExp(
+      `^change the (?:original|base) dp of (?:(?<target>${printedPatterns.target})|(?<any># \\{cards\\})) to (?<value>#) (?<duration>${printedPatterns.duration})$`,
+    ),
+    ({ target, any, value: printed, duration: lasting }, subject) => {
+      const changed = readPrintedTarget({ clause: target ?? any, subject });
+      const value = getPrintedCount(printed);
+      const duration = readPrintedDuration({ clause: lasting });
+      return changed && value !== undefined && duration
+        ? {
+            kind: "SetBaseDP",
+            target: any ? { ...changed, filter: { ...changed.filter, controller: "any" } } : changed,
+            value,
+            duration,
+          }
+        : undefined;
+    },
+  ],
+  [
+    /^trash the top (?:(?<count>#) cards|card) of (?:(?<both>both players' decks)|(?<owner>your|your opponent's|their) deck)$/,
     ({ count, both, owner }) => {
       const amount = count ? getPrintedCount(count) : 1;
       if (amount === undefined) {
@@ -48,21 +88,25 @@ const forms: readonly PrintedForm<Action>[] = [
     },
   ],
   [
-    /^trash all (?:of the )?(?:digivolution )?cards (?:of|from|under|from under) (?<target># of your opponent's \{cards\})$/,
+    /^trash all (?:of the )?(?:digivolution )?cards (?:of|from|under|from under) (?<target>(?:#|all) of (?:your opponent's|their) \{cards\})$/,
     ({ target }) => {
       const affected = readPrintedTarget({ clause: target });
       return affected && { kind: "TrashDigivolution", target: affected, amount: "all" };
     },
   ],
   [
+    /^(?:both|each) players? trash(?:es)? the top (?:(?<count>#) cards|card) of (?:the|their) decks?$/,
+    ({ count }) => ({ kind: "TrashTopDeck", controller: "both", amount: getPrintedCount(count) ?? 1 }),
+  ],
+  [
     /^your opponent trashes the top (?:(?<count>#) cards|card) of (?:the|their) deck$/,
     ({ count }) => ({ kind: "TrashTopDeck", controller: "opponent", amount: getPrintedCount(count) ?? 1 }),
   ],
   [
-    /^set (?:your|the) memory to #$/,
-    ({ all }) => {
+    /^set (?:(?:your|the) memory|(?<implied>it)) to #$/,
+    ({ all, implied }) => {
       const value = getPrintedCount(all);
-      return value === undefined ? undefined : { kind: "SetMemory", value };
+      return value === undefined || (implied && value > memoryLimit) ? undefined : { kind: "SetMemory", value };
     },
   ],
   [
@@ -70,9 +114,9 @@ const forms: readonly PrintedForm<Action>[] = [
     () => ({ kind: "Trash", target: { filter: { controller: "mine", zone: "hand" }, count: "all" } }),
   ],
   [
-    /^(?:both|each) players? draws? # cards?(?: from their decks?)?$/,
-    ({ all }) => {
-      const amount = getPrintedCount(all);
+    /^(?:both|each) players? (?:draws? (?:# cards?(?: from their decks?)?|(?<single>the top card of (?:the|their) decks?))|<draw #>)$/,
+    ({ all, single }) => {
+      const amount = single ? 1 : getPrintedCount(all);
       return amount === undefined ? undefined : { kind: "Draw", controller: "both", amount };
     },
   ],
@@ -85,11 +129,14 @@ const forms: readonly PrintedForm<Action>[] = [
     ({ gain, draw, count }) => scale({ gain, draw, count }),
   ],
   [
-    /^<de-digivolve (?<amount>#)> ?(?<target>all of your opponent's \{cards\})$/,
-    ({ amount: printed, target }) => {
+    /^(?:to (?<given># of (?:your opponent's|their) \{cards\}),)?<de-digivolve (?<amount>#)> ?(?:(?:on )?(?<target>(?:#|all) of (?:your opponent's|their) \{cards\}))? ?(?<count>for (?:each|every) .+)?$/,
+    ({ given, amount: printed, target, count }) => {
       const amount = getPrintedCount(printed);
-      const affected = readPrintedTarget({ clause: target });
-      return amount === undefined || !affected ? undefined : { kind: "DeDigivolve", target: affected, amount };
+      const affected = readPrintedTarget({ clause: given ?? target });
+      const scaling = count && readPrintedScaling(count);
+      return amount === undefined || !affected || (given && target) || (count && !scaling)
+        ? undefined
+        : { kind: "DeDigivolve", target: affected, amount, ...(scaling && { scaling }) };
     },
   ],
   [
@@ -102,7 +149,7 @@ const forms: readonly PrintedForm<Action>[] = [
     }),
   ],
   [
-    /^your opponent trashes (?<count>#) cards? (?:in|from) (?:their )?hand$/,
+    /^(?:your opponent trashes|they trash) (?<count>#) cards? (?:in|from) (?:their )?hand$/,
     ({ count: printed }) => {
       const count = getPrintedCount(printed);
       return count === undefined
@@ -111,16 +158,40 @@ const forms: readonly PrintedForm<Action>[] = [
     },
   ],
   [
-    /^trash (?:#(?<random> random)? cards? (?:in|from) your opponent's hand(?<blind> without looking| at random)?)$/,
-    ({ all, random, blind }) => {
+    /^your opponent may trash (?<cards>#(?: \{cards\}| cards?)) (?:in|from) (?:their )?hand$/,
+    ({ cards: printed }) => {
+      const count = getPrintedCount(printed);
+      return count === undefined
+        ? undefined
+        : {
+            kind: "Trash",
+            target: { filter: { ...printed?.filters[0], controller: "opponent", zone: "hand" }, count },
+            chooser: "opponent",
+            optional: true,
+          };
+    },
+  ],
+  [
+    /^your opponent may trash the top card of their security stack$/,
+    () => ({
+      kind: "SecurityManipulation",
+      op: "trashTop",
+      controller: "opponent",
+      optionalFor: "opponent",
+      amount: 1,
+    }),
+  ],
+  [
+    /^trash #(?: random)? cards? (?:in|from) your opponent's hand(?: without looking| at random)?$/,
+    ({ all }) => {
       const count = getPrintedCount(all);
-      return count === undefined || (!random && !blind)
+      return count === undefined
         ? undefined
         : { kind: "Trash", target: { filter: { controller: "opponent", zone: "hand" }, count }, blind: true };
     },
   ],
   [
-    /^trash (?:any (?<any>#)|the (?<end>top|bottom)(?: (?<count>#))?) digivolution cards? (?:of|from|under) (?<target>(?:#|all) of your opponent's \{cards\})$/,
+    /^trash (?:any (?<any>#)|the (?<end>top|bottom)(?: (?<count>#))?) digivolution cards? (?:of|from|under) (?<target>(?:#|all) of (?:your opponent's|their) \{cards\})$/,
     ({ any, end, count, target }) => {
       const amount = any || count ? getPrintedCount(any ?? count) : 1;
       const affected = readPrintedTarget({ clause: target });
@@ -135,35 +206,52 @@ const forms: readonly PrintedForm<Action>[] = [
     },
   ],
   [
-    /^suspend (?<target>up to # of your opponent's \{cards\})$/,
-    ({ target }) => {
+    /^(?<un>un)?suspend (?<target>up to # (?:of (?:your|your opponent's|their) )?\{cards\}(?: (?:and\/)?or \{cards\})?)$/,
+    ({ un, target }) => {
       const affected = readPrintedTarget({ clause: target });
-      return affected && { kind: "Suspend", target: { ...affected, minimum: 1 } };
+      return affected && { kind: un ? "Unsuspend" : "Suspend", target: { ...affected, minimum: 1 } };
     },
   ],
   [
-    /^(?<verb>unsuspend|suspend|delete) (?<target>it|that digimon|that tamer)$/,
-    ({ verb, target }, subject) => {
+    /^(?<verb>suspend|delete) (?<first># of (?:your opponent's|their) \{cards\})(?:,| )or (?<second># of (?:your opponent's|their) \{cards\})$/,
+    ({ verb, first, second }) => {
+      const kind = subjectKinds[verb?.text ?? ""];
+      const targets = [first, second].map((target) => readPrintedTarget({ clause: target }));
+      const known = targets.filter((target) => target !== undefined);
+      return kind && known.length === targets.length
+        ? { kind: "Modal", choose: 1, options: known.map((target) => [{ kind, target }]) }
+        : undefined;
+    },
+  ],
+  [
+    new RegExp(`^(?<target>${printedPatterns.target}) (?<choice>may )?(?<un>un)?suspends?$`),
+    ({ target, choice, un }, subject) => {
       const affected = readPrintedTarget({ clause: target, subject });
-      const kind = verb && subjectKinds[verb.text];
-      return affected && kind && { kind, target: affected };
+      return affected && { kind: un ? "Unsuspend" : "Suspend", target: affected, ...(choice && { optional: true }) };
     },
   ],
   [
     new RegExp(
-      `^(?<target>${printedPatterns.target}) may attack(?<player> a player| your opponent)?(?<ready> without suspending)?$`,
+      `^(?<attacker>this digimon|# of your \\{cards\\}) (?:(?<choice>may )?battles? (?<target># of (?:your opponent's|their) \\{cards\\})|and (?<other># of (?:your opponent's|their) \\{cards\\}) (?<both>may )?battle)$`,
     ),
-    ({ target, player, ready }, subject) => {
-      const attacker = readPrintedTarget({ clause: target, subject });
-      return attacker && isSingle(attacker)
-        ? {
-            kind: "Attack",
-            target: attacker,
-            withoutSuspending: ready !== undefined,
-            ...(player && { attackTargetScope: "player" }),
-            optional: true,
-          }
+    ({ attacker: printed, target: led, other, choice, both }) => {
+      const rival = led ?? other;
+      const attacker = readPrintedTarget({ clause: printed });
+      const target = readPrintedTarget({ clause: rival });
+      return attacker?.count === 1 && target?.count === 1
+        ? { kind: "Battle", attacker, target, ...((choice ?? both) && { optional: true }) }
         : undefined;
+    },
+  ],
+  [
+    /^flip (?:your opponent's|their) top (?:face-down )?security card face[- ]up$/,
+    () => ({ kind: "SecurityManipulation", op: "flipFaceUp", controller: "opponent" }),
+  ],
+  [
+    /^<mind link> ?with (?<target># of your \{cards\})$/,
+    ({ target: printed }) => {
+      const target = readPrintedTarget({ clause: printed });
+      return target?.count === 1 && target.filter.kind?.join() === "Digimon" ? { kind: "MindLink", target } : undefined;
     },
   ],
   [
@@ -188,16 +276,35 @@ const forms: readonly PrintedForm<Action>[] = [
 
 const choosableForms: readonly PrintedForm<Action>[] = [
   [
-    new RegExp(`^return ${cards} from trash to hand$`),
-    ({ cards: returned }) => {
+    new RegExp(`^(?<verb>unsuspend|suspend|delete) (?<target>${printedPatterns.target})$`),
+    ({ verb, target }, subject) => {
+      const affected = readPrintedTarget({ clause: target, subject });
+      const kind = verb && subjectKinds[verb.text];
+      return affected && kind && { kind, target: affected };
+    },
+  ],
+  [
+    new RegExp(
+      `^return (?<target>${printedPatterns.target}) to (?:(?<hand>hand)|the (?<end>top|bottom) of the deck|(?:its|their) owners?'s? deck)$`,
+    ),
+    ({ target, hand, end }, subject) => {
+      const returned = readPrintedTarget({ clause: target, subject });
+      const place = end?.text === "top" ? "deckTop" : "deckBottom";
+      return returned && { kind: "Return", target: returned, to: hand ? "hand" : place };
+    },
+  ],
+  [
+    new RegExp(`^return ${cards} from trash to (?:hand|the (?<end>top|bottom) of (?:the|your) deck)$`),
+    ({ cards: returned, end }) => {
       const count = getPrintedCount(returned);
+      const place = end?.text === "top" ? "deckTop" : "deckBottom";
       return count === undefined
         ? undefined
         : {
             kind: "Return",
             target: { filter: { ...returned?.filters[0], zone: "trash", controller: "mine" }, count },
             from: ["trash"],
-            to: "hand",
+            to: end ? place : "hand",
           };
     },
   ],
@@ -211,91 +318,20 @@ const choosableForms: readonly PrintedForm<Action>[] = [
       toTop: end?.text === "top",
     }),
   ],
-  [
-    new RegExp(
-      `^place (?<target># of your opponent's \\{cards\\}) (?:(?:at|on) the (?<end>top|bottom) of (?:their|your opponent's) security stack|as (?:their|your opponent's|the) (?<place>top|bottom) security card)$`,
-    ),
-    ({ target, end, place }) => {
-      const source = readPrintedTarget({ clause: target });
-      return source?.count === 1
-        ? {
-            kind: "SecurityManipulation",
-            op: "placeAsSecurity",
-            controller: "opponent",
-            source,
-            toTop: (end ?? place)?.text === "top",
-          }
-        : undefined;
-    },
-  ],
-  [
-    new RegExp(
-      `^place (?<target># of your opponent's \\{cards\\}) (?:as this digimon's bottom digivolution card|under this digimon(?: as its bottom digivolution card)?)$`,
-    ),
-    ({ target }) => {
-      const placed = readPrintedTarget({ clause: target });
-      return placed?.count === 1
-        ? {
-            kind: "PlaceUnder",
-            target: placed,
-            targetIsPermanent: true,
-            underFilter: { isSelfRef: true },
-            position: "bottom",
-            shedOwnCards: true,
-          }
-        : undefined;
-    },
-  ],
-  [
-    new RegExp(
-      `^place ${cards} from hand (?:(?:at|on) the (?<end>top|bottom) of your security stack|as your (?<place>top|bottom) security card)$`,
-    ),
-    ({ cards: placed, end, place }) => {
-      const count = getPrintedCount(placed);
-      return count === undefined
-        ? undefined
-        : {
-            kind: "SecurityManipulation",
-            op: "placeAsSecurity",
-            controller: "mine",
-            source: { filter: { ...placed?.filters[0], controller: "mine" }, count },
-            from: ["hand"],
-            toTop: (end ?? place)?.text === "top",
-          };
-    },
-  ],
-  [
-    new RegExp(
-      `^place ${cards} from (?<source>hand|trash) (?:as this digimon's bottom digivolution card|under (?:(?<self>this digimon)|# of your (?<host>\\{cards\\})(?: as its bottom digivolution card)?))$`,
-    ),
-    ({ all, cards: placed, source, host }) => {
-      const count = getPrintedCount(placed);
-      const [under] = host?.filters ?? [];
-      const zone = source?.text === "hand" ? "hand" : "trash";
-      if (count === undefined || (host && (all?.values[1] !== 1 || !under || !isFieldFilter(under)))) {
-        return undefined;
-      }
-      return {
-        kind: "PlaceUnder",
-        target: { filter: { ...placed?.filters[0], zone, controller: "mine" }, count, from: [zone] },
-        underFilter: under ? { ...under, controller: "mine" } : { isSelfRef: true },
-        position: "bottom",
-      };
-    },
-  ],
-  [
-    /^activate # of this digimon's \[(?<timing>when digivolving|on play|when attacking)\] effects$/,
-    ({ all, timing }) => {
-      const effectType = timing && effectTypes[timing.text];
-      return all?.values[0] === 1 && effectType
-        ? { kind: "ActivateEffect", target: selfTarget, effectType }
-        : undefined;
-    },
-  ],
+  ...selfRestoreForms,
+  ...effectActivationForms,
+];
+
+const activateMainForms: readonly PrintedForm<Action>[] = [
+  [/^activate (?:this card's|its) \[main\] effects?$/, () => ({ kind: "ActivateMain" })],
 ];
 
 const resolvingForms: readonly PrintedForm<Action>[] = [
-  [/^activate this card's \[main\] effects?$/, () => ({ kind: "ActivateMain" })],
+  [/^play this card without paying the cost$/, () => ({ kind: "PlayWithoutCost", target: selfTarget, payCost: false })],
+  ...activateMainForms,
+];
+
+const mainForms: readonly PrintedForm<Action>[] = [
   [new RegExp(`^place this card in (?:the|your|its owner's) battle area$`), () => ({ kind: "PlaceInBattleAreaSelf" })],
 ];
 
@@ -304,44 +340,43 @@ const addToHandForms: readonly PrintedForm<Action>[] = [
 ];
 
 const trashForms: readonly PrintedForm<Action>[] = [
+  ...activateMainForms,
   [
-    new RegExp(`^play this card (?:from trash )?without paying the cost$`),
-    () => ({
+    /^return this card to the (?<end>top|bottom) of the deck$/,
+    ({ end }) => ({
+      kind: "Return",
+      target: selfTarget,
+      to: end?.text === "top" ? "deckTop" : "deckBottom",
+      from: ["trash"],
+    }),
+  ],
+  [
+    /^play this card (?:from trash )?(?<suspended>suspended )?(?:without paying the cost|with the cost reduced by (?<reduction>#))$/,
+    ({ suspended, reduction }) => ({
       kind: "PlayWithoutCost",
       target: selfTarget,
       from: ["trash"],
-      payCost: false,
+      payCost: reduction !== undefined,
+      ...(reduction && { reduceCostBy: getPrintedCount(reduction) }),
+      ...(suspended && { suspended: true }),
     }),
   ],
   [
-    new RegExp(
-      `^place this card (?:(?:at|on) the (?<end>top|bottom) of your security stack|as your (?<place>top|bottom) security card)$`,
-    ),
-    ({ end, place }) => ({
-      kind: "SecurityManipulation",
-      op: "placeAsSecurity",
-      controller: "mine",
-      toTop: (end ?? place)?.text === "top",
+    /^<save>$/,
+    () => ({
+      kind: "PlaceUnder",
+      target: selfTarget,
+      underFilter: { controller: "mine", kind: ["Tamer"], excludeToken: true },
+      position: "bottom",
+      optional: true,
     }),
-  ],
-  [
-    new RegExp(`^place this card under (?<host># of your \\{cards\\})(?: as its bottom digivolution card)?$`),
-    ({ host }) => {
-      const under = readPrintedTarget({ clause: host });
-      return under?.count === 1
-        ? {
-            kind: "PlaceUnder",
-            target: selfTarget,
-            underFilter: under.filter,
-            position: "bottom",
-          }
-        : undefined;
-    },
   ],
 ];
 
 const placeForms: Readonly<Record<CardPlace, readonly PrintedForm<Action>[]>> = {
-  [CardPlace.RESOLVING.value]: [...resolvingForms, ...addToHandForms],
+  [CardPlace.HAND.value]: [],
+  [CardPlace.MAIN.value]: mainForms,
+  [CardPlace.RESOLVING.value]: [...resolvingForms, ...mainForms, ...addToHandForms],
   [CardPlace.TRASH.value]: [...addToHandForms, ...trashForms],
 };
 
@@ -364,8 +399,4 @@ function scale({ gain, draw, count }: ScaleParams): Action | undefined {
     return undefined;
   }
   return gain ? { kind: "GainMemory", amount, scaling } : { kind: "Draw", controller: "mine", amount, scaling };
-}
-
-function isSingle({ count, filter }: Target): boolean {
-  return count === 1 && filter.controller !== "opponent" && filter.controller !== "any";
 }

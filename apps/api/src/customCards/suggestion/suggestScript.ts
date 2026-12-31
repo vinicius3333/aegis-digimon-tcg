@@ -26,6 +26,7 @@ import { findSetReference } from "#api/customCards/suggestion/findSetReference";
 import { findSimilarClauses } from "#api/customCards/suggestion/findSimilarClauses";
 import { nameSetTokens } from "#api/customCards/suggestion/nameSetTokens";
 import { readsWholeClause } from "#api/customCards/suggestion/readsWholeClause";
+import { restateCasualWording } from "#api/customCards/suggestion/printed/restateCasualWording";
 import { readRequirementLine } from "#api/customCards/suggestion/readRequirementLine";
 import type { ScriptPiece } from "#api/customCards/suggestion/ScriptPiece";
 import { splitCardText } from "#api/customCards/suggestion/splitCardText";
@@ -90,7 +91,10 @@ function suggestClause({ index, rules, section, text, labels }: ClauseParams): S
       piece: nameSetTokens({ piece: found.piece, tokenNames: rules?.tokenNames }),
     });
     const isUsable = (found: ClauseScript) =>
-      canCombine([withTokens(found).piece]) && readsWholeClause({ found, text: sentence, reminders: index.reminders });
+      canCombine([withTokens(found).piece]) &&
+      [sentence, restateCasualWording(sentence)].some((text) =>
+        readsWholeClause({ found, text, reminders: index.reminders }),
+      );
     for (const find of [findClauseScript, findValidCombination, findAdaptedScript]) {
       const found = find({ index, section, text: sentence, isUsable });
       if (found !== undefined && isUsable(found)) {

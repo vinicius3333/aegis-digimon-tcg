@@ -2,7 +2,7 @@ import type { ClauseTemplate } from "#api/customCards/suggestion/ClauseTemplate"
 import { sliceClauseTemplate } from "#api/customCards/suggestion/sliceClauseTemplate";
 
 const leadingDuration =
-  /^(until (?:your opponent's|your) turn ends|until the end of (?:your opponent's|your) turn|for the turn), ?(?=[^.]+$)/;
+  /^(until (?:your opponent's|their|your) turn ends|until the end of (?:your opponent's|their|your)(?: next)? turn|for the turn|for this attack)(?:, ?| (?=#))(?=[^.]+$)/;
 
 export function splitLeadingDuration(clause: ClauseTemplate): { duration: string; rest: ClauseTemplate } | undefined {
   const [lead, duration] = leadingDuration.exec(clause.template) ?? [];

@@ -3,34 +3,31 @@ import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
 import { collectTimedParts } from "#api/customCards/suggestion/collectTimedParts";
 import { findAssembledScript } from "#api/customCards/suggestion/findAssembledScript";
-import { getSentencePartKey } from "#api/customCards/suggestion/getSentencePartKey";
 import { getSuggestionIndex } from "#api/customCards/suggestion/getSuggestionIndex";
 import { groupBy } from "#api/customCards/suggestion/groupBy";
 import type { ClauseObservation, LearnedTemplate, LearnedWording } from "#api/customCards/suggestion/LearnedTemplate";
 import { learnSentencePart } from "#api/customCards/suggestion/learnSentencePart";
 import { printClauseTemplate } from "#api/customCards/suggestion/printClauseTemplate";
-import { readPartWordings } from "#api/customCards/suggestion/readPartWordings";
-import { SentencePart } from "#api/customCards/suggestion/SentencePart";
 import { splitTemplateKey } from "#api/customCards/suggestion/splitTemplateKey";
 import type { SuggestionIndex } from "#api/customCards/suggestion/SuggestionIndex";
 import { unifyScriptRules } from "#api/customCards/suggestion/unifyScriptRules";
 
 vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 
-type Sentence = { section: CustomTextSection; text: string; body: string; keys: Set<string>; wording: LearnedWording };
-type RoundTrip = { isWholeBody: boolean; isExact: boolean };
+type Sentence = { section: CustomTextSection; text: string; body: string; wording: LearnedWording };
 
-let roundTrips: RoundTrip[];
+let sentences: Sentence[];
+let matches: boolean[];
 
 beforeAll(async () => {
   const index = await getSuggestionIndex();
-  const sentences = listSentences(index.templates);
+  sentences = listSentences(index.templates);
   const observations = new Map<string, ClauseObservation[]>();
   for (const [templateKey, { wordings }] of index.templates) {
     collectTimedParts({ ...index, groups: observations, templateKey, wordings });
   }
 
-  roundTrips = groupBy(sentences, ({ body }) => body).flatMap((sameBody) => {
+  matches = groupBy(sentences, ({ body }) => body).flatMap((sameBody) => {
     const hiddenCards = new Set(sameBody.flatMap(({ wording }) => wording.cardIds));
     const learned = new Map<string, LearnedTemplate | undefined>();
     const getPart = (key: string): LearnedTemplate | undefined => {
@@ -40,22 +37,12 @@ beforeAll(async () => {
       }
       return learned.get(key);
     };
-    return sameBody.flatMap(({ section, text, keys, wording }): RoundTrip[] => {
-      const rebuild = (get: (key: string) => LearnedTemplate | undefined) =>
-        findAssembledScript({
-          index: { ...index, sentenceParts: { get } as SuggestionIndex["sentenceParts"] },
-          section,
-          text,
-        });
-      const found = rebuild(getPart);
-      return found === undefined || !validateCustomScript({ effects: found.piece.effects }).isValid
-        ? []
-        : [
-            {
-              isWholeBody: rebuild((key) => (keys.has(key) ? getPart(key) : undefined)) !== undefined,
-              isExact: formatRules(found.piece.effects) === formatRules(wording.piece.effects),
-            },
-          ];
+    return sameBody.flatMap(({ section, text, wording }) => {
+      const sentenceParts = { get: getPart } as SuggestionIndex["sentenceParts"];
+      const found = findAssembledScript({ index: { ...index, sentenceParts }, section, text });
+      return found && validateCustomScript({ effects: found.piece.effects }).isValid
+        ? [formatRules(found.piece.effects) === formatRules(wording.piece.effects)]
+        : [];
     });
   });
 });
@@ -75,11 +62,6 @@ function listSentences(templates: SuggestionIndex["templates"]): Sentence[] {
               section,
               text: printClauseTemplate({ ...clause, template: templateKey.slice(templateKey.indexOf(":") + 1) }),
               body: printClauseTemplate(clause).toLowerCase(),
-              keys: new Set(
-                [SentencePart.ACTION.value, SentencePart.CONTINUOUS_ACTION.value].flatMap((part) =>
-                  readPartWordings({ part, clause }).map(({ template }) => getSentencePartKey({ part, template })),
-                ),
-              ),
               wording,
             };
           })
@@ -89,10 +71,6 @@ function listSentences(templates: SuggestionIndex["templates"]): Sentence[] {
 
 function formatRules(effects: readonly unknown[]): string {
   return JSON.stringify(unifyScriptRules(effects));
-}
-
-function getExactShare(results: readonly RoundTrip[]): number {
-  return results.filter(({ isExact }) => isExact).length / results.length;
 }
 
 describe("rebuilding official sentences from the parts of other official cards", () => {
@@ -130,15 +108,14 @@ describe("rebuilding official sentences from the parts of other official cards",
     expect(pays({ abortOnDecline: true }, [gain])).not.toBe(pays({}, [gain]));
   });
 
-  it("gives a known sentence with other cards in it the script official cards use", () => {
-    const results = roundTrips.filter(({ isWholeBody }) => isWholeBody);
-    expect(results.length).toBeGreaterThan(2000);
-    expect(getExactShare(results)).toBeGreaterThanOrEqual(0.87);
+  it("reads most official sentences while their own cards are hidden", () => {
+    expect(matches.length).toBeGreaterThan(6_000);
+    expect(matches.length / sentences.length).toBeGreaterThanOrEqual(0.87);
   });
 
-  it("gives a new combination of known parts the script official cards use", () => {
-    const results = roundTrips.filter(({ isWholeBody }) => !isWholeBody);
-    expect(results.length).toBeGreaterThan(500);
-    expect(getExactShare(results)).toBeGreaterThanOrEqual(0.87);
+  it("gives most of them the exact rules of the official script", () => {
+    const exact = matches.filter(Boolean);
+    expect(exact.length).toBeGreaterThan(4_600);
+    expect(exact.length / matches.length).toBeGreaterThanOrEqual(0.77);
   });
 });

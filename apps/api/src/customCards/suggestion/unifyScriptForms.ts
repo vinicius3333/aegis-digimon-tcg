@@ -1,4 +1,5 @@
 import { isFields } from "#api/customCards/suggestion/isFields";
+import { isWatchedSecuritySeat } from "#api/customCards/suggestion/isWatchedSecuritySeat";
 import type { Cost } from "@aegis/shared/effects/ir/predicates/costs";
 import { unifyCondition } from "#api/customCards/suggestion/unifyCondition";
 import { isPrintedByCondition } from "#api/engine/effects/interpreter/isPrintedByCondition";
@@ -56,7 +57,7 @@ function unifyFields({ controllerDefault, ...fields }: Fields): Fields {
     const { zone, ...watched } = unified.sourceFilter;
     unified.sourceFilter = { ...watched, ...(zone !== "battleArea" && zone !== undefined && { zone }) };
   }
-  if (fields.event === "whenSecurityRemoved" && isWatchedSecuritySeat(fields)) {
+  if (isWatchedSecuritySeat(fields)) {
     delete unified.fireCondition;
   }
   if (fields.event === "whenHandTrashed" && fields.handTrashedController !== undefined) {
@@ -90,11 +91,6 @@ function unifyFields({ controllerDefault, ...fields }: Fields): Fields {
     unified.isSelf = true;
   }
   return unified;
-}
-
-function isWatchedSecuritySeat({ fireCondition, sourceFilter }: Fields): boolean {
-  const seat = isFields(sourceFilter) ? (sourceFilter.controller ?? "mine") : "mine";
-  return isFields(fireCondition) && fireCondition.kind === "triggerRemovedSecuritySeat" && fireCondition.seat === seat;
 }
 
 function canMissTarget(kind: unknown): boolean {

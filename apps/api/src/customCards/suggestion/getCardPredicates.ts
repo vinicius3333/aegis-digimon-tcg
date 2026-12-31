@@ -18,15 +18,31 @@ const predicateKeys: ReadonlySet<string> = new Set([
   "excludeSelf",
   "digivolutionCards",
   "hasInheritedEffects",
+  "superlative",
+  "keywords",
+  "excludeColors",
+  "excludeKeywords",
+  "excludeNameOrTrait",
+  "colorCount",
+  "colorCountMin",
+  "digivolutionCardsAtLeast",
+  "digivolutionCardsAtMost",
+  "digivolutionStackNameOrTrait",
+  "isSameName",
+  "digivolutionCardsCompareToSource",
+  "dpLessOrEqualToSuspendedDigimon",
+  "playCostLteScaling",
+  "relativeTo",
   "or",
+  "and",
 ] satisfies (keyof Filter)[]);
 
 export function getCardPredicates(filter: Filter): CardPredicates {
   const entries = Object.entries(getPrintedForm(filter));
   const own = Object.fromEntries(entries.filter(([key]) => predicateKeys.has(key))) as Filter;
   const { or = [{}], ...shared } = own;
-  const alternatives = mergeKinds(
-    or.map((alternative) => sortPredicates({ ...shared, ...getPrintedForm(alternative) })),
+  const alternatives = mergeNames(
+    mergeKinds(or.map((alternative) => sortPredicates({ ...shared, ...getPrintedForm(alternative) }))),
   );
   const predicates = alternatives.length === 1 ? (alternatives[0] ?? {}) : { or: alternatives };
   return {
@@ -45,14 +61,41 @@ function mergeKinds(alternatives: readonly Filter[]): Filter[] {
   );
 }
 
-function getPrintedForm({ traits, traitContains, unsuspended, ...filter }: Filter): Filter {
+function mergeNames(alternatives: readonly Filter[]): Filter[] {
+  const groups = groupBy(alternatives, ({ nameOrTrait, ...others }) =>
+    JSON.stringify([nameOrTrait === undefined, others]),
+  );
+  return groups.map((group) => {
+    const names = group.flatMap(({ nameOrTrait }) => nameOrTrait ?? []);
+    return sortPredicates({ ...group[0], ...(names.length > 0 && { nameOrTrait: groupNames(names) }) });
+  });
+}
+
+function getPrintedForm({
+  traits,
+  traitContains,
+  unsuspended,
+  excludeNames,
+  multicolor,
+  singleColor,
+  colorCount = singleColor ? 1 : undefined,
+  colorCountMin = multicolor && colorCount === undefined ? 2 : undefined,
+  ...filter
+}: Filter): Filter {
   const nameOrTrait: NameReferences = [
     ...(filter.nameOrTrait ?? []),
     ...(traits === undefined ? [] : [{ tokens: traits, match: "trait" as const }]),
     ...(traitContains === undefined ? [] : [{ tokens: traitContains, match: "traitContains" as const }]),
   ];
+  const excluded: NameReferences = [
+    ...(filter.excludeNameOrTrait ?? []),
+    ...(excludeNames === undefined ? [] : [{ tokens: excludeNames, match: "nameExact" as const }]),
+  ];
   return {
     ...filter,
+    ...(excluded.length > 0 && { excludeNameOrTrait: groupNames(excluded) }),
+    ...(colorCount !== undefined && { colorCount }),
+    ...(colorCountMin !== undefined && { colorCountMin }),
     ...(unsuspended === true && { suspended: false }),
     ...(filter.levelComparison?.op === "eq" &&
       Object.keys(filter.levelComparison).length === 2 && {

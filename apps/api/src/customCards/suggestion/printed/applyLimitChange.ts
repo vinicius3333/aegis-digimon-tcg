@@ -1,0 +1,178 @@
+import type { Action } from "@aegis/shared/effects/ir/actions/action";
+import type { Scaling } from "@aegis/shared/effects/ir/predicates/scaling";
+import type { LimitChange } from "#api/customCards/suggestion/printed/LimitChange";
+
+type Params = { actions: readonly Action[]; change: LimitChange };
+type Limited = Extract<Action, { kind: "DeDigivolve" | "Delete" | "Return" | "PlayWithoutCost" | "Suspend" }>;
+
+const limitedKinds: ReadonlySet<Action["kind"]> = new Set([
+  "DeDigivolve",
+  "Delete",
+  "Return",
+  "PlayWithoutCost",
+  "Suspend",
+]);
+
+export function applyLimitChange({ actions, change }: Params): Action[] | undefined {
+  if (actions.length > 0 && actions.every((action) => action.kind === "SubTrigger")) {
+    return changeEach({ lists: actions.map((action) => action.actions), change })?.map(
+      (changed, position) => ({ ...actions[position], actions: changed }) as Action,
+    );
+  }
+  const last = actions.at(-1);
+  const changed = last && changeLast({ action: last, change });
+  return changed && [...actions.slice(0, -1), changed];
+}
+
+type ListParams = { lists: readonly (readonly Action[])[]; change: LimitChange };
+
+function changeEach({ lists, change }: ListParams): Action[][] | undefined {
+  const changed = lists.flatMap((actions) => [applyLimitChange({ actions, change }) ?? []]);
+  return changed.every((actions) => actions.length > 0) ? changed : undefined;
+}
+
+type ActionParams = { action: Action; change: LimitChange };
+
+function changeLast({ action, change }: ActionParams): Action | undefined {
+  if (action.kind === "CostGatedBlock") {
+    const inner = applyLimitChange({ actions: action.actions, change });
+    return inner && { ...action, actions: inner };
+  }
+  if (action.kind === "Modal" && change.attribute === "paidCost") {
+    const options = changeEach({ lists: action.options, change });
+    return options && { ...action, options };
+  }
+  if (change.attribute === "count") {
+    return changeCount({ action, change });
+  }
+  if (change.attribute === "paidCost") {
+    return reducePaidCost({ action, change });
+  }
+  if (change.condition) {
+    return undefined;
+  }
+  if (action.kind === "DeleteBudget" && change.attribute === "playCost" && !action.scaling) {
+    return change.scaling
+      ? { ...action, scaling: { ...change.scaling, budgetAdd: change.amount } }
+      : { ...action, budget: action.budget + change.amount };
+  }
+  const source = action.kind === "SecurityManipulation" ? action.source : undefined;
+  const placed = typeof source === "object" ? source.filter.dp : undefined;
+  if (change.attribute === "dp" && change.scaling && placed?.op === "lte" && placed.value !== undefined) {
+    return { ...action, sourceDpCeilingScaling: { ...countInZone(change.scaling), amount: change.amount } } as Action;
+  }
+  if (!limitedKinds.has(action.kind)) {
+    return undefined;
+  }
+  const limited = action as Limited;
+  return change.scaling ? scaleLimit({ action: limited, change }) : raiseLimit({ action: limited, change });
+}
+
+function reducePaidCost({ action, change: { amount, scaling, condition } }: ActionParams): Action | undefined {
+  if (!("payCost" in action) || action.payCost !== true || amount >= 0 || (scaling && amount !== -1)) {
+    return undefined;
+  }
+  if (action.kind === "Digivolve" && !action.reduceCostScaling && !condition) {
+    return scaling
+      ? { ...action, reduceCostScaling: scaling }
+      : { ...action, reduceCost: (action.reduceCost ?? 0) - amount };
+  }
+  if (action.kind !== "PlayWithoutCost" && action.kind !== "UseOptionWithoutCost") {
+    return undefined;
+  }
+  if (condition) {
+    return action.kind === "PlayWithoutCost" && !action.reduceCostByIf
+      ? { ...action, reduceCostByIf: { amount: -amount, condition } }
+      : undefined;
+  }
+  if (!action.reduceCostByScaling) {
+    return scaling
+      ? { ...action, reduceCostByScaling: scaling }
+      : { ...action, reduceCostBy: (action.reduceCostBy ?? 0) - amount };
+  }
+  return undefined;
+}
+
+function changeCount({ action, change: { amount, scaling, condition } }: ActionParams): Action | undefined {
+  const target = limitedKinds.has(action.kind) || action.kind === "PlaceUnder" ? (action as Limited).target : undefined;
+  if (typeof target?.count !== "number" || target.countModifier || target.isSelf || action.scaling || amount < 0) {
+    return undefined;
+  }
+  const countModifier = { amount, ...(scaling && { scaling }), ...(condition && { condition }) };
+  return { ...action, target: { ...target, countModifier } } as Action;
+}
+
+type LimitedParams = { action: Limited; change: LimitChange };
+
+function raiseLimit({ action, change: { attribute, amount } }: LimitedParams): Action | undefined {
+  const { filter } = action.target;
+  if (attribute === "level" && filter.levelComparison?.op === "lte" && filter.levelComparison.value !== undefined) {
+    const levelComparison = { ...filter.levelComparison, value: filter.levelComparison.value + amount };
+    return withFilter({ action, filter: { ...filter, levelComparison } });
+  }
+  if (attribute === "dp" && filter.dp?.op === "lte" && filter.dp.value !== undefined) {
+    return withFilter({ action, filter: { ...filter, dp: { ...filter.dp, value: filter.dp.value + amount } } });
+  }
+  return attribute === "playCost" && filter.playCostLte !== undefined
+    ? withFilter({ action, filter: { ...filter, playCostLte: filter.playCostLte + amount } })
+    : undefined;
+}
+
+function scaleLimit({ action, change: { attribute, amount, scaling } }: LimitedParams): Action | undefined {
+  const { filter, totalDpCap } = action.target;
+  if (!scaling || action.scaling) {
+    return undefined;
+  }
+  const counted = countInZone(scaling);
+  const isPlay = action.kind === "PlayWithoutCost";
+  const isRemoval = action.kind === "Delete" || action.kind === "Return";
+  if (attribute === "level" && filter.levelComparison?.op === "lte" && filter.levelComparison.value !== undefined) {
+    if (isRemoval) {
+      return { ...action, scaling: { ...scaling, levelCeilingAdd: amount } };
+    }
+    return amount === 1
+      ? withFilter({ action, filter: { ...filter, levelComparison: { ...filter.levelComparison, scaling } } })
+      : undefined;
+  }
+  if (attribute === "dp" && action.kind === "Delete" && totalDpCap !== undefined) {
+    return { ...action, totalDpCapScaling: { ...counted, amount } };
+  }
+  if (attribute === "dp" && (isPlay || isRemoval) && filter.dp?.op === "lte" && filter.dp.value !== undefined) {
+    return isPlay
+      ? {
+          ...action,
+          dpCeilingModifier: { mode: amount > 0 ? "raiseCeiling" : "lowerCeiling", amount: Math.abs(amount), scaling },
+        }
+      : { ...action, dpCeilingScaling: { ...(scaling.unit === "security" ? scaling : counted), amount } };
+  }
+  if (attribute !== "playCost" || filter.playCostLte === undefined) {
+    return undefined;
+  }
+  if (isPlay) {
+    return withFilter({ action, filter: { ...filter, playCostLteScaling: { ...scaling, bonus: amount } } });
+  }
+  if (isRemoval && (counted.unit === "cards" || counted.unit === "digivolutionCardsOfFiltered")) {
+    const { per, filter: held = {}, unit } = counted;
+    return {
+      ...action,
+      playCostCeiling: { base: filter.playCostLte, raise: amount, per, filter: held, unit },
+    } as Action;
+  }
+  return amount === 1 ? withFilter({ action, filter: { ...filter, playCostLteScaling: scaling } }) : undefined;
+}
+
+function countInZone(scaling: Scaling): Scaling {
+  const { unit, filter } = scaling;
+  if (unit === "trash" || unit === "security") {
+    return { ...scaling, filter: { ...filter, zone: unit }, unit: "cards" };
+  }
+  return unit === "digivolutionCardColors"
+    ? { ...scaling, filter: { zone: "digivolutionCards", controllerDefault: "mine" }, unit: "colors" }
+    : scaling;
+}
+
+type FilterParams = { action: Limited; filter: Limited["target"]["filter"] };
+
+function withFilter({ action, filter }: FilterParams): Action {
+  return { ...action, target: { ...action.target, filter } } as Action;
+}
