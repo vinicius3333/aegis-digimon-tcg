@@ -41,8 +41,10 @@
 }
 .replay-analysis__tabs {
   display: flex;
+  flex: 1;
+  justify-content: space-between;
   min-width: 0;
-  gap: 18px;
+  gap: 12px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -1092,8 +1094,13 @@
     padding-bottom: calc(var(--ds-space-6) + env(safe-area-inset-bottom));
   }
 }
+@media (max-width: 380px) {
+  .replay-analysis__tabs button {
+    font-size: var(--ds-text-xs);
+  }
+}
 @media (min-width: 1100px) {
   .replay-player[data-analysis] .replay-player__board {
-    right: calc(min(400px, 100% - 24px) + max(24px, env(safe-area-inset-right) + 12px));
+    right: clamp(0px, 100vw - 115dvh, 400px + max(24px, env(safe-area-inset-right) + 12px));
   }
 }

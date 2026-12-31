@@ -6,7 +6,7 @@ export const replayAnalysisPtBR: Record<keyof typeof replayAnalysisEn, string> =
   "replayAnalysis.close": "Fechar análise",
   "replayAnalysis.tabs": "Seções da análise",
   "replayAnalysis.tab.summary": "Resumo",
-  "replayAnalysis.tab.timeline": "Linha do tempo",
+  "replayAnalysis.tab.timeline": "Cronologia",
   "replayAnalysis.tab.decisions": "Decisões",
   "replayAnalysis.decided": "O que decidiu a partida",
   "replayAnalysis.result": "{name} venceu no turno {turn}.",
