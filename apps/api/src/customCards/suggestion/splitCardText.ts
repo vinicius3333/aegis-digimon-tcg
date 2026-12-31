@@ -19,9 +19,9 @@ const ruleLine = /^\s*\(Rule\)/;
 const leadingKeyword = /^\s*([＜<][^＞>]*[＞>])\s*(?:\([^()]*(?:\([^()]*\)[^()]*)*\))?\s*\.?/;
 const keywordWithBody = /delay|digi-?burst|use req/i;
 const trailingKeywords =
-  /(?<=\.)\s*(?:[＜<](?!\[|Draw|Recovery|De-Digivolve)[^＞>]*[＞>]\s*(?:\([^()]*(?:\([^()]*\)[^()]*)*\))?\s*\.?\s*)+$/i;
+  /(?<=\.)\s*(?:[＜<](?!\[|Draw|Recovery|De-Digivolve)[^＞>]*[＞>]\s*(?:\([^()]*(?:\([^()]*\)[^()]*)*\)\s*)?(?:\.\s*)?)+$/i;
 const keywordsAfterEffect =
-  /(?<=[.)])[^\S\n]*(?:[＜<](?!\[|Draw|Recovery|De-Digivolve|Save|Blitz|Digi-?Burst|Delay|Mind Link)[^＞>]*[＞>]\s*(?:\([^()]*(?:\([^()]*\)[^()]*)*\))?\s*\.?\s*)+$/i;
+  /(?<=[.)])[^\S\n]*(?:[＜<](?!\[|Draw|Recovery|De-Digivolve|Save|Blitz|Digi-?Burst|Delay|Mind Link)[^＞>]*[＞>]\s*(?:\([^()]*(?:\([^()]*\)[^()]*)*\)\s*)?(?:\.\s*)?)+$/i;
 
 export function splitCardText(text: string): CardTextClause[] {
   const printed = separateJoinedLines(text);

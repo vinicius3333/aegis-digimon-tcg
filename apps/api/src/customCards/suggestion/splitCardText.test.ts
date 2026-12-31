@@ -72,6 +72,13 @@ describe("splitting card text into clauses", () => {
     ]);
   });
 
+  it("gives up quickly on a long run of keywords with an unfinished end", () => {
+    const text = `[On Play] Gain 1 memory. ${"<Rush> . ".repeat(100)}<Rush`;
+    const start = performance.now();
+    splitCardText(text);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
   it("finds nothing in blank text", () => {
     expect(splitCardText(" \n ")).toEqual([]);
   });
