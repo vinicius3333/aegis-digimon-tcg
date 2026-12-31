@@ -119,12 +119,12 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.evo.cost": "Costo de memoria",
   "customCards.editor.evo.remove": "Quitar costo de digievolución {number}",
   "customCards.editor.evo.add": "Añadir costo de digievolución",
-  "customCards.editor.details.optionSide": "Lado Option",
-  "customCards.editor.details.isDual": "Carta Dual: añadir un lado Option",
   "customCards.editor.evo.allColors": "Todos los colores",
   "customCards.editor.evo.grade": "Desde grado Appmon",
   "customCards.editor.evo.addGrade": "Añadir costo por grado Appmon (cualquier color)",
   "customCards.editor.evo.removeGrade": "Quitar costo por grado Appmon",
+  "customCards.editor.details.optionSide": "Lado Option",
+  "customCards.editor.details.isDual": "Carta Dual: añadir un lado Option",
   "customCards.editor.details.isDualHint":
     "Los jugadores usan esta carta como Option o digievolucionan a ella. No pueden jugarla como Digimon.",
   "customCards.editor.details.optionName": "Nombre de la Option",
@@ -156,6 +156,8 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.text.fewerNamed": "Mostrar menos para insertar en: {label}",
   "customCards.editor.text.howTo":
     "Escribe [ para ver los disparadores, < para las palabras clave o empieza a escribir una acción en inglés.",
+  "customCards.editor.text.places": "Elegir dónde se imprime cada efecto",
+  "customCards.editor.text.placeOf": "Dónde imprimir: {text}",
   "customCards.editor.art.title": "Arte de la carta",
   "customCards.editor.art.framed": "Ilustración",
   "customCards.editor.art.framedBody": "Añade una imagen. Aegis dibuja el marco y el texto alrededor.",

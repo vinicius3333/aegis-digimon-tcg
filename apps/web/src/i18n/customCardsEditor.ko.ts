@@ -117,12 +117,12 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.evo.cost": "메모리 코스트",
   "customCards.editor.evo.remove": "진화 코스트 {number} 제거",
   "customCards.editor.evo.add": "진화 코스트 추가",
-  "customCards.editor.details.optionSide": "옵션 면",
-  "customCards.editor.details.isDual": "듀얼 카드: 옵션 면 추가",
   "customCards.editor.evo.allColors": "모든 색상",
   "customCards.editor.evo.grade": "진화 전 어플몬 그레이드",
   "customCards.editor.evo.addGrade": "어플몬 그레이드 진화 코스트 추가 (모든 색상)",
   "customCards.editor.evo.removeGrade": "어플몬 그레이드 진화 코스트 제거",
+  "customCards.editor.details.optionSide": "옵션 면",
+  "customCards.editor.details.isDual": "듀얼 카드: 옵션 면 추가",
   "customCards.editor.details.isDualHint":
     "플레이어는 이 카드를 옵션으로 사용하거나 이 카드로 진화합니다. 디지몬으로 등장시킬 수는 없습니다.",
   "customCards.editor.details.optionName": "옵션 이름",
@@ -152,6 +152,8 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.text.fewerNamed": "{label}에 삽입할 항목 줄여서 보기",
   "customCards.editor.text.howTo":
     "‘[’를 입력하면 발동 시점이, 여는 꺾쇠괄호를 입력하면 키워드가 표시됩니다. 동작은 영어로 입력하세요.",
+  "customCards.editor.text.places": "각 효과의 인쇄 위치 선택",
+  "customCards.editor.text.placeOf": "인쇄 위치: {text}",
   "customCards.editor.art.title": "카드 일러스트",
   "customCards.editor.art.framed": "일러스트",
   "customCards.editor.art.framedBody": "그림을 추가하세요. Aegis가 주변에 프레임과 문구를 그립니다.",

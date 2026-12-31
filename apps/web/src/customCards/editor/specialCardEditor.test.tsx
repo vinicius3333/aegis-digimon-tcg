@@ -57,6 +57,23 @@ describe("special card types in the card editor", () => {
     expect(facts).not.toHaveProperty("securityEffectText");
   });
 
+  it("moves an effect to another place on the card", async () => {
+    const save = await openWithFacts({
+      effectText: "[On Play] Draw 1.\n[Your Turn] This Digimon gets +1000 DP.",
+      securityEffectText: "Draw 2.",
+    });
+    const place = (text: string, section: string) =>
+      fireEvent.change(screen.getByLabelText(`Where to print: ${text}`), { target: { value: section } });
+    place("[Your Turn] This Digimon gets +1000 DP.", "inherited");
+    place("Draw 2.", "effect");
+    const facts = await save();
+    expect(facts).toMatchObject({
+      effectText: "[On Play] Draw 1.\n[Security] Draw 2.",
+      inheritedEffectText: "[Your Turn] This Digimon gets +1000 DP.",
+    });
+    expect(facts).not.toHaveProperty("securityEffectText");
+  });
+
   it("moves the default Overflow with the level until the author sets another value", async () => {
     const save = await openWithFacts({ level: 6 });
     const getOverflow = () => screen.getByLabelText<HTMLInputElement>("Overflow").value;
@@ -85,26 +102,6 @@ describe("special card types in the card editor", () => {
     expect(facts).not.toHaveProperty("level");
   });
 
-  it("removes the level and the digivolution costs, and gives a level back", async () => {
-    const save = await openWithFacts({
-      evoCosts: EVO_COSTS,
-      gradeEvoCost: { grade: "Ult.", memoryCost: 4 },
-    });
-    fireEvent.click(getSwitch(NO_LEVEL));
-    expect(screen.queryByRole("textbox", { name: "Level" })).toBeNull();
-    expect(screen.queryByRole("heading", { name: "Digivolution costs" })).toBeNull();
-    const facts = await save();
-    expect(facts).not.toHaveProperty("level");
-    expect(facts.evoCosts).toEqual([]);
-    fireEvent.click(getSwitch(NO_LEVEL));
-    expect(screen.getAllByRole<HTMLInputElement>("textbox", { name: "Level" })[0]?.value).toBe("3");
-  });
-
-  it("opens a saved card without a level and keeps it that way", async () => {
-    const save = await openWithFacts({ kind: CardKind.DigiEgg, level: undefined, playCost: undefined, dp: undefined });
-    expect(isOn(NO_LEVEL)).toBe(true);
-    expect(await save()).not.toHaveProperty("level");
-  });
   it("sets one digivolution cost for all colors next to another cost", async () => {
     const save = await openWithFacts({ level: 5, evoCosts: EVO_COSTS });
     clickButton("Add a digivolution cost");
@@ -145,6 +142,27 @@ describe("special card types in the card editor", () => {
     expect(screen.queryByRole("combobox", { name: "From Appmon grade" })).toBeNull();
   });
 
+  it("removes the level and the digivolution costs, and gives a level back", async () => {
+    const save = await openWithFacts({
+      evoCosts: EVO_COSTS,
+      gradeEvoCost: { grade: "Ult.", memoryCost: 4 },
+    });
+    fireEvent.click(getSwitch(NO_LEVEL));
+    expect(screen.queryByRole("textbox", { name: "Level" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Digivolution costs" })).toBeNull();
+    const facts = await save();
+    expect(facts).not.toHaveProperty("level");
+    expect(facts).not.toHaveProperty("gradeEvoCost");
+    expect(facts.evoCosts).toEqual([]);
+    fireEvent.click(getSwitch(NO_LEVEL));
+    expect(screen.getAllByRole<HTMLInputElement>("textbox", { name: "Level" })[0]?.value).toBe("3");
+  });
+
+  it("opens a saved card without a level and keeps it that way", async () => {
+    const save = await openWithFacts({ kind: CardKind.DigiEgg, level: undefined, playCost: undefined, dp: undefined });
+    expect(isOn(NO_LEVEL)).toBe(true);
+    expect(await save()).not.toHaveProperty("level");
+  });
 
   it("gives a level to a Tamer that becomes a Digimon", async () => {
     const save = await openWithFacts({ kind: CardKind.Tamer, level: undefined, dp: undefined });
@@ -152,7 +170,6 @@ describe("special card types in the card editor", () => {
     clickButton("Digimon");
     expect(isOn(NO_LEVEL)).toBe(false);
     expect((await save()).level).toBe(3);
-    expect(facts).not.toHaveProperty("gradeEvoCost");
   });
 
   it("saves a second form and asks for the first one", async () => {

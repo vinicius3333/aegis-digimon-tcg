@@ -425,6 +425,51 @@
   border-radius: var(--ds-radius-md);
 }
 
+.cc-effect-places summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  color: var(--ds-text-2);
+  font: 600 var(--ds-text-sm) / 1.35 var(--ds-font-body);
+  cursor: pointer;
+  list-style: none;
+}
+
+.cc-effect-places summary::-webkit-details-marker {
+  display: none;
+}
+
+.cc-effect-places[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.cc-effect-places ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cc-effect-places li {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-4);
+  padding-block: var(--ds-space-2);
+  border-top: 1px solid var(--ds-line);
+}
+
+.cc-effect-places p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--ds-text-sm);
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
 .cc-design-tabs button:focus-visible,
 .cc-design-review:focus-visible,
 .cc-design-panel summary:focus-visible {

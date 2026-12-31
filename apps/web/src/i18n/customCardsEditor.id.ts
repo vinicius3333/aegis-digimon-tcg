@@ -119,12 +119,12 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.evo.cost": "Biaya Memory",
   "customCards.editor.evo.remove": "Hapus Digivolution cost {number}",
   "customCards.editor.evo.add": "Tambah Digivolution cost",
-  "customCards.editor.details.optionSide": "Sisi Option",
-  "customCards.editor.details.isDual": "Kartu Dual: tambahkan sisi Option",
   "customCards.editor.evo.allColors": "Semua warna",
   "customCards.editor.evo.grade": "Dari grade Appmon",
   "customCards.editor.evo.addGrade": "Tambah cost grade Appmon (warna apa pun)",
   "customCards.editor.evo.removeGrade": "Hapus cost grade Appmon",
+  "customCards.editor.details.optionSide": "Sisi Option",
+  "customCards.editor.details.isDual": "Kartu Dual: tambahkan sisi Option",
   "customCards.editor.details.isDualHint":
     "Pemain menggunakan kartu ini sebagai Option atau melakukan digivolve ke kartu ini. Pemain tidak dapat memainkannya sebagai Digimon.",
   "customCards.editor.details.optionName": "Nama Option",
@@ -154,6 +154,8 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.text.fewerNamed": "Tampilkan lebih sedikit untuk disisipkan ke: {label}",
   "customCards.editor.text.howTo":
     "Ketik [ untuk pemicu, < untuk kata kunci, atau mulai ketik aksi dalam bahasa Inggris.",
+  "customCards.editor.text.places": "Pilih letak cetak setiap efek",
+  "customCards.editor.text.placeOf": "Letak cetak: {text}",
   "customCards.editor.art.title": "Ilustrasi kartu",
   "customCards.editor.art.framed": "Ilustrasi",
   "customCards.editor.art.framedBody": "Tambahkan gambar. Aegis menggambar bingkai dan teks di sekitarnya.",
