@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createPresentationProgress } from "./presentationProgress";
-import type { AnimationStep } from "./animationQueue";
+import { createAnimationQueue, type AnimationStep } from "./animationQueue";
 import { CardInstance, GameState, PlayerState } from "@aegis/shared";
 import { selectPresentedState, snapshotGameState } from "../net/presentedState";
 
@@ -83,6 +83,24 @@ describe("createPresentationProgress", () => {
 
     progress.settle();
     expect(progress.current()).toBeUndefined();
+  });
+
+  it("leaves the revision of a queued step that a replacing step discards", () => {
+    const progress = createPresentationProgress(vi.fn<() => void>());
+    const queue = createAnimationQueue();
+    const discarded = vi.fn<() => void>();
+
+    progress.present("option-used", 16);
+    queue.enqueue(progress.track({ ...step("option-showcase"), track: "center" }));
+    progress.present("digivolved", 18);
+    queue.enqueue(progress.track({ ...step("digivolve-showcase"), track: "center", onDiscard: discarded }));
+    progress.present("result", 23);
+    runTracked(progress.track(step("result")));
+    progress.present("security-check", 30);
+    queue.enqueue(progress.track({ ...step("security-break"), track: "center", replace: true }));
+
+    expect(discarded).toHaveBeenCalledOnce();
+    return vi.waitFor(() => expect(progress.current()).toBe(23));
   });
 
   it("never reports a revision older than the floor", () => {

@@ -10,4 +10,5 @@ export const REPLAY_RECORDINGS = [
   "phase-pacing-bot-raising-move",
   "keyword-pacing-recovery-many",
   "keyword-pacing-draw-many",
+  "attack-arts-digivolve-from-trash",
 ] as const;
