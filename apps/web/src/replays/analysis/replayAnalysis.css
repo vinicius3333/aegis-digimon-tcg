@@ -991,8 +991,8 @@
 .replay-analysis__tip-list,
 .replay-analysis__why {
   display: grid;
-  gap: 6px;
-  margin: 6px 0;
+  gap: 2px;
+  margin: 2px 0 var(--ds-space-2);
   padding: 0;
   list-style: none;
 }
@@ -1006,11 +1006,21 @@
   min-width: 0;
 }
 .replay-analysis__why li {
-  padding-left: 12px;
-  text-indent: -12px;
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  color: var(--ds-text);
 }
 .replay-analysis__why li::before {
-  content: "• ";
+  color: var(--ds-success);
+  font: 600 var(--ds-text-sm) / 1.5 var(--ds-font-mono);
+  content: "+";
+}
+.replay-analysis__why[data-kind="cost"] li::before {
+  color: var(--ds-danger);
+  content: "−";
+}
+.aegis-help-tip__content .replay-analysis__why-title {
+  margin-top: var(--ds-space-2);
 }
 .aegis-help-tip__content .replay-analysis__tip-note {
   margin-top: 6px;

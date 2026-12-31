@@ -6,14 +6,15 @@ import { HelpTip } from "@/design/HelpTip";
 import { useTranslation } from "@/i18n/useTranslation";
 import { buildDecisionExplanation } from "@/replays/analysis/buildDecisionExplanation";
 import { findReplayChoicesToReview } from "@/replays/analysis/findReplayChoicesToReview";
+import { getReplayChoiceChanges } from "@/replays/analysis/getReplayChoiceChanges";
 import { getReplayDecisionOptionLabel } from "@/replays/analysis/getReplayDecisionOptionLabel";
-import { getReplayReviewReason } from "@/replays/analysis/getReplayReviewReason";
 import { ReplayDecisionQualityGlyph } from "@/replays/analysis/ReplayDecisionQualityGlyph";
 import { ReplayDecisionQualityTip } from "@/replays/analysis/ReplayDecisionQualityTip";
 import { ReplayOptionThumbnail } from "@/replays/analysis/ReplayOptionThumbnail";
 
 type Props = { replay: MatchReplay; onReview: (decision: ReplayDecisionPoint) => void };
 
+const MAX_GAINS = 2;
 const SEATS = [0, 1] as const satisfies readonly Seat[];
 
 export function ReplayChoiceReview({ replay, onReview }: Props) {
@@ -40,8 +41,8 @@ export function ReplayChoiceReview({ replay, onReview }: Props) {
     if (explanation === undefined) {
       return null;
     }
-    const { chosen, reference, factors } = explanation;
-    const reason = factors.find((entry) => entry.difference > 0);
+    const { chosen, reference } = explanation;
+    const gains = getReplayChoiceChanges({ explanation }).gains.slice(0, MAX_GAINS);
     const amount = Math.round((decision.loss ?? 0) * 100);
     const margin = Math.round((decision.lossMargin ?? 0) * 100);
     return (
@@ -65,9 +66,7 @@ export function ReplayChoiceReview({ replay, onReview }: Props) {
             <span>
               {t("replayAnalysis.review.better", { option: getReplayDecisionOptionLabel({ option: reference, t }) })}
             </span>
-            {reason === undefined ? null : (
-              <small>{getReplayReviewReason({ factor: reason.factor, better: reference, chosen, t })}</small>
-            )}
+            {gains.length === 0 ? null : <small>{gains.map((gain) => t(gain)).join(" · ")}</small>}
           </span>
         </button>
       </li>

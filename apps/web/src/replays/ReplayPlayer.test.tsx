@@ -822,9 +822,14 @@ it("explains a rating carried by the replay file as a bot estimate", () => {
   expect(screen.getByRole("button", { name: "Blunder" })).toBeTruthy();
   expect(screen.getByText("Lost about 42 win-chance points (±9) against the bot's top pick")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Why the bot rates it this way" }));
-  expect(screen.getByText("Digimon on the board: you 3 instead of 1; the opponent 2 instead of 3.")).toBeTruthy();
-  expect(screen.getByText("Security: you 5 instead of 3.")).toBeTruthy();
-  expect(screen.getByText("End the phase: 20% ±8 after 8 play-outs")).toBeTruthy();
+  const gains = within(screen.getByRole("list", { name: "What gets better" })).getAllByRole("listitem");
+  expect(gains.map((gain) => gain.textContent)).toEqual([
+    "More Digimon for you",
+    "Fewer Digimon for the opponent",
+    "More security for you",
+  ]);
+  expect(screen.queryByRole("list", { name: "What gets worse" })).toBeNull();
+  expect(screen.getByText("Win chance: about 62% instead of 20%.")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Show best" }));
   expect(screen.getByText("62%")).toBeTruthy();
   expect(screen.getByRole("img", { name: "Bot's best option" })).toBeTruthy();
@@ -878,7 +883,7 @@ it("lists the choices to review and steps through them", () => {
   });
   expect(choices.map((choice) => /−\d+%/.exec(choice.textContent)?.[0])).toEqual(["−40%", "−12%"]);
   expect(choices[1]!.textContent).toContain("Better: Hatch a Digi-Egg");
-  expect(choices[1]!.textContent).toContain("Board: the bot expects a better position.");
+  expect(choices[1]!.textContent).toContain("A stronger board for you");
 
   fireEvent.click(choices[1]!);
   expect(screen.getByRole("tab", { name: "Decisions" }).getAttribute("aria-selected")).toBe("true");

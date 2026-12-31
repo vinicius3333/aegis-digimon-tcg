@@ -106,13 +106,6 @@ export const replayAnalysisId: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.tab.players": "Pemain",
   "replayAnalysis.topPick": "Sama dengan pilihan terbaik bot",
   "replayAnalysis.valueHelp": "Perkiraan bot tentang peluang menang setelah pilihan ini",
-  "replayAnalysis.factor.attack": "Tekanan serangan",
-  "replayAnalysis.factor.board": "Papan",
-  "replayAnalysis.factor.deck": "Deck",
-  "replayAnalysis.factor.defense": "Pertahanan",
-  "replayAnalysis.factor.hand": "Tangan",
-  "replayAnalysis.factor.memory": "Memory",
-  "replayAnalysis.factor.security": "Security",
   "replayAnalysis.graph.actions": "Aksi",
   "replayAnalysis.graph.chanceShort": "{name} {chance}%",
   "replayAnalysis.graph.decisions": "{name}: keputusan dinilai ({count})",
@@ -155,25 +148,35 @@ export const replayAnalysisId: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.statsHelp.lostToEffects": "Kartu pemain ini yang dihapus oleh efek kartu.",
   "replayAnalysis.statsHelp.memorySpent": "Memory yang dibayar pemain ini untuk biaya.",
   "replayAnalysis.statsHelp.securityChecks": "Kartu security lawan yang diperiksa pemain ini.",
-  "replayAnalysis.why.board":
-    "Digimon di papan: Anda {ownReference}, bukan {ownChosen}; lawan {opponentReference}, bukan {opponentChosen}.",
-  "replayAnalysis.why.boardOpponent": "Digimon di papan: lawan {reference}, bukan {chosen}.",
-  "replayAnalysis.why.boardOwn": "Digimon di papan: Anda {reference}, bukan {chosen}.",
-  "replayAnalysis.why.compareBest":
-    "Rata-rata awal giliran Anda berikutnya dengan {option} (pilihan terbaik bot), dibandingkan dengan pilihan Anda:",
-  "replayAnalysis.why.compareRunnerUp":
-    "Rata-rata awal giliran Anda berikutnya dengan {option} (pilihan terbaik berikutnya), dibandingkan dengan pilihan Anda:",
-  "replayAnalysis.why.estimate": "{option}: {value}% ±{margin} setelah {samples} simulasi",
-  "replayAnalysis.why.hand": "Kartu di tangan Anda: {reference}, bukan {chosen}.",
-  "replayAnalysis.why.memory": "Memory di sisi Anda: {reference}, bukan {chosen}.",
-  "replayAnalysis.why.noFactors": "Bagian skor bot hampir sama untuk kedua pilihan.",
-  "replayAnalysis.why.security":
-    "Security: Anda {ownReference}, bukan {ownChosen}; lawan {opponentReference}, bukan {opponentChosen}.",
-  "replayAnalysis.why.securityOpponent": "Security: lawan {reference}, bukan {chosen}.",
-  "replayAnalysis.why.securityOwn": "Security: Anda {reference}, bukan {chosen}.",
-  "replayAnalysis.why.stronger": "{factor}: bot memperkirakan posisi yang lebih baik.",
   "replayAnalysis.why.title": "Mengapa bot menilai seperti ini",
-  "replayAnalysis.why.weaker": "{factor}: bot memperkirakan posisi yang lebih buruk.",
+  "replayAnalysis.why.prefersOther": "Bot lebih memilih opsi lain: {option}.",
+  "replayAnalysis.why.prefersChoice": "Bot lebih memilih pilihan Anda. Pilihan terbaik berikutnya: {option}.",
+  "replayAnalysis.why.gains": "Yang membaik",
+  "replayAnalysis.why.costs": "Yang memburuk",
+  "replayAnalysis.why.winChance": "Peluang menang: sekitar {better}%, bukan {other}%.",
+  "replayAnalysis.why.samples":
+    "Bot memainkan giliran berikutnya hingga {samples} kali dengan setiap opsi dan membandingkan hasilnya. Ini perkiraan, bukan kepastian.",
+  "replayAnalysis.why.same": "Kedua opsi menghasilkan posisi yang hampir sama.",
+  "replayAnalysis.change.ownDigimonMore": "Lebih banyak Digimon untuk Anda",
+  "replayAnalysis.change.ownDigimonFewer": "Lebih sedikit Digimon untuk Anda",
+  "replayAnalysis.change.opponentDigimonFewer": "Lebih sedikit Digimon untuk lawan",
+  "replayAnalysis.change.opponentDigimonMore": "Lebih banyak Digimon untuk lawan",
+  "replayAnalysis.change.ownSecurityMore": "Lebih banyak security untuk Anda",
+  "replayAnalysis.change.ownSecurityLess": "Lebih sedikit security untuk Anda",
+  "replayAnalysis.change.opponentSecurityLess": "Lebih sedikit security untuk lawan",
+  "replayAnalysis.change.opponentSecurityMore": "Lebih banyak security untuk lawan",
+  "replayAnalysis.change.handMore": "Lebih banyak kartu di tangan Anda",
+  "replayAnalysis.change.handFewer": "Lebih sedikit kartu di tangan Anda",
+  "replayAnalysis.change.memoryMore": "Lebih banyak memory untuk Anda",
+  "replayAnalysis.change.memoryLess": "Lebih sedikit memory untuk Anda",
+  "replayAnalysis.change.boardStronger": "Papan Anda lebih kuat",
+  "replayAnalysis.change.boardWeaker": "Papan Anda lebih lemah",
+  "replayAnalysis.change.attackBetter": "Peluang menyerang lebih baik",
+  "replayAnalysis.change.attackWorse": "Peluang menyerang lebih buruk",
+  "replayAnalysis.change.defenseBetter": "Pertahanan lebih baik",
+  "replayAnalysis.change.defenseWorse": "Pertahanan lebih buruk",
+  "replayAnalysis.change.deckBetter": "Risiko kehabisan kartu lebih kecil",
+  "replayAnalysis.change.deckWorse": "Risiko kehabisan kartu lebih besar",
   "replayAnalysis.quality.brilliant": "Brilian",
   "replayAnalysis.quality.great": "Hebat",
   "replayAnalysis.qualityHelp.brilliant":
@@ -208,18 +211,4 @@ export const replayAnalysisId: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.review.helpLabel": "Mengapa pilihan ini ditampilkan",
   "replayAnalysis.review.help":
     "Pilihan lain kemungkinan memberi peluang menang setidaknya 10 poin lebih tinggi. Angka setelah ± adalah margin perkiraan. Pilihan bertanda ~ mungkin merugikan kurang dari 10 poin.",
-  "replayAnalysis.review.board":
-    "Rata-rata, giliran Anda berikutnya dimulai dengan lebih banyak Digimon untuk Anda dan lebih sedikit untuk lawan.",
-  "replayAnalysis.review.boardOwn":
-    "Rata-rata, giliran Anda berikutnya dimulai dengan lebih banyak Digimon untuk Anda.",
-  "replayAnalysis.review.boardOpponent":
-    "Rata-rata, giliran Anda berikutnya dimulai dengan lebih sedikit Digimon untuk lawan.",
-  "replayAnalysis.review.security":
-    "Rata-rata, giliran Anda berikutnya dimulai dengan lebih banyak security untuk Anda dan lebih sedikit untuk lawan.",
-  "replayAnalysis.review.securityOwn":
-    "Rata-rata, giliran Anda berikutnya dimulai dengan lebih banyak security untuk Anda.",
-  "replayAnalysis.review.securityOpponent":
-    "Rata-rata, giliran Anda berikutnya dimulai dengan lebih sedikit security untuk lawan.",
-  "replayAnalysis.review.hand": "Rata-rata, giliran Anda berikutnya dimulai dengan lebih banyak kartu di tangan Anda.",
-  "replayAnalysis.review.memory": "Rata-rata, giliran Anda berikutnya dimulai dengan lebih banyak memory untuk Anda.",
 } as const;
