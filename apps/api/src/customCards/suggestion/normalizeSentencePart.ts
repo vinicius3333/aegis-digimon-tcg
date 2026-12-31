@@ -5,7 +5,10 @@ const sameWordings: readonly (readonly [RegExp, string])[] = [
   [/\b(?:in|from) (?:your|the) (hand|trash)\b/g, "from $1"],
   [/\bto (?:your|the|their|its owner's|their owners?') hands?\b/g, "to hand"],
   [/\bof (?:their|its owner's|their owners?') decks?\b/g, "of the deck"],
-  [/\buntil (?:their turn ends|the end of (?:their|your opponent's) turn)\b/g, "until your opponent's turn ends"],
+  [
+    /\buntil (?:their turn ends|the end of (?:their|your opponent's) (?:next )?turn)\b/g,
+    "until your opponent's turn ends",
+  ],
   [/\buntil the end of your turn\b/g, "until your turn ends"],
   [/\bbecomes (un)?suspended\b/g, "$1suspends"],
   [/\bwithout paying (?:the|its|their) (?:(?:memory|play|digivolution) )?costs?\b/g, "without paying the cost"],

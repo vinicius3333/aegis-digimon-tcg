@@ -1,6 +1,7 @@
 import type { Filter } from "@aegis/shared/effects/ir/filters/filter";
 import { canonicalizeScript } from "#api/customCards/suggestion/canonicalizeScript";
 import { getCardPredicates } from "#api/customCards/suggestion/getCardPredicates";
+import { unifyEquivalentForms } from "#api/customCards/suggestion/unifyEquivalentForms";
 import { unifyScriptForms } from "#api/customCards/suggestion/unifyScriptForms";
 
 type Fields = Record<string, unknown>;
@@ -17,7 +18,7 @@ const fieldActions: ReadonlySet<unknown> = new Set(["Delete", "GainKeyword", "Mo
 
 export function unifyScriptRules(script: unknown): unknown {
   return canonicalizeScript(
-    unifyPredicates(canonicalizeScript(unifyLoneCosts(unifyScriptForms(unifyWatchers(script))))),
+    unifyPredicates(canonicalizeScript(unifyLoneCosts(unifyScriptForms(unifyWatchers(unifyEquivalentForms(script)))))),
   );
 }
 

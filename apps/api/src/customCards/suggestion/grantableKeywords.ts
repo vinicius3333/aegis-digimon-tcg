@@ -1,0 +1,25 @@
+import type { Keyword } from "@aegis/shared/effects/ir/keywords";
+
+export const grantableKeywords: readonly Keyword[] = [
+  "Alliance",
+  "Ascension",
+  "Barrier",
+  "Blitz",
+  "Blocker",
+  "Collision",
+  "Engage",
+  "Evade",
+  "Execute",
+  "Fortitude",
+  "Guard",
+  "IceClad",
+  "Jamming",
+  "Piercing",
+  "Progress",
+  "Raid",
+  "Reboot",
+  "Retaliation",
+  "Rush",
+  "Scapegoat",
+  "Vortex",
+];

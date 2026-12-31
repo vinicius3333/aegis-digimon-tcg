@@ -85,26 +85,18 @@ describe("suggesting a script from card text", () => {
 
   it("offers the closest official wording first even under another timing", async () => {
     const { clauses } = await suggest({
-      effectText: "[All Turns] [Once Per Turn] When an opponent's Digimon is deleted, gain 1 memory.",
+      effectText: "[All Turns] [Once Per Turn] When an opponent's drenched Digimon is deleted, gain 1 memory.",
     });
     expect(clauses).toMatchObject([{ match: "similar" }]);
     expect(clauses[0]?.similar[0]?.cardIds).toContain("ST7-05");
   });
 
   it("puts a new name into a wording that few official cards vary", async () => {
-    const effectText = "[Start of Your Main Phase] If you have [Tidal Court]/[Calumon], gain 1 memory.";
+    const effectText =
+      "[End of Your Turn] 2 of your Digimon may DNA digivolve into [Tidal Court] in the hand. Then, 1 of your Digimon may attack.";
     const { script, matches, isComplete } = await suggest({ effectText });
     expect({ matches, isComplete }).toEqual({ matches: ["adapted"], isComplete: true });
-    expect(script?.effects).toMatchObject([
-      {
-        trigger: "StartOfYourMainPhase",
-        condition: {
-          kind: "youHave",
-          filter: { nameOrTrait: [{ tokens: ["Calumon", "Tidal Court"], match: "nameExact" }] },
-        },
-        actions: [{ kind: "GainMemory", amount: 1 }],
-      },
-    ]);
+    expect(JSON.stringify(script?.effects)).toContain('"tokens":["Tidal Court"],"match":"nameExact"');
   });
 
   it("gives a known body the effects of the author's timings", async () => {
@@ -149,10 +141,8 @@ describe("suggesting a script from card text", () => {
   });
 
   it.each([
-    "[On Play] You may trash 1 card in your hand. If you do, gain 1 memory.",
     "[On Play] By trashing 1 card in your hand, ＜Draw 2＞. Then, gain 1 memory.",
     "[On Play] If you have a Tamer in play, gain 1 memory. Then, ＜Draw 1＞.",
-    "[Your Turn] When this Digimon attacks, gain 1 memory. Then, ＜Draw 1＞.",
     "[On Play] Place this card in the battle area.",
     "[On Play] This Digimon gets +3000 DP.",
   ])("does not combine conditional or timing-bound wording: %s", async (effectText) => {

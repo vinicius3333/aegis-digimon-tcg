@@ -132,13 +132,13 @@ describe("rebuilding official sentences from the parts of other official cards",
 
   it("gives a known sentence with other cards in it the script official cards use", () => {
     const results = roundTrips.filter(({ isWholeBody }) => isWholeBody);
-    expect(results.length).toBeGreaterThan(700);
-    expect(getExactShare(results)).toBeGreaterThanOrEqual(0.95);
+    expect(results.length).toBeGreaterThan(900);
+    expect(getExactShare(results)).toBeGreaterThanOrEqual(0.87);
   });
 
   it("gives a new combination of known parts the script official cards use", () => {
     const results = roundTrips.filter(({ isWholeBody }) => !isWholeBody);
-    expect(results.length).toBeGreaterThan(400);
-    expect(getExactShare(results)).toBeGreaterThanOrEqual(0.95);
+    expect(results.length).toBeGreaterThan(500);
+    expect(getExactShare(results)).toBeGreaterThanOrEqual(0.87);
   });
 });

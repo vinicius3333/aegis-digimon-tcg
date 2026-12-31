@@ -405,7 +405,7 @@ describe("suggesting a script for a new combination of known parts", () => {
     ["a condition that may cover the next sentence", "If you have 2 or more Tamers, gain 1 memory. Then, <Draw 1>."],
     ["a cost in the middle of a chain", "<Draw 1>. Then, by trashing 1 card in your hand, gain 1 memory."],
     ["a cost with a second sentence", "By trashing 1 card in your hand, <Draw 2>. Then, gain 1 memory."],
-    ["a reference to an earlier choice", "You may trash 1 card in your hand. If you do, <Draw 2>."],
+    ["a reference to an earlier choice", "Choose 1 of your opponent's Digimon. Delete the chosen Digimon."],
     ["an unknown part", "<Draw 1> and shuffle 2 cards into the tide."],
     ["an unknown description of cards", "<Draw 1> and trash 2 soaked cards in your hand."],
   ])("gives no script for %s", async (_reason, body) => {

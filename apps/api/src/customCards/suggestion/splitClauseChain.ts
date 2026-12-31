@@ -1,7 +1,7 @@
 import type { ClauseTemplate } from "#api/customCards/suggestion/ClauseTemplate";
 import { suggestionLimits } from "#api/customCards/suggestion/suggestionLimits";
 
-const connector = /(?:[.,]|(?<=>))then(?:,| )/;
+const connector = /(?:[.,]|(?<=>))then(?:,| |(?=<))/;
 const slot = /#|\[\*\]/g;
 const boundToOnePart = /・|<save>|\bif you d(?:o|id)\b|\bthis effect\b/;
 const leadingCondition = /^(?:when|whenever|if|while|for|during)\b/;
