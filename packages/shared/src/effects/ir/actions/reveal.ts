@@ -78,7 +78,7 @@ export interface RevealAddAction extends ActionBase {
      * default `to` and these.
      */
     orDispositions?: {
-      to: "hand" | "trash" | "play" | "useOption" | "digivolve" | "placeUnder" | "underTamer" | "security";
+      to: "hand" | "trash" | "play" | "useOption" | "digivolve" | "placeUnder" | "underTamer" | "security" | "link";
       underFilter?: Filter;
       /** Only offer this destination when the selected card also matches this filter. */
       filter?: Filter;

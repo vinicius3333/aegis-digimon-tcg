@@ -1812,6 +1812,7 @@ const interfaceMessages = {
   "overlay.dispositionSecurity": "放入安防区",
   "overlay.dispositionPlaceUnder": "置于数码宝贝下方",
   "overlay.dispositionUnderTamer": "置于驯兽师下方",
+  "overlay.dispositionLink": "链接至此数码宝贝",
   "overlay.orderCardsHint": "按卡组顺序排列卡牌。数字 1 最靠近卡组顶。",
   "overlay.orderStackTopHint": "排列进化源。数字 1 会放在最上面那张卡下方。",
   "overlay.orderStackBottomHint": "排列进化源。数字 1 会成为整叠最底部的卡。",

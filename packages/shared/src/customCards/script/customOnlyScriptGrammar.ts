@@ -47,6 +47,7 @@ export const customOnlyScriptGrammar: ScriptGrammar = {
     "PlayWithoutCostAction.dpCeilingModifier": { variants: { "": { keys: { amount: dpLimit } } } },
     Scaling: { variants: { "": { keys: { bonus: dpChange, floor: fewestCounted } } } },
     "Scaling+amount": { variants: { "": { keys: { amount: dpChange, bonus: dpChange, floor: fewestCounted } } } },
+    "RevealAddAction.add.orDispositions": { variants: { "": { keys: { to: { values: ["link"] } } } } },
     "DnaDigivolveRequirement.materials": { variants: { "": { keys: {}, needs: [["level"]] } } },
     GrantStaticObjectGrant: {
       variants: {

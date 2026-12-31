@@ -1816,6 +1816,7 @@ const interfaceMessages = {
   "overlay.dispositionSecurity": "將其放入安防區",
   "overlay.dispositionPlaceUnder": "放置到數碼寶貝下方",
   "overlay.dispositionUnderTamer": "放置到馴獸師下方",
+  "overlay.dispositionLink": "連結至此數碼寶貝",
   "overlay.orderCardsHint": "按卡組中的順序排列卡片。1 號最靠近頂部。",
   "overlay.orderStackTopHint": "排列進化源。1 號將位於頂部卡片的正下方。",
   "overlay.orderStackBottomHint": "排列進化源。1 號將成為這疊卡片最底部的卡。",

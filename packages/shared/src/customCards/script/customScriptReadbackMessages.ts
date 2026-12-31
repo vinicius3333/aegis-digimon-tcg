@@ -529,6 +529,7 @@ export const customScriptReadbackMessages: Readonly<Record<string, string>> = {
   "customCards.readback.value.RevealAddAction.add.to.trash": "to the trash",
   "customCards.readback.value.RevealAddAction.add.to.security": "to the security stack",
   "customCards.readback.value.RevealAddAction.add.to.useOption": "and use it",
+  "customCards.readback.value.RevealAddAction.add.orDispositions.to.link": "link it to this Digimon",
   "customCards.readback.Action.Return": "return {target} {to}",
   "customCards.readback.Action.Suspend": "suspend {target}",
   "customCards.readback.Action.Unsuspend": "unsuspend {target}",

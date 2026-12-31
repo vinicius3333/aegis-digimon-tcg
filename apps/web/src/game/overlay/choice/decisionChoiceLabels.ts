@@ -30,6 +30,7 @@ const CHOICE_LABEL_KEYS: Readonly<Record<string, TranslationKey>> = {
   security: "overlay.dispositionSecurity",
   placeUnder: "overlay.dispositionPlaceUnder",
   underTamer: "overlay.dispositionUnderTamer",
+  link: "overlay.dispositionLink",
   "Trash your top security card": "overlay.trashTopSecurityCard",
   "Trash the bottom face-down card from under 1 of your Tamers": "overlay.trashTamerBottomCard",
   "Delete this Digimon": "overlay.deleteThisDigimon",

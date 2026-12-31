@@ -18,11 +18,14 @@ import {
   resolveTotalPlayCostBudgetTargets,
 } from "#api/engine/effects/interpreter/targeting/permanents";
 import { CardKind, filterToDistinctColors, isDigimon } from "@aegis/shared";
-import type { Action, Filter, Target } from "@aegis/shared";
+import type { Action, CardInstance, Filter, Target } from "@aegis/shared";
 import { playEffectInstances, prepareEffectPlayAssembly } from "./effectPlayAssembly.js";
 import { prepareEffectPlayDigiXros } from "./effectPlayDigiXros.js";
+import { canAttemptLink, runLink } from "./link.js";
 import { playableCandidates } from "./play.js";
 import { liveDigivolutionBase } from "./liveDigivolutionBase.js";
+
+type LinkAction = Extract<Action, { kind: "Link" }>;
 
 /** Cards whose rule text changes a static fact only while they are revealed from deck. */
 export function revealedDefinition(
@@ -239,6 +242,7 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
   const toPlay: { instanceId: string; costDelta?: number; suspended?: boolean }[] = [];
   const toUseOption: { instanceId: string; costDelta?: number; payCost?: boolean }[] = [];
   const toDigivolve: { instanceId: string; target?: Target; payCost?: boolean }[] = [];
+  const toLink: { card: CardInstance; action: LinkAction }[] = [];
   const toSecurity: { instanceId: string; toTop: boolean; faceDown: boolean }[] = [];
   const toPlaceUnder: { instanceId: string; underFilter?: import("@aegis/shared").Filter; faceDown?: boolean }[] = [];
   const toUnderTamer: { instanceId: string; underFilter?: import("@aegis/shared").Filter; faceDown?: boolean }[] = [];
@@ -539,10 +543,16 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
     } else if (deferredCard !== undefined && !chosen.includes(deferredCard)) {
       chosen = [deferredCard, ...chosen];
     }
+    const linkAction: LinkAction = {
+      kind: "Link",
+      target: { filter: {}, count: 1 },
+      payCost: spec.payCost,
+      costDelta: -(spec.costDelta ?? 0),
+    };
     for (const c of chosen) {
       taken.add(c.instanceId);
       let disposition: {
-        to?: "hand" | "trash" | "play" | "useOption" | "digivolve" | "placeUnder" | "underTamer" | "security";
+        to?: "hand" | "trash" | "play" | "useOption" | "digivolve" | "placeUnder" | "underTamer" | "security" | "link";
         underFilter?: import("@aegis/shared").Filter;
         toTop?: boolean;
         faceDown?: boolean;
@@ -561,6 +571,7 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
             );
           }
           if (choice.to === "useOption") return definition.kinds.includes(CardKind.Option);
+          if (choice.to === "link") return canAttemptLink(ctx, linkAction, [c]);
           return true;
         });
         const labels = choices.map((choice) => choice.to ?? "hand");
@@ -571,6 +582,7 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
         toPlay.push({ instanceId: c.instanceId, costDelta: spec.costDelta, suspended: spec.suspended });
       } else if (disposition.to === "useOption")
         toUseOption.push({ instanceId: c.instanceId, costDelta: spec.costDelta, payCost: spec.payCost });
+      else if (disposition.to === "link") toLink.push({ card: c, action: linkAction });
       else if (disposition.to === "trash") toTrash.push(c.instanceId);
       else if (disposition.to === "digivolve")
         toDigivolve.push({ instanceId: c.instanceId, target: spec.digivolveTarget });
@@ -901,6 +913,9 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
     });
   }
   if (!restDisposed) await disposeRest();
+  for (const { card, action: link } of toLink) {
+    await runLink(ctx, link, [card]);
+  }
 }
 
 /**

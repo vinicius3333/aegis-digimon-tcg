@@ -1935,6 +1935,7 @@ const interfaceMessages = {
   "overlay.dispositionSecurity": "In die Security legen",
   "overlay.dispositionPlaceUnder": "Unter ein Digimon legen",
   "overlay.dispositionUnderTamer": "Unter einen Tamer legen",
+  "overlay.dispositionLink": "Mit diesem Digimon verlinken",
   "overlay.orderCardsHint": "Ordnen Sie die Karten in Deckreihenfolge an. Nummer 1 liegt am weitesten oben.",
   "overlay.orderStackTopHint": "Ordnen Sie die Digitationskarten an. Nummer 1 liegt direkt unter der obersten Karte.",
   "overlay.orderStackBottomHint": "Ordnen Sie die Digitationskarten an. Nummer 1 wird die unterste Karte des Stapels.",

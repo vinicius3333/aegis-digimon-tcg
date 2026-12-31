@@ -1612,6 +1612,7 @@ export const es: Record<keyof typeof en, string> = {
   "overlay.dispositionSecurity": "Ponerla en la seguridad",
   "overlay.dispositionPlaceUnder": "Colocarla debajo de un Digimon",
   "overlay.dispositionUnderTamer": "Colocarla debajo de un Tamer",
+  "overlay.dispositionLink": "Vincularla a este Digimon",
   "overlay.orderCardsHint":
     "Ordena las cartas en el orden del deck. La número 1 quedará más cerca de la parte superior.",
   "overlay.orderStackTopHint":
