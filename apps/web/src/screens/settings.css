@@ -66,6 +66,7 @@
 
 .settings-sidebar {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ds-space-3);
   min-width: 0;
 }
