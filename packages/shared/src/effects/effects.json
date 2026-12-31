@@ -165695,7 +165695,6 @@
                   },
                   "from": ["hand"],
                   "payCost": false,
-                  "ignoreRequirements": true,
                   "optional": true
                 }
               ],

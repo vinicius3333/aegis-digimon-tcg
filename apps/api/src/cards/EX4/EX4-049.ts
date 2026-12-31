@@ -39,7 +39,6 @@ export const compiled: CompiledCard = {
                 },
                 from: ["hand"],
                 payCost: false,
-                ignoreRequirements: true,
                 optional: true,
               },
             ],
