@@ -142,6 +142,7 @@ export const customCardsLabIt: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.scriptProblem": "Problemi nello script",
   "cardLab.workspace.changed": "Modificata dopo v{version}",
   "cardLab.workspace.deleteNamed": "Elimina {name}",
+  "cardLab.workspace.duplicateNamed": "Duplica {name}",
   "cardLab.workspace.deleteCardTitle": "Eliminare {name}?",
   "cardLab.workspace.deleteCardBody":
     "Questo rimuove {number} dalla tua bozza. Le versioni pubblicate mantengono la carta. I mazzi dimostrativi con questa carta avranno bisogno di una sostituta.",
