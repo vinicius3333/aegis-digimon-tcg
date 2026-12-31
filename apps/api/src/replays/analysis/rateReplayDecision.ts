@@ -6,6 +6,7 @@ export type ReplayDecisionRating = {
   values: (number | undefined)[];
   margins: (number | undefined)[];
   best: number;
+  typicalSample: number;
   loss: number;
   lossMargin: number | undefined;
   quality: ReplayDecisionQuality;
@@ -51,6 +52,7 @@ export function rateReplayDecision({ samples, chosen, rootValue }: Params): Repl
     values: summaries.map((summary) => summary.mean),
     margins: summaries.map((summary) => summary.margin),
     best,
+    typicalSample: findTypicalSample({ rewards: rewards[best]!, mean: bestSummary.mean ?? 0 }),
     loss,
     lossMargin,
     quality,
@@ -71,6 +73,13 @@ function blend(sample: ReplayRolloutSample, rootValue: number): number {
   }
   const blended = TERMINAL_WEIGHT * sample.reward + (1 - TERMINAL_WEIGHT) * rootValue;
   return Math.min(TERMINAL_CEILING, Math.max(TERMINAL_FLOOR, blended));
+}
+
+type TypicalSampleParams = { rewards: readonly (number | undefined)[]; mean: number };
+
+function findTypicalSample({ rewards, mean }: TypicalSampleParams): number {
+  const distances = rewards.map((reward) => (reward === undefined ? Infinity : Math.abs(reward - mean)));
+  return distances.indexOf(Math.min(...distances));
 }
 
 type Summary = { mean: number | undefined; margin: number | undefined; count: number };

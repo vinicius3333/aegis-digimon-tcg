@@ -74,7 +74,7 @@ export async function evaluateReplayDecision({
   const rootValue = evaluateSearchPosition(job.root.observation);
   const rollouts: (Rollout | undefined)[][] = job.root.actions.map(() => []);
   let active = job.root.actions.map(() => true);
-  let rating = rateReplayDecision({ samples: [], chosen, rootValue });
+  let rating = rateReplayDecision({ samples: job.root.actions.map(() => []), chosen, rootValue });
   let total = 0;
   for (let round = 0; round < MAX_ROUNDS; round++) {
     const sampleSeed = getSampleSeed({ seed, round });
@@ -121,15 +121,13 @@ export async function evaluateReplayDecision({
       : rating.quality,
   };
   if (isReplayChoiceToReview(evaluated)) {
-    const bestLine = await recordTypicalLine({
+    const bestLine = await recordLine({
       job,
       program,
       randomKey,
       expectedInformation,
       candidate: rating.best,
-      seed,
-      rollouts: rollouts[rating.best]!,
-      value: rating.values[rating.best]!,
+      sampleSeed: getSampleSeed({ seed, round: rating.typicalSample }),
     });
     Object.assign(evaluated, bestLine === undefined ? {} : { bestLine });
   }
@@ -140,24 +138,10 @@ function getSampleSeed({ seed, round }: { seed: number; round: number }): number
   return (seed + round * SAMPLE_SEED_STEP) >>> 0;
 }
 
-type TypicalLineParams = Omit<RolloutParams, "sampleSeed" | "observe"> & {
-  seed: number;
-  rollouts: readonly (Rollout | undefined)[];
-  value: number;
-};
-
-async function recordTypicalLine({
-  seed,
-  rollouts,
-  value,
-  ...rollout
-}: TypicalLineParams): Promise<string | undefined> {
-  const distances = rollouts.map((entry) => (entry === undefined ? Infinity : Math.abs(entry.sample.reward - value)));
-  const round = distances.indexOf(Math.min(...distances));
+async function recordLine(rollout: Omit<RolloutParams, "observe">): Promise<string | undefined> {
   let recorder: ReturnType<typeof createReplayLineRecorder> | undefined;
   const recorded = await runRollout({
     ...rollout,
-    sampleSeed: getSampleSeed({ seed, round }),
     observe: (engine) => {
       recorder = createReplayLineRecorder({ engine, seat: rollout.job.seat });
       return recorder.onEvent;

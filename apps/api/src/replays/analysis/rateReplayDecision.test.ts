@@ -55,6 +55,17 @@ describe("rating a replay decision from paired rollouts", () => {
     expect(rateReplayDecision({ samples: [[ending(1)]], chosen: 0, rootValue: 0.99 }).values[0]).toBe(0.95);
   });
 
+  it("shows a winning playout when most playouts of the better option win", () => {
+    const rating = rateReplayDecision({
+      samples: [[leaf(0.6)], [leaf(0.99), ending(1), ending(1), ending(1), ending(1), ending(1), ending(1)]],
+      chosen: 0,
+      rootValue: 0.93,
+    });
+
+    expect(rating.best).toBe(1);
+    expect(rating.typicalSample).toBe(1);
+  });
+
   it("calls the chosen option best when it leads, and good when the loss stays small", () => {
     expect(rateReplayDecision({ samples: [spread(0.6, 6), spread(0.5, 6)], chosen: 0, rootValue: 0.5 }).quality).toBe(
       "best",
