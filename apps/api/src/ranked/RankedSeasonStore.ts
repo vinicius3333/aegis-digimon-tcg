@@ -71,11 +71,11 @@ export class RankedSeasonStore {
         )
       ).rows[0]!.total,
     );
-    const { bestOf } = season;
+    const { id, bestOf } = season;
     return {
       season,
-      entries: entries.map((row) => buildRankedStanding({ row, bestOf })),
-      mine: mine ? buildRankedStanding({ row: mine, bestOf }) : null,
+      entries: entries.map((row) => buildRankedStanding({ row, seasonId: id, bestOf })),
+      mine: mine ? buildRankedStanding({ row: mine, seasonId: id, bestOf }) : null,
       page,
       total,
     };
@@ -113,7 +113,7 @@ export class RankedSeasonStore {
             )
           ).rows;
           for (const standing of standings) {
-            const tier = getRankedTier(standing.peak);
+            const tier = getRankedTier({ rating: standing.peak, seasonId: season.id });
             await db.query(
               "INSERT INTO ranked_rewards (season_id,account_id,tier,granted_at) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING",
               [season.id, standing.account_id, tier, now],

@@ -3,7 +3,6 @@ import { calculateElo } from "#api/ranked/calculateElo";
 import { canPairRankedPlayers } from "#api/ranked/canPairRankedPlayers";
 import { RankedRoundClock } from "#api/ranked/RankedRoundClock";
 import { getRankedSeason } from "#api/ranked/getRankedSeason";
-import { getRankedTier } from "@aegis/shared/ranked/getRankedTier";
 
 const entry = { rating: 1000, queuedAt: 0, region: "south_america", format: "standard", slot: "blue", bestOf: 1 };
 
@@ -48,18 +47,11 @@ describe("competitive matchmaking rules", () => {
       true,
     );
   });
-  it("keeps contiguous eight-week UTC seasons and tier thresholds", () => {
+  it("keeps contiguous eight-week UTC seasons", () => {
     const first = getRankedSeason(Date.UTC(2026, 10, 13));
     expect(first.endsAt - first.startsAt).toBe(56 * 86_400_000);
     expect(getRankedSeason(first.endsAt).id).toBe(first.id + 1);
     expect(getRankedSeason(first.endsAt).startsAt).toBe(first.endsAt);
-    expect([999, 1000, 1200, 1400, 1600].map(getRankedTier)).toEqual([
-      "bronze",
-      "silver",
-      "gold",
-      "platinum",
-      "diamond",
-    ]);
   });
 });
 

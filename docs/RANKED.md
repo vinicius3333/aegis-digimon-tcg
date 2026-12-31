@@ -31,7 +31,7 @@ Waiting clients heartbeat every two seconds and expire after 30 seconds without 
 
 Season 1 starts on 2026-11-06 at 23:00 UTC (20:00 in Brasília). Seasons last exactly 56 days, so season ID 2 starts on 2027-01-01 at 23:00 UTC. Before the first season starts, `/ranked/config` returns no formats, so the queue stays closed, and the season banner shows the start date and the days left until it opens.
 
-The client labels season ID 1 as the Beta Season and numbers later seasons from one, so season ID 2 is shown as Season 1. Only the label changes: season IDs, Elo, counters and rewards work the same as in any other season. While the Beta Season is shown, the season banner explains that Elo and rewards are real, carry over, and that rules may change based on player feedback. `apps/web/src/ranked/isRankedBetaSeason.ts` owns the beta season ID.
+The client labels season ID 1 as the Beta Season and numbers later seasons from one, so season ID 2 is shown as Season 1. Season ID 1 also keeps its own tier minimums, described below. Season IDs, counters and rewards work the same as in any other season. While the Beta Season is shown, the season banner explains that Elo and rewards are real, carry over, and that rules may change based on player feedback. `apps/web/src/ranked/isRankedBetaSeason.ts` owns the beta season ID.
 
 Each account starts at 1000 Elo per format, with K=32 and scores 1, 0.5 and 0. A series changes Elo once, when it ends, with the weight of one game. BO1 and BO3 share one rating per format. Elo persists between seasons. Season counters start empty; existing historical results are not backfilled into Elo. Leaderboards share placement for equal ratings. Win rate is wins divided by all completed results, including draws. Players with fewer than ten results are provisional and have no placement.
 
@@ -50,7 +50,16 @@ Each player also has a match clock, which ranked rooms always turn on:
 
 [The API contract](API-CONTRACT.md) describes the match clock in full.
 
-Tiers are Bronze below 1000, Silver from 1000, Gold from 1200, Platinum from 1400 and Diamond from 1600. Eligible peak rating is tracked starting with the tenth result. Each completed season grants one badge and profile frame per account, taking the highest eligible tier across formats. Grants are idempotent and permanent; one season reward can be equipped at a time from the Rewards tab.
+Each tier starts at a minimum Elo:
+
+| Season ID | Bronze | Silver | Gold | Platinum | Diamond |
+| --------- | ------ | ------ | ---- | -------- | ------- |
+| 1         | 0      | 1000   | 1200 | 1400     | 1600    |
+| 2 onward  | 0      | 1000   | 1100 | 1200     | 1350    |
+
+`packages/shared/src/ranked/RankedTier.ts` owns the current minimums, and `packages/shared/src/ranked/getRankedSeasonTiers.ts` keeps the minimums of season ID 1. Leaderboards, rewards and the ranked page read the tiers of the season they show.
+
+Eligible peak rating is tracked starting with the tenth result. Each completed season grants one badge and profile frame per account, taking the highest eligible tier across formats. Grants are idempotent and permanent; one season reward can be equipped at a time from the Rewards tab.
 
 ## Best-of-three series
 

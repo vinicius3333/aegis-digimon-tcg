@@ -11,7 +11,7 @@ import { getRankedSeasonProgress } from "@/ranked/getRankedSeasonProgress";
 import { getNextRankedTier } from "@/ranked/getNextRankedTier";
 import { getRankedTierFloor } from "@/ranked/getRankedTierFloor";
 import { formatRankedWinrate } from "@/ranked/formatRankedWinrate";
-import { RankedTier } from "@aegis/shared/ranked/RankedTier";
+import { getRankedSeasonTiers } from "@aegis/shared/ranked/getRankedSeasonTiers";
 import { getRankedSeasonLabel } from "@/ranked/getRankedSeasonLabel";
 import { isRankedBetaSeason } from "@/ranked/isRankedBetaSeason";
 import { RankedRecordValue } from "@/ranked/RankedRecordValue";
@@ -24,8 +24,8 @@ type Props = {
   onPlay: () => void;
   formats?: ReactNode;
 };
-type MineProps = { mine: RankedStanding; player?: PlayerIdentity };
-type GoalProps = { rating: number; tier: RankedStanding["tier"] };
+type MineProps = { mine: RankedStanding; seasonId?: number; player?: PlayerIdentity };
+type GoalProps = { rating: number; tier: RankedStanding["tier"]; seasonId?: number };
 type WeekStateParams = { index: number; week: number; ended: boolean; upcoming: boolean };
 type ClockLabelParams = {
   progress: ReturnType<typeof getRankedSeasonProgress>;
@@ -91,12 +91,12 @@ export function RankedSeasonHero({ player, season, format, mine, onPlay, formats
       <section className="ranked-mine" aria-label={t("ranked.season.mine")}>
         <p className="ranked-eyebrow">{t("ranked.season.mine")}</p>
         {mine ? (
-          <RankedMineSummary mine={mine} player={player} />
+          <RankedMineSummary mine={mine} seasonId={season?.id} player={player} />
         ) : (
           <div className="ranked-mine__empty">
             <p>{t("ranked.season.qualifying")}</p>
             <ol className="ranked-mine__ladder" aria-hidden="true">
-              {Object.values(RankedTier).map((tier) => (
+              {getRankedSeasonTiers({ seasonId: season?.id }).map((tier) => (
                 <li key={tier.value} data-tier={tier.value}>
                   <RankedCosmeticPreview tier={tier.value} player={player} />
                   <span>{t(`ranked.tier.${tier.value}`)}</span>
@@ -121,7 +121,7 @@ export function RankedSeasonHero({ player, season, format, mine, onPlay, formats
   );
 }
 
-function RankedMineSummary({ mine, player }: MineProps) {
+function RankedMineSummary({ mine, seasonId, player }: MineProps) {
   const { t, locale } = useTranslation();
   const games = Math.min(QUALIFICATION_GAMES, mine.games);
   return (
@@ -154,7 +154,7 @@ function RankedMineSummary({ mine, player }: MineProps) {
               </dd>
             </>
           ) : (
-            <RankedTierGoal rating={mine.rating} tier={mine.tier} />
+            <RankedTierGoal rating={mine.rating} tier={mine.tier} seasonId={seasonId} />
           )}
         </div>
         <div className="ranked-mine__record">
@@ -176,9 +176,9 @@ function RankedMineSummary({ mine, player }: MineProps) {
   );
 }
 
-function RankedTierGoal({ rating, tier }: GoalProps) {
+function RankedTierGoal({ rating, tier, seasonId }: GoalProps) {
   const { t, locale } = useTranslation();
-  const next = getNextRankedTier(rating);
+  const next = getNextRankedTier({ rating, seasonId });
   if (!next) {
     return (
       <>
@@ -187,7 +187,7 @@ function RankedTierGoal({ rating, tier }: GoalProps) {
       </>
     );
   }
-  const floor = getRankedTierFloor(tier);
+  const floor = getRankedTierFloor({ tier, seasonId });
   return (
     <>
       <dt>

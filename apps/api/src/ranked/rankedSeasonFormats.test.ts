@@ -149,11 +149,30 @@ describe("ranked season with Standard and Pauper", () => {
     await new RankedSeasonStore(accounts).finalizeSeasons(2_000);
 
     expect((await accounts.pool.query("SELECT account_id,tier FROM ranked_rewards WHERE season_id=2")).rows).toEqual([
-      { account_id: players[0], tier: getRankedTier(1650) },
+      { account_id: players[0], tier: getRankedTier({ rating: 1650, seasonId: 2 }) },
     ]);
-    expect(getRankedTier(1650)).not.toBe(getRankedTier(1250));
+    expect(getRankedTier({ rating: 1650, seasonId: 2 })).not.toBe(getRankedTier({ rating: 1250, seasonId: 2 }));
     expect((await accounts.pool.query("SELECT desired_tier FROM ranked_discord")).rows).toEqual([
-      { desired_tier: getRankedTier(1650) },
+      { desired_tier: getRankedTier({ rating: 1650, seasonId: 2 }) },
+    ]);
+  });
+});
+
+describe("ranked season balance", () => {
+  it("closes the beta season with its own tier cuts and later seasons with the current cuts", async () => {
+    await accounts.pool.query("INSERT INTO ranked_seasons (id,starts_at,ends_at) VALUES (1,0,1000),(2,1000,2000)");
+    for (const seasonId of [1, 2]) {
+      await accounts.pool.query(
+        "INSERT INTO ranked_standings (season_id,account_id,format,region,rating,peak_rating,wins) VALUES ($1,$2,'standard','south_america',1360,1360,12)",
+        [seasonId, players[0]],
+      );
+    }
+
+    await new RankedSeasonStore(accounts).finalizeSeasons(3_000);
+
+    expect((await accounts.pool.query("SELECT season_id,tier FROM ranked_rewards ORDER BY season_id")).rows).toEqual([
+      { season_id: 1, tier: "gold" },
+      { season_id: 2, tier: "diamond" },
     ]);
   });
 });
