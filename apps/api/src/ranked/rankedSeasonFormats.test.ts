@@ -118,16 +118,16 @@ describe("ranked season with Standard and Pauper", () => {
       [players[0]],
     );
     expect(ratings.rows).toEqual([
-      { format: "pauper", rating: 984 },
-      { format: "standard", rating: 1016 },
+      { format: "pauper", rating: 976 },
+      { format: "standard", rating: 1024 },
     ]);
     const standings = await accounts.pool.query(
       "SELECT format,rating,wins,losses FROM ranked_standings WHERE season_id=2 AND account_id=$1 ORDER BY format",
       [players[1]],
     );
     expect(standings.rows).toEqual([
-      { format: "pauper", rating: 1016, wins: 1, losses: 0 },
-      { format: "standard", rating: 984, wins: 0, losses: 1 },
+      { format: "pauper", rating: 1024, wins: 1, losses: 0 },
+      { format: "standard", rating: 976, wins: 0, losses: 1 },
     ]);
   });
 
@@ -174,6 +174,25 @@ describe("ranked season balance", () => {
       { season_id: 1, tier: "gold" },
       { season_id: 2, tier: "diamond" },
     ]);
+  });
+
+  it("settles the rating step after twenty results counted across seasons", async () => {
+    await accounts.pool.query("INSERT INTO ranked_seasons (id,starts_at,ends_at) VALUES (1,0,1000)");
+    await accounts.pool.query(
+      "INSERT INTO ranked_standings (season_id,account_id,format,region,wins,losses) VALUES (1,$1,'standard','south_america',10,10),(1,$2,'pauper','south_america',10,10)",
+      [players[0], players[1]],
+    );
+
+    await playGame({ format: "standard", winner: 0 });
+
+    const ratings = await accounts.pool.query("SELECT account_id,rating FROM ranked_ratings WHERE format='standard'");
+    expect(ratings.rows).toHaveLength(2);
+    expect(ratings.rows).toEqual(
+      expect.arrayContaining([
+        { account_id: players[0], rating: 1012 },
+        { account_id: players[1], rating: 976 },
+      ]),
+    );
   });
 });
 

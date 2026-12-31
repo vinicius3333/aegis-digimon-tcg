@@ -2,16 +2,21 @@ import { describe, expect, it } from "vitest";
 import { calculateElo } from "#api/ranked/calculateElo";
 import { canPairRankedPlayers } from "#api/ranked/canPairRankedPlayers";
 import { RankedRoundClock } from "#api/ranked/RankedRoundClock";
+import { getRankedKFactor } from "#api/ranked/getRankedKFactor";
 import { getRankedSeason } from "#api/ranked/getRankedSeason";
 
 const entry = { rating: 1000, queuedAt: 0, region: "south_america", format: "standard", slot: "blue", bestOf: 1 };
 
 describe("competitive matchmaking rules", () => {
   it("uses expected results, draws and a nonnegative rating", () => {
-    expect(calculateElo({ rating: 1000, opponentRating: 1000, score: 1 })).toBe(1016);
-    expect(calculateElo({ rating: 1000, opponentRating: 1000, score: 0 })).toBe(984);
-    expect(calculateElo({ rating: 1000, opponentRating: 1000, score: 0.5 })).toBe(1000);
-    expect(calculateElo({ rating: 0, opponentRating: 0, score: 0 })).toBe(0);
+    expect(calculateElo({ rating: 1000, opponentRating: 1000, score: 1, kFactor: 32 })).toBe(1016);
+    expect(calculateElo({ rating: 1000, opponentRating: 1000, score: 0, kFactor: 32 })).toBe(984);
+    expect(calculateElo({ rating: 1000, opponentRating: 1000, score: 0.5, kFactor: 32 })).toBe(1000);
+    expect(calculateElo({ rating: 0, opponentRating: 0, score: 0, kFactor: 32 })).toBe(0);
+  });
+  it("moves new ratings faster than settled ones and leaves the beta season unchanged", () => {
+    expect([0, 19, 20, 500].map((results) => getRankedKFactor({ seasonId: 2, results }))).toEqual([48, 48, 24, 24]);
+    expect([0, 19, 20, 500].map((results) => getRankedKFactor({ seasonId: 1, results }))).toEqual([32, 32, 32, 32]);
   });
   it("expands rating and region as the longer waiter waits, even against a new arrival", () => {
     const second = { ...entry, rating: 1200, region: "europe" };
