@@ -84,6 +84,11 @@ const forms: readonly PrintedForm<Counted>[] = [
         : undefined,
   ],
   [
+    /^digivolution cards? (?:(?:of|under|in|from) (?:any of |all of |each of )?your (?<cards>\{cards\})|your (?<holders>\{cards\}) (?:have|has))$|^your (?<held>\{cards\})'s? digivolution cards$/,
+    ({ cards, holders, held }) =>
+      countField({ cards: cards ?? holders ?? held, isMine: true, unit: "digivolutionCardsOfAllFiltered" }),
+  ],
+  [
     /^(?:digivolution cards? (?:of|under) )?your (?<cards>\{cards\})(?:'s? digivolution cards)? in the breeding area$/,
     ({ cards, all }) => {
       const counted = countField({ cards, isMine: true, unit: "digivolutionCardsOfFiltered" });

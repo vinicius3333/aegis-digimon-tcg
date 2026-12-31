@@ -123,8 +123,7 @@ function countPaid({ action, scaling }: ScaledParams): Action | undefined {
   const { per, filter, countSource: counted } = scaling;
   const move = costMoves[cost.kind];
   const isSame = move !== undefined && (counted === ANY.value || counted === move);
-  const isWhole = per === 1 || cost.kind !== "trash" || !cost.target?.upTo;
-  return isSame && isWhole && covers({ printed: filter, actual: cost.target?.filter })
+  return isSame && covers({ printed: filter, actual: cost.target?.filter })
     ? ({ ...action, scaling: { per, unit: "cards", usePaidCount: true } } as Action)
     : undefined;
 }

@@ -139,6 +139,14 @@ describe("reading plays of this card itself", () => {
       { from: ["hand"], payCost: true, reduceCostBy: 3, cost: { kind: "suspend" } },
     ],
     [
+      "[Hand] [Main] By trashing 1 card in your hand, play this card with the play cost reduced by 3.",
+      { from: ["hand"], payCost: true, reduceCostBy: 3, cost: { kind: "trash", target: { filter: { zone: "hand" } } } },
+    ],
+    [
+      "[On Deletion] By returning 1 card from your trash to the bottom of the deck, play this card without paying the cost.",
+      { from: ["trash"], payCost: false, cost: { kind: "return", target: { filter: { zone: "trash" } } } },
+    ],
+    [
       "[On Deletion] You may play this card from your trash to the breeding area without paying the cost.",
       { from: ["trash"], breeding: true, ...free },
     ],
@@ -323,8 +331,6 @@ describe("refusing plays that miss a fact", () => {
     "[On Play] You may play Digimon cards from your hand without paying the cost.",
     "[On Play] You may play 1 level 3 [Harbor] card from your hand without paying the cost.",
     "[End of Your Turn] You may play this card without paying the cost.",
-    "[Hand] [Main] By trashing 1 card in your hand, play this card with the play cost reduced by 3.",
-    "[On Deletion] By returning 1 card from your trash to the bottom of the deck, play this card without paying the cost.",
     "[On Deletion] You may play 1 [Harbormon] from this Digimon's digivolution cards without paying the cost.",
     "[On Play] Reduce the play cost of the next Digimon you play this turn by 2.",
     "[On Play] Delete 1 of your opponent's Digimon with a play cost of 4 or less. At the end of the turn, delete it.",

@@ -241,3 +241,31 @@ describe("leaving a sentence to its author when its wording is unclear", () => {
     expect(performance.now() - start).toBeLessThan(2000);
   });
 });
+
+describe("reading amounts that depend on what the player chose", () => {
+  const paidCards = { unit: "cards", usePaidCount: true };
+  const costUpToFour = { kind: "trash", target: { filter: { zone: "hand" }, count: 4, upTo: true } };
+  const trashDeck = { kind: "TrashTopDeck", upTo: true };
+
+  it.each([
+    ["Trash up to 3 cards from the top of your deck.", { ...trashDeck, controller: "mine", amount: 3 }],
+    [
+      "You may trash up to 2 cards from the top of your opponent's deck.",
+      { ...trashDeck, controller: "opponent", amount: 2, optional: true },
+    ],
+    [
+      "By trashing up to 4 cards in your hand, for each card trashed by this effect, <Draw 1>.",
+      { ...draw, scaling: { ...paidCards, per: 1 }, cost: costUpToFour },
+    ],
+    [
+      "By trashing up to 4 cards in your hand, for every 2 cards trashed by this effect, <Draw 1>.",
+      { ...draw, scaling: { ...paidCards, per: 2 }, cost: costUpToFour },
+    ],
+    [
+      "<Draw 1> for every 2 digivolution cards under your Digimon.",
+      { ...draw, scaling: { per: 2, unit: "digivolutionCardsOfAllFiltered", filter: { controller: "mine" } } },
+    ],
+  ])("%s", async (sentence, action) => {
+    expect(await readEffects({ effectText: `[On Play] ${sentence}` })).toMatchObject([{ actions: [action] }]);
+  });
+});

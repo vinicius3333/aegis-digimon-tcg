@@ -7,7 +7,6 @@ import { getOfficialValues } from "#api/customCards/suggestion/getOfficialValues
 import { getTemplateKey } from "#api/customCards/suggestion/getTemplateKey";
 import { normalizeClauseText } from "#api/customCards/suggestion/normalizeClauseText";
 import { placeInSection } from "#api/customCards/suggestion/placeInSection";
-import { canPayWithItself } from "#api/customCards/suggestion/printed/canPayWithItself";
 import { payDigiBurst } from "#api/customCards/suggestion/printed/payDigiBurst";
 import { removeDelayLabel } from "#api/customCards/suggestion/printed/removeDelayLabel";
 import { restateCasualWording } from "#api/customCards/suggestion/printed/restateCasualWording";
@@ -63,9 +62,6 @@ export function findAssembledScript({ index, section, text: written }: Params): 
   }
   const cardPlace = getCardPlace({ section, frame });
   if (cardPlace === CardPlace.TRASH.value && stateLostInTrash.test(body)) {
-    return undefined;
-  }
-  if (canPayWithItself({ body, cardPlace })) {
     return undefined;
   }
   const undelayed = removeDelayLabel({ clause, group: frame.group });

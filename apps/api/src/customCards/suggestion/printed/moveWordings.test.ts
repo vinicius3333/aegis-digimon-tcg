@@ -178,7 +178,6 @@ describe("reading how players write card moves", () => {
 
 describe("leaving a card move to its author when its rule is unclear", () => {
   it.each([
-    "You may trash up to 3 cards from the top of your deck.",
     "Place 1 Digimon card from your trash in the battle area.",
     "Place 1 of your opponent's Digimon as the bottom digivolution card of 1 of your Digimon.",
     "Delete that Digimon.",

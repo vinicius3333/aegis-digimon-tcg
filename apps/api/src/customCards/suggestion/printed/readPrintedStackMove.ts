@@ -1,5 +1,6 @@
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import { getPrintedCount } from "#api/customCards/suggestion/printed/getPrintedCount";
+import { getPrintedOwner } from "#api/customCards/suggestion/printed/getPrintedOwner";
 import { isFieldFilter } from "#api/customCards/suggestion/printed/isFieldFilter";
 import { readChosenAction } from "#api/customCards/suggestion/printed/readChosenAction";
 import { type PrintedForm, readFirstMatch } from "#api/customCards/suggestion/printed/readFirstMatch";
@@ -57,6 +58,15 @@ const forms: readonly PrintedForm<Action>[] = [
   [
     /^trash the top (?:(?<count>#) cards|card) of your deck$/,
     ({ count }) => ({ kind: "TrashTopDeck", controller: "mine", amount: getPrintedCount(count) ?? 1 }),
+  ],
+  [
+    /^trash up to (?<count>#) cards from the top of (?<owner>your|your opponent's) deck$/,
+    ({ count, owner }) => {
+      const amount = getPrintedCount(count);
+      return amount
+        ? { kind: "TrashTopDeck", controller: getPrintedOwner(owner?.text), amount, upTo: true }
+        : undefined;
+    },
   ],
   ...stackTrashForms,
 ];
