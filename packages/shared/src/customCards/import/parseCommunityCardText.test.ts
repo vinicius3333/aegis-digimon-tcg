@@ -343,6 +343,22 @@ Security Effect:
     });
   });
 
+  it("reads each divider of a labeled card by the effect under it", () => {
+    const text = [
+      "Lv.4 - Inkblotmon\n[Champion | Virus | Lesser] [Pur.]\nPlay Cost: 5 | 6000 DP",
+      "[On Play] <Draw 1>.\n---\n[When Attacking] <Draw 1>.\n---\n[Security] Gain 1 memory.",
+    ].join("\n");
+    const { facts, unplacedLines } = readCard(text);
+    expect(facts).toMatchObject({
+      playCost: 5,
+      dp: 6000,
+      effectText: "[On Play] <Draw 1>.",
+      inheritedEffectText: "[When Attacking] <Draw 1>.",
+      securityEffectText: "[Security] Gain 1 memory.",
+    });
+    expect(unplacedLines).toEqual([]);
+  });
+
   it("keeps the comments around a labeled card out of the facts", () => {
     const { facts, unplacedLines } = readCard(`My first card\n${LABELED}\n\nWhat do you think?`);
     expect(facts).toEqual(LABELED_FACTS);

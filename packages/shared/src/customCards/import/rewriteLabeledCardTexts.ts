@@ -1,23 +1,19 @@
+import { communityCardColors } from "#shared/customCards/import/communityCardColors";
+
 type HeaderValues = Record<string, string | undefined>;
 
-const emojiByColorLabel: Readonly<Record<string, string>> = {
-  red: "🔴",
-  blu: "🔵",
-  yel: "🟡",
-  gre: "🟢",
-  bla: "⚫",
-  blk: "⚫",
-  pur: "🟣",
-  whi: "⚪",
-};
-const color = `\\[(?:${Object.keys(emojiByColorLabel).join("|")})[a-z]*\\.?\\]`;
+const emojiByColorLabel = new Map([
+  ...communityCardColors.map(([emoji, cardColor]) => [cardColor.slice(0, 3).toLowerCase(), emoji] as const),
+  ["blk", "⚫"],
+]);
+const color = `\\[(?:${[...emojiByColorLabel.keys()].join("|")})[a-z]*\\.?\\]`;
 const colors = `${color}(?:[ ]*/[ ]*${color})*`;
 const cardHeader = new RegExp(
   [
     `^[ ]*Lv\\.?[ ]*(?<level>\\d+)[ ]*[-–—][ ]*(?<name>[^\\n]+)\\n\\s*`,
     `\\[(?<traits>[^\\]\\n]*)\\][ ]*(?<colorLabels>${colors})`,
     `(?:\\s*Play Cost:[ ]*(?<playCost>\\d+)(?:[ ]*\\|[ ]*\\[(?<digivolution>\\[[^\\n]+)\\])?)?`,
-    `(?:\\s*(?<dp>\\d+)[ ]*DP\\b)?`,
+    `(?:[\\s|]*(?<dp>\\d+)[ ]*DP\\b)?`,
   ].join(""),
   "gimu",
 );
@@ -29,6 +25,7 @@ const colorRequirement = new RegExp(`^\\[Digivolve\\] Lv\\.?[ ]*(\\d)[ ]*(${colo
 const wrappedLine = /^[ ]*\[(\[[^\n]*)\][ ]*$/gm;
 const linkDpLine = /^[ ]*\[(\+[ ]*\d+[ ]*DP)\][ ]*$/gim;
 const linkDivider = /^[ ]*-{3,}[ ]*\n\s*(?=\[Link\])/gim;
+const securityDivider = /^[ ]*-{3,}[ ]*(?=\n\s*\[Security\])/gim;
 const inheritedDivider = /^[ ]*-{3,}[ ]*$/gm;
 
 export function rewriteLabeledCardTexts(text: string): string {
@@ -58,6 +55,7 @@ function rewriteBody(text: string): string {
   return rewriteRequirements(text.replaceAll(wrappedLine, "$1"))
     .replaceAll(linkDpLine, "$1\nLink Effect:")
     .replaceAll(linkDivider, "")
+    .replaceAll(securityDivider, "Security Effect:")
     .replaceAll(inheritedDivider, "Inherited Effect:");
 }
 
@@ -74,6 +72,6 @@ function rewriteRequirements(text: string): string {
 
 function getColorEmojis(colorLabels = ""): string {
   return [...colorLabels.matchAll(/\[(\w{3})/g)]
-    .map(([, label = ""]) => emojiByColorLabel[label.toLowerCase()])
+    .map(([, label = ""]) => emojiByColorLabel.get(label.toLowerCase()))
     .join("");
 }
