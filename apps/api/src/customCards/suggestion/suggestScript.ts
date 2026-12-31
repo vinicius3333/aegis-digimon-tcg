@@ -137,7 +137,7 @@ function suggestClause({ index, rules, section, text, labels }: ClauseParams): S
 }
 
 function getMissingCostRange(text: string): ScriptNumberRange | undefined {
-  if (!/^\(?\s*\[(?:(?:dna )?digivol(?:ve|ution)|app fusion)\]/i.test(text) || /:\s*cost\b/i.test(text)) {
+  if (!/^\(?\s*\[(?:(?:dna )?digivol(?:ve|ution)|app fusion)\]/i.test(text) || /[.:]\s*cost\b/i.test(text)) {
     return undefined;
   }
   const requirement = readRequirementLine(addPrintedDigivolutionCost({ text, cost: 0 }));

@@ -47,6 +47,12 @@ const readers: readonly KeywordReader[] = [
     isEffectOnly: true,
     read: readDigisorption,
   },
+  {
+    keyword: /^[＜<]Succession [(«](.+)[)»][＞>]/i,
+    reminder: /^this digimon gains all effects other than <succession> /i,
+    isEffectOnly: true,
+    read: ({ specifier }) => readSuccession(specifier),
+  },
 ];
 
 export function readKeywordLine({ text, isInherited }: Params): ScriptPiece | undefined {
@@ -78,7 +84,7 @@ function createKeywordEffect(keyword: NonNullable<CardEffect["keywords"]>[number
 }
 
 function readDecode({ specifier, raw }: { specifier: string; raw: string }): CardEffect[] | undefined {
-  const filters = listPrintedMaterials({ text: specifier, separatedBy: "alternative" })?.map(getDecodeFilter);
+  const filters = listPrintedMaterials({ text: specifier, separatedBy: "alternative" })?.map(getSourceFilter);
   const [filter, ...orFilters] = filters?.filter((known) => known !== undefined) ?? [];
   if (filter === undefined || orFilters.length + 1 !== filters?.length) {
     return undefined;
@@ -109,11 +115,36 @@ function readDecode({ specifier, raw }: { specifier: string; raw: string }): Car
   ];
 }
 
-function getDecodeFilter(material: PrintedMaterial): Filter | undefined {
-  const { colors, level, references } = material;
+function readSuccession(specifier: string): CardEffect[] | undefined {
+  const [material, ...others] = listPrintedMaterials({ text: specifier, separatedBy: "alternative" }) ?? [];
+  const filter = material && others.length === 0 ? getSourceFilter(material) : undefined;
+  return (
+    filter && [
+      {
+        trigger: "Static",
+        keywordEffect: "Succession",
+        actions: [
+          {
+            kind: "GrantStatic",
+            target: { filter: { isSelfRef: true }, count: 1, isSelf: true },
+            grant: "effects",
+            filter,
+            topmostOnly: true,
+            excludeKeywords: ["Succession"],
+            duration: "permanent",
+          },
+        ],
+      },
+    ]
+  );
+}
+
+function getSourceFilter(material: PrintedMaterial): Filter | undefined {
+  const { colors, level, references, hasPlayCost } = material;
   const named = references && getMaterialReferences({ material, fields: {} });
   const isReadable =
-    hasOnlyMaterialFacts({ material, facts: ["colors", "level", "references"] }) &&
+    hasOnlyMaterialFacts({ material, facts: ["colors", "level", "references", "hasPlayCost"] }) &&
+    hasPlayCost !== false &&
     (level !== undefined || references !== undefined) &&
     (references === undefined || named !== undefined);
   return isReadable
@@ -122,6 +153,7 @@ function getDecodeFilter(material: PrintedMaterial): Filter | undefined {
         kind: ["Digimon"],
         ...(colors && { colors }),
         ...(level && { levelComparison: level }),
+        ...(hasPlayCost && { playCostGte: 0 }),
         ...named,
       }
     : undefined;

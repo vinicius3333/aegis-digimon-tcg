@@ -4,6 +4,7 @@ import { CardColor } from "#shared/schema/enums";
 
 const customKeywordList = { array: { min: 1, max: 4, items: { text: "customKeyword" } } } as const;
 const customTokenList = { array: { min: 1, max: 4, items: { text: "customToken" } } } as const;
+const playCostMin = { number: { min: 0, max: 20 } };
 const flag = { booleans: [true, false] };
 const dpLimit = { number: { min: 1, max: 15000 } };
 const dpChange = { number: { min: -15000, max: 15000 } };
@@ -34,6 +35,7 @@ export const customOnlyScriptGrammar: ScriptGrammar = {
             customKeywords: customKeywordList,
             excludeCustomKeywords: customKeywordList,
             dpAtMost: dpLimit,
+            playCostGte: playCostMin,
             colorCount: colorLimit,
             colorCountMin: colorLimit,
           },
@@ -42,7 +44,15 @@ export const customOnlyScriptGrammar: ScriptGrammar = {
     },
     "DigiXrosMaterial.nameOrTrait": { variants: { "": { keys: { match: { values: ["name"] } } } } },
     DigivolutionRequirement: {
-      variants: { "": { keys: { colors: colorList, minNameStackMatch: { values: ["contains", "exact"] } } } },
+      variants: {
+        "": {
+          keys: {
+            colors: colorList,
+            minNameStackMatch: { values: ["contains", "exact"] },
+            basePlayCostMin: playCostMin,
+          },
+        },
+      },
     },
     "PlayWithoutCostAction.dpCeilingModifier": { variants: { "": { keys: { amount: dpLimit } } } },
     Scaling: { variants: { "": { keys: { bonus: dpChange, floor: fewestCounted } } } },
