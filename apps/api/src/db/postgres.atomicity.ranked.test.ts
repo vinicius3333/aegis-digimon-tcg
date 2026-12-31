@@ -66,6 +66,20 @@ describe("ranked integrity against Postgres", () => {
     expect(await queue.markPlaying(pairId, roomId, at)).toBe(true);
     return { pairId, roomId };
   }
+  it("applies the placement rating step to new players from season two", async () => {
+    const { pairId, roomId } = await startPair(Date.UTC(2027, 0, 2));
+    await accounts.recordMatch({
+      roomId,
+      rankedPairId: pairId,
+      format: "BT10",
+      mode: "ranked",
+      playerAccountIds: [first, second],
+      winnerAccountId: first,
+      reason: "security",
+    });
+    const { rows } = await accounts.pool.query("SELECT rating FROM ranked_ratings ORDER BY rating");
+    expect(rows).toEqual([{ rating: 976 }, { rating: 1024 }]);
+  });
   it("ranks each format of a season on its own leaderboard", async () => {
     const seasons = new RankedSeasonStore(accounts);
     const seasonId = (await seasons.getSeasons())[0]!.id;

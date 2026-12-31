@@ -281,6 +281,21 @@ describe("ranked season screen", () => {
     expect(within(screen.getByRole("table", { name: "Matchups" })).getByText("Greymon")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Match source"), { target: { value: "tournament" } });
   });
+  it.each([
+    { seasonId: 1, cuts: ["0+", "1,000+", "1,200+", "1,400+", "1,600+"] },
+    { seasonId: 2, cuts: ["0+", "1,000+", "1,100+", "1,200+", "1,350+"] },
+  ])("shows the tier cuts of season $seasonId", async ({ seasonId, cuts }) => {
+    mockApi([{ ...season, id: seasonId }]);
+    showScreen();
+    await screen.findAllByText("Player One");
+    fireEvent.click(screen.getByRole("button", { name: /^Rewards$/ }));
+    const track = await screen.findByRole("list", { name: "Season tiers" });
+    expect(
+      within(track)
+        .getAllByText(/\+$/)
+        .map((cut) => cut.textContent),
+    ).toEqual(cuts);
+  });
   it("equips a reward through the authenticated API", async () => {
     const fetcher = mockApi();
     showScreen();

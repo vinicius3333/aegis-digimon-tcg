@@ -17,6 +17,7 @@ import { compiled } from "./EX4-049.js";
 import { setupEngine, settle } from "../../engine/testkit/harness.js";
 import { advance } from "../../engine/testkit/advance.js";
 import { observe } from "../../engine/testkit/observe.js";
+import type { CardSpec } from "#api/engine/scenario/types";
 
 function instance(cardId: string, ownerSeat: Seat): CardInstance {
   return { cardId, instanceId: `${cardId}-${ownerSeat}`, ownerSeat, faceUp: true } as CardInstance;
@@ -117,70 +118,62 @@ describe("EX4-049 CresGarurumon", () => {
     expect(returned).toEqual([[first.topCard!.instanceId, second.topCard!.instanceId]]);
   });
 
-  it("digivolves another Digimon into a level-six-or-lower Greymon without paying", async () => {
-    const selfCard = instance("EX4-049", 0);
-    const self = {
-      permanentId: "self",
-      controllerSeat: 0,
-      topCard: selfCard,
-      stack: [],
-      linked: [],
-      isSuspended: false,
-      inBreeding: false,
-    } as unknown as Permanent;
-    const target = {
-      permanentId: "target",
-      controllerSeat: 0,
-      topCard: instance("BASE", 0),
-      stack: [],
-      linked: [],
-      isSuspended: false,
-      inBreeding: false,
-    } as unknown as Permanent;
-    const handCard = instance("GREYMON", 0);
-    const players = [
-      { battleArea: [self, target], security: [], hand: [handCard], deck: [], trash: [] },
-      { battleArea: [], security: [], hand: [], deck: [], trash: [] },
-    ];
-    const defs = new Map<string, CardDefinition>([
-      ["EX4-049", definition("EX4-049", 12)],
-      ["BASE", definition("BASE", 3)],
-      ["GREYMON", { ...definition("GREYMON", 8), nameEn: "WarGreymon", level: 6 }],
-    ]);
-    const calls: unknown[][] = [];
-    const game = {
-      state: { memory: 0, players, turnSeat: 0 as Seat } as unknown as GameState,
-      player: (seat: Seat) => players[seat] as never,
-      opponentOf: () => 1 as Seat,
-      permanentById: (id: string) => [self, target].find((p) => p.permanentId === id),
-      definitionOf: (c: CardInstance) => defs.get(c.cardId)!,
-    } as unknown as GameAccess;
-    const source: CardSource = {
-      instanceId: selfCard.instanceId,
-      cardId: "EX4-049",
-      ownerSeat: 0 as Seat,
-      definition: defs.get("EX4-049")!,
-      permanent: () => self,
-      isOnBattleArea: () => true,
-      isOwnersTurn: () => true,
-      hasColor: () => true,
-    };
-    const effect = getEffectModule("EX4-049")!.effectsForTiming(EffectTiming.WhenDigivolving, source)[0]!;
-    await effect.resolve({
-      source,
-      trigger: {},
-      game,
-      fx: { digivolveFromInstance: async (...args: unknown[]) => calls.push(args) } as unknown as Primitives,
-      ask: {
-        optional: async () => true,
-        chooseOption: async () => 1,
-        chooseTargets: async () => ["target"],
-        selectCards: async () => [handCard.instanceId],
-        selectPermanents: async () => [],
+  async function digivolveAndChooseGreymonOption(hand: CardSpec[]) {
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [
+            { card: "EX4-046", as: "wereGarurumon" },
+            { card: "EX4-045", as: "metalGreymon" },
+          ],
+          hand: [{ card: "EX4-049", as: "cresGarurumon" }, ...hand],
+          deck: ["BT1-009", "BT1-009", "BT1-009"],
+        },
       },
-    } as unknown as EffectContext);
-    expect(calls[0]?.slice(0, 2)).toEqual(["target", handCard.instanceId]);
-    expect(calls[0]?.[2]).toMatchObject({ payCost: false, ignoreRequirements: true });
+      { autoAcceptOptional: true, autoSelectCards: true, preferOptionIndex: 1 },
+    );
+    s.state.memory = 3;
+    await s.ready();
+    expect(
+      s.engine.applyIntent(0, {
+        type: "digivolve",
+        permanentId: s.perm("wereGarurumon").permanentId,
+        instanceId: s.inst("cresGarurumon").instanceId,
+        alternateRequirementIndex: 0,
+      }),
+    ).toEqual({ ok: true });
+    await settle();
+    expect(s.perm("wereGarurumon").topCard.cardId).toBe("EX4-049");
+    expect(s.state.memory).toBe(0);
+    expect(s.state.pendingDecision).toBeUndefined();
+    return s;
+  }
+
+  it("digivolves another Digimon only into a [Greymon] whose digivolution requirements it meets", async () => {
+    const s = await digivolveAndChooseGreymonOption([
+      { card: "EX4-045", as: "sameLevelGreymon" },
+      { card: "BT19-020", as: "lowerLevelGreymon" },
+      { card: "BT2-065", as: "warGreymon" },
+    ]);
+
+    expect(
+      s.decisions
+        .filter(({ req }) => req.kind === "selectCards")
+        .flatMap(({ req }) => req.options?.candidateInstanceIds ?? []),
+    ).toEqual([s.inst("warGreymon").instanceId]);
+    expect(s.perm("metalGreymon").topCard.cardId).toBe("BT2-065");
+    expect(s.perm("metalGreymon").stack.map(({ cardId }) => cardId)).toEqual(["EX4-045"]);
+    expect(s.state.memory).toBe(0);
+  });
+
+  it("does not digivolve another Digimon into a [Greymon] of its own level", async () => {
+    const s = await digivolveAndChooseGreymonOption([{ card: "EX4-045", as: "sameLevelGreymon" }]);
+
+    expect(s.perm("metalGreymon").topCard.cardId).toBe("EX4-045");
+    expect(s.perm("metalGreymon").stack).toHaveLength(0);
+    expect(s.state.players[0]!.hand.map(({ instanceId }) => instanceId)).toContain(
+      s.inst("sameLevelGreymon").instanceId,
+    );
   });
 
   it("only returns level-five-or-lower opposing Digimon for the inherited Omnimon effect", async () => {

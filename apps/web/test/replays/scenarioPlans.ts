@@ -2,6 +2,7 @@ import fixtureBt24SilphymonDna from "@aegis-api/engine/scenarios/bt24-silphymon-
 import fixturePhasePacingBotRaisingMove from "@aegis-api/engine/scenarios/phase-pacing-bot-raising-move.fixture.js";
 import fixtureKeywordPacingRecoveryMany from "@aegis-api/engine/scenarios/keyword-pacing-recovery-many.fixture.js";
 import fixtureKeywordPacingDrawMany from "@aegis-api/engine/scenarios/keyword-pacing-draw-many.fixture.js";
+import fixtureAttackArtsDigivolveFromTrash from "@aegis-api/engine/scenarios/attack-arts-digivolve-from-trash.fixture.js";
 import { Phase, type GameState, type Intent } from "@aegis/shared";
 import { SCENARIO_PLANS, SKIP, type ScenarioPlan } from "../pacing/scenarios";
 import { REPLAY_RECORDINGS } from "./recordings";
@@ -64,5 +65,21 @@ export const REPLAY_PLANS: readonly ScenarioPlan[] = [
     maxMs: 150000,
     moves: [passBreeding, play("BT1-041")],
     finished: (_state, resolved) => resolved[0] >= 1,
+  },
+  {
+    id: "attack-arts-digivolve-from-trash",
+    fixture: fixtureAttackArtsDigivolveFromTrash,
+    answers: {},
+    maxMs: 150000,
+    moves: [
+      passBreeding,
+      (state) => {
+        const attacker = state.players[0]!.battleArea.find((entry) => entry.topCard.cardId === "EX11-049");
+        return attacker
+          ? { type: "attack", attackerPermanentId: attacker.permanentId, target: { kind: "player" } }
+          : undefined;
+      },
+    ],
+    finished: (_state, resolved) => resolved[0] >= 7,
   },
 ];
