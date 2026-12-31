@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { isFaceUpSecuritySentence } from "@aegis/shared/customCards/isFaceUpSecuritySentence";
+import { printedLocationLabel } from "@aegis/shared/customCards/printedLocationLabel";
 import { getOptionalTriggerPassages } from "@/game/overlay/choice/getOptionalTriggerPassages";
 import { getInspectorMarker } from "@/game/getInspectorMarker";
 import { useCardTranslations } from "@/i18n/useCardTranslations";
@@ -14,6 +14,8 @@ import { customKeywordRegistry } from "@/customCards/builds/customKeywordRegistr
 import { findCardMechanic } from "@/game/findCardMechanic";
 import { keywordRuleHintLink, normalizeKeywordBrackets } from "./keywordReminders";
 import { BadgeHint } from "./piece/BadgeHint";
+
+const LOCATION_LABEL = new RegExp(`^(?:${printedLocationLabel})`, "i");
 
 /** A printed keyword, explained on tap when the Comprehensive Rules define it. */
 type KeywordParams = { keyword: string; inspector: boolean; cardId?: string };
@@ -54,13 +56,13 @@ function KeywordMark({ keyword, inspector, cardId }: KeywordParams) {
   );
 }
 
-type MarkerParams = { marker: string; inspector: boolean; isFaceUpSecurity: boolean };
+type MarkerParams = { marker: string; inspector: boolean; isLocation: boolean };
 
-function TimingMark({ marker, inspector, isFaceUpSecurity }: MarkerParams) {
+function TimingMark({ marker, inspector, isLocation }: MarkerParams) {
   const mark = (
     <mark
       data-kind="timing"
-      data-face-up-security={isFaceUpSecurity || undefined}
+      data-location={isLocation || undefined}
       data-marker={inspector ? (getInspectorMarker({ text: marker }) ?? "reference") : undefined}
     >
       {marker}
@@ -125,8 +127,8 @@ export function EffectText({
   function renderMarkers(value: string) {
     return value.split(/(\[[^\]]+\]|＜[^＞]+＞|<[^<>\r\n]+>|（每回合\d+次）)/g).map((part, index, parts) => {
       if (/^\[/.test(part) || (inspector && /^（每回合\d+次）$/.test(part))) {
-        const isFaceUpSecurity = isFaceUpSecuritySentence(parts.slice(index, index + 3).join(""));
-        return <TimingMark key={index} marker={part} inspector={inspector} isFaceUpSecurity={isFaceUpSecurity} />;
+        const isLocation = LOCATION_LABEL.test(parts.slice(index, index + 3).join(""));
+        return <TimingMark key={index} marker={part} inspector={inspector} isLocation={isLocation} />;
       }
       const label = asciiBrackets ? normalizeKeywordBrackets(part) : part;
       if (/^[＜<].+[＞>]$/.test(part)) {

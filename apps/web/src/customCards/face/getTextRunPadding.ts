@@ -9,7 +9,7 @@ export function getTextRunPadding({ tone, size }: Params): number {
   }
   if (
     tone === CustomCardTextTone.TIMING.value ||
-    tone === CustomCardTextTone.FACE_UP_SECURITY.value ||
+    tone === CustomCardTextTone.LOCATION.value ||
     tone === CustomCardTextTone.USE_LIMIT.value
   ) {
     return size * customCardTagMetrics.paddingShare;

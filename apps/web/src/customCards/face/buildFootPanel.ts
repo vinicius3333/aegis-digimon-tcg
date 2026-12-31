@@ -7,7 +7,7 @@ import { CustomCardFaceCommandKind } from "@/customCards/face/CustomCardFaceComm
 import { customCardFaceMetrics } from "@/customCards/face/customCardFaceMetrics";
 import { customCardFacePalette } from "@/customCards/face/customCardFacePalette";
 import type { CustomCardFaceColors } from "@/customCards/face/CustomCardFaceColors";
-import { customCardFaceUpSecurityTag } from "@/customCards/face/customCardFaceUpSecurityTag";
+import { customCardLocationTag } from "@/customCards/face/customCardLocationTag";
 import { customCardKeywordTag } from "@/customCards/face/customCardKeywordTag";
 import { CustomCardTextBlock } from "@/customCards/face/CustomCardTextBlock";
 import { CustomCardTextTone } from "@/customCards/face/CustomCardTextTone";
@@ -38,7 +38,7 @@ const THEME: CustomCardTextTheme = {
   reminder: "#dbe2ee",
   tags: {
     [CustomCardTextTone.TIMING.value]: { fill: "#f8fbff", text: "#123266" },
-    [CustomCardTextTone.FACE_UP_SECURITY.value]: customCardFaceUpSecurityTag,
+    [CustomCardTextTone.LOCATION.value]: customCardLocationTag,
     [CustomCardTextTone.USE_LIMIT.value]: { fill: "#ffd5df", text: "#741a31" },
     [CustomCardTextTone.KEYWORD.value]: customCardKeywordTag,
   },
