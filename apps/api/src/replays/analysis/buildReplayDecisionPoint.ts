@@ -10,6 +10,7 @@ import { breedingActions, mainActionReady, mainActions, type TrainingAction } fr
 import { trainingObservation } from "#api/bot/training/observation";
 import { teacherActionIndex } from "#api/bot/training/teacher";
 import type { GameEngine } from "#api/engine/GameEngine";
+import { findPermanentInState } from "#api/engine/state/access";
 
 type Params = {
   engine: GameEngine;
@@ -293,7 +294,7 @@ function getEffectChoice({ state, request, intent }: EffectChoiceParams): Decisi
   const visible = new Map((request.options?.visibleCards ?? []).map((card) => [card.instanceId, card.cardId]));
   const cardOption = (id: string): ReplayDecisionOption => ({
     action: ReplayDecisionAction.SELECT_CARD.value,
-    cardId: visible.get(id) ?? findCardId(state, id),
+    cardId: visible.get(id) ?? findPermanentInState(state, id)?.topCard.cardId,
   });
   const response = intent.response;
   const common = {
@@ -393,14 +394,7 @@ function findCardId(state: GameState, id: string | undefined): string | undefine
         return card.cardId;
       }
     }
-    const loose = [
-      ...player.hand,
-      ...player.trash,
-      ...player.security,
-      ...player.deck,
-      ...player.delayZone,
-      ...player.eggDeck,
-    ].find((instance) => instance.instanceId === id);
+    const loose = [...player.hand, ...player.trash, ...player.delayZone].find((instance) => instance.instanceId === id);
     if (loose !== undefined) {
       return loose.cardId;
     }
