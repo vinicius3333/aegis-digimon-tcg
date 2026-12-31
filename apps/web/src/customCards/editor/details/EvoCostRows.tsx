@@ -5,10 +5,11 @@ import { CardColor } from "@aegis/shared/schema/enums";
 import { FieldProblem } from "@/customCards/editor/details/FieldProblem";
 import { getFactsProblem } from "@/customCards/editor/details/getFactsProblem";
 import { getFactsProblemMessage } from "@/customCards/editor/details/getFactsProblemMessage";
+import { groupEvoCostRows, type EvoCostRow } from "@/customCards/editor/details/groupEvoCostRows";
 import { Stepper } from "@/customCards/editor/details/Stepper";
+import { evoCostColors } from "@/customCards/face/evoCostColors";
 import { Icons } from "@/design/icons";
 import { Button, IconButton } from "@/design/primitives";
-import { COLOR_KEYS } from "@/design/theme";
 import { useTranslation } from "@/i18n/useTranslation";
 
 type Props = {
@@ -19,34 +20,46 @@ type Props = {
   onChange: (costs: EvoCost[]) => void;
 };
 
+const ALL_COLORS = "ALL";
+
 export function EvoCostRows({ costs, colors, level, problems, onChange }: Props) {
   const { t } = useTranslation();
 
   function addCost() {
     const atLevel = costs.filter((cost) => cost.level === level);
-    const choices = [...colors, ...(COLOR_KEYS as readonly CardColor[])];
+    const choices = [...colors, ...evoCostColors];
     const color = choices.find((choice) => !atLevel.some((cost) => cost.color === choice)) ?? CardColor.Red;
     const memoryCost = atLevel.at(-1)?.memoryCost ?? 2;
     onChange([...costs, { color, level, memoryCost }]);
   }
 
-  function changeCost(index: number, change: Partial<EvoCost>) {
-    onChange(costs.map((cost, position) => (position === index ? { ...cost, ...change } : cost)));
+  function replaceRow(row: EvoCostRow, change: Partial<Omit<EvoCostRow, "start">>) {
+    const { colors: nextColors, level: nextLevel, memoryCost } = { ...row, ...change };
+    onChange([
+      ...costs.slice(0, row.start),
+      ...nextColors.map((color) => ({ color, level: nextLevel, memoryCost })),
+      ...costs.slice(row.start + row.colors.length),
+    ]);
   }
 
   return (
     <div className="cc-evo-costs">
-      {costs.map((cost, index) => (
-        <fieldset key={index}>
-          <legend className="aegis-sr-only">{t("customCards.editor.evo.row", { number: index + 1 })}</legend>
+      {groupEvoCostRows(costs).map((row, position) => (
+        <fieldset key={position}>
+          <legend className="aegis-sr-only">{t("customCards.editor.evo.row", { number: position + 1 })}</legend>
           <label className="aegis-field">
             <span className="aegis-field__label">{t("customCards.editor.evo.from")}</span>
             <select
               className="aegis-field__control"
-              value={cost.color}
-              onChange={(event) => changeCost(index, { color: event.target.value as CardColor })}
+              value={row.colors.length > 1 ? ALL_COLORS : row.colors[0]}
+              onChange={(event) =>
+                replaceRow(row, {
+                  colors: event.target.value === ALL_COLORS ? evoCostColors : [event.target.value as CardColor],
+                })
+              }
             >
-              {COLOR_KEYS.map((color) => (
+              <option value={ALL_COLORS}>{t("customCards.editor.evo.allColors")}</option>
+              {evoCostColors.map((color) => (
                 <option key={color} value={color}>
                   {t(`game.color.${color}`)}
                 </option>
@@ -55,27 +68,32 @@ export function EvoCostRows({ costs, colors, level, problems, onChange }: Props)
           </label>
           <Stepper
             label={t("customCards.editor.details.level")}
-            value={cost.level}
+            value={row.level}
             min={customCardLimits.evoLevelMin}
             max={customCardLimits.evoLevelMax}
-            onChange={(nextLevel) => changeCost(index, { level: nextLevel })}
+            onChange={(nextLevel) => replaceRow(row, { level: nextLevel })}
           />
           <Stepper
             label={t("customCards.editor.evo.cost")}
-            value={cost.memoryCost}
+            value={row.memoryCost}
             min={0}
             max={customCardLimits.evoMemoryCostMax}
-            onChange={(memoryCost) => changeCost(index, { memoryCost })}
+            onChange={(memoryCost) => replaceRow(row, { memoryCost })}
           />
           <IconButton
             variant="ghost"
-            label={t("customCards.editor.evo.remove", { number: index + 1 })}
-            onClick={() => onChange(costs.filter((_, position) => position !== index))}
+            label={t("customCards.editor.evo.remove", { number: position + 1 })}
+            onClick={() => replaceRow(row, { colors: [] })}
           >
             <Icons.X size={18} />
           </IconButton>
           <FieldProblem
-            message={getFactsProblemMessage({ problem: getFactsProblem({ problems, field: "evoCosts", index }), t })}
+            message={getFactsProblemMessage({
+              problem: row.colors
+                .map((_, offset) => getFactsProblem({ problems, field: "evoCosts", index: row.start + offset }))
+                .find((problem) => problem !== undefined),
+              t,
+            })}
           />
         </fieldset>
       ))}

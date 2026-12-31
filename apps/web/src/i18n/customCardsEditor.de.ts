@@ -123,6 +123,10 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.evo.add": "Digitationskosten hinzufügen",
   "customCards.editor.details.optionSide": "Options-Seite",
   "customCards.editor.details.isDual": "Dual-Karte: Options-Seite hinzufügen",
+  "customCards.editor.evo.allColors": "Alle Farben",
+  "customCards.editor.evo.grade": "Von Appmon-Grad",
+  "customCards.editor.evo.addGrade": "Kosten nach Appmon-Grad hinzufügen (jede Farbe)",
+  "customCards.editor.evo.removeGrade": "Kosten nach Appmon-Grad entfernen",
   "customCards.editor.details.isDualHint":
     "Spieler verwenden diese Karte als Option oder digitieren zu ihr. Sie können sie nicht als Digimon ausspielen.",
   "customCards.editor.details.optionName": "Options-Name",

@@ -188,7 +188,7 @@ export function layoutCustomCardFace({
     ...buildFootPanel({ sections: footSections, fit, palette, top: footTop, height: footHeight }),
     ...buildFaceFrame(palette),
     ...buildEvoCostCommands({
-      evoCosts: facts.evoCosts,
+      facts,
       top: customCardFaceMetrics.costPlateHeight + EVO_COST_GAP,
       bottom: artBottom,
     }),

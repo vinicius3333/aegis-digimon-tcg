@@ -14,6 +14,7 @@ import { EditableCard } from "@/customCards/editor/details/EditableCard";
 import { EvoCostRows } from "@/customCards/editor/details/EvoCostRows";
 import { getFactsProblem } from "@/customCards/editor/details/getFactsProblem";
 import { getFactsProblemMessage } from "@/customCards/editor/details/getFactsProblemMessage";
+import { GradeEvoCostRow } from "@/customCards/editor/details/GradeEvoCostRow";
 import { LinkFields } from "@/customCards/editor/details/LinkFields";
 import { listOfficialTraits } from "@/customCards/editor/details/listOfficialTraits";
 import { OptionSideFields } from "@/customCards/editor/details/OptionSideFields";
@@ -269,8 +270,8 @@ export function DetailsStep({
               <Icons.ArrowUp size={18} />
               {t("customCards.editor.evo.title")}
               <small>
-                {groupEvoCosts(facts.evoCosts)
-                  .map((group) => `Lv.${group.level}`)
+                {groupEvoCosts(facts)
+                  .map((group) => group.label)
                   .join(" · ")}
               </small>
               <Icons.ChevronDown size={18} />
@@ -284,6 +285,7 @@ export function DetailsStep({
                 onChange={(evoCosts) => onChange({ evoCosts })}
               />
             </div>
+              <GradeEvoCostRow cost={facts.gradeEvoCost} onChange={(gradeEvoCost) => onChange({ gradeEvoCost })} />
           </details>
         ) : null}
         <details ref={traitsRef}>

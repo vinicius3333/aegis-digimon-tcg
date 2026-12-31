@@ -117,6 +117,10 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.evo.add": "진화 코스트 추가",
   "customCards.editor.details.optionSide": "옵션 면",
   "customCards.editor.details.isDual": "듀얼 카드: 옵션 면 추가",
+  "customCards.editor.evo.allColors": "모든 색상",
+  "customCards.editor.evo.grade": "진화 전 어플몬 그레이드",
+  "customCards.editor.evo.addGrade": "어플몬 그레이드 진화 코스트 추가 (모든 색상)",
+  "customCards.editor.evo.removeGrade": "어플몬 그레이드 진화 코스트 제거",
   "customCards.editor.details.isDualHint":
     "플레이어는 이 카드를 옵션으로 사용하거나 이 카드로 진화합니다. 디지몬으로 등장시킬 수는 없습니다.",
   "customCards.editor.details.optionName": "옵션 이름",

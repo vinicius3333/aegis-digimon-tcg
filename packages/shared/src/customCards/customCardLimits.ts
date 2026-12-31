@@ -47,7 +47,7 @@ export const customCardLimits = {
   linkDpMax: 10_000,
   dpMax: 20_000,
   dpStep: 1000,
-  evoCostsMax: 7,
+  evoCostsMax: 42,
   evoLevelMin: 2,
   evoLevelMax: 7,
   evoMemoryCostMax: 20,

@@ -119,6 +119,10 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.evo.add": "Tambah Digivolution cost",
   "customCards.editor.details.optionSide": "Sisi Option",
   "customCards.editor.details.isDual": "Kartu Dual: tambahkan sisi Option",
+  "customCards.editor.evo.allColors": "Semua warna",
+  "customCards.editor.evo.grade": "Dari grade Appmon",
+  "customCards.editor.evo.addGrade": "Tambah cost grade Appmon (warna apa pun)",
+  "customCards.editor.evo.removeGrade": "Hapus cost grade Appmon",
   "customCards.editor.details.isDualHint":
     "Pemain menggunakan kartu ini sebagai Option atau melakukan digivolve ke kartu ini. Pemain tidak dapat memainkannya sebagai Digimon.",
   "customCards.editor.details.optionName": "Nama Option",

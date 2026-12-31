@@ -1,11 +1,13 @@
 import { parseLinkCategories } from "#shared/cards/parseLinkCategories";
 import type { EvoCost } from "#shared/cards/types";
+import { AppmonGrade } from "#shared/customCards/AppmonGrade";
 import type { CustomCardFacts } from "#shared/customCards/CustomCardFacts";
 import type { CustomCardFactsProblem } from "#shared/customCards/CustomCardFactsProblem";
 import { CustomCardFactsProblemCode } from "#shared/customCards/CustomCardFactsProblemCode";
 import { customCardFieldsByKind } from "#shared/customCards/customCardFieldsByKind";
 import { customCardLimits } from "#shared/customCards/customCardLimits";
 import { customTokenForbiddenFields } from "#shared/customCards/customTokenForbiddenFields";
+import type { GradeEvoCost } from "#shared/customCards/GradeEvoCost";
 import { PackRarity } from "#shared/packOpening/PackRarity";
 import { CardColor, CardKind } from "#shared/schema/enums";
 
@@ -33,6 +35,7 @@ const factFields: readonly (keyof CustomCardFacts)[] = [
   "level",
   "playCost",
   "dp",
+  "gradeEvoCost",
   "overflowMemory",
   "evoCosts",
   "form",
@@ -54,6 +57,8 @@ const factFields: readonly (keyof CustomCardFacts)[] = [
 const optionFields = ["optionName", "optionEffectText", "optionColors"] as const;
 const linkFields = ["linkDp", "linkRequirementText", "linkEffectText"] as const;
 const printedCosts = /\bCost\s+\d+/gi;
+const gradeEvoCostFields: readonly (keyof GradeEvoCost)[] = ["grade", "memoryCost"];
+const grades = Object.values(AppmonGrade).map((entry) => entry.value);
 const lastPrintedCost = /:\s*Cost\s+\d{1,2}$/i;
 const evoCostFields: readonly (keyof EvoCost)[] = ["color", "level", "memoryCost"];
 const printedColors = Object.values(CardColor).filter((color) => color !== CardColor.None);
@@ -115,8 +120,9 @@ export function parseCustomCardFacts(input: unknown): Result {
     step: customCardLimits.dpStep,
   });
   const evoCosts = readEvoCosts({ value: input.evoCosts, path: ["evoCosts"], problems });
-  if (kind === CardKind.Digimon && isAbsent(input.level) && evoCosts.length > 0) {
-    problems.push({ path: ["evoCosts"], code: CustomCardFactsProblemCode.NOT_APPLICABLE.value });
+  const gradeEvoCost = readGradeEvoCost({ value: input.gradeEvoCost, path: ["gradeEvoCost"], problems });
+  if (kind === CardKind.Digimon && isAbsent(input.level)) {
+    reportFilledFields({ record: input, fields: ["evoCosts", "gradeEvoCost"], problems });
   }
   const traitMaxLength = customCardLimits.traitMaxLength;
   const form = readText({ value: input.form, path: ["form"], problems, maxLength: traitMaxLength });
@@ -217,6 +223,7 @@ export function parseCustomCardFacts(input: unknown): Result {
       colors,
       ...(level !== undefined && { level }),
       ...(playCost !== undefined && { playCost }),
+      ...(gradeEvoCost && { gradeEvoCost }),
       ...(dp !== undefined && { dp }),
       ...(overflowMemory !== undefined && { overflowMemory }),
       evoCosts,
@@ -480,6 +487,29 @@ function readEvoCosts({ value, path, problems }: FieldParams): EvoCost[] {
       problems.push({ path: itemPath, code: CustomCardFactsProblemCode.DUPLICATE.value });
     }
     costs.push({ color, level, memoryCost });
+
+function readGradeEvoCost({ value, path, problems }: FieldParams): GradeEvoCost | undefined {
+  if (isAbsent(value)) {
+    return undefined;
+  }
+  if (!isRecord(value)) {
+    problems.push({ path, code: CustomCardFactsProblemCode.INVALID_TYPE.value });
+    return undefined;
+  }
+  reportUnknownFields({ record: value, fields: gradeEvoCostFields, path, problems });
+  if (isAbsent(value.grade)) {
+    problems.push({ path: [...path, "grade"], code: CustomCardFactsProblemCode.REQUIRED.value });
+  }
+  const grade = readChoice({ value: value.grade, path: [...path, "grade"], problems, choices: grades });
+  const memoryCost = readRequiredNumber({
+    value: value.memoryCost,
+    path: [...path, "memoryCost"],
+    problems,
+    min: 0,
+    max: customCardLimits.evoMemoryCostMax,
+  });
+  return grade === undefined || memoryCost === undefined ? undefined : { grade, memoryCost };
+}
   }
   return costs;
 }

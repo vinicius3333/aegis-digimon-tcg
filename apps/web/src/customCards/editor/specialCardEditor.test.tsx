@@ -86,7 +86,10 @@ describe("special card types in the card editor", () => {
   });
 
   it("removes the level and the digivolution costs, and gives a level back", async () => {
-    const save = await openWithFacts({ evoCosts: EVO_COSTS });
+    const save = await openWithFacts({
+      evoCosts: EVO_COSTS,
+      gradeEvoCost: { grade: "Ult.", memoryCost: 4 },
+    });
     fireEvent.click(getSwitch(NO_LEVEL));
     expect(screen.queryByRole("textbox", { name: "Level" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Digivolution costs" })).toBeNull();
@@ -102,6 +105,46 @@ describe("special card types in the card editor", () => {
     expect(isOn(NO_LEVEL)).toBe(true);
     expect(await save()).not.toHaveProperty("level");
   });
+  it("sets one digivolution cost for all colors next to another cost", async () => {
+    const save = await openWithFacts({ level: 5, evoCosts: EVO_COSTS });
+    clickButton("Add a digivolution cost");
+    fireEvent.change(screen.getAllByLabelText("From color")[1]!, { target: { value: "ALL" } });
+    expect(screen.getAllByLabelText("From color")).toHaveLength(2);
+    const row = within(screen.getByRole("group", { name: "Digivolution cost 2" }));
+    fireEvent.change(row.getByLabelText("Level"), { target: { value: "3" } });
+    fireEvent.change(row.getByLabelText("Memory cost"), { target: { value: "5" } });
+    const colors = ["Red", "Blue", "Yellow", "Green", "Black", "Purple", "White"];
+    const allColors = colors.map((color) => ({ color, level: 3, memoryCost: 5 }));
+    expect((await save()).evoCosts).toEqual([...EVO_COSTS, ...allColors]);
+  });
+
+  it("goes back from all colors to one, and removes the whole row", async () => {
+    const save = await openWithFacts({
+      level: 5,
+      evoCosts: ["Red", "Blue", "Yellow", "Green", "Black", "Purple", "White"].map((color) => ({
+        color: color as CardColor,
+        level: 4,
+        memoryCost: 3,
+      })),
+    });
+    fireEvent.change(screen.getByLabelText("From color"), { target: { value: CardColor.Green } });
+    clickButton("Add a digivolution cost");
+    fireEvent.change(screen.getAllByLabelText("From color")[1]!, { target: { value: "ALL" } });
+    clickButton("Remove digivolution cost 1");
+    clickButton("Remove digivolution cost 1");
+    clickButton("Add a digivolution cost");
+    expect((await save()).evoCosts).toHaveLength(1);
+  });
+
+  it("adds a digivolution cost by Appmon grade and removes it", async () => {
+    const save = await openWithFacts({ level: 6 });
+    clickButton("Add an Appmon grade cost (any color)");
+    fireEvent.change(screen.getByRole("combobox", { name: "From Appmon grade" }), { target: { value: "Ult." } });
+    expect((await save()).gradeEvoCost).toEqual({ grade: "Ult.", memoryCost: 2 });
+    clickButton("Remove the Appmon grade cost");
+    expect(screen.queryByRole("combobox", { name: "From Appmon grade" })).toBeNull();
+  });
+
 
   it("gives a level to a Tamer that becomes a Digimon", async () => {
     const save = await openWithFacts({ kind: CardKind.Tamer, level: undefined, dp: undefined });
@@ -109,6 +152,7 @@ describe("special card types in the card editor", () => {
     clickButton("Digimon");
     expect(isOn(NO_LEVEL)).toBe(false);
     expect((await save()).level).toBe(3);
+    expect(facts).not.toHaveProperty("gradeEvoCost");
   });
 
   it("saves a second form and asks for the first one", async () => {

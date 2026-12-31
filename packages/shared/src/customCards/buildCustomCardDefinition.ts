@@ -16,6 +16,7 @@ export function buildCustomCardDefinition({ facts, identity }: Params): CustomCa
     kind,
     form,
     secondForm,
+    gradeEvoCost,
     playCost = -1,
     dp = 0,
     optionName,
@@ -38,6 +39,9 @@ export function buildCustomCardDefinition({ facts, identity }: Params): CustomCa
     dp,
     ...(printedFacts.overflowMemory !== undefined && { isAce: true }),
     ...(form !== undefined && { forms: secondForm === undefined ? [form] : [form, secondForm] }),
+    ...(gradeEvoCost !== undefined && {
+      gradeDigivolution: { traits: [gradeEvoCost.grade], cost: gradeEvoCost.memoryCost, isAlternate: false },
+    }),
     ...(optionName !== undefined && {
       isDualCard: true,
       dualEffect: optionName,

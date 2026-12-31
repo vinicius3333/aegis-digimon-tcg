@@ -114,6 +114,10 @@ export const customCardsEditorEn = {
   "customCards.editor.evo.add": "Add a digivolution cost",
   "customCards.editor.details.optionSide": "Option side",
   "customCards.editor.details.isDual": "Dual Card: add an Option side",
+  "customCards.editor.evo.allColors": "All colors",
+  "customCards.editor.evo.grade": "From Appmon grade",
+  "customCards.editor.evo.addGrade": "Add an Appmon grade cost (any color)",
+  "customCards.editor.evo.removeGrade": "Remove the Appmon grade cost",
   "customCards.editor.details.isDualHint":
     "Players use this card as an Option or digivolve into it. They cannot play it as a Digimon.",
   "customCards.editor.details.optionName": "Option name",

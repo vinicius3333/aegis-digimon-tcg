@@ -76,7 +76,7 @@ export function layoutTemplateCardFace({
   const shape = getCustomCardTemplateShape(facts);
   const colors = getCustomCardFrameColors(facts.colors);
   const optionColors = getCustomCardFrameColors(facts.optionColors ?? []);
-  const groups = groupEvoCosts(facts.evoCosts);
+  const groups = groupEvoCosts(facts);
   const minTop = evoTop + getEvoCostsMinHeight(groups.length) + customCardEvoRingMetrics.effectGap;
   const effect = layoutTemplateEffect({ facts, shape, colors, minTop, measure });
   const name = layoutTemplateNameBand({ facts, displayId, shape, colors, measure });

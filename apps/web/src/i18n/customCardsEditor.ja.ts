@@ -117,6 +117,10 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.evo.add": "進化コストを追加",
   "customCards.editor.details.optionSide": "オプション面",
   "customCards.editor.details.isDual": "デュアルカード: オプション面を追加",
+  "customCards.editor.evo.allColors": "すべての色",
+  "customCards.editor.evo.grade": "進化元のアプモングレード",
+  "customCards.editor.evo.addGrade": "アプモングレードの進化コストを追加（色不問）",
+  "customCards.editor.evo.removeGrade": "アプモングレードの進化コストを削除",
   "customCards.editor.details.isDualHint":
     "プレイヤーはこのカードをオプションとして使用するか、このカードに進化します。デジモンとして登場させることはできません。",
   "customCards.editor.details.optionName": "オプション名",

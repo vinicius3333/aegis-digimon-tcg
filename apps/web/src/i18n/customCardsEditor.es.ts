@@ -119,6 +119,10 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.evo.add": "Añadir costo de digievolución",
   "customCards.editor.details.optionSide": "Lado Option",
   "customCards.editor.details.isDual": "Carta Dual: añadir un lado Option",
+  "customCards.editor.evo.allColors": "Todos los colores",
+  "customCards.editor.evo.grade": "Desde grado Appmon",
+  "customCards.editor.evo.addGrade": "Añadir costo por grado Appmon (cualquier color)",
+  "customCards.editor.evo.removeGrade": "Quitar costo por grado Appmon",
   "customCards.editor.details.isDualHint":
     "Los jugadores usan esta carta como Option o digievolucionan a ella. No pueden jugarla como Digimon.",
   "customCards.editor.details.optionName": "Nombre de la Option",
