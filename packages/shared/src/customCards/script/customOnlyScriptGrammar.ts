@@ -93,6 +93,7 @@ export const customOnlyScriptGrammar: ScriptGrammar = {
         DynamicDigivolutionNames: { keys: { levelMax: { number: { min: 1, max: 7 } } } },
         "GrantStatic/color": { keys: { tokens: colorList } },
         MinDpFloor: { keys: { floor: dpLimit } },
+        ModifyDP: { keys: { duration: { values: ["forTheAttack"] } } },
         PayMemoryUpTo: { keys: { amount: dpLimit } },
         RepeatPerCount: { keys: { times: { number: { min: 1, max: 15 } } }, needs: [["action", "times"]] },
         WaiveColorRequirement: { keys: { color: { values: lowerCaseColors } } },
