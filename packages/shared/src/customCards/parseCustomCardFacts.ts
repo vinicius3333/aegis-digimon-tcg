@@ -77,10 +77,7 @@ export function parseCustomCardFacts(input: unknown): Result {
     problems,
     maxLength: customCardLimits.creatorNameMaxLength,
   });
-  const kind = readChoice({ value: input.kind, path: ["kind"], problems, choices: Object.values(CardKind) });
-  if (isAbsent(input.kind)) {
-    problems.push({ path: ["kind"], code: CustomCardFactsProblemCode.REQUIRED.value });
-  }
+  const kind = readRequiredChoice({ value: input.kind, path: ["kind"], problems, choices: Object.values(CardKind) });
   const colors = readColors({ value: input.colors, path: ["colors"], problems, maxItems: customCardLimits.colorsMax });
   const isToken = readFlag({ value: input.isToken, path: ["isToken"], problems });
   if (isToken) {
@@ -408,7 +405,7 @@ function readColors({ value, path, problems, maxItems }: ListParams): CardColor[
   }
   const colors: CardColor[] = [];
   for (const [index, item] of readList({ value, path, problems, maxItems }).entries()) {
-    const color = readRequiredColor({ value: item, path: [...path, index], problems });
+    const color = readRequiredChoice({ value: item, path: [...path, index], problems, choices: printedColors });
     if (color === undefined) {
       continue;
     }
@@ -420,11 +417,11 @@ function readColors({ value, path, problems, maxItems }: ListParams): CardColor[
   return colors;
 }
 
-function readRequiredColor({ value, path, problems }: FieldParams): CardColor | undefined {
-  if (isAbsent(value)) {
-    problems.push({ path, code: CustomCardFactsProblemCode.REQUIRED.value });
+function readRequiredChoice<Choice extends string>(params: ChoiceParams<Choice>): Choice | undefined {
+  if (isAbsent(params.value)) {
+    params.problems.push({ path: params.path, code: CustomCardFactsProblemCode.REQUIRED.value });
   }
-  return readChoice({ value, path, problems, choices: printedColors });
+  return readChoice(params);
 }
 
 function readRequiredNumber({ value, path, problems, ...range }: NumberParams): number | undefined {
@@ -462,7 +459,12 @@ function readEvoCosts({ value, path, problems }: FieldParams): EvoCost[] {
       continue;
     }
     reportUnknownFields({ record: item, fields: evoCostFields, path: itemPath, problems });
-    const color = readRequiredColor({ value: item.color, path: [...itemPath, "color"], problems });
+    const color = readRequiredChoice({
+      value: item.color,
+      path: [...itemPath, "color"],
+      problems,
+      choices: printedColors,
+    });
     const level = readRequiredNumber({
       value: item.level,
       path: [...itemPath, "level"],
@@ -497,10 +499,7 @@ function readGradeEvoCost({ value, path, problems }: FieldParams): GradeEvoCost 
     return undefined;
   }
   reportUnknownFields({ record: value, fields: gradeEvoCostFields, path, problems });
-  if (isAbsent(value.grade)) {
-    problems.push({ path: [...path, "grade"], code: CustomCardFactsProblemCode.REQUIRED.value });
-  }
-  const grade = readChoice({ value: value.grade, path: [...path, "grade"], problems, choices: grades });
+  const grade = readRequiredChoice({ value: value.grade, path: [...path, "grade"], problems, choices: grades });
   const memoryCost = readRequiredNumber({
     value: value.memoryCost,
     path: [...path, "memoryCost"],
