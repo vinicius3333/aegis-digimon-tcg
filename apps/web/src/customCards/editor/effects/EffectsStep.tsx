@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import type { PrintedOnlyClause } from "@aegis/shared/customCards/PrintedOnlyClause";
 import type { CustomCardFactsProblem } from "@aegis/shared/customCards/CustomCardFactsProblem";
@@ -142,7 +142,7 @@ export function EffectsStep({
   const [isCopying, setIsCopying] = useState(false);
   const [openCardId, setOpenCardId] = useState<string>();
   const [sentenceChange, setSentenceChange] = useState<SentenceChange>();
-  const { suggestion, status: suggestionStatus, canUseAi, readWithAi, retry } = usedSuggestion;
+  const { suggestion, status: suggestionStatus, retry } = usedSuggestion;
   const hasTextProblem = problems.some(({ path }) => String(path[0]).endsWith("Text"));
   const isTextOpen = isEditingText || hasTextProblem;
   const { validation } = script;
@@ -168,10 +168,6 @@ export function EffectsStep({
     rows.map((row, index) => ({ id: `cc-sentence-${section}-${index}`, row })),
   );
   const allRows = sentences.map(({ row }) => row);
-  const isReadingWithAi =
-    canUseAi && !isStale && !isTextOpen && !isInvalid && !script.isKeptManual && allRows.some(canWriteAsJson);
-  useEffect(() => (isReadingWithAi ? readWithAi(facts) : undefined), [isReadingWithAi, readWithAi]);
-
   function getOtherPrintedClauses(target: SentenceRow) {
     return allRows.flatMap((row) => {
       if (!row.isPrintedOnly || row === target) {
@@ -637,7 +633,6 @@ export function EffectsStep({
                           : undefined
                       }
                       isStale={isStale}
-                      isReadingWithAi={isReadingWithAi && canWriteAsJson(row)}
                       isKeptManual={script.isKeptManual}
                       onOpenCard={setOpenCardId}
                       onEditSentence={() => setSentenceTarget({ section, edit: getSentencePosition({ rows, index }) })}

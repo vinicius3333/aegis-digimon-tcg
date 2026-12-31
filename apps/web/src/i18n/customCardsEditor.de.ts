@@ -245,8 +245,6 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.exact": "Verstanden",
   "customCards.editor.clause.adapted": "Verstanden, mit Ihren Zahlen oder Namen",
   "customCards.editor.clause.combined": "Verstanden, aus offiziellen Karten kombiniert",
-  "customCards.editor.clause.ai": "Von KI gelesen: Prüfen Sie jedes Detail",
-  "customCards.editor.clause.aiReading": "Aegis versucht, den Satz mit KI zu lesen …",
   "customCards.editor.clause.none": "Nicht verstanden",
   "customCards.editor.clause.built": "Sie haben diesen Effekt gebaut",
   "customCards.editor.clause.builtShort": "Von Ihnen gebaut",

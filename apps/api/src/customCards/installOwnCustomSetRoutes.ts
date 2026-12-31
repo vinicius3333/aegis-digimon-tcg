@@ -20,7 +20,6 @@ import { isCustomImageHash } from "@aegis/shared/customCards/isCustomImageHash";
 import { isCustomSetCode } from "@aegis/shared/customCards/isCustomSetCode";
 import { customScriptLimits } from "@aegis/shared/customCards/script/customScriptLimits";
 import type { AccountStore } from "#api/accounts/AccountStore";
-import { createAiReader } from "#api/customCards/aiReading/createAiReader";
 import { copyCustomSet } from "#api/customCards/copyCustomSet";
 import type { CustomCardRouter } from "#api/customCards/createCustomCardRouter";
 import { CustomBuildStore } from "#api/customCards/CustomBuildStore";
@@ -159,14 +158,11 @@ export function installOwnCustomSetRoutes({ router, accounts }: Params): void {
         return suggestScript({ index: await getSuggestionIndex(), request, rules: { isKeywordBody: true } });
       }
       const cards = await readCustomSetCards({ database: accounts.pool, setId });
-      const readWithAi = createAiReader({ accounts, accountId: viewer.id, mayAsk: request.useAi === true });
-      const suggestion = await suggestScript({
+      return suggestScript({
         index: await getSuggestionIndex(),
         request,
         rules: getCustomScriptRules({ keywords, cards }),
-        readWithAi,
       });
-      return { ...suggestion, canUseAi: readWithAi !== undefined && !request.useAi };
     },
   });
   installAccountRoute({
@@ -391,10 +387,7 @@ function parseScript(value: unknown): string | null {
 
 function parseSuggestScript(body: unknown): SuggestCustomScriptRequest {
   const fields = parseCustomRequestBody(body);
-  const request: SuggestCustomScriptRequest = {
-    ...(fields.isKeywordBody === true && { isKeywordBody: true }),
-    ...(fields.useAi === true && { useAi: true }),
-  };
+  const request: SuggestCustomScriptRequest = fields.isKeywordBody === true ? { isKeywordBody: true } : {};
   for (const { textKey } of Object.values(CustomTextSection)) {
     const value = fields[textKey];
     if (value !== undefined) {

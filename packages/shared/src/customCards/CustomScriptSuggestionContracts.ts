@@ -9,7 +9,7 @@ export type CustomScriptTexts = Pick<
   "effectText" | "inheritedEffectText" | "securityEffectText" | "optionEffectText" | "linkEffectText"
 >;
 
-export type SuggestCustomScriptRequest = CustomScriptTexts & { isKeywordBody?: boolean; useAi?: boolean };
+export type SuggestCustomScriptRequest = CustomScriptTexts & { isKeywordBody?: boolean };
 
 export interface SimilarOfficialClause {
   text: string;
@@ -32,5 +32,4 @@ export interface CustomScriptSuggestion {
   script: string | null;
   clauses: SuggestedClause[];
   isComplete: boolean;
-  canUseAi?: boolean;
 }

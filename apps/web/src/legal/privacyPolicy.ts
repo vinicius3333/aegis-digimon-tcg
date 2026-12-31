@@ -1,7 +1,7 @@
 import type { Locale } from "../i18n/locales";
 
 export const PRIVACY_CONTACT = "support@aegis-digi.online";
-export const PRIVACY_UPDATED = "2026-12-31";
+export const PRIVACY_UPDATED = "2026-12-30";
 
 export interface PrivacySection {
   id: string;
@@ -55,14 +55,6 @@ const en: PrivacyPolicy = {
         "When you upload a profile picture, our server sends the image to OpenAI's moderation service to check it for sexual or graphic violent content. Only the image is sent: no name, email, or account ID.",
         "If OpenAI cannot answer, our own server checks the picture instead. If no check works, the upload is refused and your previous picture stays.",
         "A refused picture is not stored. We keep only pictures that pass the check.",
-      ],
-    },
-    {
-      id: "custom-cards",
-      heading: "Custom card sentences",
-      paragraphs: [
-        "When you make a custom card and Aegis does not understand one of its sentences, our server sends that sentence to Claude, an AI service from Anthropic, to turn it into a card effect. Only the sentence and the part of the card it is printed on are sent: no name, email, or account ID.",
-        "We keep the sentence's result without your name, so the same sentence is not sent twice. We also count how many sentences you send each day, to limit use.",
       ],
     },
     {
@@ -146,14 +138,6 @@ const ptBR: PrivacyPolicy = {
       ],
     },
     {
-      id: "custom-cards",
-      heading: "Frases de cartas personalizadas",
-      paragraphs: [
-        "Quando você cria uma carta personalizada e o Aegis não entende uma das frases, nosso servidor envia essa frase ao Claude, um serviço de IA da Anthropic, para transformá-la em um efeito de carta. Só a frase e a parte da carta em que ela está impressa são enviadas: sem nome, e-mail ou ID da conta.",
-        "Guardamos o resultado da frase sem o seu nome, para não enviar a mesma frase duas vezes. Também contamos quantas frases você envia por dia, para limitar o uso.",
-      ],
-    },
-    {
       id: "messages",
       heading: "Chat e mensagens",
       paragraphs: [
@@ -234,14 +218,6 @@ const es: PrivacyPolicy = {
       ],
     },
     {
-      id: "custom-cards",
-      heading: "Frases de cartas personalizadas",
-      paragraphs: [
-        "Cuando creas una carta personalizada y Aegis no entiende una de sus frases, nuestro servidor envía esa frase a Claude, un servicio de IA de Anthropic, para convertirla en un efecto de carta. Solo se envían la frase y la parte de la carta en la que está impresa: sin nombre, correo ni ID de cuenta.",
-        "Guardamos el resultado de la frase sin tu nombre, para no enviar la misma frase dos veces. También contamos cuántas frases envías al día, para limitar el uso.",
-      ],
-    },
-    {
       id: "messages",
       heading: "Chat y mensajes",
       paragraphs: [
@@ -319,14 +295,6 @@ const it: PrivacyPolicy = {
         "Quando carichi un’immagine del profilo, il nostro server invia l’immagine al servizio di moderazione di OpenAI per verificare se contiene contenuti sessuali o di violenza esplicita. Viene inviata solo l’immagine: nessun nome, email o ID dell’account.",
         "Se OpenAI non risponde, il nostro server controlla l’immagine. Se nessun controllo funziona, il caricamento viene rifiutato e l’immagine precedente resta.",
         "Un’immagine rifiutata non viene conservata. Conserviamo solo le immagini che superano il controllo.",
-      ],
-    },
-    {
-      id: "custom-cards",
-      heading: "Frasi delle carte personalizzate",
-      paragraphs: [
-        "Quando crei una carta personalizzata e Aegis non capisce una delle sue frasi, il nostro server invia quella frase a Claude, un servizio di IA di Anthropic, per trasformarla in un effetto di carta. Vengono inviate solo la frase e la parte della carta in cui è stampata: nessun nome, email o ID dell’account.",
-        "Conserviamo il risultato della frase senza il tuo nome, per non inviare due volte la stessa frase. Contiamo anche quante frasi invii ogni giorno, per limitare l’uso.",
       ],
     },
     {

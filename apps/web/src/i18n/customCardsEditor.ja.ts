@@ -237,8 +237,6 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.exact": "理解済み",
   "customCards.editor.clause.adapted": "理解済み（数値や名前を反映）",
   "customCards.editor.clause.combined": "理解済み（公式カードから組み合わせ）",
-  "customCards.editor.clause.ai": "AIが読み取り：内容をよく確認してください",
-  "customCards.editor.clause.aiReading": "AIで読み取りを試しています…",
   "customCards.editor.clause.none": "未理解",
   "customCards.editor.clause.built": "あなたが組み立てた効果",
   "customCards.editor.clause.builtShort": "自分で作成",
