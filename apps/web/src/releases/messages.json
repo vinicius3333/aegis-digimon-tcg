@@ -1,4 +1,52 @@
 {
+  "releases.1.127.0-beta.summary": {
+    "en": "The next ranked season brings tier cuts you can reach, fairer Elo and closer opponents.",
+    "pt-BR": "A próxima temporada ranqueada traz tiers que dá para alcançar, Elo mais justo e adversários de nível mais próximo.",
+    "es": "La próxima temporada clasificatoria trae rangos que puedes alcanzar, un Elo más justo y rivales de nivel más parecido.",
+    "it": "La prossima stagione classificata porta livelli raggiungibili, un Elo più giusto e avversari di livello più vicino."
+  },
+  "releases.1.127.0-beta.feature.rankedTiers": {
+    "en": "In the new ranked season, Gold starts at 1,100 Elo, Platinum at 1,200 and Diamond at 1,350. The Beta Season ends with its current cuts, and your Elo carries over.",
+    "pt-BR": "Na nova temporada ranqueada, o Ouro começa em 1.100 de Elo, a Platina em 1.200 e o Diamante em 1.350. A Temporada Beta termina com os cortes atuais, e o seu Elo continua o mesmo.",
+    "es": "En la nueva temporada clasificatoria, Oro empieza en 1.100 de Elo, Platino en 1.200 y Diamante en 1.350. La Temporada Beta termina con los cortes actuales y conservas tu Elo.",
+    "it": "Nella nuova stagione classificata, Oro parte da 1.100 Elo, Platino da 1.200 e Diamante da 1.350. La Stagione Beta finisce con le soglie attuali e il tuo Elo resta lo stesso."
+  },
+  "releases.1.127.0-beta.feature.rankedElo": {
+    "en": "In the new season, your first 20 ranked results in a format move your Elo more, so you reach your level sooner. After that, each result moves it less. Results from the Beta Season count toward the 20.",
+    "pt-BR": "Na nova temporada, seus primeiros 20 resultados ranqueados em um formato mudam mais o seu Elo, e você chega mais rápido ao seu nível. Depois disso, cada resultado muda menos. Os resultados da Temporada Beta contam para os 20.",
+    "es": "En la nueva temporada, tus primeros 20 resultados clasificatorios en un formato cambian más tu Elo, así llegas antes a tu nivel. Después, cada resultado lo cambia menos. Los resultados de la Temporada Beta cuentan para los 20.",
+    "it": "Nella nuova stagione, i tuoi primi 20 risultati classificati in un formato cambiano di più il tuo Elo, così raggiungi prima il tuo livello. Dopo, ogni risultato lo cambia meno. I risultati della Stagione Beta contano per i 20."
+  },
+  "releases.1.127.0-beta.feature.rankedPairing": {
+    "en": "When several opponents are available, the ranked queue now picks the one with the Elo closest to yours.",
+    "pt-BR": "Quando há vários adversários disponíveis, a fila ranqueada agora escolhe o que tem o Elo mais próximo do seu.",
+    "es": "Cuando hay varios rivales disponibles, la cola clasificatoria ahora elige al que tiene el Elo más cercano al tuyo.",
+    "it": "Quando ci sono più avversari disponibili, la coda classificata ora sceglie quello con l'Elo più vicino al tuo."
+  },
+  "releases.1.127.0-beta.fix.cresgarurumon": {
+    "en": "CresGarurumon (EX4-049) now lets your Digimon digivolve for free only into a card whose digivolution requirements it meets.",
+    "pt-BR": "CresGarurumon (EX4-049) agora só deixa seu Digimon digivolver de graça para uma carta cujos requisitos de digivolução ele cumpre.",
+    "es": "CresGarurumon (EX4-049) ahora solo permite que tu Digimon digievolucione gratis a una carta cuyos requisitos de digievolución cumple.",
+    "it": "CresGarurumon (EX4-049) ora permette al tuo Digimon di digievolvere gratis solo in una carta di cui soddisfa i requisiti di digievoluzione."
+  },
+  "releases.1.127.0-beta.fix.attackBoard": {
+    "en": "The board now updates during an attack when a Digimon digivolves, in matches and in replays.",
+    "pt-BR": "O campo agora se atualiza durante um ataque quando um Digimon digivolve, nas partidas e nos replays.",
+    "es": "El campo ahora se actualiza durante un ataque cuando un Digimon digievoluciona, en las partidas y en las repeticiones.",
+    "it": "Il campo ora si aggiorna durante un attacco quando un Digimon digievolve, nelle partite e nei replay."
+  },
+  "releases.1.127.0-beta.fix.settingsSidebar": {
+    "en": "With larger text, the settings menu no longer covers the options.",
+    "pt-BR": "Com texto maior, o menu das configurações não cobre mais as opções.",
+    "es": "Con texto más grande, el menú de ajustes ya no tapa las opciones.",
+    "it": "Con il testo più grande, il menu delle impostazioni non copre più le opzioni."
+  },
+  "releases.1.127.0-beta.fix.simplifiedChinese": {
+    "en": "Match controls and Digimon terms now appear in Simplified Chinese when you use that language.",
+    "pt-BR": "Os controles da partida e os termos de Digimon agora aparecem em chinês simplificado quando você usa esse idioma.",
+    "es": "Los controles de la partida y los términos de Digimon ahora aparecen en chino simplificado cuando usas ese idioma.",
+    "it": "I controlli della partita e i termini di Digimon ora appaiono in cinese semplificato quando usi quella lingua."
+  },
   "releases.1.126.0-beta.summary": {
     "en": "In Card Lab, Aegis now understands every text format printed on official cards, and shows you how to write the rest as JSON.",
     "pt-BR": "No Card Lab, o Aegis agora entende todos os formatos de texto das cartas oficiais e mostra como escrever o resto em JSON.",
