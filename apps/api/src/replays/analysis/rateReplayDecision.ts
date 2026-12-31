@@ -5,7 +5,6 @@ export type ReplayRolloutSample = { reward: number; terminal: boolean };
 export type ReplayDecisionRating = {
   values: (number | undefined)[];
   margins: (number | undefined)[];
-  counts: number[];
   best: number;
   loss: number;
   lossMargin: number | undefined;
@@ -51,7 +50,6 @@ export function rateReplayDecision({ samples, chosen, rootValue }: Params): Repl
   return {
     values: summaries.map((summary) => summary.mean),
     margins: summaries.map((summary) => summary.margin),
-    counts: summaries.map((summary) => summary.count),
     best,
     loss,
     lossMargin,

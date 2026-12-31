@@ -87,7 +87,6 @@ async function evaluate({ inputIndex, chosen }: { inputIndex: number; chosen?: n
     program,
     randomKey,
     seed: inputIndex,
-    calibrate: false,
   });
   return decision;
 }

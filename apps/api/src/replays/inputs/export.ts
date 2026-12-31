@@ -23,7 +23,6 @@ export interface ExportPlayerReplayOptions {
   /** Called once the record's inputs have run, before the export ends the match. */
   inspect?: (run: ReplayRun) => void;
   evaluate?: boolean;
-  calibrate?: boolean;
 }
 
 export interface ExportedPlayerReplay {
@@ -34,7 +33,6 @@ export interface ExportedPlayerReplay {
   evaluatedDecisions: number;
   evaluationMs: number;
   rollouts: number;
-  calibration: { compared: number; agreed: number };
   divergences: ReplayDivergence[];
   /** "surrender" when the record (or `until`) stopped before the game was over. */
   endedBy: "recording" | "surrender";
@@ -143,7 +141,6 @@ export async function exportPlayerReplay(
   const evaluationStarted = performance.now();
   let evaluatedDecisions = 0;
   let rollouts = 0;
-  const calibration = { compared: 0, agreed: 0 };
   for (const { decision, job } of evaluations) {
     const evaluated = await evaluateReplayDecision({
       job,
@@ -151,15 +148,10 @@ export async function exportPlayerReplay(
       program: defaultBotProgram({ deck: record.seats[job.seat].deck }).program,
       ...(record.randomKey === undefined ? {} : { randomKey: record.randomKey }),
       seed: (record.seed + decisions[decision]!.inputIndex * 2654435761) >>> 0,
-      calibrate: options.calibrate === true,
     });
     rollouts += evaluated.rollouts;
     if (evaluated.decision.quality !== undefined) {
       evaluatedDecisions += 1;
-    }
-    if (evaluated.agreesWithMaster !== undefined) {
-      calibration.compared += 1;
-      calibration.agreed += evaluated.agreesWithMaster ? 1 : 0;
     }
     decisions[decision] = evaluated.decision;
   }
@@ -170,7 +162,6 @@ export async function exportPlayerReplay(
     evaluatedDecisions,
     evaluationMs: Math.round(performance.now() - evaluationStarted),
     rollouts,
-    calibration,
     divergences: run.divergences,
     endedBy,
   };

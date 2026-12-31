@@ -16,7 +16,6 @@ import { runReplayContinuation } from "#api/bot/evolution/runReplayContinuation"
 import { createEvaluationPolicy } from "#api/bot/policy";
 import { DEFAULT_BOT_PROFILE } from "#api/bot/profiles";
 import { isSearchLeaf } from "#api/bot/search/isSearchLeaf";
-import { runBotSearchTask } from "#api/bot/search/runBotSearchTask";
 import { mainActionReady } from "#api/bot/training/actions";
 import { trainingObservation, type TrainingObservation } from "#api/bot/training/observation";
 import { createReplayLineRecorder } from "#api/replays/analysis/createReplayLineRecorder";
@@ -33,14 +32,12 @@ type Params = {
   program: HeuristicProgram;
   randomKey?: string;
   seed: number;
-  calibrate: boolean;
   maxDurationMs?: number;
 };
 
 export type ReplayDecisionEvaluation = {
   decision: ReplayDecisionPoint;
   rollouts: number;
-  agreesWithMaster?: boolean;
 };
 
 type Rollout = { sample: ReplayRolloutSample; factors: Map<ReplayEvaluationFactor, number>; facts: ReplayRolloutFacts };
@@ -59,9 +56,6 @@ const MAX_ROUNDS = 12;
 const MAX_ROLLOUT_MS = 10_000;
 const UNEXPECTED_RANK = 2;
 const SAMPLE_SEED_STEP = 104729;
-const MASTER_SIMULATIONS = 20;
-const MASTER_CANDIDATES = 8;
-const MASTER_BUDGET_MS = 120_000;
 
 export async function evaluateReplayDecision({
   job,
@@ -69,7 +63,6 @@ export async function evaluateReplayDecision({
   program,
   randomKey,
   seed,
-  calibrate,
   maxDurationMs = Infinity,
 }: Params): Promise<ReplayDecisionEvaluation> {
   const startedAt = performance.now();
@@ -140,15 +133,7 @@ export async function evaluateReplayDecision({
     });
     Object.assign(evaluated, bestLine === undefined ? {} : { bestLine });
   }
-  if (!calibrate) {
-    return { decision: evaluated, rollouts: total };
-  }
-  const master = await findMasterChoice({ job, program, randomKey, seed });
-  return {
-    decision: evaluated,
-    rollouts: total,
-    ...(master === undefined ? {} : { agreesWithMaster: job.optionByCandidate[master] === evaluated.bestOption }),
-  };
+  return { decision: evaluated, rollouts: total };
 }
 
 function getSampleSeed({ seed, round }: { seed: number; round: number }): number {
@@ -289,37 +274,6 @@ function describeOption({ option, value, margin, rollouts }: DescribeParams): Re
       memory: average((facts) => facts.memory),
     },
   };
-}
-
-async function findMasterChoice({
-  job,
-  program,
-  randomKey,
-  seed,
-}: Pick<Params, "job" | "program" | "randomKey" | "seed">): Promise<number | undefined> {
-  try {
-    const result = await runBotSearchTask({
-      task: {
-        snapshot: job.snapshot,
-        ...(randomKey === undefined ? {} : { randomKey }),
-        root: job.root,
-        seat: job.seat,
-        program,
-        opponentProgram: SEED_RESIDUAL,
-        profile: DEFAULT_BOT_PROFILE,
-        simulations: MASTER_SIMULATIONS,
-        candidateLimit: MASTER_CANDIDATES,
-        deadlineEpochMs: Date.now() + MASTER_BUDGET_MS,
-        seed: (seed ^ 0x5bd1e995) >>> 0,
-        rootPriors: job.priors,
-        seenOpponentCards: { main: [], eggs: [] },
-      },
-      signal: new AbortController().signal,
-    });
-    return result.action;
-  } catch {
-    return undefined;
-  }
 }
 
 function round3(value: number): number {

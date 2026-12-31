@@ -12,7 +12,6 @@ export type ReplayCommand =
       json: boolean;
       export?: string;
       evaluate?: boolean;
-      calibrate?: boolean;
     }
   | { command: "inputs"; file: string; from?: number; to?: number }
   | { command: "scaffold"; file: string; until: number; out: string; issue?: string };
@@ -48,7 +47,7 @@ const USAGE: Record<ReplayCommandName, string> = {
   The logs do not hold the cards of a custom match: set DATABASE_URL (or the PG* variables) so that
   the command can add them to the replay.
   Default --log-dir: AEGIS_LOG_DIR, else apps/api/logs. Default --out: <repo>/replays/<matchId>.json`,
-  run: `pnpm replay run <file> [--until <inputIndex>] [--json] [--strict] [--export <file.aegis-replay>] [--evaluate [--calibrate]]
+  run: `pnpm replay run <file> [--until <inputIndex>] [--json] [--strict] [--export <file.aegis-replay>] [--evaluate]
 
   Replay the match on a fresh engine and print the inputs applied, every divergence from the
   recorded match, the position and a compact board per seat. --until N stops before input N,
@@ -61,8 +60,6 @@ const USAGE: Record<ReplayCommandName, string> = {
   options of every decision and a bot win-chance estimate for every frame. --evaluate also plays
   out the chosen and top alternative Main-phase options with the bot search to rate each decision,
   adding paired rollouts until each rating is settled; it takes minutes on a long match.
-  --calibrate also runs a Master-level search at each rated decision and reports how often its
-  choice matches the rated best option.
   Exit code 1 when the replay diverged (the file is still written).`,
   inputs: `pnpm replay inputs <file> [--from N] [--to M]
 
@@ -107,7 +104,6 @@ const OPTIONS = {
   json: { type: "boolean" },
   strict: { type: "boolean" },
   evaluate: { type: "boolean" },
-  calibrate: { type: "boolean" },
   help: { type: "boolean", short: "h" },
 } as const;
 
@@ -115,7 +111,7 @@ const OPTIONS = {
 const ALLOWED: Record<ReplayCommandName, (keyof typeof OPTIONS)[]> = {
   fetch: ["out", "url"],
   extract: ["log-dir", "out"],
-  run: ["until", "json", "strict", "export", "evaluate", "calibrate"],
+  run: ["until", "json", "strict", "export", "evaluate"],
   inputs: ["from", "to"],
   scaffold: ["until", "out", "issue"],
 };
@@ -179,7 +175,6 @@ export function parseReplayArgs(argv: readonly string[]): ReplayCommand {
         json: values.json === true,
         ...defined({ until: index("until"), export: values.export }),
         ...(values.evaluate === true ? { evaluate: true } : {}),
-        ...(values.calibrate === true ? { calibrate: true } : {}),
       };
     case "inputs": {
       const from = index("from");

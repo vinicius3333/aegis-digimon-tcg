@@ -102,14 +102,6 @@ export class ReplayAnalyzer {
     this.#retryLater();
   }
 
-  async close(): Promise<void> {
-    clearTimeout(this.#retryTimer);
-    clearInterval(this.#heartbeat);
-    this.#jobs.length = 0;
-    this.#closeWorker();
-    await this.#writes;
-  }
-
   #pump(): void {
     const job = this.#jobs[0];
     if (job === undefined) {

@@ -148,7 +148,6 @@ export async function runCommand(command: ReplayCommand, io: CommandIo): Promise
         const exported = await exportPlayerReplay(record, {
           ...(command.until !== undefined ? { until: command.until } : {}),
           ...(command.evaluate ? { evaluate: true } : {}),
-          ...(command.calibrate ? { calibrate: true } : {}),
           inspect: (run) => (summary = summarizeRun(record, run, command.until)),
         });
         mkdirSync(dirname(out), { recursive: true });
@@ -160,11 +159,6 @@ export async function runCommand(command: ReplayCommand, io: CommandIo): Promise
         if (command.evaluate) {
           note(
             `Rated ${exported.evaluatedDecisions} decisions with ${exported.rollouts} bot rollouts in ${exported.evaluationMs} ms`,
-          );
-        }
-        if (command.calibrate) {
-          note(
-            `Master-level search agreed with the rated best option in ${exported.calibration.agreed} of ${exported.calibration.compared} decisions`,
           );
         }
       } else {

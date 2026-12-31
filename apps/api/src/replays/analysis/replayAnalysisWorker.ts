@@ -64,7 +64,6 @@ async function rateDecision({ replayId, inputIndex }: RateRequest): Promise<void
     program: defaultBotProgram({ deck: record.seats[job.seat].deck }).program,
     ...(record.randomKey === undefined ? {} : { randomKey: record.randomKey }),
     seed: (record.seed + inputIndex * 2654435761) >>> 0,
-    calibrate: false,
     maxDurationMs: REPLAY_ANALYSIS_LIMITS.maxDecisionMs,
   });
   const { frameIndex: _, ...rated } = evaluation.decision;
