@@ -244,6 +244,13 @@ export function DetailsStep({
               onChange={changeToken}
             />
           ) : null}
+          {isToken ? (
+            <Switch
+              checked={playCost === undefined}
+              label={t("customCards.editor.details.noPlayCost")}
+              onChange={(isOn) => onChange({ playCost: isOn ? undefined : 0 })}
+            />
+          ) : null}
 
           <div ref={effectRef}>
             <CardEffectEditor
@@ -278,8 +285,8 @@ export function DetailsStep({
                 problems={problems}
                 onChange={(evoCosts) => onChange({ evoCosts })}
               />
-            </div>
               <GradeEvoCostRow cost={facts.gradeEvoCost} onChange={(gradeEvoCost) => onChange({ gradeEvoCost })} />
+            </div>
           </details>
         ) : null}
         <details ref={traitsRef}>
@@ -366,6 +373,7 @@ export function DetailsStep({
                   {isNumberTaken
                     ? t("customCards.error.cardNumberTaken")
                     : t("customCards.editor.details.numberHint", { card: displayId })}
+                  {isNumberReused ? ` ${t("customCards.editor.details.numberReused")}` : null}
                 </span>
               </div>
               <label className="aegis-field">
@@ -373,7 +381,6 @@ export function DetailsStep({
                 <select
                   className="aegis-field__control"
                   value={facts.rarity ?? ""}
-                  {isNumberReused ? ` ${t("customCards.editor.details.numberReused")}` : null}
                   onChange={(event) =>
                     onChange({
                       rarity: Object.values(PackRarity).find(({ value }) => value === event.target.value)?.value,
@@ -404,13 +411,6 @@ export function DetailsStep({
                 label={t("customCards.editor.details.noLevel")}
                 description={t("customCards.editor.details.noLevelHint")}
                 onChange={(isOn) => onChange(getLevelChange(isOn ? undefined : levelMin))}
-              />
-            ) : null}
-            {isToken ? (
-              <Switch
-                checked={playCost === undefined}
-                label={t("customCards.editor.details.noPlayCost")}
-                onChange={(isOn) => onChange({ playCost: isOn ? undefined : 0 })}
               />
             ) : null}
             {fields.includes("overflowMemory") ? (
