@@ -6,14 +6,30 @@ import { unifyScriptForms } from "#api/customCards/suggestion/unifyScriptForms";
 type Fields = Record<string, unknown>;
 
 const anyPlayCost = 99;
+const immunitySources = new Map<unknown, readonly string[] | undefined>([
+  ["opponentEffects", undefined],
+  ["immuneToOpponentEffects", undefined],
+  ["opponentDigimonEffects", ["Digimon"]],
+  ["immuneToOpponentDigimonEffects", ["Digimon"]],
+  ["immuneToOpponentOptionEffects", ["Option"]],
+]);
+const fieldActions: ReadonlySet<unknown> = new Set(["Delete", "GainKeyword", "ModifyDP", "Restrict", "Suspend"]);
 
 export function unifyScriptRules(script: unknown): unknown {
-  return canonicalizeScript(unifyPredicates(canonicalizeScript(unifyScriptForms(unifyWatchers(script)))));
+  return canonicalizeScript(
+    unifyPredicates(canonicalizeScript(unifyLoneCosts(unifyScriptForms(unifyWatchers(script))))),
+  );
+}
+
+function unifyLoneCosts(script: unknown): unknown {
+  return JSON.parse(JSON.stringify(script), (_, value: unknown) => (isFields(value) ? unifyLoneCost(value) : value));
 }
 
 function unifyWatchers(script: unknown): unknown {
   return JSON.parse(JSON.stringify(script), (_, value: unknown) =>
-    isFields(value) ? unifyAura(unifyLinkTiming(unifyCondition(withoutAnyPlayCost(value)))) : value,
+    isFields(value)
+      ? unifyFieldTarget(unifyImmunity(unifyAura(unifyLinkTiming(unifyEffect(withoutAnyPlayCost(value))))))
+      : value,
   );
 }
 
@@ -21,16 +37,60 @@ function withoutAnyPlayCost({ playCostLte, ...fields }: Fields): Fields {
   return playCostLte === undefined || playCostLte === anyPlayCost ? fields : { ...fields, playCostLte };
 }
 
-function unifyCondition(fields: Fields): Fields {
-  const { condition, ...effect } = fields;
+function unifyLoneCost(holder: Fields): Fields {
+  const [action, ...others] = Array.isArray(holder.actions) ? (holder.actions as unknown[]) : [];
+  const runsActions = holder.trigger !== undefined || holder.kind === "SubTrigger";
+  if (!runsActions || others.length > 0 || !isFields(action) || action.cost === undefined) {
+    return holder;
+  }
+  const { abortOnDecline: _, ...paid } = action;
+  return { ...holder, actions: [paid] };
+}
+
+function unifyEffect(fields: Fields): Fields {
+  const { condition, optional, ...effect } = fields;
   const [action, ...others] = Array.isArray(effect.actions) ? (effect.actions as unknown[]) : [];
-  const isMovable =
-    effect.trigger !== undefined &&
-    condition !== undefined &&
-    others.length === 0 &&
-    isFields(action) &&
-    action.condition === undefined;
-  return isMovable ? { ...effect, actions: [{ ...action, condition }] } : fields;
+  if (effect.trigger === undefined || others.length > 0 || !isFields(action)) {
+    return fields;
+  }
+  const movesCondition = condition !== undefined && action.condition === undefined;
+  const { oncePerTurnKey: _, ...watcher } = action;
+  return {
+    ...effect,
+    ...(!movesCondition && condition !== undefined && { condition }),
+    actions: [
+      {
+        ...(effect.frequency === "OncePerTurn" ? watcher : action),
+        ...(movesCondition && { condition }),
+        ...(optional === true && { optional }),
+      },
+    ],
+  };
+}
+
+function unifyImmunity(action: Fields): Fields {
+  const { immuneFrom, grant, ...protection } = action;
+  const source = action.kind === "GrantImmunity" ? immuneFrom : action.kind === "GrantStatic" ? grant : undefined;
+  if (!immunitySources.has(source) || action.duration === undefined || action.duration === "permanent") {
+    return action;
+  }
+  const fromSourceKind = immunitySources.get(source);
+  return {
+    ...protection,
+    kind: "Restrict",
+    restriction: "beAffected",
+    byOpponentEffectsOnly: true,
+    ...(fromSourceKind && { fromSourceKind }),
+  };
+}
+
+function unifyFieldTarget(action: Fields): Fields {
+  const { target } = action;
+  if (!fieldActions.has(action.kind) || !isFields(target) || !isFields(target.filter)) {
+    return action;
+  }
+  const { zone, ...filter } = target.filter;
+  return zone === "battleArea" ? { ...action, target: { ...target, filter } } : action;
 }
 
 function unifyLinkTiming(effect: Fields): Fields {

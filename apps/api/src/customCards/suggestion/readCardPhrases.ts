@@ -77,7 +77,7 @@ function readCard(reader: Reader): Filter | undefined {
     continue;
   }
   const hasLeadingPredicate = Object.keys(filter).length > 0;
-  const head = take(reader, /(digi-egg|digimon (?:or|and) tamer|digimon|tamer|option)s?(?: cards?)?(?![\w-])/);
+  const head = take(reader, /(digi-egg|digimon (?:or|and) tamer|digimon|tamer|option)s?(?: cards?)?(?![\w-]| side)/);
   const kind = head && kindByWord[head[1] ?? ""];
   if (kind !== undefined) {
     filter.kind = kind;

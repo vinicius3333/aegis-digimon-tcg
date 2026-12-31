@@ -105,6 +105,31 @@ describe("rebuilding official sentences from the parts of other official cards",
     expect(deletes({ levels: [4] })).not.toBe(deletes({ levels: [5] }));
   });
 
+  it("compares a timed protection by the effects it stops", () => {
+    const protects = (action: object) =>
+      formatRules([{ actions: [{ ...action, target: { filter: { isSelfRef: true }, count: 1, isSelf: true } }] }]);
+    const duration = "untilOpponentTurnEnd";
+    const restricts = (fromSourceKind?: string[]) =>
+      protects({ kind: "Restrict", restriction: "beAffected", byOpponentEffectsOnly: true, fromSourceKind, duration });
+    expect(protects({ kind: "GrantImmunity", immuneFrom: "opponentEffects", duration })).toBe(restricts());
+    expect(protects({ kind: "GrantStatic", grant: "immuneToOpponentOptionEffects", duration })).toBe(
+      restricts(["Option"]),
+    );
+    expect(protects({ kind: "GrantStatic", grant: "immuneToOpponentDigimonEffects", duration })).not.toBe(
+      restricts(["Option"]),
+    );
+  });
+
+  it("keeps the stop after a declined cost only when another action follows", () => {
+    const gain = { kind: "GainMemory", amount: 1 };
+    const pays = (abort: object, others: object[] = []) => {
+      const paid = { ...gain, cost: { kind: "suspend" }, optional: true, ...abort };
+      return formatRules([{ trigger: "YourTurn", actions: [paid, ...others] }]);
+    };
+    expect(pays({ abortOnDecline: true })).toBe(pays({}));
+    expect(pays({ abortOnDecline: true }, [gain])).not.toBe(pays({}, [gain]));
+  });
+
   it("gives a known sentence with other cards in it the script official cards use", () => {
     const results = roundTrips.filter(({ isWholeBody }) => isWholeBody);
     expect(results.length).toBeGreaterThan(700);

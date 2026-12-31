@@ -3,6 +3,7 @@ import type { ClauseTemplate } from "#api/customCards/suggestion/ClauseTemplate"
 import { type BodyActions, findBodyActions } from "#api/customCards/suggestion/findBodyActions";
 import { getSentencePartKey } from "#api/customCards/suggestion/getSentencePartKey";
 import { isChoice } from "#api/customCards/suggestion/isChoice";
+import { normalizeSentencePart } from "#api/customCards/suggestion/normalizeSentencePart";
 import { readContinuousActions } from "#api/customCards/suggestion/readContinuousActions";
 import { readDnaAction } from "#api/customCards/suggestion/readDnaAction";
 import { readLevelAdjustment } from "#api/customCards/suggestion/readLevelAdjustment";
@@ -12,10 +13,13 @@ import { readPrintedEvolution } from "#api/customCards/suggestion/readPrintedEvo
 import { readPrintedWatcher } from "#api/customCards/suggestion/readPrintedWatcher";
 import { readRepeatedAction } from "#api/customCards/suggestion/readRepeatedAction";
 import { readSecurityChoice } from "#api/customCards/suggestion/readSecurityChoice";
+import { readTimedKeywords } from "#api/customCards/suggestion/readTimedKeywords";
 import { SentencePart } from "#api/customCards/suggestion/SentencePart";
 import { splitClauseChain } from "#api/customCards/suggestion/splitClauseChain";
 import { splitJoinedActions } from "#api/customCards/suggestion/splitJoinedActions";
 import { type LeadingClause, splitLeadingClause } from "#api/customCards/suggestion/splitLeadingClause";
+import { splitLeadingDuration } from "#api/customCards/suggestion/splitLeadingDuration";
+import { splitSharedDuration } from "#api/customCards/suggestion/splitSharedDuration";
 import { suggestionLimits } from "#api/customCards/suggestion/suggestionLimits";
 import type { SuggestionIndex } from "#api/customCards/suggestion/SuggestionIndex";
 
@@ -68,8 +72,23 @@ function readParts({ budget, ...params }: ReadParams): BodyActions | undefined {
       ? undefined
       : joinParts(chain.map((chained) => readParts({ budget, sentenceParts, part, clause: chained, isOption })));
   }
+  const timed = splitLeadingDuration(clause);
+  if (timed) {
+    const { duration, rest: action } = timed;
+    return readParts({
+      budget,
+      sentenceParts,
+      part,
+      clause: { ...action, template: `${action.template} ${duration}` },
+      isOption,
+    });
+  }
   const leading = splitLeadingClause(clause);
   if (leading === undefined) {
+    const shared = part === ACTION.value ? splitSharedDuration(clause) : undefined;
+    if (shared) {
+      return joinParts(shared.map((action) => readParts({ budget, sentenceParts, part, clause: action })));
+    }
     for (const joined of splitJoinedActions(clause)) {
       const found = joinParts(joined.map((action) => readParts({ budget, sentenceParts, part, clause: action })));
       if (found !== undefined) {
@@ -140,6 +159,10 @@ function findPart({
   const [wording] = wordings;
   if (!wording) {
     return undefined;
+  }
+  const granted = part === ACTION.value ? readTimedKeywords(normalizeSentencePart(wording.template)) : undefined;
+  if (granted) {
+    return { actions: granted, cardIds: [] };
   }
   if (isWholeSentence && part === SentencePart.CONTINUOUS_ACTION.value) {
     const actions = readContinuousActions({ ...wording, isAllTurns });

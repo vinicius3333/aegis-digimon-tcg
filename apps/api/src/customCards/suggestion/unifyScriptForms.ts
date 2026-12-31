@@ -6,7 +6,7 @@ type Fields = Record<string, unknown>;
 
 const watcherKeys: ReadonlySet<string> = new Set(["sourceFilter", "triggerFilter"]);
 const fieldEvents: ReadonlySet<unknown> = new Set(["whenPlayed", "whenOneOfYoursDigivolves"]);
-const untargetedKinds: ReadonlySet<unknown> = new Set(["Draw", "GainMemory"]);
+const untargetedKinds: ReadonlySet<unknown> = new Set(["ActivateMain", "Draw", "GainMemory"]);
 const handWording = /(?:from|in) your hand/i;
 const looseZones: ReadonlySet<unknown> = new Set(["hand", "trash"]);
 

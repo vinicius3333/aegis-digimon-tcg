@@ -2,8 +2,11 @@ import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import type { Filter } from "@aegis/shared/effects/ir/filters/filter";
 import type { ZoneRef } from "@aegis/shared/effects/ir/filters/zones";
 import { getPlacedOptionFilter } from "#api/customCards/suggestion/getPlacedOptionFilter";
+import { isPermanentFilter } from "#api/customCards/suggestion/isPermanentFilter";
 import { normalizeSentencePart } from "#api/customCards/suggestion/normalizeSentencePart";
 import type { PartWording } from "#api/customCards/suggestion/readPartWordings";
+import { readPrintedImmunity } from "#api/customCards/suggestion/readPrintedImmunity";
+import { readPrintedReturn } from "#api/customCards/suggestion/readPrintedReturn";
 import { SentencePart } from "#api/customCards/suggestion/SentencePart";
 
 const optionPlacement = /^(you may )?place #\[\*\]from (hand or trash|trash|hand) in (?:the|your) battle area$/;
@@ -12,7 +15,7 @@ const returnPair = /^by returning #\[\*\]and #\[\*\]from trash to the (top|botto
 const playNamed = /^you may play #\[\*\]from (hand or trash|trash|hand) without paying the cost$/;
 const playOrUse =
   /^you may play or use # \{cards\} from (hand or trash|trash|hand) (with the cost reduced by #|without paying the cost)$/;
-const returnToDeck = /^(?:place|return) # of your opponent's \{cards\} (?:at|to) the (top|bottom) of the deck$/;
+const activateMain = /^(you may )?activate # ?\[main\] ?effect on this card's option side$/;
 const securityPlacement =
   /^(you may )?place # \{cards\} from (hand or trash|trash|hand) as your (top|bottom) security card$/;
 const reveal =
@@ -25,13 +28,26 @@ type Params = PartWording & { part: SentencePart };
 export function readPrintedAction({ part, template, values, phrases }: Params): Action | undefined {
   const text = normalizeSentencePart(template);
   const [first, second] = values;
+  const filter: Filter | undefined = phrases[0] ? JSON.parse(phrases[0]) : undefined;
+  if (part === SentencePart.ACTION.value) {
+    const action =
+      (filter && phrases.length === 1 ? readPrintedReturn({ text, values, filter }) : undefined) ??
+      readPrintedImmunity({ text, values, phrases, isContinuous: false });
+    if (action) {
+      return action;
+    }
+  }
   const count =
     first ??
     (part === SentencePart.ACTION.value && /\b(?:draw|draws) (?:a card|one(?: card)?)$/.test(text) ? 1 : undefined);
   if (typeof count !== "number" || count < 1 || phrases.length > 1) {
     return undefined;
   }
-  const filter: Filter | undefined = phrases[0] ? JSON.parse(phrases[0]) : undefined;
+  const activated =
+    part === SentencePart.ACTION.value || part === SentencePart.PAID_CHOICE.value ? activateMain.exec(text) : null;
+  if (activated && count === 1) {
+    return { kind: "ActivateMain", ...(activated[1] && { optional: true }) };
+  }
   if (part === SentencePart.COST.value && !filter && count === 1 && values[2] === 1) {
     const destination = returnPair.exec(text)?.[1];
     const other = values[3];
@@ -112,7 +128,12 @@ export function readPrintedAction({ part, template, values, phrases }: Params): 
       ifTrue: [],
     };
   }
-  if (part === SentencePart.COST.value && text === "by deleting # of your {cards}" && filter && isPermanent(filter)) {
+  if (
+    part === SentencePart.COST.value &&
+    text === "by deleting # of your {cards}" &&
+    filter &&
+    isPermanentFilter(filter)
+  ) {
     return {
       kind: "CostGatedBlock",
       cost: { kind: "deleteOwn", target: { count, filter: { ...filter, controller: "mine" } } },
@@ -156,15 +177,6 @@ export function readPrintedAction({ part, template, values, phrases }: Params): 
       };
     }
     return undefined;
-  }
-  const position = returnToDeck.exec(text)?.[1];
-  if (position && isPermanent(filter)) {
-    return {
-      kind: "Return",
-      target: { count, filter: { ...filter, controller: "opponent" } },
-      to: position === "top" ? "deckTop" : "deckBottom",
-      ...(count > 1 && { order: "any" }),
-    };
   }
   if (/^you may return # \{cards\} from trash to hand(?: to hand)?$/.test(text)) {
     return {
@@ -217,14 +229,10 @@ export function readPrintedAction({ part, template, values, phrases }: Params): 
       ...(placement[1] && { optional: true }),
     };
   }
-  if (text === "delete # of your {cards}" && isPermanent(filter)) {
+  if (text === "delete # of your {cards}" && isPermanentFilter(filter)) {
     return { kind: "Delete", target: { count, filter: { ...filter, controller: "mine" } } };
   }
   return undefined;
-}
-
-function isPermanent(filter: Filter): boolean {
-  return filter.kind?.every((kind) => kind === "Digimon" || kind === "Tamer") === true;
 }
 
 function getRevealRest(deckEnd: string | undefined): "deckTop" | "deckBottom" | "trash" {

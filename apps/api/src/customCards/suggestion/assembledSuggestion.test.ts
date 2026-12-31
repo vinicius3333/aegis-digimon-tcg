@@ -415,3 +415,107 @@ describe("suggesting a script for a new combination of known parts", () => {
     });
   });
 });
+
+describe("reading wordings that players write", () => {
+  const self = { filter: { isSelfRef: true }, count: 1, isSelf: true };
+
+  it.each([
+    ["Return all of your opponent's suspended Digimon to the bottom of their deck.", "all", "deckBottom"],
+    ["Return 1 of your opponent's suspended Digimon to its owner's hand.", 1, "hand"],
+    ["Return 2 of your opponent's suspended Digimon to the top of the deck.", 2, "deckTop"],
+  ])("returns the opponent's cards: %s", async (body, count, to) => {
+    expect((await suggest({ optionEffectText: `[Main] ${body}` })).effects).toMatchObject([
+      {
+        trigger: "Main",
+        actions: [
+          {
+            kind: "Return",
+            to,
+            target: { count, filter: { controller: "opponent", kind: ["Digimon"], suspended: true } },
+          },
+        ],
+      },
+    ]);
+  });
+
+  it("protects from Option effects and then uses the Option side when the Digimon unsuspends", async () => {
+    const { effects } = await suggest({
+      effectText:
+        "[All Turns][Once Per Turn] When this Digimon unsuspends, until your opponent's turn ends, this Digimon is unaffected by their Option effects. Then, you may activate 1 [Main] effect on this card's Option side.",
+    });
+    expect(effects).toMatchObject([
+      {
+        trigger: "AllTurns",
+        frequency: "OncePerTurn",
+        actions: [
+          {
+            kind: "SubTrigger",
+            event: "whenUnsuspended",
+            sourceFilter: { isSelfRef: true },
+            actions: [
+              {
+                kind: "Restrict",
+                restriction: "beAffected",
+                target: self,
+                fromSourceKind: ["Option"],
+                byOpponentEffectsOnly: true,
+                duration: "untilOpponentTurnEnd",
+              },
+              { kind: "ActivateMain", optional: true },
+            ],
+          },
+        ],
+      },
+    ]);
+  });
+
+  it.each([
+    "This Digimon isn't affected by your opponent's Option effects until their turn ends.",
+    "Until the end of your opponent's turn, this Digimon isn't affected by their Option effects.",
+    "Your opponent's Option effects don't affect this Digimon until their turn ends.",
+  ])("reads the same protection in other words: %s", async (body) => {
+    expect((await suggest({ effectText: `[When Digivolving] ${body}` })).effects).toMatchObject([
+      {
+        trigger: "WhenDigivolving",
+        actions: [
+          { restriction: "beAffected", target: self, fromSourceKind: ["Option"], duration: "untilOpponentTurnEnd" },
+        ],
+      },
+    ]);
+  });
+
+  it("keeps a protection without a duration for as long as its timing lasts", async () => {
+    const { effects } = await suggest({
+      effectText: "[All Turns] This Digimon isn't affected by your opponent's effects.",
+    });
+    expect(effects).toMatchObject([
+      { trigger: "AllTurns", actions: [{ restriction: "beAffected", target: self, duration: "permanent" }] },
+    ]);
+    expect(effects?.[0]?.actions?.[0]).not.toHaveProperty("fromSourceKind");
+  });
+
+  it.each([
+    "Until your opponent's turn ends, this Digimon gets +3000 DP and gains <Blocker>.",
+    "This Digimon gets +3000 DP and gains <Blocker> until your opponent's turn ends.",
+  ])("gives both parts of a sentence the same duration: %s", async (body) => {
+    expect((await suggest({ effectText: `[When Digivolving] ${body}` })).effects).toMatchObject([
+      {
+        actions: [
+          { kind: "ModifyDP", target: self, amount: 3000, duration: "untilOpponentTurnEnd" },
+          { kind: "GainKeyword", target: self, keyword: { keyword: "Blocker" }, duration: "untilOpponentTurnEnd" },
+        ],
+      },
+    ]);
+  });
+
+  it.each([
+    ["a protection that never says when it ends", "This Digimon is unaffected by your opponent's Option effects."],
+    [
+      "a protection the match cannot limit",
+      "For the turn, this Digimon isn't affected by your opponent's Tamer cards.",
+    ],
+    ["cards without an owner", "Return all Digimon to the hand."],
+  ])("gives no script for %s", async (_reason, body) => {
+    expect((await suggest({ effectText: `[When Digivolving] ${body}` })).effects).toBeUndefined();
+  });
+});
