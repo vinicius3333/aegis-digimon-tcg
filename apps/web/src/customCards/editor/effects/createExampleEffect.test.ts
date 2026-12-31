@@ -13,11 +13,14 @@ const SENTENCES = [
   { section: CustomTextSection.EFFECT.value, text: "[Rule] Everyone sings.", trigger: "Rule" },
 ];
 
+const getUntimedTrigger = (kind: string) => (kind === "ReducePlayCost" ? "BeforePayCost" : "OnPlay");
+
 describe("createExampleEffect", () => {
   it.each(SENTENCES)("writes a script that Aegis accepts for $section: $text", ({ trigger, ...sentence }) => {
     const refused = listCustomScriptActions().flatMap(({ kind, action }) => {
       const effect = createExampleEffect({ sentence, action });
-      expect(effect).toMatchObject({ trigger, description: sentence.text, actions: [action] });
+      const expected = trigger === "OnPlay" && !sentence.text.startsWith("[") ? getUntimedTrigger(kind) : trigger;
+      expect(effect).toMatchObject({ trigger: expected, description: sentence.text, actions: [action] });
       return validateCustomScript({ effects: [effect], coverage: "full", residual: [] }).isValid ? [] : [kind];
     });
     expect(refused).toEqual([]);

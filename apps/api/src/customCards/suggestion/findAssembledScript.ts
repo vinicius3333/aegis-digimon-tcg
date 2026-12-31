@@ -8,6 +8,7 @@ import { getTemplateKey } from "#api/customCards/suggestion/getTemplateKey";
 import { placeInSection } from "#api/customCards/suggestion/placeInSection";
 import { printCosts } from "#api/customCards/suggestion/printCosts";
 import { readClauseTemplate } from "#api/customCards/suggestion/readClauseTemplate";
+import { readCostReduction } from "#api/customCards/suggestion/readCostReduction";
 import { readDelayEffect } from "#api/customCards/suggestion/readDelayEffect";
 import { readSentenceActions } from "#api/customCards/suggestion/readSentenceActions";
 import { readUntimedEffect } from "#api/customCards/suggestion/readUntimedEffect";
@@ -22,9 +23,14 @@ export function findAssembledScript({ index, section, text }: Params): ClauseScr
   const { template, values } = readClauseTemplate({ text, reminders: index.reminders });
   const { timing, body, hasLabels } = splitTemplateKey(getTemplateKey({ section, template }));
   const clause = { template: body, values: getOfficialValues({ values, officialNames: index.officialNames }) };
+  const sentenceParts = { get: (key: string) => findTemplate({ index, templates: index.sentenceParts, key }) };
   if (section === CustomTextSection.EFFECT.value && !hasLabels) {
-    const piece = readUntimedEffect(clause);
-    return piece && { match: CustomClauseMatch.COMBINED.value, piece, cardIds: [] };
+    const piece = readUntimedEffect(clause) ?? readCostReduction({ clause, sentenceParts });
+    const [effect] = piece?.effects ?? [];
+    const actions = effect && printCosts({ text, actions: effect.actions });
+    return (
+      actions && { match: CustomClauseMatch.COMBINED.value, piece: { effects: [{ ...effect, actions }] }, cardIds: [] }
+    );
   }
   const frame = findTimingFrame({ index, section, timing });
   if (frame === undefined) {
@@ -41,7 +47,7 @@ export function findAssembledScript({ index, section, text }: Params): ClauseScr
     isOption: section === CustomTextSection.OPTION.value,
     isAllTurns: frame.effects.every((effect) => effect.trigger === "AllTurns" && !effect.frequency),
     isWholeSentence: true,
-    sentenceParts: { get: (key) => findTemplate({ index, templates: index.sentenceParts, key }) },
+    sentenceParts,
     part: (isContinuous ? SentencePart.CONTINUOUS_ACTION : SentencePart.ACTION).value,
     clause,
   });
