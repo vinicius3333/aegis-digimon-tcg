@@ -241,6 +241,8 @@ export const customCardsEditorIt: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.exact": "Compresa",
   "customCards.editor.clause.adapted": "Compresa, con i tuoi numeri o nomi",
   "customCards.editor.clause.combined": "Compresa, combinata da carte ufficiali",
+  "customCards.editor.clause.ai": "Letta dall’IA: controlla ogni dettaglio",
+  "customCards.editor.clause.aiReading": "Aegis sta provando a leggerla con l’IA…",
   "customCards.editor.clause.none": "Non compresa",
   "customCards.editor.clause.built": "Hai costruito questo effetto",
   "customCards.editor.clause.builtShort": "Costruito da te",

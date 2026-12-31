@@ -237,6 +237,8 @@ export const customCardsEditorPtBR: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.clause.exact": "Entendida",
   "customCards.editor.clause.adapted": "Entendida, com seus números ou nomes",
   "customCards.editor.clause.combined": "Entendida, combinada de cartas oficiais",
+  "customCards.editor.clause.ai": "Lida por IA: confira cada detalhe",
+  "customCards.editor.clause.aiReading": "O Aegis está tentando ler com IA…",
   "customCards.editor.clause.none": "Não entendida",
   "customCards.editor.clause.built": "Você montou este efeito",
   "customCards.editor.clause.builtShort": "Montado por você",

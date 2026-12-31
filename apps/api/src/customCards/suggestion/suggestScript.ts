@@ -13,6 +13,7 @@ import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import type { CustomScriptRules } from "@aegis/shared/customCards/script/CustomScriptRules";
 import { formatCustomScript } from "@aegis/shared/customCards/script/formatCustomScript";
 import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
+import type { ReadWithAi } from "#api/customCards/aiReading/ReadWithAi";
 import { addKeywordTimingLabels } from "#api/customCards/suggestion/addKeywordTimingLabels";
 import type { CardTextClause } from "#api/customCards/suggestion/CardTextClause";
 import type { ClauseScript } from "#api/customCards/suggestion/ClauseScript";
@@ -32,13 +33,19 @@ import { splitCardText } from "#api/customCards/suggestion/splitCardText";
 import type { SuggestionIndex } from "#api/customCards/suggestion/SuggestionIndex";
 import { suggestionLimits } from "#api/customCards/suggestion/suggestionLimits";
 
-type Params = { index: SuggestionIndex; request: SuggestCustomScriptRequest; rules?: CustomScriptRules };
+type Params = {
+  index: SuggestionIndex;
+  request: SuggestCustomScriptRequest;
+  rules?: CustomScriptRules;
+  readWithAi?: ReadWithAi;
+};
 type ClauseParams = Pick<Params, "index" | "rules"> &
   Pick<SuggestedClause, "section" | "text"> &
   Pick<CardTextClause, "labels">;
 type ScriptedClause = { clause: SuggestedClause; piece?: ScriptPiece };
+type FoundParams = Pick<SuggestedClause, "section" | "text"> & { found: ClauseScript };
 
-export async function suggestScript({ index, request, rules }: Params): Promise<CustomScriptSuggestion> {
+export async function suggestScript({ index, request, rules, readWithAi }: Params): Promise<CustomScriptSuggestion> {
   const hasOptionSide = Boolean(request.optionEffectText?.trim());
   const printed = Object.values(CustomTextSection).flatMap(({ value: section, textKey }) => {
     const sectionText = request[textKey] ?? "";
@@ -53,7 +60,15 @@ export async function suggestScript({ index, request, rules }: Params): Promise<
       continue;
     }
     await setImmediate();
-    const suggested = suggestClause({ index, rules, section, text, labels });
+    const read = suggestClause({ index, rules, section, text, labels });
+    const aiPiece = read.piece || read.clause.digivolutionCostRange ? undefined : await readWithAi?.({ section, text });
+    const suggested = aiPiece
+      ? describeFoundClause({
+          section,
+          text,
+          found: { match: CustomClauseMatch.AI.value, piece: aiPiece, cardIds: [] },
+        })
+      : read;
     scripted.push(
       (hasOptionSide && isMisplacedMain({ section, piece: suggested.piece })) ||
         (rules?.isKeywordBody && suggested.piece && !isKeywordPiece(suggested.piece))
@@ -104,21 +119,7 @@ function suggestClause({ index, rules, section, text, labels }: ClauseParams): S
     findValidPrintedRule({ index, section, text, labels }) ??
     findClause(text);
   if (found !== undefined) {
-    const { match, piece } = found;
-    const requirements = scriptRequirementKeys.flatMap((key) => {
-      const count = piece[key]?.length;
-      return count ? [[key, count]] : [];
-    });
-    const clause = {
-      ...(requirements.length > 0 && { requirementCounts: Object.fromEntries(requirements) }),
-      section,
-      text,
-      match,
-      effectCount: piece.effects.length,
-      cardIds: found.cardIds.slice(0, suggestionLimits.cardIdsMax),
-      similar: [],
-    };
-    return canCombine([piece]) ? { clause, piece } : { clause: withoutScript(clause) };
+    return describeFoundClause({ section, text, found });
   }
   const similar = findSimilarClauses({ index, section, text, labels });
   const match = (similar.length > 0 ? CustomClauseMatch.SIMILAR : CustomClauseMatch.NONE).value;
@@ -134,6 +135,24 @@ function suggestClause({ index, rules, section, text, labels }: ClauseParams): S
       ...(digivolutionCostRange && { digivolutionCostRange }),
     },
   };
+}
+
+function describeFoundClause({ section, text, found }: FoundParams): ScriptedClause {
+  const { match, piece } = found;
+  const requirements = scriptRequirementKeys.flatMap((key) => {
+    const count = piece[key]?.length;
+    return count ? [[key, count]] : [];
+  });
+  const clause = {
+    ...(requirements.length > 0 && { requirementCounts: Object.fromEntries(requirements) }),
+    section,
+    text,
+    match,
+    effectCount: piece.effects.length,
+    cardIds: found.cardIds.slice(0, suggestionLimits.cardIdsMax),
+    similar: [],
+  };
+  return canCombine([piece]) ? { clause, piece } : { clause: withoutScript(clause) };
 }
 
 function getMissingCostRange(text: string): ScriptNumberRange | undefined {

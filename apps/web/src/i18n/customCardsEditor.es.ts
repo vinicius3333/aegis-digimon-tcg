@@ -240,6 +240,8 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.exact": "Entendida",
   "customCards.editor.clause.adapted": "Entendida, con tus números o nombres",
   "customCards.editor.clause.combined": "Entendida, combinada de cartas oficiales",
+  "customCards.editor.clause.ai": "Leída por IA: revisa cada detalle",
+  "customCards.editor.clause.aiReading": "Aegis intenta leerla con IA…",
   "customCards.editor.clause.none": "No entendida",
   "customCards.editor.clause.built": "Creaste este efecto",
   "customCards.editor.clause.builtShort": "Creado por ti",

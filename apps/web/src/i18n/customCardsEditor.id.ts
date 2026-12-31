@@ -238,6 +238,8 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.exact": "Dipahami",
   "customCards.editor.clause.adapted": "Dipahami, dengan angka atau nama Anda",
   "customCards.editor.clause.combined": "Dipahami, digabung dari kartu resmi",
+  "customCards.editor.clause.ai": "Dibaca oleh AI: periksa setiap detail",
+  "customCards.editor.clause.aiReading": "Aegis mencoba membacanya dengan AI…",
   "customCards.editor.clause.none": "Tidak dipahami",
   "customCards.editor.clause.built": "Anda membuat efek ini",
   "customCards.editor.clause.builtShort": "Buatan Anda",

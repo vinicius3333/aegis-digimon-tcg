@@ -232,6 +232,8 @@ export const customCardsEditorEn = {
   "customCards.editor.clause.exact": "Understood",
   "customCards.editor.clause.adapted": "Understood, with your numbers or names",
   "customCards.editor.clause.combined": "Understood, combined from official cards",
+  "customCards.editor.clause.ai": "Read by AI: check every detail",
+  "customCards.editor.clause.aiReading": "Aegis is trying to read this with AI…",
   "customCards.editor.clause.none": "Not understood",
   "customCards.editor.clause.built": "You built this effect",
   "customCards.editor.clause.builtShort": "Built by you",

@@ -63,6 +63,7 @@
   "dependencies": {
     "@2toad/profanity": "^3.3.0",
     "@aegis/shared": "workspace:*",
+    "@anthropic-ai/sdk": "^1.25.0",
     "@colyseus/redis-driver": "^0.18.3",
     "@colyseus/redis-presence": "^0.18.5",
     "@colyseus/schema": "^5.0.34",

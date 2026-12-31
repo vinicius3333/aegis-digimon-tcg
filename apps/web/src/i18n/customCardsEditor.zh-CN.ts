@@ -220,6 +220,8 @@ export const customCardsEditorZhCN: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.clause.exact": "已理解",
   "customCards.editor.clause.adapted": "已理解，并套用你的数值或名称",
   "customCards.editor.clause.combined": "已理解，组合自官方卡牌",
+  "customCards.editor.clause.ai": "由 AI 读取：请核对每个细节",
+  "customCards.editor.clause.aiReading": "正在尝试用 AI 读取…",
   "customCards.editor.clause.none": "未理解",
   "customCards.editor.clause.built": "你构建了此效果",
   "customCards.editor.clause.builtShort": "自行构建",

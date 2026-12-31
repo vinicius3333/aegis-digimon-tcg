@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   CustomScriptSuggestion,
   SuggestCustomScriptRequest,
@@ -24,6 +24,8 @@ type Params = {
 export type UsedScriptSuggestion = {
   suggestion?: CustomScriptSuggestion;
   status: SuggestionStatus;
+  canUseAi: boolean;
+  readWithAi: (facts: SuggestCustomScriptRequest) => () => void;
   retry: () => void;
 };
 
@@ -54,14 +56,17 @@ export function useScriptSuggestion({
   onSuggestion,
 }: Params): UsedScriptSuggestion {
   const [response, setAnswer] = useState<ScriptReading>();
+  const [aiAnswer, setAiAnswer] = useState<ScriptReading>();
+  const [aiFailureKey, setAiFailureKey] = useState<string>();
   const [failure, setFailure] = useState<Failure>();
   const [attempt, setAttempt] = useState(0);
   const nextRequestAt = useRef(0);
   const applied = useRef<ScriptReading | undefined>(undefined);
   const latest = useRef({ facts, onSuggestion });
   const textKey = getPrintedTextKey(facts);
-  const answer = reading?.textKey === textKey ? reading : response;
-  const isAnswered = !beforeTextEdit && answer?.textKey === textKey;
+  const currentAnswer = [aiAnswer, reading, response].find((entry) => entry?.textKey === textKey);
+  const answer = currentAnswer ?? response;
+  const isAnswered = !beforeTextEdit && answer !== undefined && answer === currentAnswer;
   const failureStatus = failure?.textKey === textKey ? failure.status : undefined;
 
   useEffect(() => {
@@ -74,8 +79,8 @@ export function useScriptSuggestion({
       return undefined;
     }
     if (isAnswered) {
-      if (response && answer === response && applied.current !== response) {
-        latest.current.onSuggestion({ suggestion: response.suggestion });
+      if (answer !== reading && applied.current !== answer) {
+        latest.current.onSuggestion({ suggestion: answer.suggestion });
       }
       applied.current = answer;
       return undefined;
@@ -131,6 +136,20 @@ export function useScriptSuggestion({
     };
   }, [setId, textKey, isEnabled, isAnswered, answer, attempt, beforeTextEdit, reading, response]);
 
+  const readWithAi = useCallback(
+    (printed: SuggestCustomScriptRequest) => {
+      let isCurrent = true;
+      customCardsApi
+        .suggestScript({ setId, request: { ...getSuggestionRequest(printed), useAi: true } })
+        .then((suggestion) => isCurrent && setAiAnswer({ textKey, suggestion }))
+        .catch(() => isCurrent && setAiFailureKey(textKey));
+      return () => {
+        isCurrent = false;
+      };
+    },
+    [setId, textKey],
+  );
+
   function getStatus(): SuggestionStatus {
     if (isAnswered) {
       return SuggestionStatus.READY.value;
@@ -141,6 +160,8 @@ export function useScriptSuggestion({
   return {
     suggestion: answer?.suggestion,
     status: getStatus(),
+    canUseAi: isAnswered && answer.suggestion.canUseAi === true && aiFailureKey !== textKey,
+    readWithAi,
     retry: () => {
       setFailure(undefined);
       setAttempt((current) => current + 1);

@@ -30,6 +30,8 @@ function getBlocker({ match, status = SuggestionStatus.READY.value }: BlockerPar
         clause: { text: copyLimitText, match, effectCount: 0 },
       }),
       status,
+      canUseAi: false,
+      readWithAi: () => () => undefined,
       retry: () => undefined,
     },
   });

@@ -4,7 +4,7 @@ import type { CustomTextSection } from "@aegis/shared/customCards/CustomTextSect
 import { formatCustomScript } from "@aegis/shared/customCards/script/formatCustomScript";
 import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
 import { findClauseScript } from "#api/customCards/suggestion/findClauseScript";
-import { listClauseWords } from "#api/customCards/suggestion/listClauseWords";
+import { scoreWordings } from "#api/customCards/suggestion/scoreWordings";
 import type { SuggestionIndex } from "#api/customCards/suggestion/SuggestionIndex";
 import { suggestionLimits } from "#api/customCards/suggestion/suggestionLimits";
 
@@ -12,25 +12,14 @@ type Params = { index: SuggestionIndex; section?: CustomTextSection; text: strin
 type WordingParams = { index: SuggestionIndex; section: CustomTextSection; text: string };
 
 export function findSimilarClauses({ index, section, text, labels }: Params): SimilarOfficialClause[] {
-  const words = listClauseWords(text);
   const timing = labels.join();
   const preserveTiming = section !== undefined && readPrintedTiming(text) !== undefined;
-  const sharedWordCounts = new Map<number, number>();
-  for (const word of words) {
-    for (const wording of index.wordingsByWord.get(word) ?? []) {
-      sharedWordCounts.set(wording, (sharedWordCounts.get(wording) ?? 0) + 1);
-    }
-  }
-  return [...sharedWordCounts]
-    .flatMap(([position, shared]) => {
-      const wording = index.wordings[position];
-      const score = wording === undefined ? 0 : shared / (words.size + wording.wordCount - shared);
-      return wording !== undefined &&
-        (!preserveTiming || wording.labels === timing) &&
-        score >= suggestionLimits.similarityMin
+  return scoreWordings({ index, text })
+    .flatMap(({ wording, score }) =>
+      (!preserveTiming || wording.labels === timing) && score >= suggestionLimits.similarityMin
         ? [{ wording, score, timingRank: Number(wording.labels === timing) }]
-        : [];
-    })
+        : [],
+    )
     .sort((first, second) => second.score - first.score || second.timingRank - first.timingRank)
     .slice(0, suggestionLimits.similarClausesMax)
     .map(({ wording }) => {

@@ -34,6 +34,8 @@
 # AEGIS_TRUSTED_PROXY_HOPS (proxies in
 # front of the API, which is how an anonymous reporter's address is read),
 # OPENAI_API_KEY (first avatar screening layer; the image's bundled model is the fallback),
+# ANTHROPIC_API_KEY (reads custom-card sentences that Aegis does not understand; unset turns
+# this off),
 # AVATAR_NSFW_THRESHOLD and AVATAR_MODERATION_TIMEOUT_MS (default 0.7 and 8000),
 # AEGIS_RANKED_ENABLED (default false; "true" opens ranked, see docs/RANKED.md),
 # AEGIS_REUSE_CONTINUOUS_RECOMPUTES (default true; "false" makes live matches recompute
@@ -110,6 +112,7 @@ x-api: &api
     AEGIS_GOOGLE_API_KEY: ${AEGIS_GOOGLE_API_KEY:-}
     AEGIS_CLIENT_ERROR_WEBHOOK_URL: ${AEGIS_CLIENT_ERROR_WEBHOOK_URL:-}
     OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     AVATAR_NSFW_THRESHOLD: ${AVATAR_NSFW_THRESHOLD:-0.7}
     AVATAR_MODERATION_TIMEOUT_MS: ${AVATAR_MODERATION_TIMEOUT_MS:-8000}
     AEGIS_BOT_SEARCH_WORKERS: ${AEGIS_BOT_SEARCH_WORKERS:-1}

@@ -23,6 +23,7 @@ type Props = {
   hasOtherSentences: boolean;
   syncLabel?: TranslationKey;
   isStale: boolean;
+  isReadingWithAi: boolean;
   isKeptManual: boolean;
   onOpenCard: (cardId: string) => void;
   onUseWording: (wording: string) => void;
@@ -32,6 +33,8 @@ type Props = {
   onStartFrom?: (officialScript: string) => boolean;
   children: ReactNode;
 };
+
+const AI_READING_KEY = "customCards.editor.clause.ai";
 
 function getStateKey(row: SentenceRow): TranslationKey {
   const { clause, isUnderstood, isUnfinished } = row;
@@ -55,13 +58,16 @@ function getStateKey(row: SentenceRow): TranslationKey {
   if (clause.match === CustomClauseMatch.COMBINED.value) {
     return clause.cardIds.length > 0 ? "customCards.editor.clause.combined" : "customCards.editor.clause.exact";
   }
+  if (clause.match === CustomClauseMatch.AI.value) {
+    return AI_READING_KEY;
+  }
   return clause.match === CustomClauseMatch.ADAPTED.value
     ? "customCards.editor.clause.adapted"
     : "customCards.editor.clause.exact";
 }
 
 function getShortStateKey(row: SentenceRow): TranslationKey {
-  if (row.isPrintedOnly) {
+  if (row.isPrintedOnly || row.clause.match === CustomClauseMatch.AI.value) {
     return getStateKey(row);
   }
   return row.isUnderstood ? "customCards.editor.clause.exact" : "customCards.editor.clause.builtShort";
@@ -75,6 +81,7 @@ export function SentenceItem({
   hasOtherSentences,
   syncLabel,
   isStale,
+  isReadingWithAi,
   isKeptManual,
   onOpenCard,
   onUseWording,
@@ -101,14 +108,16 @@ export function SentenceItem({
   const isCollapsible = isCovered && hasOtherSentences && !isWide;
   const isOpen = !isUnread && (isExpanded || !isCollapsible);
   const needsChoice = !isCovered && !isUnfinished && !isKeptManual;
-  const reviewPrint = syncLabel === "customCards.editor.sync.check";
-  const ReadStateIcon = isCovered && !reviewPrint ? Icons.CircleCheck : Icons.CircleAlert;
-  const StateIcon = isUnread ? Icons.Clock : ReadStateIcon;
   const readStateKey = (isCovered && syncLabel) || (isOpen ? getStateKey(row) : getShortStateKey(row));
+  const needsReview = readStateKey === "customCards.editor.sync.check" || readStateKey === AI_READING_KEY;
+  const waitingKey = isReadingWithAi ? "customCards.editor.clause.aiReading" : undefined;
+  const pendingKey = isUnread ? unreadTextKey : waitingKey;
+  const ReadStateIcon = isCovered && !needsReview ? Icons.CircleCheck : Icons.CircleAlert;
+  const StateIcon = pendingKey ? Icons.Clock : ReadStateIcon;
   const state = (
-    <span className="cc-clause-state" data-review={reviewPrint || undefined} aria-live="polite">
+    <span className="cc-clause-state" data-review={needsReview || undefined} aria-live="polite">
       <StateIcon size={16} />
-      <span>{t(isUnread ? unreadTextKey : readStateKey)}</span>
+      <span>{t(pendingKey ?? readStateKey)}</span>
     </span>
   );
 
