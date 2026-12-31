@@ -4,7 +4,7 @@ export const customCardsPasteIt: Record<keyof typeof customCardsPasteEn, string>
   "cardLab.pasteCards.title": "Incolla carte",
   "cardLab.pasteCards.label": "Testo delle tue carte",
   "cardLab.pasteCards.hint":
-    "Incolla le carte una dopo l'altra. Ogni carta inizia con una riga che ha il costo e il colore, o solo il colore per un Digi-Egg.",
+    "Incolla le carte una dopo l'altra. Ogni carta inizia con una riga che ha il costo e il colore, o solo il colore per un Digi-Egg. Può anche iniziare con il livello e il nome, come “Lv.4 - Nome”.",
   "cardLab.pasteCards.tooLong": "Questo testo è troppo lungo. Incolla meno carte alla volta.",
   "cardLab.pasteCards.read": "Carte lette: {count}",
   "cardLab.pasteCards.count": "Carte da aggiungere: {count}. Posti liberi in questo set: {free}.",

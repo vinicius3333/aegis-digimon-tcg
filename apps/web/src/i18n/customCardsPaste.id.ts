@@ -4,7 +4,7 @@ export const customCardsPasteId: Record<keyof typeof customCardsPasteEn, string>
   "cardLab.pasteCards.title": "Tempel kartu",
   "cardLab.pasteCards.label": "Teks kartu Anda",
   "cardLab.pasteCards.hint":
-    "Tempel kartu-kartu Anda secara berurutan. Setiap kartu dimulai dengan baris berisi biaya dan warna, atau hanya warna untuk Digi-Egg.",
+    "Tempel kartu-kartu Anda secara berurutan. Setiap kartu dimulai dengan baris berisi biaya dan warna, atau hanya warna untuk Digi-Egg. Kartu juga dapat dimulai dengan level dan nama, seperti “Lv.4 - Nama”.",
   "cardLab.pasteCards.tooLong": "Teks ini terlalu panjang. Tempel lebih sedikit kartu sekaligus.",
   "cardLab.pasteCards.read": "Kartu terbaca: {count}",
   "cardLab.pasteCards.count": "Kartu yang akan ditambahkan: {count}. Tempat kosong di set ini: {free}.",

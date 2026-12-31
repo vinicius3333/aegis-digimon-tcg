@@ -2,7 +2,7 @@ export const customCardsPasteEn = {
   "cardLab.pasteCards.title": "Paste cards",
   "cardLab.pasteCards.label": "Text of your cards",
   "cardLab.pasteCards.hint":
-    "Paste the cards one after another. Each card starts with a line that has its cost and color, or only its color for a Digi-Egg.",
+    "Paste the cards one after another. Each card starts with a line that has its cost and color, or only its color for a Digi-Egg. It can also start with its level and name, as in “Lv.4 - Name”.",
   "cardLab.pasteCards.tooLong": "This text is too long. Paste fewer cards at a time.",
   "cardLab.pasteCards.read": "Cards read: {count}",
   "cardLab.pasteCards.count": "Cards to add: {count}. Places left in this set: {free}.",

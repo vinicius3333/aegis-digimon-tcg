@@ -4,7 +4,7 @@ export const customCardsPasteEs: Record<keyof typeof customCardsPasteEn, string>
   "cardLab.pasteCards.title": "Pegar cartas",
   "cardLab.pasteCards.label": "Texto de tus cartas",
   "cardLab.pasteCards.hint":
-    "Pega las cartas una tras otra. Cada carta empieza con una línea que tiene su costo y su color, o solo el color si es un Digi-Egg.",
+    "Pega las cartas una tras otra. Cada carta empieza con una línea que tiene su costo y su color, o solo el color si es un Digi-Egg. También puede empezar con su nivel y su nombre, como “Lv.4 - Nombre”.",
   "cardLab.pasteCards.tooLong": "Este texto es demasiado largo. Pega menos cartas a la vez.",
   "cardLab.pasteCards.read": "Cartas leídas: {count}",
   "cardLab.pasteCards.count": "Cartas por añadir: {count}. Espacios libres en este set: {free}.",

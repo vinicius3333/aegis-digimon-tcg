@@ -56,6 +56,44 @@ Lv. 7 Mega | Virus | Composite/Emberkin
 (8)🔴⚫ Ashen Quill: <Use Req. ([Emberkin] trait)>
 [Main] Delete 1 of your opponent's Tamers.`;
 
+const LABELED = `Lv.4 - Tidewamon
+[Sup./Appmon | Tool | Tidefolk/Harbor Watch] [Blu.]/[Blk.]
+Play Cost: 6 | [[Digivolve] Lv.3 [Blu.]/[Blk.]. Cost: 3/[Stnd.] trait. Cost: 2]
+6000 DP
+
+[[App Fusion] [Lexamon] & [Quillmon] & [Embermon]. Cost: 0]
+<Rush>
+[On Play] [When Attacking] <Draw 1>.
+
+---
+[Link] [Appmon] trait. Cost: 2
+[+3000 DP]
+[Your Turn] This Digimon with the [Tool] or [Life] trait gains <Rush>.`;
+
+const LABELED_FACTS: CustomCardFacts = {
+  name: "Tidewamon",
+  kind: CardKind.Digimon,
+  colors: [CardColor.Blue, CardColor.Black],
+  playCost: 6,
+  dp: 6000,
+  level: 4,
+  evoCosts: [
+    { color: CardColor.Blue, level: 3, memoryCost: 3 },
+    { color: CardColor.Black, level: 3, memoryCost: 3 },
+  ],
+  form: "Sup.",
+  secondForm: "Appmon",
+  attributes: ["Tool"],
+  types: ["Tidefolk", "Harbor Watch"],
+  effectText: `[Digivolve] [Stnd.] trait: Cost 2
+[App Fusion] [Lexamon] & [Quillmon] & [Embermon]: Cost 0
+<Rush>
+[On Play] [When Attacking] <Draw 1>.`,
+  linkDp: 3000,
+  linkRequirementText: "[Link] [Appmon] trait: Cost 2",
+  linkEffectText: "[Your Turn] This Digimon with the [Tool] or [Life] trait gains <Rush>.",
+};
+
 const collapse = (text: string) => text.replaceAll("\n\n", "  ").replaceAll("\n", " ");
 
 function readCard(text: string) {
@@ -253,14 +291,69 @@ Security Effect:
     expect(readCard(DIGIMON.replaceAll("🟡", ":yellow_circle:")).facts).toEqual(DIGIMON_FACTS);
   });
 
+  it("reads a Link Digimon in the format with labeled values", () => {
+    const { facts, unplacedLines } = readCard(LABELED);
+    expect(facts).toEqual(LABELED_FACTS);
+    expect(unplacedLines).toEqual([]);
+    expect(parseCustomCardFacts(facts).ok).toBe(true);
+  });
+
+  it("reads abbreviated labels and compact traits in the format with labeled values", () => {
+    const { facts, unplacedLines } = readCard(
+      "Lv.6 - Tidelordmon\n[Mega|Vaccine|Tidefolk] [Gre.]/[Blk.]\nPlay Cost: 12 | [[Digiv.] Lv.5 [Gre.]. Cost: 4]\n12000 DP",
+    );
+    expect(facts).toEqual({
+      name: "Tidelordmon",
+      kind: CardKind.Digimon,
+      colors: [CardColor.Green, CardColor.Black],
+      playCost: 12,
+      dp: 12_000,
+      level: 6,
+      evoCosts: [{ color: CardColor.Green, level: 5, memoryCost: 4 }],
+      form: "Mega",
+      attributes: ["Vaccine"],
+      types: ["Tidefolk"],
+    });
+    expect(unplacedLines).toEqual([]);
+  });
+
+  it("keeps the printed level of each labeled digivolution cost", () => {
+    const { facts } = readCard(
+      LABELED.replace("Lv.3 [Blu.]/[Blk.]. Cost: 3/", "Lv.3 [Blu.]. Cost: 3/Lv.4 [Purple]. Cost: 1/"),
+    );
+    expect(facts.evoCosts).toEqual([
+      { color: CardColor.Blue, level: 3, memoryCost: 3 },
+      { color: CardColor.Purple, level: 4, memoryCost: 1 },
+    ]);
+  });
+
+  it("reads the text under the divider of a labeled card as its inherited effect", () => {
+    const text = "Lv.2 - Inkblotmon\n[In-Training | Lesser] [Pur.]\n\n---\n[When Attacking] <Draw 1>.";
+    expect(readCard(text)).toEqual({
+      facts: {
+        name: "Inkblotmon",
+        kind: CardKind.DigiEgg,
+        colors: [CardColor.Purple],
+        level: 2,
+        form: "In-Training",
+        types: ["Lesser"],
+        inheritedEffectText: "[When Attacking] <Draw 1>.",
+      },
+      unplacedLines: [],
+    });
+  });
+
+  it("keeps the comments around a labeled card out of the facts", () => {
+    const { facts, unplacedLines } = readCard(`My first card\n${LABELED}\n\nWhat do you think?`);
+    expect(facts).toEqual(LABELED_FACTS);
+    expect(unplacedLines).toEqual(["My first card", "What do you think?"]);
+  });
+
   it.each([
     ["nothing", ""],
     ["a chat message", "🔴 Has anyone tried this deck? (3) is a lot."],
     ["text longer than a card can be", `${DIGIMON}${" ".repeat(8000)}`],
-    [
-      "the second community format",
-      "Lv.6 - Tidelordmon\n[Mega|Vaccine|Tidefolk] [Gre.]/[Blk.]\nPlay Cost: 12 | [[Digiv.] Lv.5 [Gre.]. Cost: 4]\n12000 DP",
-    ],
+    ["a labeled card without its traits and colors", "Lv.6 - Tidelordmon\nPlay Cost: 12"],
   ])("refuses %s", (_, text) => {
     expect(parseCommunityCardText(text)).toBeUndefined();
   });
