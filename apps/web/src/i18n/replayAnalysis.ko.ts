@@ -154,9 +154,10 @@ export const replayAnalysisKo: Record<keyof typeof replayAnalysisEn, string> = {
     "필드의 디지몬: 나는 {ownChosen} 대신 {ownReference}, 상대는 {opponentChosen} 대신 {opponentReference}.",
   "replayAnalysis.why.boardOpponent": "필드의 디지몬: 상대는 {chosen} 대신 {reference}.",
   "replayAnalysis.why.boardOwn": "필드의 디지몬: 나는 {chosen} 대신 {reference}.",
-  "replayAnalysis.why.compareBest": "봇의 최선 선택지인 {option}(이)라면 다음 내 턴 시작 시 보통 이렇게 됩니다:",
+  "replayAnalysis.why.compareBest":
+    "봇의 최선 선택지인 {option}을(를) 골랐을 때 다음 내 턴 시작 시의 평균(내 선택과 비교):",
   "replayAnalysis.why.compareRunnerUp":
-    "다음으로 좋은 선택지인 {option}(이)라면 다음 내 턴 시작 시 보통 이렇게 됩니다:",
+    "다음으로 좋은 선택지인 {option}을(를) 골랐을 때 다음 내 턴 시작 시의 평균(내 선택과 비교):",
   "replayAnalysis.why.estimate": "{option}: {value}% ±{margin}({samples}회 시뮬레이션)",
   "replayAnalysis.why.hand": "내 패: {chosen} 대신 {reference}.",
   "replayAnalysis.why.memory": "내 쪽 메모리: {chosen} 대신 {reference}.",
@@ -165,9 +166,9 @@ export const replayAnalysisKo: Record<keyof typeof replayAnalysisEn, string> = {
     "시큐리티: 나는 {ownChosen} 대신 {ownReference}, 상대는 {opponentChosen} 대신 {opponentReference}.",
   "replayAnalysis.why.securityOpponent": "시큐리티: 상대는 {chosen} 대신 {reference}.",
   "replayAnalysis.why.securityOwn": "시큐리티: 나는 {chosen} 대신 {reference}.",
-  "replayAnalysis.why.stronger": "봇 추정에서 {factor} 점수가 더 높습니다.",
+  "replayAnalysis.why.stronger": "{factor}: 봇은 더 좋은 상황을 예상합니다.",
   "replayAnalysis.why.title": "봇이 이렇게 평가하는 이유",
-  "replayAnalysis.why.weaker": "봇 추정에서 {factor} 점수가 더 낮습니다.",
+  "replayAnalysis.why.weaker": "{factor}: 봇은 더 나쁜 상황을 예상합니다.",
   "replayAnalysis.quality.brilliant": "절묘함",
   "replayAnalysis.quality.great": "훌륭함",
   "replayAnalysis.qualityHelp.brilliant": "봇의 빠른 판단에서는 다른 선택지 두 개 이상보다 낮았던 훌륭한 선택입니다.",
@@ -200,4 +201,12 @@ export const replayAnalysisKo: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.review.helpLabel": "이 선택이 표시되는 이유",
   "replayAnalysis.review.help":
     "다른 선택지의 승률이 10포인트 이상 높았을 가능성이 큽니다. ± 뒤의 숫자는 추정 오차입니다. ~ 표시가 있는 선택의 손실은 10포인트보다 작을 수 있습니다.",
+  "replayAnalysis.review.board": "평균적으로 다음 내 턴 시작 시 내 디지몬은 더 많고 상대 디지몬은 더 적습니다.",
+  "replayAnalysis.review.boardOwn": "평균적으로 다음 내 턴 시작 시 내 디지몬이 더 많습니다.",
+  "replayAnalysis.review.boardOpponent": "평균적으로 다음 내 턴 시작 시 상대 디지몬이 더 적습니다.",
+  "replayAnalysis.review.security": "평균적으로 다음 내 턴 시작 시 내 시큐리티는 더 많고 상대 시큐리티는 더 적습니다.",
+  "replayAnalysis.review.securityOwn": "평균적으로 다음 내 턴 시작 시 내 시큐리티가 더 많습니다.",
+  "replayAnalysis.review.securityOpponent": "평균적으로 다음 내 턴 시작 시 상대 시큐리티가 더 적습니다.",
+  "replayAnalysis.review.hand": "평균적으로 다음 내 턴 시작 시 내 패가 더 많습니다.",
+  "replayAnalysis.review.memory": "평균적으로 다음 내 턴 시작 시 내 메모리가 더 많습니다.",
 } as const;

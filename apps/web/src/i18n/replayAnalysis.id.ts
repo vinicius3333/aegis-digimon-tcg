@@ -160,9 +160,9 @@ export const replayAnalysisId: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.why.boardOpponent": "Digimon di papan: lawan {reference}, bukan {chosen}.",
   "replayAnalysis.why.boardOwn": "Digimon di papan: Anda {reference}, bukan {chosen}.",
   "replayAnalysis.why.compareBest":
-    "Dengan {option}, pilihan terbaik bot, keadaan biasanya seperti ini di awal giliran Anda berikutnya:",
+    "Rata-rata awal giliran Anda berikutnya dengan {option} (pilihan terbaik bot), dibandingkan dengan pilihan Anda:",
   "replayAnalysis.why.compareRunnerUp":
-    "Dengan {option}, pilihan terbaik berikutnya, keadaan biasanya seperti ini di awal giliran Anda berikutnya:",
+    "Rata-rata awal giliran Anda berikutnya dengan {option} (pilihan terbaik berikutnya), dibandingkan dengan pilihan Anda:",
   "replayAnalysis.why.estimate": "{option}: {value}% ±{margin} setelah {samples} simulasi",
   "replayAnalysis.why.hand": "Kartu di tangan Anda: {reference}, bukan {chosen}.",
   "replayAnalysis.why.memory": "Memory di sisi Anda: {reference}, bukan {chosen}.",
@@ -171,9 +171,9 @@ export const replayAnalysisId: Record<keyof typeof replayAnalysisEn, string> = {
     "Security: Anda {ownReference}, bukan {ownChosen}; lawan {opponentReference}, bukan {opponentChosen}.",
   "replayAnalysis.why.securityOpponent": "Security: lawan {reference}, bukan {chosen}.",
   "replayAnalysis.why.securityOwn": "Security: Anda {reference}, bukan {chosen}.",
-  "replayAnalysis.why.stronger": "{factor} bernilai lebih tinggi dalam perkiraan bot.",
+  "replayAnalysis.why.stronger": "{factor}: bot memperkirakan posisi yang lebih baik.",
   "replayAnalysis.why.title": "Mengapa bot menilai seperti ini",
-  "replayAnalysis.why.weaker": "{factor} bernilai lebih rendah dalam perkiraan bot.",
+  "replayAnalysis.why.weaker": "{factor}: bot memperkirakan posisi yang lebih buruk.",
   "replayAnalysis.quality.brilliant": "Brilian",
   "replayAnalysis.quality.great": "Hebat",
   "replayAnalysis.qualityHelp.brilliant":
@@ -208,4 +208,18 @@ export const replayAnalysisId: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.review.helpLabel": "Mengapa pilihan ini ditampilkan",
   "replayAnalysis.review.help":
     "Pilihan lain kemungkinan memberi peluang menang setidaknya 10 poin lebih tinggi. Angka setelah ± adalah margin perkiraan. Pilihan bertanda ~ mungkin merugikan kurang dari 10 poin.",
+  "replayAnalysis.review.board":
+    "Rata-rata, giliran Anda berikutnya dimulai dengan lebih banyak Digimon untuk Anda dan lebih sedikit untuk lawan.",
+  "replayAnalysis.review.boardOwn":
+    "Rata-rata, giliran Anda berikutnya dimulai dengan lebih banyak Digimon untuk Anda.",
+  "replayAnalysis.review.boardOpponent":
+    "Rata-rata, giliran Anda berikutnya dimulai dengan lebih sedikit Digimon untuk lawan.",
+  "replayAnalysis.review.security":
+    "Rata-rata, giliran Anda berikutnya dimulai dengan lebih banyak security untuk Anda dan lebih sedikit untuk lawan.",
+  "replayAnalysis.review.securityOwn":
+    "Rata-rata, giliran Anda berikutnya dimulai dengan lebih banyak security untuk Anda.",
+  "replayAnalysis.review.securityOpponent":
+    "Rata-rata, giliran Anda berikutnya dimulai dengan lebih sedikit security untuk lawan.",
+  "replayAnalysis.review.hand": "Rata-rata, giliran Anda berikutnya dimulai dengan lebih banyak kartu di tangan Anda.",
+  "replayAnalysis.review.memory": "Rata-rata, giliran Anda berikutnya dimulai dengan lebih banyak memory untuk Anda.",
 } as const;

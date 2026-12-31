@@ -7,7 +7,7 @@ import { useTranslation } from "@/i18n/useTranslation";
 import { buildDecisionExplanation } from "@/replays/analysis/buildDecisionExplanation";
 import { findReplayChoicesToReview } from "@/replays/analysis/findReplayChoicesToReview";
 import { getReplayDecisionOptionLabel } from "@/replays/analysis/getReplayDecisionOptionLabel";
-import { getReplayFactorLine } from "@/replays/analysis/getReplayFactorLine";
+import { getReplayReviewReason } from "@/replays/analysis/getReplayReviewReason";
 import { ReplayDecisionQualityGlyph } from "@/replays/analysis/ReplayDecisionQualityGlyph";
 import { ReplayDecisionQualityTip } from "@/replays/analysis/ReplayDecisionQualityTip";
 import { ReplayOptionThumbnail } from "@/replays/analysis/ReplayOptionThumbnail";
@@ -17,7 +17,7 @@ type Props = { replay: MatchReplay; onReview: (decision: ReplayDecisionPoint) =>
 const SEATS = [0, 1] as const satisfies readonly Seat[];
 
 export function ReplayChoiceReview({ replay, onReview }: Props) {
-  const { locale, t } = useTranslation();
+  const { t } = useTranslation();
   const rated = (replay.decisions ?? []).filter((decision) => decision.quality !== undefined);
   if (rated.length === 0) {
     return null;
@@ -66,7 +66,7 @@ export function ReplayChoiceReview({ replay, onReview }: Props) {
               {t("replayAnalysis.review.better", { option: getReplayDecisionOptionLabel({ option: reference, t }) })}
             </span>
             {reason === undefined ? null : (
-              <small>{getReplayFactorLine({ entry: reason, reference, chosen, locale, t })}</small>
+              <small>{getReplayReviewReason({ factor: reason.factor, better: reference, chosen, t })}</small>
             )}
           </span>
         </button>

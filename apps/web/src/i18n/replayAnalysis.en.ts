@@ -157,9 +157,9 @@ export const replayAnalysisEn = {
   "replayAnalysis.why.boardOpponent": "Digimon on the board: the opponent {reference} instead of {chosen}.",
   "replayAnalysis.why.boardOwn": "Digimon on the board: you {reference} instead of {chosen}.",
   "replayAnalysis.why.compareBest":
-    "With {option}, the bot's top pick, play usually stands like this at your next turn:",
+    "Average start of your next turn with {option} (the bot's top pick), compared with your choice:",
   "replayAnalysis.why.compareRunnerUp":
-    "With {option}, the next best option, play usually stands like this at your next turn:",
+    "Average start of your next turn with {option} (the next best option), compared with your choice:",
   "replayAnalysis.why.estimate": "{option}: {value}% ±{margin} after {samples} play-outs",
   "replayAnalysis.why.hand": "Cards in your hand: {reference} instead of {chosen}.",
   "replayAnalysis.why.memory": "Memory on your side: {reference} instead of {chosen}.",
@@ -168,9 +168,9 @@ export const replayAnalysisEn = {
     "Security: you {ownReference} instead of {ownChosen}; the opponent {opponentReference} instead of {opponentChosen}.",
   "replayAnalysis.why.securityOpponent": "Security: the opponent {reference} instead of {chosen}.",
   "replayAnalysis.why.securityOwn": "Security: you {reference} instead of {chosen}.",
-  "replayAnalysis.why.stronger": "{factor} scores higher in the bot's estimate.",
+  "replayAnalysis.why.stronger": "{factor}: the bot expects a better position.",
   "replayAnalysis.why.title": "Why the bot rates it this way",
-  "replayAnalysis.why.weaker": "{factor} scores lower in the bot's estimate.",
+  "replayAnalysis.why.weaker": "{factor}: the bot expects a worse position.",
   "replayAnalysis.quality.brilliant": "Brilliant",
   "replayAnalysis.quality.great": "Great",
   "replayAnalysis.qualityHelp.brilliant":
@@ -204,4 +204,14 @@ export const replayAnalysisEn = {
   "replayAnalysis.review.helpLabel": "Why these choices are listed",
   "replayAnalysis.review.help":
     "Another option probably gave a win chance at least 10 points higher. The number after ± is the margin of the estimate. A choice marked ~ may have cost less than 10 points.",
+  "replayAnalysis.review.board":
+    "On average, your next turn starts with more Digimon for you and fewer for the opponent.",
+  "replayAnalysis.review.boardOwn": "On average, your next turn starts with more Digimon for you.",
+  "replayAnalysis.review.boardOpponent": "On average, your next turn starts with fewer Digimon for the opponent.",
+  "replayAnalysis.review.security":
+    "On average, your next turn starts with more security for you and less for the opponent.",
+  "replayAnalysis.review.securityOwn": "On average, your next turn starts with more security for you.",
+  "replayAnalysis.review.securityOpponent": "On average, your next turn starts with less security for the opponent.",
+  "replayAnalysis.review.hand": "On average, your next turn starts with more cards in your hand.",
+  "replayAnalysis.review.memory": "On average, your next turn starts with more memory for you.",
 } as const;

@@ -878,7 +878,7 @@ it("lists the choices to review and steps through them", () => {
   });
   expect(choices.map((choice) => /−\d+%/.exec(choice.textContent)?.[0])).toEqual(["−40%", "−12%"]);
   expect(choices[1]!.textContent).toContain("Better: Hatch a Digi-Egg");
-  expect(choices[1]!.textContent).toContain("Board scores higher in the bot's estimate.");
+  expect(choices[1]!.textContent).toContain("Board: the bot expects a better position.");
 
   fireEvent.click(choices[1]!);
   expect(screen.getByRole("tab", { name: "Decisions" }).getAttribute("aria-selected")).toBe("true");

@@ -162,9 +162,9 @@ export const replayAnalysisFr: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.why.boardOpponent": "Digimon sur le terrain : l’adversaire {reference} au lieu de {chosen}.",
   "replayAnalysis.why.boardOwn": "Digimon sur le terrain : vous {reference} au lieu de {chosen}.",
   "replayAnalysis.why.compareBest":
-    "Avec {option}, le meilleur choix du bot, la partie se présente souvent ainsi au début de votre prochain tour :",
+    "Début moyen de votre prochain tour avec {option} (le meilleur choix du bot), comparé à votre choix :",
   "replayAnalysis.why.compareRunnerUp":
-    "Avec {option}, la meilleure option suivante, la partie se présente souvent ainsi au début de votre prochain tour :",
+    "Début moyen de votre prochain tour avec {option} (la meilleure option suivante), comparé à votre choix :",
   "replayAnalysis.why.estimate": "{option} : {value} % ±{margin} après {samples} simulations",
   "replayAnalysis.why.hand": "Cartes en main : {reference} au lieu de {chosen}.",
   "replayAnalysis.why.memory": "Mémoire de votre côté : {reference} au lieu de {chosen}.",
@@ -173,9 +173,9 @@ export const replayAnalysisFr: Record<keyof typeof replayAnalysisEn, string> = {
     "Sécurité : vous {ownReference} au lieu de {ownChosen} ; l’adversaire {opponentReference} au lieu de {opponentChosen}.",
   "replayAnalysis.why.securityOpponent": "Sécurité : l’adversaire {reference} au lieu de {chosen}.",
   "replayAnalysis.why.securityOwn": "Sécurité : vous {reference} au lieu de {chosen}.",
-  "replayAnalysis.why.stronger": "{factor} obtient un meilleur score dans l’estimation du bot.",
+  "replayAnalysis.why.stronger": "{factor} : le bot prévoit une meilleure position.",
   "replayAnalysis.why.title": "Pourquoi le bot note ainsi",
-  "replayAnalysis.why.weaker": "{factor} obtient un moins bon score dans l’estimation du bot.",
+  "replayAnalysis.why.weaker": "{factor} : le bot prévoit une moins bonne position.",
   "replayAnalysis.quality.brilliant": "Brillant",
   "replayAnalysis.quality.great": "Excellent",
   "replayAnalysis.qualityHelp.brilliant":
@@ -209,4 +209,16 @@ export const replayAnalysisFr: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.review.helpLabel": "Pourquoi ces choix sont listés",
   "replayAnalysis.review.help":
     "Une autre option donnait probablement une chance de victoire supérieure d’au moins 10 points. Le nombre après ± est la marge de l’estimation. Un choix marqué ~ peut avoir coûté moins de 10 points.",
+  "replayAnalysis.review.board":
+    "En moyenne, votre prochain tour commence avec plus de Digimon pour vous et moins pour l’adversaire.",
+  "replayAnalysis.review.boardOwn": "En moyenne, votre prochain tour commence avec plus de Digimon pour vous.",
+  "replayAnalysis.review.boardOpponent":
+    "En moyenne, votre prochain tour commence avec moins de Digimon pour l’adversaire.",
+  "replayAnalysis.review.security":
+    "En moyenne, votre prochain tour commence avec plus de sécurité pour vous et moins pour l’adversaire.",
+  "replayAnalysis.review.securityOwn": "En moyenne, votre prochain tour commence avec plus de sécurité pour vous.",
+  "replayAnalysis.review.securityOpponent":
+    "En moyenne, votre prochain tour commence avec moins de sécurité pour l’adversaire.",
+  "replayAnalysis.review.hand": "En moyenne, votre prochain tour commence avec plus de cartes en main.",
+  "replayAnalysis.review.memory": "En moyenne, votre prochain tour commence avec plus de mémoire pour vous.",
 } as const;

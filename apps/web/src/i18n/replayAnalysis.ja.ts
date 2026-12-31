@@ -157,8 +157,10 @@ export const replayAnalysisJa: Record<keyof typeof replayAnalysisEn, string> = {
     "場のデジモン: あなたは{ownChosen}ではなく{ownReference}、相手は{opponentChosen}ではなく{opponentReference}。",
   "replayAnalysis.why.boardOpponent": "場のデジモン: 相手は{chosen}ではなく{reference}。",
   "replayAnalysis.why.boardOwn": "場のデジモン: あなたは{chosen}ではなく{reference}。",
-  "replayAnalysis.why.compareBest": "ボットの最善手{option}なら、あなたの次のターン開始時はたいていこうなります:",
-  "replayAnalysis.why.compareRunnerUp": "次に良い選択肢{option}なら、あなたの次のターン開始時はたいていこうなります:",
+  "replayAnalysis.why.compareBest":
+    "ボットの最善手{option}を選んだ場合の、次のあなたのターン開始時の平均（あなたの選択との比較）:",
+  "replayAnalysis.why.compareRunnerUp":
+    "次に良い選択肢{option}を選んだ場合の、次のあなたのターン開始時の平均（あなたの選択との比較）:",
   "replayAnalysis.why.estimate": "{option}: {value}% ±{margin}（{samples}回のシミュレーション）",
   "replayAnalysis.why.hand": "あなたの手札: {chosen}ではなく{reference}。",
   "replayAnalysis.why.memory": "あなた側のメモリー: {chosen}ではなく{reference}。",
@@ -167,9 +169,9 @@ export const replayAnalysisJa: Record<keyof typeof replayAnalysisEn, string> = {
     "セキュリティ: あなたは{ownChosen}ではなく{ownReference}、相手は{opponentChosen}ではなく{opponentReference}。",
   "replayAnalysis.why.securityOpponent": "セキュリティ: 相手は{chosen}ではなく{reference}。",
   "replayAnalysis.why.securityOwn": "セキュリティ: あなたは{chosen}ではなく{reference}。",
-  "replayAnalysis.why.stronger": "ボットの推定では{factor}が高くなります。",
+  "replayAnalysis.why.stronger": "{factor}: ボットはより良い状況になると予測しています。",
   "replayAnalysis.why.title": "ボットがこう評価する理由",
-  "replayAnalysis.why.weaker": "ボットの推定では{factor}が低くなります。",
+  "replayAnalysis.why.weaker": "{factor}: ボットはより悪い状況になると予測しています。",
   "replayAnalysis.quality.brilliant": "絶妙",
   "replayAnalysis.quality.great": "素晴らしい",
   "replayAnalysis.qualityHelp.brilliant":
@@ -203,4 +205,15 @@ export const replayAnalysisJa: Record<keyof typeof replayAnalysisEn, string> = {
   "replayAnalysis.review.helpLabel": "これらの選択が表示される理由",
   "replayAnalysis.review.help":
     "別の選択肢のほうが、勝率がおそらく10ポイント以上高くなっていました。±の後の数字は推定の誤差です。~が付いた選択の損失は10ポイント未満の可能性があります。",
+  "replayAnalysis.review.board":
+    "平均すると、次のあなたのターン開始時にあなたのデジモンが多く、相手のデジモンが少なくなります。",
+  "replayAnalysis.review.boardOwn": "平均すると、次のあなたのターン開始時にあなたのデジモンが多くなります。",
+  "replayAnalysis.review.boardOpponent": "平均すると、次のあなたのターン開始時に相手のデジモンが少なくなります。",
+  "replayAnalysis.review.security":
+    "平均すると、次のあなたのターン開始時にあなたのセキュリティが多く、相手のセキュリティが少なくなります。",
+  "replayAnalysis.review.securityOwn": "平均すると、次のあなたのターン開始時にあなたのセキュリティが多くなります。",
+  "replayAnalysis.review.securityOpponent":
+    "平均すると、次のあなたのターン開始時に相手のセキュリティが少なくなります。",
+  "replayAnalysis.review.hand": "平均すると、次のあなたのターン開始時にあなたの手札が多くなります。",
+  "replayAnalysis.review.memory": "平均すると、次のあなたのターン開始時にあなたのメモリーが多くなります。",
 } as const;

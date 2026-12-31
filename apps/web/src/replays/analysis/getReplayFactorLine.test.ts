@@ -65,5 +65,5 @@ it("names the factor when the counts are the same", () => {
     t,
   });
 
-  expect(line).toBe("Board scores higher in the bot's estimate.");
+  expect(line).toBe("Board: the bot expects a better position.");
 });
