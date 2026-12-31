@@ -178,7 +178,12 @@ export function RankedScreen({ player, signedIn, canJudge = false, onPlay, onNav
             <RankedMetaPanel key={`${format}:${selectedSeason?.id}`} season={selectedSeason} format={format} />
           ) : null}
           {tab === RankedTab.REWARDS.value ? (
-            <RankedRewardsPanel player={player} signedIn={signedIn} currentTier={board.data?.mine?.tier} />
+            <RankedRewardsPanel
+              player={player}
+              signedIn={signedIn}
+              seasonId={selectedSeason?.id}
+              currentTier={board.data?.mine?.tier}
+            />
           ) : null}
           {tab === RankedTab.REPORTS.value ? <RankedReportsPanel signedIn={signedIn} canJudge={canJudge} /> : null}
           <p className="ranked-footnote">{t("ranked.season.context")}</p>

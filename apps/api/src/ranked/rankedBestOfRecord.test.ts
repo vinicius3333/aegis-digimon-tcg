@@ -76,7 +76,7 @@ async function getStanding(seasonId: number, seat: number) {
       [seasonId, players[seat]],
     )
   ).rows[0]!;
-  return buildRankedStanding({ row, bestOf: getRankedSeasonBestOf({ seasonId }) });
+  return buildRankedStanding({ row, seasonId, bestOf: getRankedSeasonBestOf({ seasonId }) });
 }
 
 describe("ranked record by best-of", () => {
@@ -116,9 +116,9 @@ describe("ranked record by best-of", () => {
         [seriesPairId],
       )
     ).rows;
-    expect(seats.map((seat) => seat.rating_before)).toEqual([1016, 984]);
-    expect(seats[0]!.rating_after).toBe(calculateElo({ rating: 1016, opponentRating: 984, score: 1 }));
-    expect(seats[1]!.rating_after).toBe(calculateElo({ rating: 984, opponentRating: 1016, score: 0 }));
+    expect(seats.map((seat) => seat.rating_before)).toEqual([1024, 976]);
+    expect(seats[0]!.rating_after).toBe(calculateElo({ rating: 1024, opponentRating: 976, score: 1, kFactor: 48 }));
+    expect(seats[1]!.rating_after).toBe(calculateElo({ rating: 976, opponentRating: 1024, score: 0, kFactor: 48 }));
     expect((await accounts.pool.query("SELECT 1 FROM ranked_ratings WHERE format='BT10'")).rowCount).toBe(2);
     expect((await accounts.pool.query("SELECT 1 FROM ranked_standings WHERE season_id=2")).rowCount).toBe(2);
   });

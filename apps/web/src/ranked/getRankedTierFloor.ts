@@ -1,5 +1,8 @@
-import { RankedTier } from "@aegis/shared/ranked/RankedTier";
+import { getRankedSeasonTiers } from "@aegis/shared/ranked/getRankedSeasonTiers";
+import type { RankedTier } from "@aegis/shared/ranked/RankedTier";
 
-export function getRankedTierFloor(tier: RankedTier) {
-  return Object.values(RankedTier).find((entry) => entry.value === tier)?.minimum ?? 0;
+type Params = { tier: RankedTier; seasonId?: number };
+
+export function getRankedTierFloor({ tier, seasonId }: Params) {
+  return getRankedSeasonTiers({ seasonId }).find((entry) => entry.value === tier)?.minimum ?? 0;
 }

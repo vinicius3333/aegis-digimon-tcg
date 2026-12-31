@@ -17,9 +17,9 @@ export type RankedStandingRow = {
   bo3_draws: number;
   position: string | null;
 };
-type StandingParams = { row: RankedStandingRow; bestOf: MatchBestOf[] };
+type StandingParams = { row: RankedStandingRow; seasonId: number; bestOf: MatchBestOf[] };
 
-export function buildRankedStanding({ row, bestOf }: StandingParams): RankedStanding {
+export function buildRankedStanding({ row, seasonId, bestOf }: StandingParams): RankedStanding {
   const games = row.wins + row.losses + row.draws;
   const series = { bestOf: 3 as const, wins: row.bo3_wins, losses: row.bo3_losses, draws: row.bo3_draws };
   const single = {
@@ -34,7 +34,7 @@ export function buildRankedStanding({ row, bestOf }: StandingParams): RankedStan
     position: row.position === null ? null : Number(row.position),
     rating: row.rating,
     peakRating: row.peak_rating,
-    tier: getRankedTier(row.rating),
+    tier: getRankedTier({ rating: row.rating, seasonId }),
     region: row.region,
     wins: row.wins,
     losses: row.losses,

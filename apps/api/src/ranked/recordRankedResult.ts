@@ -1,5 +1,6 @@
 import type { PoolClient } from "pg";
 import { calculateElo } from "#api/ranked/calculateElo";
+import { getRankedKFactor } from "#api/ranked/getRankedKFactor";
 import { RankedQueueStatus } from "@aegis/shared/ranked/RankedQueueStatus";
 
 type Params = {
@@ -39,6 +40,7 @@ export async function recordRankedResult({
     throw new Error("ranked_result_invalid_players");
   }
   const ratings: number[] = [];
+  const kFactors: number[] = [];
   for (const player of players) {
     await db.query("INSERT INTO ranked_ratings (account_id,format) VALUES ($1,$2) ON CONFLICT DO NOTHING", [
       player.account_id,
@@ -52,13 +54,25 @@ export async function recordRankedResult({
         ])
       ).rows[0]!.rating,
     );
+    const { results } = (
+      await db.query<{ results: string }>(
+        "SELECT COALESCE(SUM(wins+losses+draws),0) AS results FROM ranked_standings WHERE account_id=$1 AND format=$2",
+        [player.account_id, pair.format],
+      )
+    ).rows[0]!;
+    kFactors.push(getRankedKFactor({ seasonId: pair.season_id, results: Number(results) }));
   }
   for (const [seat, player] of players.entries()) {
     let score: 0 | 0.5 | 1 = 0.5;
     if (winnerAccountId) {
       score = winnerAccountId === player.account_id ? 1 : 0;
     }
-    const rating = calculateElo({ rating: ratings[seat]!, opponentRating: ratings[1 - seat]!, score });
+    const rating = calculateElo({
+      rating: ratings[seat]!,
+      opponentRating: ratings[1 - seat]!,
+      score,
+      kFactor: kFactors[seat]!,
+    });
     await db.query("UPDATE ranked_ratings SET rating=$3 WHERE account_id=$1 AND format=$2", [
       player.account_id,
       pair.format,
