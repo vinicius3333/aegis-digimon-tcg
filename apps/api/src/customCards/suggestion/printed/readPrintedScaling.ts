@@ -1,67 +1,58 @@
-import type { Controller } from "@aegis/shared/effects/ir/filters/zones";
 import type { Scaling } from "@aegis/shared/effects/ir/predicates/scaling";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
 import { getPrintedCount } from "#api/customCards/suggestion/printed/getPrintedCount";
+import { getPrintedOwner } from "#api/customCards/suggestion/printed/getPrintedOwner";
 import { isFieldFilter } from "#api/customCards/suggestion/printed/isFieldFilter";
 import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
+import { type PrintedForm, readFirstMatch } from "#api/customCards/suggestion/printed/readFirstMatch";
 
-const each = "for (?:each|every (?<per>#))(?: of)?";
-const board = new RegExp(
-  String.raw`^${each} (?<owner>your opponent's |your )?(?<cards>\{cards\})(?<holder> you have| your opponent has)?$`,
-);
-const stack = new RegExp(
-  `^${each} (?:(?:this digimon's|its) digivolution cards|cards? in this digimon's digivolution cards|digivolution cards? this digimon has)$`,
-);
-const security = new RegExp(
-  `^${each} (?:(?<owner>your opponent's|your) security cards|(?:security )?cards? in (?<holder>your opponent's|your) security stack)$`,
-);
-const loose = new RegExp(
-  `^${each} cards? (?:from (?<own>hand|trash)|in (?:your opponent's|their) (?<rival>hand|trash))$`,
-);
-const colors = new RegExp(
-  String.raw`^${each} (?:color (?<owner>your opponent's |their |your )(?<cards>\{cards\}) (?:has|have)|color of (?<holder>your opponent's |their |your )(?<held>\{cards\})|(?:of )?(?<seat>your opponent's |their |your )(?<named>\{cards\})'s? colors?)$`,
-);
+type Counted = Omit<Scaling, "per">;
+type FieldParams = { cards: FoldedClause | undefined; owner: FoldedClause | undefined; unit: Scaling["unit"] };
+
+const each = /^for (?:each|every (?<per>#))(?: of)? (?<counted>.+)$/;
+const owners = "your opponent's |their |your ";
+
+const forms: readonly PrintedForm<Counted>[] = [
+  [
+    /^(?<owner>your opponent's |your )?(?<cards>\{cards\})(?<holder> you have| your opponent has)?$/,
+    ({ cards, owner, holder }) => countField({ cards, owner: owner ?? holder, unit: "cards" }),
+  ],
+  [
+    /^(?:(?:this digimon's|its) digivolution cards|cards? in this digimon's digivolution cards|digivolution cards? this digimon has)$/,
+    () => ({ filter: { controllerDefault: "mine" }, unit: "digivolutionCards" }),
+  ],
+  [
+    /^(?:(?<owner>your opponent's|your) security cards|(?:security )?cards? in (?<holder>your opponent's|your) security stack)$/,
+    ({ owner, holder }) => ({ filter: { controller: getPrintedOwner((owner ?? holder)?.text) }, unit: "security" }),
+  ],
+  [
+    new RegExp(
+      `^(?:color (?<owner>${owners})(?<cards>\\{cards\\}) (?:has|have)|color of (?<holder>${owners})(?<held>\\{cards\\})|(?<seat>${owners})(?<named>\\{cards\\})'s? colors?)$`,
+    ),
+    ({ owner, cards, holder, held, seat, named }) =>
+      countField({ cards: cards ?? held ?? named, owner: owner ?? holder ?? seat, unit: "colors" }),
+  ],
+  [
+    /^cards? (?:from (?<own>hand|trash)|in (?:your opponent's|their) (?<rival>hand|trash))$/,
+    ({ own, rival }) => {
+      const zone = (own ?? rival)?.text === "hand" ? "hand" : "trash";
+      return {
+        filter: { zone, controller: own ? "mine" : "opponent" },
+        unit: zone === "hand" ? "cards" : "trash",
+      };
+    },
+  ],
+];
 
 export function readPrintedScaling(clause: FoldedClause): Scaling | undefined {
-  const counted = matchFoldedClause({ clause, pattern: board });
-  if (counted) {
-    const [filter] = counted.cards?.filters ?? [];
-    const controller = getController(counted.owner?.text ?? counted.holder?.text);
-    return filter && isFieldFilter(filter)
-      ? { per: getPrintedCount(counted.per) ?? 1, filter: { ...filter, controller }, unit: "cards" }
-      : undefined;
-  }
-  const stacked = matchFoldedClause({ clause, pattern: stack });
-  if (stacked) {
-    return { per: getPrintedCount(stacked.per) ?? 1, filter: { controllerDefault: "mine" }, unit: "digivolutionCards" };
-  }
-  const secured = matchFoldedClause({ clause, pattern: security });
-  if (secured) {
-    const controller = getController(secured.owner?.text ?? secured.holder?.text);
-    return { per: getPrintedCount(secured.per) ?? 1, filter: { controller }, unit: "security" };
-  }
-  const colored = matchFoldedClause({ clause, pattern: colors });
-  if (colored) {
-    const [filter] = (colored.cards ?? colored.held ?? colored.named)?.filters ?? [];
-    const controller = getController((colored.owner ?? colored.holder ?? colored.seat)?.text);
-    return filter && isFieldFilter(filter)
-      ? { per: getPrintedCount(colored.per) ?? 1, filter: { ...filter, controller }, unit: "colors" }
-      : undefined;
-  }
-  const counts = matchFoldedClause({ clause, pattern: loose });
-  const zone = (counts?.own ?? counts?.rival)?.text === "hand" ? "hand" : "trash";
-  return counts
-    ? {
-        per: getPrintedCount(counts.per) ?? 1,
-        filter: { zone, controller: counts.own ? "mine" : "opponent" },
-        unit: zone === "hand" ? "cards" : "trash",
-      }
-    : undefined;
+  const { counted, per } = matchFoldedClause({ clause, pattern: each }) ?? {};
+  const scaling = counted && readFirstMatch({ clause: counted, forms });
+  return scaling && { per: getPrintedCount(per) ?? 1, ...scaling };
 }
 
-function getController(owner: string | undefined): Controller {
-  if (owner === undefined) {
-    return "any";
-  }
-  return /opponent|their/.test(owner) ? "opponent" : "mine";
+function countField({ cards, owner, unit }: FieldParams): Counted | undefined {
+  const [filter] = cards?.filters ?? [];
+  return filter && isFieldFilter(filter)
+    ? { filter: { ...filter, controller: getPrintedOwner(owner?.text) }, unit }
+    : undefined;
 }

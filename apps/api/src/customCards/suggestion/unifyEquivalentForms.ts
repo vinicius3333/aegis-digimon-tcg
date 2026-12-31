@@ -1,3 +1,5 @@
+import { isFields } from "#api/customCards/suggestion/isFields";
+
 type Fields = Record<string, unknown>;
 
 const promptFields: ReadonlySet<string> = new Set([
@@ -20,8 +22,21 @@ const continuousTriggers: ReadonlySet<unknown> = new Set(["YourTurn", "Opponents
 
 export function unifyEquivalentForms(script: unknown): unknown {
   return JSON.parse(JSON.stringify(script), (key: string, value: unknown) =>
-    promptFields.has(key) ? undefined : isFields(value) ? unifyFields({ key, fields: value }) : value,
+    promptFields.has(key) ? undefined : unifyValue({ key, value }),
   );
+}
+
+function unifyValue({ key, value }: { key: string; value: unknown }): unknown {
+  if (Array.isArray(value)) {
+    return value.flatMap(unfoldBranch);
+  }
+  return isFields(value) ? unifyFields({ key, fields: value }) : value;
+}
+
+function unfoldBranch(action: unknown): unknown {
+  return isFields(action) && action.kind === "ConditionalBranch" && !action.ifFalse && Array.isArray(action.ifTrue)
+    ? action.ifTrue.map((inner: Fields) => ({ ...inner, condition: action.condition }))
+    : action;
 }
 
 function unifyFields({ key, fields }: { key: string; fields: Fields }): Fields {
@@ -158,8 +173,4 @@ function isTraitOnly(references: unknown): boolean {
 
 function isOnly({ zones, zone }: { zones: unknown; zone: string }): boolean {
   return Array.isArray(zones) && zones.length === 1 && zones[0] === zone;
-}
-
-function isFields(value: unknown): value is Fields {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

@@ -82,12 +82,14 @@ const forms: readonly PrintedForm<Cost>[] = [
     },
   ],
   [
-    new RegExp(`^placing ${loose} from (?<zone>hand|trash) (?:at|on) the (?<end>top|bottom) of your security stack$`),
-    ({ cards, zone, end }) => placeInSecurity({ cards, zone, end }),
-  ],
-  [
-    new RegExp(`^placing ${loose} from (?<zone>hand|trash) as your (?<end>top|bottom) security card$`),
-    ({ cards, zone, end }) => placeInSecurity({ cards, zone, end }),
+    new RegExp(
+      `^placing ${loose} from (?<zone>hand|trash) (?:(?:at|on) the (?<end>top|bottom) of your security stack|as your (?<place>top|bottom) security card)$`,
+    ),
+    ({ cards, zone, end, place }) => {
+      const target = readLooseTarget({ cards, zone: zone?.text === "hand" ? "hand" : "trash" });
+      const position = (end ?? place)?.text === "top" ? "top" : "bottom";
+      return target && { kind: "place", target, destination: "security", position };
+    },
   ],
   [
     new RegExp(
@@ -160,18 +162,4 @@ type LooseParams = { cards: FoldedClause | undefined; zone: NonNullable<Filter["
 function readLooseTarget({ cards, zone }: LooseParams): Cost["target"] {
   const count = getPrintedCount(cards);
   return count === undefined ? undefined : { filter: { ...cards?.filters[0], controller: "mine", zone }, count };
-}
-
-type SecurityParams = Record<"cards" | "zone" | "end", FoldedClause | undefined>;
-
-function placeInSecurity({ cards, zone, end }: SecurityParams): Cost | undefined {
-  const target = readLooseTarget({ cards, zone: zone?.text === "hand" ? "hand" : "trash" });
-  return (
-    target && {
-      kind: "place",
-      target,
-      destination: "security",
-      position: end?.text === "top" ? "top" : "bottom",
-    }
-  );
 }

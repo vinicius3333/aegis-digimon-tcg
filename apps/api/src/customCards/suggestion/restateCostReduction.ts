@@ -1,3 +1,5 @@
+import { isFields } from "#api/customCards/suggestion/isFields";
+
 type Fields = Record<string, unknown>;
 
 const cardFilters = ["nameOrTrait", "names", "traits", "kind", "kinds", "colors", "levels", "levelComparison"];
@@ -110,8 +112,4 @@ function readPlacement(payments: readonly Fields[]): Fields | undefined {
   }
   const { filter, count } = selected;
   return { kind: "place", target: { filter, count }, host: "self" };
-}
-
-function isFields(value: unknown): value is Fields {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

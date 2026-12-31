@@ -18,7 +18,7 @@ const singleSubjectEvents: ReadonlySet<string> = new Set([
 export function getLeadContext({ lead, actions, context }: Params): ReadingContext | undefined {
   const [watcher] = actions;
   const { subject: _subject, event: _event, ...source } = context ?? {};
-  if (/^(?:when|whenever|if) (?:this digimon|it) /.test(lead.template)) {
+  if (/^(?:when|whenever|if) this digimon /.test(lead.template)) {
     return { ...context, subject: selfTarget };
   }
   if (watcher?.kind === "Replacement") {
@@ -28,6 +28,6 @@ export function getLeadContext({ lead, actions, context }: Params): ReadingConte
     return context;
   }
   return singleSubjectEvents.has(watcher.event)
-    ? { ...source, subject: { filter: { kind: ["Digimon"] }, count: 1, sourceRef: "triggerSubject" } }
+    ? { ...source, subject: { filter: {}, count: 1, sourceRef: "triggerSubject" } }
     : source;
 }

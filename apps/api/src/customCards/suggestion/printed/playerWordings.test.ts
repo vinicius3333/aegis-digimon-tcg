@@ -145,6 +145,18 @@ describe("reading printed effects that no official card words the same way", () 
       [{ kind: "Modal", choose: 1, options: [[draw], [gain]] }],
     ],
     [
+      "If there are no cards in their security stack, gain 1 memory.",
+      [{ ...gain, condition: { kind: "zoneCount", seat: "opponent", zone: "security", op: "lte", value: 0 } }],
+    ],
+    [
+      "If you have 3 or fewer cards in your hand, <Draw 1> and gain 1 memory.",
+      [{ kind: "ConditionalBranch", condition: { kind: "zoneCount", zone: "hand", value: 3 }, ifTrue: [draw, gain] }],
+    ],
+    [
+      "By trashing 1 card in your hand, this Digimon gets +2000 DP for the turn and this Digimon may attack a player.",
+      [{ kind: "CostGatedBlock", actions: [{ kind: "ModifyDP" }, { kind: "Attack", optional: true }] }],
+    ],
+    [
       "Delete 1 of your opponent's level 4 or lower Digimon. If this effect deleted, gain 1 memory.",
       [{ kind: "Delete" }, { ...gain, condition: { kind: "ifThisEffectActed" } }],
     ],
@@ -211,6 +223,17 @@ describe("reading printed effects that no official card words the same way", () 
       { kind: "ModifyDP", scaling: { per: 1, unit: "colors", filter: ownTamers }, duration: "permanent" },
     ],
     [
+      "[Your Turn] When this Digimon attacks, if it has the [Harbor] trait, it gets +2000 DP for the turn.",
+      {
+        event: "whenAttacking",
+        actions: [{ kind: "ModifyDP", target: self, condition: { kind: "selfHasTrait", filter: harbor } }],
+      },
+    ],
+    [
+      "[Your Turn] When you play a Tamer, suspend that Tamer.",
+      { event: "whenPlayed", actions: [{ kind: "Suspend", target: { filter: {}, sourceRef: "triggerSubject" } }] },
+    ],
+    [
       "[All Turns] Your opponent can't play Digimon by effects.",
       { kind: "RestrictPlay", seat: "opponent", byEffectOnly: true },
     ],
@@ -268,7 +291,33 @@ describe("leaving a sentence to its author when its rule is unclear", () => {
     "[On Play] Gain 1 memory. If you do, <Draw 1>.",
     "[Your Turn] Your opponent plays with their hand revealed.",
     "[All Turns] This Digimon's level is treated as 6.",
+    "[On Play] Suspend 1 of your opponent's Digimon. If it has no digivolution cards, delete it.",
+    "[On Play] 1 of your opponent's Digimon gets -1000 DP for the turn for each of its digivolution cards.",
+    "[On Play] Your opponent's Digimon gets -3000 DP for the turn.",
+    "[On Play] Trash any 2 digivolution cards from all of your opponent's Digimon.",
+    "[On Play] If there are no security cards, gain 1 memory.",
+    "[On Play] If you have a Digimon and Tamer, gain 1 memory.",
+    "[On Play] If you have a Tamer and your opponent has no Digimon or you have 3 or fewer security cards, gain 1 memory.",
+    "[Your Turn] When this Digimon is blocked, delete that Digimon.",
+    "[Your Turn] When one of your Digimon attacks, if it has the [Harbor] trait, it gets +2000 DP for the turn.",
+    "[Your Turn] By trashing 1 card in your hand, this Digimon gets +2000 DP.",
+    "[Your Turn] While you have a Tamer, this Digimon gets +1000 DP and all of your opponent's Digimon get -1000 DP.",
+    "[All Turns] When one of your Digimon would be deleted, by trashing 1 of its digivolution cards, it isn't deleted.",
+    "[All Turns] When this Digimon would leave the battle area, by trashing 1 card in your hand, prevent that deletion.",
+    "[On Deletion] If a card with the [Harbor] trait is in this Digimon's digivolution cards, <Draw 1>.",
+    "[On Deletion] If this Digimon has 1 or more digivolution cards, <Draw 1>.",
+    "[On Deletion] If this Digimon has 1000 DP or more, <Draw 1>.",
+    "[On Deletion] If this Digimon is unsuspended, <Draw 1>.",
+    "[On Deletion] Gain 1 memory for each digivolution card this Digimon has.",
+    "[On Deletion] You may play 1 level 3 Digimon card from this Digimon's digivolution cards without paying the cost.",
   ])("%s", async (effectText) => {
     expect(await readEffects({ effectText })).toBeUndefined();
+  });
+
+  it("gives up quickly on a long list of limits it does not know", async () => {
+    const effectText = `[All Turns] This Digimon ${Array<string>(28).fill("can't a").join(" and ")} 5.`;
+    const start = performance.now();
+    expect(await readEffects({ effectText })).toBeUndefined();
+    expect(performance.now() - start).toBeLessThan(2000);
   });
 });

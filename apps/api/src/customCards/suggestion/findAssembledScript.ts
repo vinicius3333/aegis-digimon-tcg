@@ -22,6 +22,9 @@ import type { TimingFrame } from "#api/customCards/suggestion/TimingFrame";
 import type { SuggestionIndex } from "#api/customCards/suggestion/SuggestionIndex";
 import { TimingGroup } from "#api/customCards/suggestion/TimingGroup";
 
+const stateLostInTrash =
+  /\b(?:this digimon's|its) digivolution cards|\b(?:this digimon|it) (?:has (?:#|no\b|a? ?<)|is (?:un)?suspended)|\bdigivolution cards? this digimon has/;
+
 type Params = { index: SuggestionIndex; section: CustomTextSection; text: string };
 
 export function findAssembledScript({ index, section, text: written }: Params): ClauseScript | undefined {
@@ -49,11 +52,14 @@ export function findAssembledScript({ index, section, text: written }: Params): 
       return { match: CustomClauseMatch.COMBINED.value, piece, cardIds: [] };
     }
   }
+  const cardPlace = getCardPlace({ section, frame });
+  if (cardPlace === CardPlace.TRASH.value && stateLostInTrash.test(body)) {
+    return undefined;
+  }
   const undelayed = removeDelayLabel({ clause, group: frame.group });
   const found = readSentenceActions({
-    context: { cardPlace: getCardPlace({ section, frame }) },
+    context: { cardPlace },
     isOption: section === CustomTextSection.OPTION.value,
-    isAllTurns: frame.effects.every((effect) => effect.trigger === "AllTurns" && !effect.frequency),
     isWholeSentence: true,
     isRestated: text !== normalizeClauseText(written) || undelayed !== undefined,
     sentenceParts,

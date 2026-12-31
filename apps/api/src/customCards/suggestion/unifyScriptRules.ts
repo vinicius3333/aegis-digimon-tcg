@@ -1,3 +1,4 @@
+import { isFields } from "#api/customCards/suggestion/isFields";
 import type { Filter } from "@aegis/shared/effects/ir/filters/filter";
 import { canonicalizeScript } from "#api/customCards/suggestion/canonicalizeScript";
 import { getCardPredicates } from "#api/customCards/suggestion/getCardPredicates";
@@ -131,8 +132,4 @@ function unifyPredicates(value: unknown): unknown {
     ...Object.fromEntries(Object.entries(others).map(([key, child]) => [key, unifyPredicates(child)])),
     ...(predicates !== "{}" && { cards: predicates.toLowerCase() }),
   };
-}
-
-function isFields(value: unknown): value is Fields {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

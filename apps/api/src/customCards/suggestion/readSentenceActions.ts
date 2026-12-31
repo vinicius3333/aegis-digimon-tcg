@@ -18,34 +18,30 @@ import { readDnaAction } from "#api/customCards/suggestion/readDnaAction";
 import { readLevelAdjustment } from "#api/customCards/suggestion/readLevelAdjustment";
 import { readPartWordings } from "#api/customCards/suggestion/readPartWordings";
 import { readPrintedAction } from "#api/customCards/suggestion/readPrintedAction";
-import { readPrintedEvolution } from "#api/customCards/suggestion/readPrintedEvolution";
 import { readPrintedWatcher } from "#api/customCards/suggestion/readPrintedWatcher";
 import { readRepeatedAction } from "#api/customCards/suggestion/readRepeatedAction";
 import { readSecurityChoice } from "#api/customCards/suggestion/readSecurityChoice";
-import { readTimedKeywords } from "#api/customCards/suggestion/readTimedKeywords";
 import { SentencePart } from "#api/customCards/suggestion/SentencePart";
 import { splitClauseChain } from "#api/customCards/suggestion/splitClauseChain";
 import { splitJoinedActions } from "#api/customCards/suggestion/splitJoinedActions";
 import { type LeadingClause, splitLeadingClause } from "#api/customCards/suggestion/splitLeadingClause";
 import { splitLeadingDuration } from "#api/customCards/suggestion/splitLeadingDuration";
-import { splitSharedDuration } from "#api/customCards/suggestion/splitSharedDuration";
 import { suggestionLimits } from "#api/customCards/suggestion/suggestionLimits";
 import type { SuggestionIndex } from "#api/customCards/suggestion/SuggestionIndex";
 
-type PartParams = {
+type Params = {
   sentenceParts: Pick<SuggestionIndex["sentenceParts"], "get">;
   part: SentencePart;
   clause: ClauseTemplate;
   context?: ReadingContext;
-};
-type Params = PartParams & {
+  isOption?: boolean;
   isWholeSentence?: boolean;
   isRestated?: boolean;
-  isOption?: boolean;
-  isAllTurns?: boolean;
 };
+type ReadParams = Params & { budget: { remaining: number } };
 
 const boundToWholeSentence = /\bif you d(?:o|id)\b|\bthis effect\b|\binstead\b/;
+const unclearKinds = /\ba digimon and tamer\b/;
 const lastingChange = /\b(?:gets?|gains?) ?[<+-]|\bcan't\b/;
 const statedDuration = /\b(?:for the turn|until|during|while)\b/;
 const laterSentence = /[.>](?:then\b|[^<.]*\bthen,)|\.(?=.)/;
@@ -54,153 +50,153 @@ const failableKinds: Readonly<Partial<Record<Condition["kind"], readonly Action[
   ifThisEffectDidNotSuspend: ["Suspend"],
   ifThisEffectActed: ["Delete", "PlaceUnder", "PlayWithoutCost", "Return"],
 };
+const sharedLead = /^(?:while|for (?:each|every)) /;
 const trailingDuration = new RegExp(`(?:${Object.keys(printedDurations).join("|")})$`);
-const { ACTION, PAID_CHOICE, TRIGGER, CONDITION, COST } = SentencePart;
+const { ACTION, CONTINUOUS_ACTION, PAID_CHOICE, TRIGGER, CONDITION, COST } = SentencePart;
 
 export function readSentenceActions(params: Params): BodyActions | undefined {
   const budget = { remaining: suggestionLimits.partAttemptsMax };
   return readParts({ ...params, budget });
 }
 
-type ReadParams = Params & { budget: { remaining: number } };
-
-function readParts({ budget, ...params }: ReadParams): BodyActions | undefined {
+function readParts({ isWholeSentence, isRestated, ...params }: ReadParams): BodyActions | undefined {
+  const { budget, part, clause } = params;
+  const { template } = clause;
   if (budget.remaining <= 0) {
     return undefined;
   }
   budget.remaining -= 1;
-  const { sentenceParts, part, clause, isOption, context } = params;
-  const read = (inner: Omit<PartParams, "sentenceParts">) => readParts({ budget, sentenceParts, context, ...inner });
-  const known = findPart(params);
-  if (known !== undefined) {
+  const known = findPart({ ...params, isWholeSentence, isRestated });
+  if (known) {
     return known;
   }
-  if (part === ACTION.value && clause.template.startsWith("activate the effect below")) {
-    return readRepeatedAction({ clause, read: (base) => findPart({ sentenceParts, part, clause: base }) });
+  const isAction = part === ACTION.value;
+  const readBase = (base: ClauseTemplate) => findPart({ ...params, clause: base });
+  if (isAction && template.startsWith("activate the effect below")) {
+    return readRepeatedAction({ clause, read: readBase });
   }
-  if (part === ACTION.value && params.isWholeSentence) {
-    const actions = readSecurityChoice(clause);
-    if (actions) {
-      return { actions, cardIds: [] };
-    }
+  const searched = isAction && isWholeSentence ? readSecurityChoice(clause) : undefined;
+  if (searched) {
+    return { actions: searched, cardIds: [] };
   }
-  if (part === ACTION.value && clause.template.endsWith("this effect's level maximum")) {
-    return readLevelAdjustment({ clause, read: (base) => findPart({ sentenceParts, part, clause: base }) });
+  if (isAction && template.endsWith("this effect's level maximum")) {
+    return readLevelAdjustment({ clause, read: readBase });
   }
-  const choices = part === ACTION.value ? splitChoices(clause) : undefined;
+  const choices = isAction ? splitChoices(clause) : undefined;
   if (choices) {
-    const options = choices.options.map((option) => read({ part, clause: option }));
-    const known = joinParts(options);
-    return (
-      known && {
-        actions: [
-          {
-            kind: "Modal",
-            choose: choices.choose,
-            options: options.map((option) => option?.actions ?? []),
-            ...(choices.isOptional && { optional: true }),
-          },
-        ],
-        cardIds: known.cardIds,
-      }
-    );
+    return readChoices({ ...params, choices });
   }
-  const fallback = part === ACTION.value ? splitFallback(clause) : undefined;
+  const fallback = isAction ? splitFallback(clause) : undefined;
   if (fallback) {
-    const first = read({ part, clause: fallback.first });
-    const rest = first && !laterSentence.test(fallback.rest.template) && read({ part, clause: fallback.rest });
-    const lastKind = first?.actions.at(-1)?.kind;
-    const isFailable = lastKind && failableKinds[fallback.condition.kind]?.includes(lastKind);
-    return rest && isFailable && !rest.actions.some((action) => action.condition)
-      ? joinParts([
-          first,
-          { ...rest, actions: applyLead({ part: CONDITION.value, lead: [toBranch(fallback)], actions: rest.actions }) },
-        ])
-      : undefined;
+    return readFallback({ ...params, fallback });
   }
-  if (boundToWholeSentence.test(clause.template)) {
+  if (boundToWholeSentence.test(template)) {
     return undefined;
   }
-  const chain = splitClauseChain(clause);
-  if (chain !== undefined) {
-    return chain.some(({ template }) => template.startsWith("by "))
-      ? undefined
-      : readChain({ ...params, budget, chain });
-  }
-  const sentences = part === ACTION.value ? splitSentences(clause) : undefined;
-  if (sentences) {
-    return readChain({ ...params, budget, chain: sentences });
+  const chain = splitClauseChain(clause) ?? (isAction ? splitSentences(clause) : undefined);
+  if (chain) {
+    return readChain({ ...params, chain });
   }
   const timed = splitLeadingDuration(clause);
   if (timed) {
-    const { duration, rest: action } = timed;
-    return readParts({
-      budget,
-      sentenceParts,
-      part,
-      clause: { ...action, template: `${action.template} ${duration}` },
-      isOption,
-      context,
-    });
+    const { duration, rest } = timed;
+    return readParts({ ...params, clause: { ...rest, template: `${rest.template} ${duration}` } });
   }
   const leading = splitLeadingClause(clause);
-  if (leading === undefined) {
-    const shared = part === ACTION.value ? splitSharedDuration(clause) : undefined;
-    if (shared) {
-      return joinParts(shared.map((action) => read({ part, clause: action })));
+  return leading ? readLeading({ ...params, leading }) : readJoined(params);
+}
+
+type ChoicesParams = ReadParams & { choices: NonNullable<ReturnType<typeof splitChoices>> };
+
+function readChoices({ choices, ...params }: ChoicesParams): BodyActions | undefined {
+  const { choose, isOptional } = choices;
+  const options = choices.options.map((clause) => readParts({ ...params, clause }));
+  const known = joinParts(options);
+  const modal = { choose, options: options.map((option) => option?.actions ?? []) };
+  return known && { ...known, actions: [{ kind: "Modal", ...modal, ...(isOptional && { optional: true }) }] };
+}
+
+type FallbackParams = ReadParams & { fallback: NonNullable<ReturnType<typeof splitFallback>> };
+
+function readFallback({ fallback, ...params }: FallbackParams): BodyActions | undefined {
+  const { condition } = fallback;
+  const first = readParts({ ...params, clause: fallback.first });
+  const lastKind = first?.actions.at(-1)?.kind;
+  if (!lastKind || !failableKinds[condition.kind]?.includes(lastKind) || laterSentence.test(fallback.rest.template)) {
+    return undefined;
+  }
+  const rest = readParts({ ...params, clause: fallback.rest });
+  return rest && !rest.actions.some((action) => action.condition)
+    ? joinParts([first, { ...rest, actions: applyCondition({ condition, actions: rest.actions }) }])
+    : undefined;
+}
+
+type LeadingParams = ReadParams & { leading: LeadingClause };
+
+function readLeading({ leading, ...params }: LeadingParams): BodyActions | undefined {
+  const { part, context } = params;
+  const isLasting = part === CONTINUOUS_ACTION.value;
+  const watchesEvent = isLasting && leading.part === TRIGGER.value;
+  const canContinue =
+    splitChoices(leading.rest) ?? (watchesEvent && (splitClauseChain(leading.rest) ?? splitSentences(leading.rest)));
+  const paysWithoutTiming = isLasting && leading.part === COST.value;
+  if (paysWithoutTiming || (laterSentence.test(leading.rest.template) && !canContinue)) {
+    return undefined;
+  }
+  const lead =
+    findPart({ ...params, part: leading.part, clause: leading.lead }) ??
+    (watchesEvent ? readWatcher({ clause: leading.lead, context }) : undefined);
+  const rest =
+    lead &&
+    readParts({
+      ...params,
+      part: getRestPart({ part, leading }),
+      clause: leading.rest,
+      context: getLeadContext({ lead: leading.lead, actions: lead.actions, context }),
+    });
+  if (!rest || (leading.part === CONDITION.value && rest.actions.some((action) => action.condition))) {
+    return undefined;
+  }
+  return {
+    actions: applyLead({ part: leading.part, lead: lead.actions, actions: rest.actions, isLasting }),
+    cardIds: [...lead.cardIds, ...rest.cardIds],
+  };
+}
+
+function readWatcher({ clause, context }: Pick<Params, "clause" | "context">): BodyActions | undefined {
+  const watcher = readPrintedWatcher(clause);
+  const actions = watcher ? [watcher] : readPrintedPart({ part: TRIGGER.value, clause, context });
+  return actions && { actions, cardIds: [] };
+}
+
+function readJoined(params: ReadParams): BodyActions | undefined {
+  const { part, clause } = params;
+  if (sharedLead.test(clause.template)) {
+    return undefined;
+  }
+  for (const joined of splitJoinedActions(clause)) {
+    const actions = part === ACTION.value ? shareDuration(joined) : joined;
+    const found = joinParts(actions.map((action) => readParts({ ...params, clause: action })));
+    if (found) {
+      return found;
     }
-    for (const joined of splitJoinedActions(clause)) {
-      const timedParts = part === ACTION.value ? shareDuration(joined) : joined;
-      const found = joinParts(timedParts.map((action) => read({ part, clause: action })));
-      if (found !== undefined) {
-        return found;
-      }
-    }
-    return undefined;
   }
-  const watchesEvent = part === SentencePart.CONTINUOUS_ACTION.value && leading.part === TRIGGER.value;
-  const canContinue = splitChoices(leading.rest) ?? (watchesEvent && splitLaterActions(leading.rest));
-  if (laterSentence.test(leading.rest.template) && !canContinue) {
-    return undefined;
-  }
-  let lead = findPart({ sentenceParts, part: leading.part, clause: leading.lead });
-  if (!lead && watchesEvent) {
-    const watcher = readPrintedWatcher(leading.lead);
-    const actions = watcher ? [watcher] : readPrintedPart({ part: leading.part, clause: leading.lead });
-    lead = actions && { actions, cardIds: [] };
-  }
-  if (!lead) {
-    return undefined;
-  }
-  const rest = readParts({
-    budget,
-    sentenceParts,
-    part: getRestPart({ part, leading }),
-    clause: leading.rest,
-    context: getLeadContext({ lead: leading.lead, actions: lead.actions, context }),
-  });
-  if (leading.part === CONDITION.value && rest?.actions.some((action) => action.condition)) {
-    return undefined;
-  }
-  return (
-    rest && {
-      actions: applyLead({ part: leading.part, lead: lead.actions, actions: rest.actions }),
-      cardIds: [...lead.cardIds, ...rest.cardIds],
-    }
-  );
+  return undefined;
 }
 
 type ChainParams = ReadParams & { chain: readonly ClauseTemplate[] };
 
-function readChain({ chain, context, isOption, budget, sentenceParts, part }: ChainParams): BodyActions | undefined {
+function readChain({ chain, ...params }: ChainParams): BodyActions | undefined {
+  if (chain.some(({ template }) => template.startsWith("by "))) {
+    return undefined;
+  }
   const known: (BodyActions | undefined)[] = [];
-  let current = context;
+  let { context } = params;
   for (const [position, clause] of chain.entries()) {
-    const read = readParts({ budget, sentenceParts, part, clause, isOption, context: current });
+    const read = readParts({ ...params, clause, context });
     const found = /^(?:it|that digimon) /.test(chain[position + 1]?.template ?? "") ? bindPlayedCard(read) : read;
-    const subject = found && getChosenSubject(found.actions);
     known.push(found);
-    current = { ...context, subject };
+    context = { ...params.context, subject: found && getChosenSubject(found.actions) };
   }
   return joinParts(known);
 }
@@ -223,14 +219,6 @@ function isTimeless(template: string): boolean {
   return lastingChange.test(template) && !statedDuration.test(template);
 }
 
-function splitLaterActions(clause: ClauseTemplate): ClauseTemplate[] | undefined {
-  return splitClauseChain(clause) ?? splitSentences(clause);
-}
-
-function toBranch({ condition }: { condition: Condition }): Action {
-  return { kind: "ConditionalBranch", condition, ifTrue: [] };
-}
-
 type RestParams = { part: SentencePart; leading: LeadingClause };
 
 function getRestPart({ part, leading }: RestParams): SentencePart {
@@ -247,10 +235,9 @@ function findPart({
   isWholeSentence = false,
   isRestated = false,
   isOption,
-  isAllTurns,
   context,
 }: Params): BodyActions | undefined {
-  if (part === ACTION.value && isTimeless(clause.template)) {
+  if (unclearKinds.test(clause.template) || (part === ACTION.value && isTimeless(clause.template))) {
     return undefined;
   }
   const wordings = readPartWordings({ part, clause });
@@ -269,19 +256,14 @@ function findPart({
   if (!wording) {
     return undefined;
   }
-  const granted = part === ACTION.value ? readTimedKeywords(normalizeSentencePart(wording.template)) : undefined;
-  if (granted) {
-    return { actions: granted, cardIds: [] };
-  }
-  if (isWholeSentence && part === SentencePart.CONTINUOUS_ACTION.value) {
-    const actions = readContinuousActions({ ...wording, isAllTurns });
+  if (isWholeSentence && part === CONTINUOUS_ACTION.value) {
+    const actions = readContinuousActions(wording);
     if (actions) {
       return { actions, cardIds: [] };
     }
   }
   const action =
     (part === ACTION.value ? readDnaAction({ clause, isOption }) : undefined) ??
-    readPrintedEvolution({ part, ...wording }) ??
     readPrintedAction({ part, ...wording });
   const actions = action ? [action] : part === TRIGGER.value ? undefined : readPrintedPart({ part, clause, context });
   return actions && { actions, cardIds: [] };
@@ -321,15 +303,23 @@ function followWatcher(watcher: Action): (action: Action) => Action {
       : action;
 }
 
-type LeadParams = { part: SentencePart; lead: readonly Action[]; actions: Action[] };
+type ConditionParams = { condition: Condition | undefined; actions: Action[]; isLasting?: boolean };
 
-function applyLead({ part, lead, actions }: LeadParams): Action[] {
+function applyCondition({ condition, actions, isLasting }: ConditionParams): Action[] {
+  return actions.length === 1 || isLasting
+    ? actions.map((action) => ({ ...action, condition }) as Action)
+    : [{ kind: "ConditionalBranch", condition, ifTrue: actions } as Action];
+}
+
+type LeadParams = { part: SentencePart; lead: readonly Action[]; actions: Action[]; isLasting: boolean };
+
+function applyLead({ part, lead, actions, isLasting }: LeadParams): Action[] {
   if (part === TRIGGER.value) {
     return lead.map((watcher) => ({ ...watcher, actions: actions.map(followWatcher(watcher)) }) as Action);
   }
   const [holder] = lead;
   if (part === CONDITION.value) {
-    return actions.map((action) => ({ ...action, condition: holder?.condition }) as Action);
+    return applyCondition({ condition: holder?.condition, actions, isLasting });
   }
   const paid = actions.length === 1 ? actions[0] : { kind: "CostGatedBlock", actions };
   return [{ ...paid, cost: holder?.cost, optional: true, abortOnDecline: true } as Action];

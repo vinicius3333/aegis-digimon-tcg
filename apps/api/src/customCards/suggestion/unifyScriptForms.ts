@@ -1,3 +1,4 @@
+import { isFields } from "#api/customCards/suggestion/isFields";
 import type { Cost } from "@aegis/shared/effects/ir/predicates/costs";
 import { unifyCondition } from "#api/customCards/suggestion/unifyCondition";
 import { isPrintedByCondition } from "#api/engine/effects/interpreter/isPrintedByCondition";
@@ -134,8 +135,4 @@ function withoutPlayedKind(target: Fields): Fields {
   const { kind, ...others } = isFields(target.filter) ? target.filter : {};
   const isAnyPlayed = Array.isArray(kind) && [...kind].sort().join() === "Digimon,Tamer";
   return isAnyPlayed ? { ...target, filter: others } : target;
-}
-
-function isFields(value: unknown): value is Fields {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

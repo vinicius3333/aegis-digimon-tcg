@@ -96,6 +96,25 @@ describe("effects written the way players write them, in a real match", () => {
     expect(match.state.players[1]!.trash).toHaveLength(deleted);
   });
 
+  it("checks a shared condition once, before its first action changes the hand", async () => {
+    const source = await readCard({
+      effectText: "[On Play] If you have 3 or fewer cards in your hand, draw 1 card and gain 1 memory.",
+    });
+    const match = setupCustomScriptMatch({
+      cards: { source: { ...source, playCost: 3 }, stranger },
+      board: (ids) => ({
+        0: {
+          hand: [{ card: ids.source, as: "play" }, ...Array<string>(3).fill(ids.stranger)],
+          deck: Array<string>(4).fill(ids.stranger),
+        },
+        1: {},
+      }),
+    });
+    await match.play("play");
+    expect(match.state.players[0]!.hand).toHaveLength(4);
+    expect(match.state.memory).toBe(3);
+  });
+
   it("returns the Tamer that paid to the hand", async () => {
     const source = await readCard({
       effectText: "[On Play] By returning 1 of your Tamers to the hand, delete 1 of your opponent's Digimon.",

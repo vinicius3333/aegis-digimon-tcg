@@ -1,6 +1,7 @@
 import type { Filter } from "@aegis/shared/effects/ir/filters/filter";
 import type { ClauseTemplate, ClauseValue } from "#api/customCards/suggestion/ClauseTemplate";
 import { getCardPredicates } from "#api/customCards/suggestion/getCardPredicates";
+import { isNameOnlyFilter } from "#api/customCards/suggestion/printed/isNameOnlyFilter";
 
 export type CardPhrase = { start: number; end: number; firstSlot: number; slotCount: number; predicates: string };
 type Reader = { text: string; position: number; values: readonly ClauseValue[]; nextSlot: number };
@@ -31,7 +32,7 @@ export function readCardPhrases({ template, values }: ClauseTemplate): CardPhras
     const firstSlot = countSlots(template.slice(0, start));
     const reader = { text: template, position: start, values, nextSlot: firstSlot };
     const filter = readPhrase(reader);
-    if (filter !== undefined && !isNameOnly(filter)) {
+    if (filter !== undefined && !isNameOnlyFilter(filter)) {
       end = reader.position;
       phrases.push({
         start,
@@ -43,10 +44,6 @@ export function readCardPhrases({ template, values }: ClauseTemplate): CardPhras
     }
   }
   return phrases;
-}
-
-function isNameOnly({ nameOrTrait, ...others }: Filter): boolean {
-  return Object.keys(others).length === 0 && nameOrTrait?.every(({ match }) => match === "nameExact") === true;
 }
 
 function countSlots(text: string): number {

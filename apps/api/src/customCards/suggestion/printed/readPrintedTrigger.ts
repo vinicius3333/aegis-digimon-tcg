@@ -29,12 +29,13 @@ const forms: readonly PrintedForm<Watcher>[] = [
     ({ event }) => watch({ event: selfEvents[event?.text ?? ""], sourceFilter: { isSelfRef: true } }),
   ],
   [
-    new RegExp(`^${own} (?<cards>\\{cards\\}) attacks?$`),
-    ({ cards }) => watchField({ event: "whenAttacking", cards, controller: "mine" }),
-  ],
-  [
-    new RegExp(`^${rival} (?<cards>\\{cards\\}) attacks?$`),
-    ({ cards }) => watchField({ event: "whenOpponentAttacks", cards, controller: "opponent" }),
+    new RegExp(`^(?:${own}|(?<rival>${rival})) (?<cards>\\{cards\\}) attacks?$`),
+    ({ cards, rival: isRival }) =>
+      watchField({
+        event: isRival ? "whenOpponentAttacks" : "whenAttacking",
+        cards,
+        controller: isRival ? "opponent" : "mine",
+      }),
   ],
   [
     /^(?:a|any) (?<cards>\{cards\}) (?:is|are) deleted$/,
@@ -71,12 +72,9 @@ const forms: readonly PrintedForm<Watcher>[] = [
     ({ cards }) => watchField({ event: "whenOneOfYoursDigivolves", cards, controller: "mine" }),
   ],
   [
-    /^(?:your security stack is removed from|(?:a card is|cards are) removed from your security stack)$/,
-    () => watch({ event: "whenSecurityRemoved", sourceFilter: { controller: "mine" } }),
-  ],
-  [
-    /^(?:your opponent's security stack is removed from|(?:a card is|cards are) removed from your opponent's security stack)$/,
-    () => watch({ event: "whenSecurityRemoved", sourceFilter: { controller: "opponent" } }),
+    /^(?:your (?<rival>opponent's )?security stack is removed from|(?:a card is|cards are) removed from your (?<holder>opponent's )?security stack)$/,
+    ({ rival, holder }) =>
+      watch({ event: "whenSecurityRemoved", sourceFilter: { controller: rival || holder ? "opponent" : "mine" } }),
   ],
   [
     /^(?:your hand is trashed from|(?:a card is|cards are) trashed from hand|an effect trashes (?:a card|cards) from hand|effects trash cards from hand)$/,

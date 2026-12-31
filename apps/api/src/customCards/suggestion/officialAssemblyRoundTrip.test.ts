@@ -132,7 +132,7 @@ describe("rebuilding official sentences from the parts of other official cards",
 
   it("gives a known sentence with other cards in it the script official cards use", () => {
     const results = roundTrips.filter(({ isWholeBody }) => isWholeBody);
-    expect(results.length).toBeGreaterThan(900);
+    expect(results.length).toBeGreaterThan(2000);
     expect(getExactShare(results)).toBeGreaterThanOrEqual(0.87);
   });
 

@@ -1,5 +1,6 @@
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import type { RevealAddAction } from "@aegis/shared/effects/ir/actions/reveal";
+import { getRevealRest } from "#api/customCards/suggestion/getRevealRest";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
 import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
 
@@ -52,7 +53,7 @@ export function readPrintedDeckReveal(clause: FoldedClause): Action[] | undefine
           kind: "RevealAdd",
           revealCount,
           add: add.map((slot) => ({ ...slot, ...(isOptional && { optional: true }) })),
-          rest: getRest(entered.end?.text),
+          rest: getRevealRest(entered.end?.text),
         },
       ]
     : undefined;
@@ -63,11 +64,4 @@ function readSlot({ cards, to }: { cards: FoldedClause | undefined; to: Slot["to
   const [filter] = cards?.filters ?? [];
   const isPlayable = to !== "play" || !filter?.kind?.includes("Option");
   return filter && typeof count === "number" && count > 0 && isPlayable ? { filter, count, to } : undefined;
-}
-
-function getRest(end: string | undefined): RevealAddAction["rest"] {
-  if (end === undefined) {
-    return "trash";
-  }
-  return end === "top" ? "deckTop" : "deckBottom";
 }

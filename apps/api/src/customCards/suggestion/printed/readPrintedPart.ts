@@ -27,6 +27,8 @@ const leads: Readonly<Partial<Record<SentencePart, RegExp>>> = {
   [TRIGGER.value]: /^when(?:ever)? (?<rest>.+)$/,
 };
 
+const otherSubject = /\bits (?:digivolution|link) cards\b|^(?:if|while) it (?:has|is(?! your)) /;
+
 const costNames: Readonly<Partial<Record<ReplacementEvent, string>>> = {
   wouldBePlayed: "play",
   wouldDigivolve: "digivolution",
@@ -35,6 +37,10 @@ const costNames: Readonly<Partial<Record<ReplacementEvent, string>>> = {
 export function readPrintedPart({ part, clause: printed, context }: Params): Action[] | undefined {
   const subject = context?.subject;
   const clause = foldClause(printed);
+  const isAboutSelf = subject?.isSelf || clause.text.includes("this digimon");
+  if (!isAboutSelf && otherSubject.test(clause.text)) {
+    return undefined;
+  }
   const lead = leads[part];
   if (lead) {
     const rest = matchFoldedClause({ clause, pattern: lead })?.rest;
@@ -55,10 +61,7 @@ export function readPrintedPart({ part, clause: printed, context }: Params): Act
     readSeatWideChange({ clause }) ??
     readPrintedMove({ clause, subject, cardPlace: context?.cardPlace });
   const actions = action ? [action] : (readGrantedChanges({ clause, subject }) ?? readPrintedDeckReveal(clause));
-  if (part === PAID_CHOICE.value) {
-    return actions?.map(({ optional: _optional, ...paid }) => paid as Action);
-  }
-  return part === ACTION.value ? actions : undefined;
+  return part === ACTION.value || part === PAID_CHOICE.value ? actions : undefined;
 }
 
 function readLead({ part, rest }: { part: SentencePart; rest: FoldedClause }): Action | undefined {

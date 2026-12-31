@@ -1,7 +1,7 @@
-import type { Controller } from "@aegis/shared/effects/ir/filters/zones";
 import type { Target } from "@aegis/shared/effects/ir/filters/filter";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
 import { getPrintedCount } from "#api/customCards/suggestion/printed/getPrintedCount";
+import { getPrintedOwner } from "#api/customCards/suggestion/printed/getPrintedOwner";
 import { isFieldFilter } from "#api/customCards/suggestion/printed/isFieldFilter";
 import { selfTarget } from "#api/customCards/suggestion/printed/selfTarget";
 
@@ -17,7 +17,7 @@ export function readPrintedTarget({ clause, subject }: Params): Target | undefin
     return selfTarget;
   }
   if (/^(?:it|that digimon|that tamer)$/.test(clause.text)) {
-    return subject;
+    return subject?.isSelf && clause.text !== "it" ? undefined : subject;
   }
   const printed = counted.exec(clause.text)?.groups;
   const [filter] = clause.filters;
@@ -30,15 +30,8 @@ export function readPrintedTarget({ clause, subject }: Params): Target | undefin
     return undefined;
   }
   return {
-    filter: { ...filter, controller: getController(owner?.trim()) },
+    filter: { ...filter, controller: getPrintedOwner(owner) },
     count,
     ...(upTo && { upTo: true }),
   };
-}
-
-function getController(owner: string | undefined): Controller {
-  if (owner === undefined) {
-    return "any";
-  }
-  return owner === "your" ? "mine" : "opponent";
 }

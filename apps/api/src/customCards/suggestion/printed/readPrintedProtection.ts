@@ -23,13 +23,18 @@ export function readPrintedProtection(clause: FoldedClause): ReplacementAction |
   const [filter] = cards?.filters ?? [];
   const saved = (some ?? single)?.values[0];
   const savesOne = own ? lone && !/this digimon/.test(own.text) : saved === 1;
-  if (isSelf ? !own : !filter || !isFieldFilter(filter) || (!isAll && !savesOne)) {
+  const isDeletion = event?.text === "be deleted";
+  const savesFromDeletion = / deletions?$/.test(clause.text);
+  if (
+    (savesFromDeletion && !isDeletion) ||
+    (isSelf ? !own : !filter || !isFieldFilter(filter) || (!isAll && !savesOne))
+  ) {
     return undefined;
   }
   const guarded = { ...filter, controller: "mine" } as const;
   return {
     kind: "Replacement",
-    event: event?.text === "be deleted" ? "wouldBeDeleted" : "wouldLeavePlay",
+    event: isDeletion ? "wouldBeDeleted" : "wouldLeavePlay",
     mode: "prevent",
     optional: true,
     ...(cause && { leaveCause: printedLeaveCauses[cause.text] }),

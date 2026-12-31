@@ -1,4 +1,5 @@
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
+import type { Target } from "@aegis/shared/effects/ir/filters/filter";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
 import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
 import type { PrintedPartParams } from "#api/customCards/suggestion/printed/PrintedPartParams";
@@ -8,10 +9,9 @@ import { readPrintedKeyword } from "#api/customCards/suggestion/printed/readPrin
 import { readPrintedLimit } from "#api/customCards/suggestion/printed/readPrintedLimit";
 import { readPrintedScaling } from "#api/customCards/suggestion/printed/readPrintedScaling";
 import { readPrintedTarget } from "#api/customCards/suggestion/printed/readPrintedTarget";
-import { repeatTarget } from "#api/customCards/suggestion/printed/repeatTarget";
 
 const { duration, target } = printedPatterns;
-const change = "(?:[+-]# dp|<[^<>]+>|can't [a-z ']+?)";
+const change = "(?:[+-]# dp|<[^<>]+>|can't (?:(?! and )[a-z '])+?)";
 const changes = `(?<changes>${change}(?:(?:,| and |,and )(?:gets? |gains? )?${change})*)`;
 const lasting = `(?: (?<duration>${duration}))?`;
 const wordings = [
@@ -43,8 +43,10 @@ export function readGrantedChanges({ clause, subject, isContinuous }: PrintedPar
     ) {
       return undefined;
     }
+    const isChosen = !isWide && !affected.isSelf && affected.sourceRef === undefined;
+    const repeated: Target = isChosen ? { filter: {}, count: affected.count, sameTarget: true } : affected;
     const actions = parts.map((part, position): Action[] | undefined => {
-      const terms = { target: repeatTarget({ target: affected, position }), duration: lasts };
+      const terms = { target: position > 0 ? repeated : affected, duration: lasts };
       const wide = isWide && !isContinuous && { playerWide: true };
       const [amount] = part.values;
       if (part.text.endsWith(" dp")) {

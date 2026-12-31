@@ -1,6 +1,7 @@
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import type { Filter } from "@aegis/shared/effects/ir/filters/filter";
-import type { ZoneRef } from "@aegis/shared/effects/ir/filters/zones";
+import { getPrintedZones } from "#api/customCards/suggestion/printed/getPrintedZones";
+import { getRevealRest } from "#api/customCards/suggestion/getRevealRest";
 import { getPlacedOptionFilter } from "#api/customCards/suggestion/getPlacedOptionFilter";
 import { isPermanentFilter } from "#api/customCards/suggestion/isPermanentFilter";
 import { normalizeSentencePart } from "#api/customCards/suggestion/normalizeSentencePart";
@@ -12,14 +13,11 @@ import { SentencePart } from "#api/customCards/suggestion/SentencePart";
 const optionPlacement = /^(you may )?place #\[\*\]from (hand or trash|trash|hand) in (?:the|your) battle area$/;
 const placedWin = /^if your battle area has # or more placed\[\*\]s?,you win the game$/;
 const returnPair = /^by returning #\[\*\]and #\[\*\]from trash to the (top|bottom) of the deck$/;
-const playNamed = /^you may play #\[\*\]from (hand or trash|trash|hand) without paying the cost$/;
 const playOrUse =
   /^you may play or use # \{cards\} from (hand or trash|trash|hand) (with the cost reduced by #|without paying the cost)$/;
 const activateMain = /^(you may )?activate # ?\[main\] ?effect on this card's option side$/;
 const securityPlacement =
   /^(you may )?place # \{cards\} from (hand or trash|trash|hand) as your (top|bottom) security card$/;
-const reveal =
-  /^reveal the top # cards? of your deck\.add # \{cards\} among them to hand\.return the rest to the (top|bottom) of the deck$/;
 const revealToHandOrLink =
   /^reveal the top # cards? of your deck\.(?:among them,? ?)?you may add # \{cards\} (?:among them )?to hand or link # (?:such card|of them|of those cards) to this digimon(?: (with the cost reduced by #|without paying the cost))?\.(?:return the rest to the (top|bottom) of the deck|trash the rest)$/;
 
@@ -78,17 +76,6 @@ export function readPrintedAction({ part, template, values, phrases }: Params): 
       };
     }
   }
-  if (part === SentencePart.PAID_CHOICE.value && !filter && typeof second === "string" && second) {
-    const source = playNamed.exec(text)?.[1];
-    if (source) {
-      return {
-        kind: "PlayWithoutCost",
-        target: { filter: { controller: "mine", nameOrTrait: [{ match: "nameExact", tokens: [second] }] }, count },
-        from: getZones(source),
-        payCost: false,
-      };
-    }
-  }
   if (
     (part === SentencePart.ACTION.value || part === SentencePart.PAID_CHOICE.value) &&
     filter &&
@@ -100,7 +87,7 @@ export function readPrintedAction({ part, template, values, phrases }: Params): 
     if (source && (!isReduced || typeof second === "number")) {
       const cards: Filter = { ...filter, controller: "mine" };
       const terms = {
-        from: getZones(source),
+        from: getPrintedZones(source),
         payCost: isReduced,
         ...(isReduced && { reduceCostBy: Number(second) }),
         optional: true,
@@ -126,18 +113,6 @@ export function readPrintedAction({ part, template, values, phrases }: Params): 
       kind: "ConditionalBranch",
       condition: { kind: "youHave", count, filter: { ...filter, controller: "mine", zone: "trash" } },
       ifTrue: [],
-    };
-  }
-  if (
-    part === SentencePart.COST.value &&
-    text === "by deleting # of your {cards}" &&
-    filter &&
-    isPermanentFilter(filter)
-  ) {
-    return {
-      kind: "CostGatedBlock",
-      cost: { kind: "deleteOwn", target: { count, filter: { ...filter, controller: "mine" } } },
-      actions: [],
     };
   }
   if (part !== SentencePart.ACTION.value) {
@@ -172,7 +147,7 @@ export function readPrintedAction({ part, template, values, phrases }: Params): 
     if (placement) {
       return {
         kind: "PlaceInBattleAreaSelf",
-        target: { count, filter: placed, from: getZones(placement[2]) },
+        target: { count, filter: placed, from: getPrintedZones(placement[2]) },
         ...(placement[1] && { optional: true }),
       };
     }
@@ -185,15 +160,6 @@ export function readPrintedAction({ part, template, values, phrases }: Params): 
       from: ["trash"],
       to: "hand",
       optional: true,
-    };
-  }
-  const deck = reveal.exec(text);
-  if (deck && typeof second === "number" && second > 0 && second <= count) {
-    return {
-      kind: "RevealAdd",
-      revealCount: count,
-      add: [{ filter, count: second, to: "hand" }],
-      rest: deck[1] === "top" ? "deckTop" : "deckBottom",
     };
   }
   const linkable = revealToHandOrLink.exec(text);
@@ -224,7 +190,7 @@ export function readPrintedAction({ part, template, values, phrases }: Params): 
       op: "placeAsSecurity",
       controller: "mine",
       source: { count, filter: { ...filter, controller: "mine" } },
-      from: getZones(placement[2]),
+      from: getPrintedZones(placement[2]),
       toTop: placement[3] === "top",
       ...(placement[1] && { optional: true }),
     };
@@ -233,18 +199,4 @@ export function readPrintedAction({ part, template, values, phrases }: Params): 
     return { kind: "Delete", target: { count, filter: { ...filter, controller: "mine" } } };
   }
   return undefined;
-}
-
-function getRevealRest(deckEnd: string | undefined): "deckTop" | "deckBottom" | "trash" {
-  if (!deckEnd) {
-    return "trash";
-  }
-  return deckEnd === "top" ? "deckTop" : "deckBottom";
-}
-
-function getZones(source: string | undefined): ZoneRef[] {
-  if (source === "hand or trash") {
-    return ["hand", "trash"];
-  }
-  return source === "hand" ? ["hand"] : ["trash"];
 }
