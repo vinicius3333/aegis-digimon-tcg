@@ -55,6 +55,10 @@ function DecisionOption({ option, chosen, revealed, best }: OptionProps) {
   );
 }
 
+function isHiddenCard({ action, cardId }: ReplayDecisionOption): boolean {
+  return action === ReplayDecisionAction.SELECT_CARD.value && cardId === undefined;
+}
+
 function getVerdictText({ decision, t }: { decision: ReplayDecisionPoint; t: Translate }): string {
   const amount = Math.round((decision.loss ?? 0) * 100);
   if (amount <= 0) {
@@ -198,9 +202,10 @@ export function ReplayDecisionList({ replay, index, onSeek, onShowLine }: Props)
                   {t("replayAnalysis.line.failed")}
                 </p>
               ) : null}
-              {others.length === 0 ? (
+              {others.length === 0 && !decision.options.some(isHiddenCard) ? (
                 <p className="replay-analysis__hint">{t("replayAnalysis.onlyOption")}</p>
-              ) : (
+              ) : null}
+              {others.length === 0 ? null : (
                 <details
                   className="replay-analysis__alternatives"
                   open={decision.context === ReplayDecisionContext.MAIN.value || shown}
