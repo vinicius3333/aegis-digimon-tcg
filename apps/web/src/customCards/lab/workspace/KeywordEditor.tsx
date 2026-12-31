@@ -71,6 +71,9 @@ export function KeywordEditor({ set, keyword, navigate, onSaved, onClose, onShow
     facts: { effectText: reminder, isKeywordBody: true },
     isEnabled: reminder.trim() !== "",
     onSuggestion: ({ suggestion }) => {
+      if (isJsonInvalid) {
+        return;
+      }
       if (isAutomatic || (script.effects.length === 0 && !json?.trim())) {
         adoptReading(suggestion);
       } else if (matchesReading(suggestion)) {

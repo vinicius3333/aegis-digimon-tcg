@@ -74,6 +74,19 @@ describe("special card types in the card editor", () => {
     expect(facts).not.toHaveProperty("securityEffectText");
   });
 
+  it("moves an effect together with its list of choices and keeps the focus on it", async () => {
+    const choices = "[On Play] Activate 1 of the effects below:\n・Draw 1.\n・Gain 1 memory.";
+    const save = await openWithFacts({ effectText: `${choices}\n[Your Turn] This Digimon gets +1000 DP.` });
+    const getPlace = () => screen.getByLabelText<HTMLSelectElement>(/^Where to print: \[On Play\]/);
+    getPlace().focus();
+    fireEvent.change(getPlace(), { target: { value: "inherited" } });
+    expect(document.activeElement).toBe(getPlace());
+    expect(await save()).toMatchObject({
+      effectText: "[Your Turn] This Digimon gets +1000 DP.",
+      inheritedEffectText: choices,
+    });
+  });
+
   it("moves the default Overflow with the level until the author sets another value", async () => {
     const save = await openWithFacts({ level: 6 });
     const getOverflow = () => screen.getByLabelText<HTMLInputElement>("Overflow").value;
@@ -113,6 +126,27 @@ describe("special card types in the card editor", () => {
     const colors = ["Red", "Blue", "Yellow", "Green", "Black", "Purple", "White"];
     const allColors = colors.map((color) => ({ color, level: 3, memoryCost: 5 }));
     expect((await save()).evoCosts).toEqual([...EVO_COSTS, ...allColors]);
+  });
+
+  it("adds a cost at a free level after a cost for all colors", async () => {
+    const save = await openWithFacts({ level: 5, evoCosts: EVO_COSTS });
+    fireEvent.change(screen.getByLabelText("From color"), { target: { value: "ALL" } });
+    clickButton("Add a digivolution cost");
+    const { evoCosts } = await save();
+    expect(evoCosts).toHaveLength(8);
+    expect(new Set(evoCosts.map(({ color, level }) => `${color} ${level}`)).size).toBe(8);
+  });
+
+  it("shows one row for all colors in any order", async () => {
+    await openWithFacts({
+      level: 5,
+      evoCosts: ["White", "Blue", "Yellow", "Green", "Black", "Purple", "Red"].map((color) => ({
+        color: color as CardColor,
+        level: 4,
+        memoryCost: 3,
+      })),
+    });
+    expect(screen.getByLabelText<HTMLSelectElement>("From color").value).toBe("ALL");
   });
 
   it("goes back from all colors to one, and removes the whole row", async () => {

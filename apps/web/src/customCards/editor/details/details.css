@@ -425,7 +425,7 @@
   border-radius: var(--ds-radius-md);
 }
 
-.cc-effect-places summary {
+.cc-design-text .cc-effect-places summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -436,7 +436,7 @@
   list-style: none;
 }
 
-.cc-effect-places summary::-webkit-details-marker {
+.cc-design-text .cc-effect-places summary::-webkit-details-marker {
   display: none;
 }
 

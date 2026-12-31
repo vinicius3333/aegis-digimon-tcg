@@ -10,6 +10,8 @@ import { createOwnSet } from "@/customCards/lab/testkit/createOwnSet";
 import { refuseRequest } from "@/customCards/lab/testkit/refuseRequest";
 import { renderLabScreen } from "@/customCards/lab/testkit/renderLabScreen";
 import { stubLabFetch } from "@/customCards/lab/testkit/stubLabFetch";
+import { getPrintedTextKey } from "@/customCards/editor/draft/getPrintedTextKey";
+import { scriptDraftStorage } from "@/customCards/editor/draft/scriptDraftStorage";
 import { leaveGuard } from "@/customCards/editor/leave/leaveGuard";
 import { customCardsRoutes } from "@/customCards/navigation/customCardsRoutes";
 
@@ -69,6 +71,9 @@ describe("set workspace", () => {
     const [source] = createOwnSet().cards;
     const token = { ...source!, artImageHash: "c".repeat(64), facts: { ...source!.facts, isToken: true as const } };
     const copies: unknown[] = [];
+    const draft = { text: "{", textKey: getPrintedTextKey(token.facts) };
+    onTestFinished(() => localStorage.clear());
+    scriptDraftStorage.write({ setId, cardNumber: 1, draft });
     const { navigate } = openWorkspace({ cards: [token] }, () => ({
       [`PUT ${SET}/cards/2`]: ({ body }) => {
         copies.push(body);
@@ -85,6 +90,7 @@ describe("set workspace", () => {
         faceImageHash: null,
       },
     ]);
+    expect(scriptDraftStorage.read({ setId, cardNumber: 2, facts: token.facts })?.text).toBe("{");
   });
 
   it("finds a Dual Card by the name and text of its Option side", async () => {

@@ -1,7 +1,7 @@
 import type { EvoCost } from "@aegis/shared/cards/types";
 import type { CustomCardFactsProblem } from "@aegis/shared/customCards/CustomCardFactsProblem";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
-import { CardColor } from "@aegis/shared/schema/enums";
+import type { CardColor } from "@aegis/shared/schema/enums";
 import { FieldProblem } from "@/customCards/editor/details/FieldProblem";
 import { getFactsProblem } from "@/customCards/editor/details/getFactsProblem";
 import { getFactsProblemMessage } from "@/customCards/editor/details/getFactsProblemMessage";
@@ -21,16 +21,22 @@ type Props = {
 };
 
 const ALL_COLORS = "ALL";
+const LEVELS = Array.from(
+  { length: customCardLimits.evoLevelMax - customCardLimits.evoLevelMin + 1 },
+  (_, offset) => customCardLimits.evoLevelMin + offset,
+);
 
 export function EvoCostRows({ costs, colors, level, problems, onChange }: Props) {
   const { t } = useTranslation();
 
   function addCost() {
-    const atLevel = costs.filter((cost) => cost.level === level);
-    const choices = [...colors, ...evoCostColors];
-    const color = choices.find((choice) => !atLevel.some((cost) => cost.color === choice)) ?? CardColor.Red;
-    const memoryCost = atLevel.at(-1)?.memoryCost ?? 2;
-    onChange([...costs, { color, level, memoryCost }]);
+    const free = [level, ...LEVELS]
+      .flatMap((choice) => [...colors, ...evoCostColors].map((color) => ({ color, level: choice })))
+      .find((choice) => !costs.some((cost) => cost.color === choice.color && cost.level === choice.level));
+    if (free) {
+      const memoryCost = costs.filter((cost) => cost.level === free.level).at(-1)?.memoryCost ?? 2;
+      onChange([...costs, { ...free, memoryCost }]);
+    }
   }
 
   function replaceRow(row: EvoCostRow, change: Partial<Omit<EvoCostRow, "start">>) {

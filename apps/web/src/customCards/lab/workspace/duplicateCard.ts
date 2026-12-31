@@ -5,6 +5,8 @@ import { customCardsApi } from "@/customCards/api/customCardsApi";
 import { artCropStorage } from "@/customCards/editor/art/artCropStorage";
 import { getDraftCropKey } from "@/customCards/editor/art/getDraftCropKey";
 import { getNextCardNumber } from "@/customCards/editor/draft/getNextCardNumber";
+import { getPrintedTextKey } from "@/customCards/editor/draft/getPrintedTextKey";
+import { scriptDraftStorage } from "@/customCards/editor/draft/scriptDraftStorage";
 import { getCopyName } from "@/customCards/lab/workspace/getCopyName";
 
 type Params = { setId: string; card: CustomSetCard };
@@ -28,6 +30,10 @@ export async function duplicateCard({ setId, card }: Params): Promise<CustomSetC
       script,
     },
   });
+  const draft = scriptDraftStorage.read({ setId, cardNumber: card.cardNumber, facts });
+  if (draft) {
+    scriptDraftStorage.write({ setId, cardNumber, draft: { ...draft, textKey: getPrintedTextKey(facts) } });
+  }
   if (artImageHash) {
     const source = { setId, cardNumber: card.cardNumber, artImageHash, updatedAt: card.updatedAt };
     const crop = artCropStorage.read(faceImageHash ?? getDraftCropKey(source));
