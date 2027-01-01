@@ -1629,6 +1629,7 @@ const interfaceMessages = {
   "game.hint.eggsHatch": "數碼蛋從培育區孵化，而不是從手牌孵化",
   "game.hint.dropOption": "將選項卡片拖放到戰鬥區即可使用",
   "game.hint.cantDigivolveHere": "那張卡不能在這裡進化",
+  "game.hint.digivolveColorChanged": "效果已將此卡的顏色變為{colors}，因此那張卡不能在這裡進化",
   "game.hint.cantLinkHere": "那張卡片無法連結到這隻數碼寶貝",
   "game.hint.cantPlayOnOpponent": "你不能將卡片登場到對手的場上",
   "game.hint.onlySuspended": "你只能攻擊橫置的數碼寶貝",
