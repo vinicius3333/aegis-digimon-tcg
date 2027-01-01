@@ -1,10 +1,18 @@
 import type { customCardsPasteEn } from "@/i18n/customCardsPaste.en";
 
 export const customCardsPasteZhCN: Record<keyof typeof customCardsPasteEn, string> = {
-  "cardLab.pasteCards.title": "批量粘贴卡牌",
-  "cardLab.pasteCards.label": "卡牌文字",
+  "cardLab.pasteCards.title": "批量导入卡牌",
+  "cardLab.pasteCards.label": "卡牌文字或 JSON",
   "cardLab.pasteCards.hint":
     "请依次粘贴各张卡牌。每张卡牌的第一行要有费用和颜色；数码蛋只需要颜色。第一行也可以是等级和名称，例如“Lv.4 - 名称”。",
+  "cardLab.pasteCards.jsonTitle": "JSON 格式的卡牌",
+  "cardLab.pasteCards.jsonHelp": "请粘贴卡牌列表，或打开文件。要添加卡牌的效果，请把效果脚本放在“script”中。",
+  "cardLab.pasteCards.jsonFile": "打开 JSON 文件",
+  "cardLab.pasteCards.jsonExample": "使用 JSON 示例",
+  "cardLab.pasteCards.jsonFields": "卡牌的字段",
+  "cardLab.pasteCards.jsonProblem": "第 {line} 行，第 {column} 列：{message}",
+  "cardLab.pasteCards.script": "含效果脚本",
+  "cardLab.pasteCards.scriptProblems": "效果脚本中的问题：{count} 个。添加卡牌后可以修改。",
   "cardLab.pasteCards.tooLong": "这段文字太长。请减少一次粘贴的卡牌数量。",
   "cardLab.pasteCards.read": "已读取的卡牌：{count} 张",
   "cardLab.pasteCards.count": "要添加的卡牌：{count} 张。此系列的空位：{free} 个。",

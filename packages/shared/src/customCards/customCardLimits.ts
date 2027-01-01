@@ -31,6 +31,7 @@ export const customCardLimits = {
   cardTextMaxLength: 1000,
   pastedCardTextMaxLength: 8000,
   pastedCardsTextMaxLength: 240_000,
+  pastedCardsJsonMaxBytes: 480_000,
   traitMaxLength: 30,
   colorsMax: 3,
   optionColorsMax: 2,

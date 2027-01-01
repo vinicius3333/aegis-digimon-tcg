@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { pastedFieldKeys } from "@/customCards/editor/details/pastedFieldKeys";
+import { getScriptProblemMessage } from "@/customCards/editor/effects/getScriptProblemMessage";
 import type { PastedCard } from "@/customCards/lab/workspace/PastedCard";
 import { PastedLines } from "@/customCards/lab/workspace/PastedLines";
 import type { COLOR_KEYS } from "@/design/theme";
@@ -25,8 +26,9 @@ function getFactsSummary({ facts, t }: { facts: PastedCard["facts"]; t: Translat
 export function PastedCardRow({ card, isIncluded, onToggle }: Props) {
   const { t } = useTranslation();
   const id = useId();
-  const { facts, completeFacts, missingFields, unplacedLines } = card;
-  const missingLabels = missingFields.map((field) => t(pastedFieldKeys[field as keyof typeof pastedFieldKeys]));
+  const { facts, completeFacts, missingFields, unplacedLines, script, scriptProblems = [] } = card;
+  const missingLabels =
+    card.refusedPaths ?? missingFields.map((field) => t(pastedFieldKeys[field as keyof typeof pastedFieldKeys]));
   return (
     <li data-left-out={!isIncluded || undefined}>
       <label>
@@ -41,6 +43,7 @@ export function PastedCardRow({ card, isIncluded, onToggle }: Props) {
         <b id={`${id}-name`}>{facts.name ?? t("customCards.name.unnamedCard")}</b>
         <span id={`${id}-summary`}>
           {getFactsSummary({ facts, t })}
+          {script === undefined ? null : ` · ${t("cardLab.pasteCards.script")}`}
           {missingLabels.length > 0 ? (
             <em>{t("cardLab.pasteCards.missing", { fields: missingLabels.join(", ") })}</em>
           ) : null}
@@ -50,6 +53,11 @@ export function PastedCardRow({ card, isIncluded, onToggle }: Props) {
         title={t("cardLab.pasteCards.unplaced", { count: unplacedLines.length })}
         lines={unplacedLines}
         isOpen={!completeFacts}
+      />
+      <PastedLines
+        title={t("cardLab.pasteCards.scriptProblems", { count: scriptProblems.length })}
+        lines={scriptProblems.map((problem) => getScriptProblemMessage({ problem, t }))}
+        isOpen
       />
     </li>
   );

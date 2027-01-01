@@ -1,8 +1,18 @@
 export const customCardsPasteEn = {
-  "cardLab.pasteCards.title": "Paste cards",
-  "cardLab.pasteCards.label": "Text of your cards",
+  "cardLab.pasteCards.title": "Import cards",
+  "cardLab.pasteCards.label": "Text or JSON of your cards",
   "cardLab.pasteCards.hint":
     "Paste the cards one after another. Each card starts with a line that has its cost and color, or only its color for a Digi-Egg. It can also start with its level and name, as in “Lv.4 - Name”.",
+  "cardLab.pasteCards.jsonTitle": "Cards in JSON",
+  "cardLab.pasteCards.jsonHelp":
+    "Paste a list of cards, or open a file. To add the effects of a card, put its effect script in “script”.",
+  "cardLab.pasteCards.jsonFile": "Open a JSON file",
+  "cardLab.pasteCards.jsonExample": "Use the JSON example",
+  "cardLab.pasteCards.jsonFields": "Fields of a card",
+  "cardLab.pasteCards.jsonProblem": "Line {line}, column {column}: {message}",
+  "cardLab.pasteCards.script": "With effect script",
+  "cardLab.pasteCards.scriptProblems":
+    "Problems in the effect script: {count}. You can correct them after you add the card.",
   "cardLab.pasteCards.tooLong": "This text is too long. Paste fewer cards at a time.",
   "cardLab.pasteCards.read": "Cards read: {count}",
   "cardLab.pasteCards.count": "Cards to add: {count}. Places left in this set: {free}.",

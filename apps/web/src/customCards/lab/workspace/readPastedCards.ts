@@ -2,17 +2,17 @@ import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts"
 import { parseCommunityCardText } from "@aegis/shared/customCards/import/parseCommunityCardText";
 import { splitCommunityCardTexts } from "@aegis/shared/customCards/import/splitCommunityCardTexts";
 import { parseCustomCardFacts } from "@aegis/shared/customCards/parseCustomCardFacts";
+import { createPastedCardKeys } from "@/customCards/lab/workspace/createPastedCardKeys";
 import type { PastedCard } from "@/customCards/lab/workspace/PastedCard";
+import type { PastedCards } from "@/customCards/lab/workspace/PastedCards";
 
-type Result = { cards: PastedCard[]; unreadLines: string[]; remainingTexts: string[] };
-
-export function readPastedCards(text: string): Result | undefined {
+export function readPastedCards(text: string): PastedCards | undefined {
   const split = splitCommunityCardTexts(text);
   if (split === undefined) {
     return undefined;
   }
   const cards: PastedCard[] = [];
-  const nameCounts = new Map<string, number>();
+  const getKey = createPastedCardKeys();
   const unreadTexts = [...split.unreadTexts];
   const problemTexts: string[] = [];
   for (const cardText of split.cardTexts) {
@@ -25,11 +25,8 @@ export function readPastedCards(text: string): Result | undefined {
     if (!parsed.ok) {
       problemTexts.push(cardText);
     }
-    const { name = "" } = read.facts;
-    const nameCount = (nameCounts.get(name) ?? 0) + 1;
-    nameCounts.set(name, nameCount);
     cards.push({
-      key: `${nameCount} ${name}`,
+      key: getKey(read.facts.name ?? ""),
       facts: read.facts,
       completeFacts: parsed.ok ? parsed.facts : undefined,
       missingFields: parsed.ok ? [] : parsed.problems.map(({ path }) => path[0] as keyof CustomCardFacts),

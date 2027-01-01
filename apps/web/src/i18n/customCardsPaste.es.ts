@@ -1,10 +1,20 @@
 import type { customCardsPasteEn } from "@/i18n/customCardsPaste.en";
 
 export const customCardsPasteEs: Record<keyof typeof customCardsPasteEn, string> = {
-  "cardLab.pasteCards.title": "Pegar cartas",
-  "cardLab.pasteCards.label": "Texto de tus cartas",
+  "cardLab.pasteCards.title": "Importar cartas",
+  "cardLab.pasteCards.label": "Texto o JSON de tus cartas",
   "cardLab.pasteCards.hint":
     "Pega las cartas una tras otra. Cada carta empieza con una línea que tiene su costo y su color, o solo el color si es un Digi-Egg. También puede empezar con su nivel y su nombre, como “Lv.4 - Nombre”.",
+  "cardLab.pasteCards.jsonTitle": "Cartas en JSON",
+  "cardLab.pasteCards.jsonHelp":
+    "Pega una lista de cartas o abre un archivo. Para añadir los efectos de una carta, pon su script de efectos en “script”.",
+  "cardLab.pasteCards.jsonFile": "Abrir un archivo JSON",
+  "cardLab.pasteCards.jsonExample": "Usar el ejemplo de JSON",
+  "cardLab.pasteCards.jsonFields": "Campos de una carta",
+  "cardLab.pasteCards.jsonProblem": "Línea {line}, columna {column}: {message}",
+  "cardLab.pasteCards.script": "Con script de efectos",
+  "cardLab.pasteCards.scriptProblems":
+    "Problemas en el script de efectos: {count}. Puedes corregirlos después de añadir la carta.",
   "cardLab.pasteCards.tooLong": "Este texto es demasiado largo. Pega menos cartas a la vez.",
   "cardLab.pasteCards.read": "Cartas leídas: {count}",
   "cardLab.pasteCards.count": "Cartas por añadir: {count}. Espacios libres en este set: {free}.",

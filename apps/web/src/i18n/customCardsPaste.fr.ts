@@ -1,10 +1,20 @@
 import type { customCardsPasteEn } from "@/i18n/customCardsPaste.en";
 
 export const customCardsPasteFr: Record<keyof typeof customCardsPasteEn, string> = {
-  "cardLab.pasteCards.title": "Coller des cartes",
-  "cardLab.pasteCards.label": "Texte de vos cartes",
+  "cardLab.pasteCards.title": "Importer des cartes",
+  "cardLab.pasteCards.label": "Texte ou JSON de vos cartes",
   "cardLab.pasteCards.hint":
     "Collez les cartes l’une après l’autre. Chaque carte commence par une ligne avec son coût et sa couleur, ou seulement sa couleur pour un Digi-Œuf. Elle peut aussi commencer par son niveau et son nom, comme « Lv.4 - Nom ».",
+  "cardLab.pasteCards.jsonTitle": "Cartes en JSON",
+  "cardLab.pasteCards.jsonHelp":
+    "Collez une liste de cartes ou ouvrez un fichier. Pour ajouter les effets d’une carte, mettez son script d’effets dans « script ».",
+  "cardLab.pasteCards.jsonFile": "Ouvrir un fichier JSON",
+  "cardLab.pasteCards.jsonExample": "Utiliser l’exemple JSON",
+  "cardLab.pasteCards.jsonFields": "Champs d’une carte",
+  "cardLab.pasteCards.jsonProblem": "Ligne {line}, colonne {column} : {message}",
+  "cardLab.pasteCards.script": "Avec script d’effets",
+  "cardLab.pasteCards.scriptProblems":
+    "Problèmes dans le script d’effets : {count}. Vous pouvez les corriger après avoir ajouté la carte.",
   "cardLab.pasteCards.tooLong": "Ce texte est trop long. Collez moins de cartes à la fois.",
   "cardLab.pasteCards.read": "Cartes lues : {count}",
   "cardLab.pasteCards.count": "Cartes à ajouter : {count}. Places libres dans ce set : {free}.",
