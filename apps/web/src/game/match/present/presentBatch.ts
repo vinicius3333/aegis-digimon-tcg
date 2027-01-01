@@ -592,7 +592,7 @@ export function presentServerBatch({
   }
   for (const event of fresh) {
     if (event.kind !== "effectTargetsSelected" || replayingHistory) continue;
-    const preceding = effectAnnounceGateRef.current;
+    const preceding = sequenced?.owner?.announced ?? effectAnnounceGateRef.current;
     const selected = createPresentationGate();
     // The targets light up only after the clause that chose them, which may still be queued
     // behind earlier effects; what waits on the targets starts its ceiling once that clause has.

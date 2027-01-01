@@ -90,7 +90,8 @@ export function deleteBurstStep({
   combatLanded?: PresentationGate;
 }): AnimationStep | null {
   const center = anchors.permanentCenter?.(anchorId);
-  if (!center) return null;
+  const isArriving = queue.hasPendingStep((step) => step.arrivingPermanentId === anchorId);
+  if (!center && !isArriving) return null;
   // The reference client shatters the card's own art rather than swapping it for
   // a generic puff, so the burst carries whichever card was standing there.
   const cardId = metadataCardId ?? anchors.permanentCardId?.(anchorId);
@@ -109,8 +110,8 @@ export function deleteBurstStep({
   }
   const burst: DeleteBurst = {
     key,
-    x: center.x - DELETE_BURST_SIZE / 2,
-    y: center.y - DELETE_BURST_SIZE / 2,
+    x: (center?.x ?? 0) - DELETE_BURST_SIZE / 2,
+    y: (center?.y ?? 0) - DELETE_BURST_SIZE / 2,
     ...(effectDeletion ? { effectDeletion: true } : {}),
     ...(cardId ? { cardId, color: burstColorFor(cardId) } : {}),
     ...(metadataArtId ? { artId: metadataArtId } : {}),
@@ -165,13 +166,9 @@ export function deleteBurstStep({
       if (context.cancelled) return leaveUnshown();
       if (removal) await waitForRemovalTurn(removal, context);
       if (context.cancelled) return leaveUnshown();
-      const face = anchors.permanentFace?.(anchorId) ?? {
-        x: center.x,
-        y: center.y,
-        width: 72,
-        height: 101,
-        angle: 0,
-      };
+      const spot = center ?? anchors.permanentCenter?.(anchorId);
+      const face = anchors.permanentFace?.(anchorId) ?? (spot && { ...spot, width: 72, height: 101, angle: 0 });
+      if (!face) return leaveUnshown();
       burst.face = face;
       burst.x = face.x - face.width / 2;
       burst.y = face.y - face.height / 2;

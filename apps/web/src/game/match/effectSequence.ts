@@ -213,6 +213,7 @@ export interface EffectSequence {
   /** Ties a raised clause to the unit it announces. */
   bindNotice(notice: object, unit: EffectUnit): void;
   unitOf(notice: object | undefined): EffectUnit | undefined;
+  announcementOf(notice: object | undefined): PresentationGate | undefined;
   /** The clause a unit raised, to restate its count after a trigger joined it. */
   noticeOf(unit: EffectUnit): object | undefined;
   /** A dialog is repeating this clause, so its returning toast is still owed. */
@@ -335,6 +336,7 @@ export function createEffectSequence(options: EffectSequenceOptions = {}): Effec
   const open: EffectUnit[] = [];
   const pending = new Set<EffectUnit>();
   const notices = new WeakMap<object, EffectUnit>();
+  const announcements = new WeakMap<object, PresentationGate>();
   const noticeByUnit = new WeakMap<EffectUnit, object>();
   const resumedClauses = new Map<EffectUnit, PresentationGate>();
   let askingCardId: string | undefined;
@@ -470,11 +472,15 @@ export function createEffectSequence(options: EffectSequenceOptions = {}): Effec
     },
     bindNotice(notice, unit) {
       notices.set(notice, unit);
+      announcements.set(notice, unit.announced);
       noticeByUnit.set(unit, notice);
       unit.narrated = true;
     },
     unitOf(notice) {
       return notice ? notices.get(notice) : undefined;
+    },
+    announcementOf(notice) {
+      return notice ? announcements.get(notice) : undefined;
     },
     noticeOf(unit) {
       return noticeByUnit.get(unit);

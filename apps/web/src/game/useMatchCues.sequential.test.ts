@@ -878,6 +878,144 @@ describe("sequential pacing through a security check", () => {
     expect(view.result.current.decisionAnimationsPending).toBe(false);
   });
 
+  it.each([
+    { opponent: "a bot", answerMs: 0 },
+    { opponent: "a person", answerMs: 2500 },
+  ])("breaks the attacker only after the On Play clause that deletes it, against $opponent", async ({ answerMs }) => {
+    setBasePacing(PACING_BY_STYLE.stacked);
+    const played = { permanentId: "played", topCard: { instanceId: "src-p", cardId: "EX12-062" }, stack: [] };
+    const attacker = { permanentId: "attacker", topCard: { instanceId: "src-x", cardId: "ST23-03" }, stack: [] };
+    const boardWith = (own: readonly unknown[], opposing: readonly unknown[]) =>
+      ({
+        players: [
+          { battleArea: own, trash: [], hand: [], handCount: 5 },
+          { battleArea: opposing, trash: [], hand: [], handCount: 5 },
+        ],
+      }) as unknown as GameState;
+    const security: ServerEvent = {
+      ...triggered("EX12-074", "option", "option/security"),
+      seat: 1,
+      timing: "Security",
+      description: "[Security] Play 1 Digimon without paying the cost.",
+      duringSecurityCheck: true,
+    };
+    const onPlay: ServerEvent = {
+      ...triggered("EX12-062", "src-p", "played/onPlay"),
+      seat: 1,
+      sourcePermanentId: "played",
+      timing: "OnPlay",
+      description: "[On Play] By deleting 1 of your Digimon, delete 1 of your opponent's Digimon.",
+      duringSecurityCheck: true,
+    };
+    const deletion = (permanentId: string, instanceId: string, cardId: string, seat: 0 | 1): ServerEvent => ({
+      kind: "cardsMoved",
+      instanceIds: [instanceId],
+      from: "battleArea",
+      to: "trash",
+      deletedPermanents: [{ permanentId, instanceId, cardId, seat }],
+    });
+    const beforePlay = boardWith([attacker], []);
+    const afterPlay = boardWith([attacker], [played]);
+    const afterCost = boardWith([attacker], []);
+    const afterDeletion = boardWith([], []);
+    const batches: readonly { events: readonly ServerEvent[]; board: GameState; isAnswer?: boolean }[] = [
+      {
+        events: [
+          {
+            kind: "securityRevealed",
+            seat: 1,
+            revealedCardId: "EX12-074",
+            attackerPermanentId: "attacker",
+            hasSecurityEffect: true,
+          },
+        ],
+        board: beforePlay,
+      },
+      { events: [security], board: beforePlay, isAnswer: true },
+      {
+        events: [
+          {
+            kind: "cardPlayed",
+            seat: 1,
+            cardId: "EX12-062",
+            instanceId: "src-p",
+            permanentId: "played",
+            fromZone: "trash",
+          },
+        ],
+        board: afterPlay,
+      },
+      { events: [{ ...security, kind: "effectResolved" } as ServerEvent], board: afterPlay },
+      { events: [onPlay], board: afterPlay, isAnswer: true },
+      { events: [deletion("played", "src-p", "EX12-062", 1)], board: afterCost },
+      {
+        events: [
+          {
+            kind: "effectTargetsSelected",
+            seat: 1,
+            sourcePermanentId: "played",
+            targetPermanentIds: ["attacker"],
+          },
+        ],
+        board: afterCost,
+      },
+      { events: [deletion("attacker", "src-x", "ST23-03", 0)], board: afterDeletion },
+      { events: [{ ...onPlay, kind: "effectResolved" } as ServerEvent], board: afterDeletion },
+      {
+        events: [{ kind: "securityChecked", seat: 1, revealedCardId: "EX12-074", resolution: "effect" }],
+        board: afterDeletion,
+      },
+    ];
+    const anchors = geometry();
+    const view = renderHook(
+      ({ fed, state }: { fed: readonly ServerBatch[]; state: GameState }) =>
+        useMatchCues({
+          batches: fed,
+          state,
+          viewerSeat: VIEWER,
+          mulliganOpen: false,
+          anchors,
+          onActionRejected: vi.fn<(reason: string) => void>(),
+          presentationPacing: "sequential",
+        }),
+      { initialProps: { fed: [] as readonly ServerBatch[], state: beforePlay } },
+    );
+    const firstSeen: Record<string, number> = {};
+    let elapsed = 0;
+    async function watch(durationMs: number) {
+      for (const end = elapsed + durationMs; elapsed < end; elapsed += 16) {
+        if (effectClauses(view).some(({ body }) => body.variant === "effect" && body.timing === "OnPlay")) {
+          firstSeen.clause ??= elapsed;
+        }
+        if (view.result.current.effectSources.some(({ targetPermanentIds }) => targetPermanentIds?.length)) {
+          firstSeen.target ??= elapsed;
+        }
+        for (const { cardId } of view.result.current.deleteBursts) {
+          firstSeen[cardId!] ??= elapsed;
+        }
+        await advance(16);
+      }
+    }
+    await advance(0);
+    let fed: readonly ServerBatch[] = [];
+    for (const [index, { events, board, isAnswer }] of batches.entries()) {
+      if (isAnswer) {
+        await watch(answerMs);
+      }
+      fed = [...fed, singleServerBatch(events, index + 1)];
+      view.rerender({ fed, state: board });
+    }
+    await watch(15_000);
+
+    expect(firstSeen["EX12-062"]).toBeGreaterThan(firstSeen.clause!);
+    expect(firstSeen.target).toBeGreaterThan(firstSeen.clause!);
+    expect(firstSeen["ST23-03"]).toBeGreaterThan(firstSeen["EX12-062"]!);
+    expect(firstSeen["ST23-03"]! - firstSeen.clause!).toBeGreaterThanOrEqual(
+      activePacing().announceMs + TIMINGS.effectSourceHold - 16,
+    );
+    expect(view.result.current.decisionAnimationsPending).toBe(false);
+  });
+
   const ATTACK: ServerEvent = {
     kind: "attackDeclared",
     seat: 0,
