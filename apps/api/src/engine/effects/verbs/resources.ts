@@ -17,6 +17,7 @@ export function createResourcesVerbs(pc: PrimitivesContext) {
     currentHandAddProvenance,
     durationForTarget,
     effectSeatStack,
+    effectSourceKindsStack,
     player,
     subTriggers,
   } = pc;
@@ -142,7 +143,11 @@ export function createResourcesVerbs(pc: PrimitivesContext) {
   };
 
   const disableTimingEffect: Primitives["disableTimingEffect"] = (permanentId, timings, duration) => {
-    continuous.addEffectTimingDisable(permanentId, timings, durationForTarget(permanentId, duration), continuousOpt());
+    continuous.addEffectTimingDisable(permanentId, timings, durationForTarget(permanentId, duration), {
+      ...continuousOpt(),
+      originSeat: effectSeatStack.at(-1) ?? engine.controllerSeat(),
+      sourceKinds: effectSourceKindsStack.at(-1) ?? [],
+    });
   };
   const disableTimingEffectsForPlayer: NonNullable<Primitives["disableTimingEffectsForPlayer"]> = (
     seat,
@@ -151,7 +156,10 @@ export function createResourcesVerbs(pc: PrimitivesContext) {
     matches,
   ) => {
     const ownerSeat = effectSeatStack.at(-1) ?? engine.controllerSeat();
-    continuous.addPlayerEffectTimingDisable(seat, ownerSeat, timings, duration, matches, continuousOpt());
+    continuous.addPlayerEffectTimingDisable(seat, ownerSeat, timings, duration, matches, {
+      ...continuousOpt(),
+      sourceKinds: effectSourceKindsStack.at(-1) ?? [],
+    });
   };
   const isTimingEffectDisabled: NonNullable<Primitives["isTimingEffectDisabled"]> = (permanentId, timing) =>
     isTimingActivationDisabled(continuous, permanentId, timing);

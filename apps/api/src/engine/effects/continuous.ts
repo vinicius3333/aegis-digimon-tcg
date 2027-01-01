@@ -575,7 +575,10 @@ export class ContinuousEffectLedger {
   }
 
   /** Effects this permanent cannot be affected by cannot keep their restrictions active. */
-  private suppressedByEffectImmunity(restriction: RestrictionEntry): boolean {
+  private suppressedByEffectImmunity(
+    restriction: Pick<RestrictionEntry, "permanentId" | "originSeat" | "sourceKinds"> &
+      Partial<Pick<RestrictionEntry, "restriction">>,
+  ): boolean {
     const restrictionKinds = restriction.sourceKinds;
     if (
       restriction.restriction === "beAffected" ||
@@ -924,10 +927,17 @@ export class ContinuousEffectLedger {
     permanentId: string,
     timings: DisableTimingMask[],
     duration: EffectDuration,
-    opts?: { continuous?: boolean },
+    opts?: { continuous?: boolean; originSeat?: Seat; sourceKinds?: string[] },
   ): void {
     this.effectTimingDisables.push(
-      this.anchorDuration({ permanentId, timings, duration, continuous: opts?.continuous }),
+      this.anchorDuration({
+        permanentId,
+        timings,
+        duration,
+        continuous: opts?.continuous,
+        originSeat: opts?.originSeat,
+        sourceKinds: opts?.sourceKinds,
+      }),
     );
   }
 
@@ -937,10 +947,18 @@ export class ContinuousEffectLedger {
     timings: DisableTimingMask[],
     duration: EffectDuration,
     matches: (permanentId: string) => boolean,
-    opts?: { continuous?: boolean },
+    opts?: { continuous?: boolean; sourceKinds?: string[] },
   ): void {
     this.playerEffectTimingDisables.push(
-      this.anchorDuration({ seat, ownerSeat, timings, duration, matches, continuous: opts?.continuous }),
+      this.anchorDuration({
+        seat,
+        ownerSeat,
+        timings,
+        duration,
+        matches,
+        continuous: opts?.continuous,
+        sourceKinds: opts?.sourceKinds,
+      }),
     );
   }
 
@@ -949,10 +967,23 @@ export class ContinuousEffectLedger {
    * activate)? Consulted by the per-effect activation gate; callers apply the `beAffected`
    */
   isTimingEffectDisabled(permanentId: string, timing: DisableTimingMask): boolean {
-    if (this.effectTimingDisables.some((d) => d.permanentId === permanentId && d.timings.includes(timing))) return true;
+    if (
+      this.effectTimingDisables.some(
+        (d) => d.permanentId === permanentId && d.timings.includes(timing) && !this.suppressedByEffectImmunity(d),
+      )
+    )
+      return true;
     const controllerSeat = this.anyControllerSeatOf?.(permanentId) ?? this.controllerSeatOf?.(permanentId);
     return this.playerEffectTimingDisables.some(
-      (entry) => entry.seat === controllerSeat && entry.timings.includes(timing) && entry.matches(permanentId),
+      (entry) =>
+        entry.seat === controllerSeat &&
+        entry.timings.includes(timing) &&
+        entry.matches(permanentId) &&
+        !this.suppressedByEffectImmunity({
+          permanentId,
+          originSeat: entry.ownerSeat,
+          sourceKinds: entry.sourceKinds,
+        }),
     );
   }
 
