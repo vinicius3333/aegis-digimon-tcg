@@ -47,8 +47,14 @@ it("plays a card from under the deleted Digimon, not from another stack or the t
   expect(trash.filter((card) => card.cardId === match.cardIds.harbormon)).toHaveLength(2);
 });
 
-it("asks only the deleted Digimon itself whether it had digivolution cards", async () => {
-  const match = setupDeletion({ actions: [{ ...draws, condition: { kind: "selfHadDigivolutionCards" } }] });
+it.each([
+  { kind: "selfHadDigivolutionCards" },
+  {
+    kind: "triggerDeletedStackMatchesFilter",
+    filter: { nameOrTrait: [{ tokens: ["Harbormon"], match: "nameExact" }] },
+  },
+])("asks only the deleted Digimon itself about its digivolution cards: $kind", async (condition) => {
+  const match = setupDeletion({ actions: [{ ...draws, condition }] });
   await match.play("source");
   expect(match.state.players[0]!.hand).toHaveLength(1);
 });

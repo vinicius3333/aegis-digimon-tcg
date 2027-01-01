@@ -999,9 +999,8 @@ export function evaluateCondition(ctx: EffectContext, cond: Condition): boolean 
     case "triggerDeletedStackMatchesFilter": {
       const filter = cond.filter;
       if (filter === undefined) return false;
-      const ids = ctx.trigger.deletedWasStackInstanceIds ?? [];
       const trash = ctx.game.player(ctx.source.ownerSeat).trash;
-      return ids.some((id) => {
+      return getDeletedStackIds(ctx).some((id) => {
         const card = trash.find((candidate) => candidate.instanceId === id);
         return card !== undefined && definitionMatches(filter, ctx.game.definitionOf(card));
       });
