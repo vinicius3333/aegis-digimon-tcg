@@ -131,7 +131,7 @@ it("moves a published card and leaves its published version and its old number a
   expect(await readPublishedNumbers(2)).toEqual([5, 6]);
 });
 
-describe("decks that other players saved", () => {
+describe("saved decks of a published set", () => {
   const library = () => `/account/custom-sets/library/${setId}`;
   let player: CustomCardsUser;
   let cards: CustomSetCard[];
@@ -228,6 +228,35 @@ describe("decks that other players saved", () => {
     await server.addCard({ user: author, setId, cardNumber: 3 });
     await server.publish({ user: author, setId });
     expect(await readDeck()).toEqual(["#001"]);
+  });
+
+  it("keep the cards that the author chose on the published version while the draft uses other numbers", async () => {
+    player = author;
+    await saveDeck(["#001", "#001", "#002"]);
+    await swapCards();
+    expect(await readDeck(1)).toEqual(["#001", "#001", "#002"]);
+    await saveDeck(["#001", "#002", "#002"], 1);
+    const preview = { method: "POST", path: `/account/custom-sets/${setId}/builds`, user: author };
+    await server.read({ ...preview, body: { kind: "preview", notes: "" } });
+    expect(await readDeck(2)).toEqual(["#002", "#001", "#001"]);
+    await server.publish({ user: author, setId });
+    expect(await readDeck()).toEqual(["#002", "#001", "#001"]);
+    expect(await readDeck(1)).toEqual(["#001", "#002", "#002"]);
+  });
+
+  it("keep the cards that the author chose on a preview", async () => {
+    player = author;
+    await swapCards();
+    const preview = { method: "POST", path: `/account/custom-sets/${setId}/builds`, user: author };
+    await server.read({ ...preview, body: { kind: "preview", notes: "" } });
+    await saveDeck(["#001"], 2);
+    expect(await readDeck(2)).toEqual(["#001"]);
+    expect(await readDeck(1)).toEqual(["#002"]);
+    const first = (await readSet()).cards[0]!;
+    await server.read(getMoveRequest({ from: first, to: 8 }));
+    expect(await readDeck(1)).toEqual(["#002"]);
+    await server.publish({ user: author, setId });
+    expect(await readDeck()).toEqual(["#008"]);
   });
 
   it.each(["?setId=ZZZ&build=1", "?build=1", "?setId=K7M4Q2XP", "?setId=K7M4Q2XP&build=0"])(

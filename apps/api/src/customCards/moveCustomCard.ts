@@ -43,7 +43,7 @@ export async function moveCustomCard({ database, accountId, setId, from, to }: P
     JSON.stringify([...retiredCardNumbers.filter((retired) => retired !== to), ...(isPublished ? [from] : [])]),
   ]);
   const { rows: decks } = await database.query<DeckRow>(
-    "SELECT deck_id, main_deck, egg_deck FROM custom_decks WHERE account_id=$1 AND set_id=$2",
+    "SELECT deck_id, main_deck, egg_deck FROM custom_decks WHERE account_id=$1 AND set_id=$2 AND build IS NULL",
     [accountId, setId],
   );
   for (const { deck_id: deckId, main_deck: mainDeck, egg_deck: eggDeck } of decks) {

@@ -419,7 +419,7 @@ Migration [096-custom-deck-builds](apps/api/src/db/migrations/096-custom-deck-bu
 
 - `custom_set_cards.moved_from`: the number that the card has in the latest published build, when the draft uses another number.
 - `custom_set_builds.card_moves`: a JSONB array of `{ from, to }` with the cards whose number changed since the previous published build. Publishing fills it and clears `moved_from`.
-- `custom_decks.build`: the published build whose numbers the deck uses. It is null for decks of the set's author, which always use the draft numbers, and for decks saved before this migration.
+- `custom_decks.build`: the published build whose numbers the deck uses. It is null for an author's deck that uses the draft numbers of the set, and for decks saved before this migration.
 
 The API renumbers a saved deck when it reads it, for the build that the player uses or asks for. The stored deck changes only when the player saves it.
 

@@ -1,9 +1,10 @@
+import { CustomBuildKind } from "@aegis/shared/customCards/CustomBuildKind";
 import type { CustomBuildReference } from "@aegis/shared/customCards/CustomBuildReference";
 import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
 import type { CustomDeck, PutCustomDeckRequest } from "@aegis/shared/customCards/CustomDeckContracts";
 import type { AccountStore } from "#api/accounts/AccountStore";
-import type { CustomCardMoves } from "#api/customCards/CustomCardMoves";
+import type { CustomCardMove } from "#api/customCards/CustomCardMoves";
 import { CustomCardsFailure } from "#api/customCards/CustomCardsFailure";
 import { customSetSharedCondition } from "#api/customCards/customSetSharedCondition";
 import { renumberCustomDeck } from "#api/customCards/renumberCustomDeck";
@@ -24,7 +25,10 @@ type DeckRow = {
   used_build: number | null;
 };
 type SetRow = Pick<DeckRow, "owner_id" | "used_build">;
-type MovesRow = { set_id: string; build: number; card_moves: CustomCardMoves["moves"] };
+type BuildRow = { set_id: string; build: number; kind: CustomBuildKind; card_moves: CustomCardMove[] | null };
+type DraftMoveRow = CustomCardMove & { set_id: string };
+
+const DRAFT_NUMBERS = Number.POSITIVE_INFINITY;
 
 export class CustomDeckStore {
   constructor(private readonly accounts: AccountStore) {}
@@ -39,32 +43,43 @@ export class CustomDeckStore {
        WHERE d.account_id=$1 ORDER BY d.updated_at DESC, d.deck_id`,
       [accountId],
     );
-    const { rows: moves } = await this.accounts.pool.query<MovesRow>(
-      `SELECT set_id, build, card_moves FROM custom_set_builds
-       WHERE card_moves IS NOT NULL AND set_id IN (SELECT set_id FROM custom_decks WHERE account_id=$1)
+    const { rows: builds } = await this.accounts.pool.query<BuildRow>(
+      `SELECT set_id, build, kind, card_moves FROM custom_set_builds
+       WHERE (card_moves IS NOT NULL OR (set_id=$2 AND build=$3))
+         AND set_id IN (SELECT set_id FROM custom_decks WHERE account_id=$1)
        ORDER BY build`,
+      [accountId, target?.setId ?? null, target?.build ?? null],
+    );
+    const { rows: draftMoves } = await this.accounts.pool.query<DraftMoveRow>(
+      `SELECT c.set_id, c.moved_from AS "from", c.card_number AS "to"
+       FROM custom_set_cards c JOIN custom_sets s ON s.id=c.set_id
+       WHERE s.account_id=$1 AND c.moved_from IS NOT NULL`,
       [accountId],
     );
     return rows.map((row) => {
-      const deck = { mainDeck: row.main_deck, eggDeck: row.egg_deck };
-      const toBuild = target?.setId === row.set_id ? target.build : row.used_build;
-      const cards =
-        row.owner_id === accountId || toBuild === null
-          ? deck
-          : renumberCustomDeck({
-              deck,
-              history: moves
-                .filter(({ set_id: setId }) => setId === row.set_id)
-                .map(({ build, card_moves: cardMoves }) => ({ build, moves: cardMoves })),
-              fromBuild: row.build ?? 0,
-              toBuild,
-            });
+      const isOwner = row.owner_id === accountId;
+      const setBuilds = builds.filter(({ set_id: setId }) => setId === row.set_id);
+      const build = target?.setId === row.set_id ? target.build : row.used_build;
+      const isPreview = setBuilds.some(
+        (entry) => entry.build === build && entry.kind === CustomBuildKind.PREVIEW.value,
+      );
+      const fromBuild = row.build ?? (isOwner ? DRAFT_NUMBERS : 0);
+      const cards = renumberCustomDeck({
+        deck: { mainDeck: row.main_deck, eggDeck: row.egg_deck },
+        history: [
+          ...setBuilds.map((entry) => ({ build: entry.build, moves: entry.card_moves ?? [] })),
+          { build: DRAFT_NUMBERS, moves: draftMoves.filter(({ set_id: setId }) => setId === row.set_id) },
+        ],
+        fromBuild,
+        toBuild: isOwner && (isPreview || build === null) ? DRAFT_NUMBERS : (build ?? fromBuild),
+      });
       return {
         deckId: row.deck_id,
         setId: row.set_id,
         name: row.name,
         ...cards,
         updatedAt: Number(row.updated_at),
+        ...(build !== null && { build }),
       };
     });
   }
@@ -89,6 +104,10 @@ export class CustomDeckStore {
         if (set === undefined) {
           throw new CustomCardsFailure(CustomCardsError.SET_NOT_FOUND.value);
         }
+        const { rows: previews } = await database.query(
+          "SELECT 1 FROM custom_set_builds WHERE set_id=$1 AND build=$2 AND kind=$3",
+          [input.setId, build ?? null, CustomBuildKind.PREVIEW.value],
+        );
         const others = await database.query<{ count: string }>(
           "SELECT count(*) AS count FROM custom_decks WHERE account_id=$1 AND deck_id<>$2",
           [accountId, deckId],
@@ -96,7 +115,13 @@ export class CustomDeckStore {
         if (Number(others.rows[0]?.count) >= customCardLimits.decksPerAccount) {
           throw new CustomCardsFailure(CustomCardsError.LIMIT_REACHED.value);
         }
-        const deck = { deckId, ...input, updatedAt: Date.now() };
+        const usedBuild = build ?? set.used_build;
+        const deck = {
+          deckId,
+          ...input,
+          updatedAt: Date.now(),
+          ...(usedBuild !== null && { build: usedBuild }),
+        };
         await database.query(
           `INSERT INTO custom_decks (account_id, deck_id, set_id, name, main_deck, egg_deck, updated_at, build)
            VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
@@ -111,7 +136,7 @@ export class CustomDeckStore {
             JSON.stringify(deck.mainDeck),
             JSON.stringify(deck.eggDeck),
             deck.updatedAt,
-            set.owner_id === accountId ? null : (build ?? set.used_build),
+            set.owner_id === accountId && previews.length > 0 ? null : usedBuild,
           ],
         );
         return deck;
