@@ -143,6 +143,7 @@ export const customCardsLabJa: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.scriptProblem": "スクリプトに問題あり",
   "cardLab.workspace.changed": "v{version}から変更あり",
   "cardLab.workspace.deleteNamed": "{name}を削除",
+  "cardLab.workspace.duplicateNamed": "{name}を複製",
   "cardLab.workspace.deleteCardTitle": "「{name}」を削除しますか？",
   "cardLab.workspace.deleteCardBody":
     "下書きから{number}を削除します。公開済みのバージョンには残ります。このカードを含むサンプルデッキは差し替えが必要です。",

@@ -4,7 +4,7 @@ export const customCardsPasteDe: Record<keyof typeof customCardsPasteEn, string>
   "cardLab.pasteCards.title": "Karten einfügen",
   "cardLab.pasteCards.label": "Text Ihrer Karten",
   "cardLab.pasteCards.hint":
-    "Fügen Sie die Karten nacheinander ein. Jede Karte beginnt mit einer Zeile mit Kosten und Farbe, bei einem Digi-Ei nur mit der Farbe.",
+    "Fügen Sie die Karten nacheinander ein. Jede Karte beginnt mit einer Zeile mit Kosten und Farbe, bei einem Digi-Ei nur mit der Farbe. Sie kann auch mit Level und Name beginnen, zum Beispiel „Lv.4 - Name“.",
   "cardLab.pasteCards.tooLong": "Dieser Text ist zu lang. Fügen Sie weniger Karten auf einmal ein.",
   "cardLab.pasteCards.read": "Gelesene Karten: {count}",
   "cardLab.pasteCards.count": "Karten zum Hinzufügen: {count}. Freie Plätze in diesem Set: {free}.",

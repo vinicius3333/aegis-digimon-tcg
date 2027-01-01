@@ -57,6 +57,36 @@ describe("special card types in the card editor", () => {
     expect(facts).not.toHaveProperty("securityEffectText");
   });
 
+  it("moves an effect to another place on the card", async () => {
+    const save = await openWithFacts({
+      effectText: "[On Play] Draw 1.\n[Your Turn] This Digimon gets +1000 DP.",
+      securityEffectText: "Draw 2.",
+    });
+    const place = (text: string, section: string) =>
+      fireEvent.change(screen.getByLabelText(`Where to print: ${text}`), { target: { value: section } });
+    place("[Your Turn] This Digimon gets +1000 DP.", "inherited");
+    place("Draw 2.", "effect");
+    const facts = await save();
+    expect(facts).toMatchObject({
+      effectText: "[On Play] Draw 1.\n[Security] Draw 2.",
+      inheritedEffectText: "[Your Turn] This Digimon gets +1000 DP.",
+    });
+    expect(facts).not.toHaveProperty("securityEffectText");
+  });
+
+  it("moves an effect together with its list of choices and keeps the focus on it", async () => {
+    const choices = "[On Play] Activate 1 of the effects below:\n・Draw 1.\n・Gain 1 memory.";
+    const save = await openWithFacts({ effectText: `${choices}\n[Your Turn] This Digimon gets +1000 DP.` });
+    const getPlace = () => screen.getByLabelText<HTMLSelectElement>(/^Where to print: \[On Play\]/);
+    getPlace().focus();
+    fireEvent.change(getPlace(), { target: { value: "inherited" } });
+    expect(document.activeElement).toBe(getPlace());
+    expect(await save()).toMatchObject({
+      effectText: "[Your Turn] This Digimon gets +1000 DP.",
+      inheritedEffectText: choices,
+    });
+  });
+
   it("moves the default Overflow with the level until the author sets another value", async () => {
     const save = await openWithFacts({ level: 6 });
     const getOverflow = () => screen.getByLabelText<HTMLInputElement>("Overflow").value;
@@ -85,13 +115,78 @@ describe("special card types in the card editor", () => {
     expect(facts).not.toHaveProperty("level");
   });
 
+  it("sets one digivolution cost for all colors next to another cost", async () => {
+    const save = await openWithFacts({ level: 5, evoCosts: EVO_COSTS });
+    clickButton("Add a digivolution cost");
+    fireEvent.change(screen.getAllByLabelText("From color")[1]!, { target: { value: "ALL" } });
+    expect(screen.getAllByLabelText("From color")).toHaveLength(2);
+    const row = within(screen.getByRole("group", { name: "Digivolution cost 2" }));
+    fireEvent.change(row.getByLabelText("Level"), { target: { value: "3" } });
+    fireEvent.change(row.getByLabelText("Memory cost"), { target: { value: "5" } });
+    const colors = ["Red", "Blue", "Yellow", "Green", "Black", "Purple", "White"];
+    const allColors = colors.map((color) => ({ color, level: 3, memoryCost: 5 }));
+    expect((await save()).evoCosts).toEqual([...EVO_COSTS, ...allColors]);
+  });
+
+  it("adds a cost at a free level after a cost for all colors", async () => {
+    const save = await openWithFacts({ level: 5, evoCosts: EVO_COSTS });
+    fireEvent.change(screen.getByLabelText("From color"), { target: { value: "ALL" } });
+    clickButton("Add a digivolution cost");
+    const { evoCosts } = await save();
+    expect(evoCosts).toHaveLength(8);
+    expect(new Set(evoCosts.map(({ color, level }) => `${color} ${level}`)).size).toBe(8);
+  });
+
+  it("shows one row for all colors in any order", async () => {
+    await openWithFacts({
+      level: 5,
+      evoCosts: ["White", "Blue", "Yellow", "Green", "Black", "Purple", "Red"].map((color) => ({
+        color: color as CardColor,
+        level: 4,
+        memoryCost: 3,
+      })),
+    });
+    expect(screen.getByLabelText<HTMLSelectElement>("From color").value).toBe("ALL");
+  });
+
+  it("goes back from all colors to one, and removes the whole row", async () => {
+    const save = await openWithFacts({
+      level: 5,
+      evoCosts: ["Red", "Blue", "Yellow", "Green", "Black", "Purple", "White"].map((color) => ({
+        color: color as CardColor,
+        level: 4,
+        memoryCost: 3,
+      })),
+    });
+    fireEvent.change(screen.getByLabelText("From color"), { target: { value: CardColor.Green } });
+    clickButton("Add a digivolution cost");
+    fireEvent.change(screen.getAllByLabelText("From color")[1]!, { target: { value: "ALL" } });
+    clickButton("Remove digivolution cost 1");
+    clickButton("Remove digivolution cost 1");
+    clickButton("Add a digivolution cost");
+    expect((await save()).evoCosts).toHaveLength(1);
+  });
+
+  it("adds a digivolution cost by Appmon grade and removes it", async () => {
+    const save = await openWithFacts({ level: 6 });
+    clickButton("Add an Appmon grade cost (any color)");
+    fireEvent.change(screen.getByRole("combobox", { name: "From Appmon grade" }), { target: { value: "Ult." } });
+    expect((await save()).gradeEvoCost).toEqual({ grade: "Ult.", memoryCost: 2 });
+    clickButton("Remove the Appmon grade cost");
+    expect(screen.queryByRole("combobox", { name: "From Appmon grade" })).toBeNull();
+  });
+
   it("removes the level and the digivolution costs, and gives a level back", async () => {
-    const save = await openWithFacts({ evoCosts: EVO_COSTS });
+    const save = await openWithFacts({
+      evoCosts: EVO_COSTS,
+      gradeEvoCost: { grade: "Ult.", memoryCost: 4 },
+    });
     fireEvent.click(getSwitch(NO_LEVEL));
     expect(screen.queryByRole("textbox", { name: "Level" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Digivolution costs" })).toBeNull();
     const facts = await save();
     expect(facts).not.toHaveProperty("level");
+    expect(facts).not.toHaveProperty("gradeEvoCost");
     expect(facts.evoCosts).toEqual([]);
     fireEvent.click(getSwitch(NO_LEVEL));
     expect(screen.getAllByRole<HTMLInputElement>("textbox", { name: "Level" })[0]?.value).toBe("3");

@@ -233,7 +233,7 @@ function describeActionBody(action: Action): string {
     case "MovePermanent":
       return `Move to the ${action.direction === "toBreeding" ? "breeding" : "battle"} area`;
     case "Restrict":
-      return describeRestriction(action.restriction);
+      return `${describeRestriction(action.restriction)}${action.blockers ? " by some Digimon" : ""}`;
     case "PlaceUnder":
       return `Place ${action.target.upTo ? "up to " : ""}${String(action.target.count)} card(s) under`;
     case "RevealAdd":

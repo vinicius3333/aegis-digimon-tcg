@@ -93,6 +93,8 @@ export const SUBTRIGGER_EVENT_MAP: Record<string, SubTriggerEventName | undefine
   whenDigimonReturnsToHand: "whenDigimonReturnsToHand",
   whenEffectSuspends: "whenEffectSuspends",
   whenOpponentDraws: "whenOpponentDraws",
+  whenEffectDraws: "whenEffectDraws",
+  whenEffectGainsMemory: "whenEffectGainsMemory",
   // ＜Delay＞ watcher event (BT19-099): "when one of your Millenniummon would leave the battle
   // area". Maps to whenLeavesPlay; sourceFilter on the SubTrigger restricts the leaving Digimon.
   whenDigimonWouldLeave: "whenLeavesPlay",
@@ -103,6 +105,7 @@ export const SUBTRIGGER_EVENT_MAP: Record<string, SubTriggerEventName | undefine
   // hand-authored EndOfYourTurn effects; runGainTriggeredEffect adds the granted owner's
   // turn/battle-area gate below so it cannot fire on the granter's turn (EX10-058, Q5159).
   EndOfYourTurn: "endOfTurn",
+  EndOfAttack: "endOfAttack",
   endOfTurn: "endOfTurn",
   endOfOpponentTurn: "endOfOpponentTurn",
   // "When [matching Digimon] WOULD BE returned to hand/deck" — fires before the return executes.
@@ -279,7 +282,12 @@ export async function runGainTriggeredEffect(
         : undefined;
     const grantedPermanentDeletionGate =
       event === "onDeletionOf"
-        ? (subCtx: EffectContext): boolean => subCtx.trigger.deletedPermanentId === targetPermanentId
+        ? (subCtx: EffectContext): boolean =>
+            subCtx.trigger.deletedPermanentId === targetPermanentId &&
+            !subCtx.trigger.deletedPermanentSnapshots?.some(
+              ({ permanentId, onDeletionLockedInstanceIds }) =>
+                permanentId === targetPermanentId && onDeletionLockedInstanceIds !== undefined,
+            )
         : undefined;
     // A gained "when this Digimon deletes ... in battle" trigger belongs to the
     // granted permanent, not to every attacker controlled by the same player.
@@ -291,7 +299,7 @@ export async function runGainTriggeredEffect(
         ? (subCtx: EffectContext): boolean => subCtx.trigger.attackerPermanentId === targetPermanentId
         : undefined;
     const grantedPermanentAttackGate =
-      event === "whenAttacking"
+      event === "whenAttacking" || event === "endOfAttack"
         ? (subCtx: EffectContext): boolean => subCtx.trigger.attackerPermanentId === targetPermanentId
         : undefined;
     const whenDeletesInBattleSelfGate =

@@ -1,4 +1,118 @@
 {
+  "releases.1.128.0-beta.summary": {
+    "en": "Card Lab now understands many more effects, including the way you write them, and has the improvements you asked for.",
+    "pt-BR": "O Card Lab agora entende muito mais efeitos, inclusive do jeito que você escreve, e traz as melhorias que vocês pediram.",
+    "es": "Card Lab ahora entiende muchos más efectos, también con tus propias palabras, y trae las mejoras que pediste.",
+    "it": "Card Lab ora capisce molti più effetti, anche scritti a modo tuo, e porta i miglioramenti che avete chiesto."
+  },
+  "releases.1.128.0-beta.feature.readEffects": {
+    "en": "Aegis now reads almost every sentence printed on official cards, and many sentences in your own words, such as \"Bounce 1 of your opponent's Digimon\". It also reads effects without a timing, such as a play cost reduction. Check each effect before you confirm it.",
+    "pt-BR": "O Aegis agora lê quase todas as frases das cartas oficiais e muitas frases do seu jeito, como \"Bounce 1 of your opponent's Digimon\". Ele também lê efeitos sem momento, como uma redução do custo de jogo. Confira cada efeito antes de confirmar.",
+    "es": "Aegis ahora lee casi todas las frases de las cartas oficiales y muchas frases con tus palabras, como \"Bounce 1 of your opponent's Digimon\". También lee efectos sin momento, como una reducción del coste de juego. Revisa cada efecto antes de confirmarlo.",
+    "it": "Aegis ora legge quasi tutte le frasi delle carte ufficiali e molte frasi scritte a modo tuo, come \"Bounce 1 of your opponent's Digimon\". Legge anche gli effetti senza un momento, come una riduzione del costo di gioco. Controlla ogni effetto prima di confermarlo."
+  },
+  "releases.1.128.0-beta.feature.allColors": {
+    "en": "You can add a digivolution cost that any color can pay, from a level or from an Appmon grade.",
+    "pt-BR": "Você pode adicionar um custo de digivolução que qualquer cor pode pagar, a partir de um nível ou de um grau de Appmon.",
+    "es": "Puedes añadir un coste de digievolución que cualquier color puede pagar, desde un nivel o desde un grado Appmon.",
+    "it": "Puoi aggiungere un costo di digievoluzione che qualsiasi colore può pagare, da un livello o da un grado Appmon."
+  },
+  "releases.1.128.0-beta.feature.duplicateCard": {
+    "en": "Each card in your set has a button that makes a copy of it.",
+    "pt-BR": "Cada carta do seu set tem um botão que faz uma cópia dela.",
+    "es": "Cada carta de tu set tiene un botón que hace una copia.",
+    "it": "Ogni carta del tuo set ha un pulsante che ne crea una copia."
+  },
+  "releases.1.128.0-beta.feature.effectPlace": {
+    "en": "You can choose where each effect prints on the card.",
+    "pt-BR": "Você pode escolher onde cada efeito aparece na carta.",
+    "es": "Puedes elegir dónde se imprime cada efecto en la carta.",
+    "it": "Puoi scegliere dove stampare ogni effetto sulla carta."
+  },
+  "releases.1.128.0-beta.feature.pasteLabels": {
+    "en": "You can paste Digimon cards that list their values with labels, such as \"Play Cost: 6\".",
+    "pt-BR": "Você pode colar cartas de Digimon que mostram os valores com rótulos, como \"Play Cost: 6\".",
+    "es": "Puedes pegar cartas de Digimon que muestran sus valores con etiquetas, como \"Play Cost: 6\".",
+    "it": "Puoi incollare carte Digimon che mostrano i valori con etichette, come \"Play Cost: 6\"."
+  },
+  "releases.1.128.0-beta.feature.setLimits": {
+    "en": "A set can have 10 decks, and the name of an artist can have 40 characters.",
+    "pt-BR": "Um set pode ter 10 decks, e o nome do artista pode ter 40 caracteres.",
+    "es": "Un set puede tener 10 mazos, y el nombre del artista puede tener 40 caracteres.",
+    "it": "Un set può avere 10 mazzi e il nome dell'artista può avere 40 caratteri."
+  },
+  "releases.1.128.0-beta.feature.keywordJson": {
+    "en": "You can write the effect of your set's own keyword as JSON.",
+    "pt-BR": "Você pode escrever em JSON o efeito de uma palavra-chave do seu set.",
+    "es": "Puedes escribir en JSON el efecto de una palabra clave de tu set.",
+    "it": "Puoi scrivere in JSON l'effetto di una parola chiave del tuo set."
+  },
+  "releases.1.128.0-beta.feature.reuseNumber": {
+    "en": "You can use the number of a deleted card again. Decks that still list that number will use the new card.",
+    "pt-BR": "Você pode usar de novo o número de uma carta apagada. Os decks que ainda têm esse número vão usar a carta nova.",
+    "es": "Puedes volver a usar el número de una carta eliminada. Los mazos que aún tienen ese número usarán la carta nueva.",
+    "it": "Puoi riutilizzare il numero di una carta eliminata. I mazzi che hanno ancora quel numero useranno la nuova carta."
+  },
+  "releases.1.128.0-beta.fix.gankoomon": {
+    "en": "Gankoomon (BT13-019) now plays a [Sistermon] only from your trash, as printed on the card.",
+    "pt-BR": "Gankoomon (BT13-019) agora só joga uma [Sistermon] do seu lixo, como está escrito na carta.",
+    "es": "Gankoomon (BT13-019) ahora solo juega una [Sistermon] desde tu descarte, como dice la carta.",
+    "it": "Gankoomon (BT13-019) ora gioca una [Sistermon] solo dai tuoi scarti, come stampato sulla carta."
+  },
+  "releases.1.128.0-beta.fix.evolutionAncient": {
+    "en": "Evolution Ancient (BT7-110) now lets you choose not to digivolve.",
+    "pt-BR": "Evolution Ancient (BT7-110) agora deixa você escolher não digivolver.",
+    "es": "Evolution Ancient (BT7-110) ahora te deja elegir no digievolucionar.",
+    "it": "Evolution Ancient (BT7-110) ora ti permette di scegliere di non digievolvere."
+  },
+  "releases.1.128.0-beta.fix.baalmon": {
+    "en": "Baalmon (BT10-081) now lets you choose how many cards to trash from your deck, from 1 to 3.",
+    "pt-BR": "Baalmon (BT10-081) agora deixa você escolher quantas cartas do deck mandar para o lixo, de 1 a 3.",
+    "es": "Baalmon (BT10-081) ahora te deja elegir cuántas cartas de tu mazo descartar, de 1 a 3.",
+    "it": "Baalmon (BT10-081) ora ti permette di scegliere quante carte del mazzo scartare, da 1 a 3."
+  },
+  "releases.1.128.0-beta.fix.dantemon": {
+    "en": "Dantemon (BT26-086) now returns your opponent's top security card only with exactly 7 link cards.",
+    "pt-BR": "Dantemon (BT26-086) agora só devolve a carta do topo da segurança do oponente com exatamente 7 cartas de link.",
+    "es": "Dantemon (BT26-086) ahora solo devuelve la carta superior de la seguridad del oponente con exactamente 7 cartas de enlace.",
+    "it": "Dantemon (BT26-086) ora riporta nel mazzo la prima carta della sicurezza avversaria solo con esattamente 7 carte link."
+  },
+  "releases.1.128.0-beta.fix.tuwarmon": {
+    "en": "Tuwarmon (BT12-064) now uses ＜De-Digivolve 1＞ once. More digivolution cards only raise the level it can choose.",
+    "pt-BR": "Tuwarmon (BT12-064) agora usa ＜De-Digivolve 1＞ uma vez. Mais cartas de digivolução só aumentam o nível que ele pode escolher.",
+    "es": "Tuwarmon (BT12-064) ahora usa ＜De-Digivolve 1＞ una vez. Más cartas de digievolución solo aumentan el nivel que puede elegir.",
+    "it": "Tuwarmon (BT12-064) ora usa ＜De-Digivolve 1＞ una volta. Altre carte digievoluzione aumentano solo il livello che può scegliere."
+  },
+  "releases.1.128.0-beta.fix.doruGreymon": {
+    "en": "The inherited effect of DoruGreymon (BT16-061) now also works when its Digimon deletes another with an effect.",
+    "pt-BR": "O efeito herdado de DoruGreymon (BT16-061) agora também funciona quando o Digimon deleta outro com um efeito.",
+    "es": "El efecto heredado de DoruGreymon (BT16-061) ahora también funciona cuando su Digimon elimina a otro con un efecto.",
+    "it": "L'effetto ereditato di DoruGreymon (BT16-061) ora funziona anche quando il suo Digimon ne elimina un altro con un effetto."
+  },
+  "releases.1.128.0-beta.fix.deletedTogether": {
+    "en": "When several Digimon are deleted at once, Rhihimon (BT7-075), Millenniummon (BT2-083) and Myotismon (X Antibody) (P-145) now check only their own digivolution cards.",
+    "pt-BR": "Quando vários Digimon são deletados ao mesmo tempo, Rhihimon (BT7-075), Millenniummon (BT2-083) e Myotismon (X Antibody) (P-145) agora olham só as próprias cartas de digivolução.",
+    "es": "Cuando varios Digimon son eliminados a la vez, Rhihimon (BT7-075), Millenniummon (BT2-083) y Myotismon (X Antibody) (P-145) ahora solo miran sus propias cartas de digievolución.",
+    "it": "Quando più Digimon vengono eliminati insieme, Rhihimon (BT7-075), Millenniummon (BT2-083) e Myotismon (X Antibody) (P-145) ora controllano solo le proprie carte digievoluzione."
+  },
+  "releases.1.128.0-beta.fix.dualOption": {
+    "en": "In Card Lab, the Option side of a Dual Card can have any color.",
+    "pt-BR": "No Card Lab, o lado Option de uma Dual Card pode ter qualquer cor.",
+    "es": "En Card Lab, el lado Option de una Dual Card puede tener cualquier color.",
+    "it": "In Card Lab, il lato Option di una Dual Card può avere qualsiasi colore."
+  },
+  "releases.1.128.0-beta.fix.tokenCost": {
+    "en": "In Card Lab, the switch that gives a Token a play cost is now right below the Token switch.",
+    "pt-BR": "No Card Lab, a opção que dá um custo de jogo ao Token agora fica logo abaixo da opção Token.",
+    "es": "En Card Lab, la opción que da un coste de juego al Token ahora está justo debajo de la opción Token.",
+    "it": "In Card Lab, l'opzione che dà un costo di gioco al Token ora è subito sotto l'opzione Token."
+  },
+  "releases.1.128.0-beta.fix.cardLabels": {
+    "en": "Custom cards now show [Security] and [Breeding] in pink, as official cards do.",
+    "pt-BR": "As cartas customizadas agora mostram [Security] e [Breeding] em rosa, como as cartas oficiais.",
+    "es": "Las cartas personalizadas ahora muestran [Security] y [Breeding] en rosa, como las cartas oficiales.",
+    "it": "Le carte personalizzate ora mostrano [Security] e [Breeding] in rosa, come le carte ufficiali."
+  },
   "releases.1.127.0-beta.summary": {
     "en": "The next ranked season brings tier cuts you can reach, fairer Elo and closer opponents.",
     "pt-BR": "A próxima temporada ranqueada traz tiers que dá para alcançar, Elo mais justo e adversários de nível mais próximo.",

@@ -15,7 +15,7 @@ type Props = {
   problems: readonly CustomScriptProblem[];
   hasLastValidScript: boolean;
   guide: ReactNode;
-  onClose: () => void;
+  onClose?: () => void;
   onChange: (change: { text: string; isTyping: boolean }) => void;
 };
 
@@ -49,7 +49,7 @@ export function ScriptJsonEditor({ text, problems, hasLastValidScript, guide, on
     <section className="cc-json-editor" aria-labelledby={`${id}-title`}>
       <header>
         <h3 id={`${id}-title`}>{t("customCards.editor.json.title")}</h3>
-        <Button variant="ghost" size="sm" icon={Icons.X} onClick={onClose}>
+        <Button variant="ghost" size="sm" icon={Icons.X} disabled={!onClose} onClick={onClose}>
           {t("customCards.editor.json.close")}
         </Button>
       </header>

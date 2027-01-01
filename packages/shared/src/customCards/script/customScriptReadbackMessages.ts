@@ -156,6 +156,7 @@ export const customScriptReadbackMessages: Readonly<Record<string, string>> = {
   "customCards.readback.value.trigger.YourTurn": "[Your Turn]",
   "customCards.readback.value.trigger.whenTrashedFromBattleArea": "when trashed from the battle area",
   "customCards.readback.value.gainedTrigger.StartOfYourMainPhase": "at the start of your main phase",
+  "customCards.readback.value.gainedTrigger.EndOfAttack": "at the end of its attack",
   "customCards.readback.value.gainedTrigger.EndOfYourTurn": "at the end of your turn",
   "customCards.readback.value.gainedTrigger.OnDeletion": "when deleted",
   "customCards.readback.value.gainedTrigger.onDeletionOf": "when deleted",
@@ -177,6 +178,8 @@ export const customScriptReadbackMessages: Readonly<Record<string, string>> = {
   "customCards.readback.value.event.whenBlocked": "when an attack is blocked",
   "customCards.readback.value.event.whenBlockerActivated": "when Blocker is used",
   "customCards.readback.value.event.whenDeletesInBattle": "when a Digimon deletes another in battle",
+  "customCards.readback.value.event.whenEffectDraws": "when a player draws by an effect",
+  "customCards.readback.value.event.whenEffectGainsMemory": "when a player gains memory by an effect",
   "customCards.readback.value.event.whenEffectAddsToHand": "when an effect adds cards to the hand",
   "customCards.readback.value.event.whenEffectAddsToOpponentHand": "when an effect adds cards to your opponent's hand",
   "customCards.readback.value.event.whenEffectSuspends": "when an effect suspends a card",
@@ -317,6 +320,7 @@ export const customScriptReadbackMessages: Readonly<Record<string, string>> = {
   "customCards.readback.value.effectType.OnPlay": "On Play",
   "customCards.readback.value.effectType.OnDeletion": "On Deletion",
   "customCards.readback.value.effectType.WhenDigivolving": "When Digivolving",
+  "customCards.readback.value.timings.onDeletion": "On Deletion",
   "customCards.readback.value.timings.onPlay": "On Play",
   "customCards.readback.value.timings.whenAttacking": "When Attacking",
   "customCards.readback.value.timings.whenDigivolving": "When Digivolving",
@@ -514,11 +518,17 @@ export const customScriptReadbackMessages: Readonly<Record<string, string>> = {
   "customCards.readback.Action.DrawOne": "{controller} {amount} card",
   "customCards.readback.Action.DrawOther": "{controller} {amount} cards",
   "customCards.readback.Action.Restrict": "{target} {restriction}",
+  "customCards.readback.Action.Restrict.with.blockers": "{target} {restriction} by {blockers}",
   "customCards.readback.Action.Restrict.with.while": "while {while}, {target} {restriction}",
   "customCards.readback.Action.RevealAddOne":
     "reveal the top {revealCount} card of the deck, {add}, then place the rest {rest}",
   "customCards.readback.Action.RevealAddOther":
     "reveal the top {revealCount} cards of the deck, {add}, then place the rest {rest}",
+  "customCards.readback.Action.RevealAdd.with.isPrivateOne":
+    "{isPrivate} the top {revealCount} card of the deck, {add}, then place the rest {rest}",
+  "customCards.readback.Action.RevealAdd.with.isPrivateOther":
+    "{isPrivate} the top {revealCount} cards of the deck, {add}, then place the rest {rest}",
+  "customCards.readback.value.isPrivate.true": "look at",
   "customCards.readback.RevealAddAction.add": "take {count} {filter}",
   "customCards.readback.RevealAddAction.add.with.to": "take {count} {filter} {to}",
   "customCards.readback.value.RevealAddAction.add.to.hand": "to the hand",
@@ -529,6 +539,7 @@ export const customScriptReadbackMessages: Readonly<Record<string, string>> = {
   "customCards.readback.value.RevealAddAction.add.to.trash": "to the trash",
   "customCards.readback.value.RevealAddAction.add.to.security": "to the security stack",
   "customCards.readback.value.RevealAddAction.add.to.useOption": "and use it",
+  "customCards.readback.value.RevealAddAction.add.orDispositions.to.link": "link it to this Digimon",
   "customCards.readback.Action.Return": "return {target} {to}",
   "customCards.readback.Action.Suspend": "suspend {target}",
   "customCards.readback.Action.Unsuspend": "unsuspend {target}",
@@ -566,6 +577,9 @@ export const customScriptReadbackMessages: Readonly<Record<string, string>> = {
     "{event} (watching {sourceFilter}), {mode}: {actions}",
   "customCards.readback.Action.Replacement.with.sourceFilter.mode.amount":
     "{event} (watching {sourceFilter}), {mode} {amount}",
+  "customCards.readback.Action.Replacement.with.sourceFilter.mode.amount.consumeOnActivate":
+    "{event} (watching {sourceFilter}), {mode} {amount} {consumeOnActivate}",
+  "customCards.readback.value.consumeOnActivate.true": "(one time only)",
   "customCards.readback.Action.Prevent": "prevent it",
   "customCards.readback.Action.Prevent.with.mode": "{mode}",
   "customCards.readback.Action.ActivateMain": "activate this card's main effect",
@@ -1029,6 +1043,7 @@ export const customScriptReadbackMessages: Readonly<Record<string, string>> = {
   "customCards.readback.value.CardPredicates.levelComparison.op.gt": "or higher (not equal)",
   "customCards.readback.Condition.triggerSubjectHasColor": "the card that caused this effect is {filter}",
   "customCards.readback.Condition.triggerPlayedOrDigivolvedByEffect": "an effect played or digivolved it",
+  "customCards.readback.Condition.digivolvedFromMatchesFilter": "it digivolved from {filter}",
   "customCards.readback.Condition.digivolvedFromZone": "it digivolved from {zone}",
   "customCards.readback.Condition.triggerAttackerIsSelf": "this card is attacking",
   "customCards.readback.Condition.triggerSecurityIsYours": "it is your security stack",

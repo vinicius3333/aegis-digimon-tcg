@@ -206,9 +206,9 @@ describe("Link cards in the card editor", () => {
     fireEvent.click(await main.findByRole("button", { name: "Build this effect" }));
     expect((await main.findByRole("article", { name: "Effect 1" })).textContent).toContain("[All Turns]");
     expect(main.getByText("Works while this card is face up in security.")).toBeTruthy();
-    expect(main.getByText("[Security]").dataset["faceUpSecurity"]).toBe("true");
+    expect(main.getByText("[Security]").dataset["location"]).toBe("true");
     const security = within(screen.getByRole("region", { name: "Security effect" }));
-    expect(security.getByText("[Security]").dataset["faceUpSecurity"]).toBeUndefined();
+    expect(security.getByText("[Security]").dataset["location"]).toBeUndefined();
     expect(security.getByRole("button", { name: "Build this effect" })).toBeTruthy();
   });
 

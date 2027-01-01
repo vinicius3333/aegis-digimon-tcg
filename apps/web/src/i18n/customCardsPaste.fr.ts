@@ -4,7 +4,7 @@ export const customCardsPasteFr: Record<keyof typeof customCardsPasteEn, string>
   "cardLab.pasteCards.title": "Coller des cartes",
   "cardLab.pasteCards.label": "Texte de vos cartes",
   "cardLab.pasteCards.hint":
-    "Collez les cartes l’une après l’autre. Chaque carte commence par une ligne avec son coût et sa couleur, ou seulement sa couleur pour un Digi-Œuf.",
+    "Collez les cartes l’une après l’autre. Chaque carte commence par une ligne avec son coût et sa couleur, ou seulement sa couleur pour un Digi-Œuf. Elle peut aussi commencer par son niveau et son nom, comme « Lv.4 - Nom ».",
   "cardLab.pasteCards.tooLong": "Ce texte est trop long. Collez moins de cartes à la fois.",
   "cardLab.pasteCards.read": "Cartes lues : {count}",
   "cardLab.pasteCards.count": "Cartes à ajouter : {count}. Places libres dans ce set : {free}.",

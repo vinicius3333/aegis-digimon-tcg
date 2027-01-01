@@ -92,6 +92,8 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.name": "Kartenname",
   "customCards.editor.details.number": "Kartennummer",
   "customCards.editor.details.numberHint": "Auf der Karte steht {card}. Eine veröffentlichte Karte behält ihre Nummer.",
+  "customCards.editor.details.numberReused":
+    "Diese Nummer gehörte zu einer gelöschten Karte. Decks, die sie noch enthalten, nutzen dann diese Karte.",
   "customCards.editor.details.rarity": "Seltenheit",
   "customCards.editor.details.noRarity": "Keine Seltenheit",
   "customCards.editor.details.stats": "Kosten und Werte",
@@ -121,6 +123,10 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.evo.cost": "Memory-Kosten",
   "customCards.editor.evo.remove": "Digitationskosten {number} entfernen",
   "customCards.editor.evo.add": "Digitationskosten hinzufügen",
+  "customCards.editor.evo.allColors": "Alle Farben",
+  "customCards.editor.evo.grade": "Von Appmon-Grad",
+  "customCards.editor.evo.addGrade": "Kosten nach Appmon-Grad hinzufügen (jede Farbe)",
+  "customCards.editor.evo.removeGrade": "Kosten nach Appmon-Grad entfernen",
   "customCards.editor.details.optionSide": "Options-Seite",
   "customCards.editor.details.isDual": "Dual-Karte: Options-Seite hinzufügen",
   "customCards.editor.details.isDualHint":
@@ -154,6 +160,8 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.text.fewerNamed": "Weniger zum Einfügen anzeigen für: {label}",
   "customCards.editor.text.howTo":
     "Geben Sie [ für Auslöser oder < für Schlüsselwörter ein oder beginnen Sie, eine Aktion auf Englisch zu schreiben.",
+  "customCards.editor.text.places": "Wählen, wo jeder Effekt gedruckt wird",
+  "customCards.editor.text.placeOf": "Platz auf der Karte: {text}",
   "customCards.editor.art.title": "Kartenbild",
   "customCards.editor.art.framed": "Illustration",
   "customCards.editor.art.framedBody": "Fügen Sie ein Bild hinzu. Aegis zeichnet Rahmen und Text darum herum.",

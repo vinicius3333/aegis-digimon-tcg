@@ -10,8 +10,16 @@ import type { PrimitivesContext } from "./context.js";
  */
 
 export function createResourcesVerbs(pc: PrimitivesContext) {
-  const { engine, continuous, continuousOpt, currentHandAddProvenance, durationForTarget, effectSeatStack, player } =
-    pc;
+  const {
+    engine,
+    continuous,
+    continuousOpt,
+    currentHandAddProvenance,
+    durationForTarget,
+    effectSeatStack,
+    player,
+    subTriggers,
+  } = pc;
 
   const draw = async (
     seat: Seat,
@@ -50,6 +58,9 @@ export function createResourcesVerbs(pc: PrimitivesContext) {
       };
       await engine.fireSubTrigger?.("whenEffectAddsToOpponentHand", { effectAddedToHandSeat: seat, addedToHand });
       await engine.fireSubTrigger?.("whenEffectAddsToHand", { effectAddedToHandSeat: seat, addedToHand });
+      if (subTriggers.subscriptionsFor("whenEffectDraws").length > 0) {
+        await engine.fireSubTrigger?.("whenEffectDraws", { drawingSeat: seat });
+      }
     }
     return drawn;
   };
@@ -63,6 +74,11 @@ export function createResourcesVerbs(pc: PrimitivesContext) {
       isTamerEffect: opts?.isTamerEffect ?? false,
     });
   };
+
+  const fireWhenEffectGainsMemory = (seat: Seat): Promise<void> | undefined =>
+    subTriggers.subscriptionsFor("whenEffectGainsMemory").length > 0
+      ? engine.fireSubTrigger?.("whenEffectGainsMemory", { memoryGainingSeat: seat })
+      : undefined;
 
   const restrictMemoryGain = (seat: Seat, duration: EffectDuration): void => {
     continuous.addMemoryGainPolicy(seat, duration, continuousOpt());
@@ -163,6 +179,7 @@ export function createResourcesVerbs(pc: PrimitivesContext) {
     draw,
     gainMemory,
     gainMemoryForSeat,
+    fireWhenEffectGainsMemory,
     restrictMemoryGain,
     restrictCostReduction,
     restrictUnsuspendedDigivolve,

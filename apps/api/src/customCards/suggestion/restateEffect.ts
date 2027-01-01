@@ -1,3 +1,4 @@
+import { isFields } from "#api/customCards/suggestion/isFields";
 import type { CardDefinition } from "@aegis/shared/cards/types";
 import type { CardEffect } from "@aegis/shared/effects/ir/card";
 import { restateCostReduction } from "#api/customCards/suggestion/restateCostReduction";
@@ -88,8 +89,4 @@ function opensDigiXrosZones({ event, actions }: Fields): boolean {
     Array.isArray(actions) &&
     actions.some((action) => isFields(action) && action.kind === "DigiXrosMaterialZoneExpansion")
   );
-}
-
-function isFields(value: unknown): value is Fields {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

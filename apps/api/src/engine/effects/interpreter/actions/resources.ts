@@ -1,3 +1,4 @@
+import { chooseDeckTrashAmount } from "#api/engine/effects/interpreter/actions/chooseDeckTrashAmount";
 import { effectProvenanceKinds } from "#api/engine/effects/effectProvenance";
 // Memory, deck draw, and cost modification.
 import type { CostModifierMatchParams } from "#api/engine/effects/interpreter/costModifiers/CostModifierMatchParams";
@@ -77,9 +78,15 @@ export async function runResourceAction(ctx: EffectContext, action: Action, scop
         return false;
       }
       const effectiveSourceKinds = ctx.effectSourceKinds ?? effectProvenanceKinds(ctx);
+      const memoryBefore = ctx.game.state.memory;
       ctx.fx.gainMemoryForSeat(seat, amount, {
         isTamerEffect: effectiveSourceKinds.includes(CardKind.Tamer),
       });
+      const hasGained = amount > 0 && ctx.game.state.memory !== memoryBefore;
+      const watchers = hasGained ? ctx.fx.fireWhenEffectGainsMemory?.(seat) : undefined;
+      if (watchers) {
+        await watchers;
+      }
       return false;
     }
     case "PayMemoryUpTo": {
@@ -122,17 +129,9 @@ export async function runResourceAction(ctx: EffectContext, action: Action, scop
             : [ctx.source.ownerSeat];
       let totalTrashed = 0;
       const maximum = action.amount * (scale ?? 1);
-      const minimum = Math.min(action.minimum ?? maximum, maximum);
       const amount =
-        action.upTo === true && minimum < maximum
-          ? minimum +
-            (await ctx.ask.chooseOption(
-              ctx,
-              Array.from(
-                { length: maximum - minimum + 1 },
-                (_, index) => `Trash ${minimum + index} card${minimum + index === 1 ? "" : "s"}`,
-              ),
-            ))
+        action.upTo === true
+          ? await chooseDeckTrashAmount({ ctx, maximum, minimum: action.minimum, optional: action.optional })
           : maximum;
       const finishAnnouncement =
         action.effectTextPart !== undefined && ctx.activeTiming !== undefined

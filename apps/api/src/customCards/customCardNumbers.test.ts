@@ -74,23 +74,39 @@ it("moves a card to a new number and updates the decks of its author", async () 
   expect(decks[0]?.mainDeck).toEqual(["#077", "#002", "#077"]);
 });
 
-it("refuses a number that is taken, retired or changed in another tab", async () => {
+it("refuses a number that is taken or changed in another tab", async () => {
   const card = await server.addCard({ user: author, setId });
-  const other = await server.addCard({ user: author, setId, cardNumber: 2 });
+  await server.addCard({ user: author, setId, cardNumber: 2 });
   const taken = { status: 409, error: CustomCardsError.CARD_NUMBER_TAKEN.value };
-  expect(await server.getFailure(getMoveRequest({ from: card, to: 2 }))).toEqual(taken);
-  await server.call({
-    method: "DELETE",
-    path: `/account/custom-sets/${setId}/cards/2`,
-    user: author,
-    body: { expectedUpdatedAt: other.updatedAt },
-  });
   expect(await server.getFailure(getMoveRequest({ from: card, to: 2 }))).toEqual(taken);
   const stale = { ...card, updatedAt: card.updatedAt - 1 };
   const changed = { status: 409, error: CustomCardsError.CARD_CHANGED.value };
   expect(await server.getFailure(getMoveRequest({ from: stale, to: 3 }))).toEqual(changed);
   expect(await server.getFailure(getMoveRequest({ from: { ...card, cardNumber: 9 }, to: 3 }))).toEqual(changed);
-  expect((await readSet()).cards.map(({ cardNumber }) => cardNumber)).toEqual([1]);
+  expect((await readSet()).cards.map(({ cardNumber }) => cardNumber)).toEqual([1, 2]);
+});
+
+it("gives the number of a deleted card to a card whose author chooses it", async () => {
+  const card = await server.addCard({ user: author, setId });
+  for (const cardNumber of [2, 3]) {
+    const { updatedAt } = await server.addCard({ user: author, setId, cardNumber });
+    await server.call({
+      method: "DELETE",
+      path: `/account/custom-sets/${setId}/cards/${cardNumber}`,
+      user: author,
+      body: { expectedUpdatedAt: updatedAt },
+    });
+  }
+  const create = { method: "PUT", path: `/account/custom-sets/${setId}/cards/3`, user: author };
+  expect(await server.getFailure({ ...create, body: createCardBody() })).toEqual({
+    status: 409,
+    error: CustomCardsError.CARD_CHANGED.value,
+  });
+  expect(await server.read(getMoveRequest({ from: card, to: 2 }))).toMatchObject({ cardNumber: 2 });
+  await server.read({ ...create, body: { ...createCardBody(), expectedUpdatedAt: null } });
+  const set = await readSet();
+  expect(set.cards.map(({ cardNumber }) => cardNumber)).toEqual([2, 3]);
+  expect(set.retiredCardNumbers ?? []).toEqual([]);
 });
 
 it("keeps the number of a published card and lets a newer card move", async () => {

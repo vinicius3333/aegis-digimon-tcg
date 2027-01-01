@@ -6,7 +6,7 @@ import type {
   SuggestCustomScriptRequest,
 } from "@aegis/shared/customCards/CustomScriptSuggestionContracts";
 import type { OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
-import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, waitForElementToBeRemoved, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SetWorkspaceScreen } from "@/customCards/lab/SetWorkspaceScreen";
 import { createOwnSet } from "@/customCards/lab/testkit/createOwnSet";
@@ -16,6 +16,7 @@ import { stubLabFetch } from "@/customCards/lab/testkit/stubLabFetch";
 const setId = "K7M4Q2XP";
 const SET = `/account/custom-sets/${setId}`;
 const keywordId = "2f0f7a52-6f0f-4c52-9a57-0f6f3c0b7d11";
+const LOADING = "Reading your text…";
 const berserk = { keywordId, name: "Berserk", reminder: "This Digimon hits harder.", script: null };
 
 const draw = (amount: number) => ({
@@ -113,6 +114,36 @@ describe("the keywords of a set", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(saved).toHaveLength(1));
     expect(JSON.parse(saved[0]!.script!)).toMatchObject(draw(1));
+  });
+
+  it("saves effects written as JSON and blocks JSON with problems", async () => {
+    const saved = await openKeywords(createOwnSet({ keywords: [berserk] }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit Berserk" }));
+    expect(await screen.findByText("Aegis does not understand this text yet")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "JSON (advanced)" }));
+    const save = screen.getByRole<HTMLButtonElement>("button", { name: "Save" });
+    type("Script JSON", "{");
+    expect(save.disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Close JSON" }).disabled).toBe(true);
+    type("Script JSON", JSON.stringify(draw(2)));
+    expect(save.disabled).toBe(false);
+    fireEvent.click(save);
+    await waitFor(() => expect(saved).toHaveLength(1));
+    expect(JSON.parse(saved[0]!.script!)).toMatchObject(draw(2));
+  });
+
+  it("keeps unfinished JSON when the explanation is read again", async () => {
+    await openKeywords(createOwnSet({ keywords: [{ ...berserk, script: JSON.stringify(draw(1)) }] }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit Berserk" }));
+    fireEvent.click(screen.getByRole("button", { name: "JSON (advanced)" }));
+    type("Script JSON", "{");
+    const readAgain = async (explanation: string) => {
+      type("Explanation", explanation);
+      await waitForElementToBeRemoved(() => screen.queryByText(LOADING), { timeout: 3_000 });
+    };
+    await readAgain("When this Digimon attacks, draw 1 card.");
+    await readAgain("When this Digimon attacks, draw 2 cards.");
+    expect(screen.getByLabelText<HTMLTextAreaElement>("Script JSON").value).toBe("{");
   });
 
   it("keeps the effects when only the explanation changes", async () => {

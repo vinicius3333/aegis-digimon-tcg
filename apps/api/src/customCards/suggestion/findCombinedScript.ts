@@ -11,6 +11,7 @@ import { getEffectBody } from "#api/customCards/suggestion/getEffectBody";
 import { getOfficialValues } from "#api/customCards/suggestion/getOfficialValues";
 import { getTemplateKey } from "#api/customCards/suggestion/getTemplateKey";
 import { listScriptLeaves } from "#api/customCards/suggestion/listScriptLeaves";
+import { looselyScriptedLead } from "#api/customCards/suggestion/looselyScriptedLead";
 import { placeInSection } from "#api/customCards/suggestion/placeInSection";
 import { readClauseTemplate } from "#api/customCards/suggestion/readClauseTemplate";
 import { splitClauseChain } from "#api/customCards/suggestion/splitClauseChain";
@@ -49,6 +50,9 @@ export function findCombinedScript({ index, section, text }: Params): ClauseScri
 }
 
 function findSharedBody({ index, frame, part }: Omit<PartParams, "timing">): BodyActions | undefined {
+  if (looselyScriptedLead.test(part.template)) {
+    return undefined;
+  }
   const template = findTemplate({
     index,
     templates: index.bodyTemplates,

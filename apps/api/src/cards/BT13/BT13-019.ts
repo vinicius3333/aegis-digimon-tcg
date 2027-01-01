@@ -12,9 +12,11 @@ const playFromTrashOrBreeding = () =>
           excludeNameOrTrait: [{ tokens: ["Omnimon", "Gankoomon"], match: "nameExact" }],
           or: [
             {
+              zone: "trash",
               nameOrTrait: [{ tokens: ["Sistermon"], match: "name" }],
             },
             {
+              zone: "digivolutionCards",
               trait: "Royal Knight",
               hostFilter: {
                 zone: "breeding",

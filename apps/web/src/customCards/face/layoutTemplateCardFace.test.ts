@@ -177,6 +177,23 @@ describe("template card face", () => {
     expect(numbers[0]!.x).toEqual(numbers[1]!.x);
   });
 
+  it("prints an Appmon grade cost in every color below the level costs", () => {
+    const { texts, layers, layerNames } = layout({
+      evoCosts: [{ color: CardColor.Green, level: 5, memoryCost: 4 }],
+      gradeEvoCost: { grade: "Ult.", memoryCost: 3 },
+    });
+    expect(layerNames.filter((name) => name.startsWith("evo-ring"))).toEqual(["evo-ring-first", "evo-ring"]);
+    const gradeRing = layers.find(({ layer }) => layer === "evo-ring")!;
+    const gradeDiscs = layers.filter(({ layer, y }) => layer.startsWith("evo-disc") && y > gradeRing.y);
+    expect(new Set(gradeDiscs.map(({ layer }) => layer)).size).toBe(7);
+    expect(texts.filter(({ text }) => ["Lv.5", "4", "Ult.", "3"].includes(text)).map(({ text }) => text)).toEqual([
+      "Lv.5",
+      "4",
+      "Ult.",
+      "3",
+    ]);
+  });
+
   it("keeps different costs next to their level and combines colors sharing a price", () => {
     const { commands, texts, layerNames } = layout({
       evoCosts: [
@@ -212,7 +229,7 @@ describe("template card face", () => {
     expect(layerNames.filter((name) => name.startsWith("evo-ring"))).toEqual(["evo-ring-first"]);
     const costs = texts.filter(({ text }) => /^\d{2}$/.test(text));
     expect(costs.map(({ text }) => text)).toEqual(evoCosts.map(({ memoryCost }) => String(memoryCost)));
-    expect(costs).toHaveLength(customCardLimits.evoCostsMax);
+    expect(costs).toHaveLength(7);
     for (const [index, cost] of costs.entries()) {
       const right = cost.x + cost.font.size / 2;
       const next = costs[index + 1];

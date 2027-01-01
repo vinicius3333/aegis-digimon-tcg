@@ -1865,6 +1865,7 @@ const interfaceMessages = {
   "overlay.dispositionSecurity": "시큐리티에 놓기",
   "overlay.dispositionPlaceUnder": "디지몬 아래에 놓기",
   "overlay.dispositionUnderTamer": "테이머 아래에 놓기",
+  "overlay.dispositionLink": "이 디지몬에 링크하기",
   "overlay.orderCardsHint": "카드를 덱에 놓을 순서대로 정렬하세요. 1번이 맨 위에 가장 가깝습니다.",
   "overlay.orderStackTopHint": "진화원 순서를 정하세요. 1번이 맨 위 카드 바로 아래에 놓입니다.",
   "overlay.orderStackBottomHint": "진화원 순서를 정하세요. 1번이 진화원의 맨 아래 카드가 됩니다.",

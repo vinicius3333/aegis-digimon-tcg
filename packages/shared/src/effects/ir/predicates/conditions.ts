@@ -122,6 +122,7 @@ export interface Condition {
     | "notEnteredThisTurn" // the ＜Delay＞ option gate: enterFieldTurnCount differs from turnCount
     | "isDnaDigivolving" // only inside a WhenDigivolving reached via DNA digivolve (BT20-045, P-221, EX9-021)
     | "digivolvedFromZone" // BT17-065
+    | "digivolvedFromMatchesFilter"
     | "playedFromZone" // BT7-018
     | "zoneCount" // `seat`'s `zone` size vs `value` via `op`; the superset of the memory/security/hand gates
     | "combinedTrashCount" // both players' trash zones summed

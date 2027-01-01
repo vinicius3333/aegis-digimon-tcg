@@ -16,23 +16,13 @@ type Props = {
   colors: readonly CardColor[];
   maxColors: number;
   swatches?: boolean;
-  choices?: readonly CardColor[];
   problem: string | undefined;
   onChange: (colors: CardColor[]) => void;
 };
 
 const ALL_COLORS = COLOR_KEYS as readonly CardColor[];
 
-export function ColorField({
-  label,
-  hint,
-  colors,
-  maxColors,
-  choices = ALL_COLORS,
-  swatches,
-  problem,
-  onChange,
-}: Props) {
+export function ColorField({ label, hint, colors, maxColors, swatches, problem, onChange }: Props) {
   const { t } = useTranslation();
   const isFull = colors.length >= maxColors;
   return (
@@ -40,7 +30,7 @@ export function ColorField({
       <div className={swatches ? "cc-design-colors" : "aegis-field"} title={swatches ? hint : undefined}>
         <span className="aegis-field__label">{label}</span>
         <ChipRow label={label}>
-          {choices.map((color) => {
+          {ALL_COLORS.map((color) => {
             const isSelected = colors.includes(color);
             const name = t(`game.color.${color as (typeof COLOR_KEYS)[number]}`);
             function toggleColor() {

@@ -102,7 +102,7 @@ describe("Beelzemon SEC and promo deck through BT10", () => {
           ],
         },
       },
-      { autoAcceptOptional: true, autoOrderTriggers: true, autoSelectCards: true },
+      { autoAcceptOptional: true, autoOrderTriggers: true, autoSelectCards: true, preferOptionIndex: 2 },
     );
 
     await advance(s.engine).fire(EffectTiming.OnUseAttack, s.perm("baalmon"));

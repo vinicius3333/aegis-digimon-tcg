@@ -29,9 +29,12 @@ function listPaths({
   material: PrintedMaterial;
   cost: number;
 }): DigivolutionRequirement[] | undefined {
-  const { kind, colors, level, references, excludedTraits } = material;
+  const { kind, colors, level, references, excludedTraits, hasPlayCost } = material;
   const isReadable =
-    hasOnlyMaterialFacts({ material, facts: ["kind", "colors", "level", "references", "excludedTraits"] }) &&
+    hasOnlyMaterialFacts({
+      material,
+      facts: ["kind", "colors", "level", "references", "excludedTraits", "hasPlayCost"],
+    }) &&
     (kind !== "Digimon" || level !== undefined) &&
     (level !== undefined || references !== undefined) &&
     references?.some(({ match }) => fieldByMatch[match] === undefined) !== true;
@@ -44,6 +47,8 @@ function listPaths({
     ...(reference && { [fieldByMatch[reference.match] ?? ""]: listTokens(reference) }),
     ...(excludedTraits && { excludeTraits: excludedTraits }),
     ...(kind === "Tamer" && { baseIsTamer: true }),
+    ...(hasPlayCost === true && { basePlayCostMin: 0 }),
+    ...(hasPlayCost === false && { baseWithoutPlayCost: true }),
     cost,
     isAlternate: true,
   }));

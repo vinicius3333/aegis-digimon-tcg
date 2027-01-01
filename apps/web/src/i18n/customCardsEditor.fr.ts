@@ -91,6 +91,8 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.name": "Nom de la carte",
   "customCards.editor.details.number": "Numéro de carte",
   "customCards.editor.details.numberHint": "La carte affiche {card}. Une carte publiée garde son numéro.",
+  "customCards.editor.details.numberReused":
+    "Ce numéro appartenait à une carte supprimée. Les decks qui l’utilisent encore prendront cette carte.",
   "customCards.editor.details.rarity": "Rareté",
   "customCards.editor.details.noRarity": "Aucune rareté",
   "customCards.editor.details.stats": "Coûts et statistiques",
@@ -120,6 +122,10 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.evo.cost": "Coût de mémoire",
   "customCards.editor.evo.remove": "Retirer le coût de digivolution {number}",
   "customCards.editor.evo.add": "Ajouter un coût de digivolution",
+  "customCards.editor.evo.allColors": "Toutes les couleurs",
+  "customCards.editor.evo.grade": "Depuis le grade Appmon",
+  "customCards.editor.evo.addGrade": "Ajouter un coût par grade Appmon (toute couleur)",
+  "customCards.editor.evo.removeGrade": "Retirer le coût par grade Appmon",
   "customCards.editor.details.optionSide": "Côté Option",
   "customCards.editor.details.isDual": "Carte Dual : ajouter un côté Option",
   "customCards.editor.details.isDualHint":
@@ -153,6 +159,8 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.text.fewerNamed": "Afficher moins d’éléments à insérer dans : {label}",
   "customCards.editor.text.howTo":
     "Tapez [ pour les déclencheurs, < pour les mots-clés ou commencez à écrire une action en anglais.",
+  "customCards.editor.text.places": "Choisir où chaque effet s’imprime",
+  "customCards.editor.text.placeOf": "Où imprimer : {text}",
   "customCards.editor.art.title": "Illustration de la carte",
   "customCards.editor.art.framed": "Illustration",
   "customCards.editor.art.framedBody": "Ajoutez une image. Aegis dessine le cadre et le texte autour.",

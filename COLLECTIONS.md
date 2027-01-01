@@ -401,7 +401,7 @@ Migration [074-private-sealed](apps/api/src/db/migrations/074-private-sealed.ts)
 
 Migration [087-custom-cards](apps/api/src/db/migrations/087-custom-cards.ts) adds the tables for sets of player-made cards. The stores in [customCards](apps/api/src/customCards) own them. Account foreign keys have no delete action, like `public_decks`, except on reports.
 
-Migration [088-retired-custom-card-numbers](apps/api/src/db/migrations/088-retired-custom-card-numbers.ts) adds `custom_sets.retired_card_numbers`, a JSONB array of deleted card numbers. The migration reserves numbers still referenced by decks or earlier builds so that a new card cannot replace one in an existing deck.
+Migration [088-retired-custom-card-numbers](apps/api/src/db/migrations/088-retired-custom-card-numbers.ts) adds `custom_sets.retired_card_numbers`, a JSONB array of deleted card numbers. The migration reserves numbers still referenced by decks or earlier builds so that automatic numbering never gives them to a new card. An author can still choose a reserved number for a card; that choice removes the number from the array.
 
 Migration [089-custom-image-references-index](apps/api/src/db/migrations/089-custom-image-references-index.ts) adds the indexes that find and delete unused images.
 

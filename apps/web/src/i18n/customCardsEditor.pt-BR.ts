@@ -87,6 +87,8 @@ export const customCardsEditorPtBR: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.details.name": "Nome da carta",
   "customCards.editor.details.number": "Número da carta",
   "customCards.editor.details.numberHint": "A carta mostra {card}. Uma carta publicada mantém o número.",
+  "customCards.editor.details.numberReused":
+    "Este número era de uma carta excluída. Os decks que ainda o listam vão usar esta carta.",
   "customCards.editor.details.rarity": "Raridade",
   "customCards.editor.details.noRarity": "Sem raridade",
   "customCards.editor.details.stats": "Custos e atributos",
@@ -116,6 +118,10 @@ export const customCardsEditorPtBR: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.evo.cost": "Custo de memória",
   "customCards.editor.evo.remove": "Remover custo de digievolução {number}",
   "customCards.editor.evo.add": "Adicionar custo de digievolução",
+  "customCards.editor.evo.allColors": "Todas as cores",
+  "customCards.editor.evo.grade": "Do grau de Appmon",
+  "customCards.editor.evo.addGrade": "Adicionar custo por grau de Appmon (qualquer cor)",
+  "customCards.editor.evo.removeGrade": "Remover custo por grau de Appmon",
   "customCards.editor.details.optionSide": "Lado Option",
   "customCards.editor.details.isDual": "Carta Dual: adicionar um lado Option",
   "customCards.editor.details.isDualHint":
@@ -148,6 +154,8 @@ export const customCardsEditorPtBR: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.text.fewerNamed": "Mostrar menos para inserir em: {label}",
   "customCards.editor.text.howTo":
     "Digite [ para ver gatilhos, < para palavras-chave ou comece a escrever uma ação em inglês.",
+  "customCards.editor.text.places": "Escolher onde cada efeito aparece",
+  "customCards.editor.text.placeOf": "Onde mostrar: {text}",
   "customCards.editor.art.title": "Arte da carta",
   "customCards.editor.art.framed": "Ilustração",
   "customCards.editor.art.framedBody": "Adicione uma imagem. O Aegis desenha a moldura e o texto em volta.",

@@ -15,6 +15,7 @@ export function normalizeClauseText(text: string): string {
     .replace(/\s+/g, " ")
     .replace(/\blv\.? ?(?=\d)/gi, "Lv.")
     .replace(/\bw\/ (?=\[)/gi, "w/")
+    .replace(/ ?[.:] ?cost ?:? ?(?=\d)/gi, ": Cost ")
     .trim()
     .replace(/^use req\. ?<(.+)>$/i, "<Use Req. ($1)>");
 }

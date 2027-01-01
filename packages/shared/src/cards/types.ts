@@ -1,4 +1,5 @@
 import type { CustomCardIdentity } from "#shared/customCards/CustomCardIdentity";
+import type { DigivolutionRequirement } from "#shared/effects/ir/requirements/digivolve";
 import { CardColor, CardKind } from "../schema/enums.js";
 
 export interface CardArt {
@@ -69,6 +70,7 @@ export interface CardDefinition {
   /** Synthetic token card (not in deck; spawned by effects). */
   isToken?: boolean;
   custom?: CustomCardIdentity;
+  gradeDigivolution?: DigivolutionRequirement;
 }
 
 /** Convenience predicates derived from `kinds`. */

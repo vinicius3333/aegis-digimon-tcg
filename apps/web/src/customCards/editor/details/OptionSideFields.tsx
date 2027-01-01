@@ -6,7 +6,6 @@ import { FormSection } from "@/customCards/editor/details/FormSection";
 import { getFactsProblem } from "@/customCards/editor/details/getFactsProblem";
 import { getFactsProblemMessage } from "@/customCards/editor/details/getFactsProblemMessage";
 import { isDualDraft } from "@/customCards/editor/draft/isDualDraft";
-import { keepOptionColors } from "@/customCards/editor/draft/keepOptionColors";
 import { Field, Switch } from "@/design/primitives";
 import { useTranslation } from "@/i18n/useTranslation";
 
@@ -32,11 +31,7 @@ export function OptionSideFields({ facts, problems, onChange }: Props) {
         label={t("customCards.editor.details.isDual")}
         description={t("customCards.editor.details.isDualHint")}
         onChange={(isOn) =>
-          onChange(
-            isOn
-              ? { optionName: "", optionEffectText: "", optionColors: keepOptionColors({ colors }) }
-              : NO_OPTION_SIDE,
-          )
+          onChange(isOn ? { optionName: "", optionEffectText: "", optionColors: colors.slice(0, 1) } : NO_OPTION_SIDE)
         }
       />
       {isDual ? (
@@ -55,7 +50,6 @@ export function OptionSideFields({ facts, problems, onChange }: Props) {
             hint={`${t("customCards.editor.details.optionColorsHint")} ${t("customCards.editor.details.colorsHint", { limit: customCardLimits.optionColorsMax })}`}
             colors={optionColors}
             maxColors={customCardLimits.optionColorsMax}
-            choices={colors}
             problem={getMessage("optionColors")}
             onChange={(next) => onChange({ optionColors: next })}
           />

@@ -47,11 +47,13 @@ export async function runReplacement(
   action: Extract<Action, { kind: "Replacement" }>,
 ): Promise<void> {
   const expiresOnTurnEndOf =
-    action.duration === "forTheTurn" || action.duration === "untilYourTurnEnd"
-      ? ctx.source.ownerSeat
-      : action.duration === "untilOpponentTurnEnd" || action.duration === "untilOpponentNextTurnEnd"
-        ? ctx.game.opponentOf(ctx.source.ownerSeat)
-        : undefined;
+    action.duration === "forTheTurn"
+      ? ctx.game.state.turnSeat
+      : action.duration === "untilYourTurnEnd"
+        ? ctx.source.ownerSeat
+        : action.duration === "untilOpponentTurnEnd" || action.duration === "untilOpponentNextTurnEnd"
+          ? ctx.game.opponentOf(ctx.source.ownerSeat)
+          : undefined;
   const oncePerTurnKey = action.oncePerTurnKey;
   const replacementBudget =
     oncePerTurnKey === undefined

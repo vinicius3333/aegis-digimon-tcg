@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { AppmonGrade } from "@aegis/shared/customCards/AppmonGrade";
 import { CardColor, CardKind } from "@aegis/shared/schema/enums";
 import { advance } from "#api/engine/testkit/advance";
 import { buildCustomPayload } from "#api/engine/testkit/buildCustomPayload";
@@ -27,9 +28,10 @@ const payload = buildCustomPayload({
     { facts: { name: "Shapeless Core", kind: CardKind.DigiEgg, level: undefined } },
     { facts: { name: "Shaped", level: 4, evoCosts: redLowLevelCosts } },
     { facts: { name: "Tidal Squire", level: 4, overflowMemory: 2 } },
+    { facts: { name: "Reboot Tide", level: 6, gradeEvoCost: { grade: AppmonGrade.ULTIMATE.value, memoryCost: 4 } } },
   ],
 });
-const [aceId, shapelessId, shapelessEggId, shapedId, lowAceId] = payload.cards.map(
+const [aceId, shapelessId, shapelessEggId, shapedId, lowAceId, gradeId] = payload.cards.map(
   ({ definition }) => definition.cardId,
 );
 let release: () => void;
@@ -98,6 +100,31 @@ describe("custom ACE Digimon", () => {
     await advance(setup.engine).verb.trash([setup.inst("ace").instanceId]);
     expect(setup.state.players[0]!.trash.map(({ cardId }) => cardId)).toEqual([aceId]);
     expect(setup.state.memory).toBe(-3);
+  });
+});
+
+describe("custom cards with an Appmon grade cost", () => {
+  const digivolveOnto = async (baseId: string) => {
+    const setup = setupEngine({
+      0: { battleArea: [{ card: baseId, as: "base" }], hand: [{ card: gradeId!, as: "grade" }], deck: ["BT1-009"] },
+      1: {},
+    });
+    setup.state.memory = 5;
+    const { permanentId } = setup.perm("base");
+    const { instanceId } = setup.inst("grade");
+    const result = setup.engine.applyIntent(0, { type: "digivolve", permanentId, instanceId });
+    if (result.ok) {
+      await settle(() => setup.perm("base").topCard?.cardId === gradeId);
+    }
+    return { isAccepted: result.ok, memory: setup.state.memory };
+  };
+
+  it.each(["BT22-035", "BT23-022"])("digivolve from %s of that grade in any color", async (baseId) => {
+    expect(await digivolveOnto(baseId)).toEqual({ isAccepted: true, memory: 1 });
+  });
+
+  it("refuse a level 5 Digimon without that grade", async () => {
+    expect(await digivolveOnto("BT1-020")).toEqual({ isAccepted: false, memory: 5 });
   });
 });
 

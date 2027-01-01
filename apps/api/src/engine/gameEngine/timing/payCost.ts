@@ -181,9 +181,20 @@ export async function fireBeforePayCost(
         return total;
       return total + effect.potentialPlayCostReduction(residentCtx, playTarget);
     }, 0);
+    const passiveReduction = engine.subTriggers.costReductionFor(
+      "wouldBePlayed",
+      playTarget,
+      playedDefinition,
+      turnBudget,
+    );
     return Math.max(
       0,
-      baseCost - (prepared?.delta ?? 0) - selfReduction - interactiveReduction - prospectiveBreedingReduction,
+      baseCost -
+        (prepared?.delta ?? 0) -
+        selfReduction -
+        interactiveReduction -
+        prospectiveBreedingReduction -
+        passiveReduction,
     );
   }
   // Everything below actually PAYS the reducers' costs. Mark the window so a cost deletion's

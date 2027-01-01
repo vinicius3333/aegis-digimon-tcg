@@ -3,6 +3,7 @@ import type { CustomCardFacts } from "#shared/customCards/CustomCardFacts";
 export const customTokenForbiddenFields = [
   "overflowMemory",
   "evoCosts",
+  "gradeEvoCost",
   "inheritedEffectText",
   "securityEffectText",
   "optionName",

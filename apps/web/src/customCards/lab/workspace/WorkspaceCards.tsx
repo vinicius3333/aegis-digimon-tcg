@@ -32,6 +32,7 @@ import "@/customCards/lab/workspace/workspace.css";
 type Props = Pick<CustomCardsScreenProps, "navigate"> & {
   set: OwnCustomSet;
   customBuild: CustomBuildReference;
+  onDuplicate: (card: CustomSetCard) => void;
   onDelete: (card: CustomSetCard) => void;
   onMakeImages: () => void;
   onPasteCards: () => void;
@@ -77,6 +78,7 @@ export function WorkspaceCards({
   set,
   customBuild,
   navigate,
+  onDuplicate,
   onDelete,
   onMakeImages,
   onPasteCards,
@@ -167,13 +169,25 @@ export function WorkspaceCards({
           </>
         }
         controls={
-          <IconButton
-            variant="ghost"
-            label={t("cardLab.workspace.deleteNamed", { name })}
-            onClick={() => onDelete(card)}
-          >
-            <Icons.Trash size={18} />
-          </IconButton>
+          <>
+            {isFull ? null : (
+              <IconButton
+                variant="ghost"
+                label={t("cardLab.workspace.duplicateNamed", { name })}
+                title={t("cardLab.workspace.duplicateNamed", { name })}
+                onClick={() => onDuplicate(card)}
+              >
+                <Icons.Copy size={18} />
+              </IconButton>
+            )}
+            <IconButton
+              variant="ghost"
+              label={t("cardLab.workspace.deleteNamed", { name })}
+              onClick={() => onDelete(card)}
+            >
+              <Icons.Trash size={18} />
+            </IconButton>
+          </>
         }
       />
     );

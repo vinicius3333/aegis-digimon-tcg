@@ -13,5 +13,6 @@ export interface PrintedMaterial {
   dpMax?: number;
   references?: MaterialReference[];
   excludedTraits?: string[];
+  hasPlayCost?: boolean;
   different?: "names" | "levels" | "colors" | "card numbers";
 }

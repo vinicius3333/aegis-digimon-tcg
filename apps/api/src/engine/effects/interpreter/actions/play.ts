@@ -5,6 +5,7 @@ import type { EffectContext } from "../../EffectContext.js";
 import { requireOpponentAsk } from "../../../decisions/decisionApi.js";
 import type { ActionScope } from "../dispatch.js";
 import { definitionMatches, hasExactName } from "../matching/definition.js";
+import { getDeletedStackIds } from "#api/engine/effects/interpreter/matching/getDeletedStackIds";
 import { permanentMatchesFilter, seatsForController } from "../matching/permanent.js";
 import { countMatching, scaleFactor } from "../scaling.js";
 import {
@@ -17,7 +18,7 @@ import {
 import { stackHostMatches } from "../targeting/stackHostMatches.js";
 import { runPlayPerLevel } from "./dna.js";
 import { CardKind, effectiveStaticNames, getCardDefinition, resolveTokenCardId } from "@aegis/shared";
-import type { Action, Filter, Scaling, Seat, Target } from "@aegis/shared";
+import type { Action, CardInstance, Filter, Scaling, Seat, Target } from "@aegis/shared";
 import { playEffectInstances } from "./effectPlayAssembly.js";
 import { getPaidPlayCostReduction } from "#api/engine/effects/interpreter/actions/getPaidPlayCostReduction";
 import { resolveFilteredPlayCandidates } from "#api/engine/effects/interpreter/actions/resolveFilteredPlayCandidates";
@@ -159,12 +160,21 @@ export function playCostScalingDelta(scaling: Scaling, factor: number): number {
   return factor;
 }
 
+function getOwnStackCards(ctx: EffectContext): CardInstance[] {
+  const self = ctx.source.permanent();
+  if (self) {
+    return Array.from(self.stack);
+  }
+  const deletedStackIds = getDeletedStackIds(ctx);
+  return ctx.game.player(ctx.source.ownerSeat).trash.filter((card) => deletedStackIds.includes(card.instanceId));
+}
+
 export function ownStackPlayCandidates(ctx: EffectContext, target: Target) {
   const filters = [target.filter, ...(target.orFilters ?? []), ...(target.filter.orFilters ?? [])];
   const matching = playableCandidates(
     ctx,
     target,
-    (ctx.source.permanent()?.stack ?? []).filter((card) => {
+    getOwnStackCards(ctx).filter((card) => {
       const definition = ctx.game.definitionOf(card);
       return (
         card.faceUp !== false &&
@@ -555,7 +565,6 @@ export async function runPlayAction(ctx: EffectContext, action: Action, scope: A
       // valid for a breeding-area source). Play up to `count` matching cards, as many as possible.
       if (action.fromOwnDigivolutionStack) {
         const self = ctx.source.permanent();
-        if (self === undefined) return false;
         const chosenCards = [];
         const reservedIds = new Set<string>();
         for (const target of [action.target, ...(action.additionalSimultaneousTargets ?? [])]) {
@@ -568,7 +577,9 @@ export async function runPlayAction(ctx: EffectContext, action: Action, scope: A
           const played = await playEffectInstances(ctx, chosenCards, {
             payCost: action.payCost,
             ...(action.playedByDecode === true ? { playedByDecode: true } : {}),
-            hostPermanentIds: Object.fromEntries(chosenOwn.map((instanceId) => [instanceId, self.permanentId])),
+            ...(self && {
+              hostPermanentIds: Object.fromEntries(chosenOwn.map((instanceId) => [instanceId, self.permanentId])),
+            }),
             ...(action.suspended === true ? { suspended: true } : {}),
             ...(action.suppressOnPlayEffects === true ? { suppressOnPlayEffects: true } : {}),
           });

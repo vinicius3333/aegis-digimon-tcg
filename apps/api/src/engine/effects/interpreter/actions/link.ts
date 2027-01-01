@@ -12,7 +12,7 @@ import { staticTraitsOf } from "../../../cards/cardData.js";
 import { relocateByEffect } from "../costs.js";
 import { unsupported } from "../errors.js";
 import { permanentMatchesFilter } from "../matching/permanent.js";
-import { candidateLooseInstances, pickLoose } from "../targeting/loose.js";
+import { type LooseCandidate, candidateLooseInstances, pickLoose } from "../targeting/loose.js";
 import { candidatePermanents } from "../targeting/permanents.js";
 import { isTamer } from "@aegis/shared";
 import type { Action, CardDefinition, Filter, Permanent } from "@aegis/shared";
@@ -34,8 +34,16 @@ function linkTargetIncludesSelf(action: Extract<Action, { kind: "Link" }>): bool
 }
 
 /** Whether a declared Link action currently has both legal material and a legal recipient. */
-export function canAttemptLink(ctx: EffectContext, action: Extract<Action, { kind: "Link" }>): boolean {
-  const looseMaterial = candidateLooseInstances(ctx, action.target, action.from ?? ["hand", "digivolutionCards"])
+export function canAttemptLink(
+  ctx: EffectContext,
+  action: Extract<Action, { kind: "Link" }>,
+  loose: readonly { cardId: string }[] = candidateLooseInstances(
+    ctx,
+    action.target,
+    action.from ?? ["hand", "digivolutionCards"],
+  ),
+): boolean {
+  const looseMaterial = loose
     .map((candidate) => ctx.game.definitionOf({ cardId: candidate.cardId } as never))
     .filter(linkEligible);
   const selfDefinition = ctx.game.definitionOf({ cardId: ctx.source.cardId } as never);
@@ -92,14 +100,18 @@ export function canAttemptMindLink(ctx: EffectContext, action: Extract<Action, {
  * The cards to link are loose cards matching the target filter; they join the SOURCE
  * permanent's linked list.
  */
-export async function runLink(ctx: EffectContext, action: Extract<Action, { kind: "Link" }>): Promise<void> {
+export async function runLink(
+  ctx: EffectContext,
+  action: Extract<Action, { kind: "Link" }>,
+  loose?: LooseCandidate[],
+): Promise<void> {
   // A downstream "by linking ..., then ..." clause must distinguish a link made by this
   // resolving action from cards that were already linked to the source.
   ctx.lastEffectActed = false;
   // Server-authoritative <Link> eligibility (KB Q4881): only cards carrying the Link
   // mechanic may be linked. A client link intent against a no-<Link> target is rejected
   // here by excluding it from the selectable set — never trusted.
-  const candidates = candidateLooseInstances(ctx, action.target, action.from ?? ["hand", "digivolutionCards"]);
+  const candidates = loose ?? candidateLooseInstances(ctx, action.target, action.from ?? ["hand", "digivolutionCards"]);
   const targetsSelf = linkTargetIncludesSelf(action);
   // A resolving Option is deliberately in no zone (§9-1-4), and a Security effect can still
   // refer to "this card" before security processing moves it. Preserve that physical identity

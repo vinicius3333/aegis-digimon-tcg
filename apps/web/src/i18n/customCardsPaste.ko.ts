@@ -4,7 +4,7 @@ export const customCardsPasteKo: Record<keyof typeof customCardsPasteEn, string>
   "cardLab.pasteCards.title": "카드 여러 장 붙여넣기",
   "cardLab.pasteCards.label": "카드 문구",
   "cardLab.pasteCards.hint":
-    "카드를 차례로 이어서 붙여넣으세요. 각 카드는 코스트와 색이 있는 줄로 시작합니다. 디지타마는 색만으로 시작합니다.",
+    "카드를 차례로 이어서 붙여넣으세요. 각 카드는 코스트와 색이 있는 줄로 시작합니다. 디지타마는 색만으로 시작합니다. “Lv.4 - 이름”처럼 레벨과 이름으로 시작할 수도 있습니다.",
   "cardLab.pasteCards.tooLong": "문구가 너무 깁니다. 한 번에 붙여넣는 카드 수를 줄이세요.",
   "cardLab.pasteCards.read": "읽은 카드: {count}장",
   "cardLab.pasteCards.count": "추가할 카드: {count}장. 이 세트의 빈자리: {free}장.",

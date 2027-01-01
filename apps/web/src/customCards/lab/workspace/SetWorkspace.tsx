@@ -12,9 +12,12 @@ import { useDraftCustomBuild } from "@/customCards/builds/useDraftCustomBuild";
 import { SheetDialog } from "@/customCards/components/SheetDialog";
 import type { CustomCardsScreenProps } from "@/customCards/CustomCardsScreenProps";
 import { leaveGuard } from "@/customCards/editor/leave/leaveGuard";
+import { ActionError } from "@/customCards/lab/shared/ActionError";
 import { ConfirmDialog } from "@/customCards/lab/shared/ConfirmDialog";
 import { LabTabs } from "@/customCards/lab/shared/LabTabs";
+import { useAction } from "@/customCards/lab/shared/useAction";
 import { CardImagesDialog } from "@/customCards/lab/workspace/CardImagesDialog";
+import { duplicateCard } from "@/customCards/lab/workspace/duplicateCard";
 import { emptyPasteCardsDraft } from "@/customCards/lab/workspace/emptyPasteCardsDraft";
 import { getNextVersion } from "@/customCards/lab/workspace/getNextVersion";
 import { PasteCardsDialog } from "@/customCards/lab/workspace/PasteCardsDialog";
@@ -61,6 +64,7 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
   const [message, setMessage] = useState<string>();
   const dismissMessage = useCallback(() => setMessage(undefined), []);
   const { isTesting, testWithBot, feedback } = useBotPreview({ set, navigate });
+  const duplication = useAction();
   const { setId, setCode, name, cards, showcaseDecks, keywords, builds, moderation } = set;
   const isBlocked = moderation.state === CustomSetModerationState.BLOCKED.value;
   const publishedCount = builds.filter(({ kind }) => kind === CustomBuildKind.PUBLISHED.value).length;
@@ -84,6 +88,16 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
     setFirstAddedIndex(addedFocusIndex.current);
     setMessage(t("cardLab.pasteCards.added", { count }));
     openCardImages();
+  }
+
+  function openCopy(card: CustomSetCard) {
+    if (duplication.isPending) {
+      return;
+    }
+    void duplication.run(async () => {
+      const { cardNumber } = await duplicateCard({ setId, card });
+      navigate(customCardsRoutes.editCard({ setId, cardNumber }));
+    });
   }
 
   function finishCardImages(madeCount: number) {
@@ -183,6 +197,7 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
         onPublish={openPublish}
       />
       {feedback}
+      <ActionError error={duplication.error} />
       {isBlocked ? (
         <Alert tone="danger" title={t("cardLab.workspace.blockedTitle")}>
           <p>{t("cardLab.workspace.blockedBody")}</p>
@@ -208,6 +223,7 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
             set={set}
             customBuild={customBuild}
             navigate={navigate}
+            onDuplicate={openCopy}
             onDelete={(card) => setDeletion({ kind: "card", card })}
             onMakeImages={openCardImages}
             onPasteCards={() => setDialog(WorkspaceDialog.PASTE_CARDS.value)}

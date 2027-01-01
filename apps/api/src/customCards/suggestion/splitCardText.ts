@@ -12,16 +12,16 @@ const requirementLine =
 const requirementStart =
   /\[(?:Digivolve|DNA Digivol\w+|App Fusion|DigiXros[^\]]*|Assembly[^\]]*|Link|Burst Digivolve)\]|(?<!Burst |DNA |\w)Digivolve: |(?<![[＜<\w])DigiXros -\d+: /gi;
 const requirementEnd =
-  /(?:: ?[Cc]ost \d+(?: by returning 1 \[[^\]]*\] to (?:the |your )?hand)?|(?:stacked on top of each other|on top and digivolve|Digimon['’]s top card|reduces the play cost)\.?\)?)\.?(?=\s*(?:$|[A-Z[(<＜]))/g;
+  /(?:[.:] ?[Cc]ost:? ?\d+(?: by returning 1 \[[^\]]*\] to (?:the |your )?hand)?|(?:stacked on top of each other|on top and digivolve|Digimon['’]s top card|reduces the play cost)\.?\)?)\.?(?=\s*(?:$|[A-Z[(<＜]))/g;
 const digivolution = /^(?:\[Digivolve\]|Digivolve: )/i;
 const keywordAfterRequirement = /(?<!w\/\s?|with |or |^\s*)[＜<]/;
 const ruleLine = /^\s*\(Rule\)/;
 const leadingKeyword = /^\s*([＜<][^＞>]*[＞>])\s*(?:\([^()]*(?:\([^()]*\)[^()]*)*\))?\s*\.?/;
 const keywordWithBody = /delay|digi-?burst|use req/i;
 const trailingKeywords =
-  /(?<=\.)\s*(?:[＜<](?!\[|Draw|Recovery|De-Digivolve)[^＞>]*[＞>]\s*(?:\([^()]*(?:\([^()]*\)[^()]*)*\))?\s*\.?\s*)+$/i;
+  /(?<=\.)\s*(?:[＜<](?!\[|Draw|Recovery|De-Digivolve)[^＞>]*[＞>]\s*(?:\([^()]*(?:\([^()]*\)[^()]*)*\)\s*)?(?:\.\s*)?)+$/i;
 const keywordsAfterEffect =
-  /(?<=[.)])[^\S\n]*(?:[＜<](?!\[|Draw|Recovery|De-Digivolve|Save|Blitz|Digi-?Burst|Delay|Mind Link)[^＞>]*[＞>]\s*(?:\([^()]*(?:\([^()]*\)[^()]*)*\))?\s*\.?\s*)+$/i;
+  /(?<=[.)])[^\S\n]*(?:[＜<](?!\[|Draw|Recovery|De-Digivolve|Save|Blitz|Digi-?Burst|Delay|Mind Link)[^＞>]*[＞>]\s*(?:\([^()]*(?:\([^()]*\)[^()]*)*\)\s*)?(?:\.\s*)?)+$/i;
 
 export function splitCardText(text: string): CardTextClause[] {
   const printed = separateJoinedLines(text);

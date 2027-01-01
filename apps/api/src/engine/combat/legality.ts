@@ -1,3 +1,4 @@
+import type { DisableTiming } from "@aegis/shared/effects/ir/actions/statics";
 import { getCardDefinition, type Keyword, type Permanent, type Seat } from "@aegis/shared";
 import type { AttackTarget, RejectReason } from "@aegis/shared";
 import type { Restriction } from "../effects/EffectContext.js";
@@ -33,8 +34,9 @@ export interface ContinuousLegalityReader {
     permanentId: string,
     restriction: Restriction,
     sourceKind?: string,
-    opts?: { byOpponentEffect?: boolean; byEffect?: boolean; inBattle?: boolean },
+    opts?: { byOpponentEffect?: boolean; byEffect?: boolean; inBattle?: boolean; blockerPermanentId?: string },
   ): boolean;
+  isTimingEffectDisabled(permanentId: string, timing: DisableTiming): boolean;
   hasKeyword(permanentId: string, keyword: string): boolean;
   /** Parameters of conferred keywords, including Fragment's trash count. */
   grantedKeywords?(permanentId: string): { keyword: string; amount?: number }[];
@@ -378,7 +380,8 @@ export function canBlock(
     // A continuous "can't be blocked" rule on the ATTACKER forbids every block
     // (GainCanNotBlockPlayerEffect, e.g. BT6-028 ＜Digi-Burst 2＞): the opponent's
     // Digimon can't change the target of attack by blocking (KB BT6-028 Q1419).
-    if (reader.hasRestriction(attacker.permanentId, "cantBeBlocked")) {
+    const byThisBlocker = { blockerPermanentId: blocker.permanentId };
+    if (reader.hasRestriction(attacker.permanentId, "cantBeBlocked", undefined, byThisBlocker)) {
       return "illegal-target";
     }
     // BT1-034: only blockers with at least one digivolution card may block this attacker.

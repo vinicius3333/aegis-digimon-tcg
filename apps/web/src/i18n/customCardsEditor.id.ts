@@ -88,6 +88,8 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.number": "Nomor kartu",
   "customCards.editor.details.numberHint":
     "Kartu menampilkan {card}. Kartu yang sudah diterbitkan tetap memakai nomornya.",
+  "customCards.editor.details.numberReused":
+    "Nomor ini milik kartu yang sudah dihapus. Deck yang masih memuatnya akan memakai kartu ini.",
   "customCards.editor.details.rarity": "Kelangkaan",
   "customCards.editor.details.noRarity": "Tanpa kelangkaan",
   "customCards.editor.details.stats": "Cost dan stat",
@@ -117,6 +119,10 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.evo.cost": "Biaya Memory",
   "customCards.editor.evo.remove": "Hapus Digivolution cost {number}",
   "customCards.editor.evo.add": "Tambah Digivolution cost",
+  "customCards.editor.evo.allColors": "Semua warna",
+  "customCards.editor.evo.grade": "Dari grade Appmon",
+  "customCards.editor.evo.addGrade": "Tambah cost grade Appmon (warna apa pun)",
+  "customCards.editor.evo.removeGrade": "Hapus cost grade Appmon",
   "customCards.editor.details.optionSide": "Sisi Option",
   "customCards.editor.details.isDual": "Kartu Dual: tambahkan sisi Option",
   "customCards.editor.details.isDualHint":
@@ -148,6 +154,8 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.text.fewerNamed": "Tampilkan lebih sedikit untuk disisipkan ke: {label}",
   "customCards.editor.text.howTo":
     "Ketik [ untuk pemicu, < untuk kata kunci, atau mulai ketik aksi dalam bahasa Inggris.",
+  "customCards.editor.text.places": "Pilih letak cetak setiap efek",
+  "customCards.editor.text.placeOf": "Letak cetak: {text}",
   "customCards.editor.art.title": "Ilustrasi kartu",
   "customCards.editor.art.framed": "Ilustrasi",
   "customCards.editor.art.framedBody": "Tambahkan gambar. Aegis menggambar bingkai dan teks di sekitarnya.",

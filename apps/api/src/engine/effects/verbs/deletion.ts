@@ -482,6 +482,7 @@ export function createDeletionVerbs(pc: PrimitivesContext) {
             deletedEffectiveNamesByPermanentId,
             deletedControllerSeat: deleted.controllerSeat,
             deletedTopCardId: deleted.topCard?.cardId,
+            ...(deletingPermanentId === undefined ? {} : { deletingPermanentId }),
             removalCause: cause,
             removalMechanic: opts?.mechanic,
             deletedByDpZero: cause === "byRule" && deleted.currentDP === 0,
@@ -680,7 +681,7 @@ export function createDeletionVerbs(pc: PrimitivesContext) {
         ...deletionGrantSnapshot,
         deletedPermanentId: allMoved[0],
         deletedPermanentIds: toDelete,
-        deletedControllerSeat: deletedPermanentSnapshots.find(({ permanentId }) => permanentId === allMoved[0])
+        deletedControllerSeat: deletedPermanentSnapshots.find(({ permanentId }) => permanentId === movedPermanentIds[0])
           ?.controllerSeat,
         deletedPermanentSnapshots,
         deletedEffectiveNamesByPermanentId,

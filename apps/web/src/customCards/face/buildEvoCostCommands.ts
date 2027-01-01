@@ -1,4 +1,4 @@
-import type { EvoCost } from "@aegis/shared/cards/types";
+import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import { buildChamferedPath } from "@/customCards/face/buildChamferedPath";
 import { buildEvoCostStrip } from "@/customCards/face/buildEvoCostStrip";
 import { buildFacePath } from "@/customCards/face/buildFacePath";
@@ -8,17 +8,17 @@ import { customCardFaceFonts } from "@/customCards/face/customCardFaceFonts";
 import { customCardFacePalette } from "@/customCards/face/customCardFacePalette";
 import { groupEvoCosts } from "@/customCards/face/groupEvoCosts";
 
-type Params = { evoCosts: readonly EvoCost[]; top: number; bottom: number };
+type Params = { facts: CustomCardFacts; top: number; bottom: number };
 
 const WIDTH = 100;
 const HEIGHT = 102;
 const GAP = 8;
 const CAPTION_HEIGHT = 30;
 
-export function buildEvoCostCommands({ evoCosts, top, bottom }: Params): CustomCardFaceCommand[] {
+export function buildEvoCostCommands({ facts, top, bottom }: Params): CustomCardFaceCommand[] {
   const rows = Math.max(1, Math.floor((bottom - top) / (HEIGHT + GAP)));
   const offsets = Array<number>(rows).fill(0);
-  return groupEvoCosts(evoCosts).flatMap(({ level, costs }, index) => {
+  return groupEvoCosts(facts).flatMap(({ label, costs }, index) => {
     const row = index % rows;
     const x = offsets[row]!;
     const y = top + row * (HEIGHT + GAP);
@@ -30,7 +30,7 @@ export function buildEvoCostCommands({ evoCosts, top, bottom }: Params): CustomC
         fill: customCardFacePalette.ink,
       }),
       buildFaceText({
-        text: `Lv.${level}`,
+        text: label,
         x: x + width / 2,
         y: y + 23,
         font: { family: customCardFaceFonts.display, size: 22, weight: 700 },
