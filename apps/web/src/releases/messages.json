@@ -1,4 +1,34 @@
 {
+  "releases.1.130.0-beta.summary": {
+    "en": "Replays now show when the match turned and which of your choices cost the most. In Card Lab, you can change the number of any card.",
+    "pt-BR": "Os replays agora mostram quando a partida virou e quais das suas escolhas custaram mais. No Card Lab, você pode mudar o número de qualquer carta.",
+    "es": "Las repeticiones ahora muestran cuándo cambió la partida y cuáles de tus decisiones costaron más. En Card Lab, puedes cambiar el número de cualquier carta.",
+    "it": "I replay ora mostrano quando la partita è cambiata e quali delle tue scelte sono costate di più. In Card Lab, puoi cambiare il numero di qualsiasi carta."
+  },
+  "releases.1.130.0-beta.feature.replayPanel": {
+    "en": "Replays have an analysis panel. It shows who was ahead on each turn, the biggest swings, and what each player could choose.",
+    "pt-BR": "Os replays têm um painel de análise. Ele mostra quem estava na frente em cada turno, as maiores viradas e o que cada jogador podia escolher.",
+    "es": "Las repeticiones tienen un panel de análisis. Muestra quién iba ganando en cada turno, los cambios más grandes y qué podía elegir cada jugador.",
+    "it": "I replay hanno un pannello di analisi. Mostra chi era in vantaggio in ogni turno, i cambiamenti più grandi e che cosa poteva scegliere ogni giocatore."
+  },
+  "releases.1.130.0-beta.feature.replayRatings": {
+    "en": "Press \"Analyze my choices\" in a replay, and the bot rates your Main Phase choices. You can do this for up to 12 hours after the match. The ratings are estimates from the bot.",
+    "pt-BR": "Toque em \"Analisar minhas escolhas\" em um replay, e o bot avalia suas escolhas na Main Phase. Você pode fazer isso até 12 horas depois da partida. As notas são estimativas do bot.",
+    "es": "Pulsa \"Analizar mis elecciones\" en una repetición y el bot evalúa tus decisiones de la Main Phase. Puedes hacerlo hasta 12 horas después de la partida. Las notas son estimaciones del bot.",
+    "it": "Premi \"Analizza le mie scelte\" in un replay e il bot valuta le tue scelte della Main Phase. Puoi farlo fino a 12 ore dopo la partita. I voti sono stime del bot."
+  },
+  "releases.1.130.0-beta.feature.replayBetterChoice": {
+    "en": "For a choice that cost you a lot, press \"See the best on the board\" to watch one simulation of the option that the bot prefers.",
+    "pt-BR": "Para uma escolha que custou caro, toque em \"Ver a melhor no tabuleiro\" para assistir a uma simulação da opção que o bot prefere.",
+    "es": "Para una decisión que te costó mucho, pulsa \"Ver la mejor en el tablero\" para ver una simulación de la opción que prefiere el bot.",
+    "it": "Per una scelta che ti è costata molto, premi \"Guarda la migliore sul campo\" per guardare una simulazione dell'opzione che il bot preferisce."
+  },
+  "releases.1.130.0-beta.feature.changeAnyNumber": {
+    "en": "In Card Lab, you can change the number of any card, even when other players have it in a saved deck. When you publish again, their decks follow the card to its new number.",
+    "pt-BR": "No Card Lab, você pode mudar o número de qualquer carta, mesmo que outros jogadores tenham ela em um deck salvo. Quando você publica de novo, os decks deles seguem a carta para o número novo.",
+    "es": "En Card Lab, puedes cambiar el número de cualquier carta, aunque otros jugadores la tengan en un mazo guardado. Cuando publicas de nuevo, sus mazos siguen a la carta a su nuevo número.",
+    "it": "In Card Lab, puoi cambiare il numero di qualsiasi carta, anche se altri giocatori l'hanno in un mazzo salvato. Quando pubblichi di nuovo, i loro mazzi seguono la carta al nuovo numero."
+  },
   "releases.1.129.0-beta.summary": {
     "en": "When Card Lab does not understand a sentence, it now shows an official card whose effect you can copy. You can also import many cards at once.",
     "pt-BR": "Quando o Card Lab não entende uma frase, ele agora mostra uma carta oficial com um efeito que você pode copiar. Você também pode importar várias cartas de uma vez.",
