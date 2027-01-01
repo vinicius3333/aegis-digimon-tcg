@@ -147,14 +147,20 @@ export async function runCommand(command: ReplayCommand, io: CommandIo): Promise
         const out = path(command.export);
         const exported = await exportPlayerReplay(record, {
           ...(command.until !== undefined ? { until: command.until } : {}),
+          ...(command.evaluate ? { evaluate: true } : {}),
           inspect: (run) => (summary = summarizeRun(record, run, command.until)),
         });
         mkdirSync(dirname(out), { recursive: true });
         writeFileSync(out, exported.file);
         // With --json, stdout carries only the summary.
         const note = command.json ? io.err : io.out;
-        note(`Exported ${exported.frames} frames to ${out}`);
+        note(`Exported ${exported.frames} frames and ${exported.decisions} decisions to ${out}`);
         if (exported.endedBy === "surrender") note("Ended by surrender for the viewer");
+        if (command.evaluate) {
+          note(
+            `Rated ${exported.evaluatedDecisions} decisions with ${exported.rollouts} bot rollouts in ${exported.evaluationMs} ms`,
+          );
+        }
       } else {
         const run = await runReplay(record, command.until !== undefined ? { untilInput: command.until } : {});
         summary = summarizeRun(record, run, command.until);

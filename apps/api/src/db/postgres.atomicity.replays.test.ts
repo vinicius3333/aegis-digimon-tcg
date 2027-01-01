@@ -4,6 +4,7 @@ import { beforeAll, afterAll, describe, expect, it } from "vitest";
 import { MATCH_HISTORY_LIMIT, type ReplayDownloadMessage } from "@aegis/shared";
 import { AccountStore } from "../accounts/AccountStore.js";
 import { ReplayLibrary } from "../replays/ReplayLibrary.js";
+import { ReplayAnalysisStore } from "#api/replays/analysis/ReplayAnalysisStore";
 import { runMigrations } from "./migrator.js";
 import { migrations } from "./migrations/index.js";
 
@@ -177,4 +178,18 @@ describe.skipIf(!enabled)("real Postgres replay index", () => {
       await admin.query(`DROP SCHEMA IF EXISTS ${backfill} CASCADE`);
     }
   }, 30000);
+
+  it("starts one replay analysis per account when requests race", async () => {
+    const accountId = await owner();
+    const analyses = new ReplayAnalysisStore(accounts);
+    const first = await library.record(accountId, message());
+    const second = await library.record(accountId, message());
+    const claims = await Promise.all(
+      [first, first, first, second, second, second].map((replayId) => analyses.claim({ accountId, replayId })),
+    );
+
+    expect(claims.filter((claim) => claim === "claimed")).toHaveLength(1);
+    const active = await pool.query("SELECT 1 FROM replay_analyses WHERE account_id=$1", [accountId]);
+    expect(active.rows).toHaveLength(1);
+  });
 });

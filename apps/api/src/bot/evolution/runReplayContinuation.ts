@@ -10,6 +10,7 @@ import { restoreGameEngine } from "#api/engine/snapshot/restoreGameEngine";
 import { preparedGameEngineRestoreFor } from "#api/engine/snapshot/preparedGameEngineRestoreFor";
 import type { BotPolicy } from "#api/bot/policy";
 import { performance } from "node:perf_hooks";
+import type { ServerEvent } from "@aegis/shared/protocol/events";
 import type { Intent } from "@aegis/shared/protocol/intents";
 import type { Seat } from "@aegis/shared/schema/enums";
 import { BotPlayer } from "#api/bot/BotPlayer";
@@ -57,6 +58,7 @@ type Params = {
   maxRolloutDecisions?: number;
   seenOpponentCards?: SeenOpponentCards;
   profile?: BotProfile;
+  observe?: (engine: GameEngine) => (event: ServerEvent) => void;
 };
 
 function optionalSeatLimits(canChooseMainAction: (() => boolean) | undefined, maxMainPhaseActions: number | undefined) {
@@ -164,6 +166,7 @@ export async function runReplayContinuation(input: Params) {
   let engine: GameEngine;
   let state: GameEngine["state"];
   let redeliverOpenPrompts = () => {};
+  let observeEvent: ((event: ServerEvent) => void) | undefined;
   const hooks = {
     seed: input.sampleSeed,
     ...(input.engineSnapshot === undefined ? {} : { omitHandAffordances: true }),
@@ -171,8 +174,9 @@ export async function runReplayContinuation(input: Params) {
     requestDecision: (seat: Seat, request: import("@aegis/shared").DecisionRequest) =>
       bots[seat]?.onDecisionRequested(request),
     onActionSettled: (seat: Seat, type: Intent["type"]) => bots[seat]?.onActionSettled(type),
-    emit: (event: import("@aegis/shared").ServerEvent) => {
+    emit: (event: ServerEvent) => {
       progress++;
+      observeEvent?.(event);
       if (event.kind === "gameOver") {
         reason = event.reason;
         terminalReward = event.result.outcome === "draw" ? 0.5 : Number(event.result.winnerSeat === input.seat);
@@ -223,7 +227,7 @@ export async function runReplayContinuation(input: Params) {
       prepared: preparedGameEngineRestoreFor(input.engineSnapshot!),
     });
     restored.engine.runtimeObjects.disableSnapshots();
-    restored.engine.searchRollout = true;
+    restored.engine.searchRollout = input.observe === undefined;
     restored.engine.reuseUnchangedContinuousRecomputes = true;
     engine = restored.engine;
     state = restored.engine.state;
@@ -268,6 +272,7 @@ export async function runReplayContinuation(input: Params) {
   if (!visibleRootMatches) {
     throw new Error("Hidden sampling changed the visible root");
   }
+  observeEvent = input.observe?.(engine);
   const determinizedAt = performance.now();
   let rootChosen = false;
   let rolloutDecisions = 0;
