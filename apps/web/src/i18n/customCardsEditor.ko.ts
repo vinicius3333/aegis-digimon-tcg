@@ -237,6 +237,8 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.adapted": "이해됨 (설정한 수치 또는 이름 반영)",
   "customCards.editor.clause.combined": "이해됨 (공식 카드 조합)",
   "customCards.editor.clause.none": "이해되지 않음",
+  "customCards.editor.clause.intended": "혹시 이런 뜻인가요:",
+  "customCards.editor.clause.otherWays": "다른 방법으로 효과 만들기",
   "customCards.editor.clause.built": "직접 만든 효과",
   "customCards.editor.clause.builtShort": "직접 구성",
   "customCards.editor.clause.noEffect": "아직 효과 없음",

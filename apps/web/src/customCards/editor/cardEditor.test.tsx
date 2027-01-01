@@ -869,6 +869,37 @@ describe("card effects", () => {
     expect(screen.getByText("[Digivolve] Red Lv.4: Cost 3")).toBeTruthy();
   });
 
+  it("replaces an unread sentence with the intended text that the author picks", async () => {
+    const text = "[On Play] 1 of your Digimon gets +1000 DP.";
+    const intended = "[On Play] 1 of your Digimon gets +1000 DP for the turn.";
+    const seen: string[] = [];
+    openCardEditor({
+      set: createOwnSet(),
+      cardNumber: 1,
+      suggest: ({ effectText = "" }) => {
+        seen.push(effectText);
+        return createSuggestion({
+          clause: {
+            text: effectText,
+            match: CustomClauseMatch.NONE.value,
+            cardIds: [],
+            ...(effectText === text && { intendedTexts: [intended] }),
+          },
+        });
+      },
+    });
+    await screen.findByLabelText("Card name");
+    type("Effect", text);
+    openStep(/Effects/);
+    const use = await screen.findByRole("button", { name: `Use this wording: ${intended}` });
+    expect(screen.queryByRole("button", { name: "Add an action" })).toBeNull();
+    clickButton("Build the effect another way");
+    expect(screen.getByRole("button", { name: "Add an action" })).toBeTruthy();
+    fireEvent.click(use);
+    await waitFor(() => expect(seen.at(-1)).toBe(intended), { timeout: 4000 });
+    expect(screen.queryByText("Did you mean:")).toBeNull();
+  });
+
   it("edits only the chosen copy of a repeated sentence and can undo the change", async () => {
     const original = "[On Play] Draw 1.";
     const updated = "[On Play] Draw 2.";

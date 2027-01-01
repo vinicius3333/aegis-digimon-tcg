@@ -233,6 +233,8 @@ export const customCardsEditorEn = {
   "customCards.editor.clause.adapted": "Understood, with your numbers or names",
   "customCards.editor.clause.combined": "Understood, combined from official cards",
   "customCards.editor.clause.none": "Not understood",
+  "customCards.editor.clause.intended": "Did you mean:",
+  "customCards.editor.clause.otherWays": "Build the effect another way",
   "customCards.editor.clause.built": "You built this effect",
   "customCards.editor.clause.builtShort": "Built by you",
   "customCards.editor.clause.noEffect": "No effect yet",

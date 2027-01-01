@@ -293,6 +293,10 @@
   line-height: 1.5;
 }
 
+.cc-other-ways:not([hidden]) {
+  display: contents;
+}
+
 .cc-wording-options > button {
   display: inline-flex;
   justify-self: start;
@@ -1287,6 +1291,7 @@
 
 @media (width < 960px) {
   .cc-missing-sentences button,
+  .cc-wording-options > button,
   .cc-clause-cards button,
   .cc-json-guide summary {
     min-height: var(--ds-touch-target);
@@ -1308,7 +1313,7 @@
     width: 100%;
   }
 
-  .cc-wordings li {
+  .cc-wordings li:has(.cc-wording-actions > :nth-child(2)) {
     grid-template-columns: minmax(0, 1fr);
   }
 

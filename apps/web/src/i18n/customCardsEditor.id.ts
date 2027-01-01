@@ -239,6 +239,8 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.adapted": "Dipahami, dengan angka atau nama Anda",
   "customCards.editor.clause.combined": "Dipahami, digabung dari kartu resmi",
   "customCards.editor.clause.none": "Tidak dipahami",
+  "customCards.editor.clause.intended": "Apakah maksud Anda:",
+  "customCards.editor.clause.otherWays": "Buat efek dengan cara lain",
   "customCards.editor.clause.built": "Anda membuat efek ini",
   "customCards.editor.clause.builtShort": "Buatan Anda",
   "customCards.editor.clause.noEffect": "Belum ada efek",

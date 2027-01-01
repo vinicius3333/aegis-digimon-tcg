@@ -221,6 +221,8 @@ export const customCardsEditorZhTW: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.clause.adapted": "已理解，並套用你的數值或名稱",
   "customCards.editor.clause.combined": "已理解，組合自官方卡牌",
   "customCards.editor.clause.none": "未理解",
+  "customCards.editor.clause.intended": "您是不是想寫：",
+  "customCards.editor.clause.otherWays": "用其他方式製作效果",
   "customCards.editor.clause.built": "你建立了這個效果",
   "customCards.editor.clause.builtShort": "自行建立",
   "customCards.editor.clause.noEffect": "尚無效果",

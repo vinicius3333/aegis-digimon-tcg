@@ -242,6 +242,8 @@ export const customCardsEditorIt: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.adapted": "Compresa, con i tuoi numeri o nomi",
   "customCards.editor.clause.combined": "Compresa, combinata da carte ufficiali",
   "customCards.editor.clause.none": "Non compresa",
+  "customCards.editor.clause.intended": "Forse intendevi:",
+  "customCards.editor.clause.otherWays": "Crea l’effetto in un altro modo",
   "customCards.editor.clause.built": "Hai costruito questo effetto",
   "customCards.editor.clause.builtShort": "Costruito da te",
   "customCards.editor.clause.noEffect": "Ancora nessun effetto",

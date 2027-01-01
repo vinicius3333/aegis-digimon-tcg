@@ -23,6 +23,11 @@ describe("comparing an official wording with the sentence of the author", () => 
       "[On Play] [When Digivolving] Draw 1.",
       "-[[When Attacking]] +[[On Play] [When Digivolving]] Draw 1.",
     ],
+    [
+      "It gets -3000 DP for each Tamer.",
+      "It gets -3000 DP for the turn for each Tamer.",
+      "It gets -3000 DP +[for the turn] for each Tamer.",
+    ],
     ["Sing a song", "Trash your hand", "-[Sing a song] +[Trash your hand]"],
     ["＜Security Attack -1＞", "＜Security Attack +1＞", "-[＜Security Attack -1＞] +[＜Security Attack +1＞]"],
   ])("compares %s with %s", (sentence, wording, expected) => {

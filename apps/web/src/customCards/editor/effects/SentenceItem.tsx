@@ -90,9 +90,11 @@ export function SentenceItem({
   const editId = useId();
   const printedId = useId();
   const jsonHintId = useId();
+  const otherWaysId = useId();
   const itemRef = useRef<HTMLLIElement>(null);
   const [isRefused, setIsRefused] = useState(false);
   const [showsWordings, setShowsWordings] = useState(false);
+  const [showsOtherWays, setShowsOtherWays] = useState(false);
   const { clause, isUnderstood, isUnfinished } = row;
   const isUnread = unreadText !== undefined;
   const text = unreadText ?? clause.text;
@@ -101,6 +103,8 @@ export function SentenceItem({
   const isCollapsible = isCovered && hasOtherSentences && !isWide;
   const isOpen = !isUnread && (isExpanded || !isCollapsible);
   const needsChoice = !isCovered && !isUnfinished && !isKeptManual;
+  const intendedTexts = isOpen && needsChoice && !isUnderstood ? clause.intendedTexts : undefined;
+  const isOtherWaysCollapsible = intendedTexts !== undefined && !isWide;
   const reviewPrint = syncLabel === "customCards.editor.sync.check";
   const ReadStateIcon = isCovered && !reviewPrint ? Icons.CircleCheck : Icons.CircleAlert;
   const StateIcon = isUnread ? Icons.Clock : ReadStateIcon;
@@ -180,6 +184,19 @@ export function SentenceItem({
             </Button>
           ) : null}
         </div>
+        {intendedTexts ? (
+          <div className="cc-wording-options">
+            <strong>{t("customCards.editor.clause.intended")}</strong>
+            <OfficialWordings
+              label={t("customCards.editor.clause.intended")}
+              sentence={clause.text}
+              wordings={intendedTexts.map((intended) => ({ text: intended, cardIds: [] }))}
+              isDisabled={isStale}
+              onOpenCard={onOpenCard}
+              onUse={onUseWording}
+            />
+          </div>
+        ) : null}
       </div>
       {isOpen ? (
         <div id={bodyId} className="cc-sentence-effect">
@@ -192,48 +209,64 @@ export function SentenceItem({
               onUse={onUseWording}
             />
           ) : null}
-          {children}
-          {needsChoice && !isUnderstood && clause.similar.length > 0 && !clause.digivolutionCostRange ? (
+          {isOtherWaysCollapsible ? (
             <div className="cc-wording-options">
-              <button type="button" aria-expanded={showsWordings} onClick={() => setShowsWordings(!showsWordings)}>
-                <Icons.ChevronDown size={16} />
-                {t("customCards.editor.clause.wordings")} ({clause.similar.length})
-              </button>
-              {showsWordings ? (
-                <>
-                  <div className="cc-sentence-help">
-                    <small>{t("customCards.editor.clause.differenceHelp")}</small>
-                    {onStartFrom && clause.similar.some(({ script }) => script !== undefined) ? (
-                      <small>{t("customCards.editor.clause.startHelp")}</small>
-                    ) : null}
-                  </div>
-                  <OfficialWordings
-                    sentence={clause.text}
-                    wordings={clause.similar}
-                    isDisabled={isStale}
-                    onOpenCard={onOpenCard}
-                    onUse={onUseWording}
-                    onStart={onStartFrom && startFrom}
-                  />
-                  {isRefused ? <Alert tone="danger">{t("customCards.editor.effect.refused")}</Alert> : null}
-                </>
-              ) : null}
-            </div>
-          ) : null}
-          {needsChoice && canWriteAsJson(row) ? (
-            <div className="cc-json-hint">
-              <small id={jsonHintId}>{t("customCards.editor.json.hint")}</small>
-              <Button
-                variant="secondary"
-                size="sm"
-                icon={Icons.Pencil}
-                aria-describedby={`${jsonHintId} ${printedId}`}
-                onClick={onWriteJson}
+              <button
+                type="button"
+                aria-expanded={showsOtherWays}
+                aria-controls={otherWaysId}
+                onClick={() => setShowsOtherWays(!showsOtherWays)}
               >
-                {t("customCards.editor.json.write")}
-              </Button>
+                <Icons.ChevronDown size={16} />
+                {t("customCards.editor.clause.otherWays")}
+              </button>
             </div>
           ) : null}
+          <div id={otherWaysId} className="cc-other-ways" hidden={isOtherWaysCollapsible && !showsOtherWays}>
+            {children}
+            {needsChoice && !isUnderstood && clause.similar.length > 0 && !clause.digivolutionCostRange ? (
+              <div className="cc-wording-options">
+                <button type="button" aria-expanded={showsWordings} onClick={() => setShowsWordings(!showsWordings)}>
+                  <Icons.ChevronDown size={16} />
+                  {t("customCards.editor.clause.wordings")} ({clause.similar.length})
+                </button>
+                {showsWordings ? (
+                  <>
+                    <div className="cc-sentence-help">
+                      <small>{t("customCards.editor.clause.differenceHelp")}</small>
+                      {onStartFrom && clause.similar.some(({ script }) => script !== undefined) ? (
+                        <small>{t("customCards.editor.clause.startHelp")}</small>
+                      ) : null}
+                    </div>
+                    <OfficialWordings
+                      label={t("customCards.editor.clause.wordings")}
+                      sentence={clause.text}
+                      wordings={clause.similar}
+                      isDisabled={isStale}
+                      onOpenCard={onOpenCard}
+                      onUse={onUseWording}
+                      onStart={onStartFrom && startFrom}
+                    />
+                    {isRefused ? <Alert tone="danger">{t("customCards.editor.effect.refused")}</Alert> : null}
+                  </>
+                ) : null}
+              </div>
+            ) : null}
+            {needsChoice && canWriteAsJson(row) ? (
+              <div className="cc-json-hint">
+                <small id={jsonHintId}>{t("customCards.editor.json.hint")}</small>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={Icons.Pencil}
+                  aria-describedby={`${jsonHintId} ${printedId}`}
+                  onClick={onWriteJson}
+                >
+                  {t("customCards.editor.json.write")}
+                </Button>
+              </div>
+            ) : null}
+          </div>
         </div>
       ) : null}
     </li>

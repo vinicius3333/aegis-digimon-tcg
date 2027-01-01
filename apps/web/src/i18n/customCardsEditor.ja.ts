@@ -238,6 +238,8 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.adapted": "理解済み（数値や名前を反映）",
   "customCards.editor.clause.combined": "理解済み（公式カードから組み合わせ）",
   "customCards.editor.clause.none": "未理解",
+  "customCards.editor.clause.intended": "もしかして：",
+  "customCards.editor.clause.otherWays": "別の方法で効果を作る",
   "customCards.editor.clause.built": "あなたが組み立てた効果",
   "customCards.editor.clause.builtShort": "自分で作成",
   "customCards.editor.clause.noEffect": "効果未設定",

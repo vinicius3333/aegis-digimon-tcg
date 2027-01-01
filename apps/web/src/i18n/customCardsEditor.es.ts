@@ -241,6 +241,8 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.adapted": "Entendida, con tus números o nombres",
   "customCards.editor.clause.combined": "Entendida, combinada de cartas oficiales",
   "customCards.editor.clause.none": "No entendida",
+  "customCards.editor.clause.intended": "Quizás quisiste decir:",
+  "customCards.editor.clause.otherWays": "Crear el efecto de otra forma",
   "customCards.editor.clause.built": "Creaste este efecto",
   "customCards.editor.clause.builtShort": "Creado por ti",
   "customCards.editor.clause.noEffect": "Aún sin efecto",

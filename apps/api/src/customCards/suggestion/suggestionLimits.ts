@@ -2,6 +2,8 @@ export const suggestionLimits = {
   clausesMax: 30,
   similarClausesMax: 3,
   similarityMin: 0.4,
+  intendedTextsMax: 3,
+  intendedSimilarityMin: 0.7,
   cardIdsMax: 5,
   timingWordingsMin: 3,
   bodySourcesMin: 2,

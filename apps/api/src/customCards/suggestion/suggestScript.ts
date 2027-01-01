@@ -25,6 +25,7 @@ import { findPrintedRule } from "#api/customCards/suggestion/findPrintedRule";
 import { findSetReference } from "#api/customCards/suggestion/findSetReference";
 import { findSimilarClauses } from "#api/customCards/suggestion/findSimilarClauses";
 import { hasUnclearReactivation } from "#api/customCards/suggestion/hasUnclearReactivation";
+import { listIntendedTexts } from "#api/customCards/suggestion/listIntendedTexts";
 import { nameSetTokens } from "#api/customCards/suggestion/nameSetTokens";
 import { readsWholeClause } from "#api/customCards/suggestion/readsWholeClause";
 import { restateCasualWording } from "#api/customCards/suggestion/printed/restateCasualWording";
@@ -136,6 +137,17 @@ function suggestClause({ index, rules, section, text, labels }: ClauseParams): S
   const similar = findSimilarClauses({ index, section, text, labels });
   const match = (similar.length > 0 ? CustomClauseMatch.SIMILAR : CustomClauseMatch.NONE).value;
   const digivolutionCostRange = section === CustomTextSection.EFFECT.value && getMissingCostRange(text);
+  const intendedTexts = digivolutionCostRange
+    ? []
+    : listIntendedTexts({
+        index,
+        text,
+        similar,
+        isRead: (sentence) => {
+          const piece = readSentence(sentence)?.piece;
+          return piece !== undefined && canCombine([piece]);
+        },
+      });
   return {
     clause: {
       section,
@@ -145,6 +157,7 @@ function suggestClause({ index, rules, section, text, labels }: ClauseParams): S
       cardIds: [],
       similar,
       ...(digivolutionCostRange && { digivolutionCostRange }),
+      ...(intendedTexts.length > 0 && { intendedTexts }),
     },
   };
 }
