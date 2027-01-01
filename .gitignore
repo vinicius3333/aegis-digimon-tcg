@@ -75,3 +75,8 @@ apps/web/public/dev/modal-review/manifest.json
 /.local/scenarios/
 
 /docs/audits/**/*.md
+
+# Impeccable: local consent, caches and captures stay on this machine; config.json is shared
+**/.impeccable/*
+!**/.impeccable/config.json
+.agents/skills/impeccable/scripts/bin/

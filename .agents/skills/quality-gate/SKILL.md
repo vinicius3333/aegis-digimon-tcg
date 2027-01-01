@@ -14,7 +14,7 @@ pnpm check
 ```
 
 `check:fix` applies Oxlint fixes and Oxfmt formatting. Review its diff before running
-the non-mutating `check` gate (`check:style`). Limit automatic fixes to the changed
+the non-mutating `check` gate (`check:style`, then `check:design`). Limit automatic fixes to the changed
 files with `pnpm exec oxlint --fix <files>` and `pnpm format:files <files>` when a
 repository-wide rewrite would exceed the authorized scope. Always run the full
 non-mutating gate afterward.
@@ -24,6 +24,32 @@ suppressions. Comments are forbidden by the coding convention; restructure code
 instead. If baseline findings block the full gate, verify they predate the change,
 record their files and commands, and report the gate as failing. Never describe a
 focused pass as a repository-wide pass.
+
+## Design check
+
+`pnpm check:design` runs the Impeccable detector on `apps/web/src`. Its rules are in the
+[design contract](../../../apps/web/src/design/DESIGN.md#before-a-screen-is-done).
+The first run downloads the detector and verifies its checksum.
+
+It reads source files only, so it misses cards inside cards, labels or icon tiles
+above headings, and colored glow. After a UI change, open the page at phone size, look at it,
+and scan it while it runs:
+
+```sh
+.agents/skills/impeccable/scripts/impeccable detect http://localhost:5173/<page>
+```
+
+Confirm that the page had loaded, because an empty page also reports nothing. For
+a page behind sign-in, start the browser with a DevTools port and use
+`detect --cdp <port>`. The page scan is advice: it also flags soft navy shadows,
+clouds, and cyan faces that belong to the Career look.
+
+`.agents/skills/impeccable` is an unmodified copy of release 4.13.21. To upgrade,
+replace the folder with the one from a newer release, keep `LICENSE` and
+`NOTICE.md`, and run the check again. Do not run `npx impeccable install` or
+`update` here: they ignore the pinned version and write a second copy.
+
+## Behavior
 
 Style validation does not replace behavioral validation. Build shared contracts
 before focused API/web tests, run affected suites and `pnpm typecheck`, then
