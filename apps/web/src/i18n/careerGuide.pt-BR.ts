@@ -14,7 +14,7 @@ export const careerGuidePtBR: Record<keyof typeof careerGuideEn, string> = {
   "career.guide.career":
     "Começamos com um deck, e cada rival novo que vencemos rende cartas para montar outros. Vamos vencer os {rivals} rivais juntos!",
   "career.guide.journey":
-    "Cada chefe novo que vencemos rende {boosters} boosters da coleção que você escolher. Isso também abre a próxima região e traz boosters mais novos. Você pode deixar um rival por região para depois.",
+    "Basta vencer um rival para chegar ao chefe da região. Os outros rivais são lutas extras. Cada chefe novo que vencemos rende {boosters} boosters da coleção que você escolher, abre a próxima região e traz boosters mais novos.",
   "career.guide.rivals":
     "Depois que vencemos um rival, você pode jogar com o deck dele na Jornada. Quanto mais longe na Jornada, maiores os prêmios.",
   "career.guide.arena":

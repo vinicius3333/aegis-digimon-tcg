@@ -306,8 +306,8 @@ describe("the way on after a win", () => {
   it("leads from the unlocks to the next rival in one press", () => {
     const { onNavigate } = renderResult({ won: true, firstWin: true }, ["agumon"]);
     showUnlocks();
-    fireEvent.click(screen.getByRole("button", { name: `Next rival: ${careerAreas[0]!.foes[1]!.name}` }));
-    expect(onNavigate).toHaveBeenCalledExactlyOnceWith({ section: "fight", id: careerAreas[0]!.foes[1]!.id });
+    fireEvent.click(screen.getByRole("button", { name: "Next rival: Greymon" }));
+    expect(onNavigate).toHaveBeenCalledExactlyOnceWith({ section: "fight", id: "greymon" });
   });
 
   it("offers the next rival, one more rematch and the city after a rematch", () => {

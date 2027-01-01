@@ -45,15 +45,15 @@ describe("career journey", () => {
     }
   });
 
-  it("opens the boss with one rival left and the next region after the boss", () => {
+  it("opens the boss after one win and the next region after the boss", () => {
     expect(getCareerFoeAccess({ foeId: "agumon", victories: [] })).toBe("open");
-    expect(getCareerFoeAccess({ foeId: "greymon", victories: ["agumon"] })).toBe("boss-locked");
-    expect(getCareerFoeAccess({ foeId: "greymon", victories: ["agumon", "kunemon"] })).toBe("open");
+    expect(getCareerFoeAccess({ foeId: "greymon", victories: [] })).toBe("boss-locked");
+    expect(getCareerFoeAccess({ foeId: "greymon", victories: ["kunemon"] })).toBe("open");
     expect(getCareerFoeAccess({ foeId: "greymon", victories: ["agumon", "palmon", "kunemon"] })).toBe("open");
     expect(getCareerFoeAccess({ foeId: "drimogemon", victories: ["agumon", "palmon", "kunemon"] })).toBe(
       "region-locked",
     );
-    expect(getCareerFoeAccess({ foeId: "drimogemon", victories: ["agumon", "kunemon", "greymon"] })).toBe("open");
+    expect(getCareerFoeAccess({ foeId: "drimogemon", victories: ["kunemon", "greymon"] })).toBe("open");
     expect(getCareerFoeAccess({ foeId: "drimogemon", victories: forestFoes })).toBe("open");
     expect(getCareerFoeAccess({ foeId: "unknown", victories: forestFoes })).toBe("region-locked");
   });
@@ -72,8 +72,8 @@ describe("career journey", () => {
   });
 
   it("counts the rivals still to beat before each boss", () => {
-    expect(countRivalsBeforeBoss({ region: forest, victories: [] })).toBe(2);
-    expect(countRivalsBeforeBoss({ region: forest, victories: ["palmon"] })).toBe(1);
+    expect(countRivalsBeforeBoss({ region: forest, victories: [] })).toBe(1);
+    expect(countRivalsBeforeBoss({ region: forest, victories: ["palmon"] })).toBe(0);
     expect(countRivalsBeforeBoss({ region: forest, victories: forestFoes })).toBe(0);
     expect(countRivalsBeforeBoss({ region: careerBackDimension[0]!, victories: [] })).toBe(0);
   });

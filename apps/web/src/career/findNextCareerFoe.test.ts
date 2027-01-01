@@ -9,9 +9,8 @@ function findNextId(victories: readonly string[]) {
 
 it("points at the boss as soon as it opens, then at the next region", () => {
   expect(findNextCareerFoe({ victories: [] })).toMatchObject({ foe: { id: "agumon" }, number: 1 });
-  expect(findNextId(["agumon"])).toBe("palmon");
-  expect(findNextCareerFoe({ victories: ["agumon", "palmon"] })).toMatchObject({ foe: { id: "greymon" }, number: 4 });
-  expect(findNextId(["agumon", "palmon", "greymon"])).toBe("drimogemon");
+  expect(findNextCareerFoe({ victories: ["palmon"] })).toMatchObject({ foe: { id: "greymon" }, number: 4 });
+  expect(findNextId(["palmon", "greymon"])).toBe("drimogemon");
 });
 
 it("leaves the optional region and then the skipped rivals for the end", () => {

@@ -9,13 +9,13 @@ const rival = foes.find((foe) => !foe.boss)!;
 describe("Journey victory rewards", () => {
   it("keeps the first boss prize and grants its permanent boost on later victories", () => {
     const foe = bosses[0]!;
-    expect(getCareerPrize({ foe, victories: [] })).toEqual({ bits: 500, data: 0, packs: 3, hasBoosterChoice: true });
+    expect(getCareerPrize({ foe, victories: [] })).toEqual({ bits: 800, data: 0, packs: 4, hasBoosterChoice: true });
     const victories = [rival.id, foe.id, foe.id];
     expect(getCareerPrize({ foe, victories })).toEqual({ bits: 250, data: 100, packs: 0, hasBoosterChoice: false });
     expect(getCareerPrize({ foe: bosses[1]!, victories })).toEqual({
-      bits: 550,
+      bits: 850,
       data: 100,
-      packs: 3,
+      packs: 4,
       hasBoosterChoice: true,
     });
   });
@@ -31,9 +31,9 @@ describe("Journey victory rewards", () => {
   it("keeps the final boss prize until the Journey has been completed", () => {
     const victories = foes.slice(0, -1).map(({ id }) => id);
     expect(getCareerPrize({ foe: foes.at(-1)!, victories })).toEqual({
-      bits: 1250,
+      bits: 1550,
       data: 1500,
-      packs: 3,
+      packs: 4,
       hasBoosterChoice: true,
     });
   });

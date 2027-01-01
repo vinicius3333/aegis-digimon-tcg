@@ -21,7 +21,7 @@ function winRegions(count: number): string[] {
 it("names the sets of the next region and opens the next rival there", () => {
   const { onNavigate } = renderUnlock([...winRegions(1), "drimogemon"]);
   fireEvent.click(screen.getByRole("button", { name: "Next: clear Drill Tunnel BT7 BT8 EX2" }));
-  expect(onNavigate).toHaveBeenCalledExactlyOnceWith({ section: "fight", id: "meramon" });
+  expect(onNavigate).toHaveBeenCalledExactlyOnceWith({ section: "fight", id: "meteormon" });
 });
 
 it("previews the next starter decks instead of unrelated boosters on the starter shelf", () => {

@@ -49,7 +49,7 @@ describe("the compact career card", () => {
   it("shows the partner, the next rival and the default items", () => {
     const { getArt, getItems } = renderCard();
     expect(getArt()).toBe("ST1-03");
-    expect(screen.getByText("Next: Palmon (Native Forest)")).toBeTruthy();
+    expect(screen.getByText("Next: Greymon (Native Forest)")).toBeTruthy();
     expect(screen.getByText(`1/${foeIds.length} won`)).toBeTruthy();
     expect(getItems()).toEqual(["3Open", "Finish 3 fights, win or lose: 2/3, +200 Bits2/3+200 Bits"]);
   });

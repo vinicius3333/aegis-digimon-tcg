@@ -128,7 +128,7 @@ describe("career journey", () => {
     expect(rematch.data).toBe(200);
     await winBattle("meteormon");
     const next = (await store.getState(accountId)).profile!;
-    expect(next.lastReward).toMatchObject({ firstWin: true, bits: 550, data: 100 });
+    expect(next.lastReward).toMatchObject({ firstWin: true, bits: 850, data: 100 });
     await winBattle("agumon", { matchId: "loss", won: false });
     const loss = (await store.getState(accountId)).profile!;
     expect(loss.data).toBe(300);
@@ -146,7 +146,7 @@ describe("career journey", () => {
     expect((await store.getState(accountId)).profile!.lastReward).toMatchObject({ bits: 450, data: 100 });
     await winBattle("susanoomon");
     const completed = (await store.getState(accountId)).profile!;
-    expect(completed.lastReward).toMatchObject({ firstWin: true, bits: 1250, data: 1500 });
+    expect(completed.lastReward).toMatchObject({ firstWin: true, bits: 1550, data: 1500 });
     expect(completed.choice?.foeId).toBe("susanoomon");
     expect(completed.victories).toHaveLength(42);
     await winBattle("susanoomon", { matchId: "first-rematch", won: false });
@@ -234,7 +234,7 @@ describe("career journey", () => {
     await winBattle("susanoomon");
     const { profile } = await store.getState(accountId);
     const recent = getCareerPrizeProducts({ victories: profile!.victories.filter((id) => id !== "susanoomon") });
-    expect(profile!.lastReward!.packs).toEqual({ [recent[0]!]: 3 });
+    expect(profile!.lastReward!.packs).toEqual({ [recent[0]!]: 4 });
     const oldest = "BT01-03-V1";
     expect(recent).not.toContain(oldest);
     await store.choosePacks({ accountId, foeId: "susanoomon", productId: oldest });

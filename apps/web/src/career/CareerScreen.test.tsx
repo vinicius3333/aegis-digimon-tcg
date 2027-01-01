@@ -210,8 +210,8 @@ describe("home", () => {
 
   it("opens fight prep against the next rival from the largest tile", async () => {
     const { onNavigate } = renderCareer({ route: { section: CareerSection.CITY.value } });
-    fireEvent.click(await screen.findByRole("button", { name: /^Journey.*Fight Palmon/ }));
-    expect(onNavigate).toHaveBeenCalledExactlyOnceWith({ section: CareerSection.FIGHT.value, id: "palmon" });
+    fireEvent.click(await screen.findByRole("button", { name: /^Journey.*Fight Greymon/ }));
+    expect(onNavigate).toHaveBeenCalledExactlyOnceWith({ section: CareerSection.FIGHT.value, id: "greymon" });
   });
 
   it("offers the Arena from the start, beside the Journey after the first boss, and alone after the last rival", async () => {
@@ -275,9 +275,9 @@ describe("the journey without a 3D scene", () => {
     const panel = within(await screen.findByRole("region", { name: "Regions" }));
     const rivals = within(panel.getByRole("list", { name: "Rivals" })).getAllByRole("button");
     expect(rivals).toHaveLength(careerRegions[0]!.foes.length);
-    expect(rivals[1]!.textContent).toContain("Next");
-    fireEvent.click(panel.getByRole("button", { name: "Fight Palmon" }));
-    expect(onNavigate).toHaveBeenLastCalledWith({ section: CareerSection.FIGHT.value, id: "palmon" });
+    expect(rivals.at(-1)!.textContent).toContain("Next");
+    fireEvent.click(panel.getByRole("button", { name: "Fight Greymon" }));
+    expect(onNavigate).toHaveBeenLastCalledWith({ section: CareerSection.FIGHT.value, id: "greymon" });
     fireEvent.click(rivals[0]!);
     expect(rivals[0]!.getAttribute("aria-current")).toBe("true");
     fireEvent.click(panel.getByRole("button", { name: "Fight Agumon" }));
@@ -296,7 +296,7 @@ describe("the journey without a 3D scene", () => {
     expect(sheet.getAllByRole("button", { name: /\. / })).toHaveLength(careerRegions.length + 1);
     fireEvent.click(sheet.getByRole("button", { name: /^Native Forest/ }));
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(panel.getByRole("button", { name: "Fight Palmon" })).toBeTruthy();
+    expect(panel.getByRole("button", { name: "Fight Greymon" })).toBeTruthy();
   });
 
   it("opens the Back Dimension after the Journey, one boss at a time", async () => {
@@ -321,7 +321,7 @@ describe("the journey without a 3D scene", () => {
     const panel = within(await screen.findByRole("region", { name: "Regions" }));
     fireEvent.click(panel.getByRole("button", { name: careerRegions[1]!.name }));
     fireEvent.click(panel.getByRole("button", { name: /^Beat the Native Forest boss first/ }));
-    expect(panel.getByRole("button", { name: "Fight Palmon" })).toBeTruthy();
+    expect(panel.getByRole("button", { name: "Fight Greymon" })).toBeTruthy();
   });
 });
 

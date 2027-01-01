@@ -2,9 +2,10 @@ import type { CareerRegion } from "#shared/career/CareerRegion";
 
 type Params = { region: CareerRegion; victories: readonly string[] };
 
-const skippableRivals = 1;
+const rivalsToBeat = 1;
 
 export function countRivalsBeforeBoss({ region, victories }: Params): number {
-  const unbeaten = region.foes.filter((foe) => !foe.boss && !victories.includes(foe.id));
-  return Math.max(0, unbeaten.length - skippableRivals);
+  const rivals = region.foes.filter((foe) => !foe.boss);
+  const beaten = rivals.filter((foe) => victories.includes(foe.id)).length;
+  return Math.max(0, Math.min(rivalsToBeat, rivals.length) - beaten);
 }

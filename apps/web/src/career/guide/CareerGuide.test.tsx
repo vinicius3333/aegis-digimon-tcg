@@ -196,7 +196,7 @@ describe("the list of topics", () => {
   it.each([
     ["Career Mode", "See my decks", { section: CareerSection.DECKS.value }],
     ["Journey", "Go to Journey", { section: CareerSection.JOURNEY.value }],
-    ["Rivals", "Fight Palmon", { section: CareerSection.FIGHT.value, id: "palmon" }],
+    ["Rivals", "Fight Greymon", { section: CareerSection.FIGHT.value, id: "greymon" }],
     ["Arena", "Enter the Arena", arena],
     ["Boosters", "Go to the Shop", { section: CareerSection.SHOP.value }],
     ["Laboratory", "Go to the Laboratory", { section: CareerSection.LAB.value }],
@@ -211,7 +211,7 @@ describe("the list of topics", () => {
   });
 
   it.each([
-    ["the next open rival", playedProfile.victories, "palmon", ["First win", "Bonus", "Rematch"]],
+    ["the next open rival", playedProfile.victories, "greymon", ["First win", "Bonus", "Rematch"]],
     ["the last boss after the whole Journey", careerRivalIds, "susanoomon", ["Rematch"]],
   ])("shows the prizes of %s", async (_, victories, rival, prizes) => {
     renderCareer({ profile: { ...playedProfile, victories: [...victories] } });
