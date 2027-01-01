@@ -11,4 +11,5 @@ export type ReadingContext = {
   isOtherLeaving?: boolean;
   event?: ReplacementEvent;
   cardPlace?: CardPlace;
+  isInSecurity?: boolean;
 };

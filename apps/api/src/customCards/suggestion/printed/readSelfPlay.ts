@@ -6,7 +6,7 @@ import { getPrintedCount } from "#api/customCards/suggestion/printed/getPrintedC
 import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
 import { selfTarget } from "#api/customCards/suggestion/printed/selfTarget";
 
-type Params = { clause: FoldedClause; cardPlace: CardPlace | undefined };
+type Params = { clause: FoldedClause; cardPlace: CardPlace | undefined; isInSecurity?: boolean };
 
 const sources: Readonly<Partial<Record<CardPlace, ZoneRef>>> = {
   [CardPlace.HAND.value]: "hand",
@@ -16,12 +16,18 @@ const sources: Readonly<Partial<Record<CardPlace, ZoneRef>>> = {
 const played =
   /^(?<choice>you may )?play this card(?: from (?:your )?(?<zone>hand|trash))?(?<breeding> (?:to|in) (?:your|the) (?:empty )?breeding area)?(?<suspended> suspended)? (?:(?<unfought>without battling and )?without paying the cost|with the cost reduced by (?<reduction>#))(?<silent> without \[on play\] effects)?$/;
 
-export function readSelfPlay({ clause, cardPlace }: Params): Action | undefined {
+export function readSelfPlay({ clause, cardPlace, isInSecurity }: Params): Action | undefined {
   const printed = matchFoldedClause({ clause, pattern: played });
   if (!printed) {
     return undefined;
   }
   const { choice, zone, breeding, suspended, unfought, reduction, silent } = printed;
+  const isPlain = !zone && !breeding && !suspended && !unfought && !reduction && !silent;
+  if (isInSecurity) {
+    return isPlain
+      ? { kind: "PlayWithoutCost", target: selfTarget, payCost: false, ...(choice && { optional: true }) }
+      : undefined;
+  }
   const reduceCostBy = getPrintedCount(reduction);
   const from = cardPlace && sources[cardPlace];
   const isOther = (from === "security") !== (unfought !== undefined) || (unfought && breeding);

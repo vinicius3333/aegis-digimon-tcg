@@ -90,7 +90,7 @@ function isScalable(action: Action): boolean {
   return (
     typeof target === "object" &&
     "filter" in target &&
-    typeof target.count === "number" &&
+    (typeof target.count === "number" || action.kind === "DeDigivolve") &&
     !target.sameTarget &&
     !target.isSelf &&
     !target.fromSelectionRef &&

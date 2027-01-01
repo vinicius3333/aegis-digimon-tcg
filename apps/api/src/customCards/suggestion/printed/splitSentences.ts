@@ -5,7 +5,7 @@ import { suggestionLimits } from "#api/customCards/suggestion/suggestionLimits";
 
 const sentenceEnd = /\.(?=.)(?!(?:for|if) [^.]*\bmaximum\b)/g;
 const dependentStart = /^(?:when|whenever|while|for(?! (?:each|every)\b)|during)\b/;
-
+const ownWatch = /^when(?:ever)? (?![^,]*\b(?:it|that|this effect|those|them)\b)[^,]+,/;
 const boundStart = /^(?:(?:it|they|that digimon) |at [^.,]{1,80},(?:delete the just played|return it) )/;
 
 export function splitSentences(clause: ClauseTemplate): ClauseTemplate[] | undefined {
@@ -25,7 +25,9 @@ export function splitSentences(clause: ClauseTemplate): ClauseTemplate[] | undef
   );
   const isUnclear = parts.some(({ template: part }, position) => {
     const next = parts[position + 1]?.template;
-    return next !== undefined && (dependentStart.test(part) || (part.startsWith("if ") && !next.startsWith("if ")));
+    const isNewWatch = ownWatch.test(part) && next !== undefined && ownWatch.test(next);
+    const isDependent = dependentStart.test(part) && !isNewWatch;
+    return next !== undefined && (isDependent || (part.startsWith("if ") && !next.startsWith("if ")));
   });
   return isUnclear ? undefined : parts;
 }

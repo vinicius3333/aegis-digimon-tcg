@@ -118,9 +118,12 @@ const blockPaidKinds: ReadonlySet<Action["kind"]> = new Set([
   "Recover",
   "StackTrashLock",
 ]);
+const ownOutcomes: ReadonlySet<Condition["kind"]> = new Set(["ifThisEffectActed", "ifThisEffectDigivolved"]);
 const subjectlessKinds: ReadonlySet<Action["kind"]> = new Set(["Draw", "GainMemory"]);
 const conditionalSearch =
-  /^if [^.:・"]{1,200}?,(?:you may )?search your security stack\b[^"・]*\bshuffle your security stack$/;
+  /^if [^.:・"]{1,200}?,(?:you may )?search your security stack\b[^"・]*\bshuffle your security stack(?:\.if this effect digivolved,[^.]+)?$/;
+const searchedDigivolution =
+  /^(?:you may )?search your security stack\b[^"・]*\bshuffle your security stack\.if this effect digivolved,[^.]+$/;
 const sharedLead = /^(?:while|for (?:each|every))\b|\bwhile [^,]*$/;
 const trailingDuration = new RegExp(`(?:${Object.keys(printedDurations).join("|")})$`);
 const { ACTION, CONTINUOUS_ACTION, PAID_CHOICE, TRIGGER, CONDITION, COST } = SentencePart;
@@ -194,7 +197,7 @@ function readParts({ isWholeSentence, isRestated, ...params }: ReadParams): Body
     return scaled;
   }
   const visible = hideQuotedText(template);
-  if (boundToWholeSentence.test(visible)) {
+  if (boundToWholeSentence.test(visible) && !conditionalSearch.test(template)) {
     const watched = isLasting ? splitLeadingClause(clause) : undefined;
     return watched?.part === TRIGGER.value ? readLeading({ ...params, leading: watched }) : undefined;
   }
@@ -550,7 +553,10 @@ function readLeading({ leading, ...params }: LeadingParams): BodyActions | undef
   }
   const reveal = splitRevealBlock(leading.rest);
   const isWholeBlock = reveal !== undefined && !reveal.rest;
-  const isWhole = isWholeBlock || (lead?.part === CONDITION.value && followedPlay.test(leading.rest.template));
+  const isWhole =
+    isWholeBlock ||
+    (lead?.part === CONDITION.value &&
+      [followedPlay, searchedDigivolution].some((followed) => followed.test(leading.rest.template)));
   const visible = hideQuotedText(leading.rest.template);
   const isMany = !isWhole && laterSentence.test(visible);
   const isUnrelated = !isWhole && unrelatedSentence.test(visible);
@@ -578,9 +584,7 @@ function readLeading({ leading, ...params }: LeadingParams): BodyActions | undef
     !rest ||
     isLostPrevention ||
     (lead.part === CONDITION.value &&
-      rest.actions.some(
-        ({ condition }, position) => condition && !(position > 0 && condition.kind === "ifThisEffectActed"),
-      ))
+      rest.actions.some(({ condition }, position) => condition && !(position > 0 && ownOutcomes.has(condition.kind))))
   ) {
     return undefined;
   }

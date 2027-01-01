@@ -11,6 +11,9 @@ export function settleReductions(watcher: Action): Action | undefined {
   if (actions.some((action) => "dynamicFrom" in action && action.cost?.kind !== "deleteOwn")) {
     return undefined;
   }
+  if (actions.some(countsNewColors)) {
+    return actions.length === 1 && branch ? countNewColors({ watcher, reduction: branch }) : undefined;
+  }
   if (!actions.some(hidesReduction)) {
     return watcher;
   }
@@ -25,6 +28,17 @@ export function settleReductions(watcher: Action): Action | undefined {
     optional: true,
     amountChoices: [{ amount: usual }, { amount: raised, condition: branch?.condition }],
   };
+}
+
+function countsNewColors(action: Action): boolean {
+  return isReduction(action) && "scaling" in action && action.scaling?.unit === "colors";
+}
+
+type NewColorsParams = { watcher: Action; reduction: Action };
+
+function countNewColors({ watcher, reduction }: NewColorsParams): Action {
+  const { scaling, ...change } = reduction;
+  return { ...watcher, actions: [change], scaling } as Action;
 }
 
 function hidesReduction(action: Action): boolean {

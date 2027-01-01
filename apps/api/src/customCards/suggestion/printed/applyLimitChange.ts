@@ -61,6 +61,9 @@ function changeLast({ action, change }: ActionParams): Action | undefined {
       ? { ...action, scaling: { ...change.scaling, budgetAdd: change.amount } }
       : { ...action, baseBudget: action.baseBudget + change.amount };
   }
+  if (action.kind === "PlayMultiple" && change.attribute === "playCost") {
+    return changePlayBudget({ action, change });
+  }
   const source = action.kind === "SecurityManipulation" ? action.source : undefined;
   const placed = typeof source === "object" ? source.filter.dp : undefined;
   if (change.attribute === "dp" && change.scaling && placed?.op === "lte" && placed.value !== undefined) {
@@ -71,6 +74,22 @@ function changeLast({ action, change }: ActionParams): Action | undefined {
   }
   const limited = action as Limited;
   return change.scaling ? scaleLimit({ action: limited, change }) : raiseLimit({ action: limited, change });
+}
+
+type BudgetParams = { action: Extract<Action, { kind: "PlayMultiple" }>; change: LimitChange };
+
+function changePlayBudget({ action, change: { amount, scaling } }: BudgetParams): Action | undefined {
+  const { totalCost, totalCostScaling } = action;
+  if (totalCost === undefined || totalCostScaling || amount < 0) {
+    return undefined;
+  }
+  if (!scaling) {
+    return { ...action, totalCost: totalCost + amount };
+  }
+  const { per, filter, unit } = countInZone(scaling);
+  return filter && unit === "cards"
+    ? { ...action, totalCostScaling: { base: totalCost, raise: amount, per, filter, unit } }
+    : undefined;
 }
 
 function reducePaidCost({ action, change: { amount, scaling, condition } }: ActionParams): Action | undefined {

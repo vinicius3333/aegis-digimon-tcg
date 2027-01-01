@@ -24,7 +24,7 @@ const term = [
 ].join("|");
 const place = "(?: in the breeding area| on the field)";
 const digivolved = new RegExp(
-  `^(?:(?<target>${target})(?: or (?<other>\\{cards\\}))?(?<place>${place})? (?<choice>(?:may|can) )?digivolves?|(?<asked>you (?:may|can) )?digivolve (?<chosen>${target})(?<chosenPlace>${place})?) into (?:(?:an? |# )?(?<into>\\{cards\\})(?: or (?:an? |# )?(?<otherInto>\\{cards\\}))? (?:from |in )?(?<source>${playSourcePatterns.any})|(?<self>this card))(?<terms>[ ,]{1,2}(?:${term})(?: and |,and |,| )?(?:${term})?)?$`,
+  `^(?:(?<target>${target})(?: or (?<other>\\{cards\\}))?(?<place>${place})? (?<choice>(?:may|can) )?digivolves?|(?<asked>you (?:may|can) )?digivolve (?<chosen>${target})(?<chosenPlace>${place})?) into (?:(?:an? |# )?(?<into>\\{cards\\})(?: or (?:an? |# )?(?<otherInto>\\{cards\\}))?(?<matching> with matching colors)?(?: (?:from |in )?(?<source>${playSourcePatterns.any}))?|(?<self>this card))(?<terms>[ ,]{1,2}(?:${term})(?: and |,and |,| )?(?:${term})?)?$`,
 );
 const digivolutionZones: Readonly<Partial<Record<ZoneRef, ZoneRef>>> = {
   hand: "hand",
@@ -55,13 +55,15 @@ export function readPrintedDigivolution({ clause, subject, cardPlace }: PrintedP
   const into = self ? { isSelfRef: true } : readResult(printed);
   const from = self ? ownZone && [ownZone] : readSources(printed.source);
   const terms = readTerms(printed.terms);
-  return digivolving && into && from && terms && !(self && digivolving.isSelf)
+  const isMatched = !printed.matching || terms?.ignoreLevelRequirement;
+  return digivolving && into && from && terms && isMatched && !(self && digivolving.isSelf)
     ? {
         kind: "Digivolve",
         target: digivolving,
         into,
         from,
         ...terms,
+        ...(printed.matching && { colorsMatchDigivolvingSource: true }),
         ...((choice ?? asked) && { optional: true }),
       }
     : undefined;
@@ -102,6 +104,9 @@ function readResult({ into, otherInto }: Printed): Filter | undefined {
 }
 
 function readSources(clause: FoldedClause | undefined): ZoneRef[] | undefined {
+  if (!clause) {
+    return ["hand"];
+  }
   const source = readPlaySource({ clause });
   const zones = source?.from.map((zone) => digivolutionZones[zone]).filter((zone) => zone !== undefined);
   const isShown = !source?.from.includes("security") || source.facts.faceUp;

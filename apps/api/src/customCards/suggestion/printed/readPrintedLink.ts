@@ -15,7 +15,7 @@ import { selfTarget } from "#api/customCards/suggestion/printed/selfTarget";
 const linkZones: ReadonlySet<ZoneRef> = new Set(["hand", "trash", "digivolutionCards"]);
 const payment = "(?:without paying the cost|with the (?:link )?cost reduced by (?<reduction>#))";
 const linked = new RegExp(
-  `^(?<choice>you may )?link (?:(?<self>this (?:card|digimon))(?: or (?<others># \\{cards\\}) from (?<pool>hand|trash))?|(?<cards>(?<upTo>up to )?# (?:\\{cards\\}|cards?))(?<distinct> with different names)? from (?<source>${playSourcePatterns.any}))(?: (?:to|with) (?<recipient>this digimon|# of (?:your \\{cards\\}|(?<given>those digimon)))(?<anywhere> on the field)?)? ${payment}$`,
+  `^(?<choice>you may )?link (?:(?<self>this (?:card|digimon))(?: or (?<others># \\{cards\\}) from (?<pool>hand|trash))?|(?<cards>(?<upTo>up to )?# (?:\\{cards\\}|cards?))(?<distinct> with different names)? from (?<source>${playSourcePatterns.any}))(?: (?:to|with) (?<recipient>this digimon|(?<each>any of )your \\{cards\\}|# of (?:your \\{cards\\}|(?<given>those digimon)))(?<anywhere> on the field)?)? ${payment}$`,
 );
 
 export function readPrintedLink({ clause, subject, cardPlace }: PrintedPartParams): Action | undefined {
@@ -38,6 +38,7 @@ export function readPrintedLink({ clause, subject, cardPlace }: PrintedPartParam
         recipient: anywhere ? includeBreedingArea(recipient.recipient) : recipient.recipient,
         ...(anywhere && { allowBreedingRecipient: true }),
       }),
+      ...(printed.each && material.target.count !== 1 && { recipientPerCard: true }),
       ...(distinct && { differentNames: true }),
       ...(reduction ? { costDelta: -(getPrintedCount(reduction) ?? 0) } : { payCost: false }),
       ...(choice && { optional: true }),
@@ -60,7 +61,9 @@ function readRecipient({ printed, subject }: RecipientParams): { recipient?: Tar
       ? { recipient: { filter: {}, count: 1, sourceRef: "triggerSubject" } }
       : undefined;
   }
-  const recipient = readPrintedTarget({ clause });
+  const recipient = readPrintedTarget({
+    clause: printed?.each ? { ...clause, text: "# of your {cards}", values: [1] } : clause,
+  });
   return recipient?.count === 1 && recipient.filter.kind?.join() === "Digimon" ? { recipient } : undefined;
 }
 

@@ -1,6 +1,7 @@
 import type { Condition } from "@aegis/shared/effects/ir/predicates/conditions";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
 import { getPrintedCount } from "#api/customCards/suggestion/printed/getPrintedCount";
+import { getTrashAndStackCards } from "#api/customCards/suggestion/printed/getTrashAndStackCards";
 import { isFieldFilter } from "#api/customCards/suggestion/printed/isFieldFilter";
 import { type PrintedForm, readFirstMatch } from "#api/customCards/suggestion/printed/readFirstMatch";
 
@@ -129,6 +130,14 @@ const forms: readonly PrintedForm<Condition>[] = [
           ? { kind: "totalDigimonCount", op: "gte", value: least, ...limits }
           : { kind: "anyHas", filter, countMin: least };
       return most ? { kind: "not", condition } : condition;
+    },
+  ],
+  [
+    /^(?:there are|you have) # or more (?:total )?(?<cards>\{cards\}) from trash and (?:in )?your (?<hosts>\{cards\})'s digivolution cards$/,
+    (groups) => {
+      const count = getPrintedCount(groups.all);
+      const filter = getTrashAndStackCards(groups);
+      return count !== undefined && filter ? { kind: "youHave", filter, count } : undefined;
     },
   ],
   [

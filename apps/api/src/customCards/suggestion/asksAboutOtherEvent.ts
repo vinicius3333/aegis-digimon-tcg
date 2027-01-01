@@ -16,6 +16,14 @@ const entries = [
 
 export function asksAboutOtherEvent({ frame, actions }: Params): boolean {
   const script = JSON.stringify(actions);
+  const playsCheckedCard = script.includes('"isRevealedSecurityCard":true');
+  const isOwnCheck = frame.effects.every(
+    ({ trigger, condition }) =>
+      trigger === "OnSecurityCheck" && condition?.kind === "triggerRemovedSecuritySeat" && condition.seat === "mine",
+  );
+  if (playsCheckedCard && !isOwnCheck) {
+    return true;
+  }
   return entries.some(
     ({ condition, trigger, event }) =>
       condition.test(script) && !event.test(script) && frame.effects.every((effect) => effect.trigger !== trigger),

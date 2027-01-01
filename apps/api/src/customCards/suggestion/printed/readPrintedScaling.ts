@@ -1,6 +1,7 @@
 import type { Scaling } from "@aegis/shared/effects/ir/predicates/scaling";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
 import { getPrintedCount } from "#api/customCards/suggestion/printed/getPrintedCount";
+import { getTrashAndStackCards } from "#api/customCards/suggestion/printed/getTrashAndStackCards";
 import { getPrintedOwner } from "#api/customCards/suggestion/printed/getPrintedOwner";
 import { isFieldFilter } from "#api/customCards/suggestion/printed/isFieldFilter";
 import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
@@ -129,7 +130,17 @@ const forms: readonly PrintedForm<Counted>[] = [
     /^(?:total )?cards? in both (?:players'|player's) trash(?:es)?$/,
     () => ({ filter: { zone: "trash", controller: "any" }, unit: "trash" }),
   ],
-  [/^your face[- ]up security cards$/, () => ({ filter: { controller: "mine", faceUp: true }, unit: "security" })],
+  [
+    /^(?<owner>your opponent's|their|your) face[- ]up security cards$/,
+    ({ owner }) => ({ filter: { controller: getPrintedOwner(owner?.text), faceUp: true }, unit: "security" }),
+  ],
+  [
+    /^(?<cards>\{cards\}) from trash (?:and|or) (?:in )?your (?<hosts>\{cards\})'s digivolution cards$/,
+    (groups) => {
+      const filter = getTrashAndStackCards(groups);
+      return filter && { filter, unit: "cards" };
+    },
+  ],
   [
     /^(?<cards>\{cards\}) (?:in|of) (?:this digimon's|its) digivolution cards$/,
     ({ cards }) => ({ filter: { ...cards?.filters[0] }, unit: "digivolutionCards" }),

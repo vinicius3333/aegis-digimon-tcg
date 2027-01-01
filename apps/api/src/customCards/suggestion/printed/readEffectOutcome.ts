@@ -1,6 +1,7 @@
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import type { Filter } from "@aegis/shared/effects/ir/filters/filter";
 import type { Condition } from "@aegis/shared/effects/ir/predicates/conditions";
+import { ComparedCard } from "#api/customCards/suggestion/printed/ComparedCard";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
 import { type PrintedForm, readFirstMatch } from "#api/customCards/suggestion/printed/readFirstMatch";
 
@@ -79,6 +80,14 @@ const forms: readonly PrintedForm<EffectOutcome>[] = [
   [
     /^an? (?:card|(?<rival>opponent's )?(?<cards>\{cards\})) (?:was|is) (?<verb>deleted|placed|played|returned|suspended|trashed|unsuspended) by this effect$/,
     ({ verb, cards, rival }) => getDone({ verb: verb?.text, cards, isRival: rival !== undefined }),
+  ],
+  [
+    /^you played(?: (?:it|an? (?:card|\{cards\})))?(?: with this effect)?$/,
+    () => ({
+      condition: { kind: "ifThisEffectActed" },
+      kinds: ["PlayWithoutCost"],
+      bindResultAs: ComparedCard.PLAYED.value,
+    }),
   ],
   [/^digivolved by this effect$/, () => getDone({ verb: "digivolve", isRival: false })],
   [

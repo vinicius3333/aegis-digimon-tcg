@@ -21,6 +21,7 @@ const multicolored = /\bmulti-?colou?r(?:ed)?\b/i;
 const severalColors = /\b2 or more colors\b|\b2-color\b/gi;
 const droppedToZero = /\b0 dp\b/gi;
 const fusedPair = /\b2 of your digimon\b/gi;
+const statedMaximum = /\bthere are (\d+) or (?:fewer|less)\b/gi;
 const anyNumber = 99;
 const unlimitedCount = 10000;
 const keywordActionKinds: Readonly<Record<string, RegExp>> = {
@@ -92,7 +93,11 @@ function findNumberGaps({ clause, rules, keywordTexts, json }: Evidence): Eviden
   );
   const scriptText = [...rules, ...keywordTexts].map(({ value }) => (typeof value === "string" ? value : "")).join(" ");
   const textNumbers = new Set((scriptText.match(/\d+/g) ?? []).map(Number));
-  const withoutNames = clause.replace(/\[[^\]]*\]/g, "");
+  const withoutNames = clause
+    .replace(/\[[^\]]*\]/g, "")
+    .replace(statedMaximum, (wording: string, most: string) =>
+      json.includes(`"totalDigimonCount","op":"gte","value":${Number(most) + 1}`) ? "" : wording,
+    );
   const clauseNumbers = new Set([
     ...(withoutNames.match(/\d+/g) ?? []).map(Number),
     ...(multicolored.test(withoutNames) ? [2] : []),

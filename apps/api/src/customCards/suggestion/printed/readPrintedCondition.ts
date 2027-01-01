@@ -334,7 +334,7 @@ function readSingleCondition(clause: FoldedClause): Condition | undefined {
 }
 
 const sharedHolder = new RegExp(
-  `^you have (?<first>[^,]+?),? (?<joiner>and|or) (?<second>(?:(?:an?|no|${limit}) )?(?:\\{cards\\}|security cards|cards from hand))$`,
+  `^you have (?<first>[^,]+?),? (?<joiner>and|or) (?<second>(?:(?:an?|no|${limit}) )?(?:\\{cards\\}(?: with different names)?|security cards|cards from hand))$`,
 );
 
 function readSharedHolder(clause: FoldedClause): Condition | undefined {

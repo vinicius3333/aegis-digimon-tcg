@@ -26,7 +26,13 @@ export function getLeadContext({ lead, actions, context }: Params): ReadingConte
     const { event, sourceFilter } = watcher;
     return isSelf || sourceFilter?.isSelfRef
       ? { ...source, event, subject: selfTarget }
-      : { ...source, event, hasUnclearSubject: true, ...(leaveEvents.has(event) && { isOtherLeaving: true }) };
+      : {
+          ...source,
+          event,
+          hasUnclearSubject: true,
+          ...(event === "wouldDigivolve" && { group: triggerSubject }),
+          ...(leaveEvents.has(event) && { isOtherLeaving: true }),
+        };
   }
   if (isSelf) {
     return {

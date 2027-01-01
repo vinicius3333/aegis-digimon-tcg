@@ -2,6 +2,7 @@ import { grantableKeywords } from "#api/customCards/suggestion/grantableKeywords
 import { normalizeClauseText } from "#api/customCards/suggestion/normalizeClauseText";
 import { eventWordings } from "#api/customCards/suggestion/printed/eventWordings";
 import { fanWordings } from "#api/customCards/suggestion/printed/fanWordings";
+import { playWordings } from "#api/customCards/suggestion/printed/playWordings";
 import { restateCostWording } from "#api/customCards/suggestion/printed/restateCostWording";
 import { lastingWordings } from "#api/customCards/suggestion/printed/lastingWordings";
 import { removalRewrites } from "#api/customCards/suggestion/printed/removalRewrites";
@@ -25,6 +26,7 @@ const rewrites: readonly WordingRewrite[] = [
   ...eventWordings,
   ...lastingWordings,
   ...removalRewrites,
+  ...playWordings,
   [
     /\b(level \d+(?: or lower)?) digivolution card (?:under (?:this card|this digimon)|of (1 of your digimon) cards?) as another digimon\b/gi,
     (_text, level = "", host = "this digimon") => `${level} Digimon card from ${host}'s digivolution cards`,

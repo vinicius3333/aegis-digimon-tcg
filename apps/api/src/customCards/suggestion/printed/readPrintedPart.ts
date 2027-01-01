@@ -1,6 +1,7 @@
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import type { Condition } from "@aegis/shared/effects/ir/predicates/conditions";
 import type { ReplacementEvent } from "@aegis/shared/effects/ir/actions/replacement";
+import type { Scaling } from "@aegis/shared/effects/ir/predicates/scaling";
 import type { ClauseTemplate } from "#api/customCards/suggestion/ClauseTemplate";
 import { foldClause } from "#api/customCards/suggestion/printed/foldClause";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
@@ -57,6 +58,15 @@ import { readPrintedStackMove } from "#api/customCards/suggestion/printed/readPr
 import { readPrintedToken } from "#api/customCards/suggestion/printed/readPrintedToken";
 import { readPrintedTrigger } from "#api/customCards/suggestion/printed/readPrintedTrigger";
 import { readShapeChange } from "#api/customCards/suggestion/printed/readShapeChange";
+import { readCheckedCardPlay } from "#api/customCards/suggestion/printed/readCheckedCardPlay";
+import { readEachPlay } from "#api/customCards/suggestion/printed/readEachPlay";
+import { readEitherPlay } from "#api/customCards/suggestion/printed/readEitherPlay";
+import { readFieldPlay } from "#api/customCards/suggestion/printed/readFieldPlay";
+import { readHandTrashReward } from "#api/customCards/suggestion/printed/readHandTrashReward";
+import { readLimitedPlay } from "#api/customCards/suggestion/printed/readLimitedPlay";
+import { readStackLimitedPlay } from "#api/customCards/suggestion/printed/readStackLimitedPlay";
+import { readLinkReduction } from "#api/customCards/suggestion/printed/readLinkReduction";
+import { readRivalCardPlay } from "#api/customCards/suggestion/printed/readRivalCardPlay";
 import { readSelfPlay } from "#api/customCards/suggestion/printed/readSelfPlay";
 import { readSelfUse } from "#api/customCards/suggestion/printed/readSelfUse";
 import { readSubjectCondition } from "#api/customCards/suggestion/printed/readSubjectCondition";
@@ -177,7 +187,9 @@ function readFoldedPart({ part, clause, context }: FoldedParams): Action[] | und
       readAttackRule({ clause, subject, isContinuous: true }) ??
       readAlternativeDigivolution({ clause, subject }) ??
       readDeletionLimit(clause) ??
-      readNameTreatment(clause);
+      readNameTreatment(clause) ??
+      readHandTrashReward(clause) ??
+      readLinkReduction(clause);
     return rule
       ? [rule]
       : (readLaterChange(clause) ??
@@ -203,7 +215,14 @@ function readFoldedPart({ part, clause, context }: FoldedParams): Action[] | und
     readShapeChange({ clause, subject }) ??
     readPrintedStackMove({ clause, subject }) ??
     readPrintedPlay({ clause, subject: getLeavingSubject(context) ?? subject }) ??
-    readSelfPlay({ clause, cardPlace: context?.cardPlace }) ??
+    readStackLimitedPlay(clause) ??
+    readLimitedPlay({ clause, subject, isAttacker: context?.isAttacker }) ??
+    readFieldPlay({ clause, subject }) ??
+    readRivalCardPlay(clause) ??
+    readEachPlay(clause) ??
+    readEitherPlay({ clause, subject, isAttacker: context?.isAttacker }) ??
+    readCheckedCardPlay(clause) ??
+    readSelfPlay({ clause, cardPlace: context?.cardPlace, isInSecurity: context?.isInSecurity }) ??
     readSelfUse({ clause, cardPlace: context?.cardPlace }) ??
     readPrintedDigivolution({ clause, subject, cardPlace: context?.cardPlace }) ??
     readPrintedAppFusion({ clause, subject }) ??
@@ -284,8 +303,13 @@ function readReduction({ clause, event }: ReductionParams): Action | undefined {
   const printed = costName ? matchFoldedClause({ clause, pattern }) : undefined;
   const amount = printed?.amount?.values[0];
   const isIncrease = printed?.verb?.text === "increase";
-  const scaling = printed?.count && readPrintedScaling(trimStart(printed.count));
-  const isClear = !printed?.count || (scaling && scaling.unit !== "colors" && !/\bits\b/.test(printed.count.text));
+  const counted = printed?.count && readPrintedScaling(trimStart(printed.count));
+  const isPerNewColor = event === "wouldDigivolve" && printed?.count?.text === " for each of that card's colors";
+  const scaling: Scaling | undefined = isPerNewColor
+    ? { per: 1, filter: { controllerDefault: "mine" }, unit: "colors" }
+    : counted;
+  const isClear =
+    !printed?.count || isPerNewColor || (counted && counted.unit !== "colors" && !/\bits\b/.test(printed.count.text));
   return event && printed && typeof amount === "number" && isClear && (!isIncrease || event === "wouldDigivolve")
     ? {
         kind: "Replacement",
