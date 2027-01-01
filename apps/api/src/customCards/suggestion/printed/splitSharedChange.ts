@@ -2,13 +2,14 @@ import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedCla
 import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
 
 const owned = "(?:your opponent's|their|your)";
-const change = "(?<change>(?:gets?|gains?|can't|(?:is|are) unblockable) ?.*)";
+const change = "(?<change>(?:gets?|gains?|can't|isn't|aren't|(?:is|are) unblockable) ?.*)";
 const shared = [
   new RegExp(
     `^(?<first>(?:#|all) of ${owned} \\{cards\\}) and (?<second>(?:#|all) of ${owned} (?:\\{cards\\}|security digimon)) ${change}$`,
   ),
   new RegExp(`^(?<first>all of (?<owner>${owned}) \\{cards\\}) and (?<security>security digimon) ${change}$`),
   new RegExp(`^(?<self>this digimon) and (?<second>all(?: of ${owned})? \\{cards\\}) ${change}$`),
+  new RegExp(`^(?<first>this digimon) and (?<second># of your \\{cards\\}) ${change}$`),
 ];
 
 export function splitSharedChange(clause: FoldedClause): FoldedClause[] | undefined {

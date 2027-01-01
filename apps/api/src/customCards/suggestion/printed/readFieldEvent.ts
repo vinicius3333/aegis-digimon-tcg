@@ -20,7 +20,7 @@ type ReadEvent = (subject: Subject, groups: PrintedGroups) => Watcher[] | undefi
 
 const causes = Object.keys(printedLeaveCauses).join("|");
 const selfVerbs =
-  "(?:'s attack| an effect would| ?(?:would|(?:un)?suspends?|attacks?|digivolves?|is|gets?|deletes?|wins?|checks?|leaves?)\\b)";
+  "(?:'s attack| an effect would| ?(?:would|(?:un)?suspends?|attacks?|blocks?|digivolves?|is|gets?|deletes?|wins?|checks?|leaves?)\\b)";
 const described = String.raw`(?<cards>\{cards\}(?: or (?:an? )?\{cards\})?)(?: on the field)?(?<fewer> with as many (?:or fewer digivolution cards as this digimon|digivolution cards as this digimon or fewer))?(?: (?:that has|with) (?:an? )?(?<held>\{cards\}) in (?:its|their) digivolution cards)?(?<verb>.+)$`;
 const subjects: readonly (readonly [Side, RegExp])[] = [
   [
@@ -114,6 +114,7 @@ const events: readonly (readonly [RegExp, ReadEvent])[] = [
     /^(?:is|gets?|are) blocked$/,
     (subject) => (subject.side === "self" ? watch({ event: "whenBlocked", subject }) : undefined),
   ],
+  [/^blocks?$/, (subject) => watch({ event: "whenBlockerActivated", subject })],
   [/^wins? a battle$/, (subject) => watch({ event: "whenBattleWon", subject })],
   [
     /^deletes? (?:(?:(?:one of |(?<count>#) (?:of )?)?your opponent's|an opponent's|an?) )?(?<loser>\{cards\}) (?:in|by) battle(?<survivor> and survives)?$/,
@@ -190,7 +191,7 @@ const events: readonly (readonly [RegExp, ReadEvent])[] = [
     },
   ],
   [
-    /^(?:moves?|(?:is|are) moved) from (?:the|their|your) breeding area to (?:the|their|your) battle area$/,
+    /^(?:moves?|(?:is|are) moved) from (?:the|their|your) breeding area(?: to (?:the|their|your) battle area)?$/,
     (subject) =>
       subject.side === "mine" || subject.side === "opponent"
         ? watch({

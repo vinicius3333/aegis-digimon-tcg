@@ -56,7 +56,7 @@ export function applyScaling({
       : undefined;
   }
   return actions.every(isScalable)
-    ? actions.map((action) => ({ ...shareAcrossDigimon(action), scaling }) as Action)
+    ? actions.map((action) => ({ ...(isTrailing ? action : shareAcrossDigimon(action)), scaling }) as Action)
     : undefined;
 }
 

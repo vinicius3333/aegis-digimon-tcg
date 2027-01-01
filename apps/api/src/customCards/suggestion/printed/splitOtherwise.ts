@@ -4,7 +4,7 @@ import { sliceClauseTemplate } from "#api/customCards/suggestion/sliceClauseTemp
 type Alternative = Record<"condition" | "met" | "unmet", ClauseTemplate>;
 
 const alternative =
-  /^(?<condition>if(?: |(?=\[))[^.,・"]+),(?<met>(?!you may\b)[^.・"]+?)(?:\.|(?<=>))(?:otherwise|if not),? ?(?<unmet>[^.・"]+)\.?$/d;
+  /^(?<condition>if(?: |(?=\[))[^.,・"]+),(?<met>(?!you may\b)[^.・"]+?)(?:\.|(?<=>))(?:otherwise|if not|if there (?:isn't|aren't)),? ?(?<unmet>[^.・"]+)\.?$/d;
 
 export function splitOtherwise(clause: ClauseTemplate): Alternative | undefined {
   const { condition, met, unmet } = alternative.exec(clause.template)?.indices?.groups ?? {};

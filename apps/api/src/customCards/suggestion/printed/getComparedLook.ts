@@ -5,7 +5,7 @@ import { readPrintedScaling } from "#api/customCards/suggestion/printed/readPrin
 type Attribute = NonNullable<Filter["relativeTo"]>["attr"];
 type Params = { attribute: string; limit: string; reference: string };
 
-const lowerLimit = /^(?:less|lower|fewer)$/;
+const lowerLimit = /^(?:fewer|less|lower)$/;
 const ownAttribute = /^the (levels?|dp|play cost) of |'s (levels?|dp|(?:play|use) cost|digivolution cards)$/;
 const countedCards = /^the (?:number of |total )|digivolution cards$|\bmemory$/;
 const cards: readonly (readonly [RegExp, ComparedCard])[] = [
@@ -15,7 +15,7 @@ const cards: readonly (readonly [RegExp, ComparedCard])[] = [
     ComparedCard.PLAYED.value,
   ],
   [/^the trashed (?:card|digimon)$/, ComparedCard.TRASHED.value],
-  [/^the (?:returned digimon|placed (?:card|digimon))$/, ComparedCard.MOVED.value],
+  [/^(?:that card|the (?:returned|placed) (?:card|digimon))$/, ComparedCard.MOVED.value],
 ];
 
 export function getComparedLook({ attribute, limit, reference }: Params): Filter | undefined {
@@ -29,7 +29,7 @@ export function getComparedLook({ attribute, limit, reference }: Params): Filter
   if (named && getAttribute(named) !== attr) {
     return undefined;
   }
-  const card = reference.replace(/^the (?:levels?|dp|play cost) of /, "").replace(/'s.*$| has$/, "");
+  const card = getNamedCard(reference);
   if (card === "this digimon") {
     return getOwnLook({ attr, op });
   }
@@ -41,6 +41,10 @@ export function getComparedLook({ attribute, limit, reference }: Params): Filter
   }
   const selectionRef = cards.find(([pattern]) => pattern.test(card))?.[1];
   return selectionRef && { relativeTo: { attr, op, selectionRef } };
+}
+
+function getNamedCard(reference: string): string {
+  return reference.replace(/^the (?:levels?|dp|play cost) of /, "").replace(/'s.*$| has$/, "");
 }
 
 function getAttribute(printed: string): Attribute {

@@ -6,7 +6,7 @@ import { CountedMove } from "#api/customCards/suggestion/printed/CountedMove";
 
 type Counted = Scaling | (Condition & { countSource: string });
 
-const { ANY, DELETED, PLACED, RETURNED, SUSPENDED, TRASHED } = CountedMove;
+const { ADDED, ANY, DELETED, PLACED, RETURNED, SUSPENDED, TRASHED } = CountedMove;
 const moveKinds: Readonly<Partial<Record<Action["kind"], CountedMove>>> = {
   Delete: DELETED.value,
   DeleteByDPBudget: DELETED.value,
@@ -137,6 +137,9 @@ function getMove(action: Action): CountedMove | undefined {
   if (action.kind === "SecurityManipulation") {
     const isPlaced = typeof action.source === "object" && action.source.filter.zone !== undefined;
     return action.op === "trashTop" ? TRASHED.value : isPlaced ? PLACED.value : undefined;
+  }
+  if (action.kind === "RevealAdd") {
+    return action.add.every(({ to, orDispositions }) => to === "hand" && !orDispositions) ? ADDED.value : undefined;
   }
   if (action.kind === "Trash" && action.target.filter.zone !== "hand") {
     return undefined;

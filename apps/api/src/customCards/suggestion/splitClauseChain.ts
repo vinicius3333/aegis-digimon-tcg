@@ -1,12 +1,13 @@
 import type { ClauseTemplate } from "#api/customCards/suggestion/ClauseTemplate";
 import { effectReference } from "#api/customCards/suggestion/effectReference";
 import { hideQuotedText } from "#api/customCards/suggestion/hideQuotedText";
+import { laterCondition } from "#api/customCards/suggestion/printed/laterCondition";
 import { sliceClauseTemplate } from "#api/customCards/suggestion/sliceClauseTemplate";
 import { suggestionLimits } from "#api/customCards/suggestion/suggestionLimits";
 
 type Params = ClauseTemplate & { isConditional?: boolean };
 
-const connector = /(?:[.,]|(?<=>)|(?<=_) ?)then(?:,| |(?=<))/g;
+const connector = new RegExp(`(?:[.,]|(?<=>)|(?<=_) ?)then(?:,| |(?=<))|${laterCondition}`, "g");
 const boundToOnePart = new RegExp(`・|${effectReference}`);
 const leadingCondition = /^(?:when|whenever|while|for(?! (?:the turn|each|every)\b)|during)\b/;
 const conditionalSentence = /(?:^|\.|then[, ])if\b[^.]*$/;

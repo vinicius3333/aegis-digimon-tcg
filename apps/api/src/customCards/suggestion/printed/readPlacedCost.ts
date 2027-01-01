@@ -4,6 +4,7 @@ import { costHost } from "#api/customCards/suggestion/printed/costHost";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
 import { getPrintedCount } from "#api/customCards/suggestion/printed/getPrintedCount";
 import { getPrintedZones } from "#api/customCards/suggestion/printed/getPrintedZones";
+import { isTamerFilter } from "#api/customCards/suggestion/printed/isTamerFilter";
 import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
 import { type PrintedForm, readFirstMatch } from "#api/customCards/suggestion/printed/readFirstMatch";
 import { readPaidSelf } from "#api/customCards/suggestion/printed/readPaidSelf";
@@ -16,20 +17,26 @@ type SecurityParams = { target: Target; destination: FoldedClause | undefined; i
 type HostParams = Omit<SecurityParams, "isPermanent"> & { subject: Target | undefined };
 
 const loose = String.raw`(?:any )?(?<cards># (?:(?:of your )?\{cards\}|cards?))`;
-const source = "from (?<source>hand or trash|trash or hand|hand|trash)";
+const several = String.raw`(?:any |(?<upTo>up to ))?(?<cards># (?:(?:of your )?\{cards\}|cards?))(?<numbers> (?:and|with) different card numbers)?`;
+const source = String.raw`from (?<source>hand or trash|trash or hand|hand|trash|under your \{cards\} or (?:your )?trash|trash or (?:from )?under your \{cards\})`;
 const inSecurity =
   /^(?:face (?<face>up|down) )?(?:(?:at |on )?(?:the )?(?<end>top or bottom|top|bottom) of (?<owner>your|its owner's|their|your opponent's) security stack|as (?<holder>your|the|their) (?:face-(?<front>up) )?(?<place>top or bottom|top|bottom) security card)(?: face (?<after>up|down))?$/;
 const securityPositions: Readonly<Record<string, "choice" | "top">> = { "top or bottom": "choice", top: "top" };
 const atStackBottom =
   /^(?:as (?:its|this digimon's) bottom digivolution card|(?:at|on) the bottom of (?:its|this digimon's) digivolution cards)$/;
 const underTrigger =
-  /^(?:under (?:that|those) digimon(?: as its bottom digivolution cards?)?|as (?:any of )?(?:that|those) digimon's bottom digivolution cards?)$/;
+  /^(?:under (?:that|those) digimon(?: as (?:its bottom|one of its) digivolution cards?)?|as (?:any of )?(?:that|those) digimon's bottom digivolution cards?|as any of their bottom digivolution cards?)$/;
 
 const looseForms: readonly PrintedForm<Cost>[] = [
   [
-    new RegExp(`^${loose} ${source} (?<destination>.+)$`),
-    ({ cards, source: zone, destination }, subject) => {
-      const target = readLooseCards({ cards, zone });
+    new RegExp(`^${several} ${source} (?<destination>.+)$`),
+    ({ cards, upTo, numbers, source: zone, destination }, subject) => {
+      const counted = readLooseCards({ cards, zone });
+      const target = counted && {
+        ...counted,
+        ...(upTo && { upTo: true }),
+        ...(numbers && { distinctCardNumbers: true }),
+      };
       return (
         target &&
         (placeInSecurity({ target, destination }) ??
@@ -146,15 +153,17 @@ const trashForms: readonly PrintedForm<Cost>[] = [
 const permanentForms: readonly PrintedForm<Cost>[] = [
   [
     /^(?:(?<owner>this .+?)'s top (?:stacked )?card|the top (?:stacked )?card of (?:(?<self>this digimon(?: with .+?)?)|(?:any|#) of your (?<cards>\{cards\}))) (?<destination>(?:as|at|on) .+)$/,
-    ({ owner, self, cards, destination }) => {
+    ({ owner, self, cards, destination }, subject) => {
       const own = owner ?? self;
+      const isOnOwnStack =
+        cards && !subject?.sourceRef && destination?.text === "as that digimon's bottom digivolution card";
       const target = own
         ? readPaidSelf(own)
         : readPrintedTarget({ clause: cards && { ...cards, text: "# of your {cards}", values: [1] } });
       if (!target || !destination) {
         return undefined;
       }
-      if (atStackBottom.test(destination.text)) {
+      if (isOnOwnStack || atStackBottom.test(destination.text)) {
         return { kind: "placeOwnTopAtStackBottom", target };
       }
       const cost = placeInSecurity({ target, destination, isPermanent: true });
@@ -169,8 +178,8 @@ const permanentForms: readonly PrintedForm<Cost>[] = [
     },
   ],
   [
-    /^(?:this (?:digimon|tamer|card from the battle area)|(?<cards># (?<owner>of your )?\{cards\})) (?<destination>.+)$/,
-    ({ cards, owner, destination }, subject) => {
+    /^(?:this (?:digimon|tamer|card from the battle area)|(?<upTo>up to )?(?<cards># (?<owner>of your )?\{cards\})(?<colors> with different colors)?) (?<destination>.+)$/,
+    ({ cards, upTo, colors, owner, destination }, subject) => {
       const target = cards ? readPrintedTarget({ clause: cards }) : selfTarget;
       const { excludeSelf, kind } = target?.filter ?? {};
       const cost = target && placeUnder({ target, destination, subject });
@@ -182,8 +191,14 @@ const permanentForms: readonly PrintedForm<Cost>[] = [
         ...target.filter,
         ...(cards && { controller: "mine" as const }),
         ...(isOther && { excludeSelf: true }),
+        ...(colors && { differentColors: true }),
       };
-      return { ...cost, target: { ...target, filter }, targetIsPermanent: true, shedOwnCards: true };
+      return {
+        ...cost,
+        target: { ...target, filter, ...(upTo && { upTo: true }) },
+        targetIsPermanent: true,
+        shedOwnCards: true,
+      };
     },
   ],
   [
@@ -231,9 +246,14 @@ type LooseParams = { cards: FoldedClause | undefined; zone: FoldedClause | undef
 
 function readLooseCards({ cards, zone }: LooseParams): Target | undefined {
   const count = getPrintedCount(cards);
-  return count === undefined
+  const [holder] = zone?.filters ?? [];
+  return count === undefined || (holder && !isTamerFilter(holder))
     ? undefined
-    : { filter: { ...cards?.filters[0], controller: "mine" }, count, from: getPrintedZones(zone?.text) };
+    : {
+        filter: { ...cards?.filters[0], controller: "mine" },
+        count,
+        from: holder ? ["trash", "underTamers"] : getPrintedZones(zone?.text),
+      };
 }
 
 function placeInSecurity({ target, destination, isPermanent = false }: SecurityParams): Cost | undefined {

@@ -4,8 +4,11 @@ import type { Target } from "@aegis/shared/effects/ir/filters/filter";
 
 export type ReadingContext = {
   subject?: Target;
+  defender?: Target;
+  group?: Target;
   hasUnclearSubject?: boolean;
   isAttacker?: boolean;
+  isOtherLeaving?: boolean;
   event?: ReplacementEvent;
   cardPlace?: CardPlace;
 };

@@ -1,4 +1,6 @@
+import { askDeletedStack } from "#api/customCards/suggestion/askDeletedStack";
 import { asksAboutOtherEvent } from "#api/customCards/suggestion/asksAboutOtherEvent";
+import { deletesOnOtherTurn } from "#api/customCards/suggestion/deletesOnOtherTurn";
 import { findTimingFrame } from "#api/customCards/suggestion/findTimingFrame";
 import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
@@ -16,11 +18,14 @@ import { splitDigiBurst } from "#api/customCards/suggestion/printed/splitDigiBur
 import { printCosts } from "#api/customCards/suggestion/printCosts";
 import { readClauseTemplate } from "#api/customCards/suggestion/readClauseTemplate";
 import { readCostReduction } from "#api/customCards/suggestion/readCostReduction";
+import { readDeleterLead } from "#api/customCards/suggestion/readDeleterLead";
 import { readDelayEffect } from "#api/customCards/suggestion/readDelayEffect";
 import { readSecurityCheckLead } from "#api/customCards/suggestion/readSecurityCheckLead";
+import { readSelfDeletionLead } from "#api/customCards/suggestion/readSelfDeletionLead";
 import { readSentenceActions } from "#api/customCards/suggestion/readSentenceActions";
 import { readUntimedEffect } from "#api/customCards/suggestion/readUntimedEffect";
 import { SentencePart } from "#api/customCards/suggestion/SentencePart";
+import { setsOtherMemory } from "#api/customCards/suggestion/setsOtherMemory";
 import { splitTemplateKey } from "#api/customCards/suggestion/splitTemplateKey";
 import { CardPlace } from "#api/customCards/suggestion/printed/CardPlace";
 import type { TimingFrame } from "#api/customCards/suggestion/TimingFrame";
@@ -29,6 +34,9 @@ import { TimingGroup } from "#api/customCards/suggestion/TimingGroup";
 
 const stateLostInTrash =
   /\b(?:this digimon's|(?<!\bunder # of your [^.]*)its) digivolution cards|\b(?:this digimon|it) (?:has (?:#|no\b|a? ?<)|is (?:un)?suspended)|\bdigivolution cards? this digimon has/;
+
+const deletedStackLead =
+  /\bif ?(?:this digimon has # or more colors|(?:this digimon ha[ds] ?(?:[^.,]+ ?in its |an? |no |any |# or more )?|[^.,]*(?:\[\*\]|\bcard\b)[^.,]* ?(?:is|are) in this digimon's )digivolution cards?),/g;
 
 const playedFromOwnStack = /\bplay (?:up to )?#(?:(?!\bfrom\b)[^.])*\bfrom this digimon's digivolution cards\b/;
 
@@ -52,10 +60,8 @@ export function findAssembledScript({ index, section, text: written }: Params): 
   if (timed === undefined) {
     return undefined;
   }
-  const { clause, frame } = readSecurityCheckLead({ clause: printed, frame: timed }) ?? {
-    clause: printed,
-    frame: timed,
-  };
+  const led = { clause: printed, frame: timed };
+  const { clause, frame } = readSecurityCheckLead(led) ?? readSelfDeletionLead(led) ?? readDeleterLead(led) ?? led;
   const isContinuous = frame.group === TimingGroup.CONTINUOUS.value;
   if (isContinuous && section === CustomTextSection.EFFECT.value && body.includes("<delay>")) {
     const piece = readDelayEffect({ clause, frame });
@@ -64,11 +70,16 @@ export function findAssembledScript({ index, section, text: written }: Params): 
     }
   }
   const cardPlace = getCardPlace({ section, frame });
-  if (cardPlace === CardPlace.TRASH.value && stateLostInTrash.test(body.replace(playedFromOwnStack, ""))) {
+  const isDeleted = frame.effects.every(({ trigger }) => trigger === "OnDeletion");
+  const unled = isDeleted ? clause.template.replace(deletedStackLead, "") : clause.template;
+  if (cardPlace === CardPlace.TRASH.value && stateLostInTrash.test(unled.replace(playedFromOwnStack, ""))) {
     return undefined;
   }
-  const undelayed = removeDelayLabel({ clause, group: frame.group });
-  const burst = splitDigiBurst({ clause: undelayed?.clause ?? clause, group: frame.group });
+  const stated = isDeleted
+    ? { ...clause, template: clause.template.replace(/\bif this digimon had\b/g, "if this digimon has") }
+    : clause;
+  const undelayed = removeDelayLabel({ clause: stated, group: frame.group });
+  const burst = splitDigiBurst({ clause: undelayed?.clause ?? stated, group: frame.group });
   const found = readSentenceActions({
     context: { cardPlace },
     isOption: section === CustomTextSection.OPTION.value,
@@ -76,11 +87,18 @@ export function findAssembledScript({ index, section, text: written }: Params): 
     isRestated: text !== normalizeClauseText(written) || undelayed !== undefined || burst !== undefined,
     sentenceParts,
     part: (isContinuous ? SentencePart.CONTINUOUS_ACTION : SentencePart.ACTION).value,
-    clause: burst?.rest ?? undelayed?.clause ?? clause,
+    clause: burst?.rest ?? undelayed?.clause ?? stated,
   });
-  const costed = found && printCosts({ text, actions: found.actions });
+  const asked = found && askDeletedStack({ frame, actions: found.actions });
+  const costed = asked && printCosts({ text, actions: asked });
   const actions = costed && burst ? payDigiBurst({ amount: burst.amount, actions: costed }) : costed;
-  if (!found || !actions || asksAboutOtherEvent({ frame, actions })) {
+  if (
+    !found ||
+    !actions ||
+    asksAboutOtherEvent({ frame, actions }) ||
+    deletesOnOtherTurn({ frame, actions }) ||
+    setsOtherMemory({ frame, actions })
+  ) {
     return undefined;
   }
   return {
@@ -104,6 +122,9 @@ export function findAssembledScript({ index, section, text: written }: Params): 
 }
 
 function getCardPlace({ section, frame }: { section: CustomTextSection; frame: TimingFrame }): CardPlace | undefined {
+  if (section === CustomTextSection.OPTION.value && frame.effects.every(({ isFromTrash }) => isFromTrash)) {
+    return CardPlace.TRASH.value;
+  }
   if (
     section === CustomTextSection.OPTION.value ||
     section === CustomTextSection.SECURITY.value ||

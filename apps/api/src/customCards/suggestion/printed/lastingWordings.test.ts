@@ -161,7 +161,6 @@ describe("refusing lasting changes that the printed text does not settle", () =>
     "[On Play] This Digimon gains <Blocker>.",
     "[On Play] Suspend all of your opponent's Digimon. Digimon suspended by this effect can't unsuspend until the end of your opponent's turn.",
     "[On Play] Choose 1 of your Digimon. All of your other Digimon get +2000 DP for the turn.",
-    "[On Play] 1 of your Digimon gains <Rush> for the turn and attacks a player.",
     "[Your Turn] This Digimon can attack without suspending.",
     "[Your Turn] This Digimon may attack a player on the turn it was played.",
     "[All Turns] This Digimon gains <Decoy>.",

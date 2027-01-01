@@ -6,18 +6,20 @@ import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedCla
 import { getColor } from "#api/customCards/suggestion/printed/getColor";
 import { getEitherCards } from "#api/customCards/suggestion/printed/getEitherCards";
 import { getHeldCards } from "#api/customCards/suggestion/printed/getHeldCards";
+import { getPrintedCount } from "#api/customCards/suggestion/printed/getPrintedCount";
 import { isFieldFilter } from "#api/customCards/suggestion/printed/isFieldFilter";
 import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
 import { readCardLook } from "#api/customCards/suggestion/printed/readCardLook";
 
 const color = `(?:${colorNames.join("|")})`;
 const events = [
+  /^(?<who>.+) would digivolve from level (?<level>#) to level (?<next>#)$/,
   /^(?<who>.+) would digivolve(?: into (?<into>.+))?$/,
   /^digivolving (?<who>(?:this digimon|.+\{cards\})) into (?<into>.+)$/,
 ];
 const own = "(?:any of your|one of your|your)";
 const subject = new RegExp(
-  String.raw`^(?:(?<self>this digimon|this suspended \{cards\})(?: or ${own} (?<ally>\{cards\}))?|(?:${own}|(?<rival>(?:any of your|one of your|your) opponent's|an opponent's)) (?<cards>\{cards\})(?: (?:that has|with) (?:an? )?(?<held>\{cards\}) in (?:its|their) digivolution cards)?)$`,
+  String.raw`^(?:(?<self>this digimon(?<hidden> with face-down digivolution cards)?|this suspended \{cards\})(?: or ${own} (?<ally>\{cards\}))?|(?:${own}|(?<rival>(?:any of your|one of your|your) opponent's|an opponent's)) (?<cards>\{cards\})(?: (?:that has|with) (?:an? )?(?<held>\{cards\}) in (?:its|their) digivolution cards)?)$`,
 );
 const result = new RegExp(
   String.raw`^(?:an? )?(?<multicolored>multicolored )?(?<cards>\{cards\}(?:,? or (?:an? )?\{cards\})?)(?: that is (?<colors>${color}(?: or ${color})*))?(?: from (?<zone>hand|trash))?(?:(?<other>,? or| with) (?<look>.+))?$`,
@@ -25,14 +27,15 @@ const result = new RegExp(
 
 export function readDigivolutionEvent(clause: FoldedClause): ReplacementAction | undefined {
   for (const pattern of events) {
-    const { who, into } = matchFoldedClause({ clause, pattern }) ?? {};
+    const { who, into, level, next } = matchFoldedClause({ clause, pattern }) ?? {};
     const sourceFilter = who && readDigivolvingCard(who);
-    const evolved = into && readResult(into);
+    const [from, to] = [getPrintedCount(level), getPrintedCount(next)];
+    const evolved = to === undefined ? into && readResult(into) : { levels: [to] };
     if (sourceFilter && (evolved || !into)) {
       return {
         kind: "Replacement",
         event: "wouldDigivolve",
-        sourceFilter,
+        sourceFilter: { ...sourceFilter, ...(from !== undefined && { levels: [from] }) },
         ...(evolved && { into: { ...evolved, controllerDefault: "mine" } }),
         actions: [],
       };
@@ -42,10 +45,14 @@ export function readDigivolutionEvent(clause: FoldedClause): ReplacementAction |
 }
 
 function readDigivolvingCard(who: FoldedClause): Filter | undefined {
-  const { self, ally, rival, cards, held } = matchFoldedClause({ clause: who, pattern: subject }) ?? {};
+  const { self, hidden, ally, rival, cards, held } = matchFoldedClause({ clause: who, pattern: subject }) ?? {};
   if (self) {
     const [other] = ally?.filters ?? [];
-    const source: Filter = { isSelfRef: true, ...(self.filters.length > 0 && { suspended: true }) };
+    const source: Filter = {
+      isSelfRef: true,
+      ...(self.filters.length > 0 && { suspended: true }),
+      ...(hidden && { digivolutionCards: "hasFaceDown" }),
+    };
     if (!ally) {
       return source;
     }

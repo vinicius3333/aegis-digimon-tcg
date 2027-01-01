@@ -28,8 +28,9 @@ const forms: readonly PrintedForm<Action>[] = [
     },
   ],
   [
-    /^place the top (?:(?<count>#) cards|card) of your deck face down under (?:(?<self>this (?:tamer|digimon))|(?:(?:any|one|#) of )?your (?<cards>\{cards\}))(?: as its bottom digivolution cards?)?$/,
-    ({ count: printed, self, cards }) => {
+    /^place the top (?:(?<count>#) cards|card) of your deck face down (?:under (?:(?<self>this (?:tamer|digimon))|(?:(?:any|one|#) of )?your (?<cards>\{cards\}))(?: as its bottom digivolution cards?)?|as (?<own>this digimon's) bottom digivolution cards?)$/,
+    ({ count: printed, self: named, own, cards }) => {
+      const self = named ?? own;
       const count = printed ? getPrintedCount(printed) : 1;
       const [holder] = cards?.filters ?? [];
       return count === undefined || (!self && (!holder || !isFieldFilter(holder)))

@@ -1,24 +1,36 @@
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
+import type { Condition } from "@aegis/shared/effects/ir/predicates/conditions";
 import type { ReplacementEvent } from "@aegis/shared/effects/ir/actions/replacement";
 import type { ClauseTemplate } from "#api/customCards/suggestion/ClauseTemplate";
 import { foldClause } from "#api/customCards/suggestion/printed/foldClause";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
+import { getLeavingSubject } from "#api/customCards/suggestion/printed/getLeavingSubject";
 import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
 import { readAlternativeDigivolution } from "#api/customCards/suggestion/printed/readAlternativeDigivolution";
+import { getTestedReference } from "#api/customCards/suggestion/printed/getTestedReference";
+import { readAttackedPower } from "#api/customCards/suggestion/printed/readAttackedPower";
 import { readAttackRedirect } from "#api/customCards/suggestion/printed/readAttackRedirect";
 import { readAttackRule } from "#api/customCards/suggestion/printed/readAttackRule";
+import { readDnaReward } from "#api/customCards/suggestion/printed/readDnaReward";
 import { readDnaTreatment } from "#api/customCards/suggestion/printed/readDnaTreatment";
+import { readChosenRemoval } from "#api/customCards/suggestion/printed/readChosenRemoval";
 import { readChosenCard } from "#api/customCards/suggestion/printed/readChosenCard";
 import { readDeletionLimit } from "#api/customCards/suggestion/printed/readDeletionLimit";
+import { readEventCondition } from "#api/customCards/suggestion/printed/readEventCondition";
 import { readGrantedAttack } from "#api/customCards/suggestion/printed/readGrantedAttack";
 import { readGrantedChanges } from "#api/customCards/suggestion/printed/readGrantedChanges";
 import { readKeywordCharge } from "#api/customCards/suggestion/printed/readKeywordCharge";
 import { readLaterChange } from "#api/customCards/suggestion/printed/readLaterChange";
 import { readCostChoice } from "#api/customCards/suggestion/printed/readCostChoice";
 import { readPairedPlay } from "#api/customCards/suggestion/printed/readPairedPlay";
+import { readLaterSelfDeletion } from "#api/customCards/suggestion/printed/readLaterSelfDeletion";
 import { readMindLink } from "#api/customCards/suggestion/printed/readMindLink";
+import { readNameTreatment } from "#api/customCards/suggestion/printed/readNameTreatment";
 import { readNextDigivolution } from "#api/customCards/suggestion/printed/readNextDigivolution";
 import { readNextPlay } from "#api/customCards/suggestion/printed/readNextPlay";
+import { readPeelGuard } from "#api/customCards/suggestion/printed/readPeelGuard";
+import { readPlayBan } from "#api/customCards/suggestion/printed/readPlayBan";
+import { readPlayedLimit } from "#api/customCards/suggestion/printed/readPlayedLimit";
 import { readPlayedDeletion } from "#api/customCards/suggestion/printed/readPlayedDeletion";
 import { readPairedMoves } from "#api/customCards/suggestion/printed/readPairedMoves";
 import { readPrintedAppFusion } from "#api/customCards/suggestion/printed/readPrintedAppFusion";
@@ -28,6 +40,8 @@ import { readPrintedCost } from "#api/customCards/suggestion/printed/readPrinted
 import { readPrintedDeckReveal } from "#api/customCards/suggestion/printed/readPrintedDeckReveal";
 import { readSecurityDigivolution } from "#api/customCards/suggestion/printed/readSecurityDigivolution";
 import { readSecurityPlacement } from "#api/customCards/suggestion/printed/readSecurityPlacement";
+import { readRivalSecurityTrash } from "#api/customCards/suggestion/printed/readRivalSecurityTrash";
+import { readSharedTrash } from "#api/customCards/suggestion/printed/readSharedTrash";
 import { readSecuritySearch } from "#api/customCards/suggestion/printed/readSecuritySearch";
 import { readPrintedDigivolution } from "#api/customCards/suggestion/printed/readPrintedDigivolution";
 import { readPrintedHatch } from "#api/customCards/suggestion/printed/readPrintedHatch";
@@ -38,10 +52,13 @@ import { readPrintedPlay } from "#api/customCards/suggestion/printed/readPrinted
 import { readPrintedPrevention } from "#api/customCards/suggestion/printed/readPrintedPrevention";
 import { readPrintedProtection } from "#api/customCards/suggestion/printed/readPrintedProtection";
 import { readPrintedRemoval } from "#api/customCards/suggestion/printed/readPrintedRemoval";
+import { readPrintedScaling } from "#api/customCards/suggestion/printed/readPrintedScaling";
 import { readPrintedStackMove } from "#api/customCards/suggestion/printed/readPrintedStackMove";
 import { readPrintedToken } from "#api/customCards/suggestion/printed/readPrintedToken";
 import { readPrintedTrigger } from "#api/customCards/suggestion/printed/readPrintedTrigger";
+import { readShapeChange } from "#api/customCards/suggestion/printed/readShapeChange";
 import { readSelfPlay } from "#api/customCards/suggestion/printed/readSelfPlay";
+import { readSelfUse } from "#api/customCards/suggestion/printed/readSelfUse";
 import { readSubjectCondition } from "#api/customCards/suggestion/printed/readSubjectCondition";
 import { readWhileActions } from "#api/customCards/suggestion/printed/readWhileActions";
 import { readSeatWideChange } from "#api/customCards/suggestion/printed/readSeatWideChange";
@@ -65,8 +82,11 @@ const leads: Readonly<Partial<Record<SentencePart, RegExp>>> = {
 };
 
 const otherSubject =
-  /(?<!\b(?:without|with no|or with) \{cards\} in )\bits (?:digivolution|link) cards\b|^(?:if|while) it (?:has|is(?! your)) /;
+  /(?<!\b(?:without|with no|with)(?: an?)? \{cards\} in )\bits (?:digivolution|link) cards\b|^(?:if|while) it (?:ha[ds]|is(?! your)) /;
 
+const namedGroup = /^(?!.*\bit\b).*\bth(?:at|ose) digimon\b/;
+
+const targetCost = /^(?:its|that digimon's) play cost is # or less$/;
 const targetPower = /^(?:it|that digimon) has # dp or more$/;
 
 const costNames: Readonly<Partial<Record<ReplacementEvent, string>>> = {
@@ -78,15 +98,39 @@ export function readPrintedPart({ part, clause, context }: Params): Action[] | u
   return readFoldedPart({ part, clause: foldClause(clause), context });
 }
 
+function readTargetState({ text, values: [value] }: FoldedClause): Condition | undefined {
+  if (typeof value !== "number") {
+    return undefined;
+  }
+  if (targetCost.test(text)) {
+    return { kind: "lastTargetPlayCostAtMost", value };
+  }
+  return targetPower.test(text) ? { kind: "lastTargetDpAtLeast", value } : undefined;
+}
+
 type FoldedParams = Omit<Params, "clause"> & { clause: FoldedClause };
 
 function readFoldedPart({ part, clause, context }: FoldedParams): Action[] | undefined {
-  const subject = context?.subject;
+  const isAboutDefender = context?.defender !== undefined && /\bthat digimon\b/.test(clause.text);
+  const isGroup = context?.group && namedGroup.test(clause.text) && (context.subject?.isSelf ?? true);
+  const subject = (isAboutDefender && context.defender) || (isGroup && context.group) || context?.subject;
   const isAboutSelf = subject?.isSelf || clause.text.includes("this digimon");
   const lead = leads[part];
   const rest = lead && matchFoldedClause({ clause, pattern: lead })?.rest;
   if (part === CONDITION.value && rest && subject?.sourceRef === "triggerSubject") {
-    const condition = readSubjectCondition({ clause: rest, isAttacker: context?.isAttacker });
+    const condition =
+      readSubjectCondition({ clause: rest, isAttacker: context?.isAttacker }) ??
+      (rest.text.includes(" the same level ") || rest.text.endsWith(" the same level")
+        ? readEventCondition(rest)
+        : undefined);
+    if (condition) {
+      return [{ kind: "ConditionalBranch", condition, ifTrue: [] }];
+    }
+  }
+  const boundRef = subject && getTestedReference(subject);
+  if (part === CONDITION.value && rest && boundRef && /^(?:it|that digimon|that tamer)\b/.test(rest.text)) {
+    const power = subject.sameTarget ? readTargetState(rest) : undefined;
+    const condition = power ?? readSubjectCondition({ clause: rest, boundRef });
     if (condition) {
       return [{ kind: "ConditionalBranch", condition, ifTrue: [] }];
     }
@@ -95,9 +139,9 @@ function readFoldedPart({ part, clause, context }: FoldedParams): Action[] | und
     return undefined;
   }
   if (part === CONDITION.value && rest && subject?.sameTarget) {
-    const [value] = rest.values;
-    if (typeof value === "number" && targetPower.test(rest.text)) {
-      return [{ kind: "ConditionalBranch", condition: { kind: "lastTargetDpAtLeast", value }, ifTrue: [] }];
+    const condition = readTargetState(rest);
+    if (condition) {
+      return [{ kind: "ConditionalBranch", condition, ifTrue: [] }];
     }
   }
   if (lead) {
@@ -125,34 +169,47 @@ function readFoldedPart({ part, clause, context }: FoldedParams): Action[] | und
     const lasting =
       protection ??
       readSeatWideChange({ clause, isContinuous: true }) ??
+      readPlayBan({ clause, isContinuous: true }) ??
       readSeatRule(clause) ??
       readSecurityMute({ clause, isContinuous: true });
     const rule =
       lasting ??
       readAttackRule({ clause, subject, isContinuous: true }) ??
       readAlternativeDigivolution({ clause, subject }) ??
-      readDeletionLimit(clause);
+      readDeletionLimit(clause) ??
+      readNameTreatment(clause);
     return rule
       ? [rule]
       : (readLaterChange(clause) ??
           readWhileActions(clause) ??
           readIdentityGrant({ clause, subject, isContinuous: true }) ??
           readDnaTreatment(clause) ??
+          readDnaReward(clause) ??
           readGrantedChanges({ clause, subject, isContinuous: true }));
   }
   const action =
     readReduction({ clause, event: context?.event }) ??
-    readPrintedPrevention({ clause, event: subject?.isSelf ? context?.event : undefined }) ??
+    readDeletedCostReduction({ clause, event: context?.event }) ??
+    readPrintedPrevention({
+      clause,
+      event: subject?.isSelf || context?.hasUnclearSubject ? context?.event : undefined,
+      isAnotherCard: context?.hasUnclearSubject,
+    }) ??
     readPrintedAttack({ clause, subject }) ??
     readAttackRedirect({ clause, subject }) ??
     readAttackRule({ clause, subject }) ??
     readPrintedRemoval(clause) ??
+    readChosenRemoval({ clause, subject }) ??
+    readShapeChange({ clause, subject }) ??
     readPrintedStackMove({ clause, subject }) ??
-    readPrintedPlay({ clause, subject }) ??
+    readPrintedPlay({ clause, subject: getLeavingSubject(context) ?? subject }) ??
     readSelfPlay({ clause, cardPlace: context?.cardPlace }) ??
+    readSelfUse({ clause, cardPlace: context?.cardPlace }) ??
     readPrintedDigivolution({ clause, subject, cardPlace: context?.cardPlace }) ??
     readPrintedAppFusion({ clause, subject }) ??
     readSeatWideChange({ clause }) ??
+    readPlayBan({ clause }) ??
+    readPlayedLimit({ clause, subject }) ??
     readSecurityMute({ clause }) ??
     readSecurityPlacement({ clause, subject, cardPlace: context?.cardPlace }) ??
     readPrintedPlacement({ clause, subject, cardPlace: context?.cardPlace }) ??
@@ -163,6 +220,7 @@ function readFoldedPart({ part, clause, context }: FoldedParams): Action[] | und
     readPrintedHatch(clause) ??
     readMindLink(clause) ??
     readPlayedDeletion(clause) ??
+    readLaterSelfDeletion({ clause, cardPlace: context?.cardPlace }) ??
     readChosenCard(clause) ??
     readPrintedMove({ clause, subject, cardPlace: context?.cardPlace });
   const actions = action
@@ -170,10 +228,13 @@ function readFoldedPart({ part, clause, context }: FoldedParams): Action[] | und
     : (readGrantedAttack({ clause, subject }) ??
       readKeywordCharge({ clause, subject }) ??
       readGrantedChanges({ clause, subject }) ??
+      readPeelGuard({ clause, subject }) ??
       readPairedPlay({ clause, subject }) ??
       readIdentityGrant({ clause, subject }) ??
       readPrintedDeckReveal(clause) ??
       readSecuritySearch(clause) ??
+      readRivalSecurityTrash(clause) ??
+      readSharedTrash(clause) ??
       readSecurityDigivolution(clause) ??
       readPairedMoves({ clause, read: (single) => readFoldedPart({ part, clause: single, context }) }));
   return part === ACTION.value || part === PAID_CHOICE.value ? actions : undefined;
@@ -183,7 +244,8 @@ type LeadParams = { part: SentencePart; rest: FoldedClause; context: ReadingCont
 
 function readLead({ part, rest, context }: LeadParams): Action[] | undefined {
   if (part === CONDITION.value) {
-    const condition = readPrintedCondition(rest);
+    const isFirstAction = !context?.subject && !context?.hasUnclearSubject;
+    const condition = readPrintedCondition(rest) ?? (isFirstAction ? readAttackedPower(rest) : undefined);
     return condition && [{ kind: "ConditionalBranch", condition, ifTrue: [] }];
   }
   if (part === COST.value) {
@@ -194,14 +256,48 @@ function readLead({ part, rest, context }: LeadParams): Action[] | undefined {
   return readPrintedTrigger(rest);
 }
 
+function readDeletedCostReduction({ clause, event }: ReductionParams): Action | undefined {
+  const printed = matchFoldedClause({
+    clause,
+    pattern:
+      /^reduce (?:the|its) play cost by the (?:deleted (?<named>\{cards\})'s play cost|play cost of the deleted (?<cards>\{cards\}))$/,
+  });
+  const [filter] = (printed?.named ?? printed?.cards)?.filters ?? [];
+  return event === "wouldBePlayed" && filter && JSON.stringify(filter) === '{"kind":["Digimon"]}'
+    ? ({
+        kind: "CostModifier",
+        mode: "reduce",
+        costType: "play",
+        amount: null,
+        dynamicFrom: "deletedDigimonPlayCost",
+      } as Action)
+    : undefined;
+}
+
 type ReductionParams = { clause: FoldedClause; event: ReadingContext["event"] };
 
 function readReduction({ clause, event }: ReductionParams): Action | undefined {
   const costName = event && costNames[event];
-  const [amount] = clause.values;
-  return costName &&
-    typeof amount === "number" &&
-    new RegExp(`^reduce (?:the|its) (?:${costName} )?cost by #$`).test(clause.text)
-    ? { kind: "Replacement", event, mode: "reduceCost", amount }
+  const pattern = new RegExp(
+    `^(?<optional>you may )?(?:further )?(?<verb>reduce|increase) (?:(?:the|its|their) (?:(?:${costName}|play or digivolution) )?costs?|it) by (?<amount>#)(?<count> for (?:each|every) .+)?$`,
+  );
+  const printed = costName ? matchFoldedClause({ clause, pattern }) : undefined;
+  const amount = printed?.amount?.values[0];
+  const isIncrease = printed?.verb?.text === "increase";
+  const scaling = printed?.count && readPrintedScaling(trimStart(printed.count));
+  const isClear = !printed?.count || (scaling && scaling.unit !== "colors" && !/\bits\b/.test(printed.count.text));
+  return event && printed && typeof amount === "number" && isClear && (!isIncrease || event === "wouldDigivolve")
+    ? {
+        kind: "Replacement",
+        event,
+        mode: isIncrease ? "increaseCost" : "reduceCost",
+        amount,
+        ...(scaling && { scaling }),
+        ...(printed.optional && { optional: true }),
+      }
     : undefined;
+}
+
+function trimStart(clause: FoldedClause): FoldedClause {
+  return { ...clause, text: clause.text.trimStart() };
 }

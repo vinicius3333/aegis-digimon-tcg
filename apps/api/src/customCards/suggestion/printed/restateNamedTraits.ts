@@ -1,7 +1,7 @@
 import { getSuggestionCatalog } from "#api/customCards/suggestion/getSuggestionCatalog";
 
 const namedCards =
-  /\[[^[\]]{1,60}\](?:(?:, ?or ?|, ?| or ?|or ?| ?\/ ?)\[[^[\]]{1,60}\])*(?= ?(?:digimon|tamers?|options?)\b)/gi;
+  /\[[^[\]]{1,60}\](?:(?:, ?or ?|, ?| or ?|or ?| ?\/ ?)\[[^[\]]{1,60}\])* ?(?=(?:digimon|tamers?|options?)\b)/gi;
 const bracketed = /[^[\]]+(?=\])/g;
 
 let officialTraits: ReadonlySet<string> | undefined;
@@ -9,7 +9,7 @@ let officialTraits: ReadonlySet<string> | undefined;
 export function restateNamedTraits(text: string): string {
   return text.replace(namedCards, (named) =>
     (named.match(bracketed) ?? []).every((name) => getOfficialTraits().has(name.toLowerCase()))
-      ? `${named} trait`
+      ? `${named.trimEnd()} trait `
       : named,
   );
 }

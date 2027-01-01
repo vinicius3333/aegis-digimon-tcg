@@ -23,6 +23,15 @@ export const zoneMoveForms: readonly PrintedForm<Action>[] = [
     },
   ],
   [
+    /^(?:move this digimon|this digimon (?:moves|(?<choice>may) move))(?: from the breeding area)?(?: to the battle area)?$/,
+    ({ choice }) => ({
+      kind: "MovePermanent",
+      direction: "toBattle",
+      target: selfTarget,
+      ...(choice && { optional: true }),
+    }),
+  ],
+  [
     new RegExp(
       `^(?:place|move) this digimon (?:to|in|into|on) (?:the|an|your) empty (?:space|slot) in ${breedingArea}$`,
     ),

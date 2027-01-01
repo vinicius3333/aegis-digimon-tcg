@@ -1,11 +1,17 @@
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
+import type { Target } from "@aegis/shared/effects/ir/filters/filter";
+import type { Scaling } from "@aegis/shared/effects/ir/predicates/scaling";
 import { CardPlace } from "#api/customCards/suggestion/printed/CardPlace";
+import { deDigivolveForms } from "#api/customCards/suggestion/printed/deDigivolveForms";
 import { effectActivationForms } from "#api/customCards/suggestion/printed/effectActivationForms";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
 import { readPrintedDuration } from "#api/customCards/suggestion/printed/readPrintedDuration";
 import { readPrintedScaling } from "#api/customCards/suggestion/printed/readPrintedScaling";
+import { digiXrosZoneForms } from "#api/customCards/suggestion/printed/digiXrosZoneForms";
+import { gameStateForms } from "#api/customCards/suggestion/printed/gameStateForms";
 import { getPrintedCount } from "#api/customCards/suggestion/printed/getPrintedCount";
 import { getPrintedOwner } from "#api/customCards/suggestion/printed/getPrintedOwner";
+import { orientationForms } from "#api/customCards/suggestion/printed/orientationForms";
 import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
 import type { PrintedPartParams } from "#api/customCards/suggestion/printed/PrintedPartParams";
 import { printedPatterns } from "#api/customCards/suggestion/printed/printedPatterns";
@@ -51,6 +57,24 @@ const forms: readonly PrintedForm<Action>[] = [
           }
         : undefined;
     },
+  ],
+  [
+    /^(?:delete this digimon at the end of (?:the|this) turn|at the end of (?:the|this) turn,delete this digimon)$/,
+    () => ({
+      kind: "SubTrigger",
+      event: "endOfTurn",
+      once: true,
+      actions: [{ kind: "Delete", target: selfTarget }],
+    }),
+  ],
+  [
+    /^at the end of (?:the|this) turn,return this digimon to hand$/,
+    () => ({
+      kind: "SubTrigger",
+      event: "endOfTurn",
+      once: true,
+      actions: [{ kind: "Return", target: selfTarget, to: "hand" }],
+    }),
   ],
   [
     /^at (?:the )?end of (?:the |this )?turn,lose # memory$/,
@@ -103,7 +127,7 @@ const forms: readonly PrintedForm<Action>[] = [
     ({ count }) => ({ kind: "TrashTopDeck", controller: "opponent", amount: getPrintedCount(count) ?? 1 }),
   ],
   [
-    /^set (?:(?:your|the) memory|(?<implied>it)) to #$/,
+    /^set (?:(?:your|the) memory|(?<implied>it)) to #(?: on your side)?$/,
     ({ all, implied }) => {
       const value = getPrintedCount(all);
       return value === undefined || (implied && value > memoryLimit) ? undefined : { kind: "SetMemory", value };
@@ -122,30 +146,35 @@ const forms: readonly PrintedForm<Action>[] = [
   ],
   [
     /^(?:(?<gain>gain # memory)|(?<draw><draw #>)) ?(?<count>for (?:each|every) .+)$/,
-    ({ gain, draw, count }) => scale({ gain, draw, count }),
+    ({ gain, draw, count }, subject) => scale({ gain, draw, count, subject }),
   ],
   [
     /^(?<count>for (?:each|every) [^,]+),(?:(?<gain>gain # memory)|(?<draw><draw #>))$/,
-    ({ gain, draw, count }) => scale({ gain, draw, count }),
+    ({ gain, draw, count }, subject) => scale({ gain, draw, count, subject }),
   ],
   [
-    /^(?:to (?<given># of (?:your opponent's|their) \{cards\}),)?<de-digivolve (?<amount>#)> ?(?:(?:on )?(?<target>(?:#|all) of (?:your opponent's|their) \{cards\}))? ?(?<count>for (?:each|every) .+)?$/,
+    /^(?:to (?<given># of (?:your opponent's|their) \{cards\}),)?<de-digivolve (?<amount>#)> ?(?:(?:on )?(?<target>(?:(?:up to )?#|all) of (?:your opponent's|their) \{cards\}))? ?(?<count>for (?:each|every) .+)?$/,
     ({ given, amount: printed, target, count }) => {
       const amount = getPrintedCount(printed);
       const affected = readPrintedTarget({ clause: given ?? target });
       const scaling = count && readPrintedScaling(count);
       return amount === undefined || !affected || (given && target) || (count && !scaling)
         ? undefined
-        : { kind: "DeDigivolve", target: affected, amount, ...(scaling && { scaling }) };
+        : {
+            kind: "DeDigivolve",
+            target: { ...affected, ...(affected.upTo && { minimum: 1 }) },
+            amount,
+            ...(scaling && { scaling }),
+          };
     },
   ],
   [
-    /^trash (?:(?<owner>your opponent's|their|your) top (?<count># )?security cards?|the top (?:(?<more>#) cards|card) of (?<holder>your opponent's|their|your) security stack)$/,
-    ({ owner, holder, count, more }) => ({
+    /^trash (?:(?<owner>your opponent's|their|your) top (?<count># )?security cards?|(?:the top (?:(?<more>#) cards|card)|(?<from>#) cards? from the top) of (?<holder>your opponent's|their|your) security stack)$/,
+    ({ owner, holder, count, more, from }) => ({
       kind: "SecurityManipulation",
       op: "trashTop",
       controller: (owner ?? holder)?.text === "your" ? "mine" : "opponent",
-      amount: getPrintedCount(count ?? more) ?? 1,
+      amount: getPrintedCount(count ?? more ?? from) ?? 1,
     }),
   ],
   [
@@ -172,7 +201,7 @@ const forms: readonly PrintedForm<Action>[] = [
     },
   ],
   [
-    /^your opponent may trash the top card of their security stack$/,
+    /^your opponent may trash (?:the top card of their security stack|their top security card)$/,
     () => ({
       kind: "SecurityManipulation",
       op: "trashTop",
@@ -244,7 +273,7 @@ const forms: readonly PrintedForm<Action>[] = [
     },
   ],
   [
-    /^flip (?:your opponent's|their) top (?:face-down )?security card face[- ]up$/,
+    /^(?:flip|turn) (?:your opponent's|their) top (?:face-down )?security card face[- ]up$/,
     () => ({ kind: "SecurityManipulation", op: "flipFaceUp", controller: "opponent" }),
   ],
   [
@@ -271,6 +300,13 @@ const forms: readonly PrintedForm<Action>[] = [
           }
         : undefined;
     },
+  ],
+];
+
+const blitzForms: readonly PrintedForm<Action>[] = [
+  [
+    /^<blitz>$/,
+    () => ({ kind: "GainKeyword", target: selfTarget, keyword: { keyword: "Blitz" }, duration: "forTheTurn" }),
   ],
 ];
 
@@ -319,6 +355,9 @@ const choosableForms: readonly PrintedForm<Action>[] = [
     }),
   ],
   ...selfRestoreForms,
+  ...gameStateForms,
+  ...orientationForms,
+  ...digiXrosZoneForms,
   ...effectActivationForms,
 ];
 
@@ -384,17 +423,24 @@ export function readPrintedMove({ clause, subject, cardPlace }: PrintedPartParam
   const chosen = matchFoldedClause({ clause, pattern: /^you may (?<move>.+)$/ })?.move;
   const action = readFirstMatch({
     clause: chosen ?? clause,
-    forms: [...(chosen ? [] : forms), ...choosableForms, ...(cardPlace ? placeForms[cardPlace] : [])],
+    forms: [
+      ...(chosen ? [] : [...forms, ...deDigivolveForms]),
+      ...choosableForms,
+      ...(cardPlace ? placeForms[cardPlace] : blitzForms),
+    ],
     subject,
   });
   return action && chosen ? ({ ...action, optional: true } as Action) : action;
 }
 
-type ScaleParams = Record<"gain" | "draw" | "count", FoldedClause | undefined>;
+type ScaleParams = Record<"gain" | "draw" | "count", FoldedClause | undefined> & { subject?: Target };
 
-function scale({ gain, draw, count }: ScaleParams): Action | undefined {
+function scale({ gain, draw, count, subject }: ScaleParams): Action | undefined {
   const amount = getPrintedCount(gain ?? draw);
-  const scaling = count && readPrintedScaling(count);
+  const boundRef = count?.text === "for each of that digimon's digivolution cards" && subject?.fromSelectionRef;
+  const scaling: Scaling | undefined = boundRef
+    ? { per: 1, unit: "digivolutionCardsOfFiltered", filter: { boundRef } }
+    : count && readPrintedScaling(count);
   if (amount === undefined || !scaling) {
     return undefined;
   }

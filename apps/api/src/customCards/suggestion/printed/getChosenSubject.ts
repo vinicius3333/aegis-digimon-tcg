@@ -20,12 +20,15 @@ const actedKinds: ReadonlySet<Action["kind"]> = new Set(["Digivolve", "DnaDigivo
 
 export function getChosenSubject(actions: readonly Action[]): Target | undefined {
   const action = actions.at(-1);
-  if (action?.condition) {
-    return undefined;
-  }
   if (action && "bindResultAs" in action && action.bindResultAs && actedKinds.has(action.kind)) {
     const isMany = action.kind === "PlayWithoutCost" && action.target?.count !== 1;
     return { filter: { boundRef: action.bindResultAs }, count: isMany ? "all" : 1 };
+  }
+  if (action?.condition) {
+    return undefined;
+  }
+  if (action?.kind === "PlaceUnder" && action.bindHostAs) {
+    return { filter: { boundRef: action.bindHostAs }, count: 1 };
   }
   if (action?.kind === "SelectBind" && action.target.bindAs) {
     return { filter: {}, count: 1, fromSelectionRef: action.target.bindAs };

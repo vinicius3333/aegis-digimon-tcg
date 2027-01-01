@@ -4,11 +4,19 @@ import { sliceClauseTemplate } from "#api/customCards/suggestion/sliceClauseTemp
 import { suggestionLimits } from "#api/customCards/suggestion/suggestionLimits";
 
 const sentenceEnd = /\.(?=.)(?!(?:for|if) [^.]*\bmaximum\b)/g;
-const dependentStart = /^(?:when|whenever|while|for(?! (?:each|every)\b)|during|until)\b/;
+const dependentStart = /^(?:when|whenever|while|for(?! (?:each|every)\b)|during)\b/;
+
+const boundStart = /^(?:(?:it|they|that digimon) |at [^.,]{1,80},(?:delete the just played|return it) )/;
 
 export function splitSentences(clause: ClauseTemplate): ClauseTemplate[] | undefined {
   const { template } = clause;
-  const ends = [...hideQuotedText(template).matchAll(sentenceEnd)].map(({ index }) => index);
+  const ends: number[] = [];
+  for (const { index } of hideQuotedText(template).matchAll(sentenceEnd)) {
+    const isBound = template.startsWith("if ", (ends.at(-1) ?? -1) + 1) && boundStart.test(template.slice(index + 1));
+    if (!isBound) {
+      ends.push(index);
+    }
+  }
   if (ends.length === 0 || ends.length >= suggestionLimits.chainPartsMax || template.includes("・")) {
     return undefined;
   }

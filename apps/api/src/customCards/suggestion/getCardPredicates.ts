@@ -17,18 +17,25 @@ const predicateKeys: ReadonlySet<string> = new Set([
   "suspended",
   "excludeSelf",
   "digivolutionCards",
+  "hasDigiXrosRequirements",
   "hasInheritedEffects",
   "superlative",
   "keywords",
   "excludeColors",
   "excludeKeywords",
   "excludeNameOrTrait",
+  "excludeNames",
   "colorCount",
   "colorCountMin",
   "digivolutionCardsAtLeast",
   "digivolutionCardsAtMost",
   "digivolutionStackNameOrTrait",
+  "stackHasSameLevelCards",
   "isSameName",
+  "colorMatchesAnyDigivolutionCard",
+  "sameNameAsSelection",
+  "sameOrientationAsSource",
+  "sharesColorWithControllersFieldDigimon",
   "digivolutionCardsCompareToSource",
   "dpLessOrEqualToSuspendedDigimon",
   "playCostLteScaling",
@@ -43,7 +50,7 @@ export function getCardPredicates(filter: Filter): CardPredicates {
   const { or = [{}], ...shared } = own;
   const alternatives = mergeNames(
     mergeKinds(or.map((alternative) => sortPredicates({ ...shared, ...getPrintedForm(alternative) }))),
-  );
+  ).map(excludePartialNames);
   const predicates = alternatives.length === 1 ? (alternatives[0] ?? {}) : { or: alternatives };
   return {
     predicates: JSON.stringify(predicates),
@@ -104,6 +111,16 @@ function getPrintedForm({
       }),
     ...(nameOrTrait.length > 0 && { nameOrTrait: groupNames(nameOrTrait) }),
   };
+}
+
+function excludePartialNames({ excludeNameOrTrait = [], ...filter }: Filter): Filter {
+  const partial = excludeNameOrTrait.filter(({ match }) => match === "name");
+  const others = excludeNameOrTrait.filter((reference) => !partial.includes(reference));
+  return sortPredicates({
+    ...filter,
+    ...(partial.length > 0 && { excludeNames: partial.flatMap(({ tokens }) => tokens) }),
+    ...(others.length > 0 && { excludeNameOrTrait: others }),
+  });
 }
 
 function groupNames(references: NameReferences): NameReferences {

@@ -74,7 +74,7 @@ function readDigivolvingTarget({ printed, subject }: TargetParams): Target | und
   const clause = printed.target ?? chosen;
   const where = (printed.place ?? printed.chosenPlace)?.text;
   const isBred = where === " in the breeding area";
-  const isOnlyOne = isBred && clause?.text === "your {cards}";
+  const isOnlyOne = clause?.text === "your {cards}";
   const found = readPrintedTarget({
     clause: isOnlyOne ? { ...clause, text: "# of your {cards}", values: [1] } : clause,
     subject,

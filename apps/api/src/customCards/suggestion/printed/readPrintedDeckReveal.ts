@@ -3,16 +3,20 @@ import type { RevealAddAction } from "@aegis/shared/effects/ir/actions/reveal";
 import type { Filter } from "@aegis/shared/effects/ir/filters/filter";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
 import { getPrintedCount } from "#api/customCards/suggestion/printed/getPrintedCount";
+import { getPrintedOwner } from "#api/customCards/suggestion/printed/getPrintedOwner";
 import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
 import { printedPatterns } from "#api/customCards/suggestion/printed/printedPatterns";
+import { readDeclaredReveal } from "#api/customCards/suggestion/printed/readDeclaredReveal";
+import { readPrintedScaling } from "#api/customCards/suggestion/printed/readPrintedScaling";
 import { readPrintedTarget } from "#api/customCards/suggestion/printed/readPrintedTarget";
 import { readRevealSlots } from "#api/customCards/suggestion/printed/readRevealSlots";
+import { readRevealedBudget } from "#api/customCards/suggestion/printed/readRevealedBudget";
 import { revealBlock } from "#api/customCards/suggestion/revealBlock";
 
 type Slot = RevealAddAction["add"][number];
 type Steps = Pick<RevealAddAction, "add" | "digivolveOption" | "optionalAfterReveal">;
 
-const opening = String.raw`(?<choice>you may )?(?:reveal|(?<looks>look at)) (?:(?:the )?top (?<count>#) cards?|(?<listed>#) cards? from the top|the top card) of your deck`;
+const opening = String.raw`(?:(?<led>for (?:each|every) [^,.]+),)?(?:(?<choice>you may )?(?:reveal|(?<looks>look at)) (?:(?:the )?top (?<count>#) cards?|(?<listed>#) cards? from the top|the top card) of (?<owner>your|(?:your or )?your opponent's) deck|(?<rival>your opponent reveals) the top (?:(?<exposed>#) cards|card) of the deck)(?: (?<counted>for (?:each|every) [^.]+))?`;
 const revealed = new RegExp(
   `^${opening}(?:\\.(?<steps>[^.]+?))?(?:\\.(?:then,? ?)?| |(?:,| )(?:and|then) )(?:otherwise,? ?)?(?<rest>${revealBlock.ends})$`,
 );
@@ -27,17 +31,33 @@ const single = new RegExp(
 export function readPrintedDeckReveal(clause: FoldedClause): Action[] | undefined {
   const printed = matchFoldedClause({ clause, pattern: revealed });
   if (!printed?.rest) {
-    return readLook(clause);
+    return readLook(clause) ?? readDeclaredReveal(clause);
   }
-  const { choice, looks, count, listed, steps, rest } = printed;
-  const revealCount = getPrintedCount(count ?? listed) ?? 1;
-  const known = steps ? (readSingle({ steps, revealCount }) ?? readSteps(steps)) : { add: [] };
-  const end = known && readRest({ text: rest.text, isWhole: !steps });
-  return end
+  const { choice, looks, count, listed, exposed, steps, rest, led, counted } = printed;
+  const revealCount = getPrintedCount(count ?? listed ?? exposed) ?? 1;
+  const controller = printed.rival ? "opponent" : getDeckOwner(printed.owner?.text);
+  const scaled = led ?? counted;
+  const revealScaling = scaled && readPrintedScaling(scaled);
+  if ((scaled && !revealScaling) || (led && counted)) {
+    return undefined;
+  }
+  const end = readRest({ text: rest.text, isWhole: !steps });
+  const budget = steps && readRevealedBudget({ steps, revealCount, controller, rest: end?.rest });
+  if (budget) {
+    return revealScaling || looks || choice ? undefined : [budget];
+  }
+  if (controller !== "mine" && steps) {
+    return undefined;
+  }
+  const isSingle = revealCount === 1 && !revealScaling;
+  const known = steps ? ((isSingle ? readSingle(steps) : undefined) ?? readSteps(steps)) : { add: [] };
+  return end && known
     ? [
         {
           kind: "RevealAdd",
+          ...(controller !== "mine" && { controller }),
           revealCount,
+          ...(revealScaling && { revealScaling }),
           rest: end.rest,
           ...(looks && { isPrivate: true }),
           ...(choice && { optional: true }),
@@ -51,6 +71,13 @@ export function readPrintedDeckReveal(clause: FoldedClause): Action[] | undefine
 function readLook(clause: FoldedClause): Action[] | undefined {
   const printed = matchFoldedClause({ clause, pattern: looked });
   return printed && [{ kind: "Look", zone: "deck", count: getPrintedCount(printed.count) ?? 1 }];
+}
+
+function getDeckOwner(owner: string | undefined): "any" | "mine" | "opponent" {
+  if (owner?.startsWith("your or ")) {
+    return "any";
+  }
+  return getPrintedOwner(owner) === "opponent" ? "opponent" : "mine";
 }
 
 type RestParams = { text: string; isWhole: boolean };
@@ -90,11 +117,8 @@ function getOptionalSlots({ slots, isOptional }: { slots: Slot[]; isOptional: bo
   return slots.map((slot) => ({ ...slot, ...(isOptional && { optional: true }) }));
 }
 
-type SingleParams = { steps: FoldedClause; revealCount: number };
-
-function readSingle({ steps, revealCount }: SingleParams): Steps | undefined {
-  const printed = revealCount === 1 ? matchFoldedClause({ clause: steps, pattern: single }) : undefined;
-  const { cards, traits, condition, choice, verb } = printed ?? {};
+function readSingle(steps: FoldedClause): Steps | undefined {
+  const { cards, traits, condition, choice, verb } = matchFoldedClause({ clause: steps, pattern: single }) ?? {};
   const [described, ...others] = [cards, traits, condition].filter((part) => part !== undefined);
   const filter: Filter | undefined = traits
     ? { nameOrTrait: [{ tokens: traits.values.map(String), match: "trait" }] }

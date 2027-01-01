@@ -1,4 +1,5 @@
 export const CountedMove = {
+  ADDED: { name: "Added", value: "addedCount" },
   ANY: { name: "Any", value: "movedCount" },
   DELETED: { name: "Deleted", value: "deletedCount" },
   PLACED: { name: "Placed", value: "placedCount" },

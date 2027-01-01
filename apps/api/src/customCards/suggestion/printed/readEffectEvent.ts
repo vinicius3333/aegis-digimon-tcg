@@ -23,6 +23,13 @@ const forms: readonly PrintedForm<SubTriggerAction>[] = [
   [new RegExp(`^${effects} suspends? this (?:digimon|tamer)$`), () => watch({ event: "whenEffectSuspends" })],
   [new RegExp(`^${effects} suspends? ${chosen}$`), (groups) => watchChosen({ event: "whenEffectSuspends", groups })],
   [
+    new RegExp(`^${chosen} (?:is|are) suspended (?:by|with|for|due to) (?:an? )?<alliance>(?: effects?)?$`),
+    (groups) => {
+      const watcher = watchChosen({ event: "whenEffectSuspends", groups });
+      return watcher && { ...watcher, bySourceKeyword: "Alliance" };
+    },
+  ],
+  [
     new RegExp(`^(?:one of your effects|your effects) suspends? ${chosen}$`),
     (groups) => {
       const watcher = watchChosen({ event: "whenEffectSuspends", groups });

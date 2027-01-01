@@ -10,7 +10,7 @@ const unclearSubject: Target = { filter: {}, count: 1 };
 export function bindCountedSubject({ actions, scaling, context }: Params): Scaling | undefined {
   const subject = context?.hasUnclearSubject ? unclearSubject : context?.subject;
   const targets = actions.map((action) => ("target" in action ? action.target : subject));
-  if (scaling.unit !== "targetColors" && targets.every(isSource)) {
+  if (scaling.filter?.boundRef || (scaling.unit !== "targetColors" && targets.every(isSource))) {
     return scaling;
   }
   const { per, unit } = scaling;

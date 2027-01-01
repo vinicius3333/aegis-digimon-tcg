@@ -11,7 +11,7 @@ import { sliceClauseTemplate } from "#api/customCards/suggestion/sliceClauseTemp
 type AdjustedClause = { base: ClauseTemplate; condition?: ClauseTemplate; change: LimitChange };
 
 const limitWord =
-  "(?:maximum|max|choosable|this effect (?:may|can)|this effect's (?:[a-z]+ )*cost|further reduce (?:it|the cost)|(?:choose|select|play|place) with this effect)";
+  "(?:maximum|max|choosable|this effect (?:may|can)|this effect's (?:[a-z]+ )*cost|further reduce (?:it|the cost)|(?:choose|select|play|place) with this effect|trashed by this effect|this effect trashes)";
 const limitSentence = new RegExp(
   `\\.(?=(?:for (?:each|every)|if|add|remove|(?:further )?reduce|increase)\\b[^.]*\\b${limitWord}\\b[^.]*\\.?$)`,
 );
@@ -25,6 +25,7 @@ const paidCost = "(?<paid>this effect's (?:paid |play |digivolution |use )*cost)
 const changes = [
   new RegExp(String.raw`^(?<sign>add|remove|reduce) \+?(?<amount>#)(?: dp)? (?:to|from) ${limitName}$`),
   new RegExp(`^(?<sign>add|remove) (?<amount>#) (?:to|from) ${countName}$`),
+  /^(?<sign>add) (?<amount>#) to (?<count>the number of cards (?:trashed by this effect|this effect trashes))$/,
   new RegExp(String.raw`^(?<sign>reduce|increase) (?:${limitName}|${paidCost}) by (?<amount>#)$`),
   /^further (?<sign>reduce) (?<paid>it|the cost) by (?<amount>#)$/,
 ];

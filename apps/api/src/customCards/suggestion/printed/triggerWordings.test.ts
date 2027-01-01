@@ -169,7 +169,6 @@ describe("leaving a trigger to its author when no event says the same", () => {
     "this Digimon deletes 2 of your opponent's Digimon in battle",
     "effects trash face-down digivolution cards from this Digimon",
     "face-up level 5 cards are placed in your security stack",
-    "your opponent's security is checked",
     "a security card is removed",
   ])("%s", async (wording) => {
     expect(await readEffect(`[All Turns] When ${wording}, <Draw 1>.`)).toBeUndefined();

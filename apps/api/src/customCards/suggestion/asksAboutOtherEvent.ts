@@ -9,6 +9,8 @@ const entries = [
     trigger: "WhenDigivolving",
     event: /"event":"when\w*Digivolves"/,
   },
+  { condition: /"kind":"lastTargetDpGreaterThanSelf"/, trigger: "WhenAttacking", event: /"event":"whenAttacking"/ },
+  { condition: /"kind":"triggerSecurityRemovedByEffect"/, trigger: undefined, event: /"event":"whenSecurityRemoved"/ },
   { condition: /"kind":"(?:playedFromZone|digiXrosCount)"/, trigger: "OnPlay", event: /"event":"whenPlayed"/ },
 ];
 

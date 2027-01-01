@@ -6,11 +6,11 @@ import { type PrintedForm, readFirstMatch } from "#api/customCards/suggestion/pr
 
 const forms: readonly PrintedForm<Condition>[] = [
   [
-    /^(?:(?:it was |this card was |this digimon was )?deleted )other than (?:in|by) battle$/,
+    /^(?:(?:(?:it|this card|this digimon) (?:was|is) )?deleted )other than (?:in|by) battle$/,
     () => ({ kind: "not", condition: { kind: "triggerRemovalCause", removalCause: "byBattle" } }),
   ],
   [
-    /^(?:(?:it|this card|this digimon|that digimon) was )?deleted (?:by (?:an effect|effects)|(?:in|by) (?<battle>battle))$/,
+    /^(?:(?:it|this card|this digimon|that digimon) (?:was|is) )?deleted (?:by (?:an effect|effects)|(?:in|by) (?<battle>battle))$/,
     ({ battle }) => ({ kind: "triggerRemovalCause", removalCause: battle ? "byBattle" : "byEffect" }),
   ],
   [
@@ -22,8 +22,33 @@ const forms: readonly PrintedForm<Condition>[] = [
   ],
   [/^played or digivolved by (?:an effect|effects)$/, () => ({ kind: "triggerPlayedOrDigivolvedByEffect" })],
   [/^played by <decode>$/, () => ({ kind: "triggerPlayedByDecode" })],
+  [
+    /^(?:(?:it|that digimon) was )?deleted by <overclock>$/,
+    () => ({ kind: "triggerRemovalCause", removalCause: "byEffect", removalMechanic: "Overclock" }),
+  ],
   [/^attacking by <execute>$/, () => ({ kind: "triggerAttackBy", keyword: "Execute" })],
   [/^(?:an effect|effects) suspended (?:it|them|those digimon|that digimon)$/, () => ({ kind: "triggeredByEffect" })],
+  [/^during an attack$/, () => ({ kind: "duringAttack" })],
+  [
+    /^(?:one of )?(?:your opponent's|an opponent's|their) (?<cards>\{cards\}) is attacking$/,
+    ({ cards }) =>
+      isAnyDigimon(cards)
+        ? { kind: "allOf", conditions: [{ kind: "duringAttack" }, { kind: "isOpponentsTurn" }] }
+        : undefined,
+  ],
+  [
+    /^this digimon is battling (?:an opponent's|(?:one of )?your opponent's) (?<cards>\{cards\})$/,
+    ({ cards }) => {
+      const [filter] = cards?.filters ?? [];
+      return filter && isFieldFilter(filter)
+        ? { kind: "selfBattlesOpponentMatching", filter: { ...filter, controller: "opponent" } }
+        : undefined;
+    },
+  ],
+  [
+    /^(?:(?:a card was|cards were|it was) )?removed(?: from)? by (?:an effect|effects)$/,
+    () => ({ kind: "triggerSecurityRemovedByEffect" }),
+  ],
   [/^this card was face-? ?up$/, () => ({ kind: "sourceWasFaceUpSecurity" })],
   [/^(?:this digimon is|it's|it is) attacking$/, () => ({ kind: "triggerAttackerIsSelf" })],
   [

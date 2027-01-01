@@ -4,7 +4,7 @@ import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedCla
 import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
 
 const played =
-  /^(?<choice>you may )?play (?<token>#(?: of the)? \[\*\]) tokens?(?:(?:,|,?and | and )(?<other># \[\*\]) tokens?)?(?<suspended> suspended)?(?: without paying the cost)?$/;
+  /^(?:(?<choice>you may )|(?<rival>they |your opponent ))?plays? (?<token>#(?: of the)? \[\*\]) tokens?(?:(?:,|,?and | and )(?<other># \[\*\]) tokens?)?(?<suspended> suspended)?(?: to (?<seat>your|your opponent's) battle area)?(?: without paying the cost)?$/;
 
 export function readPrintedToken(clause: FoldedClause): Action | undefined {
   const printed = matchFoldedClause({ clause, pattern: played });
@@ -14,12 +14,15 @@ export function readPrintedToken(clause: FoldedClause): Action | undefined {
     .map(getTokenName)
     .filter((token) => token !== undefined);
   const isKnown = tokens.length === (printed?.other ? 2 : 1) && (!printed?.other || otherCount === count);
-  return printed && isKnown && typeof count === "number" && count > 0
+  const isGiven = printed?.seat?.text === "your opponent's";
+  return printed && isKnown && !(printed.rival && printed.seat) && typeof count === "number" && count > 0
     ? {
         kind: "PlayToken",
         tokens,
         count,
         payCost: false,
+        ...(printed.rival && { controller: "mine" }),
+        ...((printed.rival || isGiven) && { placedAs: "opponentDigimon" }),
         ...(printed.suspended && { suspended: true }),
         ...(printed.choice && { optional: true }),
       }
@@ -27,8 +30,5 @@ export function readPrintedToken(clause: FoldedClause): Action | undefined {
 }
 
 function getTokenName(name: string | number | undefined): string | undefined {
-  const letters = String(name)
-    .normalize("NFD")
-    .replace(/[^A-Za-z]/g, "");
-  return [String(name), `${name} Token`, `${letters} Token`].find((wording) => resolveTokenCardId(wording));
+  return [String(name), `${name} Token`].find((wording) => resolveTokenCardId(wording));
 }

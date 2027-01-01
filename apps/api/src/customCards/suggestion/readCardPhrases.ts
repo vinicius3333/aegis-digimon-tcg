@@ -4,6 +4,7 @@ import type { ClauseTemplate, ClauseValue } from "#api/customCards/suggestion/Cl
 import { getCardPredicates } from "#api/customCards/suggestion/getCardPredicates";
 import { comparedPatterns } from "#api/customCards/suggestion/printed/comparedPatterns";
 import { getComparedLook } from "#api/customCards/suggestion/printed/getComparedLook";
+import { getSameLook } from "#api/customCards/suggestion/printed/getSameLook";
 import { isNameOnlyFilter } from "#api/customCards/suggestion/printed/isNameOnlyFilter";
 
 export type CardPhrase = { start: number; end: number; firstSlot: number; slotCount: number; predicates: string };
@@ -72,16 +73,24 @@ function countSlots(text: string): number {
   return text.match(slot)?.length ?? 0;
 }
 
+function isSingleCount({ text, position, values, nextSlot }: Reader): boolean {
+  return !/# ?$/.test(text.slice(0, position)) || values[nextSlot - 1] === 1;
+}
+
 function readPhrase(reader: Reader): Filter | undefined {
+  const start = { ...reader };
   const first = readCard(reader);
   if (first === undefined) {
     return undefined;
   }
   const alternatives = [first];
+  const isOneCard = isSingleCount(start);
   for (;;) {
     const before = { ...reader };
     const isCounted = take(reader, /,? ?or # ?/) !== undefined;
-    const isAnother = isCounted ? takeNumber(reader) === 1 : take(reader, /,? ?or(?: an?)?(?: |(?=\[))/) !== undefined;
+    const isAnother = isCounted
+      ? takeNumber(reader) === 1 && isOneCard
+      : take(reader, /,? ?or(?: an?)?(?: |(?=\[))/) !== undefined;
     const another = isAnother ? readCard(reader) : undefined;
     const isNextClause =
       reader.text[before.position] === "," && /^ (?:is|are) /.test(reader.text.slice(reader.position));
@@ -166,6 +175,12 @@ function readLeadingPredicate({ reader, filter }: PredicateParams): boolean {
     filter.excludeColors = readColors(otherColor);
     return true;
   }
+  const otherNames = takeNames(reader, new RegExp(`non-(${names})(?= ?(?:cards?|digimon|option|tamer)\\b)`));
+  if (otherNames !== undefined) {
+    filter.excludeNameOrTrait = [{ tokens: otherNames, match: "nameExact" }];
+    take(reader, / /);
+    return true;
+  }
   const several = take(reader, /(single|multi)-?colou?r(?:ed)?(?: |(?=\[))/)?.[1];
   if (several !== undefined) {
     Object.assign(filter, several === "single" ? { colorCount: 1 } : { colorCountMin: 2 });
@@ -173,6 +188,10 @@ function readLeadingPredicate({ reader, filter }: PredicateParams): boolean {
   }
   if (take(reader, /#-color(?: |(?=\[))/) !== undefined) {
     filter.colorCount = takeNumber(reader);
+    const joined = take(reader, new RegExp(`(${colors}) and (${colors})(?: |(?=\\[))`))?.[0];
+    if (joined !== undefined) {
+      filter.and = readColors(joined)?.map((color) => ({ colors: [color] }));
+    }
     return true;
   }
   const isColorOrTrait =
@@ -287,6 +306,9 @@ function readTrailingPredicates({ reader, filter }: PredicateParams): Filter[] |
 }
 
 function readTrailingPredicate({ reader, filter }: PredicateParams): Filter | undefined {
+  if (take(reader, /(?:the |a )?same colors? as (?:any|one) of your digimon on the field(?![\w'-])/)) {
+    return { sharesColorWithControllersFieldDigimon: true };
+  }
   const stated = readStatedLook(reader) ?? readMissingLook(reader);
   if (stated !== undefined) {
     return stated;
@@ -314,18 +336,26 @@ function readTrailingPredicate({ reader, filter }: PredicateParams): Filter | un
     if (match === "name" && take(reader, / or (?:in its )?digivolution cards/) !== undefined) {
       return { or: [{ nameOrTrait }, { digivolutionStackNameOrTrait: [{ tokens, match: "nameExact" }] }] };
     }
-    const excluded = asideTokens ?? takeNames(reader, new RegExp(` ?\\(other than ?(${names})\\) ?(?=or )`));
+    const excluded = asideTokens ?? takeNames(reader, new RegExp(` ?\\(other than ?(${names})\\) ?(?=or\\b)`));
     if (excluded === undefined) {
       return { nameOrTrait };
     }
     return match === "traitContains"
       ? { nameOrTrait, excludeNameOrTrait: [{ tokens: excluded, match: "trait" }] }
-      : undefined;
+      : match === "name"
+        ? { nameOrTrait, excludeNameOrTrait: [{ tokens: excluded, match: "nameExact" }] }
+        : undefined;
   }
   Object.assign(reader, before);
   const compared = readComparedPredicate(reader);
   if (compared !== undefined) {
     return compared;
+  }
+  if (take(reader, /(?:an? )?(?:(?:play|use|memory) )?costs? of # or #(?![\w-])/) !== undefined) {
+    return { playCostOneOf: [takeNumber(reader), takeNumber(reader)] };
+  }
+  if (take(reader, /the same colors? as (?:any|one) of this digimon's digivolution cards/) !== undefined) {
+    return { colorMatchesAnyDigivolutionCard: true };
   }
   const cost = take(
     reader,
@@ -357,16 +387,27 @@ function readTrailingPredicate({ reader, filter }: PredicateParams): Filter | un
   const keyword = take(reader, /<([a-z -]+)>(?: ?in (?:its|their) texts?)?/);
   if (keyword !== undefined) {
     const known = keywordNames.get(foldKeyword(keyword[1] ?? ""));
-    return known && (known === "Save" || !keyword[0].endsWith("text")) ? { keywords: [known] } : undefined;
+    const isStated = known !== "Save" && /texts?$/.test(keyword[0]);
+    return known && (isStated ? readPrintedText(keyword[1]) : { keywords: [known] });
+  }
+  const timing = take(reader, /an? ?\[(on deletion|on play|when attacking|when digivolving)\] ?effects?(?![\w-])/)?.[1];
+  if (timing !== undefined) {
+    return readPrintedText(timing);
+  }
+  if (take(reader, /# colors/) !== undefined) {
+    return { colorCount: takeNumber(reader) };
   }
   if (take(reader, /# or more colors/) !== undefined) {
     return { colorCountMin: takeNumber(reader) };
   }
-  if (take(reader, /# or more digivolution cards/) !== undefined) {
+  if (take(reader, /# or more (?:digivolution cards|cards under (?:it|them)(?![\w-]))/) !== undefined) {
     return { digivolutionCardsAtLeast: takeNumber(reader) };
   }
-  if (take(reader, /# or fewer digivolution cards/) !== undefined) {
+  if (take(reader, /# or fewer (?:digivolution cards|cards under (?:it|them)(?![\w-]))/) !== undefined) {
     return { digivolutionCardsAtMost: takeNumber(reader) };
+  }
+  if (take(reader, /# or more same-level cards in (?:its|their) stacks?/) !== undefined) {
+    return { stackHasSameLevelCards: takeNumber(reader) };
   }
   if (take(reader, /face-down digivolution cards/) !== undefined) {
     return { digivolutionCards: "hasFaceDown" };
@@ -377,7 +418,15 @@ function readTrailingPredicate({ reader, filter }: PredicateParams): Filter | un
   if (take(reader, /no (?:digivolution cards|cards under (?:it|them)(?![\w-]))/) !== undefined) {
     return { digivolutionCards: "none" };
   }
+  if (take(reader, /(?:an? )?digixros requirements?(?![\w-])/) !== undefined) {
+    return { hasDigiXrosRequirements: true };
+  }
   return take(reader, /(?:an )?inherited effects?/) === undefined ? undefined : { hasInheritedEffects: true };
+}
+
+function readPrintedText(printed = ""): Filter {
+  const token = printed.replace(/(?<![a-z])[a-z]/g, (letter) => letter.toUpperCase());
+  return { nameOrTrait: [{ tokens: [token], match: "text" }] };
 }
 
 function readSharedTraits(traits: readonly string[]): Filter[] {
@@ -411,6 +460,10 @@ function readMissingLook(reader: Reader): Filter | undefined {
   if (traits !== undefined) {
     return { excludeNameOrTrait: [{ tokens: traits, match: "trait" }] };
   }
+  const named = takeNames(reader, new RegExp(`without ?(${names})in (?:its|their) names?(?![\\w-])`));
+  if (named !== undefined) {
+    return { excludeNameOrTrait: [{ tokens: named, match: "name" }] };
+  }
   const keyword = keywordNames.get(foldKeyword(take(reader, /without ?<([a-z -]+)>/)?.[1] ?? ""));
   if (keyword !== undefined) {
     return { excludeKeywords: [keyword] };
@@ -421,6 +474,13 @@ function readMissingLook(reader: Reader): Filter | undefined {
 
 function readComparedPredicate(reader: Reader): Filter | undefined {
   const before = { ...reader };
+  const matched = take(reader, comparedPatterns.same)?.[1];
+  const twin = matched && take(reader, comparedPatterns.reference)?.[0];
+  const look = matched && twin ? getSameLook({ attribute: matched, reference: twin }) : undefined;
+  if (look !== undefined) {
+    return look;
+  }
+  Object.assign(reader, before);
   const [, named, ...printed] = take(reader, comparedPatterns.lead) ?? [];
   const [less, equal, high, leading, led, plain] = printed;
   const attribute = named ?? led ?? plain;
@@ -444,7 +504,10 @@ function readExcludedNames({ reader, filter }: PredicateParams): void {
   const before = { ...reader };
   const isAside = take(reader, /, ?(?=other than)/) !== undefined;
   const isBracketed = take(reader, / ?(?=\(other than)/) !== undefined;
-  const tokens = takeNames(reader, new RegExp(` ?\\(?other than ?(${names})(?:\\) ?)?`));
+  const tokens = takeNames(
+    reader,
+    new RegExp(` ?\\(?other than ?(${names})(?! ?(?:trait|text)\\b|(?:,or|,|\\/|or)\\[)(?:\\) ?)?`),
+  );
   const isClosed = !isAside || take(reader, /, ?/) !== undefined;
   if (tokens === undefined || !isClosed || filter.excludeNameOrTrait !== undefined) {
     Object.assign(reader, before);

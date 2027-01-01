@@ -2,6 +2,7 @@ import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import { getPrintedCount } from "#api/customCards/suggestion/printed/getPrintedCount";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
 import { isFieldFilter } from "#api/customCards/suggestion/printed/isFieldFilter";
+import { isNameOnlyFilter } from "#api/customCards/suggestion/printed/isNameOnlyFilter";
 import { type PrintedForm, readFirstMatch } from "#api/customCards/suggestion/printed/readFirstMatch";
 import { selfTarget } from "#api/customCards/suggestion/printed/selfTarget";
 
@@ -28,10 +29,10 @@ const forms: readonly PrintedForm<Action>[] = [
         : undefined,
   ],
   [
-    /^your opponent can't reduce (?<cost>digivolution|play) costs$/,
-    ({ cost }) => ({
+    /^(?:your opponent|(?<all>players)) can't reduce (?<cost>digivolution|play) costs$/,
+    ({ all, cost }) => ({
       kind: "RestrictCostReduction",
-      seat: "opponent",
+      seat: all ? "any" : "opponent",
       costType: cost?.text === "play" ? "play" : "digivolve",
       duration,
     }),
@@ -81,6 +82,20 @@ const forms: readonly PrintedForm<Action>[] = [
             kind: "Restrict",
             target: { filter: { ...filter, controller: "opponent" }, count: "all" },
             restriction: "unsuspendHandTrashCost",
+            duration,
+          }
+        : undefined;
+    },
+  ],
+  [
+    /^this digimon can't digivolve into (?<cards>\{cards\})$/,
+    ({ cards }) => {
+      const [filter] = cards?.filters ?? [];
+      return filter && isNameOnlyFilter(filter)
+        ? {
+            kind: "RestrictDigivolveInto",
+            target: selfTarget,
+            into: { excludeNameOrTrait: filter.nameOrTrait },
             duration,
           }
         : undefined;

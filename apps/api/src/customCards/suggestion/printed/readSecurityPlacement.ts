@@ -1,5 +1,5 @@
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
-import type { Target } from "@aegis/shared/effects/ir/filters/filter";
+import type { Filter, Target } from "@aegis/shared/effects/ir/filters/filter";
 import { CardPlace } from "#api/customCards/suggestion/printed/CardPlace";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
 import { getPrintedCount } from "#api/customCards/suggestion/printed/getPrintedCount";
@@ -14,7 +14,7 @@ import type { PrintedGroups } from "#api/customCards/suggestion/printed/readFirs
 import { readLooseCards } from "#api/customCards/suggestion/printed/readLooseCards";
 import { selfTarget } from "#api/customCards/suggestion/printed/selfTarget";
 
-const loose = `(?<loose>${printedPatterns.looseCards}) from (?<zone>hand or trash|trash or hand|hand|trash)`;
+const loose = `(?<loose>${printedPatterns.looseCards}) from (?<zone>hand or trash|trash or hand|hand|trash|(?:hand or )?(?:this digimon|your \\{cards\\})'s digivolution cards)`;
 const seated = String.raw`(?<top>the top (?:stacked )?card of )?(?:(?<seat>this (?:digimon|tamer))(?<detached>'s top stacked card)?|(?<those># of those digimon)|(?<permanents>(?:#|any|one|all)(?: of)?(?: (?<owner>your opponent's|their|your))? \{cards\}))`;
 const end = "(?<end>top or bottom|top|bottom)";
 const stack =
@@ -24,6 +24,12 @@ const placement = new RegExp(
 );
 const rivalPlacement =
   /^(?:they place|your opponent places) # cards? from their hand as (?:the|their) (?<end>top|bottom) security card$/;
+
+const stackOperations: Readonly<Record<string, "addBottom" | "addTop" | "addTopOrBottom">> = {
+  bottom: "addBottom",
+  top: "addTop",
+  "top or bottom": "addTopOrBottom",
+};
 
 type SourceParams = { printed: PrintedGroups; subject: Target | undefined };
 type Source = { target?: Target; owner: "any" | "mine" | "opponent" };
@@ -43,12 +49,25 @@ function readPlacement({ clause, subject, cardPlace }: PrintedPartParams): Actio
     return undefined;
   }
   const holder = (printed.stack ?? printed.holder)?.text ?? "";
-  const isOwnerNamed = /owner/.test(holder) || printed.those !== undefined;
+  const isOwnerNamed = /owner/.test(holder) || holder === "the" || printed.those !== undefined;
   const stackOwner = /owner/.test(holder) || holder === "the" ? source.owner : getPrintedOwner(holder);
   if (stackOwner !== source.owner || (source.owner === "any" && !isOwnerNamed)) {
     return undefined;
   }
   const place = (printed.stackEnd ?? printed.end)?.text;
+  const isFaceUp = (printed.face ?? printed.faceAfter)?.text === "up";
+  if (source.target && getStackPlace(printed.zone)) {
+    const op = stackOperations[place ?? ""];
+    return (
+      op && {
+        kind: "SecurityManipulation",
+        op,
+        controller: "mine",
+        source: source.target,
+        ...(isFaceUp && { faceUp: true }),
+      }
+    );
+  }
   return {
     kind: "SecurityManipulation",
     op: "placeAsSecurity",
@@ -57,7 +76,7 @@ function readPlacement({ clause, subject, cardPlace }: PrintedPartParams): Actio
     ...(printed.zone && { from: getPrintedZones(printed.zone.text) }),
     ...(source.owner === "any" && { ownerSecurity: true }),
     ...(place === "top or bottom" ? { position: "choice" } : { toTop: place === "top" }),
-    ...((printed.face ?? printed.faceAfter)?.text === "up" && { faceUp: true }),
+    ...(isFaceUp && { faceUp: true }),
     ...((printed.top ?? printed.detached) && { detachPermanentTop: true }),
   };
 }
@@ -75,7 +94,7 @@ function readSource({ printed, subject }: SourceParams): Source | undefined {
     return { target: selfTarget, owner: "mine" };
   }
   if (cards) {
-    const target = readLooseCards({ clause: cards, place: { controller: "mine" } });
+    const target = readLooseCards({ clause: cards, place: { controller: "mine", ...getStackPlace(printed.zone) } });
     return target && { target, owner: "mine" };
   }
   const [filter] = permanents?.filters ?? [];
@@ -85,6 +104,16 @@ function readSource({ printed, subject }: SourceParams): Source | undefined {
   }
   const owner = getPrintedOwner(printedOwner?.text);
   return { target: { filter: { ...filter, controller: owner }, count }, owner };
+}
+
+function getStackPlace(zone: FoldedClause | undefined): Filter | undefined {
+  if (!zone?.text.endsWith("digivolution cards")) {
+    return undefined;
+  }
+  return {
+    zone: zone.text.startsWith("hand") ? ["hand", "digivolutionCards"] : "digivolutionCards",
+    hostFilter: zone.filters[0] ?? { isSelfRef: true },
+  };
 }
 
 function getPermanentCount(permanents: FoldedClause | undefined): Target["count"] | undefined {

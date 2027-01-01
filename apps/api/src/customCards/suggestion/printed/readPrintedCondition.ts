@@ -41,6 +41,13 @@ const zones: Readonly<Record<string, Condition["zone"]>> = {
 
 const forms: readonly PrintedForm<Condition>[] = [
   [
+    new RegExp(`^all (?:of )?the revealed cards are (?:(?<color>${colors})(?: cards)?|(?<cards>\\{cards\\}))$`),
+    ({ color, cards }) => {
+      const filter = color ? { colors: [getColor(color.text)] } : cards?.filters[0];
+      return filter && { kind: "triggerAllRevealedMatchFilter", filter };
+    },
+  ],
+  [
     new RegExp(
       `^(?:you have (?<own>${bound}) (?<cards>\\{cards\\}|security cards) than your opponent|your opponent has (?<rival>${bound}) (?<others>\\{cards\\}|security cards) than you)$`,
     ),
@@ -85,7 +92,7 @@ const forms: readonly PrintedForm<Condition>[] = [
   [/^dna digivolving$/, () => ({ kind: "isDnaDigivolving" })],
   [/^you didn't$/, () => ({ kind: "ifThisEffectDidNotAct" })],
   [
-    /^this digimon's stack has # or more same-level cards$/,
+    /^(?:this digimon's stack has # or more same-level cards|this digimon has # or more same-level cards in its stack)$/,
     ({ all }) => {
       const count = getPrintedCount(all);
       return count === undefined ? undefined : { kind: "stackHasSameLevelCards", count };
@@ -168,7 +175,9 @@ const forms: readonly PrintedForm<Condition>[] = [
     },
   ],
   [
-    new RegExp(`^(?:there are|you have|this (?:digimon|tamer) has) (?<count># or more \\{cards\\}) ${ownStack}$`),
+    new RegExp(
+      `^(?:there are|you have|this (?:digimon|tamer) has) (?<count># or more \\{cards\\}) (?:${ownStack}|digivolution cards)$`,
+    ),
     ({ count: cards }) => {
       const count = getPrintedCount(cards);
       const [filter] = cards?.filters ?? [];
@@ -253,6 +262,18 @@ const forms: readonly PrintedForm<Condition>[] = [
     ({ held }) => {
       const [filter, other] = held?.filters ?? [];
       return filter && { kind: "selfDigivolutionStackMatchesFilter", filter: other ? { or: [filter, other] } : filter };
+    },
+  ],
+  [
+    /^(?:you have no|you (?:don't|do not) have (?:any|an?)) (?<cards>\{cards\}) other than (?:an? )?(?<spared>\{cards\})$/,
+    ({ cards, spared }) => {
+      const { nameOrTrait, ...others } = spared?.filters[0] ?? {};
+      return nameOrTrait &&
+        others.kind?.join() === "Digimon" &&
+        Object.keys(others).length === 1 &&
+        isPlainDigimon(cards)
+        ? { kind: "youHaveNone", filter: { controller: "mine", kind: ["Digimon"], excludeNameOrTrait: nameOrTrait } }
+        : undefined;
     },
   ],
   [new RegExp(`^${holder} no (?<cards>\\{cards\\})$`), (groups) => readBoard({ groups, isPresent: false })],
@@ -382,4 +403,8 @@ function readBoard({ groups: { opponent, cards }, isPresent }: BoardParams): Con
     return { kind: isPresent ? "opponentHas" : "opponentHasNone", filter: owned };
   }
   return { kind: isPresent ? "youHave" : "youHaveNone", filter: owned };
+}
+
+function isPlainDigimon(cards: FoldedClause | undefined): boolean {
+  return JSON.stringify(cards?.filters) === '[{"kind":["Digimon"]}]';
 }

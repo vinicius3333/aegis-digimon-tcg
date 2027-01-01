@@ -2,13 +2,17 @@ import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
 import type { PrintedPartParams } from "#api/customCards/suggestion/printed/PrintedPartParams";
 import { readGrantedChanges } from "#api/customCards/suggestion/printed/readGrantedChanges";
+import { selfTarget } from "#api/customCards/suggestion/printed/selfTarget";
 import { repeatTarget } from "#api/customCards/suggestion/printed/repeatTarget";
 
 const charge =
-  /^(?<target>this digimon|# of your \{cards\}) (?<choice>may )?(?<gain>gains? <[^<>]+>(?:(?:,and | and |, )<[^<>]+>)*)(?: for the turn)?(?:,| ) ?and attacks?$/;
+  /^(?<target>this digimon|it|# of your \{cards\}) (?<choice>may )?(?<gain>gains? <[^<>]+>(?:(?:,and | and |, )<[^<>]+>)*)(?: for the turn)?(?:,| ) ?and attacks?(?<player> a player)?$/;
 
 export function readKeywordCharge({ clause, subject }: PrintedPartParams): Action[] | undefined {
-  const { target, choice, gain } = matchFoldedClause({ clause, pattern: charge }) ?? {};
+  if (clause.text === "<blitz>") {
+    return [{ kind: "GainKeyword", target: selfTarget, keyword: { keyword: "Blitz" }, duration: "forTheTurn" }];
+  }
+  const { target, choice, gain, player } = matchFoldedClause({ clause, pattern: charge }) ?? {};
   const grant = target &&
     gain && {
       text: `${target.text} ${gain.text} for the turn`,
@@ -22,7 +26,13 @@ export function readKeywordCharge({ clause, subject }: PrintedPartParams): Actio
   }
   const actions: Action[] = [
     ...granted,
-    { kind: "Attack", target: repeatTarget(first.target), withoutSuspending: false, mandatory: true },
+    {
+      kind: "Attack",
+      target: repeatTarget(first.target),
+      withoutSuspending: false,
+      mandatory: true,
+      ...(player && { attackTargetScope: "player" }),
+    },
   ];
   return choice ? [{ kind: "Modal", choose: 1, optional: true, options: [actions] }] : actions;
 }

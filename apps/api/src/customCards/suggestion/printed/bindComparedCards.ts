@@ -2,6 +2,7 @@ import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import type { Cost } from "@aegis/shared/effects/ir/predicates/costs";
 import type { Filter, Target } from "@aegis/shared/effects/ir/filters/filter";
 import { ComparedCard } from "#api/customCards/suggestion/printed/ComparedCard";
+import { compareToPlayedCard } from "#api/customCards/suggestion/printed/compareToPlayedCard";
 import { selfTarget } from "#api/customCards/suggestion/printed/selfTarget";
 import { spareChosenCard } from "#api/customCards/suggestion/printed/spareChosenCard";
 import { singleSubjectEvents } from "#api/customCards/suggestion/printed/singleSubjectEvents";
@@ -11,8 +12,10 @@ type BoundActions = { actions: Action[]; cost: Cost | undefined };
 
 const { SOURCE, CHOSEN, PLAYED, TRASHED, MOVED } = ComparedCard;
 const comparison =
-  /"(?:relativeTo|relativeToSource|relativeToFilter|digivolutionCardsCompareToSource|dpLessOrEqualToSuspendedDigimon)":/;
-const reference = /"selectionRef":"([^"]+)"/g;
+  /"(?:relativeTo|relativeToSource|relativeToFilter|digivolutionCardsCompareToSource|sameNameAsSelection|sameOrientationAsSource|dpLessOrEqualToSuspendedDigimon)":/;
+const sharedColor =
+  /^(?=.*"sharesColorWithControllersFieldDigimon":).*"kind":"(?:Link|PlaceUnder|RevealAdd|UseOptionWithoutCost|Digivolve|DnaDigivolve)"/;
+const reference = /"(?:selectionRef|sameNameAsSelection)":"([^"]+)"/g;
 const looseKinds: ReadonlySet<Action["kind"]> = new Set([
   "Link",
   "PlaceUnder",
@@ -27,7 +30,12 @@ export function bindComparedCards({ actions, cost, event, isChosen = false }: Pa
   let paid = cost;
   for (const written of actions) {
     const hasChosen = isChosen || bound.some(bindsChosen);
-    const action = bindInner({ action: written, event, isChosen: hasChosen });
+    const isTriggered = event === "whenPlayed" && !hasChosen && !bound.some(({ kind }) => kind === "PlayWithoutCost");
+    const action = bindInner({
+      action: isTriggered ? compareToPlayedCard({ action: written, isLoose: looseKinds.has(written.kind) }) : written,
+      event,
+      isChosen: hasChosen,
+    });
     if (!action) {
       return undefined;
     }
@@ -39,7 +47,14 @@ export function bindComparedCards({ actions, cost, event, isChosen = false }: Pa
       bound.push(select({ target: selfTarget, bindAs: card }), action);
       continue;
     }
-    if (card === CHOSEN.value && !hasChosen) {
+    const host = card === CHOSEN.value && !hasChosen ? getCostHost(action.cost ?? paid) : undefined;
+    const aboutHost = host && compareWithHost({ action, host });
+    if (aboutHost) {
+      bound.push(aboutHost);
+      continue;
+    }
+    const isTrigger = card === PLAYED.value && event === "whenPlayed" && !bound.some((before) => "target" in before);
+    if ((card === CHOSEN.value && !hasChosen) || isTrigger) {
       if (!event || !singleSubjectEvents.has(event) || bound.some((before) => "target" in before)) {
         return undefined;
       }
@@ -58,8 +73,9 @@ export function bindComparedCards({ actions, cost, event, isChosen = false }: Pa
     }
     if (card === TRASHED.value || card === MOVED.value) {
       const used = action.cost ?? paid;
-      const named = typeof used === "object" && bindCost({ cost: used, card });
-      const compared = named && rewriteComparison({ action, card, name: card });
+      const isSeen = typeof used === "object" && (used.kind === "trash" || isLooseReturn({ cost: used, action }));
+      const named = typeof used === "object" && bindCost({ cost: used, card, isSeen });
+      const compared = named && (isSeen ? action : rewriteComparison({ action, card, name: card }));
       if (!compared) {
         return undefined;
       }
@@ -67,7 +83,7 @@ export function bindComparedCards({ actions, cost, event, isChosen = false }: Pa
       bound.push(action.cost ? ({ ...compared, cost: named } as Action) : compared);
       continue;
     }
-    bound.push(action);
+    bound.push(action.kind !== "Return" && isBoundBySuspension(action) ? payFirst(action) : action);
   }
   const spared = spareChosenCard(bound);
   return spared && { actions: spared, cost: paid };
@@ -76,8 +92,9 @@ export function bindComparedCards({ actions, cost, event, isChosen = false }: Pa
 type InnerParams = { action: Action; event: string | undefined; isChosen: boolean };
 
 function bindInner({ action, event, isChosen }: InnerParams): Action | undefined {
-  if (!comparison.test(JSON.stringify(action))) {
-    return action;
+  const text = JSON.stringify(action);
+  if (!comparison.test(text)) {
+    return sharedColor.test(text) ? undefined : action;
   }
   if (action.kind === "SubTrigger") {
     const inner = bindComparedCards({ actions: action.actions, event: action.event });
@@ -113,12 +130,35 @@ function isLasting(action: Action): boolean {
   );
 }
 
+function isBoundBySuspension(action: Action): boolean {
+  return "target" in action && action.target?.filter?.dpLessOrEqualToSuspendedDigimon === true;
+}
+
 function bindsChosen(action: Action): boolean {
   return action.kind === "SelectBind" && action.target.bindAs === CHOSEN.value;
 }
 
 function select({ target, bindAs }: { target: Target; bindAs: string }): Action {
   return { kind: "SelectBind", target: { ...target, bindAs } };
+}
+
+function getCostHost(cost: Action["cost"]): string | undefined {
+  const costs = typeof cost === "object" ? [cost, ...(cost.costs ?? [])] : [];
+  return costs.find(({ bindHostAs }) => bindHostAs)?.bindHostAs;
+}
+
+function compareWithHost({ action, host }: { action: Action; host: string }): Action | undefined {
+  const target = "target" in action ? action.target : undefined;
+  const relativeTo = target?.filter?.relativeTo;
+  const filter = relativeTo && { ...target?.filter, relativeTo: { ...relativeTo, selectionRef: host } };
+  return filter && payFirst({ ...action, target: { ...target, filter } } as Action);
+}
+
+function payFirst(action: Action): Action {
+  const { cost, optional: _, abortOnDecline: __, ...effect } = action as Action & { abortOnDecline?: boolean };
+  return cost
+    ? ({ kind: "CostGatedBlock", cost, optional: true, abortOnDecline: true, actions: [effect] } as Action)
+    : action;
 }
 
 type SourceParams = { source: Action; card: string };
@@ -136,16 +176,29 @@ function bindSource({ source, card }: SourceParams): { source: Action; name: str
     : undefined;
 }
 
-type CostParams = { cost: Cost; card: string };
+function isLooseReturn({ cost, action }: { cost: Cost; action: Action }): boolean {
+  const { relativeTo } = ("target" in action && action.target?.filter) || {};
+  const isLevelCap = relativeTo?.attr === "level" && relativeTo.op === "lte";
+  return cost.kind === "return" && cost.target?.filter.zone === "trash" && action.kind === "Delete" && !isLevelCap;
+}
 
-function bindCost({ cost, card }: CostParams): Cost | undefined {
-  if (cost.target?.count !== 1 || cost.storeAs || cost.bindResultAs) {
+type CostParams = { cost: Cost; card: string; isSeen: boolean };
+
+function bindCost({ cost, card, isSeen }: CostParams): Cost | undefined {
+  if (cost.target?.count !== 1 || cost.storeAs || (cost.bindResultAs && cost.bindResultAs !== card)) {
     return undefined;
   }
-  if (card === TRASHED.value) {
-    return cost.kind === "trash" && cost.target.filter.zone === "hand" ? { ...cost, bindResultAs: card } : undefined;
+  if (cost.kind === "trash") {
+    return cost.target.filter.zone === "hand" ? { ...cost, bindResultAs: card } : undefined;
   }
-  return cost.kind === "return" || cost.kind === "place" ? { ...cost, storeAs: card } : undefined;
+  if (card === TRASHED.value) {
+    return undefined;
+  }
+  return isSeen
+    ? { ...cost, bindResultAs: card }
+    : cost.kind === "return" || cost.kind === "place"
+      ? { ...cost, storeAs: card }
+      : undefined;
 }
 
 type RewriteParams = { action: Action; card: string; name: string };
@@ -156,15 +209,30 @@ function rewriteComparison({ action, card, name }: RewriteParams): Action | unde
   if (!relativeTo || relativeTo.selectionRef !== card) {
     return undefined;
   }
-  const look = card === TRASHED.value ? { relativeTo } : getNamedLook({ relativeTo, card, name });
-  return look && ({ ...action, target: { ...target, filter: { ...filter, ...look } } } as Action);
+  const look = getNamedLook({ relativeTo, card, name, kind: action.kind });
+  return (
+    look &&
+    ({
+      ...action,
+      ...(action.kind === "Return" && "levelEq" in look && { allowCostWithoutTarget: true }),
+      target: { ...target, filter: { ...filter, ...look } },
+    } as Action)
+  );
 }
 
-type NamedParams = { relativeTo: NonNullable<Filter["relativeTo"]>; card: string; name: string };
+type NamedParams = {
+  relativeTo: NonNullable<Filter["relativeTo"]>;
+  card: string;
+  name: string;
+  kind: Action["kind"];
+};
 
-function getNamedLook({ relativeTo: { attr, op }, card, name }: NamedParams): Filter | undefined {
+function getNamedLook({ relativeTo: { attr, op }, card, name, kind }: NamedParams): Filter | undefined {
   if (card === MOVED.value) {
-    return attr === "level" && op === "lte" ? { levelLte: name } : undefined;
+    const look = op === "lte" ? { levelLte: name } : { levelEq: name };
+    return attr === "level" && (op === "lte" || (op === "eq" && (kind === "Delete" || kind === "Return")))
+      ? look
+      : undefined;
   }
   if (attr === "dp") {
     return { dp: { op, valueFrom: name, valueField: "dp" } };

@@ -5,6 +5,7 @@ import { getPrintedCount } from "#api/customCards/suggestion/printed/getPrintedC
 import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
 import { type PrintedForm, readFirstMatch } from "#api/customCards/suggestion/printed/readFirstMatch";
 import { readPrintedHost } from "#api/customCards/suggestion/printed/readPrintedHost";
+import { readPrintedScaling } from "#api/customCards/suggestion/printed/readPrintedScaling";
 import { readRevealedCards } from "#api/customCards/suggestion/printed/readRevealedCards";
 import { revealedCardList } from "#api/customCards/suggestion/printed/revealedCardList";
 
@@ -22,6 +23,7 @@ const either = new RegExp(
 );
 const budgeted =
   /^(?<choice>you may )?play (?:any number of (?<cards>\{cards\}) whose (?:total )?play costs add up to (?<limit>#) or less|up to (?<worth>#) play cost's total worth of (?<others>\{cards\})) among them without paying the costs?$/;
+const counted = /^(?<count>for (?:each|every) [^,]+),(?<step>.+)$/;
 const payment = "(?:without paying the costs?|with the cost reduced by (?<reduction>#))";
 
 const readPayment = (reduction: FoldedClause | undefined): Pick<Slot, "costDelta"> =>
@@ -49,8 +51,12 @@ const dispositions: Readonly<Record<string, readonly PrintedForm<Disposition>[]>
   ],
   place: [
     [
-      /^(?:(?:at|on) (?:the )?(?<end>top|bottom) of your security stack|as (?:your|the) (?<place>top|bottom) security card)$/,
-      ({ end, place }) => ({ to: "security", toTop: (end ?? place)?.text === "top" }),
+      /^(?:(?:at|on) (?:the )?(?<end>top|bottom) of your security stack|as (?:your|the) (?<place>top|bottom) security card)(?<down> face[- ]down)?$/,
+      ({ end, place, down }) => ({
+        to: "security",
+        toTop: (end ?? place)?.text === "top",
+        ...(down && { faceDown: true }),
+      }),
     ],
     [
       /^(?<host>.+)$/,
@@ -70,7 +76,19 @@ const dispositions: Readonly<Record<string, readonly PrintedForm<Disposition>[]>
 };
 
 export function readRevealSlots({ clause, previous }: Params): Slots | undefined {
-  return readBudget(clause) ?? readEither({ clause, previous }) ?? readStep({ clause, previous });
+  return (
+    readBudget(clause) ?? readCounted(clause) ?? readEither({ clause, previous }) ?? readStep({ clause, previous })
+  );
+}
+
+function readCounted(clause: FoldedClause): Slots | undefined {
+  const printed = matchFoldedClause({ clause, pattern: counted });
+  const scaling = printed?.count && readPrintedScaling(printed.count);
+  const read = scaling && printed.step && readStep({ clause: printed.step });
+  const [slot, ...others] = read ? read.slots : [];
+  return read && slot && others.length === 0 && typeof slot.count === "number"
+    ? { ...read, slots: [{ ...slot, count: 0, countModifier: { amount: slot.count, scaling } }] }
+    : undefined;
 }
 
 function readStep({ clause, previous }: Params): Slots | undefined {
@@ -97,8 +115,14 @@ function readEither({ clause, previous }: Params): Slots | undefined {
   const isSame = JSON.stringify(other?.filter) === JSON.stringify(slot.filter);
   const { to, underFilter } = disposition;
   const choice = { to, ...(underFilter && { underFilter }), ...(!isSame && { filter: other?.filter }) };
-  return other && (isSame || isWithin({ narrow: other.filter, wide: slot.filter }))
-    ? { ...usual, slots: [{ ...slot, orDispositions: [choice] }] }
+  if (other && (isSame || isWithin({ narrow: other.filter, wide: slot.filter }))) {
+    return { ...usual, slots: [{ ...slot, orDispositions: [choice] }] };
+  }
+  const isReversed =
+    other && to !== "play" && slot.to === "play" && isWithin({ narrow: slot.filter, wide: other.filter });
+  const isPlain = Object.keys(slot).every((key) => ["filter", "count", "to"].includes(key));
+  return isReversed && isPlain
+    ? { ...usual, slots: [{ ...other, ...disposition, orDispositions: [{ to: "play", filter: slot.filter }] }] }
     : undefined;
 }
 

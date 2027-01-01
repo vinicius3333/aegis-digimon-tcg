@@ -13,7 +13,7 @@ const sameWordings: readonly (readonly [RegExp, string])[] = [
   [/\bin it's\b/g, "in its"],
   [/\bbecomes (un)?suspended\b/g, "$1suspends"],
   [/\bwithout paying (?:the|its|their) (?:(?:memory|play|digivolution) )?costs?\b/g, "without paying the cost"],
-  [/\bwith the (?:memory|play|digivolution) cost reduced\b/g, "with the cost reduced"],
+  [/\bwith the (?:memory|play|use|digivolution) cost reduced\b/g, "with the cost reduced"],
   [/\bcard with an? use cost of\b/g, "card with a cost of"],
   [/\btrigger ?</g, "<"],
   [/\bdo(?:es)?n't unsuspend\b/g, "can't unsuspend"],

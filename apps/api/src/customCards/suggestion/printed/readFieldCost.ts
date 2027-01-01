@@ -18,11 +18,15 @@ const paidVerbs: Readonly<Record<string, Cost["kind"]>> = {
 
 const forms: readonly PrintedForm<Cost>[] = [
   [
-    new RegExp(`^(?<verb>suspending|unsuspending|deleting) (?:(?<self>this .+)|${permanents}(?: on the field)?)$`),
-    ({ verb, self, cards }) => {
+    new RegExp(
+      `^(?<verb>suspending|unsuspending|deleting) (?:(?<self>this .+)|(?<upTo>up to )?${permanents}(?: on the field)?)$`,
+    ),
+    ({ verb, self, upTo, cards }) => {
       const kind = paidVerbs[verb?.text ?? ""];
       const target = self ? readPaidSelf(self) : readPrintedTarget({ clause: cards });
-      return kind && target && { kind, target };
+      return kind && target && (!upTo || kind === "suspend")
+        ? { kind, target: { ...target, ...(upTo && { upTo: true }) } }
+        : undefined;
     },
   ],
   [

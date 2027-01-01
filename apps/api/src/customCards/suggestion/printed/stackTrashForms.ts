@@ -27,7 +27,9 @@ export const stackTrashForms: readonly PrintedForm<Action>[] = [
     },
   ],
   [
-    new RegExp(`^trash any (?:digivolution card (?:of|from|under)|(?<count>#) cards? under) ${rival}$`),
+    new RegExp(
+      `^trash any (?:digivolution card (?:of|from|under)|(?<count>#) (?:digivolution )?cards? (?:of|from|under)) ${rival}$`,
+    ),
     ({ count, target }) => {
       const amount = count ? getPrintedCount(count) : 1;
       const affected = readPrintedTarget({ clause: target });

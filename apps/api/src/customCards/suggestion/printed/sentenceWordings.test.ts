@@ -227,7 +227,6 @@ describe("leaving a sentence to its author when its wording is unclear", () => {
     "<De-Digivolve 1> 1 of your opponent's Digimon. (Trash up to 4 cards from the top. You can't trash past level 5 cards.)",
     "De-digivolve 1 of your opponent's Digimon.",
     "Delete 1 of your opponent's [Agumon] Digimon.",
-    "Delete 1 of your opponent's Digimon without [Agumon] in its name.",
     "Delete 1 of your opponent's Digimon that's soaked.",
     "Activate the effect below 20 times. ・<Draw 1>.",
   ])("%s", async (sentence) => {

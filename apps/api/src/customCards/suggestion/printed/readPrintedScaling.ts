@@ -20,6 +20,10 @@ const each = /^for (?:each|every(?: (?<per>#)(?! same-level))?)(?: of)? (?<count
 const owners = "your opponent's |their |your ";
 
 const forms: readonly PrintedForm<Counted>[] = [
+  [
+    /^(?<cards>\{cards\}|cards?) among the revealed cards$/,
+    ({ cards }) => ({ filter: { ...cards?.filters[0], zone: "revealed" }, unit: "cards" }),
+  ],
   [/^paid card$/, () => ({ unit: "cards", usePaidCount: true })],
   [
     /^(?<owner>your opponent's |their |your )?(?<cards>\{cards\})(?<holder> you have| your opponent has| they have)?$/,

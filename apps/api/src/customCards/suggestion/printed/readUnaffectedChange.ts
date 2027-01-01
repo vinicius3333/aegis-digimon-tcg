@@ -6,7 +6,7 @@ type Unaffected = Pick<RestrictAction, "restriction" | "byOpponentEffectsOnly" |
 
 const foe = "(?:your opponent's|their)";
 const unaffected = new RegExp(
-  `^(?:isn't|aren't) affected by (?:(?<peel><de-digivolve> effects)|${foe} (?:(?<source>\\{cards\\}) )?effects|(?:the effects (?:of )?)?${foe} (?<card>\\{cards\\}))$`,
+  `^(?:isn't|aren't) affected by (?:(?<peel><de-digivolve> effects)|${foe} (?:(?<source>\\{cards\\})(?:'s?)? )?effects|(?:the effects (?:of )?)?${foe} (?<card>\\{cards\\}))$`,
 );
 const sourceKinds: ReadonlySet<string> = new Set(["Digimon", "Tamer", "Option"]);
 

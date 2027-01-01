@@ -24,6 +24,7 @@ import { findCombinedScript } from "#api/customCards/suggestion/findCombinedScri
 import { findPrintedRule } from "#api/customCards/suggestion/findPrintedRule";
 import { findSetReference } from "#api/customCards/suggestion/findSetReference";
 import { findSimilarClauses } from "#api/customCards/suggestion/findSimilarClauses";
+import { hasUnclearReactivation } from "#api/customCards/suggestion/hasUnclearReactivation";
 import { nameSetTokens } from "#api/customCards/suggestion/nameSetTokens";
 import { readsWholeClause } from "#api/customCards/suggestion/readsWholeClause";
 import { restateCasualWording } from "#api/customCards/suggestion/printed/restateCasualWording";
@@ -62,7 +63,13 @@ export async function suggestScript({ index, request, rules }: Params): Promise<
         : suggested,
     );
   }
-  const pieces = scripted.flatMap(({ piece }) => piece ?? []);
+  const readPieces = scripted.flatMap(({ piece }) => piece ?? []);
+  const pieces = scripted.flatMap(({ clause, piece }) =>
+    !piece ||
+    (clause.match === CustomClauseMatch.COMBINED.value && hasUnclearReactivation({ piece, pieces: readPieces }))
+      ? []
+      : piece,
+  );
   const keptPieces = new Set(pieces.slice(0, countPiecesThatFit(pieces)));
   const clauses = scripted.map(({ clause, piece }) =>
     piece === undefined || keptPieces.has(piece) ? clause : withoutScript(clause),

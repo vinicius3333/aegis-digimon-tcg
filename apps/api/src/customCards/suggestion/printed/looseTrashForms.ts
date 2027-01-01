@@ -30,8 +30,13 @@ export const looseTrashForms: readonly PrintedForm<Action>[] = [
     },
   ],
   [
-    /^trash (?:all (?:of )?(?:your opponent's|their) security cards|all (?:of the )?cards (?:in|from) (?:your opponent's|their) security stack|(?:your opponent's|their) entire security stack)$/,
-    () => ({ kind: "SecurityManipulation", op: "trashTop", controller: "opponent", leaveCount: 0 }),
+    /^trash (?:all (?:of )?(?<cards>your opponent's|their|your) security cards|all (?:of the )?cards (?:in|from) (?<stack>your opponent's|their|your) security stack|(?<whole>your opponent's|their|your) entire security stack)$/,
+    ({ cards, stack, whole }) => ({
+      kind: "SecurityManipulation",
+      op: "trashTop",
+      controller: (cards ?? stack ?? whole)?.text === "your" ? "mine" : "opponent",
+      leaveCount: 0,
+    }),
   ],
   [
     /^trash (?:all (?:of the )?cards (?:in|from) your opponent's hand|your opponent's (?:entire )?hand)$/,
@@ -72,16 +77,16 @@ export const looseTrashForms: readonly PrintedForm<Action>[] = [
   ],
   [
     new RegExp(
-      `^trash (?:the top cards of|cards from the top of) (?:(?<both>${bothStacks})|${rivalStack}) (?:so that (?:they have|it has|there are)|until (?:they have|it has|there are)) (?<left>#) (?:cards )?left$`,
+      `^trash (?:the top )?cards (?:of|from(?: the top of)?) (?:(?<both>${bothStacks})|${rivalStack}|(?<own>your security stack)) (?:so that|until) (?:it has|they have|you have|there (?:is|are)) (?<left>#) (?:security cards?|(?:(?:security )?cards? )?(?:left|remaining))$`,
     ),
-    ({ both, left }) => {
+    ({ both, own, left }) => {
       const leaveCount = getPrintedCount(left);
       return leaveCount === undefined
         ? undefined
         : {
             kind: "SecurityManipulation",
             op: "trashTop",
-            controller: both ? "mine" : "opponent",
+            controller: both || own ? "mine" : "opponent",
             ...(both && { bothPlayers: true }),
             leaveCount,
           };

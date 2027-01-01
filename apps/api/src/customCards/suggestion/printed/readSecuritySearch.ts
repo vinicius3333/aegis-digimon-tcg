@@ -7,7 +7,7 @@ import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFold
 
 const card = String.raw`# (?:\{cards\}|card)`;
 const foundForms = [
-  String.raw` for (?<cards>${card})(?:,reveal it)?,? ?and add it to hand`,
+  String.raw` for (?<cards>${card})(?:,reveal it)?(?:,? ?and |,)add it to hand`,
   String.raw` for (?<sought>${card}),? ?and play it without paying the cost`,
   String.raw`,reveal (?<shown>${card}) from it,? ?and add it to hand`,
   String.raw`(?:\.|,and )(?<choice>you may )?add (?<added>${card}) among (?:it|them) to hand`,
@@ -15,7 +15,7 @@ const foundForms = [
 ].join("|");
 const recovered = String.raw`(?:\.if you (?:do|did|added(?: a card| cards)?(?: to hand)?),<recovery \+(?<amount>#) ?\(deck\) ?>)?`;
 const search = new RegExp(
-  `^(?<optional>you may )?search your security stack(?:${foundForms})${recovered} ?\\.?(?:then,)?shuffle your security stack$`,
+  `^(?<optional>you may )?search your security stack(?:${foundForms})${recovered}(?: ?\\.?(?:then,)?|,(?:and )?(?:then,? ?)?| and(?: then)? )shuffle your security stack$`,
 );
 
 export function readSecuritySearch(clause: FoldedClause): Action[] | undefined {

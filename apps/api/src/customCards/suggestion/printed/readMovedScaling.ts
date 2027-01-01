@@ -19,6 +19,14 @@ const forms: readonly PrintedForm<Counted>[] = [
     readMove,
   ],
   [new RegExp(`^${done} ${moved}$`), readMove],
+  [
+    /^level of the (?:deleted \{cards\}|\{cards\} (?:deleted (?:by this effect|this way)|this effect deleted))$/,
+    () => ({ unit: "lastDeletedLevel" }),
+  ],
+  [
+    /^card added to hand(?: by this effect| this way)$/,
+    () => ({ unit: "namedCount", countSource: CountedMove.ADDED.value }),
+  ],
   [/^card (?<verb>placed) in this digimon's digivolution cards$/, readMove],
 ];
 

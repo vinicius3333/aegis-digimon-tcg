@@ -103,7 +103,10 @@ const forms: readonly PrintedForm<Condition>[] = [
           };
     },
   ],
-  [/^this digimon has a digivolution card$/, () => ({ kind: "selfDigivolutionCountAtLeast", value: 1 })],
+  [
+    /^this digimon has (?:a digivolution card|digivolution cards)$/,
+    () => ({ kind: "selfDigivolutionCountAtLeast", value: 1 }),
+  ],
   [
     /^(?:this digimon|it) has (?<look>\[\*\].*? in its name) ?\(other than (?<excluded>\{cards\}) ?\)$/,
     ({ look, excluded }) => {

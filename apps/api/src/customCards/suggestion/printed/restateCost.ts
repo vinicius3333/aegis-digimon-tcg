@@ -7,12 +7,14 @@ type Params = { clause: FoldedClause; subject?: Target };
 
 const slotOrArticle = /#|\[\*\]|\b(?:one(?= of (?:your|their)\b)|an?(?= \{cards\}))|(?<=^[a-z]+ing )(?=\{cards\})/g;
 const ownPart = /\bits (?=(?:top|bottom|digivolution|link)\b)/g;
+const placedSelf = /^placing this (?:digimon|tamer) as $/;
 const otherHolder = /\b(?:your|their|under)\b/;
 const rewrites: readonly (readonly [RegExp, string])[] = [
   [/ in any order\b/, ""],
   [/ and (delete|place|return|suspend|trash)(?= )/g, " and $1ing"],
   [/ and ([a-z]+)eing /g, " and $1ing "],
   [/\bon top of (?=this (?:digimon|card)'s digivolution cards)/, "at the top of "],
+  [/^trashing # cards of the same level (?=(?:from|in|of) )/, "trashing # same-level cards "],
   [/\bthis card's (?=digivolution cards)/, "this digimon's "],
   [
     /\bthe bottom ((?:# )?(?:face-down )?digivolution cards?) (?:of|from|under) this digimon\b/,
@@ -36,7 +38,7 @@ export function restateCost({ clause, subject }: Params): FoldedClause {
       if (otherHolder.test(before)) {
         return part;
       }
-      return before.includes("this digimon") ? "this digimon's " : `${owner} `;
+      return before.includes("this digimon") && !placedSelf.test(before) ? "this digimon's " : `${owner} `;
     }),
   );
   return joinCardChoices(countArticles({ text, values, filters }));

@@ -14,8 +14,8 @@ type OutcomeParams = { verb: string | undefined; cards?: FoldedClause; isRival: 
 
 const trashedCard = "trashedCard";
 const kindsByVerb: Readonly<Record<string, readonly Action["kind"][]>> = {
-  delete: ["Delete"],
-  digivolve: ["Digivolve"],
+  delete: ["Delete", "DeleteUntilCount"],
+  digivolve: ["Digivolve", "DnaDigivolve"],
   flip: ["SecurityManipulation"],
   place: ["PlaceUnder", "RevealAdd", "SecurityManipulation"],
   play: ["PlayWithoutCost", "RevealAdd"],
@@ -28,9 +28,13 @@ const undoneKinds: Readonly<Record<string, Condition["kind"]>> = {
   delete: "ifThisEffectDidNotDelete",
   suspend: "ifThisEffectDidNotSuspend",
 };
-const anyChange = [...new Set(Object.values(kindsByVerb).flat())].filter((kind) => kind !== "Digivolve");
+const anyChange: readonly Action["kind"][] = [
+  ...new Set(Object.values(kindsByVerb).flat()),
+  "Draw",
+  "UseOptionWithoutCost",
+];
 const printedKeys: ReadonlySet<string> = new Set(["colors", "kind", "nameOrTrait"]);
-const changed = String.raw`(?: (?:a card|(?:a|any|(?<rival>an opponent's)) (?<cards>\{cards\})))?`;
+const changed = String.raw`(?: (?:a card|(?:a|any|(?<rival>(?:an|your) opponent's)) (?<cards>\{cards\})))?`;
 
 const forms: readonly PrintedForm<EffectOutcome>[] = [
   [
@@ -53,10 +57,40 @@ const forms: readonly PrintedForm<EffectOutcome>[] = [
     ),
     ({ verb, cards, rival }) => getDone({ verb: verb?.text, cards, isRival: rival !== undefined }),
   ],
+  [/^this effect dna digivolved$/, () => ({ condition: { kind: "ifThisEffectDigivolved" }, kinds: ["DnaDigivolve"] })],
+  [
+    /^(?:it|that digimon) (?:does|did|digivolved)$/,
+    () => ({ condition: { kind: "ifThisEffectDigivolved" }, kinds: ["Digivolve"] }),
+  ],
+  [
+    /^you (?:don't|do not|didn't|did not) use (?:an? )?(?<cards>\{cards\}) with this effect$/,
+    ({ cards }) =>
+      cards?.filters[0]?.kind?.join() === "Option"
+        ? { condition: { kind: "ifThisEffectDidNotAct" }, kinds: ["RevealAdd", "UseOptionWithoutCost"] }
+        : undefined,
+  ],
+  [
+    /^you used? an? (?:card|(?<cards>\{cards\})) with this effect$/,
+    ({ cards }) =>
+      (cards?.filters[0]?.kind ?? ["Option"]).join() === "Option"
+        ? { condition: { kind: "ifThisEffectActed" }, kinds: ["UseOptionWithoutCost"] }
+        : undefined,
+  ],
+  [
+    /^an? (?:card|(?<rival>opponent's )?(?<cards>\{cards\})) (?:was|is) (?<verb>deleted|placed|played|returned|suspended|trashed|unsuspended) by this effect$/,
+    ({ verb, cards, rival }) => getDone({ verb: verb?.text, cards, isRival: rival !== undefined }),
+  ],
   [/^digivolved by this effect$/, () => getDone({ verb: "digivolve", isRival: false })],
   [
     /^(?:you (?:do|did)|(?:you|this effect) added(?: a card| cards?)?(?: to (?:(?:a|the|your) )?hand)?)$/,
     () => ({ condition: { kind: "ifThisEffectActed" }, kinds: anyChange }),
+  ],
+  [
+    /^you (?:don't|do not|didn't|did not)$/,
+    () => ({
+      condition: { kind: "ifThisEffectDidNotAct" },
+      kinds: anyChange.filter((kind) => kind !== "Delete" && kind !== "Suspend"),
+    }),
   ],
   [
     /^this effect suspend(?:ed|s) your \{cards\}$/,
@@ -76,7 +110,7 @@ const forms: readonly PrintedForm<EffectOutcome>[] = [
     },
   ],
   [
-    /^this effect trashed a (?<cards>\{cards\})$/,
+    /^(?:this effect trashed|you trash(?:ed)?) an? (?<cards>\{cards\})(?: (?:by|with) this effect)?$/,
     ({ cards }) => {
       const filter = getPrintedFilter(cards);
       return (

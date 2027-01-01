@@ -18,6 +18,8 @@ import { selfTarget } from "#api/customCards/suggestion/printed/selfTarget";
 
 type Params = PrintedPartParams & Pick<ReadingContext, "event">;
 
+const hiddenHand =
+  /^(?:choosing cards from your opponent's hand without looking and returning them|returning cards from your opponent's hand without looking) to the bottom of the deck so that (?:it has (?<left>#) left|(?<rest>#) remain)$/;
 const forms: readonly PrintedForm<Cost>[] = [
   [
     /^trashing (?<cards>(?<upTo>up to )?# (?:\{cards\}|cards?)) from hand$/,
@@ -87,6 +89,21 @@ const forms: readonly PrintedForm<Cost>[] = [
             to: "deckBottom",
           }
         : undefined;
+    },
+  ],
+  [
+    hiddenHand,
+    ({ left, rest }) => {
+      const leaveInZone = getPrintedCount(left ?? rest);
+      return leaveInZone === undefined
+        ? undefined
+        : {
+            kind: "return",
+            target: { filter: { controller: "opponent", zone: "hand" }, count: "all" },
+            to: "deckBottom",
+            leaveInZone,
+            selectionHidden: true,
+          };
     },
   ],
 ];

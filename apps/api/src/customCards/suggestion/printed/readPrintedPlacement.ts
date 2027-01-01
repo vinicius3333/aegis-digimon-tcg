@@ -1,7 +1,6 @@
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import type { Filter, Target } from "@aegis/shared/effects/ir/filters/filter";
 import type { ZoneRef } from "@aegis/shared/effects/ir/filters/zones";
-import { CardPlace } from "#api/customCards/suggestion/printed/CardPlace";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
 import { getPrintedZones } from "#api/customCards/suggestion/printed/getPrintedZones";
 import { isFieldFilter } from "#api/customCards/suggestion/printed/isFieldFilter";
@@ -17,11 +16,13 @@ import { selfTarget } from "#api/customCards/suggestion/printed/selfTarget";
 
 const cardSource = String.raw`(?:hand(?:,| )or (?:from )?under (?:(?:one|any|#) of )?your (?<tamers>\{cards\})|(?<stack>(?:this digimon's|its) digivolution cards)|(?<zone>hand or trash|trash or hand|hand|trash))`;
 const placed = new RegExp(
-  `^place (?:(?<card>this card)|(?<seat>this (?:digimon|tamer))|(?<permanent># of (?<owner>your opponent's|their|your) \\{cards\\})|(?<cards>${printedPatterns.looseCards}) from ${cardSource})(?:,| )(?<destination>.+?)(?<order> in any order)?$`,
+  `^place (?:(?<card>this card)|(?<seat>this (?:digimon|tamer))|(?<permanent>(?:up to )?# of (?<owner>your opponent's|their|your) \\{cards\\})|(?<cards>${printedPatterns.looseCards}) from ${cardSource})(?:,| )(?<destination>.+?)(?<order> in any order)?$`,
 );
 const eitherHost = /^(?<first>.+?) or (?<second>(?:under|as) .+)$/;
 const subjectHost =
   /^(?<face>face down )?(?:(?:as (?:that|(?:any|one) of those) digimon's|as the) (?<end>top|bottom) digivolution cards?(?<owned> of (?:that|(?:any|one) of those) digimon)?|under (?:that|(?:any|one|#) of those) digimon(?: as its (?<place>top|bottom) digivolution cards?)?)$/;
+const boundHost =
+  /^(?<face>face down )?as (?:its|(?:that|the played) (?:digimon|\{cards\})'s) (?<end>top|bottom) digivolution cards?$/;
 const rivalHost =
   /^(?:as (?:any|one|#) of (?:your opponent's|their) (?<hosted>\{cards\})'s bottom digivolution cards?|under (?:any|one|#) of (?:your opponent's|their) (?<covered>\{cards\})(?: as its bottom digivolution cards?)?)$/;
 
@@ -32,8 +33,7 @@ export function readPrintedPlacement({ clause, subject, cardPlace }: PrintedPart
     clause,
     read: (chosen) => {
       const printed = matchFoldedClause({ clause: chosen, pattern: placed });
-      const isUnplaced = printed?.card && (!cardPlace || cardPlace === CardPlace.HAND.value);
-      const source = printed && !isUnplaced ? readSource(printed) : undefined;
+      const source = printed && !(printed.card && !cardPlace) ? readSource(printed) : undefined;
       const host = source && readHost({ clause: printed?.destination, subject, owner: source.owner });
       const placement = source && host ? placeUnderHost({ source, host }) : undefined;
       return placement && printed?.order ? { ...placement, order: "any" } : placement;
@@ -48,7 +48,7 @@ function readSource({ card, seat, permanent, owner, cards, tamers, stack, zone }
   if (permanent) {
     const target = readPrintedTarget({ clause: permanent });
     const isRival = owner?.text !== "your";
-    return target?.count === 1
+    return typeof target?.count === "number"
       ? { target, owner: isRival ? "opponent" : "mine", isSelf: false, isPermanent: true }
       : undefined;
   }
@@ -93,6 +93,17 @@ function readHost({ clause, subject, owner }: HostParams): PrintedHost | undefin
       ? { underFilter: { ...filter, controller: "opponent" }, position: "bottom", faceDown: false }
       : undefined;
   }
+  const bound =
+    clause && subject?.count === 1 && subject.filter.boundRef
+      ? matchFoldedClause({ clause, pattern: boundHost })
+      : undefined;
+  if (bound) {
+    return {
+      underFilter: { controller: "mine", boundRef: subject?.filter.boundRef },
+      position: bound.end?.text === "top" ? "top" : "bottom",
+      faceDown: bound.face !== undefined,
+    };
+  }
   const about = clause && matchFoldedClause({ clause, pattern: subjectHost });
   if (!about) {
     return readPrintedHost(clause);
@@ -123,7 +134,8 @@ function placeUnderHost({ source, host }: PlaceParams): PlaceUnder | undefined {
   const { target, from, isSelf, isPermanent, owner } = source;
   const isOwnHost = host.underFilter.isSelfRef === true;
   const isRivalHost = host.underFilter.controller === "opponent";
-  if ((isSelf && isOwnHost) || (owner === "opponent" && !isOwnHost && !isRivalHost)) {
+  const isMany = isPermanent && target.count !== 1;
+  if ((isSelf && isOwnHost) || (isMany && !isOwnHost) || (owner === "opponent" && !isOwnHost && !isRivalHost)) {
     return undefined;
   }
   const [zone, otherZone] = from ?? [];

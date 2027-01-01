@@ -9,6 +9,7 @@ import { readPrintedTarget } from "#api/customCards/suggestion/printed/readPrint
 import { selfTarget } from "#api/customCards/suggestion/printed/selfTarget";
 
 const forms: readonly PrintedForm<Cost>[] = [
+  [/^attacking with this digimon$/, () => ({ kind: "attack" })],
   [
     /^(?:paying # (?:cost|memory)|losing # memory)$/,
     ({ all }) => {

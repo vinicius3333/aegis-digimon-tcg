@@ -17,6 +17,15 @@ export const playPlaces: readonly PrintedForm<PlayPlace>[] = [
   [/^your face-up security (?:cards|stack)$/, () => ({ zone: "security", faceUp: true })],
   [/^your security (?:cards|stack)$/, () => ({ zone: "security" })],
   [
+    new RegExp(`^under ${anyOfYours} (?<host>\\{cards\\}) on the field$`),
+    ({ host }) => {
+      const place = readHostedPlace({ host: host?.filters[0] });
+      return isTamerFilter(host?.filters[0]) || !place
+        ? undefined
+        : { ...place, hostFilter: { ...place.hostFilter, zone: ["battleArea", "breeding"] } };
+    },
+  ],
+  [
     new RegExp(`^under ${anyOfYours} (?<host>\\{cards\\})$`),
     ({ host }) => (isTamerFilter(host?.filters[0]) ? { zone: "underTamers" } : undefined),
   ],

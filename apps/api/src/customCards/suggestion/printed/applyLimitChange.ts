@@ -56,6 +56,11 @@ function changeLast({ action, change }: ActionParams): Action | undefined {
       ? { ...action, scaling: { ...change.scaling, budgetAdd: change.amount } }
       : { ...action, budget: action.budget + change.amount };
   }
+  if (action.kind === "DeleteLevelBudget" && change.attribute === "level" && !action.scaling) {
+    return change.scaling
+      ? { ...action, scaling: { ...change.scaling, budgetAdd: change.amount } }
+      : { ...action, baseBudget: action.baseBudget + change.amount };
+  }
   const source = action.kind === "SecurityManipulation" ? action.source : undefined;
   const placed = typeof source === "object" ? source.filter.dp : undefined;
   if (change.attribute === "dp" && change.scaling && placed?.op === "lte" && placed.value !== undefined) {
@@ -94,6 +99,12 @@ function reducePaidCost({ action, change: { amount, scaling, condition } }: Acti
 }
 
 function changeCount({ action, change: { amount, scaling, condition } }: ActionParams): Action | undefined {
+  if (action.kind === "SecurityManipulation") {
+    const isPlain = action.op === "trashTop" && action.amount !== undefined && !action.scaling && !action.upTo;
+    return isPlain && scaling && !condition && amount > 0
+      ? { ...action, scaling: { ...countInZone(scaling), bonus: amount } }
+      : undefined;
+  }
   const target = limitedKinds.has(action.kind) || action.kind === "PlaceUnder" ? (action as Limited).target : undefined;
   if (typeof target?.count !== "number" || target.countModifier || target.isSelf || action.scaling || amount < 0) {
     return undefined;

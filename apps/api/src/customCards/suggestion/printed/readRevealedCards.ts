@@ -20,6 +20,10 @@ export function readRevealedCards({ cards, previous }: Params): Listed[] | undef
   if (hasOr && hasComma && joiners.includes("and")) {
     return undefined;
   }
+  const [only] = items;
+  if (only?.card.text.startsWith("# of each ")) {
+    return items.length === 1 ? readEach(only.card) : undefined;
+  }
   const slots: Listed[] = [];
   for (const [position, { card }] of items.entries()) {
     const isListed = hasOr || card.text === "{cards}";
@@ -47,6 +51,18 @@ function readItems(cards: FoldedClause): { joiner: string; card: FoldedClause }[
   });
 }
 
+function readEach({ values, filters }: FoldedClause): Listed[] | undefined {
+  const names = filters.flatMap(({ nameOrTrait = [], ...others }) =>
+    Object.keys(others).length > 0 || nameOrTrait.some(({ match }) => match !== "nameExact")
+      ? [undefined]
+      : nameOrTrait.flatMap(({ tokens }) => tokens),
+  );
+  const known = names.filter((name) => name !== undefined);
+  return values[0] === 1 && known.length === names.length
+    ? known.map((name) => ({ filter: { nameOrTrait: [{ tokens: [name], match: "nameExact" }] }, count: 1 }))
+    : undefined;
+}
+
 type CardParams = {
   card: FoldedClause;
   next: FoldedClause | undefined;
@@ -62,7 +78,7 @@ function readCard({ card, next, known, isEither }: CardParams): Listed | undefin
   const orFilters = text.includes(" such") ? known?.orFilters : undefined;
   return filter && count !== undefined && (count === "all" || count > 0) && !(orFilters && (filters[0] || isEither))
     ? {
-        filter,
+        filter: text.includes(" differently colored ") ? { ...filter, differentColors: true } : filter,
         count,
         ...(orFilters && { orFilters: [...orFilters] }),
         ...(text.startsWith("up to") && { upTo: true }),
@@ -78,6 +94,9 @@ function getCardFilter({ text, values, own, next, known }: FilterParams): Filter
   }
   if (own || /cards?$/.test(text)) {
     return own ?? {};
+  }
+  if (text.endsWith(" trait")) {
+    return { nameOrTrait: [{ tokens: values.slice(1).map(String), match: "trait" }] };
   }
   const isLevel = values.length > 1;
   return next?.[isLevel ? "levels" : "colors"]

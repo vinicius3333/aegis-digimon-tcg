@@ -18,16 +18,20 @@ const auraRestrictions: ReadonlySet<string> = new Set([
 type Params = { action: Action; condition: Condition };
 
 const gatedKinds: ReadonlySet<Action["kind"]> = new Set([
+  "CannotIgnoreDigivolutionRequirements",
   "DisableSecurityEffect",
   "DisableTimingEffect",
   "DeletionMaxDpModifier",
   "GainKeyword",
   "GrantCanAttackUnsuspended",
   "GrantStatic",
+  "GrantVortexCanAttackPlayers",
   "ModifyDP",
   "ModifySecurityDP",
   "Replacement",
   "Restrict",
+  "RestrictCostReduction",
+  "RestrictMemoryGain",
   "RestrictPlay",
   "SetTurnEndMemory",
   "StackTrashLock",

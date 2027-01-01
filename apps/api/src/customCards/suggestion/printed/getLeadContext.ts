@@ -1,4 +1,5 @@
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
+import type { Target } from "@aegis/shared/effects/ir/filters/filter";
 import type { ClauseTemplate } from "#api/customCards/suggestion/ClauseTemplate";
 import type { ReadingContext } from "#api/customCards/suggestion/printed/ReadingContext";
 import { isPaidWithSelf } from "#api/customCards/suggestion/printed/isPaidWithSelf";
@@ -8,21 +9,36 @@ import { singleSubjectEvents } from "#api/customCards/suggestion/printed/singleS
 type Params = { lead: ClauseTemplate; actions: readonly Action[]; context?: ReadingContext };
 
 const attackEvents: ReadonlySet<string> = new Set(["whenAttacking", "whenOpponentAttacks"]);
+const holderEvents: ReadonlySet<string> = new Set(["onAddDigivolutionCards", "whenLinkTrashed"]);
+const triggerSubject: Target = { filter: {}, count: 1, sourceRef: "triggerSubject" };
 const leaveEvents: ReadonlySet<string> = new Set(["wouldBeDeleted", "wouldLeavePlay"]);
 
 const ownStackLead =
-  /^if (?:there are|you have|\[).* (?:under this (?:digimon|tamer)|in this digimon's digivolution cards)$/;
+  /^(?:if|while) ?(?:(?:there are|you have|\[).* (?:under this (?:digimon|tamer)|in this digimon's digivolution cards)|your opponent has no [^.,]* this digimon|this digimon's stack has .+)$/;
+const defenderLead = /^when(?:ever)? this digimon attacks (?:an|(?:#|any|one) of your) opponent's (?!digimon or )/;
 
 export function getLeadContext({ lead, actions, context }: Params): ReadingContext | undefined {
   const [watcher] = actions;
   const { cardPlace } = context ?? {};
   const source: ReadingContext = { cardPlace };
-  const isSelf = /^(?:when|whenever|if) this (?:digimon|tamer) /.test(lead.template);
+  const isSelf = /^(?:when|whenever|if) this (?:digimon|tamer)(?:'s name)? /.test(lead.template);
   if (watcher?.kind === "Replacement") {
-    return { ...source, event: watcher.event, ...(isSelf ? { subject: selfTarget } : { hasUnclearSubject: true }) };
+    const { event, sourceFilter } = watcher;
+    return isSelf || sourceFilter?.isSelfRef
+      ? { ...source, event, subject: selfTarget }
+      : { ...source, event, hasUnclearSubject: true, ...(leaveEvents.has(event) && { isOtherLeaving: true }) };
   }
   if (isSelf) {
-    return { ...context, subject: selfTarget };
+    return {
+      ...context,
+      subject: selfTarget,
+      ...(defenderLead.test(lead.template) && {
+        defender: { filter: {}, count: 1, sourceRef: "triggerDefender" as const },
+      }),
+    };
+  }
+  if (context?.isAttacker && watcher?.condition?.kind === "triggerAttackBy") {
+    return { ...context, subject: triggerSubject, hasUnclearSubject: false };
   }
   if (watcher?.kind === "CostGatedBlock" && actions.length > 1) {
     return context;
@@ -35,11 +51,15 @@ export function getLeadContext({ lead, actions, context }: Params): ReadingConte
   }
   const isAboutSelf =
     (costs.length > 0 && !context?.subject && costs.every(isPaidWithSelf)) ||
-    (watcher?.kind === "ConditionalBranch" && ownStackLead.test(lead.template)) ||
+    (watcher && watcher.kind !== "SubTrigger" && "condition" in watcher && ownStackLead.test(lead.template)) ||
     (watcher?.kind === "SubTrigger" && watcher.sourceFilter?.isSelfRef === true);
   if (isAboutSelf) {
     const { event, ...known } = context ?? {};
-    return { ...known, ...(event && !leaveEvents.has(event) && { event }), subject: selfTarget };
+    return {
+      ...known,
+      ...(event && (known.hasUnclearSubject || !leaveEvents.has(event)) && { event }),
+      subject: selfTarget,
+    };
   }
   if (watcher?.kind !== "SubTrigger") {
     return context;
@@ -47,8 +67,8 @@ export function getLeadContext({ lead, actions, context }: Params): ReadingConte
   return singleSubjectEvents.has(watcher.event)
     ? {
         ...source,
-        subject: { filter: {}, count: 1, sourceRef: "triggerSubject" },
+        subject: triggerSubject,
         isAttacker: attackEvents.has(watcher.event),
       }
-    : { ...source, hasUnclearSubject: true };
+    : { ...source, hasUnclearSubject: true, ...(holderEvents.has(watcher.event) && { group: triggerSubject }) };
 }

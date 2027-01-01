@@ -1,1 +1,1 @@
-export const revealedCard = String.raw`(?:(?:(?:up to )?#|all(?: of the)?)(?: such)? (?:\{cards\}|cards?)|# (?:level #|red|blue|yellow|green|black|purple|white)(?= and # \{cards\}))`;
+export const revealedCard = String.raw`(?:(?:(?:up to )?#|all(?: of the)?)(?: such| differently colored)? (?:\{cards\}|cards?)|# of each \{cards\}(?:(?:,and | and |,)\{cards\})*|# (?:level #|red|blue|yellow|green|black|purple|white)(?= and # \{cards\})|# \[\*\] trait(?= or # \{cards\}))`;

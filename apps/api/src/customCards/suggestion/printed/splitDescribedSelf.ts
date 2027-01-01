@@ -10,7 +10,9 @@ const change = "(?<change>(?:may|gets?|gains?|can't|can|isn't|is|doesn't) .+)";
 const described = new RegExp(`^this digimon (?:with(?<lacking>out)?|(?=linked )) ?(?<look>.+?) ${change}$`);
 const held = /^(?:(?<linked>linked with (?:an? )?)|an? )(?<cards>\{cards\})(?<under> in its digivolution cards)?$/;
 const traited = new RegExp(`^this (?<names>${printedPatterns.names}) trait \\{cards\\} ${change}$`);
-const stated = new RegExp(`^this (?:(?<state>suspended|unsuspended) )?(?<cards>\\{cards\\}) ${change}$`);
+const stated = new RegExp(
+  `^this (?:(?<state>suspended|unsuspended) |(?<listed>${printedPatterns.names}), ?)?(?<cards>\\{cards\\}) ${change}$`,
+);
 
 export function splitDescribedSelf(clause: FoldedClause): { condition: Condition; rest: FoldedClause } | undefined {
   const printed = [described, traited, stated]
@@ -24,7 +26,7 @@ export function splitDescribedSelf(clause: FoldedClause): { condition: Condition
 
 type Groups = Record<string, FoldedClause | undefined>;
 
-function readDescription({ look, lacking, names, state, cards }: Groups): Condition | undefined {
+function readDescription({ look, lacking, names, state, listed, cards }: Groups): Condition | undefined {
   if (look) {
     const condition =
       readSelfLook(look) ??
@@ -39,7 +41,13 @@ function readDescription({ look, lacking, names, state, cards }: Groups): Condit
   if (kind?.join() !== "Digimon" || Object.keys(others).length > 0 || (!state && !nameOrTrait)) {
     return undefined;
   }
-  const looks = (nameOrTrait ?? []).map(getSelfLook);
+  const [first, ...rest] = nameOrTrait ?? [];
+  if (listed && (first?.match !== "trait" || rest.length > 0)) {
+    return undefined;
+  }
+  const references =
+    listed && first ? [{ ...first, tokens: [...listed.values.map(String), ...first.tokens] }] : nameOrTrait;
+  const looks = (references ?? []).map(getSelfLook);
   const named: Condition[] = looks.length > 1 ? [{ kind: "anyOf", conditions: looks }] : looks;
   const conditions: Condition[] = [
     ...(state ? [{ kind: state.text === "suspended" ? "selfIsSuspended" : "selfUnsuspended" } as const] : []),

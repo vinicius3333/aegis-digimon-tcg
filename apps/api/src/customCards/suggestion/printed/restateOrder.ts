@@ -1,10 +1,10 @@
 import { clauseStart } from "#api/customCards/suggestion/printed/clauseStart";
 
 const verbs = [
-  "activate|add|attack|delete|digivolve|draw|gain|hatch|link|move|place|play|return|reveal|search|suspend|trash|unsuspend",
+  "activate|add|attack|delete|digivolve|draw|end|gain|hatch|link|make|move|place|play|return|reveal|search|suspend|trash|unsuspend",
   "use|<[a-z][^<>]{0,40}>",
 ].join("|");
-const paying = "deleting|paying|placing|returning|revealing|suspending|trashing|unsuspending";
+const paying = "adding|deleting|losing|paying|placing|returning|revealing|suspending|trashing|unsuspending";
 const words = "[^.,:・]{1,160}";
 const costLast = new RegExp(
   `${clauseStart}(you (?:may|can) )?((?:${verbs}) ${words}?) by ((?:${paying}) ${words})(?=\\.|$)`,

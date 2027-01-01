@@ -4,6 +4,8 @@ import { budgetMoveForms } from "#api/customCards/suggestion/printed/budgetMoveF
 import { getPrintedCount } from "#api/customCards/suggestion/printed/getPrintedCount";
 import { getPrintedOwner } from "#api/customCards/suggestion/printed/getPrintedOwner";
 import { isFieldFilter } from "#api/customCards/suggestion/printed/isFieldFilter";
+import { hostedTrashForms } from "#api/customCards/suggestion/printed/hostedTrashForms";
+import { hiddenZoneForms } from "#api/customCards/suggestion/printed/hiddenZoneForms";
 import { jointDeleteForms } from "#api/customCards/suggestion/printed/jointDeleteForms";
 import { looseReturnForms } from "#api/customCards/suggestion/printed/looseReturnForms";
 import { looseTrashForms } from "#api/customCards/suggestion/printed/looseTrashForms";
@@ -16,14 +18,19 @@ const rivals = String.raw`(?:your opponent's|their) (?<cards>\{cards\})`;
 
 const forms: readonly PrintedForm<Action>[] = [
   [
-    new RegExp(`^delete up to (?<limit>#) (?:(?<power>dp)|play costs?(?:'s?)?) (?:in )?total worth of ${rivals}$`),
-    ({ limit, power, cards }) => {
+    new RegExp(
+      `^delete up to (?<limit>#) (?:(?<power>dp)(?:'s)?|(?<level>levels?'?s?)|play costs?(?:'s?)?) (?:in )?total worth of ${rivals}$`,
+    ),
+    ({ limit, power, level, cards }) => {
       const budget = getPrintedCount(limit);
       const [filter] = cards?.filters ?? [];
       if (budget === undefined || !filter || !isFieldFilter(filter)) {
         return undefined;
       }
       const chosen = { ...filter, controller: "opponent" as const };
+      if (level) {
+        return { kind: "DeleteLevelBudget", filter: { ...chosen, hasLevel: true }, baseBudget: budget, upTo: true };
+      }
       return power
         ? { kind: "Delete", target: { filter: chosen, count: "all", totalDpCap: budget } }
         : { kind: "DeleteBudget", minimum: 1, filter: chosen, budget, upTo: true };
@@ -74,6 +81,8 @@ const forms: readonly PrintedForm<Action>[] = [
   ...zoneMoveForms,
   ...looseReturnForms,
   ...looseTrashForms,
+  ...hostedTrashForms,
+  ...hiddenZoneForms,
 ];
 
 export function readPrintedRemoval(clause: FoldedClause): Action | undefined {
