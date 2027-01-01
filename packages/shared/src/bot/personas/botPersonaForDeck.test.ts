@@ -104,6 +104,7 @@ describe("bot identities", () => {
       "manualInspectionJson",
       "equippedRankedTier",
       "avatarUrl",
+      "reconnectGraceSeconds",
     ]);
   });
 });
