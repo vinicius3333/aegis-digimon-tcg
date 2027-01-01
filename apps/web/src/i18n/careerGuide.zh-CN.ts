@@ -14,7 +14,7 @@ export const careerGuideZhCN: Record<keyof typeof careerGuideEn, string> = {
   "career.guide.career":
     "我们从一副卡组出发，每击败一名新对手，就能获得卡牌来组建更多卡组。一起去挑战全部 {rivals} 名对手吧！",
   "career.guide.journey":
-    "首次击败首领时，你可以任选同一系列的 {boosters} 包补充包。完成地区后会开放下一片区域，商店也会上架更新的补充包。",
+    "首次击败首领时，你可以任选同一系列的 {boosters} 包补充包。这也会开放下一片区域，商店会上架更新的补充包。每个地区可以留一名对手以后再打。",
   "career.guide.rivals": "击败对手后，就能在旅程里直接体验他们的卡组。旅程越往后，奖励越丰厚。",
   "career.guide.arena": "每场与其他玩家对战前，先选一个强化再调整卡组。奖励会随着你的旅程不断增加，就算输了也有收获。",
   "career.guide.boosters": "用 Bits 换取补充包，让你的收藏越来越丰富。它们会优先开出你还没有的卡牌。",

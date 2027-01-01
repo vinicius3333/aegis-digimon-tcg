@@ -14,7 +14,7 @@ export const careerGuideIt: Record<keyof typeof careerGuideEn, string> = {
   "career.guide.career":
     "Partiamo con un mazzo, e ogni nuovo rivale battuto ci dà carte per crearne altri. Sfidiamo insieme tutti i {rivals} rivali!",
   "career.guide.journey":
-    "La prima vittoria contro un boss ti fa scegliere {boosters} buste della collezione che preferisci. Completare una regione apre la successiva e porta buste più recenti in negozio.",
+    "La prima vittoria contro un boss ti fa scegliere {boosters} buste della collezione che preferisci. Inoltre apre la regione successiva e porta buste più recenti in negozio. Puoi lasciare un rivale per regione per dopo.",
   "career.guide.rivals":
     "Una volta battuto un rivale, puoi giocare il suo mazzo nel Viaggio. Più avanzi nel Viaggio, più ricchi sono i premi.",
   "career.guide.arena":

@@ -14,7 +14,7 @@ export const careerGuideDe: Record<keyof typeof careerGuideEn, string> = {
   "career.guide.career":
     "Wir starten mit einem Deck, und jeder neue Rivale, den wir besiegen, bringt Karten für weitere. Stellen wir uns gemeinsam allen {rivals} Rivalen!",
   "career.guide.journey":
-    "Ihr erster Sieg gegen einen Boss lässt Sie {boosters} Booster einer Kollektion wählen. Jede abgeschlossene Region öffnet die nächste und bringt neuere Booster in den Laden.",
+    "Ihr erster Sieg gegen einen Boss lässt Sie {boosters} Booster einer Kollektion wählen. Das öffnet auch die nächste Region und bringt neuere Booster in den Laden. Einen Rivalen pro Region dürfen Sie für später lassen.",
   "career.guide.rivals":
     "Sobald wir einen Rivalen besiegen, können Sie sein Deck auf der Reise spielen. Je weiter auf der Reise, desto größer die Preise.",
   "career.guide.arena":

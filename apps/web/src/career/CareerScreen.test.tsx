@@ -282,7 +282,7 @@ describe("the journey without a 3D scene", () => {
     const panel = within(await screen.findByRole("region", { name: "Regions" }));
     fireEvent.click(panel.getByRole("button", { name: careerRegions[1]!.name }));
     const title = panel.getByRole("button", { name: new RegExp(`^${careerRegions[1]!.name}`) });
-    expect(panel.getByText(/^Clear Native Forest first/)).toBeTruthy();
+    expect(panel.getByText(/^Beat the Native Forest boss first/)).toBeTruthy();
     expect(panel.queryByRole("button", { name: /^Fight/ })).toBeNull();
     fireEvent.click(title);
     const sheet = within(screen.getByRole("dialog", { name: "Regions" }));
@@ -313,7 +313,7 @@ describe("the journey without a 3D scene", () => {
     renderCareer({ route: { section: CareerSection.JOURNEY.value } });
     const panel = within(await screen.findByRole("region", { name: "Regions" }));
     fireEvent.click(panel.getByRole("button", { name: careerRegions[1]!.name }));
-    fireEvent.click(panel.getByRole("button", { name: /^Clear Native Forest first/ }));
+    fireEvent.click(panel.getByRole("button", { name: /^Beat the Native Forest boss first/ }));
     expect(panel.getByRole("button", { name: "Fight Palmon" })).toBeTruthy();
   });
 });
@@ -388,7 +388,7 @@ describe("fight prep", () => {
       route: { section: CareerSection.FIGHT.value, id: careerRegions[1]!.foes[0]!.id },
       saved: ready,
     });
-    expect(await screen.findByText(/^Clear Native Forest first/)).toBeTruthy();
+    expect(await screen.findByText(/^Beat the Native Forest boss first/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Start fight" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Go to Journey" }));
     expect(onNavigate).toHaveBeenCalledExactlyOnceWith({ section: CareerSection.JOURNEY.value });

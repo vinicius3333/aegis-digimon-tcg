@@ -7,6 +7,7 @@ import { getCareerOpenProducts } from "@aegis/shared/career/getCareerOpenProduct
 import { isCareerProductReady } from "@aegis/shared/career/isCareerProductReady";
 import { isCareerRegionOpen } from "@aegis/shared/career/isCareerRegionOpen";
 import { findNextCareerFoe } from "@/career/findNextCareerFoe";
+import { findNextRegionFoe } from "@/career/findNextRegionFoe";
 
 type Params = { victories: readonly string[]; asOf?: string; showStarters?: boolean };
 
@@ -36,9 +37,7 @@ export function findNextCareerUnlock({ victories, asOf, showStarters }: Params):
       if (starters?.length === 0) {
         continue;
       }
-      const ownFoe = isCareerRegionOpen({ region, victories })
-        ? region.foes.find((foe) => !victories.includes(foe.id))
-        : undefined;
+      const ownFoe = isCareerRegionOpen({ region, victories }) ? findNextRegionFoe({ region, victories }) : undefined;
       return { region, productIds, starters, foeId: ownFoe?.id ?? findNextCareerFoe({ victories })?.foe.id };
     }
   }

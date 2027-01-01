@@ -76,9 +76,9 @@ describe("the picture on the result page", () => {
       .style.getPropertyValue("--career-still");
 
   it.each([
-    ["greymon", "native-forest", "result", "Greymon moved in"],
+    ["greymon", "native-forest", "result", "Region cleared! Native Forest"],
     ["kunemon", "native-forest", "native-forest", "Kunemon moved in"],
-    ["machinedramon", "mount-infinity", "mount-infinity", "Machinedramon moved in"],
+    ["machinedramon", "mount-infinity", "mount-infinity", "Region cleared! Mount Infinity"],
   ])("keeps %s on the stage of the fight, then shows the place the rival moved into", (foeId, region, place, title) => {
     renderResult({ foeId, won: true, firstWin: true, bits: 50 });
     expect(readStill("You won!")).toContain(`/career-trail/regions/${region}`);
@@ -148,7 +148,7 @@ describe("the unlocks after a win", () => {
     expect(within(screen.getByRole("region", { name: "You won!" })).getByText("500 Bits")).toBeTruthy();
     expect(screen.queryByText("Greymon moved in")).toBeNull();
     showUnlocks();
-    const card = within(screen.getByRole("region", { name: "Greymon moved in" }));
+    const card = within(screen.getByRole("region", { name: "Region cleared! Native Forest" }));
     expect(card.getByText("Rivals in this region and later ones now pay 50 more Bits and 100 more Data.")).toBeTruthy();
     const unlocks = card.getAllByRole("listitem");
     expect(unlocks.length).toBeGreaterThan(1);
@@ -172,15 +172,30 @@ describe("the unlocks after a win", () => {
     expect(card.queryByText(/Rivals in this region and later ones now pay/)).toBeNull();
   });
 
-  it("celebrates the region when its last rival falls", () => {
+  it("celebrates the region when its boss falls, even with one rival left behind", () => {
     const { name, foes } = careerAreas[0]!;
     renderResult(
       { foeId: foes.at(-1)!.id, won: true, firstWin: true },
-      foes.map(({ id }) => id),
+      foes.slice(1).map(({ id }) => id),
     );
     showUnlocks();
     const card = within(screen.getByRole("region", { name: `Region cleared! ${name}` }));
     expect(card.getByText(`${foes.at(-1)!.name} moved in`)).toBeTruthy();
+  });
+
+  it("announces the Laboratory once, with its keeper or with the boss that came first", () => {
+    const earlier = ["agumon", "palmon", "greymon", "meramon", "tyrannomon"];
+    const readNews = (foeId: string, victories: string[]) => {
+      renderResult({ foeId, won: true, firstWin: true }, victories);
+      showUnlocks();
+      const isAnnounced = screen.queryByText("Laboratory") !== null;
+      cleanup();
+      return isAnnounced;
+    };
+    expect(readNews("meteormon", [...earlier, "meteormon"])).toBe(true);
+    expect(readNews("drimogemon", [...earlier, "meteormon", "drimogemon"])).toBe(false);
+    expect(readNews("drimogemon", [...earlier, "drimogemon"])).toBe(true);
+    expect(readNews("meteormon", [...earlier, "drimogemon", "meteormon"])).toBe(false);
   });
 
   it("lets the player pick the deck of the beaten rival for the next battle", () => {

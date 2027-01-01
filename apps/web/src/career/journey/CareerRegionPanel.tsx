@@ -47,6 +47,7 @@ export function CareerRegionPanel({
   const lockText = getCareerFightLockText({
     access: getCareerFoeAccess({ foeId: foe.id, victories }),
     region: stage,
+    victories,
     t,
   });
 

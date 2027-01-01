@@ -12,7 +12,7 @@ export const careerGuideEn = {
   "career.guide.career":
     "We start with one deck, and every new rival we beat earns cards to build your own. Let's take on all {rivals} rivals together!",
   "career.guide.journey":
-    "Beat a boss for the first time to pick {boosters} boosters from a collection of your choice. Clearing a region opens the next one and brings newer boosters to the shop.",
+    "Beat a boss for the first time to pick {boosters} boosters from a collection of your choice. That also opens the next region and brings newer boosters to the shop. You may leave one rival per region for later.",
   "career.guide.rivals":
     "Once we beat a rival, you can play their deck in the Journey. The further along the Journey, the bigger the prizes.",
   "career.guide.arena":

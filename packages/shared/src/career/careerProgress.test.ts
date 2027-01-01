@@ -3,9 +3,12 @@ import { careerAreas } from "#shared/career/careerAreas";
 import { canPlayCareerFoe } from "#shared/career/canPlayCareerFoe";
 import { careerBackDimension } from "#shared/career/careerBackDimension";
 import { careerRegions } from "#shared/career/careerRegions";
+import { CareerService } from "#shared/career/CareerService";
 import { careerStartingProducts } from "#shared/career/careerStartingProducts";
+import { countRivalsBeforeBoss } from "#shared/career/countRivalsBeforeBoss";
 import { getCareerFoeAccess } from "#shared/career/getCareerFoeAccess";
 import { getCareerOpenProducts } from "#shared/career/getCareerOpenProducts";
+import { isCareerServiceOpen } from "#shared/career/isCareerServiceOpen";
 import { findBoosterProduct } from "#shared/packOpening/findBoosterProduct";
 import { findPerk } from "#shared/roguelike/findPerk";
 import { PerkKind } from "#shared/roguelike/PerkKind";
@@ -42,11 +45,15 @@ describe("career journey", () => {
     }
   });
 
-  it("opens the boss after the other foes and the next region after the boss", () => {
+  it("opens the boss with one rival left and the next region after the boss", () => {
     expect(getCareerFoeAccess({ foeId: "agumon", victories: [] })).toBe("open");
     expect(getCareerFoeAccess({ foeId: "greymon", victories: ["agumon"] })).toBe("boss-locked");
+    expect(getCareerFoeAccess({ foeId: "greymon", victories: ["agumon", "kunemon"] })).toBe("open");
     expect(getCareerFoeAccess({ foeId: "greymon", victories: ["agumon", "palmon", "kunemon"] })).toBe("open");
-    expect(getCareerFoeAccess({ foeId: "drimogemon", victories: ["agumon"] })).toBe("region-locked");
+    expect(getCareerFoeAccess({ foeId: "drimogemon", victories: ["agumon", "palmon", "kunemon"] })).toBe(
+      "region-locked",
+    );
+    expect(getCareerFoeAccess({ foeId: "drimogemon", victories: ["agumon", "kunemon", "greymon"] })).toBe("open");
     expect(getCareerFoeAccess({ foeId: "drimogemon", victories: forestFoes })).toBe("open");
     expect(getCareerFoeAccess({ foeId: "unknown", victories: forestFoes })).toBe("region-locked");
   });
@@ -64,9 +71,28 @@ describe("career journey", () => {
     expect(canPlayCareerFoe(getCareerFoeAccess({ foeId: "drimogemon", victories: [] }))).toBe(false);
   });
 
-  it("adds the region sets to the shop only after the whole region is complete", () => {
-    expect(getCareerOpenProducts({ victories: ["agumon"] })).toEqual(careerStartingProducts);
-    expect(getCareerOpenProducts({ victories: forestFoes })).toEqual([...careerStartingProducts, "BT6", "EX1"]);
+  it("counts the rivals still to beat before each boss", () => {
+    expect(countRivalsBeforeBoss({ region: forest, victories: [] })).toBe(2);
+    expect(countRivalsBeforeBoss({ region: forest, victories: ["palmon"] })).toBe(1);
+    expect(countRivalsBeforeBoss({ region: forest, victories: forestFoes })).toBe(0);
+    expect(countRivalsBeforeBoss({ region: careerBackDimension[0]!, victories: [] })).toBe(0);
+  });
+
+  it("adds the region sets to the shop once its boss is beaten", () => {
+    expect(getCareerOpenProducts({ victories: ["agumon", "palmon", "kunemon"] })).toEqual(careerStartingProducts);
+    expect(getCareerOpenProducts({ victories: ["agumon", "palmon", "greymon"] })).toEqual([
+      ...careerStartingProducts,
+      "BT6",
+      "EX1",
+    ]);
+  });
+
+  it("opens a service with its keeper or, when the keeper was skipped, with the region boss", () => {
+    const service = CareerService.LAB.value;
+    const arrived = [...forestFoes, "meramon", "tyrannomon"];
+    expect(isCareerServiceOpen({ service, victories: arrived })).toBe(false);
+    expect(isCareerServiceOpen({ service, victories: [...arrived, "drimogemon"] })).toBe(true);
+    expect(isCareerServiceOpen({ service, victories: [...arrived, "meteormon"] })).toBe(true);
   });
 
   it("opens one boss of the Back Dimension at a time, each with sets the next fight allows", () => {

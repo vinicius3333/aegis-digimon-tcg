@@ -14,7 +14,7 @@ export const careerGuideKo: Record<keyof typeof careerGuideEn, string> = {
   "career.guide.career":
     "덱 하나로 시작해, 새로운 라이벌을 이길 때마다 카드를 얻어 덱을 더 만들 수 있어요. 라이벌 {rivals}명을 함께 이겨 봐요!",
   "career.guide.journey":
-    "보스를 처음 이기면 원하는 컬렉션의 부스터 {boosters}개를 고를 수 있어요. 지역을 완료하면 다음 지역이 열리고 상점에 새 부스터도 들어와요.",
+    "보스를 처음 이기면 원하는 컬렉션의 부스터 {boosters}개를 고를 수 있어요. 다음 지역도 열리고 상점에 새 부스터가 들어와요. 지역마다 라이벌 한 명은 나중으로 미뤄도 돼요.",
   "career.guide.rivals": "이긴 라이벌의 덱은 여정에서 직접 써 볼 수 있어요. 여정에서 멀리 갈수록 보상도 더 커져요.",
   "career.guide.arena":
     "다른 플레이어와 겨루기 전에 특전을 하나 고르고 덱을 준비하세요. 보상은 여정에 따라 커지고, 져도 받을 수 있어요.",

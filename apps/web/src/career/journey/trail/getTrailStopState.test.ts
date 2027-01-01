@@ -23,10 +23,11 @@ describe("getTrailStopState", () => {
     );
   });
 
-  it("locks the boss until the other rivals of the region fall", () => {
-    expect(getTrailStopState({ foeId: "greymon", victories, currentFoeId: "kunemon" })).toBe(
+  it("locks the boss until only one other rival of the region is left", () => {
+    expect(getTrailStopState({ foeId: "greymon", victories: ["agumon"], currentFoeId: "palmon" })).toBe(
       TrailStopState.LOCKED.value,
     );
+    expect(getTrailStopState({ foeId: "greymon", victories, currentFoeId: "kunemon" })).toBe(TrailStopState.OPEN.value);
   });
 
   it("locks a rival in a closed region", () => {

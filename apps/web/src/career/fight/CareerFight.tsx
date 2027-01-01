@@ -76,7 +76,12 @@ export function CareerFight({ region, foe, profile, daily, onNavigate, onFight }
   const ownDeck = collection.decks.find(({ id }) => id === deck?.id);
   const isBeaten = victories.includes(foe.id);
   const prizeProducts = getCareerPrizeProducts({ victories });
-  const lockText = getCareerFightLockText({ access: getCareerFoeAccess({ foeId: foe.id, victories }), region, t });
+  const lockText = getCareerFightLockText({
+    access: getCareerFoeAccess({ foeId: foe.id, victories }),
+    region,
+    victories,
+    t,
+  });
   const canFight = lockText === undefined;
   const rivalColor = getCareerFoeColor({ foe });
   const rule = getCareerRuleText({ foe, t });

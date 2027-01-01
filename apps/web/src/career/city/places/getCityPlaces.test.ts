@@ -48,7 +48,7 @@ describe("getCityPlaces", () => {
     const places = getPlaces(["agumon", "palmon", "kunemon", "greymon", "drimogemon", "meramon"]);
     expect(places[CityLotId.DRILL_TUNNEL.value]).toMatchObject({
       name: "Meramon",
-      nextName: "Tyrannomon",
+      nextName: "Meteormon",
       isComplete: false,
     });
     expect(places[CityLotId.DRILL_TUNNEL.value]?.route).toBeUndefined();

@@ -1,4 +1,5 @@
 import { CareerFoeAccess } from "#shared/career/CareerFoeAccess";
+import { countRivalsBeforeBoss } from "#shared/career/countRivalsBeforeBoss";
 import { findCareerFoe } from "#shared/career/findCareerFoe";
 import { isCareerRegionOpen } from "#shared/career/isCareerRegionOpen";
 
@@ -12,8 +13,7 @@ export function getCareerFoeAccess({ foeId, victories }: Params): CareerFoeAcces
   if (victories.includes(foeId)) {
     return CareerFoeAccess.REMATCH.value;
   }
-  const rivals = found.region.foes.filter((foe) => foe.id !== foeId);
-  if (found.foe.boss && rivals.some((foe) => !victories.includes(foe.id))) {
+  if (found.foe.boss && countRivalsBeforeBoss({ region: found.region, victories }) > 0) {
     return CareerFoeAccess.BOSS_LOCKED.value;
   }
   return CareerFoeAccess.OPEN.value;

@@ -12,9 +12,9 @@ import { useTranslation } from "@/i18n/useTranslation";
 
 const service = CareerService.LAB;
 
-type Props = { image: string; onNavigate: (route: CareerRoute) => void };
+type Props = { image: string; victories: readonly string[]; onNavigate: (route: CareerRoute) => void };
 
-export function CareerLockedScene({ image, onNavigate }: Props) {
+export function CareerLockedScene({ image, victories, onNavigate }: Props) {
   const { t, locale } = useTranslation();
   const keeper = findCareerFoe(service.foeId);
   if (!keeper) {
@@ -31,7 +31,7 @@ export function CareerLockedScene({ image, onNavigate }: Props) {
         </p>
         <CareerNewsTiles
           news={[
-            ...listCareerNews({ foe, region, locale, t }),
+            ...listCareerNews({ foe, region, victories, locale, t }),
             { icon: "decks", label: t("career.deck.of", { name: foe.name }) },
           ]}
         />

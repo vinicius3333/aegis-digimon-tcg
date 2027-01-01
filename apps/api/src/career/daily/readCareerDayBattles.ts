@@ -3,6 +3,7 @@ import type { CareerMatchReward } from "@aegis/shared/career/CareerMatchReward";
 import { CareerMatchOutcome } from "@aegis/shared/career/CareerMatchOutcome";
 import { CareerService } from "@aegis/shared/career/CareerService";
 import { getCareerDay } from "@aegis/shared/career/getCareerDay";
+import { isCareerServiceOpen } from "@aegis/shared/career/isCareerServiceOpen";
 import type { CareerVictoryRecord } from "#api/career/careerRecords";
 import type { CareerDayBattle } from "#api/career/daily/CareerDayBattle";
 import type { Queryable } from "#api/db/migrator";
@@ -14,7 +15,12 @@ type JourneyRow = { goal_met: boolean; reward: CareerBattleReward; played_at: st
 type PlayerRow = { opponent_id: string | null; reward: CareerMatchReward; played_at: string };
 
 export async function readCareerDayBattles({ db, accountId, victories, now }: Params): Promise<CareerDayBattle[]> {
-  const opened = victories.find(({ foeId }) => foeId === CareerService.MISSIONS.foeId)?.firstAt;
+  const opened = victories.find((_, index) =>
+    isCareerServiceOpen({
+      service: CareerService.MISSIONS.value,
+      victories: victories.slice(0, index + 1).map(({ foeId }) => foeId),
+    }),
+  )?.firstAt;
   if (opened === undefined) {
     return [];
   }

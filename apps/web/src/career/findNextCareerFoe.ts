@@ -1,7 +1,9 @@
 import type { CareerFoe, CareerRegion } from "@aegis/shared/career/CareerRegion";
 import { careerAreas } from "@aegis/shared/career/careerAreas";
+import { isCareerRegionCleared } from "@aegis/shared/career/isCareerRegionCleared";
 import { isCareerRegionComplete } from "@aegis/shared/career/isCareerRegionComplete";
 import { isCareerRegionOpen } from "@aegis/shared/career/isCareerRegionOpen";
+import { findNextRegionFoe } from "@/career/findNextRegionFoe";
 
 type Params = { victories: readonly string[] };
 
@@ -11,8 +13,8 @@ export function findNextCareerFoe({ victories }: Params): NextCareerFoe | undefi
   const regions = careerAreas.filter(
     (region) => isCareerRegionOpen({ region, victories }) && !isCareerRegionComplete({ region, victories }),
   );
-  const region = regions.find((entry) => !entry.optional) ?? regions[0];
-  const index = region?.foes.findIndex((foe) => !victories.includes(foe.id)) ?? -1;
-  const foe = region?.foes[index];
-  return region && foe ? { region, foe, number: index + 1 } : undefined;
+  const uncleared = regions.filter((region) => !isCareerRegionCleared({ region, victories }));
+  const region = uncleared.find((entry) => !entry.optional) ?? uncleared[0] ?? regions[0];
+  const foe = region && findNextRegionFoe({ region, victories });
+  return region && foe ? { region, foe, number: region.foes.indexOf(foe) + 1 } : undefined;
 }

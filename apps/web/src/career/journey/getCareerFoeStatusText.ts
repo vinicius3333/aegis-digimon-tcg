@@ -1,5 +1,6 @@
 import type { CareerFoe } from "@aegis/shared/career/CareerRegion";
 import { careerRegions } from "@aegis/shared/career/careerRegions";
+import { countRivalsBeforeBoss } from "@aegis/shared/career/countRivalsBeforeBoss";
 import { findCareerFoe } from "@aegis/shared/career/findCareerFoe";
 import { isCareerRegionOpen } from "@aegis/shared/career/isCareerRegionOpen";
 import { getCareerRivalLockText } from "@/career/getCareerRivalLockText";
@@ -23,7 +24,7 @@ export function getCareerFoeStatusText({ foe, state, victories, goals, t }: Para
   }
   const region = findCareerFoe(foe.id)?.region;
   if (region && isCareerRegionOpen({ region, victories })) {
-    return t("career.fight.bossLocked", { region: region.name });
+    return t("career.fight.bossLocked", { count: countRivalsBeforeBoss({ region, victories }) });
   }
   const required = careerRegions.find((entry) => entry.id === region?.requires);
   return getCareerRivalLockText({ region, t }) ?? t("career.region.locked", { region: required?.name ?? "" });

@@ -3,7 +3,7 @@ import { careerAreas } from "#shared/career/careerAreas";
 import { careerStartingProducts } from "#shared/career/careerStartingProducts";
 import { findBoosterProduct } from "#shared/packOpening/findBoosterProduct";
 import type { BoosterProduct } from "#shared/packOpening/BoosterProduct";
-import { isCareerRegionComplete } from "#shared/career/isCareerRegionComplete";
+import { isCareerRegionCleared } from "#shared/career/isCareerRegionCleared";
 
 type Params = { victories: readonly string[]; asOf?: string };
 
@@ -15,7 +15,7 @@ export function getCareerReleasedProducts({
     .filter((region) =>
       region.requiresCompleteJourney
         ? getCareerJourneyProgress({ victories }).isComplete
-        : isCareerRegionComplete({ region, victories }),
+        : isCareerRegionCleared({ region, victories }),
     )
     .flatMap((region) => region.opens);
   return [...careerStartingProducts, ...unlocked]
