@@ -2,7 +2,7 @@ import type { careerGuideEn } from "@/i18n/careerGuide.en";
 
 export const careerGuideKo: Record<keyof typeof careerGuideEn, string> = {
   "career.guide.title": "가이드",
-  "career.guide.skip": "가이드 건너뛰기",
+  "career.guide.understood": "알겠어",
   "career.guide.next": "다음",
   "career.guide.previous": "이전",
   "career.guide.start": "플레이 시작",

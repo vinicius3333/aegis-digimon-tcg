@@ -2,7 +2,7 @@ import type { careerGuideEn } from "@/i18n/careerGuide.en";
 
 export const careerGuideZhCN: Record<keyof typeof careerGuideEn, string> = {
   "career.guide.title": "指南",
-  "career.guide.skip": "跳过指南",
+  "career.guide.understood": "知道了",
   "career.guide.next": "下一页",
   "career.guide.previous": "上一页",
   "career.guide.start": "开始游戏",

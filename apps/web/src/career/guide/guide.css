@@ -58,30 +58,6 @@
   font: 700 14px / 1.15 var(--ds-font-body);
 }
 
-.career-window.career-guide__skip {
-  min-width: 0;
-  min-height: 48px;
-  padding: 4px 16px;
-  font: 700 15px / 1.15 var(--ds-font-body);
-  border-radius: var(--hud-radius-small);
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .career-window.career-guide__skip:hover {
-    background: var(--hud-hover);
-  }
-}
-
-.career-guide__skip:focus-visible {
-  outline: 3px solid var(--hud-accent);
-  outline-offset: 2px;
-}
-
-.career-guide__skip:active {
-  box-shadow: var(--hud-pressed);
-}
-
 .career-guide .career-scene__body {
   overflow: hidden;
   grid-template-rows: minmax(0, 1fr) auto;
@@ -104,11 +80,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
 }
 
-[data-mode="tour"] .career-talk__commands {
-  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
-}
-
-[data-mode="arena-intro"] .career-talk__commands {
+[data-intro] .career-talk__commands {
   grid-template-columns: minmax(0, 1fr);
 }
 

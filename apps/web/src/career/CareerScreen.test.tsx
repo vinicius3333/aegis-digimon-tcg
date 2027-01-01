@@ -5,7 +5,7 @@ import { careerRegions } from "@aegis/shared/career/careerRegions";
 import { CareerStarter } from "@aegis/shared/career/CareerStarter";
 import type { CareerTrades } from "@aegis/shared/career/trades/CareerTradeContracts";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CareerRoute } from "@/career/CareerRoute";
 import { CareerScreen } from "@/career/CareerScreen";
 import { CareerSection } from "@/career/CareerSection";
@@ -93,6 +93,12 @@ function renderCareer({ route, signedIn = true, saved = state, onAccountRetry }:
   );
   return { onExit, onNavigate, onSignIn, onFight, onFriendGame, onArena };
 }
+
+beforeEach(() => {
+  for (const { value: topic } of Object.values(CareerGuideTopic)) {
+    careerGuidePreference.markShown(topic);
+  }
+});
 
 afterEach(() => {
   cleanup();

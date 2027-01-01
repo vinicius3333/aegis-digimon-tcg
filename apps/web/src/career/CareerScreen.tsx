@@ -21,9 +21,8 @@ import { findNextCareerFoe } from "@/career/findNextCareerFoe";
 import type { CareerFriendGame } from "@/career/friends/CareerFriendGame";
 import { CareerFriends } from "@/career/friends/CareerFriends";
 import { CareerGuide } from "@/career/guide/CareerGuide";
-import { CareerGuideMode } from "@/career/guide/CareerGuideMode";
 import { careerGuidePreference } from "@/career/guide/careerGuidePreference";
-import { CareerGuideTopic } from "@/career/guide/CareerGuideTopic";
+import type { CareerGuideTopic } from "@/career/guide/CareerGuideTopic";
 import { findDueCareerGuide } from "@/career/guide/findDueCareerGuide";
 import { getCareerGuideRoute } from "@/career/guide/getCareerGuideRoute";
 import { CareerHome } from "@/career/home/CareerHome";
@@ -61,7 +60,7 @@ import "@/career/career.css";
 
 type StarterOpening = { starter: CareerShopStarter; isReplay?: boolean };
 
-type OpenGuide = { mode: CareerGuideMode; section: CareerSection };
+type OpenGuide = { intro?: CareerGuideTopic; section: CareerSection };
 
 type NavigationParams = { next: CareerRoute; nextOpening?: CareerOpening; nextStarter?: StarterOpening };
 
@@ -115,13 +114,13 @@ export function CareerScreen({
   }, [section, id, isStarted]);
 
   useEffect(() => {
-    const mode =
+    const intro =
       savedProfile && !starterOpening
         ? findDueCareerGuide({ route: { section, id }, profile: savedProfile })
         : undefined;
-    if (mode) {
-      careerGuidePreference.markShown(mode);
-      setGuide({ mode, section });
+    if (intro) {
+      careerGuidePreference.markShown(intro);
+      setGuide({ intro, section });
     }
   }, [section, id, savedProfile, starterOpening]);
 
@@ -157,14 +156,12 @@ export function CareerScreen({
   }
 
   function openGuide() {
-    setGuide({ mode: CareerGuideMode.TOPICS.value, section });
+    setGuide({ section });
   }
 
   function goFromGuide(topic: CareerGuideTopic) {
     const next = getCareerGuideRoute({ topic, victories: savedProfile?.victories ?? [] });
-    if (topic === CareerGuideTopic.ARENA.value) {
-      careerGuidePreference.markShown(CareerGuideMode.ARENA_INTRO.value);
-    }
+    careerGuidePreference.markShown(topic);
     if (next && (next.section !== section || next.id !== id)) {
       leaveTo(next);
       return;
@@ -430,7 +427,7 @@ export function CareerScreen({
         ) : null}
         {guide?.section === section && savedProfile ? (
           <CareerGuide
-            mode={guide.mode}
+            intro={guide.intro}
             profile={savedProfile}
             onGo={goFromGuide}
             onClose={() => setGuide(undefined)}

@@ -1,4 +1,4 @@
-import type { CareerGuideMode } from "@/career/guide/CareerGuideMode";
+import type { CareerGuideTopic } from "@/career/guide/CareerGuideTopic";
 
 const STORAGE_KEY = "aegis.career.guide";
 
@@ -7,16 +7,16 @@ function read(): string[] {
 }
 
 export const careerGuidePreference = {
-  hasShown(mode: CareerGuideMode): boolean {
+  hasShown(topic: CareerGuideTopic): boolean {
     try {
-      return read().includes(mode);
+      return read().includes(topic);
     } catch {
       return true;
     }
   },
-  markShown(mode: CareerGuideMode): void {
+  markShown(topic: CareerGuideTopic): void {
     try {
-      localStorage.setItem(STORAGE_KEY, [...new Set([...read(), mode])].join(" "));
+      localStorage.setItem(STORAGE_KEY, [...new Set([...read(), topic])].join(" "));
     } catch {
       return;
     }

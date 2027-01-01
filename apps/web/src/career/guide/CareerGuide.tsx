@@ -1,6 +1,5 @@
 import type { CareerProfile } from "@aegis/shared/career/CareerContracts";
 import { useId, useRef, useState } from "react";
-import { CareerGuideMode } from "@/career/guide/CareerGuideMode";
 import { CareerGuidePage } from "@/career/guide/CareerGuidePage";
 import { careerGuidePages } from "@/career/guide/careerGuidePages";
 import { CareerGuideTopic } from "@/career/guide/CareerGuideTopic";
@@ -14,28 +13,22 @@ import "@/career/guide/guide.css";
 
 const topics = Object.values(CareerGuideTopic).map(({ value }) => value);
 
-const firstTopics: Partial<Record<CareerGuideMode, CareerGuideTopic>> = {
-  [CareerGuideMode.TOUR.value]: CareerGuideTopic.CAREER.value,
-  [CareerGuideMode.ARENA_INTRO.value]: CareerGuideTopic.ARENA.value,
-};
-
 type Props = {
-  mode: CareerGuideMode;
+  intro?: CareerGuideTopic;
   profile: CareerProfile;
   onGo: (topic: CareerGuideTopic) => void;
   onClose: () => void;
 };
 
-export function CareerGuide({ mode, profile, onGo, onClose }: Props) {
+export function CareerGuide({ intro, profile, onGo, onClose }: Props) {
   const { t } = useTranslation();
   const titleId = useId();
   const header = useRef<HTMLElement>(null);
-  const [topic, setTopic] = useState(firstTopics[mode]);
+  const [topic, setTopic] = useState(intro);
   const [lastTopic, setLastTopic] = useState<CareerGuideTopic>();
   useExitMotion({ mark: header, layer: ".aegis-dialog-layer" });
   const index = topic ? topics.indexOf(topic) : -1;
-  const isTour = mode === CareerGuideMode.TOUR.value;
-  const showTopics = topic && mode === CareerGuideMode.TOPICS.value ? closeTopic : undefined;
+  const showTopics = topic && !intro ? closeTopic : undefined;
 
   function closeTopic() {
     setLastTopic(topic);
@@ -62,34 +55,26 @@ export function CareerGuide({ mode, profile, onGo, onClose }: Props) {
             </button>
           ) : null}
           <h2 id={titleId}>{t(topic ? careerGuidePages[topic].titleKey : "career.guide.title")}</h2>
-          {topic && mode !== CareerGuideMode.ARENA_INTRO.value ? (
+          {topic && !intro ? (
             <small>
               {index + 1}/{topics.length}
             </small>
           ) : null}
         </div>
-        {isTour ? (
-          <button type="button" className="career-window career-guide__skip" onClick={() => press(onClose)}>
-            {t("career.guide.skip")}
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="career-window career-bar__key"
-            aria-label={t("common.close")}
-            onClick={() => press(onClose)}
-          >
-            <HudIcon name="close" size={24} />
-          </button>
-        )}
+        <button
+          type="button"
+          className="career-window career-bar__key"
+          aria-label={t("common.close")}
+          onClick={() => press(onClose)}
+        >
+          <HudIcon name="close" size={24} />
+        </button>
       </header>
       {topic ? (
         <CareerGuidePage
           topic={topic}
-          mode={mode}
+          isIntro={intro !== undefined}
           profile={profile}
-          isFirst={index === 0}
-          isLast={index === topics.length - 1}
           onTurn={(step) => setTopic(topics.at((index + step) % topics.length))}
           onGo={onGo}
           onClose={onClose}

@@ -1,6 +1,6 @@
 export const careerGuideEn = {
   "career.guide.title": "Guide",
-  "career.guide.skip": "Skip guide",
+  "career.guide.understood": "Got it",
   "career.guide.next": "Next",
   "career.guide.previous": "Previous",
   "career.guide.start": "Start playing",

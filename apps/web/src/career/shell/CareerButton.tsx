@@ -13,7 +13,6 @@ type Props = {
   label?: string;
   isMain?: boolean;
   isPadStart?: boolean;
-  padRole?: PadRole;
   isCurrent?: boolean;
   hasPopup?: boolean;
   disabled?: boolean;
@@ -29,7 +28,6 @@ export function CareerButton({
   label,
   isMain,
   isPadStart,
-  padRole,
   isCurrent,
   hasPopup,
   disabled,
@@ -40,7 +38,7 @@ export function CareerButton({
       type="button"
       className="career-button"
       data-main={isMain || undefined}
-      data-pad={isPadStart ? PadRole.START.value : padRole}
+      data-pad={isPadStart ? PadRole.START.value : undefined}
       aria-label={label}
       aria-current={isCurrent || undefined}
       aria-haspopup={hasPopup ? "dialog" : undefined}

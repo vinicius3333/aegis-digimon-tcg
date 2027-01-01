@@ -1,19 +1,32 @@
 import type { CareerProfile } from "@aegis/shared/career/CareerContracts";
+import { CareerService } from "@aegis/shared/career/CareerService";
+import { isCareerServiceOpen } from "@aegis/shared/career/isCareerServiceOpen";
 import type { CareerRoute } from "@/career/CareerRoute";
 import { CareerSection } from "@/career/CareerSection";
-import { CareerGuideMode } from "@/career/guide/CareerGuideMode";
 import { careerGuidePreference } from "@/career/guide/careerGuidePreference";
+import { CareerGuideTopic } from "@/career/guide/CareerGuideTopic";
 
 type Params = { route: CareerRoute; profile: Pick<CareerProfile, "victories" | "roguelike"> };
 
-export function findDueCareerGuide({ route: { section, id }, profile }: Params): CareerGuideMode | undefined {
-  const isNewInCity = section === CareerSection.CITY.value && profile.victories.length === 0;
-  const isNewInArena = section === CareerSection.ROGUELIKE.value && !id && !profile.roguelike;
-  if (isNewInCity && !careerGuidePreference.hasShown(CareerGuideMode.TOUR.value)) {
-    return CareerGuideMode.TOUR.value;
-  }
-  if (isNewInArena && !careerGuidePreference.hasShown(CareerGuideMode.ARENA_INTRO.value)) {
-    return CareerGuideMode.ARENA_INTRO.value;
-  }
-  return undefined;
+export function findDueCareerGuide({
+  route: { section, id },
+  profile: { victories, roguelike },
+}: Params): CareerGuideTopic | undefined {
+  const hasWon = victories.length > 0;
+  const places: readonly { section: CareerSection; topic: CareerGuideTopic; isDue: boolean }[] = [
+    { section: CareerSection.CITY.value, topic: CareerGuideTopic.CAREER.value, isDue: !hasWon },
+    { section: CareerSection.JOURNEY.value, topic: CareerGuideTopic.JOURNEY.value, isDue: hasWon },
+    { section: CareerSection.FIGHT.value, topic: CareerGuideTopic.RIVALS.value, isDue: hasWon },
+    { section: CareerSection.ROGUELIKE.value, topic: CareerGuideTopic.ARENA.value, isDue: !id && !roguelike },
+    { section: CareerSection.SHOP.value, topic: CareerGuideTopic.BOOSTERS.value, isDue: true },
+    { section: CareerSection.FRIENDS.value, topic: CareerGuideTopic.FRIENDS.value, isDue: !id },
+    {
+      section: CareerSection.LAB.value,
+      topic: CareerGuideTopic.LAB.value,
+      isDue: isCareerServiceOpen({ service: CareerService.LAB.value, victories }),
+    },
+  ];
+  return places.find(
+    (place) => place.section === section && place.isDue && !careerGuidePreference.hasShown(place.topic),
+  )?.topic;
 }
