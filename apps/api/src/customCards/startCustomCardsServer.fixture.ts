@@ -26,7 +26,7 @@ export async function startCustomCardsServer() {
   const app = express();
   app.use(express.json({ limit: "1mb" }));
   installAccountRoutes(app, accounts);
-  const server = app.listen(0);
+  const server = app.listen(0, "127.0.0.1");
   await new Promise((resolve) => server.once("listening", resolve));
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 
