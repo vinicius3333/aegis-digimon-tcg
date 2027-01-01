@@ -23,27 +23,37 @@ const newcomer: CareerProfile = {
 
 function renderStarters(profile: CareerProfile) {
   const onBuy = vi.fn<(starter: CareerShopStarter) => void>();
+  const onReplay = vi.fn<(starter: CareerShopStarter) => void>();
   render(
     <I18nProvider>
-      <CareerStarterShelf
-        profile={profile}
-        busy={false}
-        onBuy={onBuy}
-        onReplay={vi.fn<(starter: CareerShopStarter) => void>()}
-      />
+      <CareerStarterShelf profile={profile} busy={false} onBuy={onBuy} onReplay={onReplay} />
     </I18nProvider>,
   );
-  return { onBuy };
+  return { onBuy, onReplay };
 }
 
 afterEach(cleanup);
 
-it("lists the decks for sale first, and says how many Bits are missing for the others", () => {
+it("says how many Bits are missing for a deck", () => {
   renderStarters({ ...newcomer, bits: careerEconomy.starterPrice - 200 });
-  expect(screen.getAllByText("Owned")).toHaveLength(1);
-  expect(within(screen.getAllByRole("listitem").at(-1)!).getByText("Owned")).toBeTruthy();
   const button = screen.getByRole<HTMLButtonElement>("button", { name: /200.*: Cocytus Blue$/ });
   expect(button.disabled).toBe(true);
+});
+
+it("keeps a bought deck in its place, ready to open again", () => {
+  const { onReplay } = renderStarters({ ...newcomer, starters: ["agumon", "ST5"] });
+  const decks = screen.getAllByRole("listitem");
+  expect(decks.map((deck) => deck.querySelector("small")?.textContent)).toEqual([
+    "ST-6",
+    "ST-5",
+    "ST-4",
+    "ST-3",
+    "ST-2",
+    "ST-1",
+  ]);
+  expect(within(decks[1]!).getByText("Owned")).toBeTruthy();
+  fireEvent.click(within(decks[1]!).getByRole("button", { name: "Watch again: Machine Black" }));
+  expect(onReplay).toHaveBeenCalledExactlyOnceWith("ST5");
 });
 
 it("sells a deck to a player with enough Bits and no victories", () => {

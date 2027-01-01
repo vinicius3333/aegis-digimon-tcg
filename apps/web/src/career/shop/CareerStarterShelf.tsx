@@ -27,10 +27,6 @@ export function CareerStarterShelf({ profile, busy, onBuy, onReplay }: Props) {
       ? t("career.shop.short", { count: missingBits.toLocaleString(locale) })
       : t("career.shop.starterBuy", { price });
 
-  const starters = getCareerOpenStarters(profile).sort(
-    (first, second) => Number(isOwned(first)) - Number(isOwned(second)),
-  );
-
   function isOwned({ value }: CareerShopStarterEntry): boolean {
     return profile.starters.includes(value);
   }
@@ -71,7 +67,7 @@ export function CareerStarterShelf({ profile, busy, onBuy, onReplay }: Props) {
   return (
     <>
       <ul className="career-starter-shelf career-desk__scroll">
-        {starters.map((starter) => (
+        {getCareerOpenStarters(profile).map((starter) => (
           <li key={starter.value} data-owned={isOwned(starter) || undefined}>
             <CareerStarterBox product={starter} />
             <div>
