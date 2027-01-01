@@ -21,6 +21,7 @@ export const customCardsPasteZhCN: Record<keyof typeof customCardsPasteEn, strin
   "cardLab.pasteCards.problems": "有问题的卡牌：{count} 张",
   "cardLab.pasteCards.missing": "Aegis 无法添加这张卡牌。缺少或不允许的项目：{fields}",
   "cardLab.pasteCards.manualNote": "有效果文字的卡牌一开始是“手动”。要让 Aegis 执行效果，请打开卡牌并进入“效果”步骤。",
+  "cardLab.pasteCards.scriptNote": "Aegis 不会把效果脚本与卡牌文字进行比较。请打开每张带脚本的卡牌并检查效果。",
   "cardLab.pasteCards.imageNote": "添加卡牌后，Aegis 会生成卡牌图片。请保持此页面打开，直到全部完成。",
   "cardLab.pasteCards.tooMany": "此系列放不下所有这些卡牌。需要排除的卡牌：{count} 张。",
   "cardLab.pasteCards.noRoom": "Aegis 没有添加任何卡牌。此系列的空位：{count} 个。",

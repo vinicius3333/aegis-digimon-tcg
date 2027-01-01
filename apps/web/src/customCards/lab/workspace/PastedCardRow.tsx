@@ -27,6 +27,7 @@ export function PastedCardRow({ card, isIncluded, onToggle }: Props) {
   const { t } = useTranslation();
   const id = useId();
   const { facts, completeFacts, missingFields, unplacedLines, script, scriptProblems = [] } = card;
+  const problemTexts = scriptProblems.map((problem) => getScriptProblemMessage({ problem, t }));
   const missingLabels =
     card.refusedPaths ?? missingFields.map((field) => t(pastedFieldKeys[field as keyof typeof pastedFieldKeys]));
   return (
@@ -45,7 +46,9 @@ export function PastedCardRow({ card, isIncluded, onToggle }: Props) {
           {getFactsSummary({ facts, t })}
           {script === undefined ? null : ` · ${t("cardLab.pasteCards.script")}`}
           {missingLabels.length > 0 ? (
-            <em>{t("cardLab.pasteCards.missing", { fields: missingLabels.join(", ") })}</em>
+            <em>
+              {[t("cardLab.pasteCards.missing", { fields: missingLabels.join(", ") }), ...problemTexts].join(". ")}
+            </em>
           ) : null}
         </span>
       </label>
@@ -55,8 +58,8 @@ export function PastedCardRow({ card, isIncluded, onToggle }: Props) {
         isOpen={!completeFacts}
       />
       <PastedLines
-        title={t("cardLab.pasteCards.scriptProblems", { count: scriptProblems.length })}
-        lines={scriptProblems.map((problem) => getScriptProblemMessage({ problem, t }))}
+        title={t("cardLab.pasteCards.scriptProblems", { count: problemTexts.length })}
+        lines={completeFacts ? problemTexts : []}
         isOpen
       />
     </li>

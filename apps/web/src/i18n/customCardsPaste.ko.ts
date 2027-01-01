@@ -23,6 +23,8 @@ export const customCardsPasteKo: Record<keyof typeof customCardsPasteEn, string>
   "cardLab.pasteCards.missing": "Aegis가 이 카드를 추가할 수 없습니다. 빠졌거나 허용되지 않는 항목: {fields}",
   "cardLab.pasteCards.manualNote":
     "효과 문구가 있는 카드는 처음에 수동 상태로 추가됩니다. Aegis가 효과를 실행하게 하려면 카드를 열고 효과 단계로 이동하세요.",
+  "cardLab.pasteCards.scriptNote":
+    "Aegis는 효과 스크립트를 카드 문구와 비교하지 않습니다. 스크립트가 있는 카드를 하나씩 열어 효과를 확인하세요.",
   "cardLab.pasteCards.imageNote":
     "카드를 추가하면 Aegis가 카드 이미지를 만듭니다. 완료될 때까지 이 페이지를 열어 두세요.",
   "cardLab.pasteCards.tooMany": "이 세트에는 이 카드를 모두 넣을 자리가 없습니다. 제외할 카드: {count}장.",

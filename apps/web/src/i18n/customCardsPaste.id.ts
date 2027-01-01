@@ -24,6 +24,8 @@ export const customCardsPasteId: Record<keyof typeof customCardsPasteEn, string>
   "cardLab.pasteCards.missing": "Aegis tidak dapat menambahkan kartu ini. Belum ada atau tidak diizinkan: {fields}",
   "cardLab.pasteCards.manualNote":
     "Kartu dengan teks efek dimulai sebagai Manual. Agar Aegis menjalankan efeknya, buka kartu lalu masuk ke langkah Efek.",
+  "cardLab.pasteCards.scriptNote":
+    "Aegis tidak membandingkan skrip efek dengan teks kartu. Buka setiap kartu yang memiliki skrip dan periksa efeknya.",
   "cardLab.pasteCards.imageNote":
     "Setelah Anda menambahkan kartu, Aegis akan membuat gambarnya. Biarkan halaman ini terbuka sampai semuanya siap.",
   "cardLab.pasteCards.tooMany":

@@ -24,6 +24,8 @@ export const customCardsPasteDe: Record<keyof typeof customCardsPasteEn, string>
   "cardLab.pasteCards.missing": "Aegis kann diese Karte nicht hinzufügen. Fehlt oder ist nicht erlaubt: {fields}",
   "cardLab.pasteCards.manualNote":
     "Karten mit Effekttext beginnen als Manuell. Damit Aegis die Effekte ausführt, öffnen Sie die Karte und gehen Sie zum Schritt Effekte.",
+  "cardLab.pasteCards.scriptNote":
+    "Aegis vergleicht das Effektskript nicht mit dem Text der Karte. Öffnen Sie jede Karte mit Skript und prüfen Sie ihre Effekte.",
   "cardLab.pasteCards.imageNote":
     "Nachdem Sie die Karten hinzugefügt haben, erstellt Aegis die Kartenbilder. Lassen Sie diese Seite offen, bis sie fertig sind.",
   "cardLab.pasteCards.tooMany":

@@ -22,6 +22,8 @@ export const customCardsPasteEn = {
   "cardLab.pasteCards.missing": "Aegis cannot add this card. Missing or not allowed: {fields}",
   "cardLab.pasteCards.manualNote":
     "Cards with effect text start as Manual. To let Aegis run the effects, open the card and go to the Effects step.",
+  "cardLab.pasteCards.scriptNote":
+    "Aegis does not compare an effect script with the text of its card. Open each card with a script and check its effects.",
   "cardLab.pasteCards.imageNote":
     "After you add the cards, Aegis makes their images. Keep this page open until they are ready.",
   "cardLab.pasteCards.tooMany": "This set does not have room for all these cards. Cards to leave out: {count}.",

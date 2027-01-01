@@ -3,9 +3,11 @@ import { getCustomScriptRules, type CustomScriptSet } from "@aegis/shared/custom
 import { parseCustomCardFacts } from "@aegis/shared/customCards/parseCustomCardFacts";
 import type { CustomScriptProblem } from "@aegis/shared/customCards/script/CustomScriptProblem";
 import type { CustomScriptRules } from "@aegis/shared/customCards/script/CustomScriptRules";
+import { customScriptLimits } from "@aegis/shared/customCards/script/customScriptLimits";
 import { getUtf8Length } from "@aegis/shared/customCards/script/getUtf8Length";
 import { parseJsonWithPositions } from "@aegis/shared/customCards/script/parseJsonWithPositions";
 import { validateCustomScriptText } from "@aegis/shared/customCards/script/validateCustomScriptText";
+import { hasScriptBehavior } from "@/customCards/editor/effects/hasScriptBehavior";
 import { createPastedCardKeys } from "@/customCards/lab/workspace/createPastedCardKeys";
 import type { PastedCard } from "@/customCards/lab/workspace/PastedCard";
 import type { PastedCards } from "@/customCards/lab/workspace/PastedCards";
@@ -13,9 +15,15 @@ import type { PastedCards } from "@/customCards/lab/workspace/PastedCards";
 type Params = { text: string; set: CustomScriptSet };
 type ScriptParams = { script: unknown; rules: CustomScriptRules };
 
+function requirePrintableJson(value: unknown): void {
+  JSON.stringify(value, null, 2);
+}
+
 function parseJson(text: string): { value: unknown } | { problem: CustomScriptProblem } {
   try {
-    return { value: JSON.parse(text) as unknown };
+    const value = JSON.parse(text) as unknown;
+    requirePrintableJson(value);
+    return { value };
   } catch {
     const parsed = parseJsonWithPositions(text);
     return parsed.isParsed ? { value: parsed.value } : { problem: parsed.problem };
@@ -36,9 +44,12 @@ function readCard(source: unknown) {
 }
 
 function readScript({ script, rules }: ScriptParams): Pick<PastedCard, "script" | "scriptProblems"> {
-  const text = JSON.stringify(script, null, 2);
+  const text = typeof script === "string" ? script : JSON.stringify(script, null, 2);
   const validation = validateCustomScriptText(text, rules);
-  return validation.isValid ? { script: validation.text } : { script: text, scriptProblems: validation.problems };
+  if (!validation.isValid) {
+    return { script: text, scriptProblems: validation.problems };
+  }
+  return hasScriptBehavior(validation.script) ? { script: validation.text } : {};
 }
 
 export function readPastedJson({ text, set }: Params): PastedCards | undefined {
@@ -60,17 +71,21 @@ export function readPastedJson({ text, set }: Params): PastedCards | undefined {
   const refusedSources: unknown[] = [];
   for (const { source, name, script, parsed } of readCards) {
     const card = { key: getKey(name), missingFields: [], unplacedLines: [] };
-    if (parsed.ok) {
-      completeCards.push({
-        ...card,
-        facts: parsed.facts,
-        completeFacts: parsed.facts,
-        ...(script !== undefined && readScript({ script, rules })),
-      });
+    const scripted = script === undefined ? {} : readScript({ script, rules });
+    const isScriptTooLong = (scripted.script?.length ?? 0) > customScriptLimits.textMaxLength;
+    if (parsed.ok && !isScriptTooLong) {
+      completeCards.push({ ...card, facts: parsed.facts, completeFacts: parsed.facts, ...scripted });
       continue;
     }
-    const refusedPaths = [...new Set(parsed.problems.map(({ path }) => path.join(".") || "{}"))];
-    refusedCards.push({ ...card, facts: name === "" ? {} : { name }, refusedPaths });
+    const refusedPaths = parsed.ok
+      ? ["script"]
+      : [...new Set(parsed.problems.map(({ path }) => path.join(".") || "{}"))];
+    refusedCards.push({
+      ...card,
+      facts: name === "" ? {} : { name },
+      refusedPaths,
+      ...(isScriptTooLong && { scriptProblems: scripted.scriptProblems }),
+    });
     refusedSources.push(source);
   }
   return {

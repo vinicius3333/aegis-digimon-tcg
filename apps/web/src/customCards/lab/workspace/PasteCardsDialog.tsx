@@ -203,6 +203,9 @@ export function PasteCardsDialog({ set, initialDraft, onAdded, onClose }: Props)
             {chosenCards.some((card) => !card.script && hasCustomCardEffectText(card)) ? (
               <p>{t("cardLab.pasteCards.manualNote")}</p>
             ) : null}
+            {chosenCards.some((card) => card.script && hasCustomCardEffectText(card)) ? (
+              <p>{t("cardLab.pasteCards.scriptNote")}</p>
+            ) : null}
             <p>{t("cardLab.pasteCards.imageNote")}</p>
           </Alert>
         ) : null}

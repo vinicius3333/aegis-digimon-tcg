@@ -23,6 +23,8 @@ export const customCardsPasteJa: Record<keyof typeof customCardsPasteEn, string>
   "cardLab.pasteCards.missing": "Aegisはこのカードを追加できません。不足しているか、使用できない項目：{fields}",
   "cardLab.pasteCards.manualNote":
     "効果テキストがあるカードは「手動」で始まります。Aegisに効果を処理させるには、カードを開いて「効果」のステップに進んでください。",
+  "cardLab.pasteCards.scriptNote":
+    "Aegisは効果スクリプトとカードのテキストを照合しません。スクリプトがあるカードを1枚ずつ開き、効果を確認してください。",
   "cardLab.pasteCards.imageNote":
     "カードを追加した後、Aegisがカード画像を作成します。完了するまでこのページを開いたままにしてください。",
   "cardLab.pasteCards.tooMany":

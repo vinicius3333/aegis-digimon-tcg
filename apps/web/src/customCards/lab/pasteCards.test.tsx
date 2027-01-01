@@ -297,6 +297,7 @@ describe("pasting many cards into a set", () => {
       dialog.getByText("Digimon · Yellow · Lv.3 · Play cost 3 · 2000 DP · With effect script", { exact: false }),
     ).toBeTruthy();
     expect(dialog.queryByText(/Problems in the effect script: [1-9]/)).toBeNull();
+    expect(dialog.getByText(/does not compare an effect script with the text/)).toBeTruthy();
     fireEvent.click(getCard(dialog, "Lantern Drift"));
     fireEvent.click(getCard(dialog, "Juno Vale"));
     expect(dialog.queryByText(/start as Manual/)).toBeNull();
@@ -326,6 +327,44 @@ describe("pasting many cards into a set", () => {
     fireEvent.click(screen.getByRole("button", { name: "Import cards" }));
     const left = screen.getByLabelText<HTMLTextAreaElement>("Text or JSON of your cards").value;
     expect(JSON.parse(left)).toEqual([refused]);
+  });
+
+  it("adds a card without its script when the script does nothing, and reads a script written as text", async () => {
+    const sent = openWorkspace(addToSet);
+    const facts = { kind: "Option", colors: ["Red"], playCost: 2, effectText: "[Main] <Draw 1>" };
+    const effects = [{ trigger: "Main", actions: [{ kind: "Draw", controller: "mine", amount: 1 }] }];
+    const dialog = await pasteCards(
+      JSON.stringify([
+        { ...facts, name: "Embermon", script: { effects: [] } },
+        { ...facts, name: "Cindermon", script: JSON.stringify({ effects }) },
+      ]),
+    );
+    expect(dialog.getAllByText(/With effect script/)).toHaveLength(1);
+    expect(dialog.getByText(/start as Manual/)).toBeTruthy();
+    fireEvent.click(getAddButton(dialog));
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]!.cards.map(({ script }) => script && JSON.parse(script))).toMatchObject([undefined, { effects }]);
+  });
+
+  it("refuses only the card whose script is too long", async () => {
+    openWorkspace(addToSet);
+    const facts = { kind: "Option", colors: ["Red"], playCost: 2 };
+    const dialog = await pasteCards(
+      JSON.stringify([
+        { ...facts, name: "Embermon" },
+        { ...facts, name: "Cindermon", script: { effects: [], note: "a".repeat(70_000) } },
+      ]),
+    );
+    expect(getCard(dialog, "Cindermon").disabled).toBe(true);
+    expect(dialog.getByText(/Missing or not allowed: script\./)).toBeTruthy();
+    expect(isAddBlocked(dialog)).toBe(false);
+  });
+
+  it("explains JSON with too many levels", async () => {
+    openWorkspace(addToSet, []);
+    const dialog = await pasteCards(`[${'{"script":'.repeat(40_000)}1${"}".repeat(40_000)}]`);
+    expect(isAddBlocked(dialog)).toBe(true);
+    expect(dialog.getByText(/^Line 1, column \d+:/)).toBeTruthy();
   });
 
   it("opens a JSON file and says where its error is", async () => {
