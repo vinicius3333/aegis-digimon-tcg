@@ -1,7 +1,7 @@
 import { getSuggestionCatalog } from "#api/customCards/suggestion/getSuggestionCatalog";
 
 const namedCards =
-  /\[[^[\]]{1,60}\](?:(?:, ?or ?|, ?| or ?|or ?| ?\/ ?)\[[^[\]]{1,60}\])* ?(?=(?:digimon|tamers?|options?)\b)/gi;
+  /\[[^[\]]{1,60}\](?:(?:, ?or ?|, ?| or ?|or ?| ?\/ ?)\[[^[\]]{1,60}\])* ?(?=(?:digimon|tamers?|options?|cards?)\b)/gi;
 const bracketed = /[^[\]]+(?=\])/g;
 
 let officialTraits: ReadonlySet<string> | undefined;

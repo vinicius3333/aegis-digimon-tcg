@@ -89,6 +89,29 @@ const forms: readonly PrintedForm<Condition>[] = [
       return named && other && { kind: "anyOf", conditions: [named, other] };
     },
   ],
+  [
+    new RegExp(
+      `^${holder} (?:a )?(?<cards>\\{cards\\}) or under such (?:a )?\\{cards\\} lies one with (?<count>#) or more colors$`,
+    ),
+    ({ count, ...groups }) => {
+      const colorCountMin = getPrintedCount(count);
+      const [filter] = groups.cards?.filters ?? [];
+      const colorful = groups.opponent ? undefined : readBoard({ groups, isPresent: true });
+      const isPlain = JSON.stringify({ ...filter, colorCountMin: undefined }) === '{"kind":["Digimon"]}';
+      return colorful && isPlain && colorCountMin !== undefined
+        ? {
+            kind: "anyOf",
+            conditions: [
+              colorful,
+              {
+                kind: "youHave",
+                filter: { zone: "digivolutionCards", colorCountMin, hostFilter: { kind: ["Digimon"] } },
+              },
+            ],
+          }
+        : undefined;
+    },
+  ],
   [/^dna digivolving$/, () => ({ kind: "isDnaDigivolving" })],
   [/^you didn't$/, () => ({ kind: "ifThisEffectDidNotAct" })],
   [
@@ -272,7 +295,14 @@ const forms: readonly PrintedForm<Condition>[] = [
         others.kind?.join() === "Digimon" &&
         Object.keys(others).length === 1 &&
         isPlainDigimon(cards)
-        ? { kind: "youHaveNone", filter: { controller: "mine", kind: ["Digimon"], excludeNameOrTrait: nameOrTrait } }
+        ? {
+            kind: "youHaveNone",
+            filter: {
+              controller: "mine",
+              kind: ["Digimon"],
+              excludeNameOrTrait: nameOrTrait.map((look) => (look.match === "text" ? { ...look, match: "any" } : look)),
+            },
+          }
         : undefined;
     },
   ],

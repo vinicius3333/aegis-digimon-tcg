@@ -13,6 +13,7 @@ import { readLooseCards } from "#api/customCards/suggestion/printed/readLooseCar
 import { type PrintedHost, readPrintedHost } from "#api/customCards/suggestion/printed/readPrintedHost";
 import { readPrintedTarget } from "#api/customCards/suggestion/printed/readPrintedTarget";
 import { selfTarget } from "#api/customCards/suggestion/printed/selfTarget";
+import { testedTarget } from "#api/customCards/suggestion/printed/testedTarget";
 
 const cardSource = String.raw`(?:hand(?:,| )or (?:from )?under (?:(?:one|any|#) of )?your (?<tamers>\{cards\})|(?<stack>(?:this digimon's|its) digivolution cards)|(?<zone>hand or trash|trash or hand|hand|trash))`;
 const placed = new RegExp(
@@ -22,7 +23,7 @@ const eitherHost = /^(?<first>.+?) or (?<second>(?:under|as) .+)$/;
 const subjectHost =
   /^(?<face>face down )?(?:(?:as (?:that|(?:any|one) of those) digimon's|as the) (?<end>top|bottom) digivolution cards?(?<owned> of (?:that|(?:any|one) of those) digimon)?|under (?:that|(?:any|one|#) of those) digimon(?: as its (?<place>top|bottom) digivolution cards?)?)$/;
 const boundHost =
-  /^(?<face>face down )?as (?:its|(?:that|the played) (?:digimon|\{cards\})'s) (?<end>top|bottom) digivolution cards?$/;
+  /^(?<face>face down )?(?:as (?:its|(?:that|the played) (?:digimon|\{cards\})'s) (?<end>top|bottom) digivolution cards?|under (?:that|the played) (?:digimon|tamer|\{cards\})(?: as its (?<place>top|bottom) digivolution cards?)?)$/;
 const rivalHost =
   /^(?:as (?:any|one|#) of (?:your opponent's|their) (?<hosted>\{cards\})'s bottom digivolution cards?|under (?:(?:any|one|another|#) of (?:your opponent's|their)|an opponent's) (?<covered>\{cards\})(?: as its bottom digivolution cards?)?)$/;
 
@@ -35,7 +36,10 @@ export function readPrintedPlacement({ clause, subject, cardPlace }: PrintedPart
       const printed = matchFoldedClause({ clause: chosen, pattern: placed });
       const source = printed && !(printed.card && !cardPlace) ? readSource(printed) : undefined;
       const host = source && readHost({ clause: printed?.destination, subject, owner: source.owner });
-      const placement = source && host ? placeUnderHost({ source, host }) : undefined;
+      const placement =
+        source && host
+          ? placeUnderHost({ source, host })
+          : source && placeUnderTested({ source, clause: printed?.destination, subject });
       return placement && printed?.order ? { ...placement, order: "any" } : placement;
     },
   });
@@ -100,7 +104,7 @@ function readHost({ clause, subject, owner }: HostParams): PrintedHost | undefin
   if (bound) {
     return {
       underFilter: { controller: "mine", boundRef: subject?.filter.boundRef },
-      position: bound.end?.text === "top" ? "top" : "bottom",
+      position: (bound.end ?? bound.place)?.text === "top" ? "top" : "bottom",
       faceDown: bound.face !== undefined,
     };
   }
@@ -117,6 +121,26 @@ function readHost({ clause, subject, owner }: HostParams): PrintedHost | undefin
         faceDown: about.face !== undefined,
       }
     : undefined;
+}
+
+type TestedParams = { source: Source; clause: FoldedClause | undefined; subject?: Target };
+
+function placeUnderTested({ source, clause, subject }: TestedParams): PlaceUnder | undefined {
+  const about = clause && matchFoldedClause({ clause, pattern: subjectHost });
+  const isNamed = about && !(clause.text.includes("as the ") && !about.owned) && !/\bthose\b/.test(clause.text);
+  if (!isNamed || !subject?.sameTarget || subject.count !== 1 || source.isPermanent || source.owner !== "mine") {
+    return undefined;
+  }
+  const end = (about.end ?? about.place)?.text;
+  const placement = placeUnderHost({
+    source,
+    host: { underFilter: {}, position: end === "top" ? "top" : "bottom", faceDown: about.face !== undefined },
+  });
+  if (!placement) {
+    return undefined;
+  }
+  const { underFilter: _, ...others } = placement;
+  return { ...others, underSelectionRef: testedTarget };
 }
 
 function joinHosts(...hosts: readonly Filter[]): Filter {

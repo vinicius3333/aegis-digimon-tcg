@@ -1,7 +1,7 @@
 import type { Filter } from "@aegis/shared/effects/ir/filters/filter";
-import { KEYWORDS, type Keyword } from "@aegis/shared/effects/ir/keywords";
 import type { ClauseTemplate, ClauseValue } from "#api/customCards/suggestion/ClauseTemplate";
 import { getCardPredicates } from "#api/customCards/suggestion/getCardPredicates";
+import { findKeyword } from "#api/customCards/suggestion/printed/findKeyword";
 import { comparedPatterns } from "#api/customCards/suggestion/printed/comparedPatterns";
 import { getComparedLook } from "#api/customCards/suggestion/printed/getComparedLook";
 import { getSameLook } from "#api/customCards/suggestion/printed/getSameLook";
@@ -29,7 +29,6 @@ const kindByWord: Readonly<Record<string, Filter["kind"]>> = {
 };
 const extremes = "(lowest|highest) (level|dp|play cost)";
 const extremeNames: Readonly<Record<string, string>> = { level: "Level", dp: "DP", "play cost": "PlayCost" };
-const keywordNames = new Map<string, Keyword>(KEYWORDS.map((keyword) => [foldKeyword(keyword), keyword]));
 const slot = /#|\[\*\]/g;
 const stickyPatterns = new Map<string, RegExp>();
 const phraseStart = /(?<!\b(?:this|that|those|these|security|linked|top|bottom) ?)(?:(?<![\w-])(?=[a-z#])|(?=\[\*\]))/g;
@@ -387,7 +386,7 @@ function readTrailingPredicate({ reader, filter }: PredicateParams): Filter | un
   }
   const keyword = take(reader, /<([a-z -]+)>(?: ?in (?:its|their) texts?)?/);
   if (keyword !== undefined) {
-    const known = keywordNames.get(foldKeyword(keyword[1] ?? ""));
+    const known = findKeyword(keyword[1]);
     const isStated = known !== "Save" && /texts?$/.test(keyword[0]);
     return known && (isStated ? readPrintedText(keyword[1]) : { keywords: [known] });
   }
@@ -476,7 +475,7 @@ function readMissingLook(reader: Reader): Filter | undefined {
   if (named !== undefined) {
     return { excludeNameOrTrait: [{ tokens: named, match: "name" }] };
   }
-  const keyword = keywordNames.get(foldKeyword(take(reader, /without ?<([a-z -]+)>/)?.[1] ?? ""));
+  const keyword = findKeyword(take(reader, /without ?<([a-z -]+)>/)?.[1]);
   if (keyword !== undefined) {
     return { excludeKeywords: [keyword] };
   }
@@ -544,10 +543,6 @@ function readColors(printed: string): Filter["colors"] {
 
 function getExtreme([, end = "", attribute = ""]: RegExpExecArray): Filter["superlative"] {
   return `${end}${extremeNames[attribute]}` as Filter["superlative"];
-}
-
-function foldKeyword(keyword: string): string {
-  return keyword.replace(/[ -]/g, "").toLowerCase();
 }
 
 function getOperator(limit: string | undefined): "lte" | "gte" {

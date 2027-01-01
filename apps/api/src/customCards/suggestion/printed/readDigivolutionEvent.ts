@@ -19,7 +19,7 @@ const events = [
 ];
 const own = "(?:any of your|one of your|your)";
 const subject = new RegExp(
-  String.raw`^(?:(?<self>this digimon(?<hidden> with face-down digivolution cards)?|this suspended \{cards\})(?: or ${own} (?<ally>\{cards\}))?|(?:${own}|(?<rival>(?:any of your|one of your|your) opponent's|an opponent's)) (?<cards>\{cards\})(?: (?:that has|with) (?:an? )?(?<held>\{cards\}) in (?:its|their) digivolution cards)?)$`,
+  String.raw`^(?:(?<self>this (?:digimon|tamer)(?<hidden> with face-down digivolution cards)?|this suspended \{cards\})(?: or ${own} (?<ally>\{cards\}))?|(?:${own}|(?<rival>(?:any of your|one of your|your) opponent's|an opponent's)) (?<cards>\{cards\})(?: (?:that has|with) (?:an? )?(?<held>\{cards\}) in (?:its|their) digivolution cards)?)$`,
 );
 const result = new RegExp(
   String.raw`^(?:an? )?(?<multicolored>multicolored )?(?<cards>\{cards\}(?:,? or (?:an? )?\{cards\})?)(?: that is (?<colors>${color}(?: or ${color})*))?(?: from (?<zone>hand|trash))?(?:(?<other>,? or| with) (?<look>.+))?$`,

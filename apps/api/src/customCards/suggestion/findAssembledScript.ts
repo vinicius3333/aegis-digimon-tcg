@@ -22,6 +22,7 @@ import { readCostReduction } from "#api/customCards/suggestion/readCostReduction
 import { readDeleterLead } from "#api/customCards/suggestion/readDeleterLead";
 import { readDelayEffect } from "#api/customCards/suggestion/readDelayEffect";
 import { readSecurityCheckLead } from "#api/customCards/suggestion/readSecurityCheckLead";
+import { readMainWatchLead } from "#api/customCards/suggestion/readMainWatchLead";
 import { readSelfDeletionLead } from "#api/customCards/suggestion/readSelfDeletionLead";
 import { readSentenceActions } from "#api/customCards/suggestion/readSentenceActions";
 import { readUntimedEffect } from "#api/customCards/suggestion/readUntimedEffect";
@@ -62,7 +63,12 @@ export function findAssembledScript({ index, section, text: written }: Params): 
     return undefined;
   }
   const led = { clause: printed, frame: timed };
-  const { clause, frame } = readSecurityCheckLead(led) ?? readSelfDeletionLead(led) ?? readDeleterLead(led) ?? led;
+  const { clause, frame } =
+    readSecurityCheckLead(led) ??
+    readSelfDeletionLead(led) ??
+    readDeleterLead(led) ??
+    (section === CustomTextSection.EFFECT.value ? readMainWatchLead(led) : undefined) ??
+    led;
   const isContinuous = frame.group === TimingGroup.CONTINUOUS.value;
   if (isContinuous && section === CustomTextSection.EFFECT.value && body.includes("<delay>")) {
     const piece = readDelayEffect({ clause, frame });
@@ -83,7 +89,11 @@ export function findAssembledScript({ index, section, text: written }: Params): 
   const undelayed = removeDelayLabel({ clause: stated, group: frame.group });
   const burst = splitDigiBurst({ clause: undelayed?.clause ?? stated, group: frame.group });
   const found = readSentenceActions({
-    context: { cardPlace, ...(isInSecurity && { isInSecurity }) },
+    context: {
+      cardPlace,
+      ...(isInSecurity && { isInSecurity }),
+      ...(frame.effects.every(({ isBreeding }) => isBreeding) && { isBreeding: true }),
+    },
     isOption: section === CustomTextSection.OPTION.value,
     isWholeSentence: true,
     isRestated: text !== normalizeClauseText(written) || undelayed !== undefined || burst !== undefined,
@@ -143,6 +153,9 @@ function getCardPlace({ section, frame }: { section: CustomTextSection; frame: T
   }
   if (frame.effects.every(({ trigger, isFromTrash }) => trigger === "OnDeletion" || isFromTrash)) {
     return CardPlace.TRASH.value;
+  }
+  if (frame.effects.every(({ isSecurity }) => isSecurity)) {
+    return CardPlace.SECURITY.value;
   }
   if (frame.effects.every(({ isFromHand }) => isFromHand)) {
     return CardPlace.HAND.value;

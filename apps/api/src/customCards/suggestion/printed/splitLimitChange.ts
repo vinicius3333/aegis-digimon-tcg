@@ -11,7 +11,7 @@ import { sliceClauseTemplate } from "#api/customCards/suggestion/sliceClauseTemp
 type AdjustedClause = { base: ClauseTemplate; condition?: ClauseTemplate; change: LimitChange };
 
 const limitWord =
-  "(?:maximum|max|choosable|this effect (?:may|can)|this effect's (?:[a-z]+ )*cost|further reduce (?:it|the cost)|(?:choose|select|play|place) with this effect|trashed by this effect|this effect trashes)";
+  "(?:maximum|max|choosable|this effect (?:may|can)|this effect's (?:[a-z]+ )*cost|this effect's dp reduction|further reduce (?:it|the cost)|(?:choose|select|play|place) with this effect|trashed by this effect|this effect trashes|the number of (?:digimon|tamers) (?:deleted|returned|suspended))";
 const limitSentence = new RegExp(
   `\\.(?=(?:for (?:each|every)|if|add|remove|(?:further )?reduce|increase)\\b[^.]*\\b${limitWord}\\b[^.]*\\.?$)`,
 );
@@ -28,6 +28,8 @@ const changes = [
   /^(?<sign>add) (?<amount>#) to (?<count>the number of cards (?:trashed by this effect|this effect trashes))$/,
   new RegExp(String.raw`^(?<sign>reduce|increase) (?:${limitName}|${paidCost}) by (?<amount>#)$`),
   /^further (?<sign>reduce) (?<paid>it|the cost) by (?<amount>#)$/,
+  /^(?<sign>reduce) (?<count>the number of \{cards\} (?:deleted|returned|suspended)) by (?<amount>#)$/,
+  /^(?<sign>add) (?<amount>#) to (?<power>this effect's dp reduction)$/,
 ];
 const trailingCount = /^(?<rest>[^,]+?) (?<count>for (?:each|every) .+)$/;
 const attributes: readonly (readonly [RegExp, LimitChange["attribute"]])[] = [
@@ -70,9 +72,9 @@ function readChange(clause: FoldedClause): LimitChange | undefined {
   for (const pattern of changes) {
     const printed = matchFoldedClause({ clause, pattern });
     const amount = getPrintedCount(printed?.amount);
-    const { limit, paid, count } = printed ?? {};
+    const { limit, paid, count, power } = printed ?? {};
     const named = attributes.filter(([name]) => name.test(limit?.text ?? "")).map(([, attribute]) => attribute);
-    const [attribute, other] = getStatedAttribute({ paid, count }) ?? named;
+    const [attribute, other] = getStatedAttribute({ paid, count, power }) ?? named;
     if (!printed || amount === undefined || !attribute || other || (!count && /\bnumber\b/.test(clause.text))) {
       continue;
     }
@@ -85,9 +87,13 @@ function readChange(clause: FoldedClause): LimitChange | undefined {
 function getStatedAttribute({
   paid,
   count,
-}: Partial<Record<"paid" | "count", FoldedClause>>): [LimitChange["attribute"]] | undefined {
+  power,
+}: Partial<Record<"paid" | "count" | "power", FoldedClause>>): [LimitChange["attribute"]] | undefined {
   if (paid) {
     return ["paidCost"];
+  }
+  if (power) {
+    return ["dpChange"];
   }
   return count && ["count"];
 }

@@ -43,7 +43,7 @@ export function readSecurityPlacement({ clause, subject, cardPlace }: PrintedPar
 
 function readPlacement({ clause, subject, cardPlace }: PrintedPartParams): Action | undefined {
   const printed = matchFoldedClause({ clause, pattern: placement });
-  const isUnplaced = printed?.card && (!cardPlace || cardPlace === CardPlace.HAND.value);
+  const isUnplaced = printed?.card && (!cardPlace || cardPlace === CardPlace.SECURITY.value);
   const source = printed && !isUnplaced ? readSource({ printed, subject }) : undefined;
   if (!printed || !source) {
     return undefined;

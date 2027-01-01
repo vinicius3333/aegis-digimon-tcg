@@ -113,8 +113,21 @@ const forms: readonly PrintedForm<Action>[] = [
     () => ({
       kind: "GrantVortexCanAttackPlayers",
       target: { filter: { controller: "mine", kind: ["Digimon"] }, count: "all" },
-      duration,
+      duration: "forTheTurn",
     }),
+  ],
+  [
+    /^change <security attack -> to <security attack \+> on all of your (?<cards>\{cards\})$/,
+    ({ cards }) => {
+      const [filter] = cards?.filters ?? [];
+      return filter && isFieldFilter(filter)
+        ? {
+            kind: "SecurityAttackInvert",
+            target: { filter: { ...filter, controller: "mine" }, count: "all" },
+            duration: "forTheTurn",
+          }
+        : undefined;
+    },
   ],
 ];
 

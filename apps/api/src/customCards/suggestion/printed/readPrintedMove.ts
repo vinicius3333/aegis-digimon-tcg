@@ -187,6 +187,15 @@ const forms: readonly PrintedForm<Action>[] = [
     },
   ],
   [
+    /^trash # cards? (?:in|from) their hand$/,
+    ({ all }) => {
+      const count = getPrintedCount(all);
+      return count === undefined
+        ? undefined
+        : { kind: "Trash", target: { filter: { controller: "opponent", zone: "hand" }, count }, chooser: "opponent" };
+    },
+  ],
+  [
     /^your opponent may trash (?<cards>#(?: \{cards\}| cards?)) (?:in|from) (?:their )?hand$/,
     ({ cards: printed }) => {
       const count = getPrintedCount(printed);
@@ -296,7 +305,7 @@ const forms: readonly PrintedForm<Action>[] = [
             target: held,
             restriction: "unsuspendDuringOwnUnsuspendPhase",
             duration: "untilOpponentNextUnsuspendPhase",
-            ...(held.count === "all" && { whileMatchesTargetFilter: true }),
+            ...(held.count === "all" && !held.filter.boundRef && { whileMatchesTargetFilter: true }),
           }
         : undefined;
     },
@@ -416,6 +425,7 @@ const placeForms: Readonly<Record<CardPlace, readonly PrintedForm<Action>[]>> = 
   [CardPlace.HAND.value]: [],
   [CardPlace.MAIN.value]: mainForms,
   [CardPlace.RESOLVING.value]: [...resolvingForms, ...mainForms, ...addToHandForms],
+  [CardPlace.SECURITY.value]: [],
   [CardPlace.TRASH.value]: [...addToHandForms, ...trashForms],
 };
 

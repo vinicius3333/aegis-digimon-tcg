@@ -36,6 +36,26 @@ const forms: readonly PrintedForm<Cost>[] = [
     }),
   ],
   [
+    /^trashing (?<owner>this digimon's|its) bottom (?<count>#) face-down or (?<look>\[\*\]) trait digivolution cards$/,
+    ({ owner, count: printed, look }, subject) => {
+      const count = getPrintedCount(printed);
+      return count === undefined || (owner?.text === "its" && !subject?.isSelf)
+        ? undefined
+        : {
+            kind: "trash",
+            target: {
+              filter: {
+                zone: "digivolutionCards",
+                hostFilter: { isSelfRef: true },
+                withinBottomN: count,
+                faceDownOrTrait: { tokens: (look?.values ?? []).map(String), match: "trait" },
+              },
+              count,
+            },
+          };
+    },
+  ],
+  [
     /^trashing # of your (?<host>\{cards\})'s bottom (?<count># )?(?<face>face-down )?digivolution cards?$/,
     ({ all, host, count: printed, face }) => {
       const [holder] = host?.filters ?? [];

@@ -8,6 +8,7 @@ import { isFieldFilter } from "#api/customCards/suggestion/printed/isFieldFilter
 import { isPlayableFilter } from "#api/customCards/suggestion/printed/isPlayableFilter";
 import { isNameOnlyFilter } from "#api/customCards/suggestion/printed/isNameOnlyFilter";
 import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
+import { readDescribedEvent } from "#api/customCards/suggestion/printed/readDescribedEvent";
 import { readDigivolutionCardEvent } from "#api/customCards/suggestion/printed/readDigivolutionCardEvent";
 import { readDigivolutionEvent } from "#api/customCards/suggestion/printed/readDigivolutionEvent";
 import { readEffectEvent } from "#api/customCards/suggestion/printed/readEffectEvent";
@@ -156,7 +157,10 @@ const forms: readonly PrintedForm<Watcher>[] = [
 ];
 
 export function readPrintedTrigger(clause: FoldedClause): Watcher[] | undefined {
-  return readSingleEvent(clause) ?? readEitherEvent(clause);
+  const named = readDescribedEvent(clause);
+  return named
+    ? readPrintedTrigger(named.event)?.map((watcher) => ({ ...watcher, condition: named.condition }))
+    : (readSingleEvent(clause) ?? readEitherEvent(clause));
 }
 
 function readSingleEvent(clause: FoldedClause): Watcher[] | undefined {
@@ -175,7 +179,10 @@ function readEitherEvent(clause: FoldedClause): Watcher[] | undefined {
       pattern: new RegExp(`^(?<first>.{${index}})(?:,| )or (?:when )?(?<second>.+)$`),
     });
     const first = joined?.first && readSingleEvent(joined.first);
-    const [actor] = /^(?:an effect|effects|you|(?:your|an) opponent|a player) /.exec(joined?.first?.text ?? "") ?? [];
+    const [actor] =
+      /^(?:an effect|effects|you|(?:your|an) opponent|a player|this (?:digimon|tamer) would) /.exec(
+        joined?.first?.text ?? "",
+      ) ?? [];
     const second =
       first &&
       joined?.second &&

@@ -1,4 +1,5 @@
 import { colorNames } from "#api/customCards/suggestion/colorNames";
+import { findDerivedNumbers } from "#api/customCards/suggestion/findDerivedNumbers";
 import { getKeywordName } from "#api/customCards/suggestion/getKeywordName";
 import { listScriptLeaves } from "#api/customCards/suggestion/listScriptLeaves";
 import { normalizeClauseText } from "#api/customCards/suggestion/normalizeClauseText";
@@ -92,7 +93,10 @@ function findNumberGaps({ clause, rules, keywordTexts, json }: Evidence): Eviden
     ),
   );
   const scriptText = [...rules, ...keywordTexts].map(({ value }) => (typeof value === "string" ? value : "")).join(" ");
-  const textNumbers = new Set((scriptText.match(/\d+/g) ?? []).map(Number));
+  const textNumbers = new Set([
+    ...(scriptText.match(/\d+/g) ?? []).map(Number),
+    ...findDerivedNumbers({ clause, rules }),
+  ]);
   const withoutNames = clause
     .replace(/\[[^\]]*\]/g, "")
     .replace(statedMaximum, (wording: string, most: string) =>

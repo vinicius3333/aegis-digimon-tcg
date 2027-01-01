@@ -6,13 +6,13 @@ import { selfTarget } from "#api/customCards/suggestion/printed/selfTarget";
 import { repeatTarget } from "#api/customCards/suggestion/printed/repeatTarget";
 
 const charge =
-  /^(?<target>this digimon|it|# of your \{cards\}) (?<choice>may )?(?<gain>gains? <[^<>]+>(?:(?:,and | and |, )<[^<>]+>)*)(?: for the turn)?(?:,| ) ?and attacks?(?<player> a player)?$/;
+  /^(?<target>this digimon|it|# of your \{cards\}) (?<choice>may )?(?<gain>gains? <[^<>]+>(?:(?:,and | and |, )<[^<>]+>)*)(?: for the turn)?(?:,| ) ?and attacks?(?<player> a player)?(?<doomed> and delete it at the end of that attack)?$/;
 
 export function readKeywordCharge({ clause, subject }: PrintedPartParams): Action[] | undefined {
   if (clause.text === "<blitz>") {
     return [{ kind: "GainKeyword", target: selfTarget, keyword: { keyword: "Blitz" }, duration: "forTheTurn" }];
   }
-  const { target, choice, gain, player } = matchFoldedClause({ clause, pattern: charge }) ?? {};
+  const { target, choice, gain, player, doomed } = matchFoldedClause({ clause, pattern: charge }) ?? {};
   const grant = target &&
     gain && {
       text: `${target.text} ${gain.text} for the turn`,
@@ -32,6 +32,7 @@ export function readKeywordCharge({ clause, subject }: PrintedPartParams): Actio
       withoutSuspending: false,
       mandatory: true,
       ...(player && { attackTargetScope: "player" }),
+      ...(doomed && { deleteAtEndOfAttack: true }),
     },
   ];
   return choice ? [{ kind: "Modal", choose: 1, optional: true, options: [actions] }] : actions;

@@ -1,17 +1,20 @@
 import type { Condition } from "@aegis/shared/effects/ir/predicates/conditions";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
+import { getColor } from "#api/customCards/suggestion/printed/getColor";
 import { getSelfLook } from "#api/customCards/suggestion/printed/getSelfLook";
 import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
 import { printedPatterns } from "#api/customCards/suggestion/printed/printedPatterns";
 import { readPrintedCondition } from "#api/customCards/suggestion/printed/readPrintedCondition";
 import { readSelfLook } from "#api/customCards/suggestion/printed/readSelfLook";
 
-const change = "(?<change>(?:may|gets?|gains?|can't|can|isn't|is|doesn't) .+)";
+const colors = "red|blue|yellow|green|black|purple|white";
+const change =
+  "(?<change>(?:(?:may|gets?|gains?|can't|can|isn't|is|doesn't|and (?:any|#) of your (?:other )?\\{cards\\} may dna digivolve) .+|(?:un)?suspends))";
 const described = new RegExp(`^this digimon (?:with(?<lacking>out)?|(?=linked )) ?(?<look>.+?) ${change}$`);
 const held = /^(?:(?<linked>linked with (?:an? )?)|an? )(?<cards>\{cards\})(?<under> in its digivolution cards)?$/;
 const traited = new RegExp(`^this (?<names>${printedPatterns.names}) trait \\{cards\\} ${change}$`);
 const stated = new RegExp(
-  `^this (?:(?<state>suspended|unsuspended) |(?<listed>${printedPatterns.names}), ?)?(?<cards>\\{cards\\}) ${change}$`,
+  `^this (?:(?<state>suspended|unsuspended) |(?<color>${colors}) |(?<listed>${printedPatterns.names}), ?)?(?<cards>\\{cards\\}) ${change}$`,
 );
 
 export function splitDescribedSelf(clause: FoldedClause): { condition: Condition; rest: FoldedClause } | undefined {
@@ -26,7 +29,7 @@ export function splitDescribedSelf(clause: FoldedClause): { condition: Condition
 
 type Groups = Record<string, FoldedClause | undefined>;
 
-function readDescription({ look, lacking, names, state, listed, cards }: Groups): Condition | undefined {
+function readDescription({ look, lacking, names, state, color, listed, cards }: Groups): Condition | undefined {
   if (look) {
     const condition =
       readSelfLook(look) ??
@@ -38,7 +41,7 @@ function readDescription({ look, lacking, names, state, listed, cards }: Groups)
     return getSelfLook({ tokens: names.values.map(String), match: "trait" });
   }
   const { kind, nameOrTrait, ...others } = cards?.filters[0] ?? {};
-  if (kind?.join() !== "Digimon" || Object.keys(others).length > 0 || (!state && !nameOrTrait)) {
+  if (kind?.join() !== "Digimon" || Object.keys(others).length > 0 || (!state && !color && !nameOrTrait)) {
     return undefined;
   }
   const [first, ...rest] = nameOrTrait ?? [];
@@ -49,8 +52,12 @@ function readDescription({ look, lacking, names, state, listed, cards }: Groups)
     listed && first ? [{ ...first, tokens: [...listed.values.map(String), ...first.tokens] }] : nameOrTrait;
   const looks = (references ?? []).map(getSelfLook);
   const named: Condition[] = looks.length > 1 ? [{ kind: "anyOf", conditions: looks }] : looks;
+  const colored: Condition[] = color
+    ? [{ kind: "youHave", filter: { isSelfRef: true, colors: [getColor(color.text)] } }]
+    : [];
   const conditions: Condition[] = [
     ...(state ? [{ kind: state.text === "suspended" ? "selfIsSuspended" : "selfUnsuspended" } as const] : []),
+    ...colored,
     ...named,
   ];
   const [single] = conditions;

@@ -4,6 +4,8 @@ import { sliceClauseTemplate } from "#api/customCards/suggestion/sliceClauseTemp
 import { suggestionLimits } from "#api/customCards/suggestion/suggestionLimits";
 
 const sentenceEnd = /\.(?=.)(?!(?:for|if) [^.]*\bmaximum\b)/g;
+const conditionStart = /^if\b/;
+const heldStart = /^while\b/;
 const dependentStart = /^(?:when|whenever|while|for(?! (?:each|every)\b)|during)\b/;
 const ownWatch = /^when(?:ever)? (?![^,]*\b(?:it|that|this effect|those|them)\b)[^,]+,/;
 const countedStart = /^for (?:each|every) [^.,]* (?:this way|(?:by|with) this effect),/;
@@ -26,10 +28,12 @@ export function splitSentences(clause: ClauseTemplate): ClauseTemplate[] | undef
   );
   const isUnclear = parts.some(({ template: part }, position) => {
     const next = parts[position + 1]?.template;
-    const isNewWatch = ownWatch.test(part) && next !== undefined && ownWatch.test(next);
-    const isDependent = dependentStart.test(part) && !isNewWatch;
-    const isIndependent = next?.startsWith("if ") || countedStart.test(next ?? "");
-    return next !== undefined && (isDependent || (part.startsWith("if ") && !isIndependent));
+    if (next === undefined) {
+      return false;
+    }
+    const isRepeatedStart = [heldStart, ownWatch].some((start) => start.test(part) && start.test(next));
+    const isIndependent = conditionStart.test(next) || countedStart.test(next);
+    return (dependentStart.test(part) && !isRepeatedStart) || (conditionStart.test(part) && !isIndependent);
   });
   return isUnclear ? undefined : parts;
 }

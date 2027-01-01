@@ -6,7 +6,7 @@ import { CountedMove } from "#api/customCards/suggestion/printed/CountedMove";
 
 type Counted = Scaling | (Condition & { countSource: string });
 
-const { ADDED, ANY, DELETED, PLACED, RETURNED, SUSPENDED, TRASHED } = CountedMove;
+const { ADDED, ANY, DELETED, PLACED, PLAYED, RETURNED, SECURITY_TRASHED, SUSPENDED, TRASHED } = CountedMove;
 const moveKinds: Readonly<Partial<Record<Action["kind"], CountedMove>>> = {
   Delete: DELETED.value,
   DeleteByDPBudget: DELETED.value,
@@ -129,6 +129,14 @@ function countPaid({ action, scaling }: ScaledParams): Action | undefined {
 }
 
 function isCountedMove({ before, counted }: { before: Action; counted: Counted }): boolean {
+  if (counted.countSource === PLAYED.value) {
+    return before.kind === "RevealAdd";
+  }
+  if (counted.countSource === SECURITY_TRASHED.value) {
+    const zones = before.kind === "Trash" ? before.target.filter.zone : undefined;
+    const isStackTrashed = before.kind === "SecurityManipulation" && before.op === "trashTop";
+    return isStackTrashed || (Array.isArray(zones) && zones.includes("security"));
+  }
   const move = getMove(before);
   return move !== undefined && (counted.countSource === ANY.value || counted.countSource === move);
 }
@@ -151,6 +159,27 @@ type SourceParams = { source: Action; counted: Counted };
 type TrackedSource = { source: Action; count: Partial<Scaling> };
 
 function countSource({ source, counted }: SourceParams): TrackedSource | undefined {
+  const { countSource: move } = counted;
+  const key =
+    move === PLAYED.value || move === SECURITY_TRASHED.value ? getTrackingKey({ source, counted }) : undefined;
+  return key
+    ? { source: { ...source, [key]: move } as Action, count: { countSource: move } }
+    : countMove({ source, counted });
+}
+
+function getTrackingKey({
+  source,
+  counted,
+}: SourceParams): "trackCount" | "trackPlayedCount" | "trackSecurityCount" | undefined {
+  if (counted.countSource === PLAYED.value) {
+    const [slot, ...others] = source.kind === "RevealAdd" ? source.add : [];
+    const isPlayed = slot?.to === "play" && !slot.orDispositions && others.length === 0;
+    return isPlayed && covers({ printed: counted.filter, actual: slot.filter }) ? "trackPlayedCount" : undefined;
+  }
+  return source.kind === "Trash" ? "trackSecurityCount" : "trackCount";
+}
+
+function countMove({ source, counted }: SourceParams): TrackedSource | undefined {
   const { filter } = counted;
   const move = getMove(source);
   const receipt = move && isScaling(counted) ? receipts[move] : undefined;

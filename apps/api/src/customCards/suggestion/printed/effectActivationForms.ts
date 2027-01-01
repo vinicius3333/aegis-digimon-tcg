@@ -30,10 +30,26 @@ export const effectActivationForms: readonly PrintedForm<Action>[] = [
         : undefined,
   ],
   [
+    /^activate # of (?:that|those) digimon's \[main\] effects$/,
+    ({ all }, subject) =>
+      all?.values[0] === 1 && subject?.sourceRef === "triggerSubject"
+        ? { kind: "ReactivateEffect", fromTrigger: "Main", count: 1, targetSource: "triggerSubject" }
+        : undefined,
+  ],
+  [
     new RegExp(`^activate this digimon's ${timing} effects?$`),
     ({ timing: printed }) => {
       const fromTrigger = printed && triggers[printed.text];
       return fromTrigger && { kind: "ReactivateEffect", fromTrigger, count: 1 };
+    },
+  ],
+  [
+    /^activate (?:all (?:of )?)?the \[(?<timing>when digivolving|on deletion)\] effects of the played \{cards\}$/,
+    ({ timing: printed }, subject) => {
+      const fromTrigger = printed && triggers[printed.text];
+      return fromTrigger && subject?.filter.boundRef && subject.count === 1
+        ? { kind: "ReactivateEffect", fromTrigger, count: 1, target: subject }
+        : undefined;
     },
   ],
   ...[

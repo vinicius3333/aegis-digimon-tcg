@@ -11,6 +11,7 @@ import { selfTarget } from "#api/customCards/suggestion/printed/selfTarget";
 
 const { attackScope, target } = printedPatterns;
 const attack = `(?<attack>attacks?(?: ${attackScope})?)`;
+const unsuspendedDigimon = '{"kind":["Digimon"],"suspended":false}';
 const mover = `(?:(?<target>${target})|(?<one>(?:any|one) of (?:them|those digimon)))`;
 
 const forms: readonly PrintedForm<Action>[] = [
@@ -49,6 +50,20 @@ const forms: readonly PrintedForm<Action>[] = [
         isReady: ready !== undefined,
         isChosen: choice !== undefined,
       }),
+  ],
+  [
+    /^(?<target># of your \{cards\}) (?<attack>attacks? # of (?:your opponent's|their) (?<rival>\{cards\})) with fewer digivolution cards than it(?<unsuspended>\. ?it can also attack your opponent's (?<others>\{cards\}) with this effect)?$/,
+    ({ target: printed, attack: declared, unsuspended, others }) => {
+      const action = readAttack({ attacker: readPrintedTarget({ clause: printed }), declared, isReady: false });
+      const isKnown = !others || JSON.stringify(others.filters[0]) === unsuspendedDigimon;
+      return action && isKnown
+        ? ({
+            ...action,
+            defenderHasFewerDigivolutionCards: true,
+            ...(unsuspended && { canAttackUnsuspended: true }),
+          } as Action)
+        : undefined;
+    },
   ],
   [
     new RegExp(

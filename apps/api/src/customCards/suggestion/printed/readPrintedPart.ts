@@ -20,11 +20,15 @@ import { readDeletionLimit } from "#api/customCards/suggestion/printed/readDelet
 import { readEventCondition } from "#api/customCards/suggestion/printed/readEventCondition";
 import { readGrantedAttack } from "#api/customCards/suggestion/printed/readGrantedAttack";
 import { readGrantedChanges } from "#api/customCards/suggestion/printed/readGrantedChanges";
+import { readHiddenZonePart } from "#api/customCards/suggestion/printed/readHiddenZonePart";
 import { readKeywordCharge } from "#api/customCards/suggestion/printed/readKeywordCharge";
+import { readLastWordings } from "#api/customCards/suggestion/printed/readLastWordings";
 import { readLaterChange } from "#api/customCards/suggestion/printed/readLaterChange";
 import { readCostChoice } from "#api/customCards/suggestion/printed/readCostChoice";
 import { readPairedPlay } from "#api/customCards/suggestion/printed/readPairedPlay";
 import { readLaterSelfDeletion } from "#api/customCards/suggestion/printed/readLaterSelfDeletion";
+import { readAddedHandTrash } from "#api/customCards/suggestion/printed/readAddedHandTrash";
+import { readLeavingPlacement } from "#api/customCards/suggestion/printed/readLeavingPlacement";
 import { readMindLink } from "#api/customCards/suggestion/printed/readMindLink";
 import { readNameTreatment } from "#api/customCards/suggestion/printed/readNameTreatment";
 import { readNextDigivolution } from "#api/customCards/suggestion/printed/readNextDigivolution";
@@ -175,7 +179,7 @@ function readFoldedPart({ part, clause, context }: FoldedParams): Action[] | und
       : actions?.map((action) => ({ ...action, condition }) as Action);
   }
   if (part === CONTINUOUS_ACTION.value) {
-    const protection = readPrintedProtection({ clause, cardPlace: context?.cardPlace });
+    const protection = readPrintedProtection({ clause, ...context });
     const lasting =
       protection ??
       readSeatWideChange({ clause, isContinuous: true }) ??
@@ -201,6 +205,8 @@ function readFoldedPart({ part, clause, context }: FoldedParams): Action[] | und
   }
   const isAboutUnknownAttacker = !context?.isAttacker && clause.text.includes("onto the attacking ");
   const action =
+    (context?.isOtherLeaving && context.event === "wouldLeavePlay" ? readLeavingPlacement(clause) : undefined) ??
+    (context?.watched === "whenEffectAddsToOpponentHand" ? readAddedHandTrash(clause) : undefined) ??
     readReduction({ clause, event: context?.event }) ??
     readDeletedCostReduction({ clause, event: context?.event }) ??
     readPrintedPrevention({
@@ -231,7 +237,7 @@ function readFoldedPart({ part, clause, context }: FoldedParams): Action[] | und
     readPlayBan({ clause }) ??
     readPlayedLimit({ clause, subject }) ??
     readSecurityMute({ clause }) ??
-    readSecurityPlacement({ clause, subject, cardPlace: context?.cardPlace }) ??
+    readSecurityPlacement({ clause, subject: getLeavingSubject(context) ?? subject, cardPlace: context?.cardPlace }) ??
     readPrintedPlacement({ clause, subject, cardPlace: context?.cardPlace }) ??
     readPrintedLink({ clause, subject, cardPlace: context?.cardPlace }) ??
     readPrintedToken(clause) ??
@@ -252,10 +258,12 @@ function readFoldedPart({ part, clause, context }: FoldedParams): Action[] | und
       readPairedPlay({ clause, subject }) ??
       readIdentityGrant({ clause, subject }) ??
       (isAboutUnknownAttacker ? undefined : readPrintedDeckReveal(clause)) ??
+      readHiddenZonePart({ clause, subject }) ??
       readSecuritySearch(clause) ??
       readRivalSecurityTrash(clause) ??
       readSharedTrash(clause) ??
       readSecurityDigivolution(clause) ??
+      readLastWordings({ clause, subject, leaving: getLeavingSubject(context), cardPlace: context?.cardPlace }) ??
       readPairedMoves({ clause, read: (single) => readFoldedPart({ part, clause: single, context }) }));
   return part === ACTION.value || part === PAID_CHOICE.value ? actions : undefined;
 }

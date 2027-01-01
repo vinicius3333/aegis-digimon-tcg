@@ -6,7 +6,8 @@ import { splitPrintedChoice } from "#api/customCards/suggestion/splitPrintedChoi
 type Params = { text: string; actions: readonly Action[] };
 
 const watcherKinds: ReadonlySet<Action["kind"]> = new Set(["Replacement", "SubTrigger"]);
-const printedCost = /\bby (?!dropping\b)[a-z-]+ing\b(?:\[[^\]]*\]|[^.:・"[\]])*?(?=,(?!\s*(?:\[|or |and )))/gi;
+const printedCost =
+  /\bby (?!dropping\b|having \d+ dp\b|moving this digimon from the breeding area\b)[a-z-]+ing\b(?:\[[^\]]*\]|[^.:・"[\]])*?(?=,(?!\s*(?:\[|or |and )))/gi;
 
 export function printCosts({ text, actions }: Params): Action[] | undefined {
   const [first, ...others] = actions;
@@ -34,6 +35,10 @@ function printWordings({ wordings, actions }: WordingParams): Action[] | undefin
   const choices = new Set<unknown>();
   let position = 0;
   const printed = JSON.parse(JSON.stringify(actions), (key: string, value: unknown) => {
+    if (key === "playAndRelocateSourceUnder") {
+      position += 1;
+      return value;
+    }
     if (value === costMarks.acted) {
       return wordings[position++];
     }

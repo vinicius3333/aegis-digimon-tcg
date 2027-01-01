@@ -6,6 +6,7 @@ import { compareToPlayedCard } from "#api/customCards/suggestion/printed/compare
 import { selfTarget } from "#api/customCards/suggestion/printed/selfTarget";
 import { spareChosenCard } from "#api/customCards/suggestion/printed/spareChosenCard";
 import { singleSubjectEvents } from "#api/customCards/suggestion/printed/singleSubjectEvents";
+import { trashBeforeColors } from "#api/customCards/suggestion/printed/trashBeforeColors";
 
 type Params = { actions: readonly Action[]; cost?: Cost; event?: string; isChosen?: boolean };
 type BoundActions = { actions: Action[]; cost: Cost | undefined };
@@ -15,6 +16,7 @@ const comparison =
   /"(?:relativeTo|relativeToSource|relativeToFilter|digivolutionCardsCompareToSource|sameNameAsSelection|sameOrientationAsSource|dpLessOrEqualToSuspendedDigimon)":/;
 const sharedColor =
   /^(?=.*"sharesColorWithControllersFieldDigimon":).*"kind":"(?:Link|PlaceUnder|RevealAdd|UseOptionWithoutCost|Digivolve|DnaDigivolve)"/;
+const trashedLook = /"(?:AddDPFromTrashedCard|colorFromLastTrashed)"/;
 const reference = /"(?:selectionRef|sameNameAsSelection)":"([^"]+)"/g;
 const looseKinds: ReadonlySet<Action["kind"]> = new Set([
   "Link",
@@ -29,7 +31,7 @@ export function bindComparedCards({ actions, cost, event, isChosen = false }: Pa
   const bound: Action[] = [];
   let paid = cost;
   for (const written of actions) {
-    const hasChosen = isChosen || bound.some(bindsChosen);
+    const hasChosen = isChosen || bound.some(bindsChosen) || choosesFirst(written);
     const isTriggered = event === "whenPlayed" && !hasChosen && !bound.some(({ kind }) => kind === "PlayWithoutCost");
     const action = bindInner({
       action: isTriggered ? compareToPlayedCard({ action: written, isLoose: looseKinds.has(written.kind) }) : written,
@@ -86,14 +88,14 @@ export function bindComparedCards({ actions, cost, event, isChosen = false }: Pa
     bound.push(action.kind !== "Return" && isBoundBySuspension(action) ? payFirst(action) : action);
   }
   const spared = spareChosenCard(bound);
-  return spared && { actions: spared, cost: paid };
+  return spared && { actions: spared.flatMap(trashBeforeColors), cost: paid };
 }
 
 type InnerParams = { action: Action; event: string | undefined; isChosen: boolean };
 
 function bindInner({ action, event, isChosen }: InnerParams): Action | undefined {
   const text = JSON.stringify(action);
-  if (!comparison.test(text)) {
+  if (!comparison.test(text) && !trashedLook.test(text)) {
     return sharedColor.test(text) ? undefined : action;
   }
   if (action.kind === "SubTrigger") {
@@ -117,7 +119,11 @@ function listComparedCards(action: Action): string[] {
     action.kind === "SubTrigger" || action.kind === "CostGatedBlock"
       ? { ...action, actions: [] }
       : { ...action, options: [] };
-  const cards = [...JSON.stringify(own).matchAll(reference)].map(([, card = ""]) => card);
+  const text = JSON.stringify(own);
+  const cards = [...text.matchAll(reference)].map(([, card = ""]) => card);
+  if (trashedLook.test(text)) {
+    cards.push(TRASHED.value);
+  }
   return [...new Set(cards)].filter((card) => comparedCards.has(card));
 }
 
@@ -136,6 +142,11 @@ function isBoundBySuspension(action: Action): boolean {
 
 function bindsChosen(action: Action): boolean {
   return action.kind === "SelectBind" && action.target.bindAs === CHOSEN.value;
+}
+
+function choosesFirst(action: Action): boolean {
+  const [first] = action.kind === "ConditionalBranch" && !action.ifFalse ? action.ifTrue : [];
+  return first !== undefined && bindsChosen(first);
 }
 
 function select({ target, bindAs }: { target: Target; bindAs: string }): Action {

@@ -1,6 +1,7 @@
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import type { Scaling } from "@aegis/shared/effects/ir/predicates/scaling";
 import type { LimitChange } from "#api/customCards/suggestion/printed/LimitChange";
+import { raiseCostLimit } from "#api/customCards/suggestion/printed/raiseCostLimit";
 
 type Params = { actions: readonly Action[]; change: LimitChange };
 type Limited = Extract<Action, { kind: "DeDigivolve" | "Delete" | "Return" | "PlayWithoutCost" | "Suspend" }>;
@@ -31,6 +32,12 @@ function changeEach({ lists, change }: ListParams): Action[][] | undefined {
   return changed.every((actions) => actions.length > 0) ? changed : undefined;
 }
 
+function isPlayOrUse(options: readonly (readonly Action[])[]): boolean {
+  return (
+    options.map((option) => option.map(({ kind }) => kind).join()).join("|") === "PlayWithoutCost|UseOptionWithoutCost"
+  );
+}
+
 type ActionParams = { action: Action; change: LimitChange };
 
 function changeLast({ action, change }: ActionParams): Action | undefined {
@@ -38,7 +45,7 @@ function changeLast({ action, change }: ActionParams): Action | undefined {
     const inner = applyLimitChange({ actions: action.actions, change });
     return inner && { ...action, actions: inner };
   }
-  if (action.kind === "Modal" && change.attribute === "paidCost") {
+  if (action.kind === "Modal" && (change.attribute === "paidCost" || isPlayOrUse(action.options))) {
     const options = changeEach({ lists: action.options, change });
     return options && { ...action, options };
   }
@@ -50,6 +57,19 @@ function changeLast({ action, change }: ActionParams): Action | undefined {
   }
   if (change.condition) {
     return undefined;
+  }
+  if (action.kind === "UseOptionWithoutCost") {
+    const isCapped = change.attribute === "playCost" && action.filter?.playCostLte !== undefined;
+    const scaling = change.scaling && { ...change.scaling, bonus: change.amount };
+    return isCapped && scaling ? { ...action, filter: { ...action.filter, playCostLteScaling: scaling } } : undefined;
+  }
+  if (change.attribute === "dpChange") {
+    return action.kind === "ModifyDP" && action.amount < 0 && !action.scaling && change.scaling
+      ? { ...action, scaling: { ...change.scaling, bonus: change.amount } }
+      : undefined;
+  }
+  if (action.kind === "RevealAdd" && change.attribute === "playCost" && change.scaling) {
+    return raiseRevealedCost({ action, amount: change.amount, scaling: change.scaling });
   }
   if (action.kind === "DeleteBudget" && change.attribute === "playCost" && !action.scaling) {
     return change.scaling
@@ -75,6 +95,10 @@ function changeLast({ action, change }: ActionParams): Action | undefined {
       ? { ...action, scaling: { ...change.scaling, levelCeilingAdd: change.amount } }
       : undefined;
   }
+  const paid = raiseCostLimit({ action, change });
+  if (paid) {
+    return paid;
+  }
   if (!limitedKinds.has(action.kind)) {
     return undefined;
   }
@@ -95,6 +119,16 @@ function changePlayBudget({ action, change: { amount, scaling } }: BudgetParams)
   const { per, filter, unit } = countInZone(scaling);
   return filter && unit === "cards"
     ? { ...action, totalCostScaling: { base: totalCost, raise: amount, per, filter, unit } }
+    : undefined;
+}
+
+type RevealedParams = { action: Extract<Action, { kind: "RevealAdd" }>; amount: number; scaling: Scaling };
+
+function raiseRevealedCost({ action, amount, scaling }: RevealedParams): Action | undefined {
+  const [slot, ...others] = action.add;
+  const isLimited = slot?.to === "play" && slot.filter.playCostLte !== undefined && !slot.filter.playCostLteScaling;
+  return isLimited && others.length === 0 && amount === 1
+    ? { ...action, add: [{ ...slot, filter: { ...slot.filter, playCostLteScaling: scaling } }] }
     : undefined;
 }
 
@@ -131,7 +165,13 @@ function changeCount({ action, change: { amount, scaling, condition } }: ActionP
       : undefined;
   }
   const target = limitedKinds.has(action.kind) || action.kind === "PlaceUnder" ? (action as Limited).target : undefined;
-  if (typeof target?.count !== "number" || target.countModifier || target.isSelf || action.scaling || amount < 0) {
+  if (
+    typeof target?.count !== "number" ||
+    target.countModifier ||
+    target.isSelf ||
+    action.scaling ||
+    (amount < 0 && !scaling)
+  ) {
     return undefined;
   }
   const countModifier = { amount, ...(scaling && { scaling }), ...(condition && { condition }) };

@@ -15,20 +15,27 @@ import { applyScaling } from "#api/customCards/suggestion/printed/applyScaling";
 import { bindCountedMoves } from "#api/customCards/suggestion/printed/bindCountedMoves";
 import { bindCountedPronoun } from "#api/customCards/suggestion/printed/bindCountedPronoun";
 import { bindCountedSubject } from "#api/customCards/suggestion/printed/bindCountedSubject";
+import { bindPaidDeletion } from "#api/customCards/suggestion/printed/bindPaidDeletion";
 import { bindPaidOutcome } from "#api/customCards/suggestion/printed/bindPaidOutcome";
 import { bindComparedCards } from "#api/customCards/suggestion/printed/bindComparedCards";
+import { bindChosenReturn } from "#api/customCards/suggestion/printed/bindChosenReturn";
+import { bindReturnedColors } from "#api/customCards/suggestion/printed/bindReturnedColors";
 import { bindTestedTarget } from "#api/customCards/suggestion/printed/bindTestedTarget";
 import { CardPlace } from "#api/customCards/suggestion/printed/CardPlace";
 import { foldClause } from "#api/customCards/suggestion/printed/foldClause";
 import { getChosenSubject } from "#api/customCards/suggestion/printed/getChosenSubject";
 import { getHeldSelf } from "#api/customCards/suggestion/printed/getHeldSelf";
+import { capSecurity } from "#api/customCards/suggestion/printed/capSecurity";
 import { costMarks } from "#api/customCards/suggestion/printed/costMarks";
+import { inheritUsualTerms } from "#api/customCards/suggestion/printed/inheritUsualTerms";
 import { joinCostChoice } from "#api/customCards/suggestion/printed/joinCostChoice";
 import { inheritDuration } from "#api/customCards/suggestion/printed/inheritDuration";
 import { joinGrantedKeywords } from "#api/customCards/suggestion/printed/joinGrantedKeywords";
 import { settleReductions } from "#api/customCards/suggestion/printed/settleReductions";
 import { keepPreventedCard } from "#api/customCards/suggestion/printed/keepPreventedCard";
+import { gatherLeavingCards } from "#api/customCards/suggestion/printed/gatherLeavingCards";
 import { grantEffect } from "#api/customCards/suggestion/printed/grantEffect";
+import { hasSharedCondition } from "#api/customCards/suggestion/printed/hasSharedCondition";
 import { laterCondition } from "#api/customCards/suggestion/printed/laterCondition";
 import { getLeadContext } from "#api/customCards/suggestion/printed/getLeadContext";
 import { getOutcomeCondition } from "#api/customCards/suggestion/printed/getOutcomeCondition";
@@ -43,6 +50,7 @@ import { restatePaidCount } from "#api/customCards/suggestion/printed/restatePai
 import { restateChosenTarget } from "#api/customCards/suggestion/printed/restateChosenTarget";
 import { selfTarget } from "#api/customCards/suggestion/printed/selfTarget";
 import { splitScaledClause } from "#api/customCards/suggestion/printed/splitScaledClause";
+import { shareChoice } from "#api/customCards/suggestion/printed/shareChoice";
 import { splitActedLead } from "#api/customCards/suggestion/printed/splitActedLead";
 import { gateLastingAction } from "#api/customCards/suggestion/printed/gateLastingAction";
 import { splitDelayedEnd } from "#api/customCards/suggestion/printed/splitDelayedEnd";
@@ -61,7 +69,12 @@ import { splitRepeat } from "#api/customCards/suggestion/printed/splitRepeat";
 import { splitBlockTail } from "#api/customCards/suggestion/printed/splitBlockTail";
 import { type SecurityLook, splitSecurityLook } from "#api/customCards/suggestion/printed/splitSecurityLook";
 import { splitSecurityPeek } from "#api/customCards/suggestion/printed/splitSecurityPeek";
+import { raisePaidBudget } from "#api/customCards/suggestion/printed/raisePaidBudget";
+import { splitPaidBudget } from "#api/customCards/suggestion/printed/splitPaidBudget";
+import { weighDeletedTarget } from "#api/customCards/suggestion/printed/weighDeletedTarget";
+import { splitSecurityCap } from "#api/customCards/suggestion/printed/splitSecurityCap";
 import { splitSentences } from "#api/customCards/suggestion/printed/splitSentences";
+import { splitTrailingCondition } from "#api/customCards/suggestion/printed/splitTrailingCondition";
 import { splitWhileLead } from "#api/customCards/suggestion/printed/splitWhileLead";
 import { splitWhileTail } from "#api/customCards/suggestion/printed/splitWhileTail";
 import { watchBattleEnd } from "#api/customCards/suggestion/printed/watchBattleEnd";
@@ -105,21 +118,28 @@ const laterLead = `[.>](?:then\\b|[^<.]*\\bthen,)|_ ?then\\b|${laterCondition}`;
 const laterSentence = new RegExp(`${laterLead}|\\.(?=.)`);
 const unrelatedSentence = new RegExp(`${laterLead}|\\.(?=.)(?!(?:it|that digimon) )`);
 const playedReference =
-  /^(?:if [^,]+,)?(?:it|that digimon) |^at the next end of your opponent's turn,(?:return|delete) (?:it|that digimon)\b/;
+  /^(?:if [^,]+,)?(?:it|that digimon) |^at the next end of your opponent's turn,(?:return|delete) (?:it|that digimon)\b|^activate (?:all (?:of )?)?the ?\[[^\]]+\] ?effects of the (?:digimon this effect played|played digimon)$|^(?:you may )?(?:change|switch) the [a-z ]{1,40} to that digimon$/;
 const digivolvedReference = /\bthat digimon\b|^it |^(?:you may )?place this card as its /;
 const playedHost =
   /^(?:you may )?place [^.]+ as (?:its|that digimon's|the played digimon's) (?:top|bottom) digivolution cards?$/;
+const underPlayed =
+  /^(?:you may )?place [^.]+ (?:under (?:that|the played) (?:digimon|tamer)|as (?:that|the played) (?:digimon|tamer)'s (?:top|bottom) digivolution cards?)$/;
 const hostReference = /^(?:if [^,]+,)?(?:(?:it|that digimon) |(?:un)?suspend (?:it|that digimon)$)/;
 const borrowedFromPlaced = /^activate # ?\[[^\]]+\] ?effects? of that (?:card|digimon) as /;
+const scaledReference = /^(?:they|those digimon) (?:can't|don't) unsuspend\b/;
 const followedPlay =
-  /^(?:you may )?play [^.]+(?:\.(?:then, ?)?(?:it |that digimon |at [^.,]+,(?:delete the just played|return it) )[^.]+)+\.?$/;
+  /^(?:you may )?play [^.]+(?:\.(?:then, ?)?(?:it |that digimon |at [^.,]+,(?:delete the just played|return (?:it|that digimon)) )[^.]+)+\.?$/;
+const sparedDeletion =
+  /^your opponent chooses # of their [^.]+\.delete all of their [^.]+ other than the chosen [^.]+$/;
 const blockPaidKinds: ReadonlySet<Action["kind"]> = new Set([
+  "AddDPFromTrashedCard",
   "DisableSecurityEffect",
   "ModifySecurityDP",
   "Recover",
   "StackTrashLock",
 ]);
 const ownOutcomes: ReadonlySet<Condition["kind"]> = new Set(["ifThisEffectActed", "ifThisEffectDigivolved"]);
+const paidCardLook = /"sameColorAsLastDeleted":/;
 const subjectlessKinds: ReadonlySet<Action["kind"]> = new Set(["Draw", "GainMemory"]);
 const conditionalSearch =
   /^if [^.:・"]{1,200}?,(?:you may )?search your security stack\b[^"・]*\bshuffle your security stack(?:\.if this effect digivolved,[^.]+)?$/;
@@ -139,7 +159,8 @@ export function readSentenceActions(params: Params): BodyActions | undefined {
     (isCounted ? readParts({ ...params, clause: counted, budget }) : undefined);
   const compared = found && bindComparedCards(found);
   const moved = compared && bindCountedMoves(compared.actions);
-  const actions = moved && bindTestedTarget(moved);
+  const tested = moved && bindTestedTarget(moved);
+  const actions = tested && bindReturnedColors(tested);
   return actions && !placesUnknownOption(actions) ? { ...found, actions } : undefined;
 }
 
@@ -204,8 +225,11 @@ function readParts({ isWholeSentence, isRestated, ...params }: ReadParams): Body
   }
   const visible = hideQuotedText(template);
   if (boundToWholeSentence.test(visible) && !conditionalSearch.test(template)) {
-    const watched = isLasting ? splitLeadingClause(clause) : undefined;
-    return watched?.part === TRIGGER.value ? readLeading({ ...params, leading: watched }) : undefined;
+    const watched = isAction || isLasting ? splitLeadingClause(clause) : undefined;
+    const isOffered = isAction && watched?.part === COST.value && splitChoices(watched.rest) !== undefined;
+    return watched && (isOffered || (isLasting && watched.part === TRIGGER.value))
+      ? readLeading({ ...params, leading: watched })
+      : undefined;
   }
   const isQuoted = visible !== template && !laterSentence.test(visible);
   const chain =
@@ -230,6 +254,10 @@ function readParts({ isWholeSentence, isRestated, ...params }: ReadParams): Body
   const leading = splitLeadingClause(clause);
   if (leading) {
     return readLeading({ ...params, leading }) ?? readActed({ ...params, leading });
+  }
+  const trailing = isAction ? splitTrailingCondition(clause) : undefined;
+  if (trailing) {
+    return readLeading({ ...params, leading: trailing });
   }
   return isQuoted ? undefined : readJoined(params);
 }
@@ -271,6 +299,23 @@ function readStructure(params: ReadParams): BodyActions | undefined {
   if (limit) {
     return readLimit({ ...params, limit });
   }
+  const capped = splitSecurityCap(clause);
+  if (capped) {
+    const usual = readParts({ ...params, clause: capped.base });
+    const actions = usual && capSecurity({ actions: usual.actions, maxSecurity: capped.maxSecurity });
+    return actions && { ...usual, actions };
+  }
+  const raised = splitPaidBudget(clause);
+  if (raised) {
+    const usual = readParts({ ...params, clause: raised.base });
+    const paid = usual && readLead({ ...params, part: COST.value, clause: raised.cost });
+    const cost = paid?.actions.length === 1 ? paid.actions[0]?.cost : undefined;
+    const actions =
+      typeof cost === "object"
+        ? raisePaidBudget({ actions: usual?.actions ?? [], cost, amount: raised.amount })
+        : undefined;
+    return usual && actions && { ...usual, actions };
+  }
   const instead = splitInstead(clause);
   if (instead) {
     const condition = readLead({ ...params, part: CONDITION.value, clause: instead.condition });
@@ -278,7 +323,7 @@ function readStructure(params: ReadParams): BodyActions | undefined {
     const isAboutLead = condition !== undefined && !usual?.actions.some((action) => "target" in action);
     const replaced = readParts({
       ...params,
-      clause: instead.replaced,
+      clause: inheritUsualTerms(instead),
       context: isAboutLead ? getLeadContext({ lead: instead.condition, actions: condition.actions, context }) : context,
     });
     const isOfferedSwap =
@@ -381,7 +426,7 @@ function readScaled({ context, ...params }: ReadParams): BodyActions | undefined
   const readContext = isAboutSelf ? { subject: selfTarget } : context;
   const rest = split && readParts({ ...params, clause: split.rest, context: readContext });
   const scaling =
-    rest && split.isPronoun
+    rest && split.isPronoun && !(context?.subject?.isSelf && !split.isTrailing)
       ? bindCountedSubject({ actions: rest.actions, scaling: split.scaling, context: readContext })
       : split?.scaling;
   const actions = rest && scaling && applyScaling({ ...split, scaling, actions: rest.actions });
@@ -488,10 +533,12 @@ function readChoices({ choices, ...params }: ChoicesParams): BodyActions | undef
 
 type FallbackParams = ReadParams & { fallback: Fallback };
 
-function readFallback({ fallback, ...params }: FallbackParams): BodyActions | undefined {
-  const found = readParts({ ...params, clause: fallback.first });
+function readFallback({ fallback: stated, ...params }: FallbackParams): BodyActions | undefined {
+  const found = readParts({ ...params, clause: stated.first });
   const isDigivolved = found?.actions.at(-1)?.kind === "Digivolve";
-  const outcome = bindOutcome({ fallback, found });
+  const paid = bindPaidDeletion({ fallback: stated, actions: found?.actions });
+  const fallback = paid?.fallback ?? stated;
+  const outcome = found && paid ? { ...found, actions: paid.actions } : bindOutcome({ fallback, found });
   const condition = getOutcomeCondition({ condition: fallback.condition, action: outcome?.actions.at(-1) });
   const reveal = splitRevealBlock(fallback.rest);
   const isWholeBlock = reveal !== undefined && !reveal.rest;
@@ -502,18 +549,27 @@ function readFallback({ fallback, ...params }: FallbackParams): BodyActions | un
     return undefined;
   }
   const isAboutDigivolved = isDigivolved && digivolvedReference.test(dependent.template);
-  const first = isAboutDigivolved ? bindDigivolved(outcome) : outcome;
-  const isAboutResult = isAboutDigivolved || fallback.bindResultAs !== undefined;
-  const acted = first.actions.at(-1);
+  const acted = outcome.actions.at(-1);
+  const isAboutPlayed = acted?.kind === "PlayWithoutCost" && underPlayed.test(dependent.template);
+  const evolved = isAboutDigivolved ? bindDigivolved(outcome) : outcome;
+  const first = (isAboutPlayed ? bindActedCard({ found: outcome, next: dependent.template }) : undefined) ?? evolved;
+  const isAboutResult = isAboutDigivolved || isAboutPlayed || fallback.bindResultAs !== undefined;
   const isAboutUnsuspended = acted?.kind === "Unsuspend" && dependent.template.startsWith("that digimon ");
   const named = isAboutUnsuspended ? [{ ...acted, condition: undefined }] : [];
   const subject = getChosenSubject(isAboutResult ? first.actions : named);
   const context = subject ? { ...params.context, subject } : params.context;
   const isJoined = dependent.template.startsWith("and ");
-  const stated = isJoined ? { ...dependent, template: dependent.template.replace(/^and /, "if ") } : dependent;
-  const rest = readParts({ ...params, clause: stated, context });
+  const joined = isJoined ? { ...dependent, template: dependent.template.replace(/^and /, "if ") } : dependent;
+  const rest = readParts({ ...params, clause: joined, context });
   const others = later.map((clause) => readParts({ ...params, clause }));
-  const actions = rest && (isJoined ? joinCondition : applyOnlyCondition)({ condition, actions: rest.actions });
+  if (rest && condition.kind === "lastTargetDpAtLeast") {
+    const weighed = isJoined
+      ? undefined
+      : weighDeletedTarget({ condition, found: first.actions, actions: rest.actions });
+    return weighed && joinParts([{ ...first, actions: weighed }, { ...rest, actions: [] }, ...others]);
+  }
+  const gated = rest && { condition, actions: rest.actions };
+  const actions = gated && ((isJoined ? undefined : applyOnlyCondition(gated)) ?? joinCondition(gated));
   return actions && joinParts([first, { ...rest, actions }, ...others]);
 }
 
@@ -528,6 +584,10 @@ type OutcomeParams = { fallback: Fallback; found: BodyActions | undefined };
 
 function bindOutcome({ fallback, found }: OutcomeParams): BodyActions | undefined {
   const { condition, kinds, seat, bindResultAs } = fallback;
+  if (condition.kind === "bindingContains" && bindResultAs && kinds.includes("Return")) {
+    const returned = bindChosenReturn({ action: found?.actions.at(-1), bindResultAs });
+    return found && returned && { ...found, actions: [...found.actions.slice(0, -1), returned] };
+  }
   const isShuffled = condition.kind === "ifThisEffectDigivolved" && isSecurityShuffle(found?.actions.at(-1));
   const action = found?.actions.at(isShuffled ? -2 : -1);
   if (
@@ -588,7 +648,7 @@ function readLeading({ leading, ...params }: LeadingParams): BodyActions | undef
   const isWhole =
     isWholeBlock ||
     (lead?.part === CONDITION.value &&
-      [followedPlay, searchedDigivolution].some((followed) => followed.test(leading.rest.template)));
+      [followedPlay, searchedDigivolution, sparedDeletion].some((followed) => followed.test(leading.rest.template)));
   const visible = hideQuotedText(leading.rest.template);
   const isMany = !isWhole && laterSentence.test(visible);
   const isUnrelated = !isWhole && unrelatedSentence.test(visible);
@@ -726,7 +786,7 @@ function readWatcher({ clause, context }: Pick<Params, "clause" | "context">): B
 
 function readJoined(params: ReadParams): BodyActions | undefined {
   const { part, clause } = params;
-  if (sharedLead.test(clause.template)) {
+  if (sharedLead.test(clause.template) || hasSharedCondition(clause.template)) {
     return undefined;
   }
   for (const joined of splitJoinedActions(clause).map(shareSubject)) {
@@ -755,7 +815,8 @@ function readPair({ pair: [first, last], context, ...params }: PairParams): Body
   const led = first && readParts({ ...params, context, clause: first });
   const chosen = led?.actions.some((action) => action.optional) ? undefined : led && getChosenSubject(led.actions);
   const shared = context?.subject || !chosen ? context : { ...context, subject: chosen };
-  return led && last && joinParts([led, readParts({ ...params, context: shared, clause: last })]);
+  const joined = led && last && joinParts([led, readParts({ ...params, context: shared, clause: last })]);
+  return joined && { ...joined, actions: shareChoice(joined.actions) };
 }
 
 type ChainParams = ReadParams & { chain: readonly ClauseTemplate[]; isOneSentence?: boolean };
@@ -770,7 +831,9 @@ function readChain({ chain, isOneSentence, ...params }: ChainParams): BodyAction
     const clause = inheritDuration({ clause: printed, previous: chain[position - 1] });
     const read = readParts({ ...params, clause, context });
     const next = chain[position + 1]?.template ?? "";
-    const found = [playedReference, playedHost, hostReference].some((reference) => reference.test(next))
+    const found = [playedReference, playedHost, hostReference, scaledReference].some((reference) =>
+      reference.test(next),
+    )
       ? bindActedCard({ found: read, next })
       : read;
     known.push(found);
@@ -796,6 +859,9 @@ function bindActedCard({ found, next }: BindParams): BodyActions | undefined {
   const isNamed = next.startsWith("it ");
   if (found && action?.kind === "PlayWithoutCost" && (action.target?.count === 1 || isNamed)) {
     return { ...found, actions: [...found.actions.slice(0, -1), { ...action, bindResultAs: "playedDigimon" }] };
+  }
+  if (found && action?.kind === "Suspend" && action.scaling && scaledReference.test(next)) {
+    return { ...found, actions: [...found.actions.slice(0, -1), { ...action, bindResultAs: "suspendedDigimon" }] };
   }
   if (
     found &&
@@ -934,7 +1000,9 @@ function applyLead({ part, lead, actions, isLasting }: LeadParams): Action[] | u
     const watchers = lead.map((watcher) =>
       settleReductions({ ...watcher, actions: actions.map(followWatcher(watcher)) } as Action),
     );
-    return watchers.every((watcher) => watcher !== undefined) ? watchers.map(keepPreventedCard) : undefined;
+    return watchers.every((watcher) => watcher !== undefined)
+      ? watchers.map(keepPreventedCard).map(gatherLeavingCards)
+      : undefined;
   }
   const [holder] = lead;
   if (part === CONDITION.value) {
@@ -960,6 +1028,7 @@ function applyLead({ part, lead, actions, isLasting }: LeadParams): Action[] | u
     !paid.cost &&
     !paid.condition &&
     !blockPaidKinds.has(paid.kind) &&
+    !paidCardLook.test(JSON.stringify(paid)) &&
     !isLeftToOpponent(paid);
   if (!isSingle && actions.some((action) => !action.cost && JSON.stringify(action).includes('"usePaidCount"'))) {
     return undefined;

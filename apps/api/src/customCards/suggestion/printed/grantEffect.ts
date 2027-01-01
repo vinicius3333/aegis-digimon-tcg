@@ -22,7 +22,17 @@ export function grantEffect({ target, trigger, actions, libraryName, duration }:
       ...laterEntrants,
     };
   }
-  if (libraryName && (duration || target.count === "all")) {
+  if (libraryName && duration && !libraryName.startsWith("[")) {
+    return {
+      kind: "GrantStatic",
+      target,
+      grant: "effects",
+      tokens: [libraryName],
+      duration,
+      ...laterEntrants,
+    } as Action;
+  }
+  if (libraryName?.startsWith("[") && (duration || target.count === "all")) {
     return {
       kind: "GrantAuraToOpponents",
       target,

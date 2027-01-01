@@ -24,6 +24,9 @@ export function getChosenSubject(actions: readonly Action[]): Target | undefined
     const isMany = action.kind === "PlayWithoutCost" && action.target?.count !== 1;
     return { filter: { boundRef: action.bindResultAs }, count: isMany ? "all" : 1 };
   }
+  if (action?.kind === "Suspend" && action.bindResultAs && action.scaling) {
+    return { filter: { boundRef: action.bindResultAs, controller: action.target.filter.controller }, count: "all" };
+  }
   if (action?.condition) {
     return undefined;
   }

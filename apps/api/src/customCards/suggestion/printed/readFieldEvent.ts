@@ -40,6 +40,7 @@ const playing = /(?:^ (?:is|are)| would be) played\b/;
 const attacksPlayer: Condition = { kind: "attackTargetsPlayer" };
 const inBattle: Condition = { kind: "triggerRemovalCause", removalCause: "byBattle" };
 const attackerSurvives: Condition = { kind: "triggerAttackerSurvivedBattle" };
+const deletedByThis = allOf([{ kind: "triggerDeletedIsOpponent" }, { kind: "triggerDeleterIsSelf" }]);
 const byDpLoss = allOf([{ kind: "triggerDeletedByDpZero" }, { kind: "triggerIsFirstDeletedPermanent" }]);
 
 const events: readonly (readonly [RegExp, ReadEvent])[] = [
@@ -115,6 +116,10 @@ const events: readonly (readonly [RegExp, ReadEvent])[] = [
     (subject) => (subject.side === "self" ? watch({ event: "whenBlocked", subject }) : undefined),
   ],
   [/^blocks?$/, (subject) => watch({ event: "whenBlockerActivated", subject })],
+  [
+    /^activates? <digi-burst>$/,
+    (subject) => (subject.side === "mine" ? watch({ event: "onDigiBurstCardDiscarded", subject }) : undefined),
+  ],
   [/^wins? a battle$/, (subject) => watch({ event: "whenBattleWon", subject })],
   [
     /^deletes? (?:(?:(?:one of |(?<count>#) (?:of )?)?your opponent's|an opponent's|an?) )?(?<loser>\{cards\}) (?:in|by) battle(?<survivor> and survives)?$/,
@@ -134,6 +139,20 @@ const events: readonly (readonly [RegExp, ReadEvent])[] = [
     },
   ],
   [
+    /^deletes? (?:(?:one|(?<count>#)) of your|an|your) opponent's (?<victim>\{cards\})$/,
+    ({ side, filter }, { count, victim }) => {
+      const [deleted] = victim?.filters ?? [];
+      const isOwn = side === "self" && Object.keys(filter).length === 1;
+      return isOwn && deleted && isFieldFilter(deleted) && (!count || count.values[0] === 1)
+        ? watch({
+            event: "onDeletionOf",
+            subject: { side: "opponent", filter: deleted },
+            fireCondition: deletedByThis,
+          })
+        : undefined;
+    },
+  ],
+  [
     /^(?:is|are) deleted(?:(?<zero> by dropping to # dp)|(?<effect> by (?:an effect|effects))|(?<battle> in battle))?$/,
     (subject, { zero, effect, battle }) =>
       subject.side === "self" || (zero && zero.values[0] !== 0)
@@ -143,6 +162,18 @@ const events: readonly (readonly [RegExp, ReadEvent])[] = [
             subject: withFilter({ subject, filter: effect ? { deleteCause: "byEffect" } : {} }),
             ...(zero && { fireCondition: byDpLoss }),
             ...(battle && { fireCondition: inBattle }),
+            ...(subject.filter.excludeSelf && { notSimultaneous: true }),
+          }),
+  ],
+  [
+    /^(?:is|are) deleted in battle or by (?:having|dropping to) # dp$/,
+    (subject, { all }) =>
+      subject.side === "self" || all?.values[0] !== 0
+        ? undefined
+        : watch({
+            event: "onDeletionOf",
+            subject,
+            fireCondition: { kind: "anyOf", conditions: [inBattle, { kind: "triggerDeletedByDpZero" }] },
             ...(subject.filter.excludeSelf && { notSimultaneous: true }),
           }),
   ],
@@ -233,6 +264,16 @@ const events: readonly (readonly [RegExp, ReadEvent])[] = [
               actions: [],
             },
           ]
+        : undefined,
+  ],
+  [
+    /^(?:is|are) returned to hand$/,
+    ({ side, filter }) =>
+      side === "mine" && filter.kind?.join() === "Tamer"
+        ? watch({
+            event: "whenEffectAddsToHand",
+            subject: { side, filter: { ...filter, zone: "battleArea" } },
+          })
         : undefined,
   ],
   [

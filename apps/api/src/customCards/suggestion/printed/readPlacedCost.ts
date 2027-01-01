@@ -8,6 +8,7 @@ import { isTamerFilter } from "#api/customCards/suggestion/printed/isTamerFilter
 import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
 import { type PrintedForm, readFirstMatch } from "#api/customCards/suggestion/printed/readFirstMatch";
 import { readPaidSelf } from "#api/customCards/suggestion/printed/readPaidSelf";
+import { readEitherHost } from "#api/customCards/suggestion/printed/readEitherHost";
 import { readPrintedHost } from "#api/customCards/suggestion/printed/readPrintedHost";
 import { readPrintedTarget } from "#api/customCards/suggestion/printed/readPrintedTarget";
 import { selfTarget } from "#api/customCards/suggestion/printed/selfTarget";
@@ -102,7 +103,9 @@ const looseForms: readonly PrintedForm<Cost>[] = [
     },
   ],
   [
-    new RegExp(`^${loose} from under (?:any of |(?<one>#) of )?your (?<holder>\\{cards\\}) (?<destination>.+)$`),
+    new RegExp(
+      `^${loose} from under (?:any of |one of |(?<one>#) of )?your (?<holder>\\{cards\\}) (?<destination>.+)$`,
+    ),
     ({ cards, one, holder, destination }, subject) => {
       const count = getPrintedCount(cards);
       const isSameStack = !one || (getPrintedCount(one) === 1 && count === 1);
@@ -293,9 +296,13 @@ function placeInBattleArea({ target, destination }: SecurityParams): Cost | unde
 function placeUnder({ target, destination, subject }: HostParams): Cost | undefined {
   const isOnTrigger = subject?.sourceRef === "triggerSubject" && underTrigger.test(destination?.text ?? "");
   const host = isOnTrigger ? undefined : readPrintedHost(destination);
+  const either = isOnTrigger || host ? undefined : readEitherHost(destination);
   const placed: Cost = { kind: "place", target, destination: "digivolutionStack", position: "bottom" };
   if (isOnTrigger) {
     return { ...placed, host: "triggerSource" };
+  }
+  if (either) {
+    return { ...placed, ...either, bindHostAs: costHost };
   }
   if (!host) {
     return undefined;

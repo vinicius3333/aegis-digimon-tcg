@@ -30,8 +30,7 @@ const forms: readonly PrintedForm<SubTriggerAction>[] = [
   ],
   [
     new RegExp(`^${cards} trashed from ${stack}(?<effect> by (?:an effect|effects))?$`),
-    ({ seat, effect }) =>
-      watchSeat({ event: effect ? "whenEffectTrashesFromSecurity" : "whenCardTrashedFromSecurity", seat }),
+    ({ seat, effect }) => (effect ? watchEffectTrash(seat) : watchSeat({ event: "whenCardTrashedFromSecurity", seat })),
   ],
   [new RegExp(`^${cards} added to ${stack}$`), ({ seat }) => watchAdded(added[getSeat(seat)])],
   [new RegExp(`^${stack} is added to$`), ({ seat }) => watchAdded(added[getSeat(seat)])],
@@ -59,6 +58,12 @@ function getSeat(seat: FoldedClause | undefined): "any" | "mine" | "opponent" {
     return "opponent";
   }
   return seat?.text === "your" ? "mine" : "any";
+}
+
+function watchEffectTrash(seat: FoldedClause | undefined): SubTriggerAction | undefined {
+  return getSeat(seat) === "mine"
+    ? { kind: "SubTrigger", event: "whenEffectTrashesFromSecurity", actions: [] }
+    : undefined;
 }
 
 function watchSeat({ event, seat }: { event: SubTriggerEvent; seat: FoldedClause | undefined }): SubTriggerAction {

@@ -50,6 +50,19 @@ const forms: readonly PrintedForm<SubTriggerAction>[] = [
     }),
   ],
   [
+    /^(?:an effect|effects) places? the top (?:stacked )?card of one of your (?<cards>\{cards\}) in (?:an? )?(?<stack>\{cards\})'s digivolution cards$/,
+    ({ cards, stack }) =>
+      [cards, stack].every((printed) => JSON.stringify(printed?.filters) === '[{"kind":["Digimon"]}]')
+        ? {
+            kind: "SubTrigger",
+            event: "onAddDigivolutionCards",
+            sourceFilter: { controller: "mine", kind: ["Digimon"], byEffect: true },
+            requirePlacedOwnTopAtStackBottom: true,
+            actions: [],
+          }
+        : undefined,
+  ],
+  [
     new RegExp(
       `^${effects} trash(?:es)? (?:any of )?(?:(?:a )?digivolution cards? (?:of|from)|(?:a card|cards) (?:from )?under) ${host}$`,
     ),

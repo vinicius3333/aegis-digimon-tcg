@@ -1,7 +1,9 @@
 import type { Condition } from "@aegis/shared/effects/ir/predicates/conditions";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
+import { findKeyword } from "#api/customCards/suggestion/printed/findKeyword";
 import { getColor } from "#api/customCards/suggestion/printed/getColor";
 import { getPrintedCount } from "#api/customCards/suggestion/printed/getPrintedCount";
+import { getSelfLook } from "#api/customCards/suggestion/printed/getSelfLook";
 import { isFieldFilter } from "#api/customCards/suggestion/printed/isFieldFilter";
 import { isNameOnlyFilter } from "#api/customCards/suggestion/printed/isNameOnlyFilter";
 import { readCardLook } from "#api/customCards/suggestion/printed/readCardLook";
@@ -121,6 +123,51 @@ const forms: readonly PrintedForm<Condition>[] = [
                 kind: "not",
                 condition: { kind: "selfHasName", names: (filter.nameOrTrait ?? []).flatMap(({ tokens }) => tokens) },
               },
+            ],
+          }
+        : undefined;
+    },
+  ],
+  [
+    /^(?:this digimon|it) has (?<look>\[\*\][^()]*? in (?:one|any) of its traits) ?\(other than (?<excluded>\{cards\}) ?\)(?:,? ?or (?<other>.+))?$/,
+    ({ look, excluded, other }) => {
+      const traits = readSelfLook(look);
+      const [filter] = excluded?.filters ?? [];
+      const another = readSelfLook(other);
+      if (!traits || !filter || !isNameOnlyFilter(filter) || (other && !another)) {
+        return undefined;
+      }
+      const tokens = (filter.nameOrTrait ?? []).flatMap((reference) => reference.tokens);
+      const spared: Condition = {
+        kind: "allOf",
+        conditions: [traits, { kind: "not", condition: getSelfLook({ tokens, match: "trait" }) }],
+      };
+      return another ? { kind: "anyOf", conditions: [spared, another] } : spared;
+    },
+  ],
+  [
+    /^(?:this digimon|it) has <(?<keyword>[a-z -]+)>(?<text> in its text)?$/,
+    ({ keyword: printed, text }) => {
+      const keyword = findKeyword(printed?.text);
+      const token = printed?.text.replace(/(?<![a-z])[a-z]/g, (letter) => letter.toUpperCase());
+      if (!keyword || !token) {
+        return undefined;
+      }
+      return text ? getSelfLook({ tokens: [token], match: "text" }) : { kind: "selfHasKeyword", keyword };
+    },
+  ],
+  [
+    /^you have no (?<cards>\{cards\}) other than (?<count>#) (?<spared>\{cards\})$/,
+    ({ cards, count, spared }) => {
+      const value = getPrintedCount(count);
+      const [filter] = spared?.filters ?? [];
+      const isNarrower = filter && isFieldFilter(filter) && filter.kind?.join() === "Digimon";
+      return value && isNarrower && JSON.stringify(cards?.filters) === '[{"kind":["Digimon"]}]'
+        ? {
+            kind: "allOf",
+            conditions: [
+              { kind: "youHave", filter: { ...filter, controller: "mine" }, ...(value > 1 && { count: value }) },
+              { kind: "permanentCount", seat: "mine", op: "lte", value, filter: { kind: ["Digimon"] } },
             ],
           }
         : undefined;

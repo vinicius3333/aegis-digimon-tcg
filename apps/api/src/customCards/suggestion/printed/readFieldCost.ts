@@ -30,6 +30,30 @@ const forms: readonly PrintedForm<Cost>[] = [
     },
   ],
   [
+    /^unsuspending (?<first># of your \{cards\}) and (?<second># of your \{cards\})$/,
+    ({ first, second }) => {
+      const targets = [first, second]
+        .map((cards) => readPrintedTarget({ clause: cards }))
+        .filter((target) => target?.count === 1);
+      return targets.length === 2
+        ? {
+            kind: "unsuspendNamed",
+            targets: targets.map((target) => ({ ...target, filter: { ...target?.filter, suspended: true } }) as Target),
+          }
+        : undefined;
+    },
+  ],
+  [
+    /^playing (?<cards># \{cards\}) from the chosen (?<host>\{cards\})'s digivolution cards$/,
+    ({ cards, host }, subject) => {
+      const [filter] = cards?.filters ?? [];
+      const isChosen = subject?.fromSelectionRef && JSON.stringify(host?.filters[0]) === '{"kind":["Digimon"]}';
+      return isChosen && filter && isFieldFilter(filter) && getPrintedCount(cards) === 1
+        ? { kind: "playFromDigivolutionCards", hostTarget: subject, target: { filter, count: 1 } }
+        : undefined;
+    },
+  ],
+  [
     /^(?<un>un)?suspending it$/,
     ({ un }, subject) => (subject?.isSelf ? { kind: un ? "unsuspend" : "suspend", target: subject } : undefined),
   ],

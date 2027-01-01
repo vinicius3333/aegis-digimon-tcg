@@ -437,7 +437,7 @@ describe("suggesting a script for a new combination of known parts", () => {
   });
 
   it.each([
-    ["a reference to an earlier choice", "Choose 1 of your opponent's Digimon. Delete the chosen Digimon."],
+    ["a reference to a choice that was never made", "<Draw 1>. Then, delete the chosen Digimon."],
     ["an unknown part", "<Draw 1> and shuffle 2 cards into the tide."],
     ["an unknown description of cards", "<Draw 1> and trash 2 soaked cards in your hand."],
   ])("gives no script for %s", async (_reason, body) => {

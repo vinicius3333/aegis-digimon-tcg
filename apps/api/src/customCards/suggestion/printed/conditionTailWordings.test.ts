@@ -197,7 +197,6 @@ describe("leaving a condition to its author when its answer is unclear", () => {
   it.each([
     "[On Deletion] If this Digimon had 3 or more digivolution cards, <Draw 1>.",
     "[On Deletion] If this Digimon was deleted by an opponent's effect, gain 1 memory.",
-    "[Your Turn] When this Digimon deletes an opponent's Digimon, gain 1 memory.",
     "[When Digivolving] If this Digimon had digivolution cards, <Draw 1>.",
     "[When Attacking] This Digimon gets +2000 DP when battling an opponent's Digimon.",
     "[On Play] If this Digimon is attacking a Digimon with higher DP, gain 1 memory.",
@@ -210,7 +209,6 @@ describe("leaving a condition to its author when its answer is unclear", () => {
     "[When Digivolving] If you have a Tamer, 1 of your Digimon gets +3000 DP for the turn. Then, unsuspend it.",
     "[Opponent's Turn] When an opponent's Digimon attacks, unsuspend this Digimon. At the end of the turn, delete this Digimon.",
     "[All Turns] When this Digimon becomes suspended, delete this Digimon at the end of the turn.",
-    "[On Play] Until your opponent's turn ends, 1 of your Digimon gains <Blocker>. If during an attack, it also gets +5000 DP.",
     "[On Play] All of your opponent's Digimon lose <Blocker> until the end of your opponent's turn.",
   ])("%s", async (effectText) => {
     expect(await readEffects({ effectText })).toBeUndefined();

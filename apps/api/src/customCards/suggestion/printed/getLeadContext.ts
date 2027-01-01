@@ -1,7 +1,9 @@
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import type { Target } from "@aegis/shared/effects/ir/filters/filter";
 import type { ClauseTemplate } from "#api/customCards/suggestion/ClauseTemplate";
+import { listPaidCosts } from "#api/customCards/suggestion/printed/listPaidCosts";
 import type { ReadingContext } from "#api/customCards/suggestion/printed/ReadingContext";
+import { CardPlace } from "#api/customCards/suggestion/printed/CardPlace";
 import { isPaidWithSelf } from "#api/customCards/suggestion/printed/isPaidWithSelf";
 import { selfTarget } from "#api/customCards/suggestion/printed/selfTarget";
 import { singleSubjectEvents } from "#api/customCards/suggestion/printed/singleSubjectEvents";
@@ -52,7 +54,7 @@ export function getLeadContext({ lead, actions, context }: Params): ReadingConte
     return context;
   }
   const isPaid = watcher?.kind === "CostGatedBlock" && "cost" in watcher;
-  const costs = isPaid ? (watcher.cost.costs ?? [watcher.cost]) : [];
+  const costs = isPaid ? listPaidCosts(watcher.cost) : [];
   const host = costs.map(({ bindHostAs, target }) => bindHostAs ?? target?.bindAs).find((name) => name !== undefined);
   if (host) {
     return { ...source, subject: { filter: {}, count: 1, fromSelectionRef: host } };
@@ -67,6 +69,8 @@ export function getLeadContext({ lead, actions, context }: Params): ReadingConte
       ...known,
       ...(event && (known.hasUnclearSubject || !leaveEvents.has(event)) && { event }),
       subject: selfTarget,
+      ...(watcher?.kind === "SubTrigger" &&
+        watcher.event === "onDigiBurstCardDiscarded" && { cardPlace: CardPlace.TRASH.value }),
     };
   }
   if (watcher?.kind !== "SubTrigger") {
@@ -78,5 +82,10 @@ export function getLeadContext({ lead, actions, context }: Params): ReadingConte
         subject: triggerSubject,
         isAttacker: attackEvents.has(watcher.event),
       }
-    : { ...source, hasUnclearSubject: true, ...(holderEvents.has(watcher.event) && { group: triggerSubject }) };
+    : {
+        ...source,
+        hasUnclearSubject: true,
+        watched: watcher.event,
+        ...(holderEvents.has(watcher.event) && { group: triggerSubject }),
+      };
 }

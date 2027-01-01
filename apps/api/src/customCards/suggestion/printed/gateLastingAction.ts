@@ -26,6 +26,7 @@ const gatedKinds: ReadonlySet<Action["kind"]> = new Set([
   "GrantCanAttackUnsuspended",
   "GrantStatic",
   "GrantVortexCanAttackPlayers",
+  "MinDpFloor",
   "ModifyDP",
   "ModifySecurityDP",
   "Replacement",

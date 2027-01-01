@@ -16,7 +16,7 @@ import { readStackCost } from "#api/customCards/suggestion/printed/readStackCost
 import { restateCost } from "#api/customCards/suggestion/printed/restateCost";
 import { selfTarget } from "#api/customCards/suggestion/printed/selfTarget";
 
-type Params = PrintedPartParams & Pick<ReadingContext, "event">;
+type Params = PrintedPartParams & Pick<ReadingContext, "event" | "watched">;
 
 const hiddenHand =
   /^(?:choosing cards (?:from|in) your opponent's hand without looking and returning them|returning cards from your opponent's hand without looking) to the bottom of the deck so that (?:it has (?<left>#) left|(?<rest>#) remain)$/;
@@ -45,6 +45,18 @@ const forms: readonly PrintedForm<Cost>[] = [
       return target && !isOtherDeck
         ? { kind: "return", target, to: end?.text === "top" ? "deckTop" : "deckBottom" }
         : undefined;
+    },
+  ],
+  [
+    /^returning (?<cards># \{cards\}) from trash or (?:your (?<hosts>\{cards\})|this digimon)'s digivolution cards to the bottom of (?:the|your) (?<egg>\{cards\}) deck$/,
+    ({ cards, hosts, egg }) => {
+      const [filter] = cards?.filters ?? [];
+      const isAnyHost = !hosts || JSON.stringify(hosts.filters) === '[{"kind":["Digimon"]}]';
+      const target =
+        filter && (isNameOnlyFilter(filter) || isDigiEgg(cards)) && isDigiEgg(egg) && isAnyHost
+          ? readLooseTarget({ cards, zone: ["trash", "digivolutionCards"] })
+          : undefined;
+      return target && hosts ? { kind: "return", target } : undefined;
     },
   ],
   [
@@ -141,7 +153,12 @@ const trashForms: readonly PrintedForm<Cost>[] = [
   ],
 ];
 
-export function readPrintedCost({ clause: printed, subject, cardPlace, event }: Params): Cost | undefined {
+export function readPrintedCost({ clause: printed, subject, cardPlace, event, watched }: Params): Cost | undefined {
+  const sameLevel =
+    subject?.sourceRef === "triggerSubject" || watched === "onDeletionOf" ? readSameLevelCost(printed) : undefined;
+  if (sameLevel) {
+    return sameLevel;
+  }
   const isInTrash = cardPlace === CardPlace.TRASH.value;
   const paidSubject = event && !subject ? triggerTarget : subject;
   const clause = restateCost({ clause: printed, subject: paidSubject });
@@ -164,6 +181,14 @@ export function readPrintedCost({ clause: printed, subject, cardPlace, event }: 
   const first = joined?.first && readSingleCost(joined.first);
   const second = first && joined?.second && readSingleCost(joined.second);
   return first && second && { kind: "compound", costs: [first, second] };
+}
+
+function readSameLevelCost(clause: FoldedClause): Cost | undefined {
+  const { cards } =
+    matchFoldedClause({ clause, pattern: /^trashing (?<cards># (?:\{cards\}|cards?)) of the same level from hand$/ }) ??
+    {};
+  const target = readLooseTarget({ cards, zone: "hand" });
+  return target && { kind: "trash", target: { ...target, filter: { ...target.filter, levelEqTriggerSource: true } } };
 }
 
 function getZone(zone: FoldedClause | undefined): "hand" | "trash" {

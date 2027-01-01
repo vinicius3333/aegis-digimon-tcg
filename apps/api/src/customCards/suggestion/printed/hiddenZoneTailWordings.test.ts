@@ -244,7 +244,6 @@ describe("refusing close wordings that the engine cannot follow", () => {
     "Reveal all of your opponent's security cards, and trash 1 of them.",
     "Declare 1 card color. Reveal the top card of your deck. If it's the declared color, add it to your hand.",
     "Reveal the top 3 cards of your deck. Add 1 [Harbor] trait card among them to your hand. If you added a card, trash the top card of your deck. Return the rest to the bottom of your deck.",
-    "If you have a [Harbormon], <Draw 1>. Then, activate 1 of the effects below:・Gain 1 memory.・Trash your opponent's top security card.",
     "For every 3 of this Digimon's digivolution cards, activate 2 of the effects below:・Gain 1 memory.・<Draw 1>.・Trash your opponent's top security card.",
     "Each player trashes cards in their hand.",
   ])("%s", async (effectText) => {

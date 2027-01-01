@@ -1,4 +1,5 @@
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
+import { getColor } from "#api/customCards/suggestion/printed/getColor";
 import { isNameOnlyFilter } from "#api/customCards/suggestion/printed/isNameOnlyFilter";
 import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
 import type { PrintedPartParams } from "#api/customCards/suggestion/printed/PrintedPartParams";
@@ -11,7 +12,30 @@ const change = new RegExp(
   `^(?<choice>you may )?change (?<target>${changed}) into an? (?<shape>\\{cards\\}) and an original name of (?<name>\\{cards\\}) (?<duration>${lasting})$`,
 );
 
+const recolor = new RegExp(
+  `^(?<choice>you may )?change (?<target>${changed}) into a color other than (?<color>red|blue|yellow|green|black|purple|white) (?<duration>${lasting})$`,
+);
+
 export function readShapeChange({ clause, subject }: PrintedPartParams): Action | undefined {
+  return readFullChange({ clause, subject }) ?? readColorChange({ clause, subject });
+}
+
+function readColorChange({ clause, subject }: PrintedPartParams): Action | undefined {
+  const printed = matchFoldedClause({ clause, pattern: recolor });
+  const target = readPrintedTarget({ clause: printed?.target, subject });
+  const duration = readPrintedDuration({ clause: printed?.duration });
+  return target && duration && printed?.color
+    ? {
+        kind: "GrantStatic",
+        target,
+        grant: { color: `otherThan${getColor(printed.color.text)}` },
+        duration,
+        ...(printed.choice && { optional: true }),
+      }
+    : undefined;
+}
+
+function readFullChange({ clause, subject }: PrintedPartParams): Action | undefined {
   const printed = matchFoldedClause({ clause, pattern: change });
   const target = readPrintedTarget({ clause: printed?.target, subject });
   const duration = readPrintedDuration({ clause: printed?.duration });

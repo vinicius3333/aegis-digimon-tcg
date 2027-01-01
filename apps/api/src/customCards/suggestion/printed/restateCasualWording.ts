@@ -2,37 +2,43 @@ import { grantableKeywords } from "#api/customCards/suggestion/grantableKeywords
 import { normalizeClauseText } from "#api/customCards/suggestion/normalizeClauseText";
 import { eventWordings } from "#api/customCards/suggestion/printed/eventWordings";
 import { fanWordings } from "#api/customCards/suggestion/printed/fanWordings";
+import { hiddenZoneWordings } from "#api/customCards/suggestion/printed/hiddenZoneWordings";
 import { playWordings } from "#api/customCards/suggestion/printed/playWordings";
 import { restateCostWording } from "#api/customCards/suggestion/printed/restateCostWording";
 import { lastingWordings } from "#api/customCards/suggestion/printed/lastingWordings";
+import { printedRepairs } from "#api/customCards/suggestion/printed/printedRepairs";
 import { removalRewrites } from "#api/customCards/suggestion/printed/removalRewrites";
 import { restateOrder } from "#api/customCards/suggestion/printed/restateOrder";
 import { restateSpelling } from "#api/customCards/suggestion/printed/restateSpelling";
 import { toGerund } from "#api/customCards/suggestion/printed/toGerund";
+import { watcherWordings } from "#api/customCards/suggestion/printed/watcherWordings";
 import type { WordingRewrite } from "#api/customCards/suggestion/printed/WordingRewrite";
 
 const abilities = [...grantableKeywords, "security attack ?[+-] ?\\d+"].join("|");
 const verbs = "delete|suspend|unsuspend|return|trash|place|play|use|give|choose|add";
 const start = String.raw`(?:^|[\].:・>] ?|\b(?:then|and|may|,),? )`;
 const paid = "add|delete|suspend|unsuspend|trash|return|place|pay";
-const gained = `<|(?:${verbs}|activate|attack|change|draw|end|gain|have|link|prevent (?=1 of )|reduce|reveal|switch|trigger|de-digivolve)\\b`;
+const gained = `<|(?:${verbs}|activate|attack|change|draw|end|gain|have|link|prevent (?=1 of )|reduce|reveal|switch|treat|trigger|de-digivolve)\\b`;
 const turnEnd = "turn end|the (?:next )?end of (?:the|this|your(?: opponent's)?) turn";
 const afterPlay = String.raw`(?<=(?:\bmay |[\].:・,>] ?|\bthen )play (?!costs?\b)[^.]+\.(?: ?(?:then, ?)?(?:it|that digimon) [^.]+\.)? ?(?:then, ?)?)`;
 
 const cardWords = "red|blue|yellow|green|black|purple|white|digimon|tamers?|options?";
 
 const rewrites: readonly WordingRewrite[] = [
+  ...printedRepairs,
   ...fanWordings,
   ...eventWordings,
   ...lastingWordings,
+  ...watcherWordings,
   ...removalRewrites,
   ...playWordings,
+  ...hiddenZoneWordings,
   [
     /\b(level \d+(?: or lower)?) digivolution card (?:under (?:this card|this digimon)|of (1 of your digimon) cards?) as another digimon\b/gi,
     (_text, level = "", host = "this digimon") => `${level} Digimon card from ${host}'s digivolution cards`,
   ],
   [
-    /\b(when (?:any of )?your (?:other )?(?:digimon|tamers?)(?: or tamers)?) (are played(?: or digivolve)?|digivolve), ?if any of them have ((?:the ?)?\[[^.]*?\] ?(?:trait|in (?:any of )?their (?:names|texts|traits)))(?=, ?by )/gi,
+    /\b(when (?:any of )?your (?:other )?(?:digimon|tamers?)(?: or tamers)?) (are played(?: or digivolve)?|digivolve), ?if any of them have ?((?:the ?)?\[[^.]*?\] ?(?:trait|in (?:any of )?their (?:names|texts|traits)))(?=, ?by )/gi,
     "$1 with $3 $2",
   ],
   [
@@ -46,7 +52,7 @@ const rewrites: readonly WordingRewrite[] = [
     " as 1 of $1 bottom digivolution card",
   ],
   [
-    /^\[all turns\] ?(?:while ([^.,"]+), ?)?(?:this digimon|(?<=, ?)it) gains "\[on deletion\] ?([^"]+)"\.?$/gi,
+    /^\[all turns\] ?(?:while ?([^.,"]+), ?)?(?:this digimon|(?<=, ?)it) gains "\[on deletion\] ?([^"]+)"\.?$/gi,
     (_text, state = "", effect = "") => `[On Deletion] ${state && `if ${state}, `}${effect}`,
   ],
   [
@@ -129,7 +135,7 @@ const rewrites: readonly WordingRewrite[] = [
     /\b(?:the|any|all(?: of the)?) (?:digimon|tamers?) (?:that (?:was |were )?)?(?:this effect (?:dna digivolved|digivolved|played)|(?:dna digivolved|digivolved|played) (?:by|with) this effect),? (gets?|gains?|can't|may)\b/gi,
     (_text, verb = "") => `it ${/^(?:get|gain)$/i.test(verb) ? `${verb}s` : verb}`,
   ],
-  [/(?<=\] ?(?:trait|in its (?:name|text|traits))) with (?=(?:an? )?(?:play cost|level|\d+ dp))/gi, " and "],
+  [/(?<=\] ?(?:trait|in its (?:name|text|traits))) with (?=(?:an? )?(?:(?:play|use) cost|level|\d+ dp))/gi, " and "],
   [/(?<=\bplay [^.]+\bcosts?(?: reduced by \d+)?)\. ?this effect can't play ?(?=cards with the same|\[)/gi, " except "],
   [
     /\bwithout meeting its color requirements or paying its (?:memory )?cost\b/gi,
@@ -204,6 +210,7 @@ const rewrites: readonly WordingRewrite[] = [
   [/(?<=\bdigivolve [^.]+) for its digivolution cost(?=[.,]|$)/gi, ""],
   [/\bmake (this digimon|that digimon|it|1 of your [^.,]{1,80}?) unblockable\b/gi, "$1 can't be blocked"],
   [/(?<=\bby [^.]+(?:,| and) )have (this digimon|that digimon|it|1 of your [^.,]+?) (get|gain)(?= )/gi, "$1 $2s"],
+  [/(?<=\bby [^.]+, ?)have (all of your [^.,]+?) ?(?=gain ?<)/gi, "$1 "],
   [
     new RegExp(
       `\\byou may (${paid}) ([^.,]+?)(?: |(?<=\\]))to prevent (?:(it from leaving play)|(?:that|the) deletion|this digimon from being deleted|(?<=would be deleted, ?you may [^.,]+)it)\\b`,

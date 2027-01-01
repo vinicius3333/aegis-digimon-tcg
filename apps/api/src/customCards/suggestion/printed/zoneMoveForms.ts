@@ -38,7 +38,7 @@ export const zoneMoveForms: readonly PrintedForm<Action>[] = [
     () => ({ kind: "MovePermanent", direction: "toBreeding", target: selfTarget }),
   ],
   [
-    /^place (?<cards># \{cards\}) from (?<zone>hand|trash|hand or trash|trash or hand) in (?:the|your) battle area$/,
+    /^place (?<cards># \{cards\}) from (?<zone>hand|trash|hand or trash|trash or hand) (?:in|into) (?:the|your) battle area$/,
     ({ cards, zone }) => {
       const count = getPrintedCount(cards);
       const [filter] = cards?.filters ?? [];

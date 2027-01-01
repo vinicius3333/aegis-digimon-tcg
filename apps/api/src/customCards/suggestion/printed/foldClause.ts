@@ -7,7 +7,7 @@ import { readCardPhrases } from "#api/customCards/suggestion/readCardPhrases";
 type Span = { start: number; end: number; firstSlot: number; slotCount: number; filter: Filter };
 
 const names = /\[\*\](?:(?:,or|,|\/|or)\[\*\])*/g;
-const otherUse = /^s? ?(?:token|trait|in (?:its|their|one|any) (?!digivolution cards))/;
+const otherUse = /^s? ?(?:token|trait|in (?:its|their|one|any) (?!digivolution cards|order\b))/;
 const slot = /#|\[\*\]/g;
 const spacing: readonly (readonly [RegExp, string])[] = [
   [/\{cards\} ?cards?(?![\w-])/g, "{cards}"],

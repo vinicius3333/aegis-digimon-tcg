@@ -1,4 +1,5 @@
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
+import type { Target } from "@aegis/shared/effects/ir/filters/filter";
 import type { Scaling } from "@aegis/shared/effects/ir/predicates/scaling";
 
 type Params = {
@@ -15,6 +16,7 @@ const scaledAmounts: ReadonlySet<Action["kind"]> = new Set([
   "ModifyDP",
   "ModifySecurityDP",
   "PlayToken",
+  "ReactivateEffect",
   "TrashDigivolution",
   "TrashTopDeck",
 ]);
@@ -49,6 +51,17 @@ export function applyScaling({
       ? [{ kind: "Modal", choose: 1, chooseScaling: scaling, options: [[choice]], optional: true }]
       : undefined;
   }
+  if (isRepeated && actions.length > 1) {
+    return actions.every(
+      (action) => action.kind === "ModifyDP" && isScalable(action) && isFreshChoice({ target: action.target }),
+    )
+      ? actions.map((action) => ({ kind: "RepeatPerCount", countSource: "youHave", countScaling: scaling, action }))
+      : undefined;
+  }
+  if (isTrailing && others.length === 0 && choice?.kind === "PlayWithoutCost" && choice.reduceCostBy === 1) {
+    const { reduceCostBy: _, ...play } = choice;
+    return choice.payCost === true ? [{ ...play, reduceCostByScaling: scaling }] : undefined;
+  }
   if (isRepeated || actions.some(({ kind }) => kind === "PlayWithoutCost")) {
     const [action] = actions;
     return action && actions.length === 1 && isRepeatable(action)
@@ -63,12 +76,9 @@ export function applyScaling({
       ? [{ kind: "RepeatPerCount", countSource: "youHave", countScaling: scaling, action: choice }]
       : undefined;
   }
-  if (choice?.kind === "Recover" && choice.untilSecurityCount === undefined && others.length === 0) {
-    const { amount } = choice;
-    return [{ kind: "SecurityManipulation", op: "addTop", controller: "mine", source: "deck", amount, scaling }];
-  }
-  return actions.every(isScalable)
-    ? actions.map((action) => ({ ...(isTrailing ? action : shareAcrossDigimon(action)), scaling }) as Action)
+  const scalable = actions.map(recoverFromDeck);
+  return scalable.every(isScalable)
+    ? scalable.map((action) => ({ ...(isTrailing ? action : shareAcrossDigimon(action)), scaling }) as Action)
     : undefined;
 }
 
@@ -94,6 +104,12 @@ function scalePlacement({ action, scaling }: PlacementParams): Action[] | undefi
     : undefined;
 }
 
+function recoverFromDeck(action: Action): Action {
+  return action.kind === "Recover" && typeof action.amount === "number" && !action.untilSecurityCount
+    ? { kind: "SecurityManipulation", op: "addTop", controller: "mine", source: "deck", amount: action.amount }
+    : action;
+}
+
 function shareAcrossDigimon(action: Action): Action {
   if (action.kind !== "TrashDigivolution" || !action.choose || action.target.count !== 1) {
     return action;
@@ -114,6 +130,9 @@ function isScalable(action: Action): boolean {
   if (action.kind === "GainKeyword") {
     return action.keyword.keyword === "SecurityAttack";
   }
+  if (action.kind === "CostModifier") {
+    return action.existingPermanent === true;
+  }
   if (action.kind === "SecurityManipulation") {
     return action.op === "addTop" || action.op === "trashTop";
   }
@@ -124,7 +143,15 @@ function isScalable(action: Action): boolean {
   return (
     typeof target === "object" &&
     "filter" in target &&
-    (typeof target.count === "number" || action.kind === "DeDigivolve") &&
+    isFreshChoice({ target, allowsAll: action.kind === "DeDigivolve" })
+  );
+}
+
+type FreshChoiceParams = { target: Target; allowsAll?: boolean };
+
+function isFreshChoice({ target, allowsAll = false }: FreshChoiceParams): boolean {
+  return (
+    (allowsAll || typeof target.count === "number") &&
     !target.sameTarget &&
     !target.isSelf &&
     !target.fromSelectionRef &&

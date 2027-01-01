@@ -3,6 +3,7 @@ import { CountedMove } from "#api/customCards/suggestion/printed/CountedMove";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
 import { getCountedMove } from "#api/customCards/suggestion/printed/getCountedMove";
 import { type PrintedForm, readFirstMatch } from "#api/customCards/suggestion/printed/readFirstMatch";
+import { returnedCardColors } from "#api/customCards/suggestion/printed/returnedCardColors";
 
 type Counted = Omit<Scaling, "per">;
 
@@ -26,6 +27,18 @@ const forms: readonly PrintedForm<Counted>[] = [
   [
     /^card added to hand(?: by this effect| this way)$/,
     () => ({ unit: "namedCount", countSource: CountedMove.ADDED.value }),
+  ],
+  [
+    /^(?<cards>\{cards\}) (?:played (?:by|with) this effect|this effect played)$/,
+    ({ cards }) => ({ unit: "namedCount", countSource: CountedMove.PLAYED.value, filter: cards?.filters[0] }),
+  ],
+  [
+    /^security cards? (?:you )?trashed(?: this way)?$/,
+    () => ({ unit: "namedCount", countSource: CountedMove.SECURITY_TRASHED.value }),
+  ],
+  [
+    /^(?:of )?(?:those|the) returned cards?'s? colors?$/,
+    () => ({ unit: "namedCount", countSource: returnedCardColors }),
   ],
   [/^card (?<verb>placed) in this digimon's digivolution cards$/, readMove],
 ];

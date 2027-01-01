@@ -4,6 +4,7 @@ import { getPrintedCount } from "#api/customCards/suggestion/printed/getPrintedC
 import { isFieldFilter } from "#api/customCards/suggestion/printed/isFieldFilter";
 import { isNameOnlyFilter } from "#api/customCards/suggestion/printed/isNameOnlyFilter";
 import { printedPatterns } from "#api/customCards/suggestion/printed/printedPatterns";
+import { lastHiddenZoneForms } from "#api/customCards/suggestion/printed/lastHiddenZoneForms";
 import type { PrintedForm } from "#api/customCards/suggestion/printed/readFirstMatch";
 import { readLooseCards } from "#api/customCards/suggestion/printed/readLooseCards";
 import { readPrintedTarget } from "#api/customCards/suggestion/printed/readPrintedTarget";
@@ -215,6 +216,7 @@ export const hiddenZoneForms: readonly PrintedForm<Action>[] = [
     },
   ],
   ...eggDeckForms,
+  ...lastHiddenZoneForms,
   [
     /^return (?:your opponent's|their) (?<end>top|bottom) security card to the (?<place>top|bottom) of (?:the|their) deck$/,
     ({ end, place }) => ({

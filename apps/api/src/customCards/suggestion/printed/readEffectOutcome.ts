@@ -3,6 +3,7 @@ import type { Filter } from "@aegis/shared/effects/ir/filters/filter";
 import type { Condition } from "@aegis/shared/effects/ir/predicates/conditions";
 import { ComparedCard } from "#api/customCards/suggestion/printed/ComparedCard";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
+import { movedOutcomeForms } from "#api/customCards/suggestion/printed/movedOutcomeForms";
 import { type PrintedForm, readFirstMatch } from "#api/customCards/suggestion/printed/readFirstMatch";
 
 export type EffectOutcome = {
@@ -89,6 +90,11 @@ const forms: readonly PrintedForm<EffectOutcome>[] = [
       bindResultAs: ComparedCard.PLAYED.value,
     }),
   ],
+  [
+    /^this(?: effect)? activated (?:any|an) effects?$/,
+    () => ({ condition: { kind: "ifThisEffectActed" }, kinds: ["ReactivateEffect"] }),
+  ],
+  ...movedOutcomeForms,
   [/^digivolved by this effect$/, () => getDone({ verb: "digivolve", isRival: false })],
   [
     /^(?:you (?:do|did)|(?:you|this effect) added(?: a card| cards?)?(?: to (?:(?:a|the|your) )?hand)?)$/,

@@ -109,11 +109,11 @@ describe("rebuilding official sentences from the parts of other official cards",
   });
 
   it("reads most official sentences while their own cards are hidden", () => {
-    expect(matches.length).toBeGreaterThan(6_500);
-    expect(matches.length / sentences.length).toBeGreaterThanOrEqual(0.94);
+    expect(matches.length).toBeGreaterThan(6_800);
+    expect(matches.length / sentences.length).toBeGreaterThanOrEqual(0.97);
   });
 
   it("gives most of them the exact rules of the official script", () => {
-    expect(matches.filter(Boolean).length).toBeGreaterThan(4_900);
+    expect(matches.filter(Boolean).length).toBeGreaterThan(4_950);
   });
 });
