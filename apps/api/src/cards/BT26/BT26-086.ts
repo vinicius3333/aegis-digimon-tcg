@@ -67,7 +67,14 @@ export const compiled: CompiledCard = {
               kind: "Return",
               target: { filter: { controller: "opponent", zone: "security", position: "top" }, count: 1 },
               to: "deckBottom",
-              condition: { kind: "selfLinkCountAtLeast", value: 7, raw: "if this Digimon has 7 link cards" },
+              condition: {
+                kind: "allOf",
+                conditions: [
+                  { kind: "selfLinkCountAtLeast", value: 7 },
+                  { kind: "not", condition: { kind: "selfLinkCountAtLeast", value: 8 } },
+                ],
+                raw: "if this Digimon has 7 link cards",
+              },
             },
           ],
         },

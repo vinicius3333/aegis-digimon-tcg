@@ -59,6 +59,12 @@ export const reviewedDerivedRules: Readonly<Record<string, readonly ReviewedDeri
       rules: [{ field: "/baseColorCountMax", value: 2, plus: [1], offset: -1 }],
     },
   ],
+  "BT26-086": [
+    {
+      start: "[All Turns] [Once Per Turn] When this Digimon gets linked",
+      rules: [{ field: "/condition/value", value: 8, plus: [1], offset: 1 }],
+    },
+  ],
   "EX2-018": [
     {
       start: "[On Play] For each of your opponent's Digimon",
