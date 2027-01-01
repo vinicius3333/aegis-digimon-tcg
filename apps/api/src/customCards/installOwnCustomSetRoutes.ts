@@ -1,5 +1,6 @@
 import type { Request } from "express";
 import type { CreateCustomBuildRequest } from "@aegis/shared/customCards/CustomBuildContracts";
+import type { CustomBuildReference } from "@aegis/shared/customCards/CustomBuildReference";
 import { CustomBuildKind } from "@aegis/shared/customCards/CustomBuildKind";
 import { CustomCardArtMode } from "@aegis/shared/customCards/CustomCardArtMode";
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
@@ -15,6 +16,7 @@ import type {
 import { CustomSetVisibility } from "@aegis/shared/customCards/CustomSetVisibility";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { getCustomScriptRules } from "@aegis/shared/customCards/getCustomScriptRules";
+import { isCustomBuildNumber } from "@aegis/shared/customCards/isCustomBuildNumber";
 import { isCustomCardNumber } from "@aegis/shared/customCards/isCustomCardNumber";
 import { isCustomImageHash } from "@aegis/shared/customCards/isCustomImageHash";
 import { isCustomSetCode } from "@aegis/shared/customCards/isCustomSetCode";
@@ -241,7 +243,9 @@ export function installOwnCustomSetRoutes({ router, accounts }: Params): void {
   });
   installAccountRoute({
     name: "listMyDecks",
-    handler: async ({ viewer }) => ({ decks: await decks.list(viewer.id) }),
+    handler: async ({ req, viewer }) => ({
+      decks: await decks.list({ accountId: viewer.id, target: parseDeckTarget(req.query) }),
+    }),
   });
   installAccountRoute({
     name: "putDeck",
@@ -252,7 +256,11 @@ export function installOwnCustomSetRoutes({ router, accounts }: Params): void {
       return decks.put({
         accountId: viewer.id,
         deckId: getCustomDeckIdParameter(req),
-        input: { setId, ...parseCustomDeckContents(body) },
+        input: {
+          setId,
+          ...parseCustomDeckContents(body),
+          ...(body.build !== undefined && { build: parseBuildNumber(body.build) }),
+        },
       });
     },
   });
@@ -275,6 +283,23 @@ function parseCardNumber(value: unknown): number {
     throw new CustomCardsFailure(CustomCardsError.INVALID_REQUEST.value);
   }
   return value;
+}
+
+function parseBuildNumber(value: unknown): number {
+  if (!isCustomBuildNumber(value)) {
+    throw new CustomCardsFailure(CustomCardsError.INVALID_REQUEST.value);
+  }
+  return value;
+}
+
+function parseDeckTarget({ setId, build }: Request["query"]): CustomBuildReference | undefined {
+  if (setId === undefined && build === undefined) {
+    return undefined;
+  }
+  return {
+    setId: getCustomSetIdParameter({ params: { setId: String(setId) } }),
+    build: parseBuildNumber(Number(build)),
+  };
 }
 
 function parseCreateSet(body: unknown): CreateCustomSetRequest {

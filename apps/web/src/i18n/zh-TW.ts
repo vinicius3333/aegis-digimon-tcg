@@ -25,6 +25,7 @@ import { tournamentDetailZhTW } from "@/i18n/tournamentDetail.zh-TW";
 import { tournamentSpectatorsZhTW } from "@/i18n/tournamentSpectators.zh-TW";
 import { publicReplaysZhTW } from "@/i18n/publicReplays.zh-TW";
 import { replayAnnotationsZhTW } from "@/i18n/replayAnnotations.zh-TW";
+import { replayAnalysisZhTW } from "@/i18n/replayAnalysis.zh-TW";
 import { achievementsZhTw } from "@/i18n/achievements.zh-TW";
 import { publicProfileZhTw } from "@/i18n/publicProfile.zh-TW";
 import { rankedZhTw } from "@/i18n/ranked.zh-TW";
@@ -3264,6 +3265,7 @@ const interfaceMessages = {
   ...tournamentSpectatorsZhTW,
   ...publicReplaysZhTW,
   ...replayAnnotationsZhTW,
+  ...replayAnalysisZhTW,
   ...tournamentCircuitsZhTW,
   ...tournamentOfficialRequestZhTW,
   ...matchQueueZhTW,

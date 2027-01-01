@@ -83,7 +83,8 @@ export const customCardsEditorZhTW: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.details.number": "卡牌編號",
   "customCards.editor.details.numberHint":
     "卡牌上顯示 {card}。更改已發布卡牌的編號後，請先重新發布系列，再使用你的卡組。",
-  "customCards.editor.details.numberReused": "此編號曾屬於另一張卡牌。仍包含該編號的卡組將使用這張卡牌。",
+  "customCards.editor.details.numberReused":
+    "此編號曾屬於另一張卡牌。如果那張卡牌已被刪除，仍包含該編號的卡組可能會使用這張卡牌。",
   "customCards.editor.details.rarity": "稀有度",
   "customCards.editor.details.noRarity": "無稀有度",
   "customCards.editor.details.stats": "費用與數值",

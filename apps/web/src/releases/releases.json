@@ -1,5 +1,25 @@
 [
   {
+    "version": "1.130.0-beta",
+    "releasedAt": "2027-01-01",
+    "summaryKey": "releases.1.130.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.130.0-beta.feature.replayPanel"
+      },
+      {
+        "textKey": "releases.1.130.0-beta.feature.replayRatings"
+      },
+      {
+        "textKey": "releases.1.130.0-beta.feature.replayBetterChoice"
+      },
+      {
+        "textKey": "releases.1.130.0-beta.feature.changeAnyNumber"
+      }
+    ],
+    "fixes": []
+  },
+  {
     "version": "1.129.0-beta",
     "releasedAt": "2027-01-01",
     "summaryKey": "releases.1.129.0-beta.summary",
