@@ -1,7 +1,17 @@
 import { GameMode } from "@aegis/shared/manual/GameMode";
 import { isReplayActionAnswer } from "@aegis/shared/replays/isReplayActionAnswer";
 import { gzipSync } from "node:zlib";
+import { performance } from "node:perf_hooks";
 import type { DecisionRequest, GameState, ReplaySummary, SequencedServerEvent } from "@aegis/shared";
+import type { ReplayDecisionPoint } from "@aegis/shared/replays/analysis/ReplayDecisionPoint";
+import { buildReplayDecisionPoint } from "#api/replays/analysis/buildReplayDecisionPoint";
+import { getReplayAdvantage } from "#api/replays/analysis/getReplayAdvantage";
+import {
+  prepareReplayDecisionEvaluation,
+  type ReplayDecisionEvaluationJob,
+} from "#api/replays/analysis/prepareReplayDecisionEvaluation";
+import { evaluateReplayDecision } from "#api/replays/analysis/evaluateReplayDecision";
+import { defaultBotProgram } from "#api/bot/defaultBotProgram";
 import { ReplayRecording } from "../recording.js";
 import { runReplay, type ReplayRun } from "./run.js";
 import type { ReplayDivergence, ReplayRecord, ReplayRules } from "./types.js";
@@ -12,18 +22,24 @@ export interface ExportPlayerReplayOptions {
   stopOnDivergence?: boolean;
   /** Called once the record's inputs have run, before the export ends the match. */
   inspect?: (run: ReplayRun) => void;
+  evaluate?: boolean;
 }
 
 export interface ExportedPlayerReplay {
   /** The gzipped `MatchReplay` JSON, as the room's replay download carries it. */
   file: Buffer;
   frames: number;
+  decisions: number;
+  evaluatedDecisions: number;
+  evaluationMs: number;
+  rollouts: number;
   divergences: ReplayDivergence[];
   /** "surrender" when the record (or `until`) stopped before the game was over. */
   endedBy: "recording" | "surrender";
 }
 
 const FRAME_MS = 1_000;
+const EVALUATION_CANDIDATES = 6;
 
 /**
  * Re-execute a record and write it as the owner's player replay file, the file the web viewer opens
@@ -39,6 +55,9 @@ export async function exportPlayerReplay(
   options: ExportPlayerReplayOptions = {},
 ): Promise<ExportedPlayerReplay> {
   const recording = new ReplayRecording(0);
+  const decisions: ReplayDecisionPoint[] = [];
+  const advantage: number[] = [];
+  const evaluations: { decision: number; job: ReplayDecisionEvaluationJob }[] = [];
   let frames = 0;
   let frameAt = 0;
   let started = false;
@@ -64,6 +83,7 @@ export async function exportPlayerReplay(
     const recordedAt = record.inputs[lastInputIndex]?.atMs;
     frameAt = recordedAt === undefined ? frameAt + FRAME_MS : Math.max(frameAt + 1, recordedAt);
     recording.capture(state, events, frameAt);
+    advantage.push(getReplayAdvantage(state));
   };
 
   const run = await runReplay(record, {
@@ -71,6 +91,29 @@ export async function exportPlayerReplay(
     stopOnDivergence: options.stopOnDivergence,
     onBatch,
     onDecision: (request) => requests.set(request.decisionId, request),
+    beforeInput: (input, inputIndex, engine) => {
+      if (input.kind !== "intent" || input.ok !== true) {
+        return;
+      }
+      const build = buildReplayDecisionPoint({
+        engine,
+        seat: input.seat,
+        intent: input.intent,
+        request: input.intent.type === "respondDecision" ? requests.get(input.intent.decisionId) : undefined,
+        frameIndex: Math.max(0, frames - 1),
+        inputIndex,
+      });
+      if (build === undefined) {
+        return;
+      }
+      decisions.push(build.decision);
+      const job = options.evaluate
+        ? prepareReplayDecisionEvaluation({ engine, seat: input.seat, build, candidateLimit: EVALUATION_CANDIDATES })
+        : undefined;
+      if (job !== undefined) {
+        evaluations.push({ decision: decisions.length - 1, job });
+      }
+    },
   });
   let endedBy: ExportedPlayerReplay["endedBy"] = "recording";
   try {
@@ -95,9 +138,30 @@ export async function exportPlayerReplay(
         ? "The match is too long for a replay file (the recording exceeded its size or frame limit)."
         : "The recording did not reach the end of the match.",
     );
+  const evaluationStarted = performance.now();
+  let evaluatedDecisions = 0;
+  let rollouts = 0;
+  for (const { decision, job } of evaluations) {
+    const evaluated = await evaluateReplayDecision({
+      job,
+      decision: decisions[decision]!,
+      program: defaultBotProgram({ deck: record.seats[job.seat].deck }).program,
+      ...(record.randomKey === undefined ? {} : { randomKey: record.randomKey }),
+      seed: (record.seed + decisions[decision]!.inputIndex * 2654435761) >>> 0,
+    });
+    rollouts += evaluated.rollouts;
+    if (evaluated.decision.quality !== undefined) {
+      evaluatedDecisions += 1;
+    }
+    decisions[decision] = evaluated.decision;
+  }
   return {
-    file: gzipSync(replay.json),
+    file: gzipSync(JSON.stringify({ ...(JSON.parse(replay.json) as object), decisions, advantage })),
     frames: replay.summary.frameCount,
+    decisions: decisions.length,
+    evaluatedDecisions,
+    evaluationMs: Math.round(performance.now() - evaluationStarted),
+    rollouts,
     divergences: run.divergences,
     endedBy,
   };

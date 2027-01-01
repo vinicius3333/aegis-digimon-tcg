@@ -25,6 +25,7 @@ import { tournamentDetailKo } from "@/i18n/tournamentDetail.ko";
 import { tournamentSpectatorsKo } from "@/i18n/tournamentSpectators.ko";
 import { publicReplaysKo } from "@/i18n/publicReplays.ko";
 import { replayAnnotationsKo } from "@/i18n/replayAnnotations.ko";
+import { replayAnalysisKo } from "@/i18n/replayAnalysis.ko";
 import { achievementsKo } from "@/i18n/achievements.ko";
 import { publicProfileKo } from "@/i18n/publicProfile.ko";
 import { rankedKo } from "@/i18n/ranked.ko";
@@ -3346,6 +3347,7 @@ const interfaceMessages = {
   ...tournamentSpectatorsKo,
   ...publicReplaysKo,
   ...replayAnnotationsKo,
+  ...replayAnalysisKo,
   ...tournamentCircuitsKo,
   ...tournamentOfficialRequestKo,
   ...matchQueueKo,

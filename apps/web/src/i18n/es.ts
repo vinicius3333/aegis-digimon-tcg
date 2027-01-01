@@ -25,6 +25,7 @@ import { tournamentDetailEs } from "@/i18n/tournamentDetail.es";
 import { tournamentSpectatorsEs } from "@/i18n/tournamentSpectators.es";
 import { publicReplaysEs } from "@/i18n/publicReplays.es";
 import { replayAnnotationsEs } from "@/i18n/replayAnnotations.es";
+import { replayAnalysisEs } from "@/i18n/replayAnalysis.es";
 import { achievementsEs } from "@/i18n/achievements.es";
 import { publicProfileEs } from "@/i18n/publicProfile.es";
 import { rankedEs } from "@/i18n/ranked.es";
@@ -2810,6 +2811,7 @@ export const es: Record<keyof typeof en, string> = {
   ...tournamentSpectatorsEs,
   ...publicReplaysEs,
   ...replayAnnotationsEs,
+  ...replayAnalysisEs,
   ...tournamentCircuitsEs,
   ...tournamentOfficialRequestEs,
   ...matchQueueEs,

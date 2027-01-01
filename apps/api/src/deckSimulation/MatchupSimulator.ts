@@ -151,6 +151,10 @@ export class MatchupSimulator {
     return this.#view(job);
   }
 
+  get hasWorker(): boolean {
+    return this.#slot !== undefined;
+  }
+
   close(): void {
     clearTimeout(this.#retryTimer);
     this.#retireWorker();
