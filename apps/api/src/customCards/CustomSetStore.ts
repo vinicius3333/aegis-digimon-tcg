@@ -37,6 +37,7 @@ import { reviewCustomCard } from "#api/customCards/reviewCustomCard";
 import { reviewCustomCardBatch } from "#api/customCards/reviewCustomCardBatch";
 import { reviewCustomKeyword } from "#api/customCards/reviewCustomKeyword";
 import { runCustomCardsTransaction } from "#api/customCards/runCustomCardsTransaction";
+import type { SubmittedCustomCard } from "#api/customCards/SubmittedCustomCard";
 
 type SetTarget = { accountId: string; setId: string };
 type CardTarget = SetTarget & { cardNumber: number };
@@ -45,7 +46,7 @@ type CardSlots = { cardNumbers: readonly number[]; retiredCardNumbers?: readonly
 type ShowcaseTarget = SetTarget & { deckId: string };
 type CreateSetParams = { accountId: string; input: CreateCustomSetRequest };
 type UpdateSetParams = SetTarget & { input: UpdateCustomSetRequest };
-type CreateCardsParams = SetTarget & { cards: readonly unknown[] };
+type CreateCardsParams = SetTarget & { cards: readonly SubmittedCustomCard[] };
 type PutShowcaseParams = ShowcaseTarget & { input: CustomDeckContents };
 type UpdateTimeParams = { database: Queryable; setId: string };
 type KeywordTarget = SetTarget & { keywordId: string };
@@ -167,31 +168,39 @@ export class CustomSetStore {
         retiredCardNumbers: set.retiredCardNumbers,
       });
     }
-    const reviewedFacts = reviewCustomCardBatch(cards);
     return runCustomCardsTransaction({
       accounts: this.accounts,
       accountId,
       work: async (database) => {
-        const { retiredCardNumbers } = await requireOwnCustomSet({ database, accountId, setId });
+        const { retiredCardNumbers, keywords } = await requireOwnCustomSet({ database, accountId, setId });
         const { rows } = await database.query<{ card_number: number; facts: CustomCardFacts }>(
           "SELECT card_number, facts FROM custom_set_cards WHERE set_id=$1",
           [setId],
         );
+        const reviewedCards = await reviewCustomCardBatch({ cards, set: { keywords, cards: rows } });
         const cardNumbers = rows.map((row) => row.card_number);
         const freeNumbers = listFreeCustomCardNumbers({ cardNumbers, retiredCardNumbers });
-        if (reviewedFacts.length > freeNumbers.length) {
+        if (reviewedCards.length > freeNumbers.length) {
           throw createCardLimitFailure({ cardNumbers, retiredCardNumbers });
         }
-        requireUniqueTokenNames([...rows.map(({ facts }) => facts), ...reviewedFacts]);
+        requireUniqueTokenNames([...rows, ...reviewedCards].map(({ facts }) => facts));
         const updatedAt = Date.now();
-        for (const [index, facts] of reviewedFacts.entries()) {
+        for (const [index, { facts, script, scriptProblems }] of reviewedCards.entries()) {
           await database.query(
-            `INSERT INTO custom_set_cards (set_id, card_number, facts, art_mode, script_problems, updated_at)
-             VALUES ($1,$2,$3,$4,'[]',$5)`,
-            [setId, freeNumbers[index], JSON.stringify(facts), CustomCardArtMode.NONE.value, updatedAt],
+            `INSERT INTO custom_set_cards (set_id, card_number, facts, art_mode, script, script_problems, updated_at)
+             VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+            [
+              setId,
+              freeNumbers[index],
+              JSON.stringify(facts),
+              CustomCardArtMode.NONE.value,
+              script,
+              JSON.stringify(scriptProblems),
+              updatedAt,
+            ],
           );
         }
-        if (reviewedFacts.some(({ isToken }) => isToken)) {
+        if (reviewedCards.some(({ facts }) => facts.isToken)) {
           await this.refreshScripts({ database, accountId, setId });
         }
         await markCustomSetUpdated({ database, setId });
@@ -269,7 +278,7 @@ export class CustomSetStore {
             card.updatedAt,
           ],
         );
-        if (retiredCardNumbers.includes(cardNumber)) {
+        if (previousCardNumber === cardNumber && retiredCardNumbers.includes(cardNumber)) {
           await database.query("UPDATE custom_sets SET retired_card_numbers=$2 WHERE id=$1", [
             setId,
             JSON.stringify(retiredCardNumbers.filter((retired) => retired !== cardNumber)),

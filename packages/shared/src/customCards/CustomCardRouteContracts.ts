@@ -3,6 +3,7 @@ import type {
   CreateCustomBuildResponse,
   CustomBuildResponse,
 } from "#shared/customCards/CustomBuildContracts";
+import type { CustomBuildReference } from "#shared/customCards/CustomBuildReference";
 import type { customCardRoutes } from "#shared/customCards/customCardRoutes";
 import type {
   CustomDeck,
@@ -69,7 +70,7 @@ export type CustomCardRouteContracts = RouteContracts<{
   createBuild: { request: CreateCustomBuildRequest; response: CreateCustomBuildResponse };
   requestListing: { request: null; response: CustomListing };
   withdrawListing: { request: null; response: CustomListing };
-  listMyDecks: { request: null; response: CustomDecksResponse };
+  listMyDecks: { query: Partial<CustomBuildReference>; request: null; response: CustomDecksResponse };
   putDeck: { request: PutCustomDeckRequest; response: CustomDeck };
   deleteDeck: { request: null; response: null };
   listListedSets: { query: ListedCustomSetsQuery; request: null; response: ListedCustomSetsResponse };

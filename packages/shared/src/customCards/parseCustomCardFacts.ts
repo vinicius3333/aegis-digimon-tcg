@@ -4,6 +4,7 @@ import { AppmonGrade } from "#shared/customCards/AppmonGrade";
 import type { CustomCardFacts } from "#shared/customCards/CustomCardFacts";
 import type { CustomCardFactsProblem } from "#shared/customCards/CustomCardFactsProblem";
 import { CustomCardFactsProblemCode } from "#shared/customCards/CustomCardFactsProblemCode";
+import { customCardFactFields } from "#shared/customCards/customCardFactFields";
 import { customCardFieldsByKind } from "#shared/customCards/customCardFieldsByKind";
 import { customCardLimits } from "#shared/customCards/customCardLimits";
 import { customTokenForbiddenFields } from "#shared/customCards/customTokenForbiddenFields";
@@ -24,34 +25,6 @@ type FilledFieldParams = Omit<KindFieldParams, "kind"> & { fields: readonly (key
 type LinkSideParams = Omit<KindFieldParams, "kind">;
 type UnknownFieldParams = Omit<FieldParams, "value"> & { record: UnknownRecord; fields: readonly string[] };
 
-const factFields: readonly (keyof CustomCardFacts)[] = [
-  "name",
-  "creatorName",
-  "kind",
-  "isToken",
-  "colors",
-  "level",
-  "playCost",
-  "dp",
-  "overflowMemory",
-  "evoCosts",
-  "gradeEvoCost",
-  "form",
-  "secondForm",
-  "attributes",
-  "types",
-  "effectText",
-  "inheritedEffectText",
-  "securityEffectText",
-  "optionName",
-  "optionEffectText",
-  "optionColors",
-  "linkDp",
-  "linkRequirementText",
-  "linkEffectText",
-  "rarity",
-  "maxCountInDeck",
-];
 const optionFields = ["optionName", "optionEffectText", "optionColors"] as const;
 const linkFields = ["linkDp", "linkRequirementText", "linkEffectText"] as const;
 const printedCosts = /\bCost\s+\d+/gi;
@@ -67,7 +40,7 @@ export function parseCustomCardFacts(input: unknown): Result {
   if (!isRecord(input)) {
     return { ok: false, problems: [{ path: [], code: CustomCardFactsProblemCode.INVALID_TYPE.value }] };
   }
-  reportUnknownFields({ record: input, fields: factFields, path: [], problems });
+  reportUnknownFields({ record: input, fields: customCardFactFields, path: [], problems });
 
   const nameText = { problems, maxLength: customCardLimits.cardNameMaxLength };
   const name = readRequiredText({ ...nameText, value: input.name, path: ["name"] });

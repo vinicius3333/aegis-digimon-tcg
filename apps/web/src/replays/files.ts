@@ -20,7 +20,7 @@ export class ReplayFileError extends Error {
   }
 }
 
-export function replayBlob(message: ReadyReplay): Blob {
+export function replayBlob(message: Pick<ReadyReplay, "data">): Blob {
   const binary = atob(message.data);
   const bytes = new Uint8Array(binary.length);
   for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
@@ -44,7 +44,7 @@ export function downloadReplay(message: ReadyReplay): void {
 }
 
 /** Reads JSON or gzip JSON locally, with a limit on expanded bytes as well as file size. */
-export async function readReplay(file: Blob): Promise<MatchReplay> {
+export async function readReplay(file: Blob, { allowsUnfinished = false } = {}): Promise<MatchReplay> {
   if (file.size === 0 || file.size > MAX_REPLAY_BYTES) throw new ReplayFileError("size");
   let text: string;
   try {
@@ -90,6 +90,6 @@ export async function readReplay(file: Blob): Promise<MatchReplay> {
       }
     }
   }
-  if (!validateReplay(value)) throw new ReplayFileError("invalid");
+  if (!validateReplay(value, { allowsUnfinished })) throw new ReplayFileError("invalid");
   return value;
 }

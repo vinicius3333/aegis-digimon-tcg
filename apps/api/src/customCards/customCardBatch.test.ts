@@ -58,6 +58,31 @@ describe("creating many custom cards at once", () => {
     expect(set.publishBlockers).toContainEqual({ code: "face_missing", cardNumber: 9 });
   });
 
+  it("saves the effect script of each card and lists the problems of a script it cannot run", async () => {
+    const script = JSON.stringify({
+      effects: [
+        { trigger: "Main", actions: [{ kind: "PlayCustomToken", customTokens: ["Minnow"], count: 1, payCost: false }] },
+      ],
+    });
+    const { playCost: _playCost, effectText: _effectText, ...printedFacts } = customCardFacts;
+    const token = { ...printedFacts, name: "Minnow", kind: "Digimon", dp: 2000, isToken: true };
+    const response = await sendCards([
+      { ...nameFacts("Foamon"), script },
+      token,
+      { ...nameFacts("Wavemon"), script: "{}" },
+      { ...nameFacts("Tidemon"), script: null },
+    ]);
+    expect(response.status).toBe(200);
+    const { cards } = (await response.json()) as OwnCustomSet;
+    expect(cards.map((card) => card.script)).toEqual([script, null, "{}", null]);
+    expect(cards.map(({ scriptProblems }) => scriptProblems.map(({ code }) => code))).toEqual([
+      [],
+      [],
+      ["missing_key"],
+      [],
+    ]);
+  });
+
   it("fills a set up to its limit and says how many cards fit when a batch is too large", async () => {
     await putCard(1);
     for (const count of [120, 121]) {
@@ -84,6 +109,12 @@ describe("creating many custom cards at once", () => {
     ],
     ["a value that is not a card", null, "invalid_facts", { path: ["cards", 1], code: "invalid_type" }],
     ["blocked text", nameFacts("fuck"), "name_not_allowed", { path: ["cards", 1], code: "invalid_value" }],
+    [
+      "blocked text in an effect script",
+      { ...customCardFacts, script: '{"effects":[],"printedOnly":["fuck"]}' },
+      "name_not_allowed",
+      { path: ["cards", 1], code: "invalid_value" },
+    ],
   ])("saves no card and names the refused one for %s", async (_, card, error, problem) => {
     const refused = await sendCards([customCardFacts, card]);
     expect([refused.status, await refused.json()]).toEqual([422, { error, problems: [problem] }]);

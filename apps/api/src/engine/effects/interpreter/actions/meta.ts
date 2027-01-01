@@ -2,6 +2,7 @@
 
 import { findCustomMatchGuard } from "#api/engine/customCards/findCustomMatchGuard";
 import { getEffectOrigin } from "#api/engine/effects/getEffectOrigin";
+import { findTopCardOptionContext } from "#api/engine/effects/interpreter/actions/findTopCardOptionContext";
 import type { EffectContext } from "../../EffectContext.js";
 import { effectProvenanceKinds } from "../../effectProvenance.js";
 import { runtimeCompiledCard } from "../compiledCards.js";
@@ -59,7 +60,8 @@ export async function runMetaAction(ctx: EffectContext, action: Action): Promise
       // This is not the security "activate this card's [Main] effect" operation, so it
       // must not call runActivateMain or emit a loud missing-[Main] gap.
       if ("turnEndCondition" in action && action.turnEndCondition !== undefined) return false;
-      await runActivateMain(ctx);
+      const mainContext = action.fromTopCard === true ? findTopCardOptionContext(ctx) : ctx;
+      if (mainContext) await runActivateMain(mainContext);
       return false;
     }
     case "ActivateOptionMain": {

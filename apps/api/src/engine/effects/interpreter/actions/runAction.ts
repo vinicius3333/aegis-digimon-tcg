@@ -18,6 +18,7 @@ import { permanentMatchesFilter } from "../matching/permanent.js";
 import { scaleFactor } from "../scaling.js";
 import { targetFateOf } from "../targetFate.js";
 import { DEFAULT_PLAY_ZONES, candidateLooseInstances, zoneList } from "../targeting/loose.js";
+import { findTopCardOptionContext } from "#api/engine/effects/interpreter/actions/findTopCardOptionContext";
 import { optionUseDefinition } from "#api/engine/effects/interpreter/actions/optionUseDefinition";
 import { candidatePermanents, raiseDeletionDpCap, resolvePermanentTargets } from "../targeting/permanents.js";
 import { targetAfterSelfPlacementCost } from "../targeting/afterCost.js";
@@ -801,6 +802,9 @@ async function runActionInner(ctx: EffectContext, action: Action): Promise<boole
     return await skipUnavailableAction(ctx, action, action.abortOnDecline === true);
   }
   if (action.kind === "ReactivateEffect" && !canReactivateOwnEffect(ctx, action)) {
+    return await skipUnavailableAction(ctx, action, action.abortOnDecline === true);
+  }
+  if (action.kind === "ActivateMain" && action.fromTopCard === true && !findTopCardOptionContext(ctx)) {
     return await skipUnavailableAction(ctx, action, action.abortOnDecline === true);
   }
   if (

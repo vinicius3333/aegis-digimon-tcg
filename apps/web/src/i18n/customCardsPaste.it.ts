@@ -1,10 +1,20 @@
 import type { customCardsPasteEn } from "@/i18n/customCardsPaste.en";
 
 export const customCardsPasteIt: Record<keyof typeof customCardsPasteEn, string> = {
-  "cardLab.pasteCards.title": "Incolla carte",
-  "cardLab.pasteCards.label": "Testo delle tue carte",
+  "cardLab.pasteCards.title": "Importa carte",
+  "cardLab.pasteCards.label": "Testo o JSON delle tue carte",
   "cardLab.pasteCards.hint":
     "Incolla le carte una dopo l'altra. Ogni carta inizia con una riga che ha il costo e il colore, o solo il colore per un Digi-Egg. Può anche iniziare con il livello e il nome, come “Lv.4 - Nome”.",
+  "cardLab.pasteCards.jsonTitle": "Carte in JSON",
+  "cardLab.pasteCards.jsonHelp":
+    "Incolla un elenco di carte o apri un file. Per aggiungere gli effetti di una carta, metti il suo script degli effetti in “script”.",
+  "cardLab.pasteCards.jsonFile": "Apri un file JSON",
+  "cardLab.pasteCards.jsonExample": "Usa l'esempio JSON",
+  "cardLab.pasteCards.jsonFields": "Campi di una carta",
+  "cardLab.pasteCards.jsonProblem": "Riga {line}, colonna {column}: {message}",
+  "cardLab.pasteCards.script": "Con script degli effetti",
+  "cardLab.pasteCards.scriptProblems":
+    "Problemi nello script degli effetti: {count}. Puoi correggerli dopo aver aggiunto la carta.",
   "cardLab.pasteCards.tooLong": "Questo testo è troppo lungo. Incolla meno carte alla volta.",
   "cardLab.pasteCards.read": "Carte lette: {count}",
   "cardLab.pasteCards.count": "Carte da aggiungere: {count}. Posti liberi in questo set: {free}.",
@@ -14,6 +24,8 @@ export const customCardsPasteIt: Record<keyof typeof customCardsPasteEn, string>
   "cardLab.pasteCards.missing": "Aegis non può aggiungere questa carta. Manca o non è consentito: {fields}",
   "cardLab.pasteCards.manualNote":
     "Le carte con testo dell'effetto iniziano come Manuale. Per far eseguire gli effetti ad Aegis, apri la carta e vai al passaggio Effetti.",
+  "cardLab.pasteCards.scriptNote":
+    "Aegis non confronta lo script dell'effetto con il testo della carta. Apri ogni carta con uno script e controlla i suoi effetti.",
   "cardLab.pasteCards.imageNote":
     "Dopo aver aggiunto le carte, Aegis crea le loro immagini. Tieni aperta questa pagina finché non sono pronte.",
   "cardLab.pasteCards.tooMany": "Questo set non ha posto per tutte queste carte. Carte da escludere: {count}.",

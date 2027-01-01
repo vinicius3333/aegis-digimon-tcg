@@ -103,7 +103,6 @@ export const customCardsEn = {
   "customCards.error.copyNotAllowed": "This set cannot be copied right now.",
   "customCards.error.cardNumberTaken":
     "Another card uses this number, or a deleted card used it. Choose another number.",
-  "customCards.error.cardNumberLocked": "A published card keeps its number.",
   "customCards.error.invalidKeyword": "This keyword is not valid. Check its name and effects.",
   "customCards.error.keywordNotFound": "This keyword is not in the set.",
   "customCards.mode.printedOnlyCount": "Printed only: {count}",

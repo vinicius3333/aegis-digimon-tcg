@@ -223,7 +223,7 @@ export const customCardsLabIt: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.blocker.noCards": "Aggiungi almeno una carta",
   "cardLab.blocker.faceMissing": "Manca l'immagine della carta. Apri la carta e salvala.",
   "cardLab.blocker.artMissing": "Manca l'illustrazione. Aggiungi un'immagine o scegli senza immagine.",
-  "cardLab.blocker.scriptInvalid": "Lo script ha problemi",
+  "cardLab.blocker.scriptInvalid": "L'effetto ha un errore. Apri la carta e correggilo.",
   "cardLab.blocker.deckInvalid": "Questo mazzo non rispetta le regole di costruzione",
   "cardLab.blocker.setBlocked": "Lo staff ha bloccato questo set",
   "cardLab.publish.steps": "Passaggi di pubblicazione",

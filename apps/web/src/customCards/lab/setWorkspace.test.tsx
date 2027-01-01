@@ -130,7 +130,7 @@ describe("set workspace", () => {
     );
     const dialog = await openDialog("Publish v4");
     expect(isDisabled(dialog.getByRole("button", { name: "Next" }))).toBe(true);
-    expect(dialog.getByText("Script has problems")).toBeTruthy();
+    expect(dialog.getByText("The effect has an error. Open the card and fix it.")).toBeTruthy();
     fireEvent.click(dialog.getByRole("link", { name: /^Fix: Buoymon/ }));
     expect(navigate).toHaveBeenCalledWith(customCardsRoutes.editCard({ setId, cardNumber: 2 }));
     expect(requests).not.toContain(BUILDS);
@@ -285,7 +285,7 @@ describe("set workspace", () => {
     }));
     fireEvent.click(await screen.findByRole("button", { name: "Test with the bot" }));
     const dialog = within(await screen.findByRole("dialog", { name: "Fix these before you test" }));
-    expect(dialog.getByText("Script has problems")).toBeTruthy();
+    expect(dialog.getByText("The effect has an error. Open the card and fix it.")).toBeTruthy();
     fireEvent.click(dialog.getByRole("button", { name: "Close" }));
     hasBlockers = false;
     fireEvent.click(screen.getByRole("button", { name: "Test with the bot" }));

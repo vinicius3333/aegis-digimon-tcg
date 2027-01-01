@@ -77,6 +77,17 @@ describe("suggesting a script from card text", () => {
     expect(clauses[0]?.similar).toHaveLength(3);
   });
 
+  it("puts the author's names and numbers into a similar official effect", async () => {
+    const { clauses } = await suggest({
+      effectText:
+        "[On Play] You may play 1 level 5 or lower Digimon card with the [Harbor] trait from your trash at random with the play cost reduced by 3.",
+    });
+    const similar = clauses[0]?.similar.find(({ text }) => text.includes("[Harbor]"));
+    expect(similar?.cardIds).toContain("BT23-081");
+    expect(JSON.parse(similar?.script ?? "{}")).toMatchObject({ effects: [{ trigger: "OnPlay" }] });
+    expect(similar?.script).toContain('"Harbor"');
+  });
+
   it("does not offer another timing in place of a move when only the action is unclear", async () => {
     const { clauses, isComplete } = await suggest({ effectText: "[When Moving] Draw an extra card at random." });
     expect(isComplete).toBe(false);

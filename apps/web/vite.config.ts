@@ -112,7 +112,11 @@ export default defineConfig({
         extends: true,
         test: {
           name: "replay-annotations",
-          include: ["src/replays/annotations/**/*.test.tsx", "src/replays/comments/**/*.test.tsx"],
+          include: [
+            "src/replays/analysis/**/*.test.tsx",
+            "src/replays/annotations/**/*.test.tsx",
+            "src/replays/comments/**/*.test.tsx",
+          ],
           environment: "jsdom",
         },
       },
@@ -226,6 +230,7 @@ export default defineConfig({
             "src/game/screen/hooks/useBoardMeasurements.test.tsx",
             "src/replays/ReplayPlayer.test.tsx",
             "src/replays/annotations/**/*.test.tsx",
+            "src/replays/analysis/**/*.test.tsx",
             "src/replays/comments/**/*.test.tsx",
             "src/social/**/*.test.tsx",
             "src/i18n/useCardTranslationState.test.tsx",

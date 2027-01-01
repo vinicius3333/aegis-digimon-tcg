@@ -1,7 +1,8 @@
+import type { CustomBuildPayload } from "@aegis/shared/customCards/CustomBuildContracts";
 import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
 import type { CustomDecksResponse } from "@aegis/shared/customCards/CustomDeckContracts";
 import type { CustomSetCard, OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createCardBody } from "#api/customCards/createCardBody.fixture";
 import {
   startCustomCardsServer,
@@ -42,6 +43,12 @@ function getMoveRequest({ from, to }: MoveParams) {
 
 function readSet(): Promise<OwnCustomSet> {
   return server.read({ method: "GET", path: `/account/custom-sets/${setId}`, user: author });
+}
+
+async function readPublishedNumbers(build: number): Promise<number[]> {
+  const path = `/community/custom-sets/${setId}/builds/${build}`;
+  const { cards } = await server.read<CustomBuildPayload>({ method: "GET", path, user: author });
+  return cards.map(({ definition }) => definition.custom.cardNumber);
 }
 
 it("moves a card to a new number and updates the decks of its author", async () => {
@@ -109,13 +116,166 @@ it("gives the number of a deleted card to a card whose author chooses it", async
   expect(set.retiredCardNumbers ?? []).toEqual([]);
 });
 
-it("keeps the number of a published card and lets a newer card move", async () => {
+it("moves a published card and leaves its published version and its old number alone", async () => {
   const published = await server.addCard({ user: author, setId });
   await server.publish({ user: author, setId });
   const added = await server.addCard({ user: author, setId, cardNumber: 2 });
-  expect(await server.getFailure(getMoveRequest({ from: published, to: 5 }))).toEqual({
-    status: 409,
-    error: CustomCardsError.CARD_NUMBER_LOCKED.value,
+  expect(await server.read(getMoveRequest({ from: published, to: 5 }))).toMatchObject({ cardNumber: 5 });
+  expect(await server.read(getMoveRequest({ from: added, to: 6 }))).toMatchObject({ cardNumber: 6 });
+  const set = await readSet();
+  expect(set.cards.map(({ cardNumber }) => cardNumber)).toEqual([5, 6]);
+  expect(set.retiredCardNumbers).toEqual([1]);
+  expect(await readPublishedNumbers(1)).toEqual([1]);
+  await server.publish({ user: author, setId });
+  expect(await readPublishedNumbers(1)).toEqual([1]);
+  expect(await readPublishedNumbers(2)).toEqual([5, 6]);
+});
+
+describe("saved decks of a published set", () => {
+  const library = () => `/account/custom-sets/library/${setId}`;
+  let player: CustomCardsUser;
+  let cards: CustomSetCard[];
+
+  beforeEach(async () => {
+    cards = [
+      await server.addCard({ user: author, setId }),
+      await server.addCard({ user: author, setId, cardNumber: 2 }),
+    ];
+    await server.publish({ user: author, setId });
+    player = await server.createUser("Player");
   });
-  expect(await server.read(getMoveRequest({ from: added, to: 5 }))).toMatchObject({ cardNumber: 5 });
+
+  async function saveDeck(mainDeck: string[], build?: number): Promise<void> {
+    const body = { setId, name: "Tide rush", mainDeck, eggDeck: [], build };
+    await server.read({ method: "PUT", path: "/account/custom-decks/saved", user: player, body });
+  }
+
+  async function readDeck(build?: number): Promise<string[] | undefined> {
+    const query = build === undefined ? "" : `?setId=${setId}&build=${build}`;
+    const path = `/account/custom-decks${query}`;
+    const { decks } = await server.read<CustomDecksResponse>({ method: "GET", path, user: player });
+    return decks[0]?.mainDeck;
+  }
+
+  async function swapCards(): Promise<void> {
+    const parked = await server.read<CustomSetCard>(getMoveRequest({ from: cards[0]!, to: 3 }));
+    await server.read(getMoveRequest({ from: cards[1]!, to: 1 }));
+    await server.read(getMoveRequest({ from: parked, to: 2 }));
+  }
+
+  it("follow a card to its new number when the author publishes", async () => {
+    await saveDeck(["#001", "#002", "BT1-010"]);
+    await server.read(getMoveRequest({ from: cards[0]!, to: 5 }));
+    expect(await readDeck()).toEqual(["#001", "#002", "BT1-010"]);
+    await server.publish({ user: author, setId });
+    expect(await readDeck()).toEqual(["#005", "#002", "BT1-010"]);
+  });
+
+  it("stay on the version in the library until the player updates it", async () => {
+    await server.read({ method: "PUT", path: library(), user: player });
+    await saveDeck(["#001", "#002"]);
+    await swapCards();
+    await server.publish({ user: author, setId });
+    expect(await readDeck()).toEqual(["#001", "#002"]);
+    await server.read({ method: "PUT", path: library(), user: player });
+    expect(await readDeck()).toEqual(["#002", "#001"]);
+  });
+
+  it("use the numbers of the version that a room plays", async () => {
+    await swapCards();
+    await server.publish({ user: author, setId });
+    await saveDeck(["#001", "#001", "#002"]);
+    expect(await readDeck(1)).toEqual(["#002", "#002", "#001"]);
+    await saveDeck(["#001"], 1);
+    expect(await readDeck(1)).toEqual(["#001"]);
+    expect(await readDeck()).toEqual(["#002"]);
+  });
+
+  it("follow a card through several versions", async () => {
+    await saveDeck(["#001"]);
+    let card = cards[0]!;
+    for (const to of [5, 9]) {
+      card = await server.read<CustomSetCard>(getMoveRequest({ from: card, to }));
+      await server.publish({ user: author, setId });
+    }
+    expect(await readDeck()).toEqual(["#009"]);
+    expect(await readDeck(2)).toEqual(["#005"]);
+    expect(await readDeck(1)).toEqual(["#001"]);
+  });
+
+  it("do not take a new card that uses the old number", async () => {
+    await saveDeck(["#001"]);
+    await server.read(getMoveRequest({ from: cards[0]!, to: 5 }));
+    const create = {
+      method: "PUT",
+      path: `/account/custom-sets/${setId}/cards/1`,
+      user: author,
+      body: { ...createCardBody({ faceImageHash: cards[0]!.faceImageHash }), expectedUpdatedAt: null },
+    };
+    const added = await server.read<CustomSetCard>(create);
+    await server.read(getMoveRequest({ from: added, to: 7 }));
+    await server.read(create);
+    await server.publish({ user: author, setId });
+    expect(await readDeck()).toEqual(["#005"]);
+    await saveDeck(["#001", "#005", "#007"]);
+    expect(await readDeck(1)).toEqual(["#001", "#007"]);
+  });
+
+  it("keep the number of a card that moves back before the author publishes", async () => {
+    await saveDeck(["#001"]);
+    const moved = await server.read<CustomSetCard>(getMoveRequest({ from: cards[0]!, to: 5 }));
+    await server.read(getMoveRequest({ from: moved, to: 1 }));
+    await server.addCard({ user: author, setId, cardNumber: 3 });
+    await server.publish({ user: author, setId });
+    expect(await readDeck()).toEqual(["#001"]);
+  });
+
+  it("keep the cards that the author chose on the published version while the draft uses other numbers", async () => {
+    player = author;
+    await saveDeck(["#001", "#001", "#002"]);
+    await swapCards();
+    expect(await readDeck(1)).toEqual(["#001", "#001", "#002"]);
+    await saveDeck(["#001", "#002", "#002"], 1);
+    const preview = { method: "POST", path: `/account/custom-sets/${setId}/builds`, user: author };
+    await server.read({ ...preview, body: { kind: "preview", notes: "" } });
+    expect(await readDeck(2)).toEqual(["#002", "#001", "#001"]);
+    await server.publish({ user: author, setId });
+    expect(await readDeck()).toEqual(["#002", "#001", "#001"]);
+    expect(await readDeck(1)).toEqual(["#001", "#002", "#002"]);
+  });
+
+  it("keep the cards that the author chose on a preview", async () => {
+    player = author;
+    await swapCards();
+    const preview = { method: "POST", path: `/account/custom-sets/${setId}/builds`, user: author };
+    await server.read({ ...preview, body: { kind: "preview", notes: "" } });
+    await saveDeck(["#001"], 2);
+    expect(await readDeck(2)).toEqual(["#001"]);
+    expect(await readDeck(1)).toEqual(["#002"]);
+    const first = (await readSet()).cards[0]!;
+    await server.read(getMoveRequest({ from: first, to: 8 }));
+    expect(await readDeck(1)).toEqual(["#002"]);
+    await server.publish({ user: author, setId });
+    expect(await readDeck()).toEqual(["#008"]);
+  });
+
+  it.each(["?setId=ZZZ&build=1", "?build=1", "?setId=K7M4Q2XP", "?setId=K7M4Q2XP&build=0"])(
+    "refuse a version that is not valid: %s",
+    async (query) => {
+      const path = `/account/custom-decks${query}`;
+      expect((await server.call({ method: "GET", path, user: player })).status).toBeGreaterThanOrEqual(400);
+    },
+  );
+});
+
+it("swaps the numbers of two published cards", async () => {
+  const first = await server.addCard({ user: author, setId });
+  const second = await server.addCard({ user: author, setId, cardNumber: 2 });
+  await server.publish({ user: author, setId });
+  const parked = await server.read<CustomSetCard>(getMoveRequest({ from: first, to: 3 }));
+  await server.read(getMoveRequest({ from: second, to: 1 }));
+  await server.read(getMoveRequest({ from: parked, to: 2 }));
+  const set = await readSet();
+  expect(set.cards.map(({ cardNumber }) => cardNumber)).toEqual([1, 2]);
+  expect(set.retiredCardNumbers ?? []).toEqual([]);
 });

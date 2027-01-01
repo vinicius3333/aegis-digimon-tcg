@@ -33,6 +33,7 @@ import { requireAllowedCustomText } from "#api/customCards/requireAllowedCustomT
 import { reviewCustomCard } from "#api/customCards/reviewCustomCard";
 import { reviewCustomKeyword } from "#api/customCards/reviewCustomKeyword";
 import { runCustomCardsTransaction } from "#api/customCards/runCustomCardsTransaction";
+import { savePublishedCardMoves } from "#api/customCards/savePublishedCardMoves";
 
 type CreateParams = { accountId: string; setId: string; request: CreateCustomBuildRequest };
 type ReviewedCard = CustomSetCard & { compiled: CompiledCard | null };
@@ -287,6 +288,7 @@ async function publishBuild({ set, build, database }: Omit<PayloadParams, "kind"
     [set.setId],
   );
   await database.query("UPDATE custom_sets SET published_build=$2 WHERE id=$1", [set.setId, build]);
+  await savePublishedCardMoves({ database, setId: set.setId, build });
   if (set.latestBuild === null) {
     await database.query("UPDATE custom_sets SET visibility=$2 WHERE id=$1 AND visibility=$3", [
       set.setId,

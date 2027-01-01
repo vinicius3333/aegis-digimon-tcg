@@ -6,13 +6,16 @@ import { CustomCardsApiError } from "@/customCards/api/CustomCardsApiError";
 import { customCardsApi } from "@/customCards/api/customCardsApi";
 import { SheetDialog } from "@/customCards/components/SheetDialog";
 import { PasteCardExample } from "@/customCards/editor/details/PasteCardExample";
+import { getScriptProblemMessage } from "@/customCards/editor/effects/getScriptProblemMessage";
 import { getCardEditorErrorKey } from "@/customCards/editor/getCardEditorErrorKey";
 import { useAction } from "@/customCards/lab/shared/useAction";
 import { joinRemainingTexts } from "@/customCards/lab/workspace/joinRemainingTexts";
 import { PastedCardRow } from "@/customCards/lab/workspace/PastedCardRow";
 import type { PasteCardsDraft } from "@/customCards/lab/workspace/PasteCardsDraft";
 import { PastedLines } from "@/customCards/lab/workspace/PastedLines";
+import { PasteJsonCards } from "@/customCards/lab/workspace/PasteJsonCards";
 import { readPastedCards } from "@/customCards/lab/workspace/readPastedCards";
+import { readPastedJson } from "@/customCards/lab/workspace/readPastedJson";
 import { Alert, Button } from "@/design/primitives";
 import type { Translate } from "@/i18n/translationTypes";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -26,6 +29,8 @@ type Props = {
   onClose: (draft: PasteCardsDraft) => void;
 };
 type ErrorParams = { error: unknown; sentNames: readonly string[]; t: Translate };
+
+const JSON_START = /^\s*(?:\{|\[\s*[[{\]])/;
 
 function getErrorText({ error, sentNames, t }: ErrorParams): string {
   if (error instanceof CustomCardsApiError) {
@@ -48,11 +53,15 @@ export function PasteCardsDialog({ set, initialDraft, onAdded, onClose }: Props)
   const [leftOutKeys, setLeftOutKeys] = useState(initialDraft.leftOutKeys);
   const [sentNames, setSentNames] = useState<string[]>([]);
   const { isPending, error, run } = useAction();
-  const pasted = useMemo(() => readPastedCards(text), [text]);
+  const pasted = useMemo(
+    () => (JSON_START.test(text) ? readPastedJson({ text, set }) : readPastedCards(text)),
+    [text, set],
+  );
+  const jsonProblem = pasted?.jsonProblem;
   const cards = pasted?.cards ?? [];
   const problemCount = cards.filter(({ completeFacts }) => !completeFacts).length;
-  const chosenFacts = cards.flatMap(({ key, completeFacts }) =>
-    completeFacts && !leftOutKeys.has(key) ? [completeFacts] : [],
+  const chosenCards = cards.flatMap(({ key, completeFacts, script }) =>
+    completeFacts && !leftOutKeys.has(key) ? [{ ...completeFacts, script }] : [],
   );
   const freeCount =
     (error instanceof CustomCardsApiError ? error.freeCardSlots : undefined) ??
@@ -60,8 +69,8 @@ export function PasteCardsDialog({ set, initialDraft, onAdded, onClose }: Props)
       cardCount: set.cards.length,
       retiredCardNumbers: set.retiredCardNumbers,
     });
-  const excessCount = chosenFacts.length - freeCount;
-  const isAddBlocked = isPending || chosenFacts.length === 0 || excessCount > 0;
+  const excessCount = chosenCards.length - freeCount;
+  const isAddBlocked = isPending || chosenCards.length === 0 || excessCount > 0;
 
   function close() {
     if (!isPending) {
@@ -93,11 +102,11 @@ export function PasteCardsDialog({ set, initialDraft, onAdded, onClose }: Props)
 
   const addCards = () =>
     void run(async () => {
-      setSentNames(chosenFacts.map(({ name }) => name));
-      const changedSet = await customCardsApi.createCards({ setId: set.setId, request: { cards: chosenFacts } });
+      setSentNames(chosenCards.map(({ name }) => name));
+      const changedSet = await customCardsApi.createCards({ setId: set.setId, request: { cards: chosenCards } });
       onAdded({
         set: changedSet,
-        count: chosenFacts.length,
+        count: chosenCards.length,
         remainingText: joinRemainingTexts({ text, remainingTexts: pasted?.remainingTexts ?? [] }),
       });
     });
@@ -113,7 +122,7 @@ export function PasteCardsDialog({ set, initialDraft, onAdded, onClose }: Props)
         <>
           {cards.length > 0 ? (
             <div className="cc-paste-cards-status">
-              <p role="status">{t("cardLab.pasteCards.count", { count: chosenFacts.length, free: freeCount })}</p>
+              <p role="status">{t("cardLab.pasteCards.count", { count: chosenCards.length, free: freeCount })}</p>
               {excessCount > 0 ? (
                 <Alert tone="warning">{t("cardLab.pasteCards.tooMany", { count: excessCount })}</Alert>
               ) : null}
@@ -147,10 +156,24 @@ export function PasteCardsDialog({ set, initialDraft, onAdded, onClose }: Props)
           <p id={`${id}-hint`}>{t("cardLab.pasteCards.hint")}</p>
         </div>
         {pasted ? null : <Alert tone="warning">{t("cardLab.pasteCards.tooLong")}</Alert>}
-        {pasted && text.trim() !== "" && cards.length === 0 ? (
+        {jsonProblem ? (
+          <Alert tone="warning">
+            {t("cardLab.pasteCards.jsonProblem", {
+              line: jsonProblem.line ?? 1,
+              column: jsonProblem.column ?? 1,
+              message: getScriptProblemMessage({ problem: jsonProblem, t }),
+            })}
+          </Alert>
+        ) : null}
+        {pasted && !jsonProblem && text.trim() !== "" && cards.length === 0 ? (
           <Alert tone="warning">{t("customCards.editor.paste.unknown")}</Alert>
         ) : null}
-        {cards.length > 0 ? null : <PasteCardExample onUse={text.trim() === "" ? fillWithExample : undefined} />}
+        {cards.length > 0 ? null : (
+          <>
+            <PasteJsonCards canUseExample={text.trim() === ""} onUse={fillWithExample} />
+            <PasteCardExample onUse={text.trim() === "" ? fillWithExample : undefined} />
+          </>
+        )}
         {cards.length > 0 ? (
           <section aria-labelledby={`${id}-cards`}>
             <div className="cc-paste-card__read">
@@ -175,9 +198,14 @@ export function PasteCardsDialog({ set, initialDraft, onAdded, onClose }: Props)
             </ul>
           </section>
         ) : null}
-        {chosenFacts.length > 0 ? (
+        {chosenCards.length > 0 ? (
           <Alert>
-            {chosenFacts.some(hasCustomCardEffectText) ? <p>{t("cardLab.pasteCards.manualNote")}</p> : null}
+            {chosenCards.some((card) => !card.script && hasCustomCardEffectText(card)) ? (
+              <p>{t("cardLab.pasteCards.manualNote")}</p>
+            ) : null}
+            {chosenCards.some((card) => card.script && hasCustomCardEffectText(card)) ? (
+              <p>{t("cardLab.pasteCards.scriptNote")}</p>
+            ) : null}
             <p>{t("cardLab.pasteCards.imageNote")}</p>
           </Alert>
         ) : null}

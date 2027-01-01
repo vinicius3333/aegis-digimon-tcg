@@ -1,10 +1,19 @@
 import type { customCardsPasteEn } from "@/i18n/customCardsPaste.en";
 
 export const customCardsPasteKo: Record<keyof typeof customCardsPasteEn, string> = {
-  "cardLab.pasteCards.title": "카드 여러 장 붙여넣기",
-  "cardLab.pasteCards.label": "카드 문구",
+  "cardLab.pasteCards.title": "카드 여러 장 가져오기",
+  "cardLab.pasteCards.label": "카드 문구 또는 JSON",
   "cardLab.pasteCards.hint":
     "카드를 차례로 이어서 붙여넣으세요. 각 카드는 코스트와 색이 있는 줄로 시작합니다. 디지타마는 색만으로 시작합니다. “Lv.4 - 이름”처럼 레벨과 이름으로 시작할 수도 있습니다.",
+  "cardLab.pasteCards.jsonTitle": "JSON 카드",
+  "cardLab.pasteCards.jsonHelp":
+    "카드 목록을 붙여넣거나 파일을 여세요. 카드의 효과를 추가하려면 효과 스크립트를 “script”에 넣으세요.",
+  "cardLab.pasteCards.jsonFile": "JSON 파일 열기",
+  "cardLab.pasteCards.jsonExample": "JSON 예시 사용",
+  "cardLab.pasteCards.jsonFields": "카드 항목",
+  "cardLab.pasteCards.jsonProblem": "{line}번째 줄, {column}번째 글자: {message}",
+  "cardLab.pasteCards.script": "효과 스크립트 포함",
+  "cardLab.pasteCards.scriptProblems": "효과 스크립트의 문제: {count}개. 카드를 추가한 뒤에 고칠 수 있습니다.",
   "cardLab.pasteCards.tooLong": "문구가 너무 깁니다. 한 번에 붙여넣는 카드 수를 줄이세요.",
   "cardLab.pasteCards.read": "읽은 카드: {count}장",
   "cardLab.pasteCards.count": "추가할 카드: {count}장. 이 세트의 빈자리: {free}장.",
@@ -14,6 +23,8 @@ export const customCardsPasteKo: Record<keyof typeof customCardsPasteEn, string>
   "cardLab.pasteCards.missing": "Aegis가 이 카드를 추가할 수 없습니다. 빠졌거나 허용되지 않는 항목: {fields}",
   "cardLab.pasteCards.manualNote":
     "효과 문구가 있는 카드는 처음에 수동 상태로 추가됩니다. Aegis가 효과를 실행하게 하려면 카드를 열고 효과 단계로 이동하세요.",
+  "cardLab.pasteCards.scriptNote":
+    "Aegis는 효과 스크립트를 카드 문구와 비교하지 않습니다. 스크립트가 있는 카드를 하나씩 열어 효과를 확인하세요.",
   "cardLab.pasteCards.imageNote":
     "카드를 추가하면 Aegis가 카드 이미지를 만듭니다. 완료될 때까지 이 페이지를 열어 두세요.",
   "cardLab.pasteCards.tooMany": "이 세트에는 이 카드를 모두 넣을 자리가 없습니다. 제외할 카드: {count}장.",

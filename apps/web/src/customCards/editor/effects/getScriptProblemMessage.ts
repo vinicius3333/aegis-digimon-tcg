@@ -1,5 +1,5 @@
 import type { CustomScriptProblem } from "@aegis/shared/customCards/script/CustomScriptProblem";
-import type { CustomScriptProblemCode } from "@aegis/shared/customCards/script/CustomScriptProblemCode";
+import { CustomScriptProblemCode } from "@aegis/shared/customCards/script/CustomScriptProblemCode";
 import type { TranslationKey, Translate } from "@/i18n/translationTypes";
 
 type Params = { problem: CustomScriptProblem; t: Translate };
@@ -32,8 +32,10 @@ export function getScriptProblemMessage({ problem, t }: Params): string {
   const { keys, values, types, min, max } = expected;
   const listed = keys ?? values ?? types ?? [];
   const field = path.filter((part) => typeof part === "string").at(-1) ?? "effects";
-  const message = t(MESSAGE_KEYS[code], { field, min: min ?? 0, max: max ?? "" });
-  if (listed.length === 0) {
+  const isWholePart = code === CustomScriptProblemCode.NOT_AVAILABLE.value && typeof path.at(-1) === "number";
+  const messageKey = isWholePart ? "customCards.editor.script.unavailablePart" : MESSAGE_KEYS[code];
+  const message = t(messageKey, { field, keys: keys?.join(", ") ?? "", min: min ?? 0, max: max ?? "" });
+  if (listed.length === 0 || code === CustomScriptProblemCode.MISSING_KEY.value) {
     return message;
   }
   const names = listed.slice(0, LISTED_VALUES_MAX).join(", ");

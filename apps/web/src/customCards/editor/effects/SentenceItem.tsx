@@ -1,12 +1,14 @@
-import { readPrintedTiming } from "@aegis/shared/customCards/readPrintedTiming";
-import { useId, useRef, useState, type ReactNode } from "react";
+import { Suspense, useId, useRef, useState, type ReactNode } from "react";
 import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
+import { formatCustomScript } from "@aegis/shared/customCards/script/formatCustomScript";
 import { canWriteAsJson } from "@/customCards/editor/effects/canWriteAsJson";
 import type { SentenceRow } from "@/customCards/editor/effects/getSentenceRows";
 import { isSentenceCovered } from "@/customCards/editor/effects/isSentenceCovered";
+import { LazyCopyOfficialDialog } from "@/customCards/editor/effects/LazyCopyOfficialDialog";
 import { MissingDigivolutionCost } from "@/customCards/editor/effects/MissingDigivolutionCost";
 import { OfficialCardChips } from "@/customCards/editor/effects/OfficialCardChips";
 import { OfficialWordings } from "@/customCards/editor/effects/OfficialWordings";
+import { SimilarCards } from "@/customCards/editor/effects/SimilarCards";
 import { Icons } from "@/design/icons";
 import { Alert, Button } from "@/design/primitives";
 import { useMediaQuery } from "@/design/useMediaQuery";
@@ -24,6 +26,7 @@ type Props = {
   syncLabel?: TranslationKey;
   isStale: boolean;
   isKeptManual: boolean;
+  isDual: boolean;
   onOpenCard: (cardId: string) => void;
   onUseWording: (wording: string) => void;
   onEditSentence: () => void;
@@ -45,9 +48,7 @@ function getStateKey(row: SentenceRow): TranslationKey {
     if (clause.digivolutionCostRange) {
       return "customCards.editor.evo.add";
     }
-    return isUnderstood || readPrintedTiming(clause.text)
-      ? "customCards.editor.clause.noEffect"
-      : "customCards.editor.clause.none";
+    return isUnderstood ? "customCards.editor.clause.noEffect" : "customCards.editor.clause.none";
   }
   if (!isUnderstood) {
     return "customCards.editor.clause.built";
@@ -76,6 +77,7 @@ export function SentenceItem({
   syncLabel,
   isStale,
   isKeptManual,
+  isDual,
   onOpenCard,
   onUseWording,
   onEditSentence,
@@ -90,9 +92,12 @@ export function SentenceItem({
   const editId = useId();
   const printedId = useId();
   const jsonHintId = useId();
+  const otherWaysId = useId();
   const itemRef = useRef<HTMLLIElement>(null);
-  const [isRefused, setIsRefused] = useState(false);
+  const [refusedSentence, setRefusedSentence] = useState<string>();
   const [showsWordings, setShowsWordings] = useState(false);
+  const [isCopying, setIsCopying] = useState(false);
+  const [showsOtherWays, setShowsOtherWays] = useState(false);
   const { clause, isUnderstood, isUnfinished } = row;
   const isUnread = unreadText !== undefined;
   const text = unreadText ?? clause.text;
@@ -101,6 +106,10 @@ export function SentenceItem({
   const isCollapsible = isCovered && hasOtherSentences && !isWide;
   const isOpen = !isUnread && (isExpanded || !isCollapsible);
   const needsChoice = !isCovered && !isUnfinished && !isKeptManual;
+  const intendedTexts = isOpen && needsChoice && !isUnderstood ? clause.intendedTexts : undefined;
+  const isOtherWaysCollapsible =
+    intendedTexts !== undefined || (needsChoice && !isUnderstood && clause.similar.length > 0);
+  const similar = [...clause.similar].sort((first, second) => Number(!first.script) - Number(!second.script));
   const reviewPrint = syncLabel === "customCards.editor.sync.check";
   const ReadStateIcon = isCovered && !reviewPrint ? Icons.CircleCheck : Icons.CircleAlert;
   const StateIcon = isUnread ? Icons.Clock : ReadStateIcon;
@@ -114,7 +123,7 @@ export function SentenceItem({
 
   function startFrom(officialScript: string) {
     const isStarted = onStartFrom?.(officialScript) === true;
-    setIsRefused(!isStarted);
+    setRefusedSentence(isStarted ? undefined : clause.text);
     if (isStarted) {
       itemRef.current?.focus({ preventScroll: true });
     }
@@ -180,6 +189,19 @@ export function SentenceItem({
             </Button>
           ) : null}
         </div>
+        {intendedTexts ? (
+          <div className="cc-wording-options">
+            <strong>{t("customCards.editor.clause.intended")}</strong>
+            <OfficialWordings
+              label={t("customCards.editor.clause.intended")}
+              sentence={clause.text}
+              wordings={intendedTexts.map((intended) => ({ text: intended, cardIds: [] }))}
+              isDisabled={isStale}
+              onOpenCard={onOpenCard}
+              onUse={onUseWording}
+            />
+          </div>
+        ) : null}
       </div>
       {isOpen ? (
         <div id={bodyId} className="cc-sentence-effect">
@@ -192,49 +214,100 @@ export function SentenceItem({
               onUse={onUseWording}
             />
           ) : null}
-          {children}
-          {needsChoice && !isUnderstood && clause.similar.length > 0 && !clause.digivolutionCostRange ? (
+          {needsChoice && !isUnderstood && !clause.digivolutionCostRange ? (
             <div className="cc-wording-options">
-              <button type="button" aria-expanded={showsWordings} onClick={() => setShowsWordings(!showsWordings)}>
-                <Icons.ChevronDown size={16} />
-                {t("customCards.editor.clause.wordings")} ({clause.similar.length})
-              </button>
-              {showsWordings ? (
+              {similar.length > 0 ? (
                 <>
-                  <div className="cc-sentence-help">
-                    <small>{t("customCards.editor.clause.differenceHelp")}</small>
-                    {onStartFrom && clause.similar.some(({ script }) => script !== undefined) ? (
+                  <strong>{t("customCards.editor.clause.wordings")}</strong>
+                  {onStartFrom && similar[0]?.script ? (
+                    <div className="cc-sentence-help">
                       <small>{t("customCards.editor.clause.startHelp")}</small>
-                    ) : null}
-                  </div>
-                  <OfficialWordings
+                    </div>
+                  ) : null}
+                  <SimilarCards
                     sentence={clause.text}
-                    wordings={clause.similar}
+                    cards={showsWordings ? similar : similar.slice(0, 1)}
                     isDisabled={isStale}
                     onOpenCard={onOpenCard}
-                    onUse={onUseWording}
-                    onStart={onStartFrom && startFrom}
+                    onUseText={onUseWording}
+                    onCopyEffect={onStartFrom && startFrom}
                   />
-                  {isRefused ? <Alert tone="danger">{t("customCards.editor.effect.refused")}</Alert> : null}
                 </>
+              ) : null}
+              <div className="cc-sentence-actions">
+                {similar.length > 1 ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    icon={Icons.ChevronDown}
+                    aria-expanded={showsWordings}
+                    onClick={() => setShowsWordings(!showsWordings)}
+                  >
+                    {t("customCards.editor.clause.moreWordings", { count: similar.length - 1 })}
+                  </Button>
+                ) : null}
+                {onStartFrom ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    icon={Icons.Search}
+                    disabled={isStale}
+                    aria-haspopup="dialog"
+                    onClick={() => setIsCopying(true)}
+                  >
+                    {t(similar.length > 0 ? "customCards.editor.clause.otherCard" : "customCards.editor.copy.title")}
+                  </Button>
+                ) : null}
+              </div>
+              {refusedSentence === clause.text ? (
+                <Alert tone="danger">{t("customCards.editor.effect.refused")}</Alert>
               ) : null}
             </div>
           ) : null}
-          {needsChoice && canWriteAsJson(row) ? (
-            <div className="cc-json-hint">
-              <small id={jsonHintId}>{t("customCards.editor.json.hint")}</small>
-              <Button
-                variant="secondary"
-                size="sm"
-                icon={Icons.Pencil}
-                aria-describedby={`${jsonHintId} ${printedId}`}
-                onClick={onWriteJson}
+          {isOtherWaysCollapsible ? (
+            <div className="cc-wording-options">
+              <button
+                type="button"
+                aria-expanded={showsOtherWays}
+                aria-controls={otherWaysId}
+                onClick={() => setShowsOtherWays(!showsOtherWays)}
               >
-                {t("customCards.editor.json.write")}
-              </Button>
+                <Icons.ChevronDown size={16} />
+                {t("customCards.editor.clause.otherWays")}
+              </button>
             </div>
           ) : null}
+          <div id={otherWaysId} className="cc-other-ways" hidden={isOtherWaysCollapsible && !showsOtherWays}>
+            {children}
+            {needsChoice && canWriteAsJson(row) ? (
+              <div className="cc-json-hint">
+                <small id={jsonHintId}>{t("customCards.editor.json.hint")}</small>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={Icons.Pencil}
+                  aria-describedby={`${jsonHintId} ${printedId}`}
+                  onClick={onWriteJson}
+                >
+                  {t("customCards.editor.json.write")}
+                </Button>
+              </div>
+            ) : null}
+          </div>
         </div>
+      ) : null}
+      {isCopying ? (
+        <Suspense fallback={null}>
+          <LazyCopyOfficialDialog
+            hasScript={false}
+            target={{ section: clause.section, sentence: clause.text, isDual }}
+            onClose={() => setIsCopying(false)}
+            onCopy={({ script }) => {
+              setIsCopying(false);
+              startFrom(formatCustomScript(script));
+            }}
+          />
+        </Suspense>
       ) : null}
     </li>
   );

@@ -33,6 +33,7 @@ import { careerBattleId } from "@/i18n/careerBattle.id";
 import { careerGuideId } from "@/i18n/careerGuide.id";
 import { careerResidentsId } from "@/i18n/careerResidents.id";
 import { roguelikeId } from "@/i18n/roguelike.id";
+import { replayAnalysisId } from "@/i18n/replayAnalysis.id";
 import { achievementsId } from "@/i18n/achievements.id";
 import { publicProfileId } from "@/i18n/publicProfile.id";
 import { rankedId } from "@/i18n/ranked.id";
@@ -3429,6 +3430,7 @@ const interfaceMessages = {
   ...careerGuideId,
   ...careerResidentsId,
   ...roguelikeId,
+  ...replayAnalysisId,
   ...tournamentCircuitsId,
   ...tournamentOfficialRequestId,
   ...matchQueueId,

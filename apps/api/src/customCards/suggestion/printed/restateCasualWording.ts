@@ -1,5 +1,6 @@
 import { grantableKeywords } from "#api/customCards/suggestion/grantableKeywords";
 import { normalizeClauseText } from "#api/customCards/suggestion/normalizeClauseText";
+import { authorWordings } from "#api/customCards/suggestion/printed/authorWordings";
 import { eventWordings } from "#api/customCards/suggestion/printed/eventWordings";
 import { fanWordings } from "#api/customCards/suggestion/printed/fanWordings";
 import { hiddenZoneWordings } from "#api/customCards/suggestion/printed/hiddenZoneWordings";
@@ -26,6 +27,7 @@ const cardWords = "red|blue|yellow|green|black|purple|white|digimon|tamers?|opti
 
 const rewrites: readonly WordingRewrite[] = [
   ...printedRepairs,
+  ...authorWordings,
   ...fanWordings,
   ...eventWordings,
   ...lastingWordings,

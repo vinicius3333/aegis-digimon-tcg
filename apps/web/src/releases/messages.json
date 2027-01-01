@@ -1,4 +1,100 @@
 {
+  "releases.1.131.0-beta.summary": {
+    "en": "Two new EX14 cards are now playable: the white Gemmon and Futre.",
+    "pt-BR": "Duas cartas novas de EX14 já estão disponíveis para jogar: o Gemmon branco e Futre.",
+    "es": "Ya se pueden jugar dos cartas nuevas de EX14: el Gemmon blanco y Futre.",
+    "it": "Due nuove carte di EX14 sono ora giocabili: il Gemmon bianco e Futre."
+  },
+  "releases.1.131.0-beta.feature.gemmonAndFutre": {
+    "en": "The white Gemmon (EX14-064) and Futre (EX14-074) are now playable, with English and Japanese artwork.",
+    "pt-BR": "O Gemmon branco (EX14-064) e Futre (EX14-074) já estão disponíveis para jogar, com artes em inglês e japonês.",
+    "es": "El Gemmon blanco (EX14-064) y Futre (EX14-074) ya se pueden jugar, con ilustraciones en inglés y japonés.",
+    "it": "Il Gemmon bianco (EX14-064) e Futre (EX14-074) sono ora giocabili, con illustrazioni in inglese e giapponese."
+  },
+  "releases.1.130.0-beta.summary": {
+    "en": "Replays now show when the match turned and which of your choices cost the most. In Card Lab, you can change the number of any card.",
+    "pt-BR": "Os replays agora mostram quando a partida virou e quais das suas escolhas custaram mais. No Card Lab, você pode mudar o número de qualquer carta.",
+    "es": "Las repeticiones ahora muestran cuándo cambió la partida y cuáles de tus decisiones costaron más. En Card Lab, puedes cambiar el número de cualquier carta.",
+    "it": "I replay ora mostrano quando la partita è cambiata e quali delle tue scelte sono costate di più. In Card Lab, puoi cambiare il numero di qualsiasi carta."
+  },
+  "releases.1.130.0-beta.feature.replayPanel": {
+    "en": "Replays have an analysis panel. It shows who was ahead on each turn, the biggest swings, and what each player could choose.",
+    "pt-BR": "Os replays têm um painel de análise. Ele mostra quem estava na frente em cada turno, as maiores viradas e o que cada jogador podia escolher.",
+    "es": "Las repeticiones tienen un panel de análisis. Muestra quién iba ganando en cada turno, los cambios más grandes y qué podía elegir cada jugador.",
+    "it": "I replay hanno un pannello di analisi. Mostra chi era in vantaggio in ogni turno, i cambiamenti più grandi e che cosa poteva scegliere ogni giocatore."
+  },
+  "releases.1.130.0-beta.feature.replayRatings": {
+    "en": "Press \"Analyze my choices\" in a replay, and the bot rates your Main Phase choices. You can do this for up to 12 hours after the match. The ratings are estimates from the bot.",
+    "pt-BR": "Toque em \"Analisar minhas escolhas\" em um replay, e o bot avalia suas escolhas na Main Phase. Você pode fazer isso até 12 horas depois da partida. As notas são estimativas do bot.",
+    "es": "Pulsa \"Analizar mis elecciones\" en una repetición y el bot evalúa tus decisiones de la Main Phase. Puedes hacerlo hasta 12 horas después de la partida. Las notas son estimaciones del bot.",
+    "it": "Premi \"Analizza le mie scelte\" in un replay e il bot valuta le tue scelte della Main Phase. Puoi farlo fino a 12 ore dopo la partita. I voti sono stime del bot."
+  },
+  "releases.1.130.0-beta.feature.replayBetterChoice": {
+    "en": "For a choice that cost you a lot, press \"See the best on the board\" to watch one simulation of the option that the bot prefers.",
+    "pt-BR": "Para uma escolha que custou caro, toque em \"Ver a melhor no tabuleiro\" para assistir a uma simulação da opção que o bot prefere.",
+    "es": "Para una decisión que te costó mucho, pulsa \"Ver la mejor en el tablero\" para ver una simulación de la opción que prefiere el bot.",
+    "it": "Per una scelta che ti è costata molto, premi \"Guarda la migliore sul campo\" per guardare una simulazione dell'opzione che il bot preferisce."
+  },
+  "releases.1.130.0-beta.feature.changeAnyNumber": {
+    "en": "In Card Lab, you can change the number of any card, even when other players have it in a saved deck. When you publish again, their decks follow the card to its new number.",
+    "pt-BR": "No Card Lab, você pode mudar o número de qualquer carta, mesmo que outros jogadores tenham ela em um deck salvo. Quando você publica de novo, os decks deles seguem a carta para o número novo.",
+    "es": "En Card Lab, puedes cambiar el número de cualquier carta, aunque otros jugadores la tengan en un mazo guardado. Cuando publicas de nuevo, sus mazos siguen a la carta a su nuevo número.",
+    "it": "In Card Lab, puoi cambiare il numero di qualsiasi carta, anche se altri giocatori l'hanno in un mazzo salvato. Quando pubblichi di nuovo, i loro mazzi seguono la carta al nuovo numero."
+  },
+  "releases.1.129.0-beta.summary": {
+    "en": "When Card Lab does not understand a sentence, it now shows an official card whose effect you can copy. You can also import many cards at once.",
+    "pt-BR": "Quando o Card Lab não entende uma frase, ele agora mostra uma carta oficial com um efeito que você pode copiar. Você também pode importar várias cartas de uma vez.",
+    "es": "Cuando Card Lab no entiende una frase, ahora muestra una carta oficial cuyo efecto puedes copiar. También puedes importar muchas cartas a la vez.",
+    "it": "Quando Card Lab non capisce una frase, ora mostra una carta ufficiale di cui puoi copiare l'effetto. Puoi anche importare molte carte insieme."
+  },
+  "releases.1.129.0-beta.feature.copyEffect": {
+    "en": "For a sentence that Aegis does not understand, Card Lab shows the official card that does almost the same. Copy its effect, then change the parts that are different. You can also choose another card.",
+    "pt-BR": "Para uma frase que o Aegis não entende, o Card Lab mostra a carta oficial que faz quase a mesma coisa. Copie o efeito dela e mude as partes diferentes. Você também pode escolher outra carta.",
+    "es": "Para una frase que Aegis no entiende, Card Lab muestra la carta oficial que hace casi lo mismo. Copia su efecto y cambia las partes que son distintas. También puedes elegir otra carta.",
+    "it": "Per una frase che Aegis non capisce, Card Lab mostra la carta ufficiale che fa quasi la stessa cosa. Copia il suo effetto e cambia le parti diverse. Puoi anche scegliere un'altra carta."
+  },
+  "releases.1.129.0-beta.feature.importJson": {
+    "en": "You can import many cards at once as JSON, with their effects. Open your set, press \"Import cards\", and start from the example.",
+    "pt-BR": "Você pode importar várias cartas de uma vez em JSON, com os efeitos. Abra seu set, toque em \"Importar cartas\" e comece pelo exemplo.",
+    "es": "Puedes importar muchas cartas a la vez en JSON, con sus efectos. Abre tu set, pulsa \"Importar cartas\" y empieza con el ejemplo.",
+    "it": "Puoi importare molte carte insieme in JSON, con i loro effetti. Apri il tuo set, premi \"Importa carte\" e parti dall'esempio."
+  },
+  "releases.1.129.0-beta.feature.didYouMean": {
+    "en": "Card Lab suggests a corrected sentence when a word is misspelled or when it does not say how long an effect lasts.",
+    "pt-BR": "O Card Lab sugere uma frase corrigida quando uma palavra está escrita errada ou quando falta dizer quanto tempo o efeito dura.",
+    "es": "Card Lab sugiere una frase corregida cuando una palabra está mal escrita o cuando falta decir cuánto dura un efecto.",
+    "it": "Card Lab suggerisce una frase corretta quando una parola è scritta male o quando manca la durata di un effetto."
+  },
+  "releases.1.129.0-beta.feature.changeNumber": {
+    "en": "You can change the number of a card after you publish it, unless another player has it in a saved deck. Publish again before you use it in your own decks.",
+    "pt-BR": "Você pode mudar o número de uma carta depois de publicar, a menos que outro jogador tenha ela em um deck salvo. Publique de novo antes de usar a carta nos seus decks.",
+    "es": "Puedes cambiar el número de una carta después de publicarla, salvo que otro jugador la tenga en un mazo guardado. Publica de nuevo antes de usarla en tus mazos.",
+    "it": "Puoi cambiare il numero di una carta dopo averla pubblicata, a meno che un altro giocatore non l'abbia in un mazzo salvato. Pubblica di nuovo prima di usarla nei tuoi mazzi."
+  },
+  "releases.1.129.0-beta.feature.artistName": {
+    "en": "The name of an artist can have 80 characters.",
+    "pt-BR": "O nome do artista pode ter 80 caracteres.",
+    "es": "El nombre del artista puede tener 80 caracteres.",
+    "it": "Il nome dell'artista può avere 80 caratteri."
+  },
+  "releases.1.129.0-beta.fix.topCardMain": {
+    "en": "In a custom set, an inherited effect can now activate the [Main] effect on the Option side of its Digimon's top card.",
+    "pt-BR": "Em um set customizado, um efeito herdado agora pode ativar o efeito [Main] do lado Option da carta do topo do Digimon.",
+    "es": "En un set personalizado, un efecto heredado ahora puede activar el efecto [Main] del lado Option de la carta superior de su Digimon.",
+    "it": "In un set personalizzato, un effetto ereditato ora può attivare l'effetto [Main] del lato Option della carta in cima al suo Digimon."
+  },
+  "releases.1.129.0-beta.fix.authorWordings": {
+    "en": "Card Lab now reads more ways to write effects with link cards, app fusing and DigiXros.",
+    "pt-BR": "O Card Lab agora lê mais jeitos de escrever efeitos com cartas de link, app fuse e DigiXros.",
+    "es": "Card Lab ahora lee más formas de escribir efectos con cartas de enlace, app fuse y DigiXros.",
+    "it": "Card Lab ora legge più modi di scrivere effetti con carte link, app fuse e DigiXros."
+  },
+  "releases.1.129.0-beta.fix.phoneEffects": {
+    "en": "The Effects step of Card Lab is easier to read on a phone.",
+    "pt-BR": "A etapa Efeitos do Card Lab ficou mais fácil de ler no celular.",
+    "es": "El paso Efectos de Card Lab es más fácil de leer en el teléfono.",
+    "it": "Il passaggio Effetti di Card Lab è più facile da leggere sul telefono."
+  },
   "releases.1.128.0-beta.summary": {
     "en": "Card Lab now understands many more effects, including the way you write them, and has the improvements you asked for.",
     "pt-BR": "O Card Lab agora entende muito mais efeitos, inclusive do jeito que você escreve, e traz as melhorias que vocês pediram.",

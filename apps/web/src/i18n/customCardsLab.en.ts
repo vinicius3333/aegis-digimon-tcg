@@ -211,7 +211,7 @@ export const customCardsLabEn = {
   "cardLab.blocker.noCards": "Add at least one card",
   "cardLab.blocker.faceMissing": "Card image is missing. Open the card and save it.",
   "cardLab.blocker.artMissing": "Art is missing. Add an image or choose no image.",
-  "cardLab.blocker.scriptInvalid": "Script has problems",
+  "cardLab.blocker.scriptInvalid": "The effect has an error. Open the card and fix it.",
   "cardLab.blocker.deckInvalid": "This deck does not follow the deck rules",
   "cardLab.blocker.setBlocked": "Staff blocked this set",
   "cardLab.publish.steps": "Publish steps",

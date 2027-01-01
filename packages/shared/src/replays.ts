@@ -2,6 +2,7 @@ import type { DeckStatsWindow } from "#shared/decks/DeckStatsWindow";
 import type { ReplayDecks } from "#shared/replays/ReplayDeck";
 import type { ReplayHiddenCards } from "#shared/replays/ReplayHiddenCards";
 import type { ReplayDecision } from "#shared/replays/ReplayDecision";
+import type { ReplayDecisionPoint } from "#shared/replays/analysis/ReplayDecisionPoint";
 import type { DeckPerformanceRecord } from "#shared/decks/DeckPerformanceRecord";
 import type { DeckHistoryDetails } from "#shared/decks/DeckHistoryDetails";
 import type { ReplayViewerSeat } from "#shared/replays/ReplayViewerSeat";
@@ -159,6 +160,8 @@ export interface ReplaySummary {
 export interface MatchReplay extends ReplaySummary {
   decks?: ReplayDecks;
   hiddenCards?: [ReplayHiddenCards, ReplayHiddenCards];
+  decisions?: ReplayDecisionPoint[];
+  advantage?: number[];
   format: "aegis-replay";
   version: typeof REPLAY_FORMAT_VERSION | typeof FULL_FRAME_REPLAY_VERSION;
   frames: ReplayFrame[];

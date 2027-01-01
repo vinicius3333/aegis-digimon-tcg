@@ -224,7 +224,7 @@ export const customCardsLabId: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.blocker.noCards": "Tambahkan minimal satu kartu",
   "cardLab.blocker.faceMissing": "Gambar kartu belum ada. Buka kartu lalu simpan.",
   "cardLab.blocker.artMissing": "Ilustrasi belum ada. Tambahkan gambar atau pilih tanpa gambar.",
-  "cardLab.blocker.scriptInvalid": "Skrip bermasalah",
+  "cardLab.blocker.scriptInvalid": "Efek ini memiliki kesalahan. Buka kartu lalu perbaiki.",
   "cardLab.blocker.deckInvalid": "Deck ini tidak sesuai aturan deck",
   "cardLab.blocker.setBlocked": "Staf memblokir set ini",
   "cardLab.publish.steps": "Langkah penerbitan",

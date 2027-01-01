@@ -1,6 +1,6 @@
 import { career } from "#api/db/migrations/087-career";
 import { careerPlayers } from "#api/db/migrations/094-career-players";
-import { careerRoguelike } from "#api/db/migrations/095-career-roguelike";
+import { careerRoguelike } from "#api/db/migrations/097-career-roguelike";
 import { publicProfileCustomization } from "#api/db/migrations/077-public-profile-customization";
 import { sealedTournaments } from "#api/db/migrations/076-sealed-tournaments";
 import { privateSealedResults } from "#api/db/migrations/075-private-sealed-results";
@@ -95,6 +95,8 @@ import { customSetCopies } from "#api/db/migrations/090-custom-set-copies";
 import { customSetIcon } from "#api/db/migrations/091-custom-set-icon";
 import { replayArchetypes } from "#api/db/migrations/092-replay-archetypes";
 import { customSetKeywords } from "#api/db/migrations/093-custom-set-keywords";
+import { replayAnalyses } from "#api/db/migrations/095-replay-analyses";
+import { customDeckBuilds } from "#api/db/migrations/096-custom-deck-builds";
 import { matchAbandonCooldowns } from "#api/db/migrations/070-match-abandon-cooldowns";
 import { deckFolder } from "#api/db/migrations/071-deck-folder";
 import { communityDeckComments } from "#api/db/migrations/072-community-deck-comments";
@@ -196,5 +198,7 @@ export const migrations: readonly Migration[] = [
   replayArchetypes,
   customSetKeywords,
   careerPlayers,
+  replayAnalyses,
+  customDeckBuilds,
   careerRoguelike,
 ];

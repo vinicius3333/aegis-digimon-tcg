@@ -1,5 +1,69 @@
 [
   {
+    "version": "1.131.0-beta",
+    "releasedAt": "2027-01-01",
+    "summaryKey": "releases.1.131.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.131.0-beta.feature.gemmonAndFutre"
+      }
+    ],
+    "fixes": []
+  },
+  {
+    "version": "1.130.0-beta",
+    "releasedAt": "2027-01-01",
+    "summaryKey": "releases.1.130.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.130.0-beta.feature.replayPanel"
+      },
+      {
+        "textKey": "releases.1.130.0-beta.feature.replayRatings"
+      },
+      {
+        "textKey": "releases.1.130.0-beta.feature.replayBetterChoice"
+      },
+      {
+        "textKey": "releases.1.130.0-beta.feature.changeAnyNumber"
+      }
+    ],
+    "fixes": []
+  },
+  {
+    "version": "1.129.0-beta",
+    "releasedAt": "2027-01-01",
+    "summaryKey": "releases.1.129.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.129.0-beta.feature.copyEffect"
+      },
+      {
+        "textKey": "releases.1.129.0-beta.feature.importJson"
+      },
+      {
+        "textKey": "releases.1.129.0-beta.feature.didYouMean"
+      },
+      {
+        "textKey": "releases.1.129.0-beta.feature.changeNumber"
+      },
+      {
+        "textKey": "releases.1.129.0-beta.feature.artistName"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.129.0-beta.fix.topCardMain"
+      },
+      {
+        "textKey": "releases.1.129.0-beta.fix.authorWordings"
+      },
+      {
+        "textKey": "releases.1.129.0-beta.fix.phoneEffects"
+      }
+    ]
+  },
+  {
     "version": "1.128.0-beta",
     "releasedAt": "2027-01-01",
     "summaryKey": "releases.1.128.0-beta.summary",

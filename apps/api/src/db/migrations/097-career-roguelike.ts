@@ -26,7 +26,7 @@ const STATEMENTS = [
 ];
 
 export const careerRoguelike: Migration = {
-  id: "095-career-roguelike",
+  id: "097-career-roguelike",
   up: async (db) => {
     for (const statement of STATEMENTS) {
       await db.query(statement);

@@ -33,6 +33,7 @@ import { careerBattleIt } from "@/i18n/careerBattle.it";
 import { careerGuideIt } from "@/i18n/careerGuide.it";
 import { careerResidentsIt } from "@/i18n/careerResidents.it";
 import { roguelikeIt } from "@/i18n/roguelike.it";
+import { replayAnalysisIt } from "@/i18n/replayAnalysis.it";
 import { achievementsIt } from "@/i18n/achievements.it";
 import { publicProfileIt } from "@/i18n/publicProfile.it";
 import { rankedIt } from "@/i18n/ranked.it";
@@ -3165,6 +3166,7 @@ const interfaceMessages = {
   ...careerGuideIt,
   ...careerResidentsIt,
   ...roguelikeIt,
+  ...replayAnalysisIt,
   ...tournamentCircuitsIt,
   ...tournamentOfficialRequestIt,
   ...matchQueueIt,
