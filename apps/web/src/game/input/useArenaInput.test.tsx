@@ -1,4 +1,6 @@
+import { careerPadDevice } from "@/career/gamepad/careerPadDevice";
 import { Dialog } from "@/design/primitives";
+import { ArenaInputDevice } from "@/game/input/ArenaInputDevice";
 import { EmotePicker } from "@/game/chat/EmotePicker";
 import { waitForBoardPress } from "@/game/grandEntrance/waitForBoardPress";
 import { useRef, useState } from "react";
@@ -113,6 +115,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  careerPadDevice.set({ device: undefined });
   vi.restoreAllMocks();
 });
 
@@ -290,4 +293,22 @@ it("keeps quick-chat button keys native instead of dispatching board commands", 
   }
   expect(onBoardAction).not.toHaveBeenCalled();
   expect(document.activeElement).toBe(chatAction);
+});
+
+describe("arriving from another screen", () => {
+  it("focuses the board at once for a gamepad player and stops after a click", () => {
+    careerPadDevice.set({ device: ArenaInputDevice.GAMEPAD.value });
+    render(<TestEntranceBoard onConfirm={vi.fn<() => void>()} />);
+    const button = screen.getByRole("button", { name: "Card action" });
+    expect(document.activeElement).toBe(button);
+    expect(button.dataset.arenaFocused).toBe("true");
+    fireEvent.pointerDown(button);
+    expect(button.dataset.arenaFocused).toBeUndefined();
+    expect(careerPadDevice.get().device).toBeUndefined();
+  });
+
+  it("leaves the focus alone for a mouse player", () => {
+    render(<TestEntranceBoard onConfirm={vi.fn<() => void>()} />);
+    expect(document.activeElement).toBe(document.body);
+  });
 });

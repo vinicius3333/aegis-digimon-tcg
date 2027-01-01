@@ -2,15 +2,17 @@ const storageKey = "aegis.arena.input";
 
 const listeners = new Set<() => void>();
 
-function read() {
+function read(): boolean | undefined {
   try {
-    return localStorage.getItem(storageKey) === "true";
+    const saved = localStorage.getItem(storageKey);
+    return saved === null ? undefined : saved === "true";
   } catch {
-    return false;
+    return undefined;
   }
 }
 
-let enabled = read();
+let choice = read();
+let isGamepadInUse = false;
 
 function persist(next: boolean) {
   try {
@@ -20,15 +22,25 @@ function persist(next: boolean) {
   }
 }
 
+function notify() {
+  for (const listener of listeners) {
+    listener();
+  }
+}
+
 export const arenaInputPreference = {
   isEnabled() {
-    return enabled;
+    return choice ?? isGamepadInUse;
   },
   setEnabled(next: boolean) {
-    enabled = next;
+    choice = next;
     persist(next);
-    for (const listener of listeners) {
-      listener();
+    notify();
+  },
+  startWithGamepad() {
+    if (!isGamepadInUse) {
+      isGamepadInUse = true;
+      notify();
     }
   },
   subscribe(listener: () => void) {

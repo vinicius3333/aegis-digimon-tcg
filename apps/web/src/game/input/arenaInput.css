@@ -224,6 +224,20 @@
   .arena-input-glyph[data-shape="face"] {
     width: 16px;
   }
+
+  body:has(.game-action-bar--contextual) .arena-input-hints {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) and (orientation: portrait) {
+  body:has(.game-breeding-hint) .arena-input-hints {
+    display: none;
+  }
+}
+
+body:has(.board-prompt) .arena-input-hints {
+  display: none;
 }
 
 .arena-input-prompts {

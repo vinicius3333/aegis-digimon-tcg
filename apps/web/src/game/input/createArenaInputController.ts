@@ -1,13 +1,31 @@
+import { findDirectionalTarget } from "@/game/input/findDirectionalTarget";
+import { findInputSurface } from "@/game/input/findInputSurface";
 import { isArenaNativeInputTarget } from "@/game/input/isArenaNativeInputTarget";
+import { isInputTargetVisible } from "@/game/input/isInputTargetVisible";
+import { listInputTargets } from "@/game/input/listInputTargets";
+import { sendInputKey } from "@/game/input/sendInputKey";
 import { InputSurfaceEvent } from "@/design/InputSurfaceEvent";
 import { isArenaTypingTarget } from "@/game/input/isArenaTypingTarget";
 import { ArenaInputCommand } from "@/game/input/ArenaInputCommand";
 import { ArenaInputRegion } from "@/game/input/ArenaInputRegion";
 
-const targetSelector = 'button, [role="button"], [href], input, select, textarea, summary, [tabindex="0"]';
 const turnSelector = "[data-arena-turn]";
+const menuSelector = "[data-arena-menu]";
 const suggestedSelector = "[data-arena-suggested]";
-const boardCancelSelector = ".decision-board-return [data-arena-cancel], .board-prompt [data-arena-cancel]";
+const modalSelector = '[role="dialog"][aria-modal="true"]';
+const companionSelector = ".match-chat-window";
+const surfaceActionSelector = ".arena-permanent-inspector__actions button";
+const promptActionSelector =
+  ".board-prompt__actions :is(.aegis-button--primary, .aegis-button--secondary), .decision-board-return .aegis-button--primary:not([data-arena-cancel])";
+const choiceSelector =
+  ".decision-overlay__candidate, .material-prompt__candidate, .trigger-chooser__option, .effect-choice__option, .digivolve-cost-choice__option, .counter-overlay__card";
+const choiceTileSelector = ".decision-candidate-tile, .material-prompt__tile";
+const readCardSelector = ".decision-card-inspect";
+const cardLinkSelector = ".decision-overlay__source-art, .attack-target__source, .counter-overlay__art-link";
+const viewBoardSelector = ".decision-overlay__view-board, .decision-action-bar__board, .perk-draft__board";
+const perkReturnSelector = ".perk-draft-return";
+const primarySelector = ".aegis-button--primary";
+const boardCancelSelector = `.decision-board-return [data-arena-cancel], .board-prompt [data-arena-cancel], ${perkReturnSelector}`;
 const surfaceSelector = '[role="dialog"], [role="alertdialog"], [role="menu"], [data-arena-surface]';
 
 type Params = {
@@ -27,54 +45,8 @@ type RememberedTarget = {
   position: number;
 };
 
-function isVisible(element: HTMLElement) {
-  if (element.closest('[hidden], [inert], [aria-hidden="true"]')) {
-    return false;
-  }
-  const style = getComputedStyle(element);
-  return style.visibility !== "hidden" && style.display !== "none" && element.getClientRects().length > 0;
-}
-
 function getIdentity(element: HTMLElement) {
   return element.dataset.handInstanceId ?? element.dataset.permanentId ?? element.dataset.arenaInputId;
-}
-
-function getLayer(element: HTMLElement): number[] {
-  const parent = element.parentElement;
-  const layers = parent ? getLayer(parent) : [];
-  const style = getComputedStyle(element);
-  const z = Number.parseInt(style.zIndex, 10);
-  if (!Number.isNaN(z)) {
-    layers.push(z);
-  }
-  return layers;
-}
-
-function compareLayers(a: HTMLElement, b: HTMLElement) {
-  const left = getLayer(a);
-  const right = getLayer(b);
-  for (let index = 0; index < Math.max(left.length, right.length); index++) {
-    const difference = (left[index] ?? 0) - (right[index] ?? 0);
-    if (difference) {
-      return difference;
-    }
-  }
-  return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
-}
-
-function getTargets(scope: HTMLElement) {
-  return Array.from(scope.querySelectorAll<HTMLElement>(targetSelector)).filter((element) => {
-    if (
-      element.tabIndex < 0 ||
-      element.matches(":disabled") ||
-      element.closest('[aria-disabled="true"]') ||
-      !isVisible(element)
-    ) {
-      return false;
-    }
-    const outer = element.parentElement?.closest('[role="button"]');
-    return !outer || !scope.contains(outer);
-  });
 }
 
 function isSuggested(element: HTMLElement) {
@@ -89,13 +61,42 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
   let active = false;
   let activating = false;
   let suggestions = new Set<HTMLElement | string>();
-  const forwardedEvents = new WeakSet<Event>();
+
+  function getSurfaces() {
+    const top = findInputSurface(surfaceSelector);
+    const modal = top?.matches(companionSelector) ? findInputSurface(modalSelector) : undefined;
+    return { scope: modal ?? top, companion: modal && top };
+  }
 
   function getScope() {
-    return Array.from(document.querySelectorAll<HTMLElement>(surfaceSelector))
-      .filter(isVisible)
-      .sort(compareLayers)
-      .at(-1);
+    return getSurfaces().scope;
+  }
+
+  function findReadCard(element: Element | null | undefined) {
+    return (
+      element?.querySelector<HTMLElement>("[data-arena-inspect]") ??
+      element?.closest(choiceTileSelector)?.querySelector<HTMLElement>(readCardSelector)
+    );
+  }
+
+  function isRepeatedByChoice(target: HTMLElement) {
+    return (
+      target.matches(readCardSelector) &&
+      !!target.closest(choiceTileSelector)?.querySelector("button[aria-pressed]:not(:disabled)")
+    );
+  }
+
+  function listSurfaceTargets(surface: HTMLElement) {
+    return listInputTargets(surface).filter((target) => !isRepeatedByChoice(target));
+  }
+
+  function findSurfaceDefault(targets: HTMLElement[]) {
+    return (
+      targets.find((target) => target.matches(choiceSelector)) ??
+      targets.find((target) => target.matches(primarySelector)) ??
+      targets.find((target) => !target.matches(cardLinkSelector)) ??
+      targets[0]
+    );
   }
 
   function getAvailable() {
@@ -103,24 +104,33 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
     if (!root) {
       return { scope: undefined, targets: [] as HTMLElement[] };
     }
-    const scope = getScope();
+    const { scope, companion } = getSurfaces();
     if (scope) {
-      return { scope, targets: getTargets(scope) };
+      return { scope, targets: [scope, companion].flatMap((surface) => (surface ? listSurfaceTargets(surface) : [])) };
     }
     const layout = root.closest<HTMLElement>(".game-layout") ?? root;
-    const targets = getTargets(layout);
+    const targets = listInputTargets(layout);
     for (const rail of document.querySelectorAll<HTMLElement>(
       ".board-prompt, .decision-board-return, .effect-confirm",
     )) {
-      if (!layout.contains(rail) && isVisible(rail)) {
-        targets.push(...getTargets(rail));
+      if (!layout.contains(rail) && isInputTargetVisible(rail)) {
+        targets.push(...listInputTargets(rail));
       }
     }
+    targets.push(
+      ...Array.from(document.querySelectorAll<HTMLElement>(perkReturnSelector)).filter(isInputTargetVisible),
+    );
     return { scope, targets };
   }
 
   function getRegion(element: HTMLElement) {
     return element.closest<HTMLElement>("[data-arena-region]")?.dataset.arenaRegion ?? ArenaInputRegion.CONTROLS.value;
+  }
+
+  function listRegionCards(targets: HTMLElement[], region: string) {
+    const inRegion = targets.filter((target) => getRegion(target) === region);
+    const cards = inRegion.filter(getIdentity);
+    return cards.length > 0 ? cards : inRegion;
   }
 
   function focusTarget(element: HTMLElement, targets: HTMLElement[]) {
@@ -131,22 +141,39 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
     element.scrollIntoView?.({ block: "nearest", inline: "nearest" });
     if (!getScope()) {
       lastRegion = getRegion(element);
-      const regionTargets = targets.filter((target) => getRegion(target) === lastRegion);
-      memories.set(lastRegion, { element, identity: getIdentity(element), position: regionTargets.indexOf(element) });
+      const position = listRegionCards(targets, lastRegion).indexOf(element);
+      memories.set(lastRegion, { element, identity: getIdentity(element), position: Math.max(0, position) });
     }
   }
 
+  function findCancel() {
+    const { scope, companion } = getSurfaces();
+    const surface = companion?.contains(document.activeElement) ? companion : scope;
+    return (
+      surface?.querySelector<HTMLElement>("[data-arena-cancel]") ??
+      Array.from(surface?.querySelectorAll<HTMLElement>(viewBoardSelector) ?? []).find(isInputTargetVisible)
+    );
+  }
+
   function findRemembered(targets: HTMLElement[], region: string) {
-    const candidates = targets.filter((element) => getRegion(element) === region);
+    const cards = listRegionCards(targets, region);
     const memory = memories.get(region);
     if (!memory) {
-      return candidates[0];
+      return cards[0];
     }
     return (
-      candidates.find(
+      targets.find(
         (element) => element === memory.element || (memory.identity && getIdentity(element) === memory.identity),
-      ) ?? candidates[Math.min(memory.position, candidates.length - 1)]
+      ) ?? cards[Math.min(memory.position, cards.length - 1)]
     );
+  }
+
+  function findAnswer({ scope, targets }: { scope: HTMLElement | undefined; targets: HTMLElement[] }) {
+    if (!scope) {
+      return targets.find((target) => target.matches(promptActionSelector));
+    }
+    const answers = targets.filter((target) => target.matches(primarySelector));
+    return answers.length === 1 ? answers[0] : undefined;
   }
 
   function refresh() {
@@ -177,6 +204,13 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
         }
       } else {
         surfaces.push({ element: scope, origin: focused ?? (document.activeElement as HTMLElement | null) });
+        const action = targets.find((target) => target.matches(surfaceActionSelector));
+        const isBesideScope = !!current?.closest(companionSelector) && !scope.contains(current);
+        const start = action ?? (isBesideScope ? findSurfaceDefault(targets) : undefined);
+        if (start) {
+          focusTarget(start, targets);
+          return;
+        }
       }
     } else if (!scope && previous) {
       const origin = surfaces[0]?.origin;
@@ -197,7 +231,15 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
       }
       return;
     }
-    const fallback = findRemembered(targets, lastRegion) ?? targets[0];
+    if (scope) {
+      const first = findSurfaceDefault(targets);
+      if (first) {
+        focusTarget(first, targets);
+      }
+      return;
+    }
+    const restingRegion = lastRegion === ArenaInputRegion.CONTROLS.value ? ArenaInputRegion.HAND.value : lastRegion;
+    const fallback = findRemembered(targets, restingRegion) ?? findRemembered(targets, lastRegion) ?? targets[0];
     if (fallback) {
       focusTarget(fallback, targets);
     }
@@ -212,12 +254,6 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
       return suggested;
     }
     return targets.filter((target) => getRegion(target) === getRegion(current));
-  }
-
-  function forwardKey(element: HTMLElement, key: string) {
-    const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
-    forwardedEvents.add(event);
-    element.dispatchEvent(event);
   }
 
   function handle(command: ArenaInputCommand) {
@@ -242,11 +278,11 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
     const current = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
     if (current?.dataset.arenaReordering) {
       if (command === ArenaInputCommand.CANCEL.value) {
-        forwardKey(current, "Escape");
+        sendInputKey({ element: current, key: "Escape" });
       } else if (command === ArenaInputCommand.CONFIRM.value) {
         current.click();
       } else if (command === ArenaInputCommand.UP.value || command === ArenaInputCommand.DOWN.value) {
-        forwardKey(current, command === ArenaInputCommand.UP.value ? "ArrowUp" : "ArrowDown");
+        sendInputKey({ element: current, key: command === ArenaInputCommand.UP.value ? "ArrowUp" : "ArrowDown" });
       }
       return;
     }
@@ -254,19 +290,19 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
       const boundary =
         scope ??
         Array.from(document.querySelectorAll<HTMLElement>(".decision-board-return, .board-prompt"))
-          .filter(isVisible)
+          .filter(isInputTargetVisible)
           .at(-1);
       const cancellation = new Event(InputSurfaceEvent.CANCEL.value, { cancelable: true });
       boundary?.dispatchEvent(cancellation);
       if (cancellation.defaultPrevented) {
         return;
       }
-      const cancel = scope?.querySelector<HTMLElement>("[data-arena-cancel]");
-      if (cancel && isVisible(cancel) && !cancel.matches(":disabled")) {
+      const cancel = findCancel();
+      if (cancel && isInputTargetVisible(cancel) && !cancel.matches(":disabled")) {
         cancel.click();
       } else if (!scope) {
         const back = document.querySelector<HTMLElement>(boardCancelSelector);
-        if (back && isVisible(back)) {
+        if (back && isInputTargetVisible(back)) {
           back.click();
         } else {
           onCancel();
@@ -281,7 +317,7 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
       return;
     }
     if (command === ArenaInputCommand.INSPECT.value) {
-      const inspect = current?.querySelector<HTMLElement>("[data-arena-inspect]");
+      const inspect = findReadCard(current);
       if (inspect) {
         inspect.click();
       } else if (current?.dataset.inspectable) {
@@ -291,7 +327,21 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
       }
       return;
     }
+    if (command === ArenaInputCommand.MENU.value) {
+      const menu = scope ? undefined : targets.find((target) => target.matches(menuSelector));
+      if (menu) {
+        focusTarget(menu, targets);
+        menu.click();
+      }
+      return;
+    }
     if (command === ArenaInputCommand.TURN.value) {
+      const answer = findAnswer({ scope, targets });
+      if (answer) {
+        focusTarget(answer, targets);
+        answer.click();
+        return;
+      }
       const turn = scope ? undefined : targets.find((target) => target.matches(turnSelector));
       if (turn) {
         focusTarget(turn, targets);
@@ -304,7 +354,7 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
       const scrollable = candidates.find(
         (element) =>
           element &&
-          isVisible(element) &&
+          isInputTargetVisible(element) &&
           element.scrollHeight > element.clientHeight &&
           /auto|scroll/.test(getComputedStyle(element).overflowY),
       );
@@ -321,7 +371,8 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
       const index = regions.findIndex((region) => region === (current ? getRegion(current) : lastRegion));
       const delta = command === ArenaInputCommand.NEXT_REGION.value ? 1 : -1;
       const region = regions[(index + delta + regions.length) % regions.length];
-      const next = region && findRemembered(targets, region);
+      const answer = region === ArenaInputRegion.CONTROLS.value ? findAnswer({ scope, targets }) : undefined;
+      const next = answer ?? (region && findRemembered(targets, region));
       if (next) {
         focusTarget(next, targets);
       }
@@ -331,37 +382,21 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
       return;
     }
     const candidates = getArrowCandidates({ current, scope, targets });
-    const bounds = current.getBoundingClientRect();
-    const horizontal = command === ArenaInputCommand.LEFT.value || command === ArenaInputCommand.RIGHT.value;
-    const sign = command === ArenaInputCommand.LEFT.value || command === ArenaInputCommand.UP.value ? -1 : 1;
-    const originX = bounds.left + bounds.width / 2;
-    const originY = bounds.top + bounds.height / 2;
-    const ranked = candidates
-      .filter((candidate) => candidate !== current)
-      .map((element) => {
-        const rect = element.getBoundingClientRect();
-        const dx = rect.left + rect.width / 2 - originX;
-        const dy = rect.top + rect.height / 2 - originY;
-        const primary = (horizontal ? dx : dy) * sign;
-        const secondary = Math.abs(horizontal ? dy : dx);
-        return { element, primary, score: Math.hypot(dx, dy) + secondary * 2 };
-      })
-      .filter((candidate) => candidate.primary > 1)
-      .sort((a, b) => a.score - b.score);
-    const next = ranked[0]?.element;
+    const next = findDirectionalTarget({ current, candidates, command });
     if (next) {
       focusTarget(next, targets);
     }
+  }
+
+  function activate() {
+    active = true;
+    refresh();
   }
 
   function deactivate() {
     active = false;
     suggestions.clear();
     focused?.removeAttribute("data-arena-focused");
-  }
-
-  function isForwarded(event: Event) {
-    return forwardedEvents.has(event);
   }
 
   function getHints() {
@@ -373,12 +408,10 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
         ? scope.hasAttribute("data-arena-cancelable") || !!scope.querySelector("[data-arena-cancel]")
         : Array.from(
             document.querySelectorAll<HTMLElement>(`${boardCancelSelector}, .board-prompt[data-arena-cancelable]`),
-          ).some(isVisible),
+          ).some(isInputTargetVisible),
       canInspect:
         current instanceof HTMLElement &&
-        (!!current.dataset.inspectable ||
-          !!current.dataset.handInstanceId ||
-          !!current.querySelector("[data-arena-inspect]")),
+        (!!current.dataset.inspectable || !!current.dataset.handInstanceId || !!findReadCard(current)),
       reordering: current instanceof HTMLElement && !!current.dataset.arenaReordering,
     };
   }
@@ -393,15 +426,20 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
     }
     const { scope, targets } = getAvailable();
     const cancels = scope
-      ? Array.from(scope.querySelectorAll<HTMLElement>("[data-arena-cancel]"))
+      ? [findCancel()].flatMap((element) => element ?? [])
       : Array.from(document.querySelectorAll<HTMLElement>(boardCancelSelector));
     const prompts: { element: HTMLElement; command: ArenaInputCommand }[] = cancels
-      .filter((element) => isVisible(element) && !element.matches(":disabled"))
+      .filter((element) => isInputTargetVisible(element) && !element.matches(":disabled"))
       .slice(0, 1)
       .map((element) => ({ element, command: ArenaInputCommand.CANCEL.value }));
-    const turn = scope ? undefined : targets.find((target) => target.matches(turnSelector));
+    const turn =
+      findAnswer({ scope, targets }) ?? (scope ? undefined : targets.find((target) => target.matches(turnSelector)));
     if (turn && turn !== focused) {
       prompts.push({ element: turn, command: ArenaInputCommand.TURN.value });
+    }
+    const menu = scope ? undefined : targets.find((target) => target.matches(menuSelector));
+    if (menu && menu !== focused) {
+      prompts.push({ element: menu, command: ArenaInputCommand.MENU.value });
     }
     if (focused?.isConnected && targets.includes(focused) && !prompts.some((prompt) => prompt.element === focused)) {
       prompts.push({ element: focused, command: ArenaInputCommand.CONFIRM.value });
@@ -412,5 +450,5 @@ export function createArenaInputController({ getRoot, onCancel }: Params) {
     return prompts;
   }
 
-  return { handle, refresh, deactivate, isForwarded, hasTargets, getHints, getPrompts };
+  return { handle, refresh, activate, deactivate, hasTargets, getHints, getPrompts };
 }

@@ -61,6 +61,16 @@ describe("arena focus navigation", () => {
     expect(document.activeElement?.getAttribute("data-permanent-id")).toBe("attacker");
   });
 
+  it("moves to the next last card, not to the sort button, when the last card leaves the hand", () => {
+    const { controller, hand } = mountBoard();
+    hand[2]!.insertAdjacentHTML("afterend", "<button>Sort hand</button>");
+    controller.handle("right");
+    controller.handle("right");
+    hand[2]!.remove();
+    controller.refresh();
+    expect(document.activeElement).toBe(hand[1]);
+  });
+
   it("activates only the topmost nested surface and restores both origins", () => {
     const { controller, hand, onCancel } = mountBoard();
     controller.handle("right");
@@ -297,4 +307,190 @@ it("stays on a deselected target when the other targets become available again",
   first.setAttribute("data-arena-suggested", "true");
   controller.refresh();
   expect(document.activeElement?.textContent).toBe("Security");
+});
+
+it("starts on the first action of an opened card and returns to the card when it closes", () => {
+  const { controller, hand } = mountBoard();
+  controller.handle("right");
+  document.body.insertAdjacentHTML(
+    "beforeend",
+    `<section role="dialog" class="arena-permanent-inspector"><button data-arena-cancel>Close</button>
+      <div class="arena-permanent-inspector__actions"><button>Play</button><button>Digivolve</button></div></section>`,
+  );
+  const inspector = document.querySelector<HTMLElement>(".arena-permanent-inspector")!;
+  inspector.querySelector<HTMLElement>("[data-arena-cancel]")!.focus();
+  controller.refresh();
+  expect(document.activeElement?.textContent).toBe("Play");
+  inspector.remove();
+  controller.refresh();
+  expect(document.activeElement).toBe(hand[1]);
+});
+
+it("falls back to the hand, not to a corner button, when the turn button turns off", () => {
+  const { root, controller, hand } = mountBoard();
+  root.insertAdjacentHTML("afterbegin", '<button data-arena-menu="true">Surrender</button>');
+  controller.handle("right");
+  controller.handle("turn");
+  const turn = root.querySelector<HTMLButtonElement>("[data-arena-turn]")!;
+  expect(document.activeElement).toBe(turn);
+  turn.disabled = true;
+  controller.refresh();
+  expect(document.activeElement).toBe(hand[1]);
+});
+
+it("opens the leave button with the menu command, but not from behind a dialog", () => {
+  const { root, controller } = mountBoard();
+  const leave = vi.fn<() => void>();
+  root.insertAdjacentHTML("afterbegin", '<button data-arena-menu="true">Surrender</button>');
+  root.querySelector<HTMLElement>("[data-arena-menu]")!.addEventListener("click", leave);
+  controller.handle("menu");
+  expect(leave).toHaveBeenCalledOnce();
+  document.body.insertAdjacentHTML("beforeend", '<div role="dialog"><button>Stay</button></div>');
+  controller.handle("menu");
+  expect(leave).toHaveBeenCalledOnce();
+});
+
+it("answers a board prompt with the main button once a target is picked", () => {
+  const { root, controller } = mountBoard();
+  root.insertAdjacentHTML(
+    "beforeend",
+    `<section class="board-prompt"><div class="board-prompt__actions">
+      <button class="aegis-button--primary" disabled>Confirm</button><button class="aegis-button--ghost">View board</button>
+    </div></section>`,
+  );
+  const confirm = root.querySelector<HTMLButtonElement>(".aegis-button--primary")!;
+  const answer = vi.fn<() => void>();
+  confirm.addEventListener("click", answer);
+  controller.handle("right");
+  controller.handle("turn");
+  expect(answer).not.toHaveBeenCalled();
+  expect(document.activeElement?.textContent).toBe("End turn");
+  confirm.disabled = false;
+  controller.handle("previousRegion");
+  expect(controller.getPrompts().find(({ command }) => command === "turn")?.element).toBe(confirm);
+  controller.handle("turn");
+  expect(answer).toHaveBeenCalledOnce();
+});
+
+it("keeps the result ahead of the chat that opens beside it, and still reaches the chat", () => {
+  const { controller } = mountBoard();
+  controller.handle("right");
+  document.body.insertAdjacentHTML(
+    "beforeend",
+    `<div role="dialog" aria-modal="true"><button data-test-x="0">Share</button><button class="aegis-button--primary" data-test-x="100">Continue</button></div>
+     <section class="match-chat-window" data-arena-surface><button data-test-x="400">Emotes</button><button data-arena-cancel data-test-x="500">Close chat</button></section>`,
+  );
+  controller.refresh();
+  expect(document.activeElement?.textContent).toBe("Continue");
+  expect(controller.getPrompts().map(({ command }) => command)).toEqual(["confirm"]);
+  controller.handle("right");
+  expect(document.activeElement?.textContent).toBe("Emotes");
+  const close = vi.fn<() => void>();
+  document.querySelector<HTMLElement>("[data-arena-cancel]")!.addEventListener("click", close);
+  controller.handle("cancel");
+  expect(close).toHaveBeenCalledOnce();
+});
+
+it("takes the focus back from a chat that appeared before the result", () => {
+  const { controller } = mountBoard();
+  controller.handle("right");
+  document.body.insertAdjacentHTML(
+    "beforeend",
+    '<section class="match-chat-window" data-arena-surface><button>Emotes</button></section>',
+  );
+  controller.refresh();
+  expect(document.activeElement?.textContent).toBe("Emotes");
+  document
+    .querySelector(".match-chat-window")!
+    .insertAdjacentHTML(
+      "beforebegin",
+      '<div role="dialog" aria-modal="true"><button class="aegis-button--primary">Continue</button></div>',
+    );
+  controller.refresh();
+  expect(document.activeElement?.textContent).toBe("Continue");
+});
+
+it("starts a leave question on its safe answer", () => {
+  const { root, controller } = mountBoard();
+  root.insertAdjacentHTML("afterbegin", '<button>Log</button><button data-arena-menu="true">Surrender</button>');
+  controller.handle("menu");
+  document.body.insertAdjacentHTML(
+    "beforeend",
+    '<div role="dialog" aria-modal="true"><button data-arena-cancel>Stay</button><button class="aegis-button--danger">Leave</button></div>',
+  );
+  controller.refresh();
+  expect(document.activeElement?.textContent).toBe("Stay");
+});
+
+describe("card choice dialogs", () => {
+  function mountChoice() {
+    const board = mountBoard();
+    board.controller.handle("right");
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `<section role="dialog" aria-modal="true">
+        <button class="decision-overlay__source-art">Source card</button>
+        <div class="decision-candidate-tile"><button class="decision-overlay__candidate" aria-pressed="false">Gabumon</button><button class="decision-card-inspect">Read Gabumon</button></div>
+        <div class="decision-candidate-tile"><button class="decision-overlay__candidate" aria-pressed="false" disabled>Training</button><button class="decision-card-inspect" data-test-x="100">Read Training</button></div>
+        <button class="decision-overlay__view-board">View board</button>
+        <button class="aegis-button--primary" disabled>Confirm</button>
+      </section>`,
+    );
+    board.controller.refresh();
+    const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
+    return { ...board, dialog, find: (name: string) => dialog.querySelector<HTMLButtonElement>(name)! };
+  }
+
+  function listen(element: HTMLElement) {
+    const onClick = vi.fn<() => void>();
+    element.addEventListener("click", onClick);
+    return onClick;
+  }
+
+  it("starts on the first card that can be picked and reads it with inspect", () => {
+    const { controller, find } = mountChoice();
+    const read = listen(find(".decision-card-inspect"));
+    expect(document.activeElement?.textContent).toBe("Gabumon");
+    controller.handle("inspect");
+    expect(read).toHaveBeenCalledOnce();
+  });
+
+  it("still reaches the reading button of a card that cannot be picked", () => {
+    const { controller } = mountChoice();
+    controller.handle("right");
+    expect(document.activeElement?.textContent).toBe("Read Training");
+  });
+
+  it("answers with the turn command only when the choice is ready", () => {
+    const { controller, find } = mountChoice();
+    const confirm = find(".aegis-button--primary");
+    const answer = listen(confirm);
+    controller.handle("turn");
+    expect(answer).not.toHaveBeenCalled();
+    confirm.disabled = false;
+    expect(controller.getPrompts().find(({ command }) => command === "turn")?.element).toBe(confirm);
+    controller.handle("turn");
+    expect(answer).toHaveBeenCalledOnce();
+  });
+
+  it("shows the board with the cancel command", () => {
+    const { controller, find } = mountChoice();
+    const show = listen(find(".decision-overlay__view-board"));
+    controller.handle("cancel");
+    expect(show).toHaveBeenCalledOnce();
+  });
+});
+
+it("returns to the perk choice from the board", () => {
+  const { controller } = mountBoard();
+  controller.handle("right");
+  document.body.insertAdjacentHTML("beforeend", '<button class="perk-draft-return">Back to perks</button>');
+  const back = document.querySelector<HTMLElement>(".perk-draft-return")!;
+  const onBack = vi.fn<() => void>();
+  back.addEventListener("click", onBack);
+  back.focus();
+  controller.refresh();
+  expect(document.activeElement).toBe(back);
+  controller.handle("cancel");
+  expect(onBack).toHaveBeenCalledOnce();
 });
