@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.131.0-beta",
+    "releasedAt": "2027-01-01",
+    "summaryKey": "releases.1.131.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.131.0-beta.feature.gemmonAndFutre"
+      }
+    ],
+    "fixes": []
+  },
+  {
     "version": "1.130.0-beta",
     "releasedAt": "2027-01-01",
     "summaryKey": "releases.1.130.0-beta.summary",
