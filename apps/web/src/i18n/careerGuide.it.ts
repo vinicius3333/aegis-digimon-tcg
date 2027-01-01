@@ -1,0 +1,30 @@
+import type { careerGuideEn } from "@/i18n/careerGuide.en";
+
+export const careerGuideIt: Record<keyof typeof careerGuideEn, string> = {
+  "career.guide.title": "Guida",
+  "career.guide.skip": "Salta la guida",
+  "career.guide.next": "Avanti",
+  "career.guide.previous": "Indietro",
+  "career.guide.start": "Inizia",
+  "career.guide.toDecks": "Vedi i miei mazzi",
+  "career.guide.toShop": "Vai al Negozio",
+  "career.guide.toLab": "Vai al Laboratorio",
+  "career.guide.toMissions": "Vedi le missioni",
+  "career.guide.toFriends": "Vedi gli amici",
+  "career.guide.career":
+    "Partiamo con un mazzo, e ogni nuovo rivale battuto ci dà carte per crearne altri. Sfidiamo insieme tutti i {rivals} rivali!",
+  "career.guide.journey":
+    "La prima vittoria contro un boss ti fa scegliere {boosters} buste della collezione che preferisci. Completare una regione apre la successiva e porta buste più recenti in negozio.",
+  "career.guide.rivals":
+    "Una volta battuto un rivale, puoi giocare il suo mazzo nel Viaggio. Più avanzi nel Viaggio, più ricchi sono i premi.",
+  "career.guide.arena":
+    "Scegli un potenziamento e prepara il tuo mazzo prima di ogni partita contro altri giocatori. Il premio cresce con il tuo Viaggio e ricevi qualcosa anche se perdi.",
+  "career.guide.boosters":
+    "Scambia i tuoi Bits con buste per far crescere la collezione. Danno la precedenza alle carte che ti mancano ancora.",
+  "career.guide.lab":
+    "Usa i Dati per creare la carta che manca al tuo mazzo. Per raccogliere altri Dati, smonta le copie che ti avanzano.",
+  "career.guide.missions":
+    "Ogni giorno arrivano {missions} nuove missioni per raccogliere Bits extra giocando. Contano le battaglie del Viaggio e le partite contro altri giocatori.",
+  "career.guide.friends":
+    "Sfida gli amici e guadagna Bits, che tu vinca o perda. Potete anche scambiare carte dello stesso valore per completare la collezione.",
+};

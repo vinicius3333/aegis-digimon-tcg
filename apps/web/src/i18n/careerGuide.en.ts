@@ -1,0 +1,27 @@
+export const careerGuideEn = {
+  "career.guide.title": "Guide",
+  "career.guide.skip": "Skip guide",
+  "career.guide.next": "Next",
+  "career.guide.previous": "Previous",
+  "career.guide.start": "Start playing",
+  "career.guide.toDecks": "See my decks",
+  "career.guide.toShop": "Go to the Shop",
+  "career.guide.toLab": "Go to the Laboratory",
+  "career.guide.toMissions": "See missions",
+  "career.guide.toFriends": "See friends",
+  "career.guide.career":
+    "We start with one deck, and every new rival we beat earns cards to build your own. Let's take on all {rivals} rivals together!",
+  "career.guide.journey":
+    "Beat a boss for the first time to pick {boosters} boosters from a collection of your choice. Clearing a region opens the next one and brings newer boosters to the shop.",
+  "career.guide.rivals":
+    "Once we beat a rival, you can play their deck in the Journey. The further along the Journey, the bigger the prizes.",
+  "career.guide.arena":
+    "Pick a perk and adjust your deck before each match against other players. The prize grows with your Journey, and you still earn rewards even if you lose.",
+  "career.guide.boosters": "Trade your Bits for boosters to grow your collection. They favor cards you do not own yet.",
+  "career.guide.lab":
+    "Spend Data to create the exact card your deck is missing. To gather more Data, just take apart your spare copies.",
+  "career.guide.missions":
+    "{missions} fresh missions arrive every day so you can earn extra Bits as you play. Journey battles and matches against other players both count.",
+  "career.guide.friends":
+    "Battle friends to earn Bits whether you win or lose. You can also trade cards of equal value to round out your collection.",
+} as const;

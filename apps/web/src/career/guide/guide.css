@@ -1,0 +1,513 @@
+.aegis-dialog-layer:has(> .career-guide) {
+  padding: 0;
+}
+
+#aegis-stage:has(.career-shell) .aegis-dialog.career-guide {
+  --hud-space: calc(68px + env(safe-area-inset-top));
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: var(--hud-ground);
+  box-shadow: none;
+  container: career / size;
+  animation: career-guide-in 200ms ease-out;
+}
+
+@keyframes career-guide-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.career-hud.career-guide__bar {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.career-guide__bar > .career-window {
+  box-shadow: var(--hud-raised);
+}
+
+.career-guide__bar > .career-bar__place {
+  max-width: calc(100% - 62px);
+  flex: none;
+}
+
+.career-guide__bar > .career-bar__place:not(:has(> .career-bar__back)) {
+  padding-inline: min(24px, 5cqw);
+}
+
+.career-guide__bar h2 {
+  font: 700 20px / 1.15 var(--ds-font-display);
+}
+
+.career-guide__bar small {
+  color: var(--hud-muted);
+  font: 700 14px / 1.15 var(--ds-font-body);
+}
+
+.career-window.career-guide__skip {
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px 16px;
+  font: 700 15px / 1.15 var(--ds-font-body);
+  border-radius: var(--hud-radius-small);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .career-window.career-guide__skip:hover {
+    background: var(--hud-hover);
+  }
+}
+
+.career-guide__skip:focus-visible {
+  outline: 3px solid var(--hud-accent);
+  outline-offset: 2px;
+}
+
+.career-guide__skip:active {
+  box-shadow: var(--hud-pressed);
+}
+
+.career-guide .career-scene__body {
+  overflow: hidden;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-content: stretch;
+  gap: 12px;
+}
+
+.career-guide__words {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  justify-items: center;
+}
+
+.career-guide__words > .career-talk {
+  width: min(100%, 680px);
+}
+
+.career-guide__words .career-talk__commands {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+[data-mode="tour"] .career-talk__commands {
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+}
+
+[data-mode="arena-intro"] .career-talk__commands {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.career-guide__words .career-icon-button {
+  width: 52px;
+  height: 100%;
+  min-height: 48px;
+}
+
+.career-window.career-guide__note {
+  display: flex;
+  width: min(100%, 680px);
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.25;
+  box-shadow: var(--hud-raised);
+}
+
+.career-guide__stage {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  container: stage / size;
+}
+
+.career-guide__stage .career-card-face {
+  box-shadow: var(--hud-card-shadow);
+}
+
+.career-window.career-guide__price {
+  width: max-content;
+  max-width: 100%;
+  padding: 6px 18px;
+  font: 700 22px / 1.2 var(--ds-font-display);
+  border-radius: var(--hud-radius-small);
+  box-shadow: var(--hud-raised);
+}
+
+.career-guide__boosters {
+  --pack: min(24cqw, 30cqh, 150px);
+
+  position: relative;
+  display: block;
+  width: 100%;
+  height: calc(var(--pack) * 2.05);
+}
+
+.career-guide__boosters > img {
+  position: absolute;
+  top: calc(var(--pack) * 0.12);
+  left: calc(50% - var(--pack) / 2);
+  width: var(--pack);
+  height: auto;
+  aspect-ratio: 768 / 1296;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 5px #11224059);
+  transform: translate(calc(var(--place) * var(--pack) * 0.62), calc(var(--place) * var(--place) * var(--pack) * 0.05))
+    rotate(calc(var(--place) * 7deg));
+  animation: career-guide-land 240ms cubic-bezier(0.2, 1.4, 0.4, 1) calc(160ms + var(--order) * 60ms) backwards;
+}
+
+@keyframes career-guide-land {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+.career-guide__prize {
+  position: relative;
+  display: grid;
+  width: min(100%, 720px);
+  justify-items: center;
+}
+
+.career-guide__prize > .career-charm {
+  height: min(50cqh, 280px);
+  margin-bottom: -12cqh;
+}
+
+.career-guide__road {
+  display: grid;
+  width: min(100%, 860px);
+  justify-items: center;
+  gap: 14px;
+}
+
+.career-guide__rivals {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+}
+
+.career-guide__rivals > span {
+  display: flex;
+  width: 22%;
+  align-items: end;
+  justify-content: center;
+  margin-inline: -1%;
+  animation: career-guide-land 240ms cubic-bezier(0.2, 1.4, 0.4, 1) calc(160ms + var(--order) * 60ms) backwards;
+}
+
+.career-guide__rivals .career-charm {
+  height: min(38cqh, 24cqw, 200px);
+}
+
+.career-guide__cards {
+  display: flex;
+  justify-content: center;
+}
+
+.career-guide__cards > .career-card-face {
+  width: min(24cqw, 24cqh, 130px);
+  rotate: -6deg;
+}
+
+.career-guide__cards > .career-card-face + .career-card-face {
+  margin-left: -12px;
+  rotate: 6deg;
+}
+
+.career-guide__run > .career-guide__cards > .career-card-face {
+  width: min(18cqw, 14cqh, 104px);
+  rotate: none;
+}
+
+.career-guide__rival {
+  display: grid;
+  width: min(100%, 560px);
+  justify-items: center;
+}
+
+.career-guide__rival > .career-charm {
+  height: min(34cqh, 200px);
+  margin-bottom: -10px;
+}
+
+.career-guide__rival > .career-fight__rival {
+  width: 100%;
+  padding-top: 8px;
+}
+
+.career-guide__rival dl > div:first-child {
+  border-top: 0;
+}
+
+.career-guide__run {
+  --perk: min(29cqw, 21cqh, 150px);
+
+  display: grid;
+  width: 100%;
+  justify-items: center;
+  gap: 8px;
+}
+
+.career-guide__run > .career-hud-icon {
+  color: #fff;
+  rotate: 90deg;
+  filter: drop-shadow(0 2px 3px #041522a6);
+}
+
+.career-guide__offer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.career-guide__offer > .perk-card {
+  width: var(--perk);
+  padding: 4px;
+  border-radius: 13px;
+}
+
+.career-guide__offer > .perk-card[data-chosen] {
+  z-index: 1;
+  outline: 4px solid #ffb521;
+  scale: 1.08;
+}
+
+.career-guide__offer .perk-face {
+  --perk-cut: 16px;
+
+  padding: 5px;
+}
+
+.career-guide__offer .perk-face > .perk-art {
+  height: calc(var(--perk) * 0.85);
+  padding-bottom: 8px;
+  clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 13px, 100% 100%, 0 100%);
+}
+
+.career-guide__offer .perk-face > strong {
+  display: grid;
+  box-sizing: border-box;
+  width: calc(100% + 10px);
+  max-width: none;
+  min-height: 2.6em;
+  align-items: center;
+  margin: -10px 0 0 -5px;
+  padding: 3px 9px 5px 8px;
+  font-size: max(12px, var(--perk) * 0.105);
+}
+
+.career-guide__offer .perk-face > strong::before {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+}
+
+.career-guide__offer .perk-face > .perk-face__effect {
+  display: none;
+}
+
+.career-window.career-guide__goal {
+  display: grid;
+  max-width: 100%;
+  justify-items: center;
+  gap: 6px;
+  padding: 10px 16px 14px;
+  box-shadow: var(--hud-raised);
+}
+
+.career-guide__goal > strong {
+  font: 700 18px / 1.2 var(--ds-font-display);
+}
+
+.career-guide__goal .arena-track {
+  gap: 4px 18px;
+}
+
+.career-guide__goal .arena-track__wins .career-hud-icon {
+  width: 28px;
+  height: 28px;
+}
+
+@container stage (min-width: 641px) {
+  .career-guide__run {
+    --perk: min(13cqw, 26cqh, 140px);
+
+    grid-template-columns: auto auto auto auto auto;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .career-guide__run > .career-hud-icon {
+    rotate: none;
+  }
+
+  .career-guide__run > .career-guide__cards > .career-card-face {
+    width: min(9cqw, 24cqh, 104px);
+  }
+
+  .career-guide__goal .arena-track {
+    flex-direction: column;
+  }
+}
+
+.career-guide__swap {
+  display: grid;
+  width: min(100%, 640px);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  gap: 12px;
+}
+
+.career-guide__swap > div {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+
+.career-guide__swap .career-card-face {
+  width: min(32cqw, 48cqh, 200px);
+  border-radius: 4.5% / 3.3%;
+}
+
+.career-guide__swap > [data-new] > .career-card-face {
+  animation: career-guide-land 320ms cubic-bezier(0.2, 1.4, 0.4, 1) 320ms backwards;
+}
+
+.career-guide__swap .career-window.career-guide__price {
+  padding-inline: 12px;
+  font-size: min(22px, 5cqw);
+}
+
+.career-guide__spares {
+  position: relative;
+  display: block;
+  isolation: isolate;
+}
+
+.career-guide__spares > .career-card-face + .career-card-face {
+  position: absolute;
+  z-index: -1;
+  inset: -6px auto auto 18px;
+  rotate: 8deg;
+}
+
+.career-guide__arrows {
+  display: grid;
+  padding: 8px;
+}
+
+.career-guide__swap .career-charm {
+  height: min(30cqh, 30cqw, 150px);
+  margin-bottom: -22px;
+}
+
+.career-guide__swap .career-charm + .career-card-face {
+  position: relative;
+  width: min(30cqw, 38cqh, 160px);
+}
+
+.career-window.career-guide__missions {
+  width: min(100%, 560px);
+  padding: 12px;
+}
+
+.career-guide .career-scene__body:has(> .career-guide__topics) {
+  overflow: hidden auto;
+  grid-template-rows: auto;
+  align-content: safe center;
+}
+
+.career-guide__topics {
+  display: grid;
+  width: min(100%, 1040px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  justify-self: center;
+  margin: 0;
+  padding: 0 0 8px;
+  list-style: none;
+}
+
+.career-guide__topics .career-mode {
+  width: 100%;
+  height: clamp(62px, 20cqh, 150px);
+}
+
+@container career (min-width: 641px) {
+  .career-guide__topics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .career-guide__topics .career-mode.career-mode {
+    height: clamp(100px, 32cqh, 210px);
+  }
+}
+
+@container career (max-width: 380px) {
+  .career-guide-button > span {
+    display: none;
+  }
+}
+
+@container career (min-width: 641px) and (max-height: 500px) {
+  .career-guide .career-scene__body:has(> .career-guide__stage) {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .career-guide__words {
+    align-content: end;
+  }
+}
+
+@container stage (max-width: 640px) and (max-height: 340px) {
+  .career-guide__run {
+    --perk: min(24cqw, 30cqh);
+  }
+
+  .career-guide__offer > .perk-card {
+    width: min(28cqw, 104px);
+  }
+
+  .career-guide__offer .perk-face > .perk-art {
+    height: calc(var(--perk) * 0.68);
+  }
+
+  .career-window.career-guide__goal {
+    padding: 8px 10px 12px;
+  }
+
+  .career-guide__run > .career-hud-icon,
+  .career-guide__goal > strong {
+    display: none;
+  }
+
+  .career-guide__rival > .career-charm {
+    height: 28cqh;
+  }
+}
