@@ -63,6 +63,7 @@ const compiled: CompiledCard = {
           payCost: true,
           ignoreLevelRequirement: true,
           colorsMatchDigivolvingSource: true,
+          optional: true,
         },
       ],
     },
