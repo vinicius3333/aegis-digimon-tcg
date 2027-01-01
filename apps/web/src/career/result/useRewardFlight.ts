@@ -1,8 +1,8 @@
 import { useEffect, type RefObject } from "react";
 import { launchPiece } from "@/career/result/launchPiece";
+import { resultTimeline } from "@/career/result/resultTimeline";
 import { motionPreference } from "@/design/motion/motionPreference";
 
-const START_DELAY_MS = 900;
 const MAXIMUM_PIECES = 5;
 
 const homes = {
@@ -30,7 +30,7 @@ export function useRewardFlight({ list }: Params): void {
           pieces.push(...Array.from({ length: amount }, (_, index) => launchPiece({ icon, home, index })));
         }
       }
-    }, START_DELAY_MS);
+    }, resultTimeline.flight);
     return () => {
       window.clearTimeout(timer);
       for (const piece of pieces) {

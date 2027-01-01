@@ -10,7 +10,6 @@ import type { Translate } from "@/i18n/translationTypes";
 
 const serviceIcons: Partial<Record<CareerService, HudIconName>> = {
   [CareerService.MISSIONS.value]: "missions",
-  [CareerService.ARENA.value]: "arena",
   [CareerService.LAB.value]: "lab",
 };
 
@@ -31,5 +30,5 @@ export function listCareerNews({ foe, region, locale, t, completedJourney }: Par
     .map((area) => formatCareerSets({ region: area, locale }))
     .filter(Boolean)
     .map((label): CareerNews => ({ icon: "shop", label }));
-  return [...services, ...regions, ...sets, { icon: "decks", label: t("career.fight.rivalDeck") }];
+  return [...services, ...regions, ...sets];
 }

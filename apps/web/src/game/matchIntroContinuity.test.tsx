@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 import { GameState, PlayerState } from "@aegis/shared";
-import { cleanup, render, screen } from "@testing-library/react";
+import { PerkMatchState } from "@aegis/shared/schema/PerkMatchState";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { GameScreen } from "@/game/GameScreen";
+import { MATCH_INTRO_LEAVE_MS } from "@/game/screen/hooks/useMatchIntro";
 import { I18nProvider } from "@/i18n";
 import type { UseRoomResult } from "@/net/useRoom";
 
@@ -41,6 +43,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -90,4 +93,49 @@ it("keeps one intro on screen while the bot match connects", () => {
   expect(screen.getByTestId("match-intro")).toBe(intro);
   expect(screen.getByTestId("match-intro-opponent")).toBe(opponent);
   expect(opponent.textContent).toContain("Craniamon");
+});
+
+it("announces the anomaly after the intro and holds the opening hand until it is gone", () => {
+  vi.useFakeTimers();
+  const state = seatedState();
+  state.perks = new PerkMatchState();
+  state.perks.anomaly = "giant-wave";
+  const room = {
+    roomId: "anomaly-room",
+    sessionId: "session-0",
+    state,
+    connection: { isOpen: true },
+    send: () => undefined,
+    onMessage: () => () => undefined,
+  } as unknown as UseRoomResult["room"];
+  const decision = { decisionId: "hand", seat: 0, kind: "mulligan", promptText: "Redraw your opening hand?" } as const;
+  connection.current = { ...idle, room, status: "connected", state, sessionId: "session-0", decision };
+  render(
+    <I18nProvider>
+      <GameScreen
+        joinOptions={{ displayName: "Tai", deck: { mainDeck: [], eggDeck: [] } }}
+        identityColor="Blue"
+        startMode="casual"
+        onExit={() => undefined}
+      />
+    </I18nProvider>,
+  );
+  const finish = (testId: string) => {
+    fireEvent.click(screen.getByTestId(testId));
+    act(() => void vi.advanceTimersByTime(MATCH_INTRO_LEAVE_MS));
+  };
+  const openingHand = () => screen.queryByRole("heading", { name: "Will you mulligan your hand?" });
+
+  expect(screen.queryByTestId("anomaly-intro")).toBeNull();
+  finish("match-intro");
+  const announcement = screen.getByTestId("anomaly-intro");
+  expect(announcement.textContent).toContain("Anomaly for both players");
+  expect(announcement.textContent).toContain("Giant wave");
+  expect(announcement.textContent).toContain("Tai");
+  expect(announcement.textContent).toContain("Craniamon");
+  expect(openingHand()).toBeNull();
+
+  finish("anomaly-intro");
+  expect(screen.queryByTestId("anomaly-intro")).toBeNull();
+  expect(openingHand()).not.toBeNull();
 });

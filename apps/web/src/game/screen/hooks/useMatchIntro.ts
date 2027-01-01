@@ -18,6 +18,7 @@ type UseMatchIntroParams = {
   eligible: boolean;
   awaitingOpponent: boolean;
   matchStarting: boolean;
+  showMs?: number;
 };
 
 export type MatchIntro = {
@@ -26,7 +27,13 @@ export type MatchIntro = {
   skip: () => void;
 };
 
-export function useMatchIntro({ roomId, eligible, awaitingOpponent, matchStarting }: UseMatchIntroParams): MatchIntro {
+export function useMatchIntro({
+  roomId,
+  eligible,
+  awaitingOpponent,
+  matchStarting,
+  showMs = MATCH_INTRO_SHOW_MS,
+}: UseMatchIntroParams): MatchIntro {
   const [run, setRun] = useState<MatchIntroRun>();
   const [skipRequested, setSkipRequested] = useState(false);
   const currentRun = run && run.roomId === roomId ? run : undefined;
@@ -51,10 +58,10 @@ export function useMatchIntro({ roomId, eligible, awaitingOpponent, matchStartin
     }
     const timer = window.setTimeout(
       () => setRun({ roomId: runRoomId, phase: runPhase === "showing" ? "leaving" : "done" }),
-      runPhase === "showing" ? MATCH_INTRO_SHOW_MS : MATCH_INTRO_LEAVE_MS,
+      runPhase === "showing" ? showMs : MATCH_INTRO_LEAVE_MS,
     );
     return () => window.clearTimeout(timer);
-  }, [runRoomId, runPhase]);
+  }, [runRoomId, runPhase, showMs]);
 
   const running = currentRun !== undefined;
   const skip = useCallback(() => {

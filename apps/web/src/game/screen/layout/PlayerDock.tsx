@@ -23,6 +23,7 @@ import type { EffectActivation } from "../../effectSource";
 import type { EffectSourceMark } from "@/game/effectMarks/EffectSourceMark";
 
 export function PlayerDock({
+  perks,
   spectating = false,
   showRecordedHand = false,
   revealedHand,
@@ -68,6 +69,7 @@ export function PlayerDock({
   onMoveHandCard,
   reorderDropBeforeInstanceId,
 }: {
+  perks?: ReactNode;
   spectating?: boolean;
   handSortMode?: HandSortMode;
   handSortDirection?: HandSortDirection;
@@ -154,6 +156,7 @@ export function PlayerDock({
           actingLabel={actingLabel}
         />
       ) : null}
+      {perks}
       {clocks}
       <div
         className="game-hand-dock"

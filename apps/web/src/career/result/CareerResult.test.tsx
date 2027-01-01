@@ -3,14 +3,20 @@ import { careerBackDimension } from "@aegis/shared/career/careerBackDimension";
 import type { CareerBattleReward, CareerProfile } from "@aegis/shared/career/CareerContracts";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { careerDeckPreference } from "@/career/careerDeckPreference";
 import type { CareerRoute } from "@/career/CareerRoute";
 import { CareerResult } from "@/career/result/CareerResult";
+import { careerMatchSummaryStore } from "@/career/result/careerMatchSummaryStore";
 import { en } from "@/i18n/en";
 import { I18nProvider } from "@/i18n/I18nProvider";
 
-const earlyLoss = "Turn 4+ losses pay 50 Bits.";
+const earlyLoss = "Losses from turn 4 onward pay 50 Bits.";
 
-function renderResult(reward: Partial<CareerBattleReward>, victories: string[] = []) {
+function renderResult(
+  reward: Partial<CareerBattleReward>,
+  victories: string[] = [],
+  changes: Partial<CareerProfile> = {},
+) {
   const onNavigate = vi.fn<(route: CareerRoute) => void>();
   const profile: CareerProfile = {
     starters: ["agumon"],
@@ -21,9 +27,9 @@ function renderResult(reward: Partial<CareerBattleReward>, victories: string[] =
     collection: { cards: {}, packs: {}, decks: [] },
     missions: [],
     choice: null,
-    mergedSeason: null,
     lastMatch: null,
     challenges: [],
+    roguelike: null,
     lastReward: {
       matchId: "match",
       foeId: "agumon",
@@ -34,6 +40,7 @@ function renderResult(reward: Partial<CareerBattleReward>, victories: string[] =
       packs: {},
       ...reward,
     },
+    ...changes,
   };
   render(
     <I18nProvider>
@@ -43,7 +50,8 @@ function renderResult(reward: Partial<CareerBattleReward>, victories: string[] =
         busy={false}
         onReload={async () => {}}
         onNavigate={onNavigate}
-        onChooseCard={() => {}}
+        onChoosePacks={async () => true}
+        onOpenPacks={() => {}}
       />
     </I18nProvider>,
   );
@@ -54,7 +62,11 @@ function showUnlocks() {
   fireEvent.click(screen.getByRole("button", { name: "Continue" }));
 }
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  sessionStorage.clear();
+});
 
 describe("the picture on the result page", () => {
   const readStill = (title: string) =>
@@ -64,14 +76,14 @@ describe("the picture on the result page", () => {
       .style.getPropertyValue("--career-still");
 
   it.each([
-    ["greymon", "native-forest", "result"],
-    ["kunemon", "native-forest", "native-forest"],
-    ["machinedramon", "mount-infinity", "mount-infinity"],
-  ])("keeps %s on the stage of the fight, then shows the place the rival moved into", (foeId, region, place) => {
+    ["greymon", "native-forest", "result", "Greymon moved in"],
+    ["kunemon", "native-forest", "native-forest", "Kunemon moved in"],
+    ["machinedramon", "mount-infinity", "mount-infinity", "Machinedramon moved in"],
+  ])("keeps %s on the stage of the fight, then shows the place the rival moved into", (foeId, region, place, title) => {
     renderResult({ foeId, won: true, firstWin: true, bits: 50 });
     expect(readStill("You won!")).toContain(`/career-trail/regions/${region}`);
     showUnlocks();
-    expect(readStill("Unlocked")).toContain(`/career-trail/city/${place}.webp`);
+    expect(readStill(title)).toContain(`/career-trail/city/${place}.webp`);
   });
 });
 
@@ -87,12 +99,8 @@ describe("the page after a lost fight", () => {
   it("explains why a loss in the first turns paid nothing", () => {
     renderResult({});
     expect(screen.getByRole("heading", { name: "You lost" })).toBeTruthy();
-    const details = screen.getByRole("button", { name: "Details", expanded: false });
-    const list = document.getElementById(details.getAttribute("aria-controls")!)!;
-    expect(list.hidden).toBe(true);
-    fireEvent.click(details);
-    expect(list.hidden).toBe(false);
-    expect(within(list).getByText(earlyLoss)).toBeTruthy();
+    expect(screen.getByText(earlyLoss)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Details" })).toBeNull();
   });
 
   it("goes straight back to fight prep", () => {
@@ -105,6 +113,26 @@ describe("the page after a lost fight", () => {
     const { onNavigate } = renderResult({});
     fireEvent.click(screen.getByRole("button", { name: "Edit deck" }));
     expect(onNavigate).toHaveBeenCalledExactlyOnceWith({ section: "decks", id: undefined });
+  });
+
+  it("suggests the sealed boosters first", () => {
+    const { onNavigate } = renderResult({}, ["agumon"], { collection: { cards: {}, packs: { BT5: 2 }, decks: [] } });
+    expect(screen.getByText("You have sealed boosters. Open them to strengthen your deck.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Open boosters" }));
+    expect(onNavigate).toHaveBeenCalledExactlyOnceWith({ section: "boosters" });
+  });
+
+  it("suggests the deck of the last beaten rival, and goes back to the fight with it", () => {
+    const { onNavigate } = renderResult({ foeId: "kunemon" }, ["agumon"]);
+    expect(screen.getByText("Try Agumon's deck. You already unlocked it.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Use deck" }));
+    expect(careerDeckPreference.read()).toBe("loan:agumon");
+    expect(onNavigate).toHaveBeenCalledExactlyOnceWith({ section: "fight", id: "kunemon" });
+  });
+
+  it("repeats what the rival does when there is nothing else to try", () => {
+    renderResult({});
+    expect(screen.getByText(en["career.rival.agumon.hint"])).toBeTruthy();
   });
 
   it("lists the Bits of a longer fight", () => {
@@ -120,9 +148,8 @@ describe("the unlocks after a win", () => {
     expect(within(screen.getByRole("region", { name: "You won!" })).getByText("500 Bits")).toBeTruthy();
     expect(screen.queryByText("Greymon moved in")).toBeNull();
     showUnlocks();
-    const card = within(screen.getByRole("region", { name: "Unlocked" }));
-    expect(card.getByText("Greymon moved in")).toBeTruthy();
-    expect(card.getByText("Future wins earn an extra 50 Bits and 100 Data.")).toBeTruthy();
+    const card = within(screen.getByRole("region", { name: "Greymon moved in" }));
+    expect(card.getByText("Rivals in this region and later ones now pay 50 more Bits and 100 more Data.")).toBeTruthy();
     const unlocks = card.getAllByRole("listitem");
     expect(unlocks.length).toBeGreaterThan(1);
     expect(unlocks.every((unlock) => unlock.textContent)).toBe(true);
@@ -133,33 +160,108 @@ describe("the unlocks after a win", () => {
     renderResult({ foeId: "susanoomon", won: true, firstWin: true }, victories);
     showUnlocks();
     expect(screen.queryByText(/EX13/)).toBeNull();
-    expect(screen.queryByText("Ranked")).toBeNull();
   });
 
-  it.each(["susanoomon", "etemon"])("announces Ranked and the last sets when %s is the last rival", (foeId) => {
+  it.each(["susanoomon", "etemon"])("announces the last sets when %s is the last rival", (foeId) => {
     const victories = careerAreas.flatMap(({ foes }) => foes.map(({ id }) => id));
     renderResult({ foeId, won: true, firstWin: true }, victories);
     showUnlocks();
-    const card = within(screen.getByRole("region", { name: "Unlocked" }));
-    expect(card.getByText("Ranked")).toBeTruthy();
+    const card = within(document.querySelector<HTMLElement>(".career-result__card")!);
     expect(card.getByText(/EX13/)).toBeTruthy();
-    expect(card.getByText("Journey complete! Each Journey win now earns 2,500 Bits and 12,000 Data.")).toBeTruthy();
-    expect(card.queryByText(/Future wins earn an extra/)).toBeNull();
+    expect(card.getByText("Rematches now pay more, up to 1,500 Bits and 3,000 Data for the last boss.")).toBeTruthy();
+    expect(card.queryByText(/Rivals in this region and later ones now pay/)).toBeNull();
+  });
+
+  it("celebrates the region when its last rival falls", () => {
+    const { name, foes } = careerAreas[0]!;
+    renderResult(
+      { foeId: foes.at(-1)!.id, won: true, firstWin: true },
+      foes.map(({ id }) => id),
+    );
+    showUnlocks();
+    const card = within(screen.getByRole("region", { name: `Region cleared! ${name}` }));
+    expect(card.getByText(`${foes.at(-1)!.name} moved in`)).toBeTruthy();
+  });
+
+  it("lets the player pick the deck of the beaten rival for the next battle", () => {
+    renderResult({ won: true, firstWin: true }, ["agumon"]);
+    showUnlocks();
+    expect(screen.getByText("You can now use Agumon's deck")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Use deck" }));
+    expect(careerDeckPreference.read()).toBe("loan:agumon");
+    expect(screen.getByText("Selected for your next battle")).toBeTruthy();
+  });
+
+  it("asks for the collection of the boosters before anything else", () => {
+    const choice = { foeId: "greymon" };
+    renderResult({ foeId: "greymon", won: true, firstWin: true }, ["greymon"], { choice });
+    showUnlocks();
+    expect(screen.getByText("Greymon left you 5 boosters. You choose the collection.")).toBeTruthy();
+    expect(document.querySelectorAll("[data-main]")).toHaveLength(1);
+    expect(screen.queryByText("You can now use Greymon's deck")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Choose 5 boosters" }));
+    expect(screen.getByRole("dialog", { name: "Choose a collection" })).toBeTruthy();
+  });
+
+  it("does not mix the choice of an earlier boss into the unlocks of another rival", () => {
+    renderResult({ foeId: "drimogemon", won: true, firstWin: true }, ["greymon", "drimogemon"], {
+      choice: { foeId: "greymon" },
+    });
+    showUnlocks();
+    expect(screen.queryByRole("button", { name: "Choose 5 boosters" })).toBeNull();
   });
 
   it("shows the actual Data payout on rematches without announcing a new bonus", () => {
     renderResult({ foeId: "greymon", won: true, bits: 250, data: 100 }, ["greymon"]);
     expect(screen.getByText("100 Data")).toBeTruthy();
-    expect(screen.queryByText(/Future wins/)).toBeNull();
+    expect(screen.queryByText(/Rivals in this region and later ones/)).toBeNull();
   });
 
   it("separates the rematch payout from daily mission Bits without double counting them", () => {
-    renderResult({ won: true, bits: 2600, missionBits: 100, data: 12000 });
-    expect(screen.getByText("2,600 Bits")).toBeTruthy();
-    expect(screen.getByText("12,000 Data")).toBeTruthy();
+    renderResult({ won: true, bits: 1600, missionBits: 100, data: 3000 });
+    expect(screen.getByText("1,600 Bits")).toBeTruthy();
+    expect(screen.getByText("3,000 Data")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Details" }));
-    expect(screen.getByText("2,500 Bits")).toBeTruthy();
+    expect(screen.getByText("1,500 Bits")).toBeTruthy();
     expect(screen.getByText("+100 Bits")).toBeTruthy();
+  });
+
+  it("shows the mission a lost fight completed next to the Bits of the loss", () => {
+    renderResult({ bits: 250, missionBits: 200 });
+    fireEvent.click(screen.getByRole("button", { name: "Details" }));
+    expect(within(document.querySelector<HTMLElement>(".career-result__details")!).getByText("You lost")).toBeTruthy();
+    expect(screen.getByText("50 Bits")).toBeTruthy();
+    expect(screen.getByText("+200 Bits")).toBeTruthy();
+  });
+
+  it("shows the decks and numbers of the match it just ended, and not of another match", () => {
+    const summary = {
+      matchId: "match",
+      ownDeckName: "Gaia Red",
+      opponentDeckName: "Agumon",
+      turnCount: 9,
+      durationSeconds: 140,
+      opponentBoardCount: 4,
+      viewerSecurityCount: 3,
+    };
+    careerMatchSummaryStore.save(summary);
+    renderResult({ won: true, bits: 50 });
+    const list = document.querySelector<HTMLElement>(".career-result__details")!;
+    expect(list.hidden).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Details" }));
+    expect(list.hidden).toBe(false);
+    expect([...list.querySelectorAll("strong, dd")].map((node) => node.textContent)).toEqual([
+      "Gaia Red",
+      "Agumon",
+      "9",
+      "02:20",
+      "4",
+      "3",
+    ]);
+    cleanup();
+    careerMatchSummaryStore.save({ ...summary, matchId: "older" });
+    renderResult({ won: true, bits: 50 });
+    expect(screen.queryByRole("button", { name: "Details" })).toBeNull();
   });
 
   it("groups received boosters by set including the bonus exactly once", () => {
@@ -175,6 +277,42 @@ describe("the unlocks after a win", () => {
     const { onNavigate } = renderResult({ won: true, bits: 50, packs: { "BT-01": 1 } });
     fireEvent.click(screen.getByRole("button", { name: "Open boosters" }));
     expect(onNavigate).toHaveBeenCalledExactlyOnceWith({ section: "boosters" });
+  });
+});
+
+describe("the way on after a win", () => {
+  it("leads from the unlocks to the next rival in one press", () => {
+    const { onNavigate } = renderResult({ won: true, firstWin: true }, ["agumon"]);
+    showUnlocks();
+    fireEvent.click(screen.getByRole("button", { name: `Next rival: ${careerAreas[0]!.foes[1]!.name}` }));
+    expect(onNavigate).toHaveBeenCalledExactlyOnceWith({ section: "fight", id: careerAreas[0]!.foes[1]!.id });
+  });
+
+  it("offers the next rival, one more rematch and the city after a rematch", () => {
+    const { onNavigate } = renderResult({ won: true, bits: 50 }, ["agumon"]);
+    expect(screen.getByRole("button", { name: /^Next rival/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Rematch" }));
+    fireEvent.click(screen.getByRole("button", { name: "City" }));
+    expect(onNavigate.mock.calls).toEqual([[{ section: "fight", id: "agumon" }], [{ section: "city" }]]);
+  });
+
+  it("leads to the Arena after the last rival", () => {
+    const { onNavigate } = renderResult(
+      { foeId: "susanoomon", won: true, firstWin: true },
+      careerAreas.flatMap(({ foes }) => foes.map(({ id }) => id)),
+    );
+    showUnlocks();
+    expect(screen.getByRole("region", { name: "All rivals beaten! Back Dimension" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Next rival/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Enter the Arena" }));
+    expect(onNavigate).toHaveBeenCalledExactlyOnceWith({ section: "roguelike" });
+  });
+
+  it("shows whether the bonus goal was met", () => {
+    renderResult({ won: true, goalMet: true, packs: { BT5: 1 } });
+    const goal = document.querySelector<HTMLElement>(".career-result__goal")!;
+    expect(goal.dataset.met).toBe("true");
+    expect(within(goal).getByText("Includes 1 bonus booster")).toBeTruthy();
   });
 });
 

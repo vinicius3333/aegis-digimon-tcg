@@ -13,6 +13,7 @@ import {
   type Permanent,
 } from "@aegis/shared";
 import { useTranslation } from "../../../i18n";
+import { PerkDraft } from "@/game/perks/PerkDraft";
 import { BoardOptionalPrompt, BoardSelectionRail, BoardSourceHostPrompt } from "../../BoardDecisionRail";
 
 import { decisionPermanentDetails, decisionSourceCounts, type CandidateZone } from "../../decisionModel";
@@ -100,6 +101,7 @@ export function DecisionPrompts({
         isInherited: decision?.options?.isInherited,
       })
     : undefined;
+  const perkDraft = decision?.options?.perkDraft;
   const attack = attackTargetPrompt(decision, permanents);
   const attackClause = (() => {
     if (attack?.attackerCardId === undefined) return undefined;
@@ -148,6 +150,14 @@ export function DecisionPrompts({
     .join(" · ");
   return (
     <>
+      {perkDraft ? (
+        <PerkDraft
+          key={decision?.decisionId}
+          {...perkDraft}
+          onChoose={(optionIndex) => onRespond({ kind: "chooseOption", optionIndex })}
+        />
+      ) : null}
+
       {decision && !answerOnBoard && !isArmorPurgeDecision && sourceHost?.picking ? (
         <BoardSourceHostPrompt
           sourceCardId={sourceCardId}
@@ -164,6 +174,7 @@ export function DecisionPrompts({
       ) : null}
 
       {decision &&
+      !perkDraft &&
       decision.kind !== "mulligan" &&
       !answerOnBoard &&
       !isMaterialDecision &&

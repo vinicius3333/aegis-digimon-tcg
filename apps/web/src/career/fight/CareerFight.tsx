@@ -3,9 +3,8 @@ import { getCareerPrizeProducts } from "@aegis/shared/career/getCareerPrizeProdu
 import type { CareerProfile } from "@aegis/shared/career/CareerContracts";
 import { careerLoanPrefix } from "@aegis/shared/career/careerLoanPrefix";
 import type { CareerFoe, CareerRegion } from "@aegis/shared/career/CareerRegion";
-import { CareerScope } from "@aegis/shared/career/CareerScope";
 import { getCareerFoeAccess } from "@aegis/shared/career/getCareerFoeAccess";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CareerBonusStar } from "@/career/CareerBonusStar";
 import { careerDeckPreference } from "@/career/careerDeckPreference";
 import { careerLastRivalPreference } from "@/career/careerLastRivalPreference";
@@ -23,8 +22,10 @@ import { getCareerGoalText } from "@/career/getCareerGoalText";
 import { getCareerRuleText } from "@/career/getCareerRuleText";
 import { getCareerRegionScene } from "@/career/getCareerRegionScene";
 import { getCareerStageNumber } from "@/career/getCareerStageNumber";
+import { playBattleWipe } from "@/career/fight/playBattleWipe";
 import { careerFoeArts } from "@/career/journey/trail/careerFoeArts";
 import { careerFoeCards } from "@/career/journey/trail/careerFoeCards";
+import { getCareerFoeColor } from "@/career/portrait/getCareerFoeColor";
 import { CareerLoot } from "@/career/result/CareerLoot";
 import { CareerRivalStage } from "@/career/rivalStage/CareerRivalStage";
 import { useStandeeRoom } from "@/career/rivalStage/useStandeeRoom";
@@ -40,6 +41,8 @@ import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/career/fight/fight.css";
 
+const VERSUS_MS = 420;
+
 type Props = {
   region: CareerRegion;
   foe: CareerFoe;
@@ -54,8 +57,9 @@ export function CareerFight({ region, foe, profile, onNavigate, onFight }: Props
   const { victories, goals, collection } = profile;
   const [isChoosing, setIsChoosing] = useState(false);
   const [isShowingRivalDeck, setIsShowingRivalDeck] = useState(false);
-  const [preferredId, setPreferredId] = useState(() => careerDeckPreference.read(CareerScope.JOURNEY.value));
+  const [preferredId, setPreferredId] = useState(careerDeckPreference.read);
   const stage = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const hasStandeeRoom = useStandeeRoom({ stage });
   const lenders = listCareerLenders({ region, victories });
   const loans = lenders.map(({ id, name }) => ({
@@ -70,13 +74,23 @@ export function CareerFight({ region, foe, profile, onNavigate, onFight }: Props
   const isBeaten = victories.includes(foe.id);
   const prizeProducts = getCareerPrizeProducts({ victories });
   const lockText = getCareerFightLockText({ access: getCareerFoeAccess({ foeId: foe.id, victories }), region, t });
+  const canFight = lockText === undefined;
+  const rivalColor = getCareerFoeColor({ foe });
   const rule = getCareerRuleText({ foe, t });
   const problem = ownDeck
     ? getCareerDeckProblemText({ deck: ownDeck, owned: collection.cards, format: region.format, t, getCardName })
     : undefined;
 
+  useEffect(() => {
+    if (!canFight) {
+      return undefined;
+    }
+    const timer = window.setTimeout(() => playSound("impact"), VERSUS_MS);
+    return () => window.clearTimeout(timer);
+  }, [canFight]);
+
   function chooseDeck(id: string) {
-    careerDeckPreference.save({ scope: CareerScope.JOURNEY.value, deckId: id });
+    careerDeckPreference.save(id);
     setPreferredId(id);
     setIsChoosing(false);
   }
@@ -90,8 +104,9 @@ export function CareerFight({ region, foe, profile, onNavigate, onFight }: Props
         regionId={region.id}
         name={lockText && !isBeaten ? lockedStandee : foe.name}
         hasRoom={hasStandeeRoom}
+        color={rivalColor}
       />
-      <div className="career-fight__panel">
+      <div ref={panel} className="career-fight__panel">
         <CareerNameplate id="career-fight-title" foe={foe} code={getCareerStageNumber({ region, foe })} />
         <section className="career-window career-fight__rival" aria-labelledby="career-fight-title">
           <div className="career-fight__scout">
@@ -99,6 +114,7 @@ export function CareerFight({ region, foe, profile, onNavigate, onFight }: Props
             <button
               type="button"
               className="career-chip-button"
+              data-pad="details"
               aria-haspopup="dialog"
               onClick={() => {
                 playSound("nav");
@@ -115,9 +131,9 @@ export function CareerFight({ region, foe, profile, onNavigate, onFight }: Props
                 <CareerLoot productIds={prizeProducts} {...getCareerPrize({ foe, victories })} />
               </dd>
             </div>
-            <div data-bonus>
+            <div data-bonus data-open={!goals.includes(foe.id) || undefined}>
               <dt>
-                <CareerBonusStar isDone={goals.includes(foe.id)} />
+                <CareerBonusStar isDone={goals.includes(foe.id)} size={32} />
                 <span>{t("career.fight.bonus")}</span>
               </dt>
               <dd>
@@ -152,6 +168,9 @@ export function CareerFight({ region, foe, profile, onNavigate, onFight }: Props
           </div>
         ) : (
           <>
+            <span className="career-versus" aria-hidden="true">
+              VS
+            </span>
             <CareerDeckControl
               name={deck?.name ?? t("common.none")}
               cardId={deck && getCareerAceCardId({ cardIds: deck.mainDeck })}
@@ -165,6 +184,11 @@ export function CareerFight({ region, foe, profile, onNavigate, onFight }: Props
               onClick={() => {
                 if (deck) {
                   careerLastRivalPreference.save(foe.id);
+                  playBattleWipe({
+                    rivalName: foe.name,
+                    rivalColor,
+                    playerCard: panel.current?.querySelector(".career-deck-control > .career-card-face"),
+                  });
                   onFight({ foeId: foe.id, deckId: deck.id });
                 }
               }}

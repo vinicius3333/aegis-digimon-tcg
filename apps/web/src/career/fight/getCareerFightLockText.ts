@@ -2,8 +2,6 @@ import { CareerFoeAccess } from "@aegis/shared/career/CareerFoeAccess";
 import { canPlayCareerFoe } from "@aegis/shared/career/canPlayCareerFoe";
 import type { CareerRegion } from "@aegis/shared/career/CareerRegion";
 import { careerRegions } from "@aegis/shared/career/careerRegions";
-import { CareerService } from "@aegis/shared/career/CareerService";
-import { findCareerFoe } from "@aegis/shared/career/findCareerFoe";
 import { getCareerRivalLockText } from "@/career/getCareerRivalLockText";
 import type { Translate } from "@/i18n/translationTypes";
 
@@ -13,14 +11,9 @@ export function getCareerFightLockText({ access, region, t }: Params): string | 
   if (canPlayCareerFoe(access)) {
     return undefined;
   }
-  switch (access) {
-    case CareerFoeAccess.ARENA_LOCKED.value:
-      return t("career.fight.arenaLocked", { name: findCareerFoe(CareerService.ARENA.foeId)?.foe.name ?? "" });
-    case CareerFoeAccess.BOSS_LOCKED.value:
-      return t("career.fight.bossLocked", { region: region.name });
-    default: {
-      const required = careerRegions.find((entry) => entry.id === region.requires);
-      return getCareerRivalLockText({ region, t }) ?? t("career.fight.regionLocked", { region: required?.name ?? "" });
-    }
+  if (access === CareerFoeAccess.BOSS_LOCKED.value) {
+    return t("career.fight.bossLocked", { region: region.name });
   }
+  const required = careerRegions.find((entry) => entry.id === region.requires);
+  return getCareerRivalLockText({ region, t }) ?? t("career.fight.regionLocked", { region: required?.name ?? "" });
 }

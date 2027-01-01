@@ -136,8 +136,7 @@ export function pendingMatchNotice({
       roomCode: hostRoomCode,
     };
   }
-  const canCancelSearch =
-    !hasOpponent && !vsBot && ["casual", "ranked", "unlimited", "beta", "careerLeague"].includes(startMode);
+  const canCancelSearch = !hasOpponent && !vsBot && ["casual", "ranked", "unlimited", "beta"].includes(startMode);
   return {
     title: vsBot
       ? t("game.waitingBot")

@@ -72,7 +72,7 @@ describe("a join refused because the account is in another match", () => {
     });
   });
 
-  it.each(["casual", "unlimited", "beta", "careerLeague"] as const)(
+  it.each(["casual", "unlimited", "beta"] as const)(
     "says the account is searching elsewhere, without a resume, when it tries the %s queue",
     (startMode) => {
       expect(getNotice({ error: "AEGIS_ALREADY_SEARCHING", startMode })).toMatchObject({
@@ -91,7 +91,7 @@ describe("a join refused because the account is in another match", () => {
 });
 
 describe("matchmaking cancellation", () => {
-  it.each(["casual", "ranked", "unlimited", "beta", "careerLeague"] as const)(
+  it.each(["casual", "ranked", "unlimited", "beta"] as const)(
     "offers cancelling the %s queue without a loss",
     (startMode) => {
       expect(getNotice({ status: "connected", startMode })).toMatchObject({
@@ -200,12 +200,9 @@ describe("private room guest approval notice", () => {
 });
 
 describe("queue activity on the waiting screen", () => {
-  it.each(["casual", "ranked", "unlimited", "beta", "careerLeague"] as const)(
-    "marks the %s wait as a queue search",
-    (startMode) => {
-      expect(getNotice({ status: "connected", startMode }).searchingQueue).toBe(true);
-    },
-  );
+  it.each(["casual", "ranked", "unlimited", "beta"] as const)("marks the %s wait as a queue search", (startMode) => {
+    expect(getNotice({ status: "connected", startMode }).searchingQueue).toBe(true);
+  });
 
   it("does not mark private, bot, tournament, seated or failed waits as queue searches", () => {
     expect(getNotice({ status: "connected", startMode: "private_host" }).searchingQueue).toBeFalsy();

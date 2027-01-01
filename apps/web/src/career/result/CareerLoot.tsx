@@ -1,3 +1,4 @@
+import { careerEconomy } from "@aegis/shared/career/careerEconomy";
 import { useState } from "react";
 import { getCareerProductName } from "@/career/getCareerProductName";
 import { CareerDialog } from "@/career/shell/CareerDialog";
@@ -6,11 +7,11 @@ import { HudIcon } from "@/career/shell/HudIcon";
 import type { HudIconName } from "@/career/shell/HudIconName";
 import { useTranslation } from "@/i18n/useTranslation";
 
-type Item = { icon: HudIconName; count: number; text: string };
+type Item = { icon: HudIconName; count: number; text: string; hint?: string };
 
-type Props = { productIds: readonly string[]; bits: number; data?: number; packs: number; hasCardChoice?: boolean };
+type Props = { productIds: readonly string[]; bits: number; data?: number; packs: number; hasBoosterChoice?: boolean };
 
-export function CareerLoot({ productIds, bits, data = 0, packs, hasCardChoice = false }: Props) {
+export function CareerLoot({ productIds, bits, data = 0, packs, hasBoosterChoice = false }: Props) {
   const { t, locale } = useTranslation();
   const [showPacks, setShowPacks] = useState(false);
   const title = t("career.loot.possiblePacks");
@@ -22,14 +23,19 @@ export function CareerLoot({ productIds, bits, data = 0, packs, hasCardChoice = 
       count: packs,
       text: packs === 1 ? t("career.loot.packsOne") : t("career.loot.packsMany", { count: packs }),
     },
-    { icon: "card", count: hasCardChoice ? 1 : 0, text: t("career.choice.title") },
+    {
+      icon: "gift",
+      count: hasBoosterChoice ? careerEconomy.bossChoicePacks : 0,
+      text: t("career.choice.loot", { count: careerEconomy.bossChoicePacks }),
+      hint: t("career.choice.free"),
+    },
   ];
   return (
     <>
       <ul className="career-loot">
         {items
           .filter(({ count }) => count > 0)
-          .map(({ icon, count, text }) => (
+          .map(({ icon, count, text, hint }) => (
             <li key={icon}>
               {icon === "booster" && productIds.length ? (
                 <button
@@ -53,6 +59,11 @@ export function CareerLoot({ productIds, bits, data = 0, packs, hasCardChoice = 
               ) : (
                 <>
                   <HudIcon name={icon} size={28} />
+                  {hint ? (
+                    <span className="career-loot__hint" aria-hidden="true">
+                      {hint}
+                    </span>
+                  ) : null}
                   <b aria-hidden="true">+{count.toLocaleString(locale)}</b>
                   <span className="aegis-sr-only">{text}</span>
                 </>

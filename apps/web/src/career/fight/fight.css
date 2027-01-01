@@ -48,7 +48,7 @@
 
 .career-fight__rival dt {
   display: flex;
-  width: 78px;
+  min-width: 78px;
   flex: none;
   align-items: center;
   gap: 5px;
@@ -73,6 +73,230 @@
 
 .career-fight__rival [data-bonus] dd {
   font-weight: 600;
+}
+
+.career-fight__rival [data-bonus][data-open] {
+  margin-inline: -8px;
+  padding: 6px 8px;
+  border: 1.5px solid #e0a526;
+  border-radius: var(--hud-radius-small);
+  background: color-mix(in srgb, #ffc93c 20%, var(--hud-inner));
+}
+
+.career-fight__rival [data-bonus][data-open] :is(dt, dd) {
+  color: var(--hud-ink);
+}
+
+.career-versus {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  width: 58px;
+  height: 46px;
+  margin: -28px 0;
+  place-items: center;
+  align-self: center;
+  justify-self: center;
+  color: #fff;
+  font: italic 700 25px / 1 var(--ds-font-display);
+  isolation: isolate;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 3px #04152273);
+  animation: career-versus-slam 300ms cubic-bezier(0.3, 1.5, 0.5, 1) 300ms backwards;
+}
+
+.career-versus::before,
+.career-versus::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background: linear-gradient(160deg, #fff, #ffd9a8 45%, #b3541a);
+  clip-path: polygon(24% 0, 100% 0, 76% 100%, 0 100%);
+}
+
+.career-versus::after {
+  inset: 3px 5px;
+  background: linear-gradient(112deg, #8f1d14, #d6451f);
+}
+
+@keyframes career-versus-slam {
+  from {
+    opacity: 0;
+    scale: 2.8;
+    rotate: -16deg;
+  }
+}
+
+.career-fight__panel > .career-button[data-main]:not(:disabled) {
+  overflow: hidden;
+}
+
+.career-fight__panel > .career-button[data-main]:not(:disabled) .career-button__label::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(105deg, transparent 42%, #ffffff8c 50%, transparent 58%);
+  transform: translateX(-100%);
+  animation: career-ready-shine 4.8s ease-in-out 900ms infinite;
+}
+
+@keyframes career-ready-shine {
+  18%,
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.career-battle-wipe {
+  position: fixed;
+  z-index: 9999;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation:
+    career-wipe-cover 720ms step-end,
+    career-wipe-jolt 220ms linear 190ms;
+}
+
+@keyframes career-wipe-cover {
+  from {
+    background: #07182c;
+  }
+
+  30%,
+  to {
+    background: transparent;
+  }
+}
+
+.career-battle-wipe > i {
+  --slab-away: translateX(-62%);
+
+  position: absolute;
+  inset: -4%;
+  background: linear-gradient(112deg, #052a52, #0a5fa6);
+  clip-path: polygon(0 0, 58% 0, 44% 100%, 0 100%);
+  animation: career-wipe-slab 720ms both;
+}
+
+.career-battle-wipe > i + i {
+  --slab-away: translateX(62%);
+
+  background: linear-gradient(112deg, #10131c, color-mix(in srgb, var(--rival-color) 78%, #10131c));
+  clip-path: polygon(58.4% 0, 100% 0, 100% 100%, 44.4% 100%);
+}
+
+.career-battle-wipe .career-card-face {
+  position: absolute;
+  top: 50%;
+  left: 24%;
+  width: min(24vw, 34vh);
+  border-radius: 5%;
+  box-shadow: 0 18px 36px #0009;
+  translate: -50% -50%;
+  rotate: -8deg;
+}
+
+.career-battle-wipe img:not(.career-card-face) {
+  position: absolute;
+  right: 9%;
+  bottom: 18%;
+  height: min(58%, 46vw);
+  max-width: 40%;
+  object-fit: contain;
+}
+
+.career-battle-wipe > b {
+  position: absolute;
+  top: 50%;
+  left: 51%;
+  color: #fff;
+  font: italic 700 clamp(72px, 16vmin, 160px) / 1 var(--ds-font-display);
+  text-shadow: 0 6px 0 #0a1626;
+  translate: -50% -50%;
+  animation: career-wipe-versus 720ms both;
+}
+
+@keyframes career-wipe-slab {
+  from {
+    transform: var(--slab-away);
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1);
+  }
+
+  26%,
+  66% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+
+  to {
+    transform: var(--slab-away);
+  }
+}
+
+@media (orientation: portrait) {
+  .career-battle-wipe > i {
+    --slab-away: translateY(62%);
+
+    clip-path: polygon(0 57%, 100% 45%, 100% 100%, 0 100%);
+  }
+
+  .career-battle-wipe > i + i {
+    --slab-away: translateY(-62%);
+
+    clip-path: polygon(0 0, 100% 0, 100% 44.6%, 0 56.6%);
+  }
+
+  .career-battle-wipe .career-card-face {
+    top: 74%;
+    left: 38%;
+    width: min(38vw, 26vh);
+  }
+
+  .career-battle-wipe img:not(.career-card-face) {
+    right: 14%;
+    bottom: 54%;
+    height: 32%;
+    max-width: 64%;
+  }
+
+  .career-battle-wipe > b {
+    left: 50%;
+  }
+}
+
+@keyframes career-wipe-versus {
+  from,
+  22% {
+    opacity: 0;
+    scale: 2.6;
+  }
+
+  36%,
+  66% {
+    opacity: 1;
+    scale: 1;
+  }
+
+  to {
+    opacity: 0;
+    scale: 1.5;
+  }
+}
+
+@keyframes career-wipe-jolt {
+  25% {
+    transform: translate(-7px, 5px);
+  }
+
+  55% {
+    transform: translate(6px, -4px);
+  }
+
+  80% {
+    transform: translate(-3px, 2px);
+  }
 }
 
 .career-loot {
@@ -106,6 +330,11 @@
 .career-loot > li:has(.career-loot__packs) {
   padding: 0;
   border-color: var(--hud-accent);
+}
+
+.career-loot__hint {
+  color: var(--hud-muted);
+  font: 700 12px / 1.15 var(--ds-font-body);
 }
 
 .career-loot__sets {
@@ -253,7 +482,7 @@
   }
 
   .career-fight__rival dt {
-    width: auto;
+    min-width: 0;
     max-width: 72px;
   }
 
@@ -353,6 +582,11 @@
 
   .career-fight__panel > .career-button {
     align-self: stretch;
+  }
+
+  .career-versus {
+    grid-column: 1 / -1;
+    scale: 0.76;
   }
 
   .career-fight__panel:has(.career-fight__rule, .career-deck-control__change[data-problem]) {

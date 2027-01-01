@@ -128,6 +128,7 @@ import { type PhaseBanner } from "./phaseBanner";
 import { type DpPulse } from "./dpPulse";
 import { type FreezeFlags, type FreezePulse } from "./freezePulse";
 import { motionPreference } from "@/design/motion/motionPreference";
+import type { PerkCue } from "@/game/perks/PerkCue";
 
 export function useMatchCues({
   batches,
@@ -349,7 +350,7 @@ export function useMatchCues({
       // A replayed or drained step presents no moment of its own: reconnect history and a
       // screen with no animation to watch both render the live board (presentedState.ts).
       const countedStep =
-        inner.getMode() !== "live" || step.mode === "replay" || !holdsTheBoard(step) ? gated : progress.track(gated);
+        (step.mode ?? inner.getMode()) !== "live" || !holdsTheBoard(step) ? gated : progress.track(gated);
       stepPhaseOrdersRef.current.set(countedStep, phaseOrder);
       if (presentationBatchRef.current) stepBatchesRef.current.set(countedStep, presentationBatchRef.current);
       return countedStep;
@@ -507,6 +508,7 @@ export function useMatchCues({
   const [freezePulses, setFreezePulses] = useState<ReadonlyMap<string, FreezePulse>>(new Map());
   const [effectSources, setEffectSources] = useState<readonly EffectActivation[]>([]);
   const [deckRiffles, setDeckRiffles] = useState<ReadonlyMap<string, number>>(new Map());
+  const [perkCue, setPerkCue] = useState<PerkCue>();
   const [securityFlights, setSecurityFlights] = useState<ReadonlyMap<number, number>>(new Map());
   const [securityDealCounts, setSecurityDealCounts] = useState<ReadonlyMap<Seat, number>>(new Map());
 
@@ -1058,6 +1060,7 @@ export function useMatchCues({
       setPermanentBursts,
       setEffectSources,
       setDeckRiffles,
+      setPerkCue,
       setHeldMemory,
       setAttackAnnouncement,
       setAttackAwaitingCause,
@@ -1669,6 +1672,7 @@ export function useMatchCues({
     pendingPermanentIds,
     effectSources,
     deckRiffles,
+    perkCue,
     securityFlights,
     securityDealCounts,
     phaseBanner,

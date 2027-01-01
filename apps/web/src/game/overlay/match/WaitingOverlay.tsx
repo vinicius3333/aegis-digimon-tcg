@@ -12,6 +12,7 @@ export function WaitingOverlay({
   status,
   cancelLabel,
   onCancel,
+  scene,
 }: {
   title: string;
   detail: string;
@@ -24,9 +25,14 @@ export function WaitingOverlay({
   status?: ReactNode;
   cancelLabel?: string;
   onCancel?: () => void;
+  scene?: ReactNode;
 }) {
   return (
-    <Dialog className={`waiting-dialog${aside ? " waiting-dialog--with-aside" : ""}`} labelledBy="aegis-waiting-title">
+    <Dialog
+      className={`waiting-dialog${aside ? " waiting-dialog--with-aside" : ""}${scene ? " career-waiting career-skin" : ""}`}
+      labelledBy="aegis-waiting-title"
+    >
+      {scene}
       <div className="waiting-dialog__handle" aria-hidden="true" />
       <div className="waiting-dialog__status">
         {spinner ? (
@@ -40,7 +46,7 @@ export function WaitingOverlay({
         <p>{detail}</p>
         {status}
         {actionLabel && onAction ? (
-          <Button full variant="secondary" className="waiting-dialog__action" onClick={onAction}>
+          <Button full variant="secondary" className="waiting-dialog__action" data-arena-cancel onClick={onAction}>
             {actionLabel}
           </Button>
         ) : null}

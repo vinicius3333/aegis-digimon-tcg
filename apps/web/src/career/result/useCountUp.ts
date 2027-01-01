@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { getCountUpValue } from "@/career/result/getCountUpValue";
 import { motionPreference } from "@/design/motion/motionPreference";
 
-const DURATION_MS = 900;
+const DURATION_MS = 700;
 const lastAmounts = new Map<string, number>();
 
-type Params = { target: number; name?: string; delay?: number };
+type Params = { target: number; name?: string; delay?: number; isSettled?: boolean };
 
-export function useCountUp({ target, name, delay = 0 }: Params): number {
+export function useCountUp({ target, name, delay = 0, isSettled = false }: Params): number {
   const isReduced = motionPreference.useReduced();
+  const isInstant = isReduced || isSettled;
   const [value, setValue] = useState(() => (name ? (lastAmounts.get(name) ?? target) : 0));
   const shown = useRef(value);
 
@@ -16,7 +17,7 @@ export function useCountUp({ target, name, delay = 0 }: Params): number {
     if (name) {
       lastAmounts.set(name, target);
     }
-    if (isReduced) {
+    if (isInstant) {
       shown.current = target;
       return;
     }
@@ -33,7 +34,7 @@ export function useCountUp({ target, name, delay = 0 }: Params): number {
     }
 
     return () => cancelAnimationFrame(frame);
-  }, [target, name, delay, isReduced]);
+  }, [target, name, delay, isInstant]);
 
-  return isReduced ? target : value;
+  return isInstant ? target : value;
 }

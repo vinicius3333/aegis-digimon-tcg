@@ -4,7 +4,7 @@
    The private host gets an invite panel beside the wait: a copyable link, the native
    share sheet where the browser offers one, and the room code as letter tiles. */
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "../../../design/primitives";
 import { Icons } from "../../../design/icons";
 import { useTranslation } from "../../../i18n";
@@ -12,6 +12,8 @@ import { getCustomRoomInviteUrl } from "@/getCustomRoomInviteUrl";
 import { roomInviteUrl } from "@/roomInvite";
 import { WaitingOverlay } from "../../overlay";
 import { BoardShell } from "./BoardShell";
+import { ArenaInput } from "@/game/input/ArenaInput";
+import { useArenaInputEnabled } from "@/game/input/useArenaInputEnabled";
 import { GuestApprovalPanel } from "@/game/screen/layout/GuestApprovalPanel";
 import type { GuestApprovalRequest } from "@/game/screen/model/getGuestApprovalView";
 
@@ -28,6 +30,8 @@ export function PendingMatchBoard({
   reconnectAttempt,
   onAction,
   onCancel,
+  cancelLabel,
+  scene,
 }: {
   title: string;
   detail: string;
@@ -44,11 +48,18 @@ export function PendingMatchBoard({
   onAction?: () => void;
   /** Leaves the wait without an opponent, offered while the private host is inviting. */
   onCancel?: () => void;
+  cancelLabel?: string;
+  scene?: ReactNode;
 }) {
   const { t } = useTranslation();
+  const board = useRef<HTMLDivElement>(null);
+  const isInputEnabled = useArenaInputEnabled();
   const cancellable = Boolean(roomCode || guestRequest);
   return (
-    <BoardShell>
+    <BoardShell ref={board}>
+      {isInputEnabled ? (
+        <ArenaInput root={board} cancelable={false} onCancel={() => undefined} onGamepadInput={() => undefined} />
+      ) : null}
       <WaitingOverlay
         spinner={spinner}
         title={title}
@@ -67,8 +78,9 @@ export function PendingMatchBoard({
           )
         }
         aside={getAside({ roomCode, customRoom, guestRequest, onAnswerGuest })}
-        cancelLabel={cancellable && onCancel ? t("game.cancelInvite") : undefined}
+        cancelLabel={cancellable && onCancel ? (cancelLabel ?? t("game.cancelInvite")) : undefined}
         onCancel={cancellable ? onCancel : undefined}
+        scene={scene}
       />
     </BoardShell>
   );

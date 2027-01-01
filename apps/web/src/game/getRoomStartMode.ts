@@ -2,11 +2,11 @@ import {
   ROOM_TYPE,
   ROOM_TYPE_BETA,
   ROOM_TYPE_BOT,
-  ROOM_TYPE_CAREER_LEAGUE,
   ROOM_TYPE_CAREER_PRIVATE,
   ROOM_TYPE_CUSTOM,
   ROOM_TYPE_CUSTOM_BOT,
   ROOM_TYPE_RANKED,
+  ROOM_TYPE_ROGUELIKE,
   ROOM_TYPE_UNLIMITED,
 } from "@aegis/shared/protocol/messages";
 import type { StartMode } from "@/screens/Lobby";
@@ -15,11 +15,11 @@ const START_MODE_BY_ROOM_TYPE: ReadonlyMap<string, StartMode> = new Map([
   [ROOM_TYPE, "casual"],
   [ROOM_TYPE_BETA, "beta"],
   [ROOM_TYPE_BOT, "bot"],
-  [ROOM_TYPE_CAREER_LEAGUE, "careerLeague"],
   [ROOM_TYPE_CAREER_PRIVATE, "private_host"],
   [ROOM_TYPE_CUSTOM, "casual"],
   [ROOM_TYPE_CUSTOM_BOT, "bot"],
   [ROOM_TYPE_RANKED, "ranked"],
+  [ROOM_TYPE_ROGUELIKE, "casual"],
   [ROOM_TYPE_UNLIMITED, "unlimited"],
 ]);
 
