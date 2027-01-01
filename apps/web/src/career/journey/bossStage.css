@@ -1,0 +1,32 @@
+.career-journey {
+  --stone-rise: 360px;
+}
+
+.career-journey .career-scene__body:has(> .career-rival-stage) {
+  align-content: stretch;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.career-journey .career-rival-stage {
+  --stage-side: 12px;
+}
+
+@container career (orientation: portrait) {
+  .career-journey .career-rival-stage {
+    --stone-y: min(1.175 * var(--picture-width), 100cqh - var(--stone-rise));
+  }
+}
+
+@container career (max-height: 500px) {
+  .career-journey .career-scene__body:has(> .career-rival-stage) {
+    grid-template-rows: minmax(0, 1fr);
+
+    > * {
+      grid-area: 1 / 1;
+    }
+
+    > .career-region-panel {
+      align-self: end;
+    }
+  }
+}

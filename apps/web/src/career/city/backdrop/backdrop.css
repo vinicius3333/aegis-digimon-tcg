@@ -392,7 +392,7 @@
     --city-y: 100cqh;
   }
 
-  .career-scene[data-cover].career-result:has(.career-rival-stage) {
+  .career-scene[data-cover]:is(.career-result, .career-journey):has(.career-rival-stage) {
     --city-y: min(0px, 100cqh - var(--stone-rise) - 1.175 * var(--city-width));
   }
 }

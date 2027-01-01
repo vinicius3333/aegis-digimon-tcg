@@ -14,5 +14,6 @@ export const careerStoneSpots: Readonly<Record<string, StoneSpot>> = {
   freezeland: { x: 0.255, y: 0.918 },
   "gear-savanna": { x: 0.33, y: 0.947 },
   "mount-infinity": mountInfinity,
+  "back-dimension": { x: 0.352, y: 0.487 },
   ...Object.fromEntries(careerBackDimension.map(({ id }) => [id, mountInfinity])),
 };

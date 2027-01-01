@@ -3,8 +3,11 @@ import type { CareerRegion } from "@aegis/shared/career/CareerRegion";
 import { useState } from "react";
 import { findNextCareerFoe } from "@/career/findNextCareerFoe";
 import { getCareerRegionScene } from "@/career/getCareerRegionScene";
+import { CareerBossStage } from "@/career/journey/CareerBossStage";
 import { CareerRegionPanel } from "@/career/journey/CareerRegionPanel";
 import { findJourneyArea } from "@/career/journey/findJourneyArea";
+import { getTrailStopState } from "@/career/journey/trail/getTrailStopState";
+import { TrailStopState } from "@/career/journey/trail/TrailStopState";
 import { CareerScene } from "@/career/shell/CareerScene";
 
 type Props = {
@@ -26,6 +29,16 @@ export function CareerJourneyList({ victories, goals, regionId, onSelectRegion, 
 
   return (
     <CareerScene className="career-journey" image={getCareerRegionScene({ region })}>
+      {region.isPostgame ? (
+        <CareerBossStage
+          region={region}
+          foeId={selectedId}
+          isLocked={
+            getTrailStopState({ foeId: selectedId, victories, currentFoeId: next?.foe.id }) ===
+            TrailStopState.LOCKED.value
+          }
+        />
+      ) : null}
       <CareerRegionPanel
         region={region}
         victories={victories}
