@@ -53,6 +53,12 @@ const readers: readonly KeywordReader[] = [
     isEffectOnly: true,
     read: ({ specifier }) => readSuccession(specifier),
   },
+  {
+    keyword: /^\[Hand\] ?\[Counter\] ?[＜<]Blast DNA Digivolve ?\((\[[^[\]()]+\] ?\+ ?\[[^[\]()]+\])\)[＞>]/i,
+    reminder: /^1 of your specified digimon and 1 specified card in hand may dna digivolve into this card\.?$/i,
+    isEffectOnly: true,
+    read: () => [{ trigger: "Counter", actions: [], isFromHand: true, keywords: [{ keyword: "BlastDNADigivolve" }] }],
+  },
 ];
 
 export function readKeywordLine({ text, isInherited }: Params): ScriptPiece | undefined {

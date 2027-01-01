@@ -1,6 +1,6 @@
 export const reviewedEvidenceGaps: Readonly<Record<string, readonly string[]>> = {
   "BT3-109": ["name OnDeletionPlaySelfNoOnPlay"],
-  "BT7-040": ["keyword digiburstupto"],
+  "BT7-040": ["keyword digiburst"],
   "BT7-063": ["number 2"],
   "BT9-102": ["name OnPlayBlitzIfHasDigivolutionCard"],
   "BT9-080": ["number 2"],

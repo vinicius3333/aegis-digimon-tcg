@@ -4,6 +4,6 @@ export function getKeywordName(text: string): string {
   return normalizeClauseText(text)
     .toLowerCase()
     .replace(/^</, "")
-    .replace(/[+-]?\d.*|\(.*|>.*/, "")
+    .replace(/(?: up to )?[+-]?\d.*|\(.*|>.*/, "")
     .replace(/[^a-z]/g, "");
 }

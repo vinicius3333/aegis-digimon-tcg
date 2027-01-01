@@ -15,6 +15,7 @@ const leaveEvents: ReadonlySet<string> = new Set(["wouldBeDeleted", "wouldLeaveP
 
 const ownStackLead =
   /^(?:if|while) ?(?:(?:there are|you have|\[).* (?:under this (?:digimon|tamer)|in this digimon's digivolution cards)|your opponent has no [^.,]* this digimon|this digimon's stack has .+)$/;
+const attackerLead = /^if the attacking digimon (?:is|has) ?/;
 const defenderLead = /^when(?:ever)? this digimon attacks (?:an|(?:#|any|one) of your) opponent's (?!digimon or )/;
 
 export function getLeadContext({ lead, actions, context }: Params): ReadingContext | undefined {
@@ -43,7 +44,8 @@ export function getLeadContext({ lead, actions, context }: Params): ReadingConte
       }),
     };
   }
-  if (context?.isAttacker && watcher?.condition?.kind === "triggerAttackBy") {
+  const isAboutAttacker = watcher?.condition?.kind === "triggerAttackBy" || attackerLead.test(lead.template);
+  if (context?.isAttacker && isAboutAttacker) {
     return { ...context, subject: triggerSubject, hasUnclearSubject: false };
   }
   if (watcher?.kind === "CostGatedBlock" && actions.length > 1) {

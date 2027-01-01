@@ -7,6 +7,7 @@ type NameReferences = NonNullable<Filter["nameOrTrait"]>;
 const predicateKeys: ReadonlySet<string> = new Set([
   "kind",
   "colors",
+  "level",
   "levels",
   "levelComparison",
   "dp",

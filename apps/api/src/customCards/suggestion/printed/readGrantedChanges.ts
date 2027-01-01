@@ -1,4 +1,5 @@
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
+import type { Target } from "@aegis/shared/effects/ir/filters/filter";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
 import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
 import type { PrintedPartParams } from "#api/customCards/suggestion/printed/PrintedPartParams";
@@ -16,7 +17,7 @@ const change =
 const changes = `(?<changes>${change}(?:(?:,| and |,and )(?:gets? |gains? )?${change})*)`;
 const lasting = `(?:[ ,](?<duration>${duration}))?`;
 const wordings = [
-  `(?<target>${target})(?: all)?(?: |,(?=gets?|gains?))(?<choice>may )?(?:gets? |gains? |(?=can't|isn't|aren't))${changes}`,
+  `(?<target>${target})(?<field> on the field)?(?: all)?(?: |,(?=gets?|gains?))(?<choice>may )?(?:gets? |gains? |(?=can't|isn't|aren't))${changes}`,
   `(?<choice>you may )?have (?<target>${target}) (?:get|gain) ${changes}`,
   `give (?<target>${target}) ${changes}`,
   `to (?<target>${target}),give ${changes}`,
@@ -32,7 +33,8 @@ export function readGrantedChanges({ clause, subject, isContinuous }: PrintedPar
     if (!printed?.changes) {
       continue;
     }
-    const affected = readPrintedTarget({ clause: printed.target, subject });
+    const chosen = readPrintedTarget({ clause: printed.target, subject });
+    const affected = printed.field ? chosen && includeBreeding(chosen) : chosen;
     const lasts = readPrintedDuration({ clause: printed.duration, isContinuous });
     const scaling = printed.count && readPrintedScaling(printed.count);
     const parts = splitChanges(printed.changes);
@@ -41,6 +43,7 @@ export function readGrantedChanges({ clause, subject, isContinuous }: PrintedPar
       !affected ||
       !lasts ||
       (printed.count && (!scaling || parts.length > 1 || !parts[0]?.text.endsWith(" dp"))) ||
+      (printed.field && (isContinuous || parts.some(({ text }) => !text.endsWith(" dp")))) ||
       (isContinuous && !isWide && !affected.isSelf) ||
       (printed.choice && isContinuous)
     ) {
@@ -77,6 +80,10 @@ export function readGrantedChanges({ clause, subject, isContinuous }: PrintedPar
     return printed.choice ? makeOptional(known.flat()) : known.flat();
   }
   return undefined;
+}
+
+function includeBreeding(chosen: Target): Target | undefined {
+  return chosen.filter.controller && { ...chosen, filter: { ...chosen.filter, zone: ["battleArea", "breeding"] } };
 }
 
 function makeOptional(actions: Action[]): Action[] {

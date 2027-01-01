@@ -1,5 +1,6 @@
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import type { EffectTrigger } from "@aegis/shared/effects/ir/triggers";
+import { getTestedReference } from "#api/customCards/suggestion/printed/getTestedReference";
 import { isFieldFilter } from "#api/customCards/suggestion/printed/isFieldFilter";
 import type { PrintedForm } from "#api/customCards/suggestion/printed/readFirstMatch";
 
@@ -13,8 +14,25 @@ const borrowed = "as (?:an effect of this digimon|this digimon's effect)";
 
 export const borrowedEffectForms: readonly PrintedForm<Action>[] = [
   [
+    new RegExp(`^activate (?<count>#) of its \\[(?<timing>${timing})\\] effects?$`),
+    ({ count, timing: printed }, subject) => {
+      const trigger = printed && triggers[printed.text];
+      const boundRef = subject && getTestedReference(subject);
+      return count?.values[0] === 1 && trigger && boundRef
+        ? {
+            kind: "ActivateForeignEffect",
+            zone: "battleArea",
+            fromTriggers: [trigger],
+            filter: { kind: ["Digimon"], boundRef },
+            count: 1,
+            useLenderAsSource: true,
+          }
+        : undefined;
+    },
+  ],
+  [
     new RegExp(
-      `^activate (?<count>#) \\[(?<timing>${timing})\\] effects? (?:of|on) (?:the (?:placed card|card placed by this effect)|that card) ${borrowed}$`,
+      `^activate (?<count>#) \\[(?<timing>${timing})\\] effects? (?:of|on) (?:the (?:placed card|card placed by this effect)|that (?:card|digimon)) ${borrowed}$`,
     ),
     ({ count, timing: printed }, subject) => {
       const effectType = printed && triggers[printed.text];

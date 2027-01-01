@@ -93,7 +93,7 @@ export function findAssembledScript({ index, section, text: written }: Params): 
   });
   const asked = found && askDeletedStack({ frame, actions: found.actions });
   const costed = asked && printCosts({ text, actions: asked });
-  const settled = costed && burst ? payDigiBurst({ amount: burst.amount, actions: costed }) : costed;
+  const settled = costed && burst ? payDigiBurst({ ...burst, actions: costed }) : costed;
   const actions = settled && limitLinkReduction({ frame, actions: settled });
   if (
     !found ||
@@ -112,7 +112,13 @@ export function findAssembledScript({ index, section, text: written }: Params): 
           ...effect,
           ...(undelayed && { keywords: [{ keyword: "Delay", raw: "＜Delay＞" }] }),
           ...(burst && {
-            keywords: [{ keyword: "DigiBurst", amount: burst.amount, raw: `＜Digi-Burst ${burst.amount}＞` }],
+            keywords: [
+              {
+                keyword: "DigiBurst",
+                amount: burst.amount,
+                raw: `＜Digi-Burst ${burst.isUpTo ? "up to " : ""}${burst.amount}＞`,
+              },
+            ],
           }),
           ...(undelayed?.condition && { condition: undelayed.condition }),
           actions,

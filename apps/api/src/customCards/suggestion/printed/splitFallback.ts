@@ -11,8 +11,8 @@ const rivalChoice = /\byour opponent may [^.]*$/;
 const declined = /^they (?:don't|do not|didn't|did not)(?: trash(?: a card)?)?$/;
 const declinableKinds: readonly Action["kind"][] = ["PlayWithoutCost", "SecurityManipulation", "Trash"];
 
-export function splitFallback(clause: ClauseTemplate): Fallback | undefined {
-  const { template } = clause;
+export function splitFallback(clause: ClauseTemplate & { linkStart?: number }): Fallback | undefined {
+  const { template, linkStart = 0 } = clause;
   for (const { 0: text, index, groups } of template.matchAll(link)) {
     const stated = groups?.stated ?? "";
     const end = index + text.length;
@@ -20,7 +20,7 @@ export function splitFallback(clause: ClauseTemplate): Fallback | undefined {
       declined.test(stated) && rivalChoice.test(template.slice(0, index))
         ? { condition: { kind: "ifThisEffectDidNotAct" }, kinds: declinableKinds }
         : readEffectOutcome(foldClause(sliceClauseTemplate({ clause, start: end - 1 - stated.length, end: end - 1 })));
-    if (index > 0 && outcome) {
+    if (index > linkStart && outcome) {
       return {
         ...outcome,
         first: sliceClauseTemplate({ clause, start: 0, end: index }),

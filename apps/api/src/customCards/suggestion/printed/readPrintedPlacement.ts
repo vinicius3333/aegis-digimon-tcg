@@ -24,7 +24,7 @@ const subjectHost =
 const boundHost =
   /^(?<face>face down )?as (?:its|(?:that|the played) (?:digimon|\{cards\})'s) (?<end>top|bottom) digivolution cards?$/;
 const rivalHost =
-  /^(?:as (?:any|one|#) of (?:your opponent's|their) (?<hosted>\{cards\})'s bottom digivolution cards?|under (?:any|one|#) of (?:your opponent's|their) (?<covered>\{cards\})(?: as its bottom digivolution cards?)?)$/;
+  /^(?:as (?:any|one|#) of (?:your opponent's|their) (?<hosted>\{cards\})'s bottom digivolution cards?|under (?:(?:any|one|another|#) of (?:your opponent's|their)|an opponent's) (?<covered>\{cards\})(?: as its bottom digivolution cards?)?)$/;
 
 type Source = { target: Target; from?: ZoneRef[]; owner: "mine" | "opponent"; isSelf: boolean; isPermanent: boolean };
 

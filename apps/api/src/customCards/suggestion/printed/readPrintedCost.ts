@@ -19,7 +19,7 @@ import { selfTarget } from "#api/customCards/suggestion/printed/selfTarget";
 type Params = PrintedPartParams & Pick<ReadingContext, "event">;
 
 const hiddenHand =
-  /^(?:choosing cards from your opponent's hand without looking and returning them|returning cards from your opponent's hand without looking) to the bottom of the deck so that (?:it has (?<left>#) left|(?<rest>#) remain)$/;
+  /^(?:choosing cards (?:from|in) your opponent's hand without looking and returning them|returning cards from your opponent's hand without looking) to the bottom of the deck so that (?:it has (?<left>#) left|(?<rest>#) remain)$/;
 const forms: readonly PrintedForm<Cost>[] = [
   [
     /^trashing (?<cards>(?<upTo>up to )?# (?:\{cards\}|cards?)) from hand$/,
@@ -92,6 +92,21 @@ const forms: readonly PrintedForm<Cost>[] = [
     },
   ],
   [
+    /^returning (?<first># \{cards\}) and (?<second># \{cards\})(?: and (?<third># \{cards\}))? from trash to the bottom of (?:the|your) deck(?: in any order)?$/,
+    ({ first, second, third }) => {
+      const cards = [first, second, third].filter((single) => single !== undefined);
+      const names = cards.map((single) => (getPrintedCount(single) === 1 ? getExactName(single) : undefined));
+      const targets = cards.map((single) => readLooseTarget({ cards: single, zone: "trash" }));
+      return names.every((name) => name !== undefined) && new Set(names).size === names.length
+        ? {
+            kind: "compound",
+            costs: targets.map((target) => ({ kind: "return", target, to: "deckBottom" })),
+            orderReturnedCards: true,
+          }
+        : undefined;
+    },
+  ],
+  [
     hiddenHand,
     ({ left, rest }) => {
       const leaveInZone = getPrintedCount(left ?? rest);
@@ -103,6 +118,7 @@ const forms: readonly PrintedForm<Cost>[] = [
             to: "deckBottom",
             leaveInZone,
             selectionHidden: true,
+            ownerInspectsSelection: true,
           };
     },
   ],

@@ -8,6 +8,7 @@ type Params = { attribute: string; limit: string; reference: string };
 const lowerLimit = /^(?:fewer|less|lower)$/;
 const ownAttribute = /^the (levels?|dp|play cost) of |'s (levels?|dp|(?:play|use) cost|digivolution cards)$/;
 const countedCards = /^the (?:number of |total )|digivolution cards$|\bmemory$/;
+const eitherSecurity = /^the number of cards in your or (?:their|your opponent's) security stacks?$/;
 const cards: readonly (readonly [RegExp, ComparedCard])[] = [
   [/^(?:that|the chosen|your chosen) digimon$|^it$/, ComparedCard.CHOSEN.value],
   [
@@ -76,6 +77,9 @@ function getDeletedLook({ attr, op }: LookParams): Filter | undefined {
 }
 
 function getCountedLook({ attr, op, reference }: LookParams & { reference: string }): Filter | undefined {
+  if (attr === "level" && op === "lte" && eitherSecurity.test(reference)) {
+    return { level: { lte: { kind: "chooseEitherSecurityCount" } } };
+  }
   const counted = reference
     .replace(/^the (?:number of |total )?/, "")
     .replace(/\bcards in your hand$/, "cards from hand")

@@ -199,6 +199,7 @@ function readFoldedPart({ part, clause, context }: FoldedParams): Action[] | und
           readDnaReward(clause) ??
           readGrantedChanges({ clause, subject, isContinuous: true }));
   }
+  const isAboutUnknownAttacker = !context?.isAttacker && clause.text.includes("onto the attacking ");
   const action =
     readReduction({ clause, event: context?.event }) ??
     readDeletedCostReduction({ clause, event: context?.event }) ??
@@ -250,7 +251,7 @@ function readFoldedPart({ part, clause, context }: FoldedParams): Action[] | und
       readPeelGuard({ clause, subject }) ??
       readPairedPlay({ clause, subject }) ??
       readIdentityGrant({ clause, subject }) ??
-      readPrintedDeckReveal(clause) ??
+      (isAboutUnknownAttacker ? undefined : readPrintedDeckReveal(clause)) ??
       readSecuritySearch(clause) ??
       readRivalSecurityTrash(clause) ??
       readSharedTrash(clause) ??

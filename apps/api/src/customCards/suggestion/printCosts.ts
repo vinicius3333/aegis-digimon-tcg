@@ -6,8 +6,7 @@ import { splitPrintedChoice } from "#api/customCards/suggestion/splitPrintedChoi
 type Params = { text: string; actions: readonly Action[] };
 
 const watcherKinds: ReadonlySet<Action["kind"]> = new Set(["Replacement", "SubTrigger"]);
-const printedCost =
-  /\bby (?!dropping\b|digivolving it into this card\b)[a-z-]+ing\b(?:\[[^\]]*\]|[^.:・"[\]])*?(?=,(?!\s*(?:\[|or |and )))/gi;
+const printedCost = /\bby (?!dropping\b)[a-z-]+ing\b(?:\[[^\]]*\]|[^.:・"[\]])*?(?=,(?!\s*(?:\[|or |and )))/gi;
 
 export function printCosts({ text, actions }: Params): Action[] | undefined {
   const [first, ...others] = actions;
@@ -17,7 +16,10 @@ export function printCosts({ text, actions }: Params): Action[] | undefined {
       ? actions.map((action) => ({ ...action, actions: known.actions }) as Action)
       : undefined;
   }
-  const wordings = [...text.matchAll(printedCost)].map(([wording]) => wording);
+  const isDigivolvedFromTrash = JSON.stringify(actions).includes('"digivolveFromTrash":true');
+  const wordings = [...text.matchAll(printedCost)]
+    .map(([wording]) => wording)
+    .filter((wording) => !(isDigivolvedFromTrash && /^by digivolving it into this card\b/i.test(wording)));
   const printed = printWordings({ wordings, actions });
   if (printed || actions.length < 2 || !actions.every(({ kind }) => watcherKinds.has(kind))) {
     return printed;

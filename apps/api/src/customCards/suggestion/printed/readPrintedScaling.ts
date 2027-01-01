@@ -119,6 +119,10 @@ const forms: readonly PrintedForm<Counted>[] = [
       countField({ cards: cards ?? held ?? named, owner: owner ?? holder ?? seat, unit: "colors" }),
   ],
   [
+    /^differently colored (?<cards>\{cards\})(?<holder> you have| your opponent has)$/,
+    ({ cards, holder }) => countField({ cards, owner: holder, unit: "colors" }),
+  ],
+  [
     /^(?:(?:this digimon's|its) digivolution cards?'? colors?|color (?:of|in|among) (?:this digimon's|its) digivolution cards)$/,
     () => ({ filter: { controllerDefault: "mine" }, unit: "digivolutionCardColors" }),
   ],

@@ -6,6 +6,7 @@ import { suggestionLimits } from "#api/customCards/suggestion/suggestionLimits";
 const sentenceEnd = /\.(?=.)(?!(?:for|if) [^.]*\bmaximum\b)/g;
 const dependentStart = /^(?:when|whenever|while|for(?! (?:each|every)\b)|during)\b/;
 const ownWatch = /^when(?:ever)? (?![^,]*\b(?:it|that|this effect|those|them)\b)[^,]+,/;
+const countedStart = /^for (?:each|every) [^.,]* (?:this way|(?:by|with) this effect),/;
 const boundStart = /^(?:(?:it|they|that digimon) |at [^.,]{1,80},(?:delete the just played|return it) )/;
 
 export function splitSentences(clause: ClauseTemplate): ClauseTemplate[] | undefined {
@@ -27,7 +28,8 @@ export function splitSentences(clause: ClauseTemplate): ClauseTemplate[] | undef
     const next = parts[position + 1]?.template;
     const isNewWatch = ownWatch.test(part) && next !== undefined && ownWatch.test(next);
     const isDependent = dependentStart.test(part) && !isNewWatch;
-    return next !== undefined && (isDependent || (part.startsWith("if ") && !next.startsWith("if ")));
+    const isIndependent = next?.startsWith("if ") || countedStart.test(next ?? "");
+    return next !== undefined && (isDependent || (part.startsWith("if ") && !isIndependent));
   });
   return isUnclear ? undefined : parts;
 }

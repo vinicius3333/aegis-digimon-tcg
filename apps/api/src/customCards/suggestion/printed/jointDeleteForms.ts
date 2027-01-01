@@ -31,6 +31,13 @@ export const jointDeleteForms: readonly PrintedForm<Action>[] = [
     },
   ],
   [
+    /^delete (?<chosen># of (?:your opponent's|their) \{cards\}) and (?<every>all of (?:your opponent's|their) \{cards\})$/,
+    ({ chosen, every }) => {
+      const [target, other] = [chosen, every].map((clause) => readPrintedTarget({ clause }));
+      return target && other && { kind: "Delete", target, additionalSimultaneousTargets: [other] };
+    },
+  ],
+  [
     /^delete (?<count>#) (?:each )?of (?:your opponent's|their) (?:(?<level>level #)|(?<cards>\{cards\}))(?<others>(?:,\{cards\})*,? ?and \{cards\})$/,
     ({ count, level, cards, others }) => {
       const levels = getPrintedCount(level);

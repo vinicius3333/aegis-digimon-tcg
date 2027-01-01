@@ -8,7 +8,7 @@ export const eventWordings: readonly WordingRewrite[] = [
       `${when} one of ${mover.startsWith("you ") ? "your" : "your opponent's"} ${cards} moves from the breeding area`,
   ],
   [
-    /(?<=\bwhen (?:your|any of your) [^.]*\b(?:are played|are played or digivolve|digivolve|get linked),[^.]*\bby [^.]*,[^.]*)\b(?:1|one) of them (?=(?:gains?|gets?|may)\b)/gi,
+    /(?<=\bwhen (?:your|any of your)[^.]*\b(?:are played|are played or digivolve|digivolve|get linked),[^.]*\bby [^.]*,[^.]*)\b(?:1|one) of them (?=(?:gains?|gets?|may)\b)/gi,
     "it ",
   ],
 ];

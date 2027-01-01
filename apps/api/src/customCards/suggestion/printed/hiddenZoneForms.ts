@@ -14,6 +14,29 @@ const then = String.raw`(?:,and | and |\.(?:then,|if you do,)?)`;
 
 export const hiddenZoneForms: readonly PrintedForm<Action>[] = [
   [
+    /^reveal all (?:of )?your opponent's security cards(?:,? ?and |,|\.(?:then,)?)place (?<count>#) cards? (?:among|of) them on top of (?:your opponent's|their) deck\.(?:then,)?shuffle the rest and return them to (?:the|their|your opponent's) security stack$/,
+    ({ count }) =>
+      getPrintedCount(count) === 1
+        ? { kind: "SecurityManipulation", op: "revealAllChooseToDeckTopShuffleRest", controller: "opponent" }
+        : undefined,
+  ],
+  [
+    /^place the used (?<cards>\{cards\}) (?:on top of|at the top of) your security stack(?: face[ -]down)?$/,
+    ({ cards }) =>
+      cards?.filters[0]?.kind?.join() === "Option"
+        ? {
+            kind: "SecurityManipulation",
+            op: "placeAsSecurity",
+            controller: "mine",
+            source: "lastOptionUsed",
+            from: ["trash"],
+            toTop: true,
+            faceUp: false,
+            condition: { kind: "ifThisEffectUsed" },
+          }
+        : undefined,
+  ],
+  [
     /^(?:look at|search) your security stack$/,
     () => ({
       kind: "Search",
@@ -193,7 +216,7 @@ export const hiddenZoneForms: readonly PrintedForm<Action>[] = [
   ],
   ...eggDeckForms,
   [
-    /^return your opponent's (?<end>top|bottom) security card to the (?<place>top|bottom) of (?:the|their) deck$/,
+    /^return (?:your opponent's|their) (?<end>top|bottom) security card to the (?<place>top|bottom) of (?:the|their) deck$/,
     ({ end, place }) => ({
       kind: "Return",
       target: {

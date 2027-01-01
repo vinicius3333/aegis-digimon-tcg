@@ -110,6 +110,7 @@ const digivolvedReference = /\bthat digimon\b|^it |^(?:you may )?place this card
 const playedHost =
   /^(?:you may )?place [^.]+ as (?:its|that digimon's|the played digimon's) (?:top|bottom) digivolution cards?$/;
 const hostReference = /^(?:if [^,]+,)?(?:(?:it|that digimon) |(?:un)?suspend (?:it|that digimon)$)/;
+const borrowedFromPlaced = /^activate # ?\[[^\]]+\] ?effects? of that (?:card|digimon) as /;
 const followedPlay =
   /^(?:you may )?play [^.]+(?:\.(?:then, ?)?(?:it |that digimon |at [^.,]+,(?:delete the just played|return it) )[^.]+)+\.?$/;
 const blockPaidKinds: ReadonlySet<Action["kind"]> = new Set([
@@ -139,7 +140,12 @@ export function readSentenceActions(params: Params): BodyActions | undefined {
   const compared = found && bindComparedCards(found);
   const moved = compared && bindCountedMoves(compared.actions);
   const actions = moved && bindTestedTarget(moved);
-  return actions && { ...found, actions };
+  return actions && !placesUnknownOption(actions) ? { ...found, actions } : undefined;
+}
+
+function placesUnknownOption(actions: readonly Action[]): boolean {
+  const script = JSON.stringify(actions);
+  return script.includes('"lastOptionUsed"') && !script.includes('"UseOptionWithoutCost"');
 }
 
 function readParts({ isWholeSentence, isRestated, ...params }: ReadParams): BodyActions | undefined {
@@ -258,7 +264,8 @@ function readStructure(params: ReadParams): BodyActions | undefined {
   }
   const fallback = splitFallback(clause);
   if (fallback) {
-    return readFallback({ ...params, fallback });
+    const later = splitFallback({ ...clause, linkStart: fallback.first.template.length });
+    return readFallback({ ...params, fallback }) ?? (later && readFallback({ ...params, fallback: later }));
   }
   const limit = splitLimitChange(clause);
   if (limit) {
@@ -267,9 +274,17 @@ function readStructure(params: ReadParams): BodyActions | undefined {
   const instead = splitInstead(clause);
   if (instead) {
     const condition = readLead({ ...params, part: CONDITION.value, clause: instead.condition });
-    const [usual, replaced] = [instead.usual, instead.replaced].map((part) => readParts({ ...params, clause: part }));
+    const usual = readParts({ ...params, clause: instead.usual });
+    const isAboutLead = condition !== undefined && !usual?.actions.some((action) => "target" in action);
+    const replaced = readParts({
+      ...params,
+      clause: instead.replaced,
+      context: isAboutLead ? getLeadContext({ lead: instead.condition, actions: condition.actions, context }) : context,
+    });
     const isOfferedSwap =
-      replaced?.actions.length === 1 && replaced.actions[0]?.optional && !usual?.actions[0]?.optional;
+      replaced?.actions.length === 1 &&
+      replaced.actions[0]?.optional &&
+      (!usual?.actions[0]?.optional || [...usual.actions, ...replaced.actions].every(isFreeOffer));
     const join = isOfferedSwap ? joinChoice : joinBranches;
     const joined = condition && usual && replaced && join({ condition, usual, replaced });
     const before = instead.before && readParts({ ...params, clause: instead.before });
@@ -432,12 +447,20 @@ function joinBranches({ condition, usual, replaced }: BranchParams): BodyActions
   return { actions: [branch], cardIds: [condition, usual, replaced].flatMap(({ cardIds }) => cardIds) };
 }
 
+function isFreeOffer(action: Action): boolean {
+  return action.optional === true && !action.cost && !action.condition && action.kind !== "Replacement";
+}
+
 function joinChoice({ condition, usual, replaced }: BranchParams): BodyActions {
-  const chosen = replaced.actions.map(({ optional: _, ...action }: Action) => action as Action);
+  const isOptional = usual.actions.every(isFreeOffer);
+  const [usually, chosen] = [isOptional ? usual.actions : [], replaced.actions].map((offered) =>
+    offered.map(({ optional: _, ...action }: Action) => action as Action),
+  );
   const modal = {
     kind: "Modal",
     choose: 1,
-    options: [usual.actions, chosen],
+    ...(isOptional && { optional: true }),
+    options: [isOptional ? usually : usual.actions, chosen],
     optionConditions: [null, condition.actions[0]?.condition],
   } as Action;
   return { actions: [modal], cardIds: [condition, usual, replaced].flatMap(({ cardIds }) => cardIds) };
@@ -481,7 +504,10 @@ function readFallback({ fallback, ...params }: FallbackParams): BodyActions | un
   const isAboutDigivolved = isDigivolved && digivolvedReference.test(dependent.template);
   const first = isAboutDigivolved ? bindDigivolved(outcome) : outcome;
   const isAboutResult = isAboutDigivolved || fallback.bindResultAs !== undefined;
-  const subject = isAboutResult ? getChosenSubject(first.actions) : undefined;
+  const acted = first.actions.at(-1);
+  const isAboutUnsuspended = acted?.kind === "Unsuspend" && dependent.template.startsWith("that digimon ");
+  const named = isAboutUnsuspended ? [{ ...acted, condition: undefined }] : [];
+  const subject = getChosenSubject(isAboutResult ? first.actions : named);
   const context = subject ? { ...params.context, subject } : params.context;
   const isJoined = dependent.template.startsWith("and ");
   const stated = isJoined ? { ...dependent, template: dependent.template.replace(/^and /, "if ") } : dependent;
@@ -504,6 +530,12 @@ function bindOutcome({ fallback, found }: OutcomeParams): BodyActions | undefine
   const { condition, kinds, seat, bindResultAs } = fallback;
   const isShuffled = condition.kind === "ifThisEffectDigivolved" && isSecurityShuffle(found?.actions.at(-1));
   const action = found?.actions.at(isShuffled ? -2 : -1);
+  if (
+    bindResultAs &&
+    found?.actions.some((earlier) => "bindResultAs" in earlier && earlier.bindResultAs === bindResultAs)
+  ) {
+    return found;
+  }
   const paidOutcome = isShuffled ? undefined : bindPaidOutcome({ outcome: fallback, action });
   if (found && paidOutcome) {
     return { ...found, actions: [...found.actions.slice(0, -1), paidOutcome] };
@@ -745,8 +777,11 @@ function readChain({ chain, isOneSentence, ...params }: ChainParams): BodyAction
     if (found && context === params.context && found.actions.every(({ kind }) => subjectlessKinds.has(kind))) {
       continue;
     }
-    const subject =
-      found && (getChosenSubject(found.actions) ?? (isOneSentence ? undefined : getHeldSelf(found.actions)));
+    const placed = borrowedFromPlaced.test(next) ? found?.actions.at(-1) : undefined;
+    const isPlacedOnSelf = placed?.kind === "PlaceUnder" && placed.underFilter?.isSelfRef === true;
+    const subject = isPlacedOnSelf
+      ? selfTarget
+      : found && (getChosenSubject(found.actions) ?? (isOneSentence ? undefined : getHeldSelf(found.actions)));
     const hasUnclearSubject = !subject && found?.actions.some((action) => "target" in action);
     context = { ...params.context, subject, hasUnclearSubject };
   }
@@ -877,7 +912,8 @@ function followWatcher(watcher: Action): (action: Action) => Action {
 type ConditionParams = { condition: Condition | undefined; actions: Action[]; isLasting?: boolean };
 
 function applyCondition({ condition, actions, isLasting }: ConditionParams): Action[] {
-  return actions.length === 1 || isLasting
+  const isBorrowed = actions[0]?.kind === "ActivateForeignEffect";
+  return (actions.length === 1 && !isBorrowed) || isLasting
     ? actions.map((action) => ({ ...action, condition }) as Action)
     : [{ kind: "ConditionalBranch", condition, ifTrue: actions } as Action];
 }
@@ -925,6 +961,9 @@ function applyLead({ part, lead, actions, isLasting }: LeadParams): Action[] | u
     !paid.condition &&
     !blockPaidKinds.has(paid.kind) &&
     !isLeftToOpponent(paid);
+  if (!isSingle && actions.some((action) => !action.cost && JSON.stringify(action).includes('"usePaidCount"'))) {
+    return undefined;
+  }
   return [
     {
       ...(isSingle ? paid : { kind: "CostGatedBlock" }),

@@ -69,6 +69,12 @@ function changeLast({ action, change }: ActionParams): Action | undefined {
   if (change.attribute === "dp" && change.scaling && placed?.op === "lte" && placed.value !== undefined) {
     return { ...action, sourceDpCeilingScaling: { ...countInZone(change.scaling), amount: change.amount } } as Action;
   }
+  if (action.kind === "PlaceUnder") {
+    const isRaised = change.attribute === "level" && action.targetIsPermanent && !action.scaling;
+    return isRaised && change.scaling && action.target.filter.levelComparison?.op === "lte"
+      ? { ...action, scaling: { ...change.scaling, levelCeilingAdd: change.amount } }
+      : undefined;
+  }
   if (!limitedKinds.has(action.kind)) {
     return undefined;
   }

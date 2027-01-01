@@ -34,7 +34,7 @@ export function applyScaling({
   isTrailing,
   isOptional = false,
 }: Params): Action[] | undefined {
-  const isUnclear = isTrailing && new Set(actions.map(getPrintedTarget)).size > 1;
+  const isUnclear = isTrailing && !isSharedPower(actions) && new Set(actions.map(getPrintedTarget)).size > 1;
   if (isUnclear || actions.some((action) => action.scaling || action.condition || action.cost)) {
     return undefined;
   }
@@ -55,8 +55,42 @@ export function applyScaling({
       ? [{ kind: "RepeatPerCount", countSource: "youHave", countScaling: scaling, action }]
       : undefined;
   }
+  if (!isTrailing && choice?.kind === "PlaceUnder" && others.length === 0) {
+    return scalePlacement({ action: choice, scaling });
+  }
+  if (choice?.kind === "Delete" && choice.target.filter.superlative) {
+    return others.length === 0 && !scaling.usePaidCount && isScalable(choice)
+      ? [{ kind: "RepeatPerCount", countSource: "youHave", countScaling: scaling, action: choice }]
+      : undefined;
+  }
+  if (choice?.kind === "Recover" && choice.untilSecurityCount === undefined && others.length === 0) {
+    const { amount } = choice;
+    return [{ kind: "SecurityManipulation", op: "addTop", controller: "mine", source: "deck", amount, scaling }];
+  }
   return actions.every(isScalable)
     ? actions.map((action) => ({ ...(isTrailing ? action : shareAcrossDigimon(action)), scaling }) as Action)
+    : undefined;
+}
+
+function isSharedPower([first, second, ...others]: readonly Action[]): boolean {
+  return (
+    first?.kind === "ModifyDP" &&
+    second?.kind === "ModifySecurityDP" &&
+    others.length === 0 &&
+    first.target.count === "all" &&
+    first.target.filter.controller === second.controller &&
+    first.amount === second.amount
+  );
+}
+
+type PlacementParams = { action: Extract<Action, { kind: "PlaceUnder" }>; scaling: Scaling };
+
+function scalePlacement({ action, scaling }: PlacementParams): Action[] | undefined {
+  const { target, optional, targetIsPermanent, fromDeckTop } = action;
+  const isPlain =
+    optional && target.count === 1 && !target.upTo && !target.isSelf && !targetIsPermanent && !fromDeckTop;
+  return isPlain && !scaling.usePaidCount
+    ? [{ ...action, target: { ...target, count: 0, upTo: true, countModifier: { amount: 1, scaling } } }]
     : undefined;
 }
 

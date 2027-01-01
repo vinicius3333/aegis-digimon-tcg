@@ -38,9 +38,12 @@ const forms: readonly PrintedForm<Action>[] = [
     },
   ],
   [
-    new RegExp(`^${mover} (?<choice>may )?${attack}(?<ready> without suspending(?: it)?)?$`),
-    ({ target: printed, one, choice, attack: declared, ready }, subject) =>
+    new RegExp(
+      `^${mover} (?<choice>may )?${attack}(?<ready> without suspending(?: it)?)?(?<standing> even if unsuspended)?$`,
+    ),
+    ({ target: printed, one, choice, attack: declared, ready, standing }, subject) =>
       readAttack({
+        isOnStanding: standing !== undefined,
         attacker: one ? getTriggerSubject(subject) : readPrintedTarget({ clause: printed, subject }),
         declared,
         isReady: ready !== undefined,
@@ -69,13 +72,22 @@ type AttackParams = {
   declared: FoldedClause | undefined;
   isReady: boolean;
   isChosen?: boolean;
+  isOnStanding?: boolean;
 };
 
-function readAttack({ attacker, declared, isReady, isChosen }: AttackParams): Action | undefined {
+function readAttack({ attacker, declared, isReady, isChosen, isOnStanding }: AttackParams): Action | undefined {
   const scope = readAttackScope(declared);
   const isOwn = attacker?.count === 1 && !/^(?:opponent|any)$/.test(attacker.filter.controller ?? "");
-  return attacker && isOwn && scope
-    ? { kind: "Attack", target: attacker, withoutSuspending: isReady, ...scope, ...(isChosen && { optional: true }) }
+  const isUnclear = isOnStanding && scope?.attackTargetScope !== "digimon";
+  return attacker && isOwn && scope && !isUnclear
+    ? {
+        kind: "Attack",
+        target: attacker,
+        withoutSuspending: isReady,
+        ...scope,
+        ...(isOnStanding && { canAttackUnsuspended: true }),
+        ...(isChosen && { optional: true }),
+      }
     : undefined;
 }
 

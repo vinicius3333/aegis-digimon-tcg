@@ -20,7 +20,7 @@ const loose = String.raw`(?:any )?(?<cards># (?:(?:of your )?\{cards\}|cards?))`
 const several = String.raw`(?:any |(?<upTo>up to ))?(?<cards># (?:(?:of your )?\{cards\}|cards?))(?<numbers> (?:and|with) different card numbers)?`;
 const source = String.raw`from (?<source>hand or trash|trash or hand|hand|trash|under your \{cards\} or (?:your )?trash|trash or (?:from )?under your \{cards\})`;
 const inSecurity =
-  /^(?:face (?<face>up|down) )?(?:(?:at |on )?(?:the )?(?<end>top or bottom|top|bottom) of (?<owner>your|its owner's|their|your opponent's) security stack|as (?<holder>your|the|their) (?:face-(?<front>up) )?(?<place>top or bottom|top|bottom) security card)(?: face (?<after>up|down))?$/;
+  /^(?:face (?<face>up|down) )?(?:(?:at |on )?(?:the )?(?<end>top or bottom|top|bottom) of (?<owner>your|its owner's|their|your opponent's) security stack|as (?<holder>your|the|their) (?:face-(?<front>up) )?(?<place>top or bottom|top|bottom) security cards?)(?: face (?<after>up|down))?$/;
 const securityPositions: Readonly<Record<string, "choice" | "top">> = { "top or bottom": "choice", top: "top" };
 const atStackBottom =
   /^(?:as (?:its|this digimon's) bottom digivolution card|(?:at|on) the bottom of (?:its|this digimon's) digivolution cards)$/;
@@ -120,8 +120,10 @@ const looseForms: readonly PrintedForm<Cost>[] = [
     },
   ],
   [
-    new RegExp(`^(?:${loose}|(?<all>all cards)) (?:from|in) this digimon's digivolution cards (?<destination>.+)$`),
-    ({ cards, all, destination }, subject) => {
+    new RegExp(
+      `^(?:(?<upTo>up to )?${loose}|(?<all>all cards)) (?:from|in) this digimon's digivolution cards (?<destination>.+)$`,
+    ),
+    ({ cards, upTo, all, destination }, subject) => {
       const count = all ? "all" : getPrintedCount(cards);
       const target: Target | undefined =
         count === undefined
@@ -129,6 +131,7 @@ const looseForms: readonly PrintedForm<Cost>[] = [
           : {
               filter: { ...cards?.filters[0], controller: "mine", hostFilter: { isSelfRef: true } },
               count,
+              ...(upTo && { upTo: true, minimum: 1 }),
               from: ["digivolutionCards"],
             };
       const cost = target && placeUnder({ target, destination, subject });

@@ -9,6 +9,8 @@ const places: Readonly<Record<string, Filter>> = {
   "your recycle bin": { zone: "trash", controller: "mine" },
   "your opponent's trash": { zone: "trash", controller: "opponent" },
   "their trash": { zone: "trash", controller: "opponent" },
+  "hand or trash": { controller: "mine" },
+  "trash or hand": { controller: "mine" },
   hand: { zone: "hand", controller: "mine" },
   "this digimon's digivolution cards": {
     zone: "digivolutionCards",
@@ -27,9 +29,16 @@ export const looseReturnForms: readonly PrintedForm<Action>[] = [
       const place = source ? places[source.text] : getTamerPlace(holder?.filters[0]);
       const target = place && readLooseCards({ clause: cards, place });
       const deckEnd = end?.text === "top" ? "deckTop" : "deckBottom";
-      const isPossible = !hand || (place?.controller === "mine" && place.zone !== "hand");
+      const isEither = source?.text.includes(" or ") ?? false;
+      const isPossible = !hand || (place?.controller === "mine" && place.zone !== "hand" && !isEither);
       return target && isPossible
-        ? { kind: "Return", target, to: hand ? "hand" : deckEnd, ...(order && { order: "any" }) }
+        ? {
+            kind: "Return",
+            target,
+            ...(isEither && { from: ["hand", "trash"] }),
+            to: hand ? "hand" : deckEnd,
+            ...(order && { order: "any" }),
+          }
         : undefined;
     },
   ],

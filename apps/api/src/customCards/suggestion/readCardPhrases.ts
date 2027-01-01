@@ -55,14 +55,15 @@ export function readCardPhrases({ template, values }: ClauseTemplate): CardPhras
     counted = start;
     const reader = { text: template, position: start, values, nextSlot: firstSlot };
     const filter = readPhrase(reader);
-    if (filter !== undefined && !isNameOnlyFilter(filter)) {
+    const card = filter && !isNameOnlyFilter(filter) ? getCardPredicates(filter) : undefined;
+    if (card && Object.keys(card.others).length === 0) {
       end = reader.position;
       phrases.push({
         start,
         end,
         firstSlot,
         slotCount: countSlots(template.slice(start, end)),
-        predicates: getCardPredicates(filter).predicates,
+        predicates: card.predicates,
       });
     }
   }
@@ -275,10 +276,10 @@ function readTrailingPredicates({ reader, filter }: PredicateParams): Filter[] |
     const alternatives = [found];
     for (;;) {
       const beforeOr = { ...reader };
-      const alternative =
-        take(reader, / ?or ?(?:(?:with(?!out)|has|have) ?)?/) === undefined
-          ? undefined
-          : readTrailingPredicate({ reader, filter });
+      const isLinked = take(reader, / ?or ?(?:(?:with(?!out)|has|have) ?)?/) !== undefined;
+      const isStated = take(reader, /(?=that(?:'s| is| are) )/) !== undefined;
+      const stated = isLinked ? readTrailingPredicate({ reader, filter }) : undefined;
+      const alternative = stated && isStated ? readJoinedLook({ reader, filter: stated }) : stated;
       if (alternative === undefined) {
         Object.assign(reader, beforeOr);
         break;
@@ -323,7 +324,7 @@ function readTrailingPredicate({ reader, filter }: PredicateParams): Filter | un
   }
   const before = { ...reader };
   const tokens = takeNames(reader, new RegExp(`(?:the ?)?(${names})(?=in |,other than)`));
-  const asideTokens = tokens && takeNames(reader, new RegExp(`,other than ?(${names}),`));
+  const asideTokens = tokens && takeNames(reader, new RegExp(`,other than ?(${names})(?:trait)?,`));
   const place =
     tokens &&
     take(
@@ -422,6 +423,17 @@ function readTrailingPredicate({ reader, filter }: PredicateParams): Filter | un
     return { hasDigiXrosRequirements: true };
   }
   return take(reader, /(?:an )?inherited effects?/) === undefined ? undefined : { hasInheritedEffects: true };
+}
+
+function readJoinedLook({ reader, filter }: PredicateParams): Filter {
+  const before = { ...reader };
+  const joined =
+    take(reader, / and (?:has|have) /) === undefined ? undefined : readTrailingPredicate({ reader, filter: {} });
+  if (joined === undefined || Object.keys(joined).some((key) => key in filter)) {
+    Object.assign(reader, before);
+    return filter;
+  }
+  return { ...filter, ...joined };
 }
 
 function readPrintedText(printed = ""): Filter {

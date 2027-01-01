@@ -23,7 +23,7 @@ const revealed = new RegExp(
 const looked = /^look at the top (?:(?<count>#) cards|card) of your deck$/;
 const joint = /^(?<first>.+?)(?:,and | and )(?<second>(?:you may )?(?:add|play|place|trash) .+)$/;
 const digivolved =
-  /^(?:(?<target>this digimon|# of your \{cards\}) may digivolve|you (?:may|can) digivolve (?<chosen>this digimon|this card|# of your \{cards\})) into (?:an? |# )?(?<into>\{cards\}) among them without paying the cost$/;
+  /^(?:(?<target>this digimon|# of your \{cards\}) may digivolve|you (?:may|can) digivolve (?<chosen>this digimon|this card|# of your \{cards\})) into (?:an? |# )?(?<into>\{cards\}) among them without paying the cost$|^you (?:may|can) digivolve # (?<onto>\{cards\}) among them onto the attacking (?<attacker>\{cards\}) without paying the cost$/;
 const single = new RegExp(
   `^(?:if (?:that card is|it's) an? (?<cards>\\{cards\\}),|if (?:that card|it) has the (?<traits>${printedPatterns.names}) trait,)?(?:(?<choice>you may )?(?<verb>play) it without paying the cost|add it to hand)(?: if it's an? (?<condition>\\{cards\\}))?$`,
 );
@@ -132,10 +132,13 @@ function readSingle(steps: FoldedClause): Steps | undefined {
 function readDigivolveOption(clause: FoldedClause): RevealAddAction["digivolveOption"] {
   const printed = matchFoldedClause({ clause, pattern: digivolved });
   const chosen = printed?.target ?? printed?.chosen;
-  const target = readPrintedTarget({
-    clause: chosen && { ...chosen, text: chosen.text.replace("this card", "this digimon") },
-  });
-  const [into] = printed?.into?.filters ?? [];
+  const isOntoAttacker = JSON.stringify(printed?.attacker?.filters) === '[{"kind":["Digimon"]}]';
+  const target = isOntoAttacker
+    ? { filter: { isTriggerSource: true }, count: 1 }
+    : readPrintedTarget({
+        clause: chosen && { ...chosen, text: chosen.text.replace("this card", "this digimon") },
+      });
+  const [into] = (printed?.into ?? printed?.onto)?.filters ?? [];
   const isDigimon = into?.kind?.join() === "Digimon" || (into && !into.kind);
   return target?.count === 1 && isDigimon ? { into, target, payCost: false, optional: true } : undefined;
 }
