@@ -115,7 +115,6 @@ export const customCardsFr: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.copyNotAllowed": "Ce set ne peut pas être copié pour le moment.",
   "customCards.error.cardNumberTaken":
     "Une autre carte utilise ce numéro, ou une carte supprimée l’a utilisé. Choisissez un autre numéro.",
-  "customCards.error.cardNumberLocked": "Une carte publiée garde son numéro.",
   "customCards.error.invalidKeyword": "Ce mot-clé n’est pas valide. Vérifiez son nom et ses effets.",
   "customCards.error.keywordNotFound": "Ce mot-clé n’est pas dans le set.",
   "customCards.mode.printedOnlyCount": "Imprimé seulement : {count}",

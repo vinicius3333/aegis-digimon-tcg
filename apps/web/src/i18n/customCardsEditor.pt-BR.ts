@@ -88,7 +88,7 @@ export const customCardsEditorPtBR: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.details.number": "Número da carta",
   "customCards.editor.details.numberHint": "A carta mostra {card}. Uma carta publicada mantém o número.",
   "customCards.editor.details.numberReused":
-    "Este número era de uma carta excluída. Os decks que ainda o listam vão usar esta carta.",
+    "Este número era de outra carta. Os decks que ainda o listam vão usar esta carta.",
   "customCards.editor.details.rarity": "Raridade",
   "customCards.editor.details.noRarity": "Sem raridade",
   "customCards.editor.details.stats": "Custos e atributos",

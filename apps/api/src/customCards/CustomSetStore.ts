@@ -269,7 +269,7 @@ export class CustomSetStore {
             card.updatedAt,
           ],
         );
-        if (retiredCardNumbers.includes(cardNumber)) {
+        if (previousCardNumber === cardNumber && retiredCardNumbers.includes(cardNumber)) {
           await database.query("UPDATE custom_sets SET retired_card_numbers=$2 WHERE id=$1", [
             setId,
             JSON.stringify(retiredCardNumbers.filter((retired) => retired !== cardNumber)),

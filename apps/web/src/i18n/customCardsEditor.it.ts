@@ -90,7 +90,7 @@ export const customCardsEditorIt: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.number": "Numero della carta",
   "customCards.editor.details.numberHint": "La carta riporta {card}. Una carta pubblicata mantiene il suo numero.",
   "customCards.editor.details.numberReused":
-    "Questo numero era di una carta eliminata. I mazzi che lo contengono ancora useranno questa carta.",
+    "Questo numero era di un'altra carta. I mazzi che lo contengono ancora useranno questa carta.",
   "customCards.editor.details.rarity": "Rarità",
   "customCards.editor.details.noRarity": "Nessuna rarità",
   "customCards.editor.details.stats": "Costi e statistiche",

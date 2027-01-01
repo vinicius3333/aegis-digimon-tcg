@@ -84,7 +84,7 @@ export const customCardsEditorEn = {
   "customCards.editor.details.number": "Card number",
   "customCards.editor.details.numberHint": "The card prints {card}. A published card keeps its number.",
   "customCards.editor.details.numberReused":
-    "This number belonged to a deleted card. Decks that still list it will use this card.",
+    "This number belonged to another card. Decks that still list it will use this card.",
   "customCards.editor.details.rarity": "Rarity",
   "customCards.editor.details.noRarity": "No rarity",
   "customCards.editor.details.stats": "Costs and stats",
