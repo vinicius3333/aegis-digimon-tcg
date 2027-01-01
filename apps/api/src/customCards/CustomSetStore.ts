@@ -168,16 +168,16 @@ export class CustomSetStore {
         retiredCardNumbers: set.retiredCardNumbers,
       });
     }
-    const reviewedCards = reviewCustomCardBatch(cards);
     return runCustomCardsTransaction({
       accounts: this.accounts,
       accountId,
       work: async (database) => {
-        const { retiredCardNumbers } = await requireOwnCustomSet({ database, accountId, setId });
+        const { retiredCardNumbers, keywords } = await requireOwnCustomSet({ database, accountId, setId });
         const { rows } = await database.query<{ card_number: number; facts: CustomCardFacts }>(
           "SELECT card_number, facts FROM custom_set_cards WHERE set_id=$1",
           [setId],
         );
+        const reviewedCards = await reviewCustomCardBatch({ cards, set: { keywords, cards: rows } });
         const cardNumbers = rows.map((row) => row.card_number);
         const freeNumbers = listFreeCustomCardNumbers({ cardNumbers, retiredCardNumbers });
         if (reviewedCards.length > freeNumbers.length) {
@@ -185,14 +185,22 @@ export class CustomSetStore {
         }
         requireUniqueTokenNames([...rows, ...reviewedCards].map(({ facts }) => facts));
         const updatedAt = Date.now();
-        for (const [index, { facts, script }] of reviewedCards.entries()) {
+        for (const [index, { facts, script, scriptProblems }] of reviewedCards.entries()) {
           await database.query(
             `INSERT INTO custom_set_cards (set_id, card_number, facts, art_mode, script, script_problems, updated_at)
-             VALUES ($1,$2,$3,$4,$5,'[]',$6)`,
-            [setId, freeNumbers[index], JSON.stringify(facts), CustomCardArtMode.NONE.value, script, updatedAt],
+             VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+            [
+              setId,
+              freeNumbers[index],
+              JSON.stringify(facts),
+              CustomCardArtMode.NONE.value,
+              script,
+              JSON.stringify(scriptProblems),
+              updatedAt,
+            ],
           );
         }
-        if (reviewedCards.some(({ facts, script }) => facts.isToken || script !== null)) {
+        if (reviewedCards.some(({ facts }) => facts.isToken)) {
           await this.refreshScripts({ database, accountId, setId });
         }
         await markCustomSetUpdated({ database, setId });
