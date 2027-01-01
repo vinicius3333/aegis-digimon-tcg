@@ -2,15 +2,19 @@ import { useMemo, useState } from "react";
 import { allCards } from "@aegis/shared/cards/registry";
 import type { CardDefinition } from "@aegis/shared/cards/types";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
+import { readPrintedTiming } from "@aegis/shared/customCards/readPrintedTiming";
 import { getOfficialCustomScript } from "@aegis/shared/customCards/script/getOfficialCustomScript";
 import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
 import { CustomCardFace } from "@/customCards/components/CustomCardFace";
 import { SheetDialog } from "@/customCards/components/SheetDialog";
 import type { CopiedFacts } from "@/customCards/editor/draft/ScriptDraft";
+import { fitEffectToSection } from "@/customCards/editor/effects/fitEffectToSection";
 import { getTextSectionKey } from "@/customCards/editor/effects/getTextSectionKey";
 import { getEffectSection } from "@/customCards/editor/effects/getEffectSection";
+import { groupEffectsBySentence } from "@/customCards/editor/effects/groupEffectsBySentence";
 import { SentenceEffects } from "@/customCards/editor/effects/SentenceEffects";
+import { splitPrintedLines } from "@/customCards/editor/effects/splitPrintedLines";
 import { useReadbackMessages } from "@/customCards/editor/effects/useReadbackMessages";
 import { SearchField } from "@/customCards/lab/shared/SearchField";
 import { Icons } from "@/design/icons";
@@ -21,6 +25,7 @@ import "@/customCards/editor/effects/effects.css";
 
 type Props = {
   hasScript: boolean;
+  target?: { section: CustomTextSection; sentence: string };
   onCopy: (copy: { script: CompiledCard; texts?: CopiedFacts }) => void;
   onClose: () => void;
 };
@@ -43,12 +48,13 @@ function getPrintedTexts(card: CardDefinition): CopiedFacts {
 const SEARCH_MIN_LENGTH = 2;
 const RESULTS_MAX = 30;
 
-export function CopyOfficialDialog({ hasScript, onCopy, onClose }: Props) {
+export function CopyOfficialDialog({ hasScript, target, onCopy, onClose }: Props) {
   const { t } = useTranslation();
   const messages = useReadbackMessages();
   const [search, setSearch] = useState("");
   const [cardId, setCardId] = useState<string>();
   const [hasTexts, setHasTexts] = useState(false);
+  const [pickedIndexes, setPickedIndexes] = useState<readonly number[]>();
   const words = search.trim().toLowerCase();
   const results = useMemo(() => {
     const isNamed = ({ cardId: id, nameEn }: CardDefinition) => `${id} ${nameEn}`.toLowerCase().includes(words);
@@ -80,8 +86,60 @@ export function CopyOfficialDialog({ hasScript, onCopy, onClose }: Props) {
     return validation?.isValid ? validation.script : undefined;
   }, [cardId]);
 
+  const isDual = card?.isDualCard === true;
+  const fittingEffects = new Map(
+    target && script
+      ? script.effects.flatMap((effect, index) => {
+          const fitting = fitEffectToSection({ effect, isDual, ...target });
+          return fitting ? [[index, fitting] as const] : [];
+        })
+      : [],
+  );
+  const effectGroups =
+    card && script
+      ? groupEffectsBySentence({ card, effects: script.effects, effectIndexes: [...fittingEffects.keys()] })
+      : [];
+  const printedTriggers: readonly string[] = (target && readPrintedTiming(target.sentence)?.triggers) ?? [];
+  const picked =
+    pickedIndexes ??
+    effectGroups.flatMap(({ effectIndexes }) =>
+      effectGroups.length === 1 ||
+      effectIndexes.some((index) => printedTriggers.includes(fittingEffects.get(index)?.trigger ?? ""))
+        ? effectIndexes
+        : [],
+    );
+  const pickedEffects = [...fittingEffects].flatMap(([index, effect]) => (picked.includes(index) ? [effect] : []));
+  const canCopy = target ? pickedEffects.length > 0 : script !== undefined;
+
+  const replaceKey = hasScript ? "customCards.editor.copy.replace" : "customCards.editor.copy.use";
+  const actionKey = target ? "customCards.editor.clause.start" : replaceKey;
+
+  function getSectionEffects(section: CustomTextSection): number[] {
+    return (script?.effects ?? []).flatMap((effect, index) =>
+      getEffectSection({ effect, isDual, isSecurityInMainText: !printedTexts?.securityEffectText }) === section &&
+      (!target || fittingEffects.has(index))
+        ? [index]
+        : [],
+    );
+  }
+
+  function pickEffects({ effectIndexes, isPicked }: { effectIndexes: readonly number[]; isPicked: boolean }) {
+    const others = picked.filter((index) => !effectIndexes.includes(index));
+    setPickedIndexes(isPicked ? [...others, ...effectIndexes] : others);
+  }
+
+  function selectCard(selected: string | undefined) {
+    setHasTexts(false);
+    setPickedIndexes(undefined);
+    setCardId(selected);
+  }
+
   function copy() {
     if (!card || !script) {
+      return;
+    }
+    if (target) {
+      onCopy({ script: { coverage: "full", effects: pickedEffects, residual: [] } });
       return;
     }
     onCopy({ script, ...(hasTexts && { texts: getPrintedTexts(card) }) });
@@ -94,7 +152,7 @@ export function CopyOfficialDialog({ hasScript, onCopy, onClose }: Props) {
       onClose={onClose}
       footer={
         <>
-          {card && script ? (
+          {card && script && !target ? (
             <label className="cc-copy-texts">
               <input type="checkbox" checked={hasTexts} onChange={(event) => setHasTexts(event.target.checked)} />
               <span>{t("customCards.editor.copy.texts")}</span>
@@ -103,8 +161,8 @@ export function CopyOfficialDialog({ hasScript, onCopy, onClose }: Props) {
           <Button variant="ghost" onClick={onClose}>
             {t("customCards.action.cancel")}
           </Button>
-          <Button icon={Icons.Copy} disabled={!card || !script} onClick={copy}>
-            {t(hasScript ? "customCards.editor.copy.replace" : "customCards.editor.copy.use")}
+          <Button icon={Icons.Copy} disabled={!card || !canCopy} onClick={copy}>
+            {t(actionKey)}
           </Button>
         </>
       }
@@ -115,8 +173,7 @@ export function CopyOfficialDialog({ hasScript, onCopy, onClose }: Props) {
           value={search}
           onChange={(value) => {
             setSearch(value);
-            setHasTexts(false);
-            setCardId(undefined);
+            selectCard(undefined);
           }}
         />
         {results.length > 0 ? (
@@ -128,8 +185,7 @@ export function CopyOfficialDialog({ hasScript, onCopy, onClose }: Props) {
                   aria-pressed={result.cardId === cardId}
                   onClick={() => {
                     if (result.cardId !== cardId) {
-                      setHasTexts(false);
-                      setCardId(result.cardId);
+                      selectCard(result.cardId);
                     }
                   }}
                 >
@@ -145,7 +201,11 @@ export function CopyOfficialDialog({ hasScript, onCopy, onClose }: Props) {
           </p>
         )}
         {card ? (
-          <section className="cc-copy-selected" aria-label={card.nameEn}>
+          <section
+            className="cc-copy-selected"
+            data-picking={target !== undefined || undefined}
+            aria-label={card.nameEn}
+          >
             <figure className="cc-copy-preview">
               <span role="img" aria-label={`${card.nameEn} ${card.cardId}`}>
                 <CustomCardFace cardId={card.cardId} />
@@ -156,35 +216,61 @@ export function CopyOfficialDialog({ hasScript, onCopy, onClose }: Props) {
               </figcaption>
             </figure>
             <div className="cc-copy-details">
-              {Object.values(CustomTextSection).map(({ value, textKey }) =>
-                printedTexts?.[textKey] ? (
+              {effectGroups.length > 1 ? <p>{t("customCards.editor.copy.pick")}</p> : null}
+              {Object.values(CustomTextSection).map(({ value, textKey }) => {
+                const sectionIndexes = getSectionEffects(value);
+                return printedTexts?.[textKey] && (!target || sectionIndexes.length > 0) ? (
                   <div key={value}>
                     <h3>{t(getTextSectionKey(value))}</h3>
-                    <p>
-                      <EffectText text={printedTexts[textKey]} />
-                    </p>
-                    {script ? (
+                    {target
+                      ? null
+                      : splitPrintedLines(printedTexts[textKey]).map((line, index) => (
+                          <p key={index}>
+                            <EffectText text={line} />
+                          </p>
+                        ))}
+                    {script && !target ? (
                       <SentenceEffects
                         script={script}
                         section={value}
-                        effectIndexes={script.effects.flatMap((effect, index) =>
-                          getEffectSection({
-                            effect,
-                            isDual: card.isDualCard === true,
-                            isSecurityInMainText: !printedTexts.securityEffectText,
-                          }) === value
-                            ? [index]
-                            : [],
-                        )}
+                        effectIndexes={sectionIndexes}
                         showsCardDetails={value === CustomTextSection.EFFECT.value}
                         messages={messages}
                       />
                     ) : null}
+                    {script && target
+                      ? effectGroups
+                          .filter(({ effectIndexes: [first] }) => first !== undefined && sectionIndexes.includes(first))
+                          .map(({ sentence, effectIndexes }) => (
+                            <label key={effectIndexes[0]} className="cc-copy-effect">
+                              <input
+                                type="checkbox"
+                                checked={effectIndexes.every((index) => picked.includes(index))}
+                                onChange={(event) => pickEffects({ effectIndexes, isPicked: event.target.checked })}
+                              />
+                              {sentence ? (
+                                <EffectText text={sentence} />
+                              ) : (
+                                <SentenceEffects
+                                  script={script}
+                                  section={value}
+                                  effectIndexes={effectIndexes}
+                                  messages={messages}
+                                />
+                              )}
+                            </label>
+                          ))
+                      : null}
                   </div>
-                ) : null,
-              )}
+                ) : null;
+              })}
+              {script && target && fittingEffects.size === 0 ? (
+                <Alert tone="warning">{t("customCards.editor.copy.noFit")}</Alert>
+              ) : null}
               {script ? null : <Alert tone="warning">{t("customCards.editor.copy.unavailable")}</Alert>}
-              {script && hasScript ? <Alert tone="warning">{t("customCards.editor.copy.replaceNote")}</Alert> : null}
+              {script && hasScript && !target ? (
+                <Alert tone="warning">{t("customCards.editor.copy.replaceNote")}</Alert>
+              ) : null}
             </div>
           </section>
         ) : null}

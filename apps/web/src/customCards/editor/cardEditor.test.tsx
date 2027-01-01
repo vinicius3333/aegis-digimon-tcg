@@ -636,8 +636,7 @@ describe("card effects", () => {
     });
     await screen.findByLabelText("Card name");
     openStep(/Effects/);
-    fireEvent.click(await screen.findByRole("button", { name: /^Official wordings/ }));
-    fireEvent.click(await screen.findByRole("button", { name: /^Use this wording/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Use this text/ }));
     expect(await screen.findByText("Does Aegis do what your card says?", {}, { timeout: 4_000 })).toBeTruthy();
     expect(texts).toEqual(["[On Play] Draw 1.", "[On Play] ＜Draw 1＞."]);
   });
@@ -823,9 +822,8 @@ describe("card effects", () => {
     await screen.findByLabelText("Card name");
     type("Effect", sentence);
     openStep(/Effects/);
-    const draw = await screen.findByRole("button", { name: "Draw 1 card" });
-    expect(screen.queryByText("Not understood")).toBeNull();
-    expect(screen.queryByRole("button", { name: /^Use this wording/ })).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "Build the effect yourself" }));
+    const draw = screen.getByRole("button", { name: "Draw 1 card" });
     fireEvent.click(draw);
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByRole("article", { name: "Effect 1" }).textContent).toMatch(
@@ -891,9 +889,9 @@ describe("card effects", () => {
     await screen.findByLabelText("Card name");
     type("Effect", text);
     openStep(/Effects/);
-    const use = await screen.findByRole("button", { name: `Use this wording: ${intended}` });
+    const use = await screen.findByRole("button", { name: `Use this text: ${intended}` });
     expect(screen.queryByRole("button", { name: "Add an action" })).toBeNull();
-    clickButton("Build the effect another way");
+    clickButton("Build the effect yourself");
     expect(screen.getByRole("button", { name: "Add an action" })).toBeTruthy();
     fireEvent.click(use);
     await waitFor(() => expect(seen.at(-1)).toBe(intended), { timeout: 4000 });
@@ -1074,7 +1072,7 @@ describe("card effects", () => {
     const dialog = within(screen.getByRole("dialog"));
     fireEvent.change(dialog.getByRole("textbox"), { target: { value: "Everyone sings." } });
     fireEvent.click(dialog.getByRole("button", { name: "Add sentence" }));
-    await screen.findByText("Not understood", {}, { timeout: 4_000 });
+    await screen.findByText("Aegis does not understand this sentence", {}, { timeout: 4_000 });
     selectEffectOption("Edit the text");
     expect(screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Effect" }).value).toBe(
       "Everyone sings.\n[On Play] Draw 1.",
@@ -1296,12 +1294,12 @@ describe("card effects", () => {
       "1 sentence still needs an effect",
     );
     clickButton("Everyone sings.");
-    expect(document.activeElement?.textContent).toMatch(/Not understood/);
+    expect(document.activeElement?.textContent).toMatch(/Aegis does not understand this sentence/);
     clickButton("Remove this sentence");
     expect(document.activeElement?.textContent).toMatch(/Sentence removed from the card text/);
     await waitFor(() => expect(getConfirmButton().disabled).toBe(false), { timeout: 4_000 });
     clickButton("Undo this change");
-    expect(await screen.findByText("Not understood", {}, { timeout: 4_000 })).toBeTruthy();
+    expect(await screen.findByText("Aegis does not understand this sentence", {}, { timeout: 4_000 })).toBeTruthy();
     clickButton("Remove this sentence");
     await waitFor(() => expect(getConfirmButton().disabled).toBe(false), { timeout: 4_000 });
     clickButton("Confirm effects");

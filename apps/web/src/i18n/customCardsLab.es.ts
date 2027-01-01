@@ -221,7 +221,7 @@ export const customCardsLabEs: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.blocker.noCards": "Añade al menos una carta",
   "cardLab.blocker.faceMissing": "Falta la imagen de la carta. Abre la carta y guárdala.",
   "cardLab.blocker.artMissing": "Falta el arte. Añade una imagen o elige sin imagen.",
-  "cardLab.blocker.scriptInvalid": "El script tiene problemas",
+  "cardLab.blocker.scriptInvalid": "El efecto tiene un error. Abre la carta y corrígelo.",
   "cardLab.blocker.deckInvalid": "Este deck no cumple las reglas de deck",
   "cardLab.blocker.setBlocked": "El equipo bloqueó este set",
   "cardLab.publish.steps": "Pasos para publicar",

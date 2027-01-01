@@ -23,6 +23,7 @@ import { SentenceDialog, type SentenceTarget } from "@/customCards/editor/effect
 import { addOfficialEffect } from "@/customCards/editor/effects/addOfficialEffect";
 import { canWriteAsJson } from "@/customCards/editor/effects/canWriteAsJson";
 import { ConfirmScriptButton, type ScriptConfirmation } from "@/customCards/editor/effects/ConfirmScriptButton";
+import { LazyCopyOfficialDialog } from "@/customCards/editor/effects/LazyCopyOfficialDialog";
 import { getSentenceRows, type SentenceRow } from "@/customCards/editor/effects/getSentenceRows";
 import { getShownScript } from "@/customCards/editor/effects/getShownScript";
 import { getTextSectionKey } from "@/customCards/editor/effects/getTextSectionKey";
@@ -48,7 +49,6 @@ import { EffectText } from "@/game/EffectText";
 import { useMediaQuery } from "@/design/useMediaQuery";
 import type { TranslationKey } from "@/i18n/translationTypes";
 import { useTranslation } from "@/i18n/useTranslation";
-import { createLazyComponent } from "@/net/createLazyComponent";
 import "@/customCards/editor/effects/effects.css";
 
 type CustomTextKey = (typeof CustomTextSection)[keyof typeof CustomTextSection]["textKey"];
@@ -110,11 +110,6 @@ type PrintedSentenceParams = { row?: SentenceRow; textKey: CustomTextKey; after:
 type StartFromParams = { section: CustomTextSection; sentence: string; officialScript: string };
 
 const EMPTY_SCRIPT: CompiledCard = { coverage: "full", effects: [], residual: [] };
-
-const CopyOfficialDialog = createLazyComponent({
-  load: () => import("@/customCards/editor/effects/CopyOfficialDialog"),
-  pick: (module) => module.CopyOfficialDialog,
-});
 
 export function EffectsStep({
   facts,
@@ -538,7 +533,7 @@ export function EffectsStep({
       sentences={sentences}
       suggestionStatus={suggestionStatus}
     >
-      {confirmation && isWide ? <ConfirmScriptButton {...confirmation} /> : null}
+      {confirmation && !confirmation.blocker && isWide ? <ConfirmScriptButton {...confirmation} /> : null}
       {script.isKeptManual ? (
         <Button variant="secondary" size="sm" onClick={makeAutomatic}>
           {t("customCards.editor.manual.undo")}
@@ -736,7 +731,7 @@ export function EffectsStep({
       {showsReviewLast ? banner : null}
       {isCopying ? (
         <Suspense fallback={null}>
-          <CopyOfficialDialog
+          <LazyCopyOfficialDialog
             hasScript={script.text !== ""}
             onClose={() => setIsCopying(false)}
             onCopy={copyOfficial}

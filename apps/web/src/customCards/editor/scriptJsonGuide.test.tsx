@@ -33,7 +33,7 @@ async function openEffects({ text, suggest = () => suggestNothing(text) }: OpenC
   await screen.findByLabelText("Card name");
   const steps = within(screen.getByRole("navigation", { name: "Card steps" }));
   fireEvent.click(steps.getByRole("button", { name: /Effects/ }));
-  await screen.findAllByText(/^(Understood|Not understood|No effect yet)$/);
+  await screen.findAllByText(/^(Understood|Aegis does not understand this sentence|No effect yet)$/);
   return editor;
 }
 

@@ -8,7 +8,7 @@ import { useMemo, useRef, useState } from "react";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { addCustomScriptAction } from "@aegis/shared/customCards/script/addCustomScriptAction";
 import { customScriptLimits } from "@aegis/shared/customCards/script/customScriptLimits";
-import type { CustomScriptPath } from "@aegis/shared/customCards/script/CustomScriptProblem";
+import type { CustomScriptPath, CustomScriptProblem } from "@aegis/shared/customCards/script/CustomScriptProblem";
 import type { ReadbackValueSegment } from "@aegis/shared/customCards/script/CustomScriptReadback";
 import type { CustomScriptRules } from "@aegis/shared/customCards/script/CustomScriptRules";
 import type { CustomScriptValidation } from "@aegis/shared/customCards/script/CustomScriptValidation";
@@ -24,6 +24,7 @@ import { SheetDialog } from "@/customCards/components/SheetDialog";
 import { ChoiceList } from "@/customCards/editor/effects/ChoiceList";
 import { createSectionEffect } from "@/customCards/editor/effects/createSectionEffect";
 import { EffectBlock, type EffectEditing } from "@/customCards/editor/effects/EffectBlock";
+import { getScriptProblemMessage } from "@/customCards/editor/effects/getScriptProblemMessage";
 import { getPrintedTrigger } from "@/customCards/editor/effects/getPrintedTrigger";
 import { listActionChoices } from "@/customCards/editor/effects/listActionChoices";
 import { listTriggerChoices } from "@/customCards/editor/effects/listTriggerChoices";
@@ -83,7 +84,7 @@ export function SentenceEffects({
   const { t } = useTranslation();
   const rootRef = useRef<HTMLDivElement>(null);
   const [dialog, setDialog] = useState<OpenDialog>();
-  const [isRefused, setIsRefused] = useState(false);
+  const [refusal, setRefusal] = useState<CustomScriptProblem>();
   const readback = useMemo(() => readCustomScript(script), [script]);
   const triggerChoices = useMemo(() => listTriggerChoices({ messages, rules }), [messages, rules]);
   const effects = effectIndexes.flatMap((index) => {
@@ -133,7 +134,7 @@ export function SentenceEffects({
   function apply(change: CustomScriptValidation, removedIndex?: number) {
     const validation = change.isValid && rules ? validateCustomScript(change.script, rules) : change;
     setDialog(undefined);
-    setIsRefused(!validation.isValid);
+    setRefusal(validation.isValid ? undefined : validation.problems[0]);
     if (validation.isValid) {
       const addedEffect = validation.script.effects.length > script.effects.length;
       onEdited?.(validation.script, removedIndex);
@@ -257,7 +258,11 @@ export function SentenceEffects({
           <ReadbackSentence segments={segments} messages={messages} onEditValue={onEditValue} />
         </p>
       ))}
-      {isRefused ? <Alert tone="danger">{t("customCards.editor.effect.refused")}</Alert> : null}
+      {refusal ? (
+        <Alert tone="danger" title={t("customCards.editor.effect.refused")}>
+          {getScriptProblemMessage({ problem: refusal, t })}
+        </Alert>
+      ) : null}
       {isPrintedOnly ? <p className="cc-section-empty">{t("customCards.editor.printedOnly.meaning")}</p> : null}
       {onEdited && isPrintedOnly ? (
         <div className="cc-effect-tools">
