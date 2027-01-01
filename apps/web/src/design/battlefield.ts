@@ -279,19 +279,19 @@ function knownId(id: string | null): boolean {
   return BATTLEFIELDS.some((b) => b.id === id);
 }
 
-function readId(): string {
+function readId(): string | undefined {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return knownId(raw) ? (raw as string) : DEFAULT_ID;
+    return raw !== null && knownId(raw) ? raw : undefined;
   } catch {
-    return DEFAULT_ID;
+    return undefined;
   }
 }
 
 let currentId = readId();
 
 export function getBattlefieldId(): string {
-  return currentId;
+  return currentId ?? DEFAULT_ID;
 }
 
 export function setBattlefieldId(id: string): void {
@@ -367,8 +367,12 @@ export function battlefieldStyle(id: string, portrait = false, matchKey?: string
 }
 
 /** The selected battlefield id, re-rendering when the choice changes. */
-export function useBattlefieldId(): string {
-  return useSyncExternalStore(subscribeBattlefield, getBattlefieldId, () => DEFAULT_ID);
+export function useBattlefieldId(fallbackId = DEFAULT_ID): string {
+  return useSyncExternalStore(
+    subscribeBattlefield,
+    () => currentId ?? fallbackId,
+    () => fallbackId,
+  );
 }
 
 /** The uploaded image, re-rendering when it is added or removed. */

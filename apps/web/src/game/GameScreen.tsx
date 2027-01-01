@@ -46,6 +46,7 @@ import { boardActions } from "./screen/boardActions";
 import { matchIntents } from "./screen/matchIntents";
 import { PendingMatchBoard } from "./screen/layout/PendingMatchBoard";
 import type { CareerMatch } from "@/career/CareerMatch";
+import { getCareerBoardId } from "@/game/career/getCareerBoardId";
 import { careerMatchSummaryStore } from "@/career/result/careerMatchSummaryStore";
 import { CareerGoalResult } from "@/game/career/CareerGoalResult";
 import { CareerMatchIntro } from "@/game/career/CareerMatchIntro";
@@ -231,6 +232,7 @@ export type SeriesDeckPickerParams = Pick<
 
 const SERIES_HOP_DELAY_MS = 1500;
 const CAREER_INTRO_SHOW_MS = 1650;
+const RIVAL_INTRO_SHOW_MS = 3000;
 const ANOMALY_INTRO_SHOW_MS = 3600;
 const PERK_DETAILS_CLOSE_SECONDS = 10;
 const NO_FIELD_COPY_LABELS: ReadonlyMap<string, string> = new Map();
@@ -307,7 +309,7 @@ export function GameScreen(props: GameScreenProps) {
     awaitingOpponent:
       startMode === "bot" && !botError && (status === "connecting" || status === "connected") && !seated,
     matchStarting,
-    showMs: careerMatch && CAREER_INTRO_SHOW_MS,
+    showMs: careerMatch && (careerMatch.foeId ? RIVAL_INTRO_SHOW_MS : CAREER_INTRO_SHOW_MS),
   });
   const viewerSeat = viewerSeatOf(state, sessionId);
   const perkMatch = seated ? readPerkMatch({ state, viewerSeat }) : undefined;
@@ -1140,7 +1142,12 @@ function GameScreenSession({
     }
   }
 
-  const arenaLook = useArenaBoardLook({ viewer: you, opponent: opp, matchKey: connectedRoom?.roomId });
+  const arenaLook = useArenaBoardLook({
+    viewer: you,
+    opponent: opp,
+    matchKey: connectedRoom?.roomId,
+    defaultBattlefieldId: getCareerBoardId({ foeId: careerMatch?.foeId }),
+  });
   const boardStyle = useBoardStyle();
 
   // A play written into a dropping socket can be lost without the server ever refusing it, so a

@@ -805,21 +805,22 @@ export function BoardStage({
               ) : undefined
             }
             careerGoal={
-              readouts.perks?.rival ??
-              (readouts.careerGoal && isCareerGoalReady ? (
+              readouts.careerGoal && isCareerGoalReady ? (
                 <CareerGoalChip
                   {...readouts.careerGoal}
                   turnCount={readouts.displayedTurnCount}
                   securityCount={viewerSecurityCount}
                 />
-              ) : undefined)
+              ) : (
+                readouts.perks?.rival
+              )
             }
             handStripRef={anchors.opponentHandStrip}
             opponentName={opponentName}
             opponentAvatarId={opponent.avatarId}
             opponentAvatarUrl={opponent.avatarUrl}
             opponentEquippedRankedTier={opponent.equippedRankedTier}
-            opponentBotPersonaId={opponent.botPersonaId}
+            opponentBotPersonaId={readouts.careerGoal ? undefined : opponent.botPersonaId}
             viewerSeat={viewerSeat}
             displayedTurnSeat={readouts.displayedTurnSeat}
             displayedTurnCount={readouts.displayedTurnCount}

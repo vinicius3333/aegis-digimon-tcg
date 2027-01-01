@@ -15,6 +15,8 @@ import { getCareerStageNumber } from "@/career/getCareerStageNumber";
 import { getCareerSceneStyle } from "@/career/shell/getCareerSceneStyle";
 import { getCareerStandeePath } from "@/career/standee/getCareerStandeePath";
 import { HudIcon } from "@/career/shell/HudIcon";
+import { getRivalLineKey } from "@/career/talk/getRivalLineKey";
+import { RivalMoment } from "@/career/talk/RivalMoment";
 import { useDarkMode } from "@/design/darkMode";
 import { getCareerMatchScene } from "@/game/career/getCareerMatchScene";
 import { useIntroSkip } from "@/game/career/useIntroSkip";
@@ -46,6 +48,7 @@ export function CareerMatchIntro({ match, perkMatch, viewer, opponent, leaving, 
   const fight = findCareerFoe(match.foeId);
   const heading = getCareerIntroHeading({ match, t });
   const rivalName = fight?.foe.name ?? opponent?.name;
+  const line = fight && t(getRivalLineKey({ foeId: fight.foe.id, moment: RivalMoment.INTRO.value }));
   const stakeKey = perkMatch && stakeKeys[perkMatch.stake];
 
   useIntroSkip(onSkip);
@@ -67,6 +70,7 @@ export function CareerMatchIntro({ match, perkMatch, viewer, opponent, leaving, 
       <p className="aegis-sr-only" role="status">
         {`${heading.tag}. ${heading.title}. `}
         {rivalName ? t("matchIntro.label", { you: viewer.name, opponent: rivalName }) : null}
+        {line ? `. ${line}` : null}
       </p>
       <p className="career-match-intro__heading" aria-hidden="true">
         <b>{heading.tag}</b>
@@ -75,12 +79,13 @@ export function CareerMatchIntro({ match, perkMatch, viewer, opponent, leaving, 
       <div className="career-match-intro__side" data-side="player" aria-hidden="true">
         <CareerIntroCard player={viewer} />
         <strong>{viewer.name}</strong>
-        {perkMatch ? <CareerIntroPerks perks={perkMatch.viewer} /> : null}
+        {perkMatch?.viewer.length ? <CareerIntroPerks perks={perkMatch.viewer} /> : null}
       </div>
       <span className="career-match-intro__versus" aria-hidden="true">
         VS
       </span>
       <div className="career-match-intro__side" data-side="rival" aria-hidden="true">
+        {line ? <p className="career-match-intro__line">{line}</p> : null}
         {fight ? (
           <img src={getCareerStandeePath(fight.foe.name)} alt="" draggable={false} />
         ) : (
@@ -90,7 +95,7 @@ export function CareerMatchIntro({ match, perkMatch, viewer, opponent, leaving, 
           {rivalName ?? "?"}
           {fight?.foe.boss ? <small>{t("career.foe.boss")}</small> : null}
         </strong>
-        {perkMatch ? <CareerIntroPerks perks={perkMatch.rival} /> : null}
+        {perkMatch?.rival.length ? <CareerIntroPerks perks={perkMatch.rival} /> : null}
       </div>
       {fight ? (
         <p className="career-match-intro__goal">
