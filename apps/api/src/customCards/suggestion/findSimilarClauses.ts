@@ -1,15 +1,13 @@
 import { readPrintedTiming } from "@aegis/shared/customCards/readPrintedTiming";
 import type { SimilarOfficialClause } from "@aegis/shared/customCards/CustomScriptSuggestionContracts";
 import type { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
-import { formatCustomScript } from "@aegis/shared/customCards/script/formatCustomScript";
-import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
 import { findClauseScript } from "#api/customCards/suggestion/findClauseScript";
+import { formatPieceScript } from "#api/customCards/suggestion/formatPieceScript";
 import { listClauseWords } from "#api/customCards/suggestion/listClauseWords";
 import type { SuggestionIndex } from "#api/customCards/suggestion/SuggestionIndex";
 import { suggestionLimits } from "#api/customCards/suggestion/suggestionLimits";
 
 type Params = { index: SuggestionIndex; section?: CustomTextSection; text: string; labels: readonly string[] };
-type WordingParams = { index: SuggestionIndex; section: CustomTextSection; text: string };
 
 export function findSimilarClauses({ index, section, text, labels }: Params): SimilarOfficialClause[] {
   const words = listClauseWords(text);
@@ -34,20 +32,11 @@ export function findSimilarClauses({ index, section, text, labels }: Params): Si
     .sort((first, second) => second.score - first.score || second.timingRank - first.timingRank)
     .slice(0, suggestionLimits.similarClausesMax)
     .map(({ wording }) => {
-      const script = section && getWordingScript({ index, section, text: wording.text });
+      const script = section && formatPieceScript(findClauseScript({ index, section, text: wording.text })?.piece);
       return {
         text: wording.text,
         cardIds: wording.cardIds.slice(0, suggestionLimits.cardIdsMax),
         ...(script !== undefined && { script }),
       };
     });
-}
-
-function getWordingScript(params: WordingParams): string | undefined {
-  const piece = findClauseScript(params)?.piece;
-  if (piece === undefined || piece.effects.length === 0) {
-    return undefined;
-  }
-  const validation = validateCustomScript(piece);
-  return validation.isValid ? formatCustomScript(validation.script) : undefined;
 }

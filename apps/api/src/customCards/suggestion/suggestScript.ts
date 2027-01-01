@@ -6,6 +6,7 @@ import { addPrintedDigivolutionCost } from "@aegis/shared/customCards/addPrinted
 import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
 import type {
   CustomScriptSuggestion,
+  SimilarOfficialClause,
   SuggestCustomScriptRequest,
   SuggestedClause,
 } from "@aegis/shared/customCards/CustomScriptSuggestionContracts";
@@ -17,6 +18,7 @@ import { addKeywordTimingLabels } from "#api/customCards/suggestion/addKeywordTi
 import type { CardTextClause } from "#api/customCards/suggestion/CardTextClause";
 import type { ClauseScript } from "#api/customCards/suggestion/ClauseScript";
 import { combineScriptPieces } from "#api/customCards/suggestion/combineScriptPieces";
+import { fillMatchingValues } from "#api/customCards/suggestion/fillMatchingValues";
 import { findAdaptedScript } from "#api/customCards/suggestion/findAdaptedScript";
 import { findAssembledScript } from "#api/customCards/suggestion/findAssembledScript";
 import { findClauseScript } from "#api/customCards/suggestion/findClauseScript";
@@ -24,6 +26,7 @@ import { findCombinedScript } from "#api/customCards/suggestion/findCombinedScri
 import { findPrintedRule } from "#api/customCards/suggestion/findPrintedRule";
 import { findSetReference } from "#api/customCards/suggestion/findSetReference";
 import { findSimilarClauses } from "#api/customCards/suggestion/findSimilarClauses";
+import { formatPieceScript } from "#api/customCards/suggestion/formatPieceScript";
 import { hasUnclearReactivation } from "#api/customCards/suggestion/hasUnclearReactivation";
 import { listIntendedTexts } from "#api/customCards/suggestion/listIntendedTexts";
 import { nameSetTokens } from "#api/customCards/suggestion/nameSetTokens";
@@ -134,7 +137,14 @@ function suggestClause({ index, rules, section, text, labels }: ClauseParams): S
     };
     return canCombine([piece]) ? { clause, piece } : { clause: withoutScript(clause) };
   }
-  const similar = findSimilarClauses({ index, section, text, labels });
+  const useOwnValues = (official: SimilarOfficialClause) => {
+    const wording = official.script && fillMatchingValues({ text, wording: official.text, reminders: index.reminders });
+    const script = wording && wording !== official.text ? formatPieceScript(readSentence(wording)?.piece) : undefined;
+    return wording && script ? { ...official, text: wording, script } : official;
+  };
+  const similar = findSimilarClauses({ index, section, text, labels })
+    .map(useOwnValues)
+    .filter((entry, position, all) => all.findIndex((other) => other.text === entry.text) === position);
   const match = (similar.length > 0 ? CustomClauseMatch.SIMILAR : CustomClauseMatch.NONE).value;
   const digivolutionCostRange = section === CustomTextSection.EFFECT.value && getMissingCostRange(text);
   const intendedTexts = digivolutionCostRange

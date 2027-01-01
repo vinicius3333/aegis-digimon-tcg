@@ -6,6 +6,7 @@ import { normalizeClauseText } from "#api/customCards/suggestion/normalizeClause
 import { restateCasualWording } from "#api/customCards/suggestion/printed/restateCasualWording";
 import type { WordingRewrite } from "#api/customCards/suggestion/printed/WordingRewrite";
 import { readClauseTemplate } from "#api/customCards/suggestion/readClauseTemplate";
+import { removeReminderTexts } from "#api/customCards/suggestion/removeReminderTexts";
 import type { SuggestionIndex } from "#api/customCards/suggestion/SuggestionIndex";
 import { suggestionLimits } from "#api/customCards/suggestion/suggestionLimits";
 
@@ -79,7 +80,11 @@ function useOwnValues({
     values.every((value, position) => typeof value === typeof official.values[position]);
   return hasSameKinds
     ? normalizeClauseText(
-        printFormatVariation({ format: { text: wording, ...official }, newValues: values, reminders }),
+        printFormatVariation({
+          format: { text: removeReminderTexts({ text: wording, reminders }), ...official },
+          newValues: values,
+          reminders,
+        }),
       )
     : undefined;
 }
