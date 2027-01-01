@@ -1,3 +1,3 @@
 import type { PackOpeningPhase } from "@/packOpening/PackOpeningPhase";
 
-export type OpeningStep = { phase: PackOpeningPhase; first: number; count: number; current: number; revealed: number };
+export type OpeningStep = { phase: PackOpeningPhase; hasScene: boolean; current: number; revealed: number };

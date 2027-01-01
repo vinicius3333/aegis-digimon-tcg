@@ -1,44 +1,57 @@
+import { firstOpeningStep } from "@/career/boosters/firstOpeningStep";
 import type { OpeningMove } from "@/career/boosters/OpeningMove";
 import type { OpeningStep } from "@/career/boosters/OpeningStep";
 import { PackOpeningPhase } from "@/packOpening/PackOpeningPhase";
 
-type Params = { step: OpeningStep; move: OpeningMove; cardCount: number };
+type Params = { step: OpeningStep; move: OpeningMove; revealCounts: readonly number[] };
 
 const { CHOOSING, CHARGING, BURST, REVEALING, SUMMARY } = PackOpeningPhase;
 
-export function getNextOpeningStep({ step, move, cardCount }: Params): OpeningStep {
-  const { phase, first, count, current, revealed } = step;
-  const summary = { ...step, phase: SUMMARY.value };
+export function getNextOpeningStep({ step, move, revealCounts }: Params): OpeningStep {
+  const { phase, current, revealed } = step;
   switch (move.type) {
     case "open": {
       if (phase !== CHOOSING.value) {
         return step;
       }
-      const opened = { ...step, count: move.count };
-      if (move.isInstant || (!move.hasScene && move.count > 1)) {
-        return { ...opened, phase: SUMMARY.value };
+      if (move.isInstant) {
+        return { ...step, phase: SUMMARY.value };
       }
-      return move.hasScene ? { ...opened, phase: CHARGING.value } : { ...opened, phase: REVEALING.value, revealed: 1 };
+      return startLot({ step: { ...step, hasScene: move.hasScene }, current: 0, revealCounts });
     }
     case "tear":
       return phase === CHARGING.value ? { ...step, phase: BURST.value } : step;
     case "advance": {
-      if (phase === REVEALING.value) {
-        return revealed < cardCount ? { ...step, revealed: revealed + 1 } : summary;
+      if (phase === CHARGING.value || phase === BURST.value) {
+        return revealLot({ step, current, revealCounts });
       }
-      if (phase !== CHARGING.value && phase !== BURST.value) {
+      if (phase !== REVEALING.value) {
         return step;
       }
-      if (count === 1) {
-        return { ...step, phase: REVEALING.value, revealed: 1 };
-      }
-      return current + 1 < first + count ? { ...step, phase: CHARGING.value, current: current + 1 } : summary;
+      return revealed < revealCounts[current]!
+        ? { ...step, revealed: revealed + 1 }
+        : startLot({ step, current: current + 1, revealCounts });
     }
     case "finish":
-      return phase === CHOOSING.value ? step : summary;
-    case "continue": {
-      const next = first + count;
-      return { phase: CHOOSING.value, first: next, count: 1, current: next, revealed: 0 };
-    }
+      return phase === CHOOSING.value ? step : { ...step, phase: SUMMARY.value };
+    case "restart":
+      return firstOpeningStep;
   }
+}
+
+type LotParams = { step: OpeningStep; current: number; revealCounts: readonly number[] };
+
+function startLot({ step, current, revealCounts }: LotParams): OpeningStep {
+  if (current >= revealCounts.length) {
+    return { ...step, phase: SUMMARY.value };
+  }
+  return step.hasScene
+    ? { ...step, phase: CHARGING.value, current, revealed: 0 }
+    : revealLot({ step, current, revealCounts });
+}
+
+function revealLot({ step, current, revealCounts }: LotParams): OpeningStep {
+  return revealCounts[current]! > 0
+    ? { ...step, phase: REVEALING.value, current, revealed: 1 }
+    : startLot({ step, current: current + 1, revealCounts });
 }

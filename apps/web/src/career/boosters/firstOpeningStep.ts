@@ -3,8 +3,7 @@ import { PackOpeningPhase } from "@/packOpening/PackOpeningPhase";
 
 export const firstOpeningStep: OpeningStep = {
   phase: PackOpeningPhase.CHOOSING.value,
-  first: 0,
-  count: 1,
+  hasScene: false,
   current: 0,
   revealed: 0,
 };

@@ -34,11 +34,10 @@ for (const locale of ["en", "pt-BR"]) {
           missions: [],
           choice: null,
           lastReward: null,
-          mergedSeason: null,
           lastMatch: null,
           challenges: [],
+          roguelike: null,
         },
-        league: { season: 1, week: 1, endsAt: Date.now() + 864e5, entry: null, standings: [] },
       };
       await page.addInitScript((language) => localStorage.setItem("aegis:locale", language), locale);
       await page.route(`http://127.0.0.1:${edgePort}/**`, (route) => {

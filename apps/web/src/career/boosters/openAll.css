@@ -1,0 +1,22 @@
+@container career (max-width: 640px) {
+  .career-stage-pack ~ .career-desk__actions:has(> .career-button:nth-child(3)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .career-stage-pack ~ .career-desk__actions > .career-button:nth-child(3) {
+    min-height: 44px;
+    grid-column: 1 / -1;
+  }
+}
+
+@container career (max-height: 500px) {
+  .career-stage-pack ~ .career-desk__actions:has(> .career-button:nth-child(3)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .career-stage-pack ~ .career-desk__actions > .career-button:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}

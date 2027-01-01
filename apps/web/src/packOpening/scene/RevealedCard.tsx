@@ -57,6 +57,9 @@ const FULL_TURN = Math.PI * 2;
 const AURA_SIZE = 6;
 const FLASH_SCALE = 1.12;
 const HELD_SCALE = 0.94;
+const LANDED_SCALE = 1.08;
+const LANDED_SECONDS = 0.24;
+const HELD_SHAKE = 0.03;
 const REVEAL_SWEEP_SECONDS = 1.1;
 const BURST_SECONDS = 1;
 const FAN_ANGLE = 0.95;
@@ -131,6 +134,7 @@ export function RevealedCard({
   const root = useRef<Group>(null);
   const frontFace = useRef<Mesh>(null);
   const backFace = useRef<Mesh>(null);
+  const aura = useRef<Mesh>(null);
   const flash = useRef<Mesh>(null);
   const revealedAt = useRef<number | undefined>(undefined);
   const focusedAt = useRef<number | undefined>(undefined);
@@ -158,6 +162,7 @@ export function RevealedCard({
   const hasSuspense = isSolo && !reducedMotion && hasCardSuspense(finish);
   const restTurn = foiled && !isSolo ? -FULL_TURN : 0;
   const rayStrength = getCardAuraRayStrength(finish);
+  const isLit = isSolo && glowColor !== undefined;
 
   useEffect(() => () => backMaterial.dispose(), [backMaterial]);
   useEffect(() => () => frontMaterial.dispose(), [frontMaterial]);
@@ -247,13 +252,19 @@ export function RevealedCard({
         focusedAt.current ??= time;
         const age = time - focusedAt.current;
         flashLevel = getCardFlashLevel(age);
-        if (age < cardSuspense.holdSeconds) {
+        const held = clampUnit(age / cardSuspense.holdSeconds);
+        haloLevel = isLit ? held : 0;
+        if (held < 1) {
           rotationY = Math.PI;
+          rotationZ = isLit ? Math.sin(time * 52) * HELD_SHAKE * held ** 2 : 0;
           scale = focusScale * HELD_SCALE;
+        } else if (isLit && age < cardSuspense.holdSeconds + LANDED_SECONDS) {
+          scale = focusScale * LANDED_SCALE;
         }
+      } else {
+        haloLevel = foiled ? 0.6 : 0;
       }
-      haloLevel = foiled ? 0.6 : 0;
-      rayLevel = rayStrength;
+      rayLevel = hasSuspense && rotationY === Math.PI ? 0 : rayStrength;
       if (foiled && revealedAt.current === undefined && Math.abs(group.rotation.y - restTurn) < 0.5) {
         revealedAt.current = time;
       }
@@ -318,6 +329,9 @@ export function RevealedCard({
     flashMaterial.uniforms.uLevel!.value = flashLevel;
     if (flash.current) {
       flash.current.visible = flashLevel > 0;
+    }
+    if (aura.current) {
+      aura.current.visible = !isSolo || isLit;
     }
     const auraUniforms = auraMaterial.uniforms;
     auraUniforms.uTime!.value = reducedMotion ? 0 : time;
@@ -397,8 +411,8 @@ export function RevealedCard({
           <planeGeometry args={[CARD_DIMENSIONS.width * FLASH_SCALE, CARD_DIMENSIONS.height * FLASH_SCALE]} />
         </mesh>
       ) : null}
-      {foiled && !isSolo ? (
-        <mesh position-z={-0.03} material={auraMaterial} raycast={ignoreRaycast}>
+      {foiled ? (
+        <mesh ref={aura} position-z={-0.03} material={auraMaterial} raycast={ignoreRaycast}>
           <planeGeometry args={[AURA_SIZE, AURA_SIZE]} />
         </mesh>
       ) : null}

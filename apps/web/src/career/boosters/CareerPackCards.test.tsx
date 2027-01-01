@@ -50,20 +50,22 @@ it("sorts booster printings and combines rarity, color and name or number", () =
   expect(getVisibleCards()).toEqual(["BT1-010"]);
 });
 
-it("preserves duplicates, new markers and the reveal order while browsing a pack", () => {
-  const opened = [cards[1]!, cards[0]!, cards[0]!];
-  render(<CareerPackCards cards={opened} owned={{}} newCardIds={new Set(["BT1-010"])} />, { wrapper: I18nProvider });
-  const initial = opened.map((card) => card.cardId);
-  expect(getVisibleCards()).toEqual(initial);
+it("keeps the deck order and marks the added cards when a starter opens", () => {
+  const opened = [cards[1]!, cards[0]!];
+  const counts = { "BT1-086": 2, "BT1-010": 4 };
+  render(<CareerPackCards cards={opened} owned={counts} deckCounts={counts} newCardIds={new Set(["BT1-010"])} />, {
+    wrapper: I18nProvider,
+  });
+  expect(getVisibleCards()).toEqual(["BT1-086", "BT1-010"]);
   pick({ label: "Sort", option: "Name" });
-  expect(getVisibleCards()).toEqual(["BT1-010", "BT1-010", "BT1-086"]);
+  expect(getVisibleCards()).toEqual(["BT1-010", "BT1-086"]);
   pick({ label: "Sort", option: "Original order" });
-  expect(getVisibleCards()).toEqual(initial);
+  expect(getVisibleCards()).toEqual(["BT1-086", "BT1-010"]);
   fireEvent.click(screen.getByRole("button", { name: "Filters" }));
   fireEvent.click(screen.getByRole("button", { name: "New card" }));
-  fireEvent.click(screen.getByRole("button", { name: "Show 2 cards" }));
-  expect(getVisibleCards()).toEqual(["BT1-010", "BT1-010"]);
-  expect(screen.getAllByText("New card")).toHaveLength(2);
+  fireEvent.click(screen.getByRole("button", { name: "Show 1 cards" }));
+  expect(getVisibleCards()).toEqual(["BT1-010"]);
+  expect(screen.getAllByText("New card")).toHaveLength(1);
 });
 
 it.each([CareerShopStarter.ST14, CareerShopStarter.ST22, CareerShopStarter.ST26])(

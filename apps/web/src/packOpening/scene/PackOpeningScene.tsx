@@ -16,6 +16,7 @@ import { PackRarity } from "@aegis/shared/packOpening/PackRarity";
 import { BoosterPack } from "@/packOpening/scene/BoosterPack";
 import { buildPackSheets } from "@/packOpening/scene/buildPackSheets";
 import { buildPackWrapperTextures } from "@/packOpening/scene/buildPackWrapperTextures";
+import { cardSuspense } from "@/packOpening/scene/cardSuspense";
 import { CardGripControls } from "@/packOpening/scene/CardGripControls";
 import { createCardGrip, type CardGrip } from "@/design/webglCard/createCardGrip";
 import { CarouselDriver } from "@/packOpening/scene/CarouselDriver";
@@ -31,6 +32,7 @@ import { OpeningEffects } from "@/packOpening/scene/OpeningEffects";
 import { RevealedCard } from "@/packOpening/scene/RevealedCard";
 import type { SoloStageArea } from "@/packOpening/scene/SoloStageArea";
 import { SoloStageView } from "@/packOpening/scene/SoloStageView";
+import type { StageLight } from "@/packOpening/scene/StageLight";
 import { StageBackdrop } from "@/packOpening/scene/StageBackdrop";
 import { stagePace } from "@/packOpening/scene/stagePace";
 import { StagePaceWatch } from "@/packOpening/scene/StagePaceWatch";
@@ -42,6 +44,7 @@ type Props = {
   playbackRate: number;
   setId: string;
   coverUrl: string;
+  upcomingCoverUrl?: string;
   starterCover?: HTMLCanvasElement;
   cards: readonly PackCard[];
   upcomingCards?: readonly PackCard[];
@@ -60,6 +63,7 @@ type Props = {
   onInspectCard: (index: number) => void;
   onClearInspection: () => void;
   solo?: SoloStageArea;
+  light?: StageLight;
   isRapid?: boolean;
   onReady?: () => void;
 };
@@ -279,6 +283,7 @@ type CardsProps = Pick<
   | "inspectedIndex"
   | "foilEnabled"
   | "solo"
+  | "light"
   | "starterCover"
 > & {
   isRapid: boolean;
@@ -302,6 +307,7 @@ function CardSpread({
   inspectedIndex,
   foilEnabled,
   solo,
+  light,
   starterCover,
   grip,
 }: CardsProps) {
@@ -309,6 +315,11 @@ function CardSpread({
   const hasPointer = useMemo(() => !isCoarsePointer(), []);
   back.colorSpace = SRGBColorSpace;
   const fronts = useCardTextures({ cards, upcomingCards });
+
+  function getSoloGlowColor(index: number): string | undefined {
+    return phase === PackOpeningPhase.REVEALING.value && index === revealedCount - 1 ? light?.color : undefined;
+  }
+
   return (
     <>
       {cards.map((card, index) => (
@@ -326,7 +337,7 @@ function CardSpread({
           back={back}
           finish={getCardFinish(card)}
           isSolo={solo !== undefined}
-          glowColor={solo ? undefined : getGlowColor(card)}
+          glowColor={solo ? getSoloGlowColor(index) : getGlowColor(card)}
           spawnPosition={layout.chargePosition}
           packScale={starterCover ? layout.packScale * 0.9 : layout.packScale}
           fanReach={layout.fanReach}
@@ -406,7 +417,7 @@ type StageProps = Props & {
 };
 
 function StageContents(props: StageProps) {
-  const { cards, phase, carousel, packCount, revealedCount, reducedMotion, onPhaseComplete, solo } = props;
+  const { cards, phase, carousel, packCount, revealedCount, reducedMotion, onPhaseComplete, solo, light } = props;
   const phaseStartedAt = useRef(0);
   const composer = useRef<StageComposer>(null);
   const [isCompiled, setIsCompiled] = useState(false);
@@ -420,10 +431,14 @@ function StageContents(props: StageProps) {
     () => (isSolo ? getSoloStageLayout({ aspect, cardCount }) : getStageLayout({ aspect, cardCount })),
     [aspect, cardCount, isSolo],
   );
-  const focusedGlow = isSolo ? undefined : getFocusedGlow({ cards, phase, revealedCount });
+  const isRevealing = phase === PackOpeningPhase.REVEALING.value;
+  const soloGlow = isRevealing ? light?.color : undefined;
+  const focusedGlow = isSolo ? soloGlow : getFocusedGlow({ cards, phase, revealedCount });
   const energyColor = isSolo ? SOLO_LIGHT_COLOR : DEFAULT_HIT_COLOR;
-  const hitColor = isSolo ? SOLO_LIGHT_COLOR : getHitColor(cards);
-  const prismaticHit = !isSolo && getCardFinish(findBestPull(cards)).value === CardFinish.PRISMATIC.value;
+  const hitColor = isSolo ? (light?.color ?? SOLO_LIGHT_COLOR) : getHitColor(cards);
+  const prismaticHit = isSolo
+    ? Boolean(light?.isPrismatic)
+    : getCardFinish(findBestPull(cards)).value === CardFinish.PRISMATIC.value;
   const charged = phase === PackOpeningPhase.CHARGING.value || phase === PackOpeningPhase.BURST.value;
   const energy = charged || focusedGlow ? 1 : 0;
   const isRapid = props.isRapid ?? props.playbackRate > 1;
@@ -443,9 +458,16 @@ function StageContents(props: StageProps) {
 
   useEffect(() => {
     if (focusedGlow) {
-      impulse.current = { strength: 0.08, startedAt: clock.elapsedTime + 0.35 };
+      const delay = isSolo ? cardSuspense.holdSeconds : 0.35;
+      impulse.current = { strength: 0.08, startedAt: clock.elapsedTime + delay };
     }
-  }, [focusedGlow, revealedCount, clock]);
+  }, [focusedGlow, revealedCount, clock, isSolo]);
+
+  useEffect(() => {
+    if (props.upcomingCoverUrl) {
+      useLoader.preload(ImageLoader, props.upcomingCoverUrl);
+    }
+  }, [props.upcomingCoverUrl]);
 
   function renderPackage() {
     if (!props.showPacks) {
@@ -538,7 +560,7 @@ function StageContents(props: StageProps) {
         phaseStartedAt={phaseStartedAt}
         chargePosition={layout.chargePosition}
         packScale={layout.packScale}
-        special={!isSolo && hitColor !== DEFAULT_HIT_COLOR}
+        special={isSolo ? light !== undefined : hitColor !== DEFAULT_HIT_COLOR}
         energyColor={energyColor}
         hitColor={hitColor}
         prismatic={prismaticHit}

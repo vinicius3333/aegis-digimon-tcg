@@ -2,19 +2,35 @@ import type { CareerShopStarterEntry } from "@aegis/shared/career/CareerShopStar
 import type { CareerCounts } from "@aegis/shared/career/CareerContracts";
 import { findBoosterProduct } from "@aegis/shared/packOpening/findBoosterProduct";
 import type { PackCard } from "@aegis/shared/packOpening/PackCard";
-import { Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { CareerCardFace } from "@/career/CareerCardFace";
 import { CareerLivePack } from "@/career/boosters/CareerLivePack";
 import type { CareerOpening } from "@/career/boosters/CareerOpening";
-import { CareerPackCards } from "@/career/boosters/CareerPackCards";
+import { CareerOpeningResults } from "@/career/boosters/CareerOpeningResults";
+import { findPullLight } from "@/career/boosters/findPullLight";
 import { firstOpeningStep } from "@/career/boosters/firstOpeningStep";
 import { getNextOpeningStep } from "@/career/boosters/getNextOpeningStep";
+import { getRevealPause } from "@/career/boosters/getRevealPause";
 import type { OpeningMove } from "@/career/boosters/OpeningMove";
 import type { OpeningStep } from "@/career/boosters/OpeningStep";
 import { openingPreference } from "@/career/boosters/openingPreference";
+import { planCareerReveals } from "@/career/boosters/planCareerReveals";
+import { useOpeningSounds } from "@/career/boosters/useOpeningSounds";
 import { useSoloStageArea } from "@/career/boosters/useSoloStageArea";
 import { getCareerProductName } from "@/career/getCareerProductName";
 import { CareerButton } from "@/career/shell/CareerButton";
+import type { CareerPackOrder } from "@/career/shop/CareerPackOrder";
 import { CareerStarterBox } from "@/career/start/CareerStarterBox";
 import { CareerStarterStage } from "@/career/start/CareerStarterStage";
 import { motionPreference } from "@/design/motion/motionPreference";
@@ -36,7 +52,7 @@ const PackOpeningScene = createLazyComponent({
 
 const SCENE_START_DELAY_MS = 450;
 const SCENE_WAIT_LIMIT_MS = 4000;
-const SEVERAL_PACKS_RATE = 4;
+const LATER_LOT_RATE = 2.2;
 const CHARGE_SECONDS = 1.4;
 const BURST_SECONDS = 1.7;
 const NO_CARDS: readonly PackCard[] = [];
@@ -46,44 +62,73 @@ const { CHOOSING, CHARGING, BURST, REVEALING, SUMMARY } = PackOpeningPhase;
 type Props = {
   opening: CareerOpening;
   owned: CareerCounts;
+  sealed?: CareerCounts;
+  isBusy?: boolean;
+  onOpen?: (packs: readonly CareerPackOrder[]) => void;
+  onShop?: () => void;
   onBack: () => void;
   starter?: { product: CareerShopStarterEntry; summary: ReactNode; totals: ReactNode; counts: CareerCounts };
 };
 
-export function CareerBoosters({ opening, owned, onBack, starter }: Props) {
+export function CareerBoosters({
+  opening,
+  owned,
+  sealed = {},
+  isBusy = false,
+  onOpen = () => undefined,
+  onShop = () => undefined,
+  onBack,
+  starter,
+}: Props) {
   const { t } = useTranslation();
   const getCardName = useTranslatedCardName();
-  const { packs, productId, newCardIds } = opening;
+  const { lots } = opening;
+  const reveals = useMemo(() => planCareerReveals(lots), [lots]);
+  const isBatch = lots.length > 1 || lots[0]!.packs.length > 1;
   const { skipAnimations, foil } = openingPreference.useOptions();
   const isReduced = motionPreference.useReduced();
   const canShowScene = useMemo(isWebGlAvailable, []);
   const [starterCover, setStarterCover] = useState<HTMLCanvasElement>();
   const [isSceneLate, setIsSceneLate] = useState(false);
   const hasScene = canShowScene && !isReduced && !skipAnimations && !isSceneLate;
+  const isInstant = skipAnimations || (isReduced && isBatch);
   const [step, move] = useReducer(
     (state: OpeningStep, next: OpeningMove) =>
-      getNextOpeningStep({ step: state, move: next, cardCount: packs[state.current]?.length ?? 0 }),
+      getNextOpeningStep({ step: state, move: next, revealCounts: reveals.map(({ revealCount }) => revealCount) }),
     firstOpeningStep,
   );
-  const { phase, first, count, current, revealed } = step;
+  const { phase, current, revealed } = step;
   const [hasSceneStarted, setHasSceneStarted] = useState(false);
   const [isSceneReady, setIsSceneReady] = useState(false);
-  const [waitingCount, setWaitingCount] = useState<number>();
+  const [isWaiting, setIsWaiting] = useState(!starter);
+  const [shownOpening, setShownOpening] = useState(opening);
   const root = useRef<HTMLElement>(null);
   const spot = useRef<HTMLDivElement>(null);
   const carousel = useRef(createCarouselState());
   const area = useSoloStageArea({ root, spot });
   const showReady = useCallback(() => setIsSceneReady(true), []);
   const revealNext = useCallback(() => move({ type: "advance" }), []);
-  const cards = packs[current] ?? NO_CARDS;
-  const upcomingCards = packs[current + 1] ?? NO_CARDS;
+  const { productId, packs, cards, revealCount, special } = reveals[current] ?? reveals[0]!;
+  const upcoming = reveals[current + 1];
   const name = starter?.product.deckName ?? getCareerProductName(productId);
   const coverUrl = findBoosterProduct(productId)?.coverUrl ?? "";
-  const packsLeft = packs.length - first;
   const isTearing = phase === CHARGING.value || phase === BURST.value;
   const isSceneShown = hasScene && (isTearing || phase === REVEALING.value || (Boolean(starter) && isSceneReady));
   const focusedCard = phase === REVEALING.value ? cards[revealed - 1] : undefined;
   const focusedRarityKey = getPackRarityKey(focusedCard?.rarity);
+  const light = starter ? undefined : findPullLight({ card: isTearing ? special : focusedCard, productId });
+  const pause =
+    focusedCard && !starter && !isReduced
+      ? getRevealPause({ rarity: focusedCard.rarity, isSpecial: light !== undefined, isBatch })
+      : undefined;
+
+  useOpeningSounds({ step, rarity: focusedCard?.rarity, light });
+
+  if (!starter && shownOpening !== opening) {
+    setShownOpening(opening);
+    setIsWaiting(true);
+    move({ type: "restart" });
+  }
 
   useEffect(() => {
     if (!hasScene || starter) {
@@ -93,75 +138,64 @@ export function CareerBoosters({ opening, owned, onBack, starter }: Props) {
     return () => window.clearTimeout(timer);
   }, [hasScene, starter]);
 
-  useEffect(() => {
-    if (waitingCount === undefined) {
+  useLayoutEffect(() => {
+    if (!isWaiting) {
       return undefined;
     }
-    function open(isStageReady: boolean) {
-      setWaitingCount(undefined);
-      move({ type: "open", count: waitingCount ?? 1, hasScene: isStageReady, isInstant: false });
+    if (hasScene && !isSceneReady) {
+      const timer = window.setTimeout(() => setIsSceneLate(true), SCENE_WAIT_LIMIT_MS);
+      return () => window.clearTimeout(timer);
     }
-    if (isSceneReady) {
-      open(true);
-      return undefined;
-    }
-    const timer = window.setTimeout(() => {
-      setIsSceneLate(true);
-      open(false);
-    }, SCENE_WAIT_LIMIT_MS);
-    return () => window.clearTimeout(timer);
-  }, [waitingCount, isSceneReady]);
+    setIsWaiting(false);
+    move({ type: "open", hasScene, isInstant });
+    return undefined;
+  }, [isWaiting, hasScene, isSceneReady, isInstant]);
 
   useEffect(() => {
-    const focused = document.activeElement;
-    if (!focused || focused === document.body || root.current?.contains(focused)) {
-      root.current?.querySelector<HTMLElement>("[data-main], .career-opening__next")?.focus({ preventScroll: true });
+    if (pause === undefined) {
+      return undefined;
     }
-  }, [phase]);
+    const timer = window.setTimeout(revealNext, pause);
+    return () => window.clearTimeout(timer);
+  }, [pause, current, revealed, revealNext]);
+
+  const focusMain = useCallback(() => {
+    root.current?.querySelector<HTMLElement>("[data-main], .career-opening__next")?.focus({ preventScroll: true });
+  }, []);
+
+  useEffect(() => {
+    if (!document.activeElement || root.current?.contains(document.activeElement)) {
+      focusMain();
+    }
+  }, [phase, focusMain]);
+
+  useEffect(() => {
+    if (!isBusy && (!document.activeElement || document.activeElement === document.body)) {
+      focusMain();
+    }
+  }, [phase, isBusy, focusMain]);
 
   useEffect(() => {
     if (isTearing && !hasScene) {
-      move({ type: "finish" });
+      move({ type: "advance" });
     }
-  }, [isTearing, hasScene]);
+  }, [isTearing, hasScene, current]);
 
   function getNextLabel(): string {
     if (isTearing) {
       return t("packOpening.opening");
     }
-    return revealed < cards.length ? t("packOpening.nextCard") : t("packOpening.finish");
-  }
-
-  function openPacks(amount: number) {
-    if (hasScene) {
-      setWaitingCount(amount);
-      return;
-    }
-    move({ type: "open", count: amount, hasScene: false, isInstant: skipAnimations });
-  }
-
-  function skip() {
-    move({ type: isTearing && count === 1 ? "advance" : "finish" });
-  }
-
-  function continueOpening() {
-    if (first + count < packs.length) {
-      move({ type: "continue" });
-    } else {
-      onBack();
-    }
+    return revealed < revealCount || upcoming ? t("packOpening.nextCard") : t("packOpening.finish");
   }
 
   function renderCounter() {
-    if (phase === SUMMARY.value) {
+    if (phase === REVEALING.value) {
+      return <span className="career-window career-opening__count">{`${revealed} / ${revealCount}`}</span>;
+    }
+    if (starter || phase === SUMMARY.value) {
       return null;
     }
-    if (starter && !focusedCard) {
-      return null;
-    }
-    const isCountingCards = phase === REVEALING.value;
-    const counter = isCountingCards ? `${revealed} / ${cards.length}` : `${current + 1} / ${packs.length}`;
-    return <span className="career-window career-opening__count">{counter}</span>;
+    return <span className="career-window career-opening__count">{`${name} ×${packs.length}`}</span>;
   }
 
   if (starter && phase === SUMMARY.value) {
@@ -170,6 +204,7 @@ export function CareerBoosters({ opening, owned, onBack, starter }: Props) {
 
   return (
     <main ref={root} className="career-opening" data-phase={phase} aria-label={name}>
+      <div className="career-opening__space" aria-hidden="true" />
       {hasScene && (starter ? starterCover : hasSceneStarted) && area ? (
         <div
           className="career-opening__scene"
@@ -181,11 +216,12 @@ export function CareerBoosters({ opening, owned, onBack, starter }: Props) {
             <PackOpeningScene
               setId={name}
               coverUrl={coverUrl}
+              upcomingCoverUrl={upcoming && findBoosterProduct(upcoming.productId)?.coverUrl}
               starterCover={starterCover}
-              playbackRate={getPlaybackRate({ phase, count })}
-              isRapid={count > 1}
+              playbackRate={getPlaybackRate({ phase, current })}
+              isRapid={current > 0}
               cards={cards}
-              upcomingCards={upcomingCards}
+              upcomingCards={upcoming?.cards ?? NO_CARDS}
               phase={phase}
               packCount={1}
               showPacks
@@ -195,6 +231,7 @@ export function CareerBoosters({ opening, owned, onBack, starter }: Props) {
               reducedMotion={false}
               foilEnabled={foil}
               solo={area}
+              light={light}
               onReady={showReady}
               onPhaseComplete={(next) => move({ type: next === BURST.value ? "tear" : "advance" })}
               onActivatePack={revealNext}
@@ -209,7 +246,7 @@ export function CareerBoosters({ opening, owned, onBack, starter }: Props) {
       <div className="career-opening__frame">
         <div ref={spot} className="career-opening__spot">
           {starter && (phase === CHOOSING.value || isTearing) ? <CareerStarterStage product={starter.product} /> : null}
-          {phase === CHOOSING.value || (isTearing && current === first) ? (
+          {phase === CHOOSING.value || (isTearing && current === 0) ? (
             <button
               type="button"
               className="career-opening__pack"
@@ -217,17 +254,22 @@ export function CareerBoosters({ opening, owned, onBack, starter }: Props) {
               data-shared-pack
               aria-hidden="true"
               tabIndex={-1}
-              onClick={() => openPacks(1)}
+              onClick={() => setIsWaiting(true)}
             >
               {starter ? (
                 <CareerStarterBox product={starter.product} onReady={setStarterCover} />
               ) : (
-                <CareerLivePack coverUrl={coverUrl} isPressed={waitingCount !== undefined} />
+                <CareerLivePack coverUrl={coverUrl} isPressed={isWaiting} />
               )}
             </button>
           ) : null}
           {focusedCard && !hasScene ? (
-            <div key={revealed} className="career-opening__card">
+            <div
+              key={`${current}:${revealed}`}
+              className="career-opening__card"
+              data-special={light !== undefined || undefined}
+              style={{ "--light": light?.color } as CSSProperties}
+            >
               <CareerCardFace cardId={focusedCard.cardId} artId={focusedCard.artId} />
             </div>
           ) : null}
@@ -235,7 +277,10 @@ export function CareerBoosters({ opening, owned, onBack, starter }: Props) {
         <footer className="career-opening__actions">
           <div className="career-opening__status" aria-live="polite">
             {focusedCard ? (
-              <p key={revealed} data-held={(hasScene && hasCardSuspense(getCardFinish(focusedCard))) || undefined}>
+              <p
+                key={`${current}:${revealed}`}
+                data-held={(hasScene && hasCardSuspense(getCardFinish(focusedCard))) || undefined}
+              >
                 <strong>
                   {getCardName(focusedCard.cardId)}
                   {starter ? ` ×${starter.counts[focusedCard.cardId]}` : null}
@@ -246,34 +291,33 @@ export function CareerBoosters({ opening, owned, onBack, starter }: Props) {
             {starter && phase === CHOOSING.value ? starter.totals : null}
             {renderCounter()}
           </div>
-          {phase === CHOOSING.value ? (
-            <div className="career-opening__buttons">
-              <CareerButton isMain={packsLeft === 1} onClick={() => openPacks(1)}>
-                {starter ? t("career.shop.openDeck") : t("packOpening.open")}
-              </CareerButton>
-              {packsLeft > 1 ? (
-                <CareerButton isMain onClick={() => openPacks(packsLeft)}>
-                  {t("packOpening.openAll", { count: packsLeft })}
-                </CareerButton>
-              ) : null}
-            </div>
-          ) : null}
-          {phase === SUMMARY.value ? (
-            <div className="career-opening__buttons">
-              <CareerButton isMain onClick={continueOpening}>
-                {t("career.result.continue")}
-              </CareerButton>
-            </div>
+          {starter && phase === CHOOSING.value ? (
+            <CareerButton isMain onClick={() => setIsWaiting(true)}>
+              {t("career.shop.openDeck")}
+            </CareerButton>
           ) : null}
         </footer>
       </div>
       {phase === SUMMARY.value ? (
-        <CareerPackCards cards={packs.slice(first, first + count).flat()} newCardIds={newCardIds} owned={owned} />
+        <CareerOpeningResults
+          opening={opening}
+          owned={owned}
+          sealed={sealed}
+          isBusy={isBusy}
+          onOpen={onOpen}
+          onShop={onShop}
+          onBack={onBack}
+        />
       ) : null}
       {isTearing || phase === REVEALING.value ? (
         <>
           <button type="button" className="career-opening__next" aria-label={getNextLabel()} onClick={revealNext} />
-          <button type="button" className="career-window career-opening__skip" onClick={skip}>
+          <button
+            type="button"
+            className="career-window career-opening__skip"
+            data-pad="back"
+            onClick={() => move({ type: "finish" })}
+          >
             {isTearing ? t("packOpening.skip") : t("packOpening.revealAll")}
           </button>
         </>
@@ -282,11 +326,11 @@ export function CareerBoosters({ opening, owned, onBack, starter }: Props) {
   );
 }
 
-type RateParams = { phase: PackOpeningPhase; count: number };
+type RateParams = { phase: PackOpeningPhase; current: number };
 
-function getPlaybackRate({ phase, count }: RateParams): number {
-  if (count > 1) {
-    return SEVERAL_PACKS_RATE;
+function getPlaybackRate({ phase, current }: RateParams): number {
+  if (current > 0) {
+    return LATER_LOT_RATE;
   }
   if (phase === CHARGING.value) {
     return CHARGING.durationSeconds / CHARGE_SECONDS;

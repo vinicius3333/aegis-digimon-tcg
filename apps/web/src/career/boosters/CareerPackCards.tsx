@@ -1,7 +1,7 @@
 import type { CareerCounts } from "@aegis/shared/career/CareerContracts";
 import type { PackCard } from "@aegis/shared/packOpening/PackCard";
 import { careerCardRarities } from "@/career/boosters/careerCardRarities";
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { CareerPackSort } from "@/career/boosters/CareerPackSort";
 import { sortCareerPackCards } from "@/career/boosters/sortCareerPackCards";
 import { CareerCardFilter } from "@/career/cards/CareerCardFilter";
@@ -16,12 +16,6 @@ import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/career/boosters/packCards.css";
 
-const THREE_COLUMNS = { columns: 3, rows: 4 };
-const FOUR_COLUMNS = { columns: 4, rows: 3 };
-const SIX_COLUMNS = { columns: 6, rows: 2 };
-
-type GridSize = { columns: number; rows: number };
-
 type Props = {
   cards: readonly PackCard[];
   deckCounts?: CareerCounts;
@@ -35,7 +29,6 @@ export function CareerPackCards({ cards, newCardIds, owned, deckCounts }: Props)
   const [openCard, setOpenCard] = useState<PackCard>();
 
   const isOpening = newCardIds !== undefined;
-  const isPackOpening = isOpening && !deckCounts;
   const [filters, setFilters] = useState<CareerCardFilters>({
     query: "",
     show: CareerCardFilter.ALL.value,
@@ -53,22 +46,13 @@ export function CareerPackCards({ cards, newCardIds, owned, deckCounts }: Props)
   const filtered = filters.color
     ? counted.filter((card) => card.colors.some((color) => color === filters.color))
     : counted;
-  const shown = sortCareerPackCards({ cards: filtered, order, locale, getCardName });
+  const shown = sortCareerPackCards<PackCard>({ cards: filtered, order, locale, getCardName });
   function change(patch: Partial<CareerCardFilters>) {
     setFilters((current) => ({ ...current, ...patch }));
   }
 
-  function getRows({ columns, rows }: GridSize): number {
-    return Math.min(rows, Math.ceil(shown.length / columns));
-  }
-
-  const grid = {
-    "--three-column-rows": getRows(THREE_COLUMNS),
-    "--four-column-rows": getRows(FOUR_COLUMNS),
-    "--six-column-rows": getRows(SIX_COLUMNS),
-  } as CSSProperties;
   return (
-    <div className={isPackOpening ? "career-opening__summary" : "career-pack-contents"}>
+    <div className="career-pack-contents">
       <div className="career-pack-tools">
         <span aria-live="polite">
           {shown.length}/{cards.length}
@@ -100,15 +84,12 @@ export function CareerPackCards({ cards, newCardIds, owned, deckCounts }: Props)
         {shown.length === 0 ? (
           <p>{t("career.cards.empty")}</p>
         ) : (
-          <ul
-            className={isPackOpening ? "career-opening__cards" : "career-pack-contents__grid"}
-            style={grid}
-            key={[order, ...Object.values(filters)].join("|")}
-          >
+          <ul className="career-pack-contents__grid" key={[order, ...Object.values(filters)].join("|")}>
             {shown.map((card, index) => (
               <li key={`${card.cardId}:${index}`}>
                 <button
                   type="button"
+                  data-pad="details"
                   aria-haspopup="dialog"
                   aria-label={t("packOpening.zoomCard", { name: getCardName(card.cardId), number: card.cardId })}
                   onClick={() => setOpenCard(card)}
@@ -126,9 +107,6 @@ export function CareerPackCards({ cards, newCardIds, owned, deckCounts }: Props)
                     <b>{card.rarity}</b>
                     <span>×{owned[card.cardId] ?? 0}</span>
                   </span>
-                ) : null}
-                {isPackOpening && newCardIds?.has(card.cardId) ? (
-                  <span className="career-opening__new">{t("career.opening.newCard")}</span>
                 ) : null}
               </li>
             ))}

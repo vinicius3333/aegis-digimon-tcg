@@ -1,9 +1,8 @@
-import type { CareerScope } from "@aegis/shared/career/CareerScope";
-import type { PackCard } from "@aegis/shared/packOpening/PackCard";
+import type { CareerPackLot } from "@/career/boosters/CareerPackLot";
 
 export type CareerOpening = {
-  scope: CareerScope;
-  productId: string;
-  packs: readonly PackCard[][];
-  newCardIds: ReadonlySet<string>;
+  lots: readonly CareerPackLot[];
+  newPrintingIds: ReadonlySet<string>;
+  spareData?: number;
+  sealedCount?: number;
 };
