@@ -41,6 +41,9 @@ export function applyScaling({
     return undefined;
   }
   const [choice, ...others] = actions;
+  if (isTrailing && choice?.kind === "Modal" && others.length === 0) {
+    return scalePlayOrUse({ action: choice, scaling });
+  }
   if (choice?.kind === "Modal") {
     return !isTrailing && choice.choose === 1 && !choice.chooseScaling && others.length === 0
       ? [{ ...choice, chooseScaling: scaling }]
@@ -76,6 +79,11 @@ export function applyScaling({
       ? [{ kind: "RepeatPerCount", countSource: "youHave", countScaling: scaling, action: choice }]
       : undefined;
   }
+  if (choice?.kind === "Unsuspend") {
+    return others.length === 0 && !scaling.usePaidCount && isFreshChoice({ target: choice.target })
+      ? [{ kind: "RepeatPerCount", countSource: "youHave", countScaling: scaling, action: choice }]
+      : undefined;
+  }
   const scalable = actions.map(recoverFromDeck);
   return scalable.every((action) => isScalable(action) || isOwnAlliance(action))
     ? scalable.map((action) =>
@@ -84,6 +92,20 @@ export function applyScaling({
           : ({ ...(isTrailing ? action : shareAcrossDigimon(action)), scaling } as Action),
       )
     : undefined;
+}
+
+type PlayOrUseParams = { action: Extract<Action, { kind: "Modal" }>; scaling: Scaling };
+
+function scalePlayOrUse({ action, scaling }: PlayOrUseParams): Action[] | undefined {
+  const options = action.options.map(([payment, ...others]) => {
+    const isPaid = payment?.kind === "PlayWithoutCost" || payment?.kind === "UseOptionWithoutCost";
+    if (!isPaid || others.length > 0 || payment.payCost !== true || payment.reduceCostBy !== 1) {
+      return [];
+    }
+    const { reduceCostBy: _, ...unreduced } = payment;
+    return [{ ...unreduced, reduceCostByScaling: scaling }];
+  });
+  return options.every((option) => option.length > 0) ? [{ ...action, options }] : undefined;
 }
 
 function isOwnAlliance(action: Action): boolean {

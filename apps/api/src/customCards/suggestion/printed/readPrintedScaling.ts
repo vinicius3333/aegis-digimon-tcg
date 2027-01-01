@@ -185,6 +185,13 @@ const forms: readonly PrintedForm<Counted>[] = [
     },
   ],
   [
+    /^(?<cards>\{cards\}) with (?:a different name|different names) from trash$/,
+    ({ cards }) => ({
+      filter: { ...cards?.filters[0], distinctNames: true, zone: "trash", controller: "mine" },
+      unit: "trash",
+    }),
+  ],
+  [
     /^(?<cards>\{cards\}) from trash$/,
     ({ cards }) => ({ filter: { ...cards?.filters[0], zone: "trash", controller: "mine" }, unit: "trash" }),
   ],

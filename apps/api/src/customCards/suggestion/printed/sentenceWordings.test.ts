@@ -132,7 +132,7 @@ describe("offering what the author probably meant", () => {
     ],
     [
       "a missing word, with the author's own name and number",
-      "[Main] [Once Per Turn] You may play or use 1 card with [Sukamon] in text or the [UKN] trait from your hand with the cost reduced by 4.",
+      "[Main] [Once Per Turn] You may play or use 1 card with [Sukamon] its text or the [UKN] trait from your hand with the cost reduced by 4.",
       [
         "[Main] [Once Per Turn] You may play or use 1 card with [Sukamon] in its text or the [UKN] trait from your hand with the cost reduced by 4.",
       ],

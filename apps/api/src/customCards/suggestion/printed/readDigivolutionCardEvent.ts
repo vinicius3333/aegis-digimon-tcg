@@ -36,8 +36,13 @@ const forms: readonly PrintedForm<SubTriggerAction>[] = [
     (groups) => watchAdded({ groups, filter: {} }),
   ],
   [
-    new RegExp(`^(?:a card is|cards are|${card} (?:is|are)) placed under ${host}$`),
-    (groups) => watchAdded({ groups, filter: {} }),
+    new RegExp(
+      `^(?:a card is|cards are|${card} (?:is|are)) placed under ${host}(?<bottom> as (?:its|their) bottom digivolution cards?)?$`,
+    ),
+    (groups) => {
+      const watcher = watchAdded({ groups, filter: {} });
+      return watcher && groups.bottom ? { ...watcher, addedDigivolutionCardsPosition: "bottom" } : watcher;
+    },
   ],
   [
     /^(?:effects place this digimon's top stacked card as its bottom digivolution card|an effect places the top card of this digimon in its digivolution cards)$/,
