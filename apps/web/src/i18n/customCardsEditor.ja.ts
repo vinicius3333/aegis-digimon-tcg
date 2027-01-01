@@ -85,7 +85,8 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.creatorName": "作者名",
   "customCards.editor.details.name": "カード名",
   "customCards.editor.details.number": "カード番号",
-  "customCards.editor.details.numberHint": "カードには{card}と表示されます。公開済みカードの番号は変更できません。",
+  "customCards.editor.details.numberHint":
+    "カードには{card}と表示されます。公開済みカードの番号を変えた場合は、デッキを使う前にセットをもう一度公開してください。",
   "customCards.editor.details.numberReused":
     "この番号は別のカードのものでした。この番号が残っているデッキでは、このカードが使われます。",
   "customCards.editor.details.rarity": "レアリティ",

@@ -1,7 +1,9 @@
 import type { CustomBuildPayload } from "@aegis/shared/customCards/CustomBuildContracts";
+import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
 import type { CustomDeckContents } from "@aegis/shared/customCards/CustomDeckContracts";
 import { formatCustomDeckEntry } from "@aegis/shared/customCards/formatCustomDeckEntry";
 import type { Queryable } from "#api/db/migrator";
+import { CustomCardsFailure } from "#api/customCards/CustomCardsFailure";
 
 type Params = { database: Queryable; accountId: string; setId: string; from: number; to: number };
 type SetRow = { showcase_decks: CustomDeckContents[]; retired_card_numbers: number[]; payload: string | null };
@@ -17,6 +19,14 @@ export async function moveCustomCard({ database, accountId, setId, from, to }: P
   const published = payload === null ? undefined : (JSON.parse(payload) as CustomBuildPayload);
   const isPublished = published?.cards.some(({ definition }) => definition.custom.cardNumber === from) === true;
   const [oldEntry, newEntry] = [from, to].map((cardNumber) => formatCustomDeckEntry(cardNumber));
+  const { rowCount: otherDeckCount } = await database.query(
+    `SELECT 1 FROM custom_decks WHERE set_id=$1 AND account_id<>$2
+       AND (main_deck @> $3::jsonb OR egg_deck @> $3::jsonb) LIMIT 1`,
+    [setId, accountId, JSON.stringify([oldEntry])],
+  );
+  if (isPublished && otherDeckCount) {
+    throw new CustomCardsFailure(CustomCardsError.CARD_NUMBER_LOCKED.value);
+  }
   const moveEntries = (entries: readonly string[]) => entries.map((entry) => (entry === oldEntry ? newEntry : entry));
   await database.query("UPDATE custom_set_cards SET card_number=$3 WHERE set_id=$1 AND card_number=$2", [
     setId,

@@ -131,6 +131,24 @@ it("moves a published card and leaves its published version and its old number a
   expect(await readPublishedNumbers(2)).toEqual([5, 6]);
 });
 
+it("keeps the number of a published card that another player has in a saved deck", async () => {
+  const published = await server.addCard({ user: author, setId });
+  const other = await server.addCard({ user: author, setId, cardNumber: 2 });
+  await server.publish({ user: author, setId });
+  const player = await server.createUser("Player");
+  await server.read({
+    method: "PUT",
+    path: "/account/custom-decks/saved",
+    user: player,
+    body: { setId, name: "Tide rush", mainDeck: ["#001"], eggDeck: [] },
+  });
+  expect(await server.getFailure(getMoveRequest({ from: published, to: 5 }))).toEqual({
+    status: 409,
+    error: CustomCardsError.CARD_NUMBER_LOCKED.value,
+  });
+  expect(await server.read(getMoveRequest({ from: other, to: 6 }))).toMatchObject({ cardNumber: 6 });
+});
+
 it("swaps the numbers of two published cards", async () => {
   const first = await server.addCard({ user: author, setId });
   const second = await server.addCard({ user: author, setId, cardNumber: 2 });

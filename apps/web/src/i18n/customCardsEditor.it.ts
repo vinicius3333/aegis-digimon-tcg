@@ -88,7 +88,8 @@ export const customCardsEditorIt: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.creatorName": "Nome dell’autore",
   "customCards.editor.details.name": "Nome della carta",
   "customCards.editor.details.number": "Numero della carta",
-  "customCards.editor.details.numberHint": "La carta riporta {card}. Una carta pubblicata mantiene il suo numero.",
+  "customCards.editor.details.numberHint":
+    "La carta riporta {card}. Se cambi il numero di una carta pubblicata, pubblica di nuovo il set prima di usare i tuoi mazzi.",
   "customCards.editor.details.numberReused":
     "Questo numero era di un'altra carta. I mazzi che lo contengono ancora useranno questa carta.",
   "customCards.editor.details.rarity": "Rarità",

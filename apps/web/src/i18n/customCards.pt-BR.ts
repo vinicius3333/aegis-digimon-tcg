@@ -103,6 +103,7 @@ export const customCardsPtBR: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.notPublished": "Publique este set primeiro.",
   "customCards.error.ownSet": "Este é o seu próprio set.",
   "customCards.error.copyNotAllowed": "Este set não pode ser copiado agora.",
+  "customCards.error.cardNumberLocked": "Outro jogador tem esta carta em um deck salvo. O número dela não pode mudar.",
   "customCards.error.cardNumberTaken":
     "Outra carta usa este número, ou uma carta excluída já usou. Escolha outro número.",
   "customCards.error.invalidKeyword": "Esta palavra-chave não é válida. Confira o nome e os efeitos.",

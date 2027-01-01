@@ -103,6 +103,7 @@ export const customCardsZhCN: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.notPublished": "请先发布此系列。",
   "customCards.error.ownSet": "这是你自己的系列。",
   "customCards.error.copyNotAllowed": "目前无法复制此系列。",
+  "customCards.error.cardNumberLocked": "其他玩家保存的卡组中有这张卡牌，无法更改编号。",
   "customCards.error.cardNumberTaken": "其他卡牌正在使用此编号，或已删除的卡牌曾使用过。请选择其他编号。",
   "customCards.error.invalidKeyword": "此关键词无效。请检查名称和效果。",
   "customCards.error.keywordNotFound": "此关键词不在该系列中。",

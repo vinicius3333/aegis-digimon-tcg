@@ -90,7 +90,8 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.creatorName": "Nom de l’auteur",
   "customCards.editor.details.name": "Nom de la carte",
   "customCards.editor.details.number": "Numéro de carte",
-  "customCards.editor.details.numberHint": "La carte affiche {card}. Une carte publiée garde son numéro.",
+  "customCards.editor.details.numberHint":
+    "La carte affiche {card}. Si vous changez le numéro d’une carte publiée, publiez de nouveau le set avant d’utiliser vos decks.",
   "customCards.editor.details.numberReused":
     "Ce numéro appartenait à une autre carte. Les decks qui l’utilisent encore prendront cette carte.",
   "customCards.editor.details.rarity": "Rareté",
