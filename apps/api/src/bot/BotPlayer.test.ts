@@ -796,6 +796,34 @@ describe("BotPlayer action pacing and player attacks", () => {
     },
   );
 
+  it("keeps playing when its Blitz attack moves the memory back", async () => {
+    vi.useFakeTimers();
+    const { state } = botState();
+    state.phase = Phase.Main;
+    const intents: Intent[] = [];
+    let isReady = false;
+    const bot = new BotPlayer(1, state, (intent) => void intents.push(intent), {
+      ...FIXED_THINK,
+      canChooseMainAction: () => isReady,
+    });
+
+    bot.onDecisionRequested({
+      decisionId: "blitz",
+      seat: 1,
+      kind: "optional",
+      promptText: "Activate Blitz?",
+      options: { promptKey: "activateBlitz" },
+    });
+    await advance(FIXED_THINK.maxThinkMs);
+    await vi.runAllTimersAsync();
+    expect(intents.map(({ type }) => type)).toEqual(["respondDecision", "attack"]);
+
+    isReady = true;
+    bot.onEvent({ kind: "memoryChanged", from: -3, to: 0, reason: "overflow" });
+    await vi.runAllTimersAsync();
+    expect(intents.length).toBeGreaterThan(2);
+  });
+
   it("abandons an activated Blitz when the engine refuses its attack", async () => {
     vi.useFakeTimers();
     const { state, attackers } = botState();

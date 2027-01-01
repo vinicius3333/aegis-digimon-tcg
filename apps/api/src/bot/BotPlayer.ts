@@ -334,6 +334,7 @@ export class BotPlayer {
    * readiness gate waits for that effect to finish and cannot drive this declaration.
    */
   private declareBlitzAttack(): void {
+    this.passedMainTurn = this.state.turnCount;
     const view = this.view();
     const attack = view === undefined ? undefined : attackCandidates(view)[0];
     const result = attack === undefined ? undefined : this.act(attack.intent);
