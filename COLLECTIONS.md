@@ -411,6 +411,14 @@ Migration [091-custom-set-icon](apps/api/src/db/migrations/091-custom-set-icon.t
 
 Migration [093-custom-set-keywords](apps/api/src/db/migrations/093-custom-set-keywords.ts) adds `custom_sets.keywords`, a JSONB array of the keywords that the author made for the set. Each entry has a UUID, a name, the printed explanation and the script text (null when the keyword has no automatic effect). A change to the list checks the scripts of all cards in the set again.
 
+Migration [096-custom-deck-builds](apps/api/src/db/migrations/096-custom-deck-builds.ts) lets an author change the number of a published card without breaking saved decks. It adds three nullable columns:
+
+- `custom_set_cards.moved_from`: the number that the card has in the latest published build, when the draft uses another number.
+- `custom_set_builds.card_moves`: a JSONB array of `{ from, to }` with the cards whose number changed since the previous published build. Publishing fills it and clears `moved_from`.
+- `custom_decks.build`: the published build whose numbers the deck uses. It is null for decks of the set's author, which always use the draft numbers, and for decks saved before this migration.
+
+The API renumbers a saved deck when it reads it, for the build that the player uses or asks for. The stored deck changes only when the player saves it.
+
 | Table                     | Ownership and purpose                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `custom_images`           | `hash` primary key: SHA-256 of the stored bytes, after metadata is removed. Content type, `bytes`, byte size, width, height and creation time. Each image is stored once and never updated. It is deleted when no account keeps an upload of it.                                                                                                                                                                                                     |

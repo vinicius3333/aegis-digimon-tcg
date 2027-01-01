@@ -89,7 +89,7 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.numberHint":
     "Kartu menampilkan {card}. Jika Anda mengubah nomor kartu yang sudah diterbitkan, terbitkan set lagi sebelum memakai deck Anda.",
   "customCards.editor.details.numberReused":
-    "Nomor ini milik kartu lain. Deck yang masih memuatnya akan memakai kartu ini.",
+    "Nomor ini dulu milik kartu lain. Jika kartu itu dihapus, deck yang masih memuatnya dapat memakai kartu ini.",
   "customCards.editor.details.rarity": "Kelangkaan",
   "customCards.editor.details.noRarity": "Tanpa kelangkaan",
   "customCards.editor.details.stats": "Cost dan stat",

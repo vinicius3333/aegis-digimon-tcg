@@ -134,7 +134,7 @@ it("plays the visible showcase even when the library and a personal deck have a 
   const mainDeck = buildMainDeck(base.cards[0]!.definition.cardId);
   const showcase = { deckId: "starter", name: "Current example", mainDeck, eggDeck: [] };
   const payload = { ...base, showcaseDecks: [showcase] };
-  stubCustomCardsFetch({
+  const fetchStub = stubCustomCardsFetch({
     "/library": { sets: [{ set: { setId, latestBuild: { build } }, addedBuild: { build: 70 } }] },
     "/account/custom-sets": { sets: [] },
     "/custom-sets": { sets: [], hasMore: false },
@@ -175,6 +175,7 @@ it("plays the visible showcase even when the library and a personal deck have a 
       deck: expect.objectContaining({ name: showcase.name, mainDeck }),
     }),
   );
+  expect(fetchStub.mock.calls.map(([url]) => String(url))).toContainEqual(expect.stringMatching(/\/custom-decks$/));
   fireEvent.click(screen.getByRole("button", { name: "My starter" }));
   fireEvent.click(screen.getByRole("button", { name: "Play the bot" }));
   expect(onStartMatch).toHaveBeenLastCalledWith(

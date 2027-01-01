@@ -105,8 +105,6 @@ export const customCardsId: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.notPublished": "Terbitkan set ini terlebih dahulu.",
   "customCards.error.ownSet": "Ini set milik Anda sendiri.",
   "customCards.error.copyNotAllowed": "Set ini tidak dapat disalin saat ini.",
-  "customCards.error.cardNumberLocked":
-    "Pemain lain memiliki kartu ini di deck tersimpan. Nomornya tidak dapat diubah.",
   "customCards.error.cardNumberTaken":
     "Kartu lain memakai nomor ini, atau kartu yang dihapus pernah memakainya. Pilih nomor lain.",
   "customCards.error.invalidKeyword": "Keyword ini tidak valid. Periksa nama dan efeknya.",

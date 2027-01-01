@@ -21,6 +21,7 @@ export interface CustomDeck extends CustomDeckContents {
 
 export interface PutCustomDeckRequest extends CustomDeckContents {
   setId: string;
+  build?: number;
 }
 
 export interface CustomDecksResponse {

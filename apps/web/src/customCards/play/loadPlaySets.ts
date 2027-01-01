@@ -9,11 +9,12 @@ type PlaySet = { setId: string; build?: number; isOwn: boolean; isDraft?: boolea
 export type PlayLibrary = { sets: PlaySet[]; decks: CustomDeck[] };
 
 export async function loadPlaySets({ signedIn, target }: Params): Promise<PlayLibrary> {
+  const playsSavedDecksOfTarget = !target.isShowcase || target.hostsRoom;
   const [library, mine, listed, saved] = await Promise.all([
     signedIn ? customCardsApi.listLibrary() : { sets: [] },
     signedIn ? customCardsApi.listMySets() : { sets: [] },
     customCardsApi.listListedSets(),
-    signedIn ? customCardsApi.listMyDecks() : { decks: [] },
+    signedIn ? customCardsApi.listMyDecks(playsSavedDecksOfTarget ? target : undefined) : { decks: [] },
   ]);
   const available = new Map<string, PlaySet>();
   const blocked = new Set<string>();

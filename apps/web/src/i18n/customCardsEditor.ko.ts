@@ -88,7 +88,7 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.numberHint":
     "카드에 {card}로 표시됩니다. 공개된 카드의 번호를 바꾸면 덱을 사용하기 전에 세트를 다시 공개하세요.",
   "customCards.editor.details.numberReused":
-    "이 번호는 다른 카드의 번호였습니다. 이 번호가 남아 있는 덱은 이 카드를 사용합니다.",
+    "이 번호는 다른 카드의 번호였습니다. 그 카드가 삭제되었다면 이 번호가 남아 있는 덱이 이 카드를 사용할 수 있습니다.",
   "customCards.editor.details.rarity": "레어리티",
   "customCards.editor.details.noRarity": "레어리티 없음",
   "customCards.editor.details.stats": "코스트 및 능력치",

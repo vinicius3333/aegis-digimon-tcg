@@ -99,7 +99,12 @@ export const customCardsApi = {
     send({ name: "createBuild", parameters: { setId }, request }),
   requestListing: ({ setId }: SetParams) => send({ name: "requestListing", parameters: { setId } }),
   withdrawListing: ({ setId }: SetParams) => send({ name: "withdrawListing", parameters: { setId } }),
-  listMyDecks: () => send({ name: "listMyDecks" }),
+  listMyDecks: ({ setId, build }: Partial<CustomBuildReference> = {}) =>
+    send({
+      name: "listMyDecks",
+      query:
+        setId === undefined || build === undefined ? undefined : new URLSearchParams({ setId, build: String(build) }),
+    }),
   putDeck: ({ deckId, request }: WithRequest<"putDeck", DeckParams>) =>
     send({ name: "putDeck", parameters: { deckId }, request }),
   deleteDeck: ({ deckId }: DeckParams) => send({ name: "deleteDeck", parameters: { deckId } }),

@@ -79,6 +79,7 @@ for (const missing of [null, "058-optional-ranked-region"]) {
         "091-custom-set-icon",
         "092-replay-archetypes",
         "093-custom-set-keywords",
+        "096-custom-deck-builds",
       ]);
       expect(
         (
