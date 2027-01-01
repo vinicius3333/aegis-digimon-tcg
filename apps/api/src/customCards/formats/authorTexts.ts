@@ -268,7 +268,7 @@ export const authorTexts: readonly AuthorText[] = [
   {
     written: {
       effectText:
-        "[All Turns][Once Per Turn] When security stacks are removed from, you may play 1 Digimon with 6000 DP or less with [Wizard] or [Evil Dragon] trait from your hand without paying the cost",
+        "[All Turns][Once Per Turn] When a security card is removed, you may play 1 Digimon with 6000 DP or less with [Wizard] or [Evil Dragon] trait from your hand without paying the cost",
     },
     printed: {
       effectText:

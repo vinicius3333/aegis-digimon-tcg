@@ -56,4 +56,24 @@ describe("effects that count, in the words of their authors", () => {
     await match.resolve();
     expect(match.perm("source").currentDP).toBe(5000);
   });
+
+  it.each(["your", "your opponent's"])("sees a security card leave either stack: %s", async (seat) => {
+    const source = await readCard("[All Turns] When a security card is removed, <Draw 1>.");
+    const trasher = await readCard(`[On Play] Trash ${seat} top security card.`);
+    const match = setupCustomScriptMatch({
+      cards: { source, trasher, pebble },
+      board: (ids) => ({
+        0: {
+          battleArea: [ids.source],
+          hand: [{ card: ids.trasher, as: "play" }],
+          security: [ids.pebble, ids.pebble],
+          deck: [ids.pebble, ids.pebble],
+        },
+        1: { security: [ids.pebble, ids.pebble] },
+      }),
+    });
+    await match.play("play");
+    expect(match.state.players.map(({ security }) => security.length)).toEqual(seat === "your" ? [1, 2] : [2, 1]);
+    expect(match.state.players[0]!.hand).toHaveLength(1);
+  });
 });
