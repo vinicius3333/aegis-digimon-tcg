@@ -11,8 +11,9 @@ function findPersonaId(name: string): string | undefined {
 }
 
 export function findCareerBattle(id: string): SoloBattle | undefined {
-  const found = findCareerFoe(parseCareerBattleId(id));
-  if (!found) {
+  const parsed = parseCareerBattleId(id);
+  const found = findCareerFoe(parsed?.foeId);
+  if (!parsed || !found) {
     return undefined;
   }
   const { foe, region } = found;
@@ -20,14 +21,14 @@ export function findCareerBattle(id: string): SoloBattle | undefined {
     id,
     deckName: region.name,
     opponentName: foe.name,
-    fixture: getCareerScenario({ foe }),
+    fixture: getCareerScenario({ foe, anomaly: parsed.anomaly }),
     shuffleDecks: true,
     career: {
       foeId: foe.id,
       format: region.format,
       botDifficulty: region.botDifficulty,
       personaId: findPersonaId(foe.name),
-      boss: foe.boss === true,
+      dailyAnomaly: parsed.anomaly,
     },
   };
 }

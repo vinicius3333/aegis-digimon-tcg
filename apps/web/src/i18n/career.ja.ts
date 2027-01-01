@@ -40,6 +40,7 @@ export const careerJa: Record<keyof typeof careerEn, string> = {
   "career.mission.progress": "{progress}/{target}",
   "career.mission.paid": "+{bits} Bits",
   "career.mission.reset": "毎日{time}更新。",
+  "career.daily.title": "今日のライバル",
   "career.region.progress": "{won}/{total}勝",
   "career.region.fresh": "バトル{count}件",
   "career.region.bossLeft": "残るボス：{name}",

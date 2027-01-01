@@ -226,6 +226,13 @@ describe("the unlocks after a win", () => {
     expect(screen.getByText("+100 Bits")).toBeTruthy();
   });
 
+  it("names the booster of the rival of the day without counting it as the bonus", () => {
+    renderResult({ won: true, goalMet: true, bits: 300, packs: { BT1: 1 }, dailyPacks: 1 });
+    fireEvent.click(screen.getByRole("button", { name: "Details" }));
+    const details = document.querySelector<HTMLElement>(".career-result__details")!;
+    expect(details.textContent).toContain("Rival of the day1 booster");
+  });
+
   it("shows the mission a lost fight completed next to the Bits of the loss", () => {
     renderResult({ bits: 250, missionBits: 200 });
     fireEvent.click(screen.getByRole("button", { name: "Details" }));

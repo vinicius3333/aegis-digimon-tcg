@@ -40,6 +40,7 @@ export const careerIt: Record<keyof typeof careerEn, string> = {
   "career.mission.progress": "{progress}/{target}",
   "career.mission.paid": "+{bits} Bits",
   "career.mission.reset": "Nuove ogni giorno alle {time}.",
+  "career.daily.title": "Rivale del giorno",
   "career.region.progress": "{won}/{total} vinte",
   "career.region.fresh": "{count} sfide",
   "career.region.bossLeft": "Resta il boss: {name}",

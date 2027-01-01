@@ -9,6 +9,7 @@ export const careerEconomy = {
   bossPacks: 3,
   bossChoicePacks: 5,
   goalPacks: 1,
+  dailyPacks: 1,
   bitsPerBoss: 50,
   dataPerBoss: 100,
   completedBitsPerRegion: 25,

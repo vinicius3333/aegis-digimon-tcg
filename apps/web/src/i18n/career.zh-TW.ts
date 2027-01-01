@@ -40,6 +40,7 @@ export const careerZhTW: Record<keyof typeof careerEn, string> = {
   "career.mission.progress": "{progress}/{target}",
   "career.mission.paid": "+{bits} Bits",
   "career.mission.reset": "每日 {time} 更新。",
+  "career.daily.title": "今日對手",
   "career.region.progress": "勝 {won}/{total}",
   "career.region.fresh": "{count} 場戰鬥",
   "career.region.bossLeft": "剩餘首領：{name}",

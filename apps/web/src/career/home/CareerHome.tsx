@@ -3,6 +3,8 @@ import { careerRegions } from "@aegis/shared/career/careerRegions";
 import { CareerService } from "@aegis/shared/career/CareerService";
 import { isCareerServiceOpen } from "@aegis/shared/career/isCareerServiceOpen";
 import { useCallback, useState } from "react";
+import { CareerDailyRivalButton } from "@/career/daily/CareerDailyRivalButton";
+import { dailyFightId } from "@/career/daily/dailyFightId";
 import { careerDeckPreference } from "@/career/careerDeckPreference";
 import type { CareerRoute } from "@/career/CareerRoute";
 import { CareerSection } from "@/career/CareerSection";
@@ -55,7 +57,7 @@ export function CareerHome({
   const { t } = useTranslation();
   const [lock, setLock] = useState<CareerLock>();
   const dismissLock = useCallback(() => setLock(undefined), []);
-  const { victories, collection } = profile;
+  const { victories, collection, dailyRival } = profile;
   const next = findNextCareerFoe({ victories });
   const deckId = careerDeckPreference.read();
   const deck = collection.decks.find((entry) => entry.id === deckId) ?? collection.decks[0];
@@ -76,6 +78,9 @@ export function CareerHome({
       <div className="career-home__body">
         <div className="career-home__notes">
           <CareerMissionStrip profile={profile} onClick={onOpenMissions} />
+          {dailyRival ? (
+            <CareerDailyRivalButton daily={dailyRival} onClick={goTo(CareerSection.FIGHT.value, dailyFightId)} />
+          ) : null}
           <CareerGuideButton onClick={onOpenGuide} />
           <CareerPendingChoice
             foeId={profile.choice?.foeId}

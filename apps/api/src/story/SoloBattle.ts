@@ -1,5 +1,6 @@
 import type { BotDifficulty } from "@aegis/shared/bot/BotDifficulty";
 import type { DeckFormat } from "@aegis/shared/deckFormat";
+import type { Perk } from "@aegis/shared/roguelike/Perk";
 import type { ScenarioFixture } from "#api/engine/scenario/types";
 
 export type SoloBattleCareer = {
@@ -7,7 +8,7 @@ export type SoloBattleCareer = {
   format: DeckFormat;
   botDifficulty: BotDifficulty;
   personaId?: string;
-  boss: boolean;
+  dailyAnomaly?: Perk;
 };
 
 export type SoloBattle = {

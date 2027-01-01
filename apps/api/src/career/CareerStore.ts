@@ -39,6 +39,7 @@ import { getCareerChallengeProgress } from "#api/career/challenges/getCareerChal
 import { countCareerCards } from "#api/career/countCareerCards";
 import { createCareerStarterCollection } from "#api/career/createCareerStarterCollection";
 import { getCareerMissionProgress } from "#api/career/daily/getCareerMissionProgress";
+import { readCareerDailyRival } from "#api/career/daily/readCareerDailyRival";
 import { readCareerDayBattles } from "#api/career/daily/readCareerDayBattles";
 import { drawCareerPacks } from "#api/career/drawCareerPacks";
 import { drawCareerRandom } from "#api/career/drawCareerRandom";
@@ -504,6 +505,7 @@ export class CareerStore {
       goals,
       collection,
       missions: getCareerMissionProgress({ battles, now }),
+      dailyRival: await readCareerDailyRival({ db, accountId, victories, now }),
       lastReward: latest.rows[0]?.reward ?? null,
       lastMatch: await readLastCareerMatch({ db, accountId }),
       challenges: getCareerChallengeProgress({

@@ -40,6 +40,7 @@ export const careerKo: Record<keyof typeof careerEn, string> = {
   "career.mission.progress": "{progress}/{target}",
   "career.mission.paid": "+{bits} Bits",
   "career.mission.reset": "매일 {time} 초기화.",
+  "career.daily.title": "오늘의 라이벌",
   "career.region.progress": "{won}/{total}승",
   "career.region.fresh": "배틀 {count}개",
   "career.region.bossLeft": "남은 보스: {name}",

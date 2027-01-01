@@ -38,6 +38,7 @@ export const careerEn = {
   "career.mission.progress": "{progress}/{target}",
   "career.mission.paid": "+{bits} Bits",
   "career.mission.reset": "Resets daily at {time}.",
+  "career.daily.title": "Rival of the day",
   "career.region.progress": "{won}/{total} won",
   "career.region.fresh": "{count} fights",
   "career.region.bossLeft": "Boss left: {name}",

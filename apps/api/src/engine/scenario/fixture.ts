@@ -1,3 +1,5 @@
+import { findPerk } from "@aegis/shared/roguelike/findPerk";
+import { PerkKind } from "@aegis/shared/roguelike/PerkKind";
 import { GameRulesPolicy } from "@aegis/shared/sealed/GameRulesPolicy";
 import { GameState, PlayerState, Phase, Zone, getCardDefinition, resolveCardArt } from "@aegis/shared";
 import { clearBattleArea, clearZone, setBreeding } from "../state/access.js";
@@ -57,6 +59,8 @@ export function validateScenarioFixture(fixture: ScenarioFixture): void {
     throw new Error("Scenario isFirstPlayersFirstTurn must be explicit");
   if (fixture.openingMulligan !== undefined && typeof fixture.openingMulligan !== "boolean")
     throw new Error("Invalid scenario openingMulligan");
+  if (fixture.anomaly !== undefined && findPerk(fixture.anomaly)?.kind !== PerkKind.ANOMALY.value)
+    throw new Error("Invalid scenario anomaly");
   if (!fixture.board || Object.keys(fixture.board).some((seat) => seat !== "0" && seat !== "1"))
     throw new Error("Scenario board must contain only seats 0 and 1");
   const aliases = new Set<string>();

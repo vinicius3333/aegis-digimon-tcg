@@ -8,11 +8,14 @@ import { getCareerFoeAccess } from "@aegis/shared/career/getCareerFoeAccess";
 import { getCareerPrize } from "@aegis/shared/career/getCareerPrize";
 import { getCareerPrizeProducts } from "@aegis/shared/career/getCareerPrizeProducts";
 import { isCareerGoalMet } from "@aegis/shared/career/isCareerGoalMet";
+import type { Perk } from "@aegis/shared/roguelike/Perk";
 import type { AccountStore } from "#api/accounts/AccountStore";
 import { careerRecords } from "#api/career/careerRecords";
 import { addCareerCounts } from "#api/career/addCareerCounts";
 import { countCareerCards } from "#api/career/countCareerCards";
+import { getCareerDailyRival } from "#api/career/daily/getCareerDailyRival";
 import { getCareerMissionBits } from "#api/career/daily/getCareerMissionBits";
+import { readCareerDailyRival } from "#api/career/daily/readCareerDailyRival";
 import { readCareerDayBattles } from "#api/career/daily/readCareerDayBattles";
 import { getCareerFoeDeck } from "#api/career/decks/getCareerFoeDeck";
 import { drawCareerRandom } from "#api/career/drawCareerRandom";
@@ -20,7 +23,7 @@ import { runRankedTransaction } from "#api/ranked/runRankedTransaction";
 
 type Options = { now?: () => number; random?: () => number };
 
-type PrepareParams = { accountId: string; foeId: string; deckId: unknown };
+type PrepareParams = { accountId: string; foeId: string; deckId: unknown; dailyAnomaly?: Perk };
 
 type RecordParams = {
   accountId: string;
@@ -30,6 +33,7 @@ type RecordParams = {
   mainDeck: readonly string[];
   turnCount: number;
   securityCount: number;
+  isDaily?: boolean;
 };
 
 export class CareerBattleStore {
@@ -44,14 +48,24 @@ export class CareerBattleStore {
     this.random = random;
   }
 
-  async prepareDeck({ accountId, foeId, deckId }: PrepareParams): Promise<CareerDeckSnapshot | undefined> {
+  async prepareDeck({
+    accountId,
+    foeId,
+    deckId,
+    dailyAnomaly,
+  }: PrepareParams): Promise<CareerDeckSnapshot | undefined> {
     await this.accounts.ensureReady();
     const db = this.accounts.pool;
     const found = findCareerFoe(foeId);
     if (!found || typeof deckId !== "string" || !(await careerRecords.readProfile({ db, accountId }))) {
       return undefined;
     }
-    const victories = (await careerRecords.readVictories({ db, accountId })).map((victory) => victory.foeId);
+    const history = await careerRecords.readVictories({ db, accountId });
+    const victories = history.map((victory) => victory.foeId);
+    const daily = dailyAnomaly && getCareerDailyRival({ victories: history, now: this.now() });
+    if (dailyAnomaly && (daily?.foeId !== foeId || daily.anomaly !== dailyAnomaly)) {
+      return undefined;
+    }
     if (!canPlayCareerFoe(getCareerFoeAccess({ foeId, victories }))) {
       return undefined;
     }
@@ -74,7 +88,7 @@ export class CareerBattleStore {
   }
 
   async recordBattle(params: RecordParams): Promise<void> {
-    const { accountId, matchId, foeId, won, mainDeck, turnCount, securityCount } = params;
+    const { accountId, matchId, foeId, won, mainDeck, turnCount, securityCount, isDaily } = params;
     const found = findCareerFoe(foeId);
     if (!found) {
       return;
@@ -106,7 +120,10 @@ export class CareerBattleStore {
           battle: { rivalId: foeId, won, goalMet, turnCount, securityCount },
           now,
         });
-        const packCount = (won ? prize.packs : 0) + (firstGoal ? careerEconomy.goalPacks : 0);
+        const daily =
+          won && isDaily ? await readCareerDailyRival({ db, accountId, victories: history, now }) : undefined;
+        const dailyPacks = daily && !daily.isPaid ? careerEconomy.dailyPacks : 0;
+        const packCount = (won ? prize.packs : 0) + (firstGoal ? careerEconomy.goalPacks : 0) + dailyPacks;
         const products = packCount > 0 ? getCareerPrizeProducts({ victories }) : [];
         const reward: CareerBattleReward = {
           matchId,
@@ -120,6 +137,7 @@ export class CareerBattleStore {
           packs: countCareerCards(
             Array.from({ length: packCount }, () => products[Math.floor(this.random() * products.length)]!),
           ),
+          dailyPacks: dailyPacks || undefined,
           turnCount,
           securityCount,
         };

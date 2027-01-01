@@ -9,6 +9,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CareerRoute } from "@/career/CareerRoute";
 import { CareerScreen } from "@/career/CareerScreen";
 import { CareerSection } from "@/career/CareerSection";
+import { careerGuidePreference } from "@/career/guide/careerGuidePreference";
+import { CareerGuideTopic } from "@/career/guide/CareerGuideTopic";
+import { Perk } from "@aegis/shared/roguelike/Perk";
 import { expandCareerCounts } from "@/career/deckView/expandCareerCounts";
 import type { CareerFriendGame } from "@/career/friends/CareerFriendGame";
 import { motionPreference } from "@/design/motion/motionPreference";
@@ -300,6 +303,36 @@ describe("the journey without a 3D scene", () => {
 });
 
 describe("fight prep", () => {
+  it("explains the rule of a boss, which a normal rival does not have", async () => {
+    const boss = { ...ready, profile: { ...completed, collection } };
+    renderCareer({ route: { section: CareerSection.FIGHT.value, id: "greymon" }, saved: boss });
+    expect(await screen.findByText("Giants' hour")).toBeTruthy();
+    cleanup();
+    renderCareer({ route: { section: CareerSection.FIGHT.value, id: "agumon" }, saved: boss });
+    await screen.findByRole("button", { name: "Rematch" });
+    expect(screen.queryByText("Anomaly for both players")).toBeNull();
+  });
+
+  it("opens the rival of the day from the city, with its own rule and prize", async () => {
+    const dailyRival = { foeId: "agumon", anomaly: Perk.BRAWL.value, isPaid: false };
+    const saved = { ...ready, profile: { ...ready.profile!, dailyRival } };
+    const { onNavigate } = renderCareer({ route: { section: CareerSection.CITY.value }, saved });
+    fireEvent.click(await screen.findByRole("button", { name: "Rival of the day: Agumon. 1 booster" }));
+    const route = { section: CareerSection.FIGHT.value, id: "daily" };
+    await waitFor(() => expect(onNavigate).toHaveBeenCalledWith(route));
+    cleanup();
+    const { onFight } = renderCareer({ route, saved });
+    expect(await screen.findByText("Brawl")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Rematch" }));
+    expect(onFight).toHaveBeenCalledExactlyOnceWith({ foeId: "agumon", deckId: "first", dailyAnomaly: "brawl" });
+    cleanup();
+    renderCareer({
+      route,
+      saved: { ...ready, profile: { ...ready.profile!, dailyRival: { ...dailyRival, isPaid: true } } },
+    });
+    expect(await screen.findByText("Claimed")).toBeTruthy();
+  });
+
   it("shows the prize of the first win and the bonus, and starts the fight with the deck in use", async () => {
     const { onFight } = renderCareer({ route: { section: CareerSection.FIGHT.value, id: "palmon" }, saved: ready });
     const rival = within(await screen.findByRole("region", { name: "Palmon" }));

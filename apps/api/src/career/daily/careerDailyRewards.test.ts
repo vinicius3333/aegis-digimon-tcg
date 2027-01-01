@@ -161,3 +161,39 @@ describe("daily missions", () => {
     expect((await readProfile()).missions.at(-1)).toEqual({ mission: "five-wins", progress: 3, paid: false });
   });
 });
+
+describe("the rival of the day", () => {
+  beforeEach(() => completeCareerJourney({ accounts, accountId }));
+
+  it("pays one booster for the first win of the day and only the usual prize after it", async () => {
+    const { foeId } = (await readProfile()).dailyRival!;
+    expect((await fight({ foeId, isDaily: true, won: false })).dailyPacks).toBeUndefined();
+    const first = await fight({ foeId, isDaily: true });
+    expect(first.dailyPacks).toBe(careerEconomy.dailyPacks);
+    expect(Object.values(first.packs)).toEqual([careerEconomy.dailyPacks]);
+    expect((await readProfile()).dailyRival!.isPaid).toBe(true);
+    const second = await fight({ foeId, isDaily: true });
+    expect(second).toMatchObject({ packs: {}, bits: first.bits - (first.missionBits ?? 0) });
+    goToDay(1);
+    expect((await readProfile()).dailyRival!.isPaid).toBe(false);
+  });
+
+  it("does not pay the booster for a normal rematch with the same rival", async () => {
+    const { foeId } = (await readProfile()).dailyRival!;
+    expect((await fight({ foeId })).dailyPacks).toBeUndefined();
+    expect((await readProfile()).dailyRival!.isPaid).toBe(false);
+  });
+
+  it("opens only the rival and the rule of today", async () => {
+    const profile = await readProfile();
+    const { foeId, anomaly } = profile.dailyRival!;
+    const deckId = profile.collection.decks[0]!.id;
+    const prepare = (params: Partial<Parameters<CareerBattleStore["prepareDeck"]>[0]>) =>
+      battles.prepareDeck({ accountId, foeId, deckId, dailyAnomaly: anomaly, ...params });
+    expect(await prepare({})).toBeDefined();
+    expect(await prepare({ foeId: foeId === "agumon" ? "palmon" : "agumon" })).toBeUndefined();
+    expect(await prepare({ dailyAnomaly: anomaly === "brawl" ? "roulette" : "brawl" })).toBeUndefined();
+    goToDay(1);
+    expect(await prepare({})).toBeUndefined();
+  });
+});

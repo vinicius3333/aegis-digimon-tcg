@@ -40,6 +40,7 @@ export const careerPtBR: Record<keyof typeof careerEn, string> = {
   "career.mission.progress": "{progress}/{target}",
   "career.mission.paid": "+{bits} Bits",
   "career.mission.reset": "Renova todo dia às {time}.",
+  "career.daily.title": "Rival do dia",
   "career.region.progress": "{won}/{total} vencidas",
   "career.region.fresh": "{count} lutas",
   "career.region.bossLeft": "Falta o chefe: {name}",

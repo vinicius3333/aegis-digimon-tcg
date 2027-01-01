@@ -1,6 +1,7 @@
 import type { BotDifficulty } from "#shared/bot/BotDifficulty";
 import type { CareerGoalKind } from "#shared/career/CareerGoalKind";
 import type { HistoricalDeckSet } from "#shared/deckFormat";
+import type { Perk } from "#shared/roguelike/Perk";
 import type { CardColor } from "#shared/schema/enums";
 
 export type CareerGoal = { kind: CareerGoalKind; amount?: number };
@@ -10,6 +11,7 @@ export type CareerFoe = {
   name: string;
   colors: readonly `${CardColor}`[];
   boss?: boolean;
+  anomaly?: Perk;
   openingLevel?: 3 | 4 | 5;
   security?: 6 | 7;
   lendsUntil?: HistoricalDeckSet;

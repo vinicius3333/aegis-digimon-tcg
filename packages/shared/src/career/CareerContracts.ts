@@ -3,6 +3,7 @@ import type { CareerChallengeProgress } from "#shared/career/CareerChallengeProg
 import type { CareerMatchReward } from "#shared/career/CareerMatchReward";
 import type { CareerMission } from "#shared/career/CareerMission";
 import type { CareerStarter } from "#shared/career/CareerStarter";
+import type { Perk } from "#shared/roguelike/Perk";
 import type { RoguelikeRun } from "#shared/roguelike/RoguelikeRun";
 import type { PackCard } from "#shared/packOpening/PackCard";
 
@@ -35,9 +36,12 @@ export type CareerBattleReward = {
   missionBits?: number;
   data?: number;
   packs: CareerCounts;
+  dailyPacks?: number;
   turnCount?: number;
   securityCount?: number;
 };
+
+export type CareerDailyRival = { foeId: string; anomaly: Perk; isPaid: boolean };
 
 export type CareerBoosterChoice = { foeId: string };
 
@@ -51,6 +55,7 @@ export type CareerProfile = {
   goals: string[];
   collection: CareerCollection;
   missions: CareerMissionProgress[];
+  dailyRival?: CareerDailyRival;
   choice: CareerBoosterChoice | null;
   lastReward: CareerBattleReward | null;
   lastMatch: CareerMatchReward | null;

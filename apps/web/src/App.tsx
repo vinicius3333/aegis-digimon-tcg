@@ -4,6 +4,7 @@ import { CareerSection } from "@/career/CareerSection";
 import { getCareerAvatarColor } from "@/career/getCareerAvatarColor";
 import { getCareerMatchMusic } from "@/career/getCareerMatchMusic";
 import type { CareerMatch } from "@/career/CareerMatch";
+import type { CareerRivalMatch } from "@/career/CareerRivalMatch";
 import { getCareerMatchRoute } from "@/career/getCareerMatchRoute";
 import type { CareerFriendGame } from "@/career/friends/CareerFriendGame";
 import { useCareerMatch } from "@/career/useCareerMatch";
@@ -965,10 +966,10 @@ function LoadedAegisClient({
     setMatchNumber((current) => current + 1);
   };
 
-  const startCareerBattle = ({ foeId, deckId }: { foeId: string; deckId: string }) => {
-    const format = findCareerFoe(foeId)?.region.format;
+  const startCareerBattle = (match: CareerRivalMatch) => {
+    const format = findCareerFoe(match.foeId)?.region.format;
     startMatch("bot", undefined, undefined, undefined, undefined, undefined, format);
-    setCareerMatch({ deckId, foeId });
+    setCareerMatch(match);
     setMatchNumber((current) => current + 1);
   };
 
@@ -1039,7 +1040,9 @@ function LoadedAegisClient({
       tournamentGameId: tournamentGame?.gameId,
       tournamentGameToken: tournamentGame?.token,
       ...(effectiveGameMode === GameMode.MANUAL.value ? { matchTimer: false } : {}),
-      storyBattleId: careerMatch?.foeId ? createCareerBattleId({ foeId: careerMatch.foeId }) : storyBattleId,
+      storyBattleId: careerMatch?.foeId
+        ? createCareerBattleId({ foeId: careerMatch.foeId, anomaly: careerMatch.dailyAnomaly })
+        : storyBattleId,
       careerDeckId: careerMatch?.deckId,
       roguelike: careerMatch?.isRoguelike,
       storyGuestToken: storyBattleId ? getStoryGuestToken() : undefined,

@@ -1,6 +1,7 @@
 import { BotDifficulty } from "#shared/bot/BotDifficulty";
 import { CareerGoalKind } from "#shared/career/CareerGoalKind";
 import type { CareerFoe, CareerRegion } from "#shared/career/CareerRegion";
+import { Perk } from "#shared/roguelike/Perk";
 
 type Stage = Pick<CareerRegion, "format" | "opens" | "requiresCompleteJourney"> & { foe: Omit<CareerFoe, "boss"> };
 
@@ -13,6 +14,7 @@ const stages: readonly Stage[] = [
       name: "Omnimon",
       colors: ["Blue", "Red", "White", "Black"],
       openingLevel: 4,
+      anomaly: Perk.GIANT_WAVE.value,
       goal: { kind: CareerGoalKind.KEEP_SECURITY.value, amount: 2 },
     },
   },
@@ -25,6 +27,7 @@ const stages: readonly Stage[] = [
       colors: ["Red", "Purple", "White", "Blue"],
       openingLevel: 4,
       security: 6,
+      anomaly: Perk.BRAWL.value,
       goal: { kind: CareerGoalKind.WIN_BY_TURN.value, amount: 14 },
     },
   },
@@ -37,6 +40,7 @@ const stages: readonly Stage[] = [
       colors: ["Black"],
       openingLevel: 4,
       security: 6,
+      anomaly: Perk.LONG_TURN.value,
       goal: { kind: CareerGoalKind.NO_OPTIONS.value },
     },
   },
@@ -49,6 +53,7 @@ const stages: readonly Stage[] = [
       colors: ["Purple"],
       openingLevel: 4,
       security: 6,
+      anomaly: Perk.BRAWL.value,
       goal: { kind: CareerGoalKind.KEEP_SECURITY.value, amount: 2 },
     },
   },
@@ -61,6 +66,7 @@ const stages: readonly Stage[] = [
       colors: ["Red"],
       openingLevel: 4,
       security: 7,
+      anomaly: Perk.BRAWL.value,
       goal: { kind: CareerGoalKind.WIN_BY_TURN.value, amount: 14 },
     },
   },
@@ -73,6 +79,7 @@ const stages: readonly Stage[] = [
       colors: ["Purple", "Red", "Black"],
       openingLevel: 5,
       security: 7,
+      anomaly: Perk.ROULETTE.value,
       goal: { kind: CareerGoalKind.NO_TAMERS.value },
     },
   },
@@ -85,6 +92,7 @@ const stages: readonly Stage[] = [
       colors: ["Black"],
       openingLevel: 5,
       security: 7,
+      anomaly: Perk.SURPRISE_BOX.value,
       goal: { kind: CareerGoalKind.KEEP_SECURITY.value, amount: 2 },
     },
   },
@@ -98,6 +106,7 @@ const stages: readonly Stage[] = [
       colors: ["Yellow", "Red", "Purple", "Blue", "White", "Green"],
       openingLevel: 4,
       security: 6,
+      anomaly: Perk.ROULETTE.value,
       goal: { kind: CareerGoalKind.WIN_BY_TURN.value, amount: 14 },
     },
   },

@@ -996,6 +996,7 @@ export class AegisRoom extends Room<{
         accountId: account.id,
         foeId: this.soloBattle.career.foeId,
         deckId: options.careerDeckId,
+        dailyAnomaly: this.soloBattle.career.dailyAnomaly,
       });
       if (!deck) {
         return false;
@@ -2161,6 +2162,7 @@ export class AegisRoom extends Room<{
       mainDeck: deck.mainDeck,
       turnCount: this.state.turnCount,
       securityCount: this.state.players[0]?.security.length ?? 0,
+      isDaily: this.soloBattle.career.dailyAnomaly !== undefined,
     });
   }
 
@@ -5078,9 +5080,6 @@ export class AegisRoom extends Room<{
   }
 
   private isBossBattle(): boolean {
-    if (this.soloBattle?.career) {
-      return this.soloBattle.career.boss;
-    }
     return (
       this.storyBattleId !== undefined &&
       getStoryBattleDifficulty({ battleId: this.storyBattleId })?.value === StoryDifficulty.BOSS.value
@@ -5090,6 +5089,7 @@ export class AegisRoom extends Room<{
   private speakBotLines(event: ServerEvent): void {
     if (this.isTournamentRoom) return;
     if (event.kind === "matchStarted") this.spokenBotLines.clear();
+    if (this.soloBattle?.career && (event.kind === "matchStarted" || event.kind === "gameOver")) return;
     const isBoss = this.isBossBattle();
     for (const seat of [0, 1] as const) {
       if (!this.bots[seat] || !this.state.players[seat]?.botPersonaId) continue;

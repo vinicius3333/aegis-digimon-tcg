@@ -4,7 +4,9 @@ import { ClientState, type Client } from "colyseus";
 import { careerAreas } from "@aegis/shared/career/careerAreas";
 import { createCareerBattleId } from "@aegis/shared/career/createCareerBattleId";
 import { ConnectionErrorCode } from "@aegis/shared/protocol/ConnectionErrorCode";
+import { CHAT_CHANNEL } from "@aegis/shared/protocol/chat";
 import { RematchStatus } from "@aegis/shared/protocol/RematchStatus";
+import { Perk } from "@aegis/shared/roguelike/Perk";
 import { AccountStore } from "#api/accounts/AccountStore";
 import { CareerStore } from "#api/career/CareerStore";
 import { readLastCareerMatch } from "#api/career/players/readLastCareerMatch";
@@ -163,6 +165,36 @@ describe("journey battles", () => {
     expect(player.hand).toHaveLength(5);
     expect(player.security).toHaveLength(5);
     expect([...player.hand].some((card) => openingIds.has(card.instanceId))).toBe(false);
+  });
+
+  it("plays a boss under its rule, without the perk drafts of the Arena", () => {
+    const room = createBattleRoom("greymon");
+    const client = createClient("player");
+    room.clients.push(client);
+    room.onJoin(client, { displayName: "Player", deck: RED_DECK, format: room.state.format } as AegisJoinOptions);
+    expect(room.addBot()).toBe(true);
+    expect(room.state.perks).toMatchObject({ anomaly: Perk.GIANTS_HOUR.value });
+    expect([...room.state.perks!.active]).toEqual([]);
+  });
+
+  it("leaves the greeting and the farewell to the lines of the rival on the client", async () => {
+    const room = createBattleRoom("agumon");
+    const client = createClient("player");
+    room.clients.push(client);
+    room.onJoin(client, { displayName: "Player", deck: RED_DECK, format: room.state.format } as AegisJoinOptions);
+    expect(room.addBot()).toBe(true);
+    getEngine(room).applyIntent(0, { type: "surrender" });
+    await vi.waitFor(() => expect(room.state.gameOver).toBe(true));
+    const chat = vi.mocked(client.send).mock.calls.filter(([type]) => (type as string) === CHAT_CHANNEL);
+    expect(chat).toEqual([]);
+  });
+
+  it("opens the rival of the day only for a player who has that rival today", async () => {
+    const account = await createPlayer("tamer");
+    const deckId = (await store.getState(account.id)).profile!.collection.decks[0]!.id;
+    const storyBattleId = createCareerBattleId({ foeId: "agumon", anomaly: Perk.BRAWL.value });
+    const room = createRoom({ botRoom: true, betaBattleRoom: true, allowFormatSelection: true, storyBattleId });
+    expect(await join(room, account.id, { storyBattleId, careerDeckId: deckId })).toBe(false);
   });
 
   it("deals both players a new opening hand and security stack in every fight", () => {

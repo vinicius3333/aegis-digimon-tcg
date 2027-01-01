@@ -1,6 +1,6 @@
 import { careerEconomy } from "@aegis/shared/career/careerEconomy";
 import { getCareerPrizeProducts } from "@aegis/shared/career/getCareerPrizeProducts";
-import type { CareerProfile } from "@aegis/shared/career/CareerContracts";
+import type { CareerDailyRival, CareerProfile } from "@aegis/shared/career/CareerContracts";
 import { careerLoanPrefix } from "@aegis/shared/career/careerLoanPrefix";
 import type { CareerFoe, CareerRegion } from "@aegis/shared/career/CareerRegion";
 import { getCareerFoeAccess } from "@aegis/shared/career/getCareerFoeAccess";
@@ -8,12 +8,14 @@ import { useEffect, useRef, useState } from "react";
 import { CareerBonusStar } from "@/career/CareerBonusStar";
 import { careerDeckPreference } from "@/career/careerDeckPreference";
 import { careerLastRivalPreference } from "@/career/careerLastRivalPreference";
+import type { CareerRivalMatch } from "@/career/CareerRivalMatch";
 import type { CareerRoute } from "@/career/CareerRoute";
 import { CareerSection } from "@/career/CareerSection";
 import { CareerDeckControl } from "@/career/decks/CareerDeckControl";
 import { CareerDeckMenu } from "@/career/decks/CareerDeckMenu";
 import { getCareerAceCardId } from "@/career/decks/getCareerAceCardId";
 import { CareerFoeDeckView } from "@/career/deckView/CareerFoeDeckView";
+import { CareerFightAnomaly } from "@/career/fight/CareerFightAnomaly";
 import { getCareerFightLockText } from "@/career/fight/getCareerFightLockText";
 import { getCareerPrize } from "@aegis/shared/career/getCareerPrize";
 import { listCareerLenders } from "@/career/fight/listCareerLenders";
@@ -47,11 +49,12 @@ type Props = {
   region: CareerRegion;
   foe: CareerFoe;
   profile: CareerProfile;
+  daily?: CareerDailyRival;
   onNavigate: (route: CareerRoute) => void;
-  onFight: (fight: { foeId: string; deckId: string }) => void;
+  onFight: (match: CareerRivalMatch) => void;
 };
 
-export function CareerFight({ region, foe, profile, onNavigate, onFight }: Props) {
+export function CareerFight({ region, foe, profile, daily, onNavigate, onFight }: Props) {
   const { t } = useTranslation();
   const getCardName = useTranslatedCardName();
   const { victories, goals, collection } = profile;
@@ -77,6 +80,13 @@ export function CareerFight({ region, foe, profile, onNavigate, onFight }: Props
   const canFight = lockText === undefined;
   const rivalColor = getCareerFoeColor({ foe });
   const rule = getCareerRuleText({ foe, t });
+  const anomaly = daily?.anomaly ?? foe.anomaly;
+  const claimed = (
+    <span className="career-badge" data-tone="good">
+      <HudIcon name="check" size={18} />
+      {t("career.fight.claimed")}
+    </span>
+  );
   const problem = ownDeck
     ? getCareerDeckProblemText({ deck: ownDeck, owned: collection.cards, format: region.format, t, getCardName })
     : undefined;
@@ -125,6 +135,18 @@ export function CareerFight({ region, foe, profile, onNavigate, onFight }: Props
             </button>
           </div>
           <dl>
+            {daily ? (
+              <div>
+                <dt>{t("career.daily.title")}</dt>
+                <dd>
+                  {daily.isPaid ? (
+                    claimed
+                  ) : (
+                    <CareerLoot productIds={prizeProducts} bits={0} packs={careerEconomy.dailyPacks} />
+                  )}
+                </dd>
+              </div>
+            ) : null}
             <div>
               <dt>{isBeaten ? t("career.fight.rematch") : t("career.fight.firstWin")}</dt>
               <dd>
@@ -139,10 +161,7 @@ export function CareerFight({ region, foe, profile, onNavigate, onFight }: Props
               <dd>
                 <span className="career-fight__goal">{getCareerGoalText({ goal: foe.goal, t })}</span>
                 {goals.includes(foe.id) ? (
-                  <span className="career-badge" data-tone="good">
-                    <HudIcon name="check" size={18} />
-                    {t("career.fight.claimed")}
-                  </span>
+                  claimed
                 ) : (
                   <CareerLoot productIds={prizeProducts} bits={0} packs={careerEconomy.goalPacks} />
                 )}
@@ -155,6 +174,7 @@ export function CareerFight({ region, foe, profile, onNavigate, onFight }: Props
               {rule}
             </p>
           ) : null}
+          {anomaly ? <CareerFightAnomaly anomaly={anomaly} /> : null}
         </section>
         {lockText ? (
           <div className="career-window career-fight__lock">
@@ -189,7 +209,7 @@ export function CareerFight({ region, foe, profile, onNavigate, onFight }: Props
                     rivalColor,
                     playerCard: panel.current?.querySelector(".career-deck-control > .career-card-face"),
                   });
-                  onFight({ foeId: foe.id, deckId: deck.id });
+                  onFight({ foeId: foe.id, deckId: deck.id, dailyAnomaly: daily?.anomaly });
                 }
               }}
             >

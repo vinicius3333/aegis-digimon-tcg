@@ -1,6 +1,7 @@
 import { BotDifficulty } from "#shared/bot/BotDifficulty";
 import { CareerGoalKind } from "#shared/career/CareerGoalKind";
 import type { CareerRegion } from "#shared/career/CareerRegion";
+import { Perk } from "#shared/roguelike/Perk";
 
 export const careerRegions: readonly CareerRegion[] = [
   {
@@ -35,6 +36,7 @@ export const careerRegions: readonly CareerRegion[] = [
         name: "Greymon",
         colors: ["Red"],
         boss: true,
+        anomaly: Perk.GIANTS_HOUR.value,
         openingLevel: 4,
         goal: { kind: CareerGoalKind.NO_OPTIONS.value },
       },
@@ -74,6 +76,7 @@ export const careerRegions: readonly CareerRegion[] = [
         name: "Meteormon",
         colors: ["Black"],
         boss: true,
+        anomaly: Perk.GIANT_WAVE.value,
         openingLevel: 4,
         security: 6,
         goal: { kind: CareerGoalKind.WIN_BY_TURN.value, amount: 16 },
@@ -115,6 +118,7 @@ export const careerRegions: readonly CareerRegion[] = [
         name: "Ogremon",
         colors: ["Purple"],
         boss: true,
+        anomaly: Perk.BRAWL.value,
         openingLevel: 4,
         security: 6,
         goal: { kind: CareerGoalKind.KEEP_SECURITY.value, amount: 2 },
@@ -156,6 +160,7 @@ export const careerRegions: readonly CareerRegion[] = [
         name: "WaruMonzaemon",
         colors: ["Black"],
         boss: true,
+        anomaly: Perk.SURPRISE_BOX.value,
         openingLevel: 4,
         security: 6,
         goal: { kind: CareerGoalKind.WIN_BY_TURN.value, amount: 14 },
@@ -198,6 +203,7 @@ export const careerRegions: readonly CareerRegion[] = [
         name: "Numemon",
         colors: ["Black"],
         boss: true,
+        anomaly: Perk.ROULETTE.value,
         openingLevel: 4,
         security: 6,
         goal: { kind: CareerGoalKind.KEEP_SECURITY.value, amount: 3 },
@@ -241,6 +247,7 @@ export const careerRegions: readonly CareerRegion[] = [
         name: "Garurumon",
         colors: ["Purple", "Blue", "White"],
         boss: true,
+        anomaly: Perk.GIANT_WAVE.value,
         security: 6,
         goal: { kind: CareerGoalKind.WIN_BY_TURN.value, amount: 12 },
       },
@@ -297,6 +304,7 @@ export const careerRegions: readonly CareerRegion[] = [
         name: "Etemon",
         colors: ["Black", "Yellow"],
         boss: true,
+        anomaly: Perk.LONG_TURN.value,
         goal: { kind: CareerGoalKind.KEEP_SECURITY.value, amount: 2 },
       },
     ],
@@ -336,6 +344,7 @@ export const careerRegions: readonly CareerRegion[] = [
         name: "Machinedramon",
         colors: ["Black", "Red"],
         boss: true,
+        anomaly: Perk.GIANTS_HOUR.value,
         openingLevel: 5,
         security: 7,
         goal: { kind: CareerGoalKind.WIN_BY_TURN.value, amount: 14 },

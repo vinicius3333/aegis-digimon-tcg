@@ -7,6 +7,8 @@ import { careerStartingProducts } from "#shared/career/careerStartingProducts";
 import { getCareerFoeAccess } from "#shared/career/getCareerFoeAccess";
 import { getCareerOpenProducts } from "#shared/career/getCareerOpenProducts";
 import { findBoosterProduct } from "#shared/packOpening/findBoosterProduct";
+import { findPerk } from "#shared/roguelike/findPerk";
+import { PerkKind } from "#shared/roguelike/PerkKind";
 import { formatBanlistDate, type HistoricalDeckSet } from "#shared/deckFormat";
 
 const forest = careerRegions[0]!;
@@ -18,6 +20,12 @@ describe("career journey", () => {
     expect(new Set(foeIds).size).toBe(foeIds.length);
     for (const region of careerAreas) {
       expect(region.foes.filter((foe) => foe.boss)).toEqual([region.foes.at(-1)]);
+    }
+  });
+
+  it("gives every boss, and only bosses, a rule of their own", () => {
+    for (const foe of careerAreas.flatMap((region) => region.foes)) {
+      expect(findPerk(foe.anomaly)?.kind).toBe(foe.boss ? PerkKind.ANOMALY.value : undefined);
     }
   });
 

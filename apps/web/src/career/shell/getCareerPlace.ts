@@ -2,6 +2,7 @@ import type { CareerDeck, CareerState } from "@aegis/shared/career/CareerContrac
 import { findCareerFoe } from "@aegis/shared/career/findCareerFoe";
 import type { CareerRoute } from "@/career/CareerRoute";
 import { CareerSection } from "@/career/CareerSection";
+import { dailyFightId } from "@/career/daily/dailyFightId";
 import { findCareerDeckSource } from "@/career/decks/findCareerDeckSource";
 import type { CareerPlace } from "@/career/shell/CareerPlace";
 import type { Translate } from "@/i18n/translationTypes";
@@ -48,6 +49,9 @@ export function getCareerPlace({ route, origin, isOpeningPacks, state, t }: Para
     case CareerSection.JOURNEY.value:
       return { title: t("career.tab.journey"), back: home };
     case CareerSection.FIGHT.value: {
+      if (id === dailyFightId) {
+        return { title: t("career.daily.title"), back: home };
+      }
       const region = findCareerFoe(id ?? "")?.region;
       return {
         title: region?.name ?? t("career.tab.journey"),

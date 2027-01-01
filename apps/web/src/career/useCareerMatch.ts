@@ -1,4 +1,5 @@
 import { findCareerFoe } from "@aegis/shared/career/findCareerFoe";
+import { findPerk } from "@aegis/shared/roguelike/findPerk";
 import { useCallback, useState } from "react";
 import type { CareerMatch } from "@/career/CareerMatch";
 import { createMatchSessionItem } from "@/net/createMatchSessionItem";
@@ -13,7 +14,7 @@ function parseCareerMatch(value: unknown): CareerMatch | undefined {
   if (!isRecord(value) || typeof value.deckId !== "string" || !value.deckId) {
     return undefined;
   }
-  const { deckId, foeId, isFriendGame, friendName, isRoguelike } = value;
+  const { deckId, foeId, dailyAnomaly, isFriendGame, friendName, isRoguelike } = value;
   if (isFriendGame === true) {
     return { deckId, isFriendGame, ...(typeof friendName === "string" ? { friendName } : {}) };
   }
@@ -21,7 +22,13 @@ function parseCareerMatch(value: unknown): CareerMatch | undefined {
     return { deckId, isRoguelike };
   }
   const rival = findCareerFoe(foeId);
-  return rival ? { deckId, foeId: rival.foe.id } : undefined;
+  return rival
+    ? {
+        deckId,
+        foeId: rival.foe.id,
+        dailyAnomaly: typeof dailyAnomaly === "string" ? findPerk(dailyAnomaly)?.value : undefined,
+      }
+    : undefined;
 }
 
 function readCareerMatch(): CareerMatch | undefined {

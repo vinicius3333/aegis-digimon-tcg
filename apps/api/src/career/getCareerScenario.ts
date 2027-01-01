@@ -2,12 +2,13 @@ import type { CareerFoe } from "@aegis/shared/career/CareerRegion";
 import { CareerStarter } from "@aegis/shared/career/CareerStarter";
 import { createCareerBattleId } from "@aegis/shared/career/createCareerBattleId";
 import type { DeckCards } from "@aegis/shared/decks/legality";
+import type { Perk } from "@aegis/shared/roguelike/Perk";
 import { getCareerFoeDeck } from "#api/career/decks/getCareerFoeDeck";
 import { expandCareerCards } from "#api/career/expandCareerCards";
 import type { PermanentSpec, ScenarioFixture } from "#api/engine/scenario/types";
 import { buildStoryOpponentPermanent } from "#api/story/buildStoryOpponentPermanent";
 
-type Params = { foe: CareerFoe };
+type Params = { foe: CareerFoe; anomaly?: Perk };
 
 type SeatParams = { deck: DeckCards; security: number; level?: number; name?: string };
 
@@ -27,7 +28,7 @@ function createSeat({ deck, security, level, name = "" }: SeatParams) {
   };
 }
 
-export function getCareerScenario({ foe }: Params): ScenarioFixture {
+export function getCareerScenario({ foe, anomaly = foe.anomaly }: Params): ScenarioFixture {
   const starter = CareerStarter.AGUMON;
   return {
     name: createCareerBattleId({ foeId: foe.id }),
@@ -36,6 +37,7 @@ export function getCareerScenario({ foe }: Params): ScenarioFixture {
     turnCount: 0,
     isFirstPlayersFirstTurn: true,
     openingMulligan: true,
+    anomaly,
     presentation: { timed: false },
     board: {
       0: createSeat({

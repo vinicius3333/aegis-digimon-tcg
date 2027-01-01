@@ -1,5 +1,6 @@
 import type { GameRulesPolicy } from "@aegis/shared/sealed/GameRulesPolicy";
 import type { Seat } from "@aegis/shared";
+import type { Perk } from "@aegis/shared/roguelike/Perk";
 
 /** A card in a zone: a bare card id, or the same plus an alias to address it by later. */
 export type CardSpec =
@@ -64,6 +65,7 @@ export interface ScenarioFixture {
   turnCount: number;
   isFirstPlayersFirstTurn: boolean;
   openingMulligan?: boolean;
+  anomaly?: Perk;
   /** Explicit opt-in for regression boards testing an invalid initial gauge. */
   allowOutOfRangeMemory?: boolean;
   effects?: { permanent: string; kind: "suspendLock" | "holyProtection" }[];

@@ -419,6 +419,33 @@
   font: 700 17px / 1 var(--ds-font-display);
 }
 
+.career-fight .career-fight__anomaly {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  font-size: 14px;
+  line-height: 1.25;
+  border: 1.5px solid var(--hud-accent);
+  border-radius: var(--hud-radius-small);
+  background: color-mix(in srgb, var(--hud-accent) 9%, var(--hud-inner));
+}
+
+.career-fight__anomaly > span {
+  display: grid;
+}
+
+.career-fight__anomaly small {
+  color: var(--hud-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.career-fight__anomaly b {
+  font-size: 16px;
+}
+
 .career-fight .career-fight__rule {
   display: flex;
   align-items: center;

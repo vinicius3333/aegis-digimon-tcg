@@ -1,9 +1,11 @@
+import { Perk } from "@aegis/shared/roguelike/Perk";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { useCareerMatch } from "@/career/useCareerMatch";
 import { saveReconnectSession } from "@/net/reconnectSession";
 
 const journey = { deckId: "deck", foeId: "palmon" };
+const daily = { ...journey, dailyAnomaly: Perk.BRAWL.value };
 const friendly = { deckId: "deck", isFriendGame: true as const };
 const invited = { ...friendly, friendName: "Sora" };
 const arena = { deckId: "garurumon", isRoguelike: true as const };
@@ -44,7 +46,7 @@ it.each([
   expect(sessionStorage.getItem("aegis:matchSession")).toBeTruthy();
 });
 
-it.each([journey, friendly, invited, arena])("restores a career match until it is cleared (%#)", (match) => {
+it.each([journey, daily, friendly, invited, arena])("restores a career match until it is cleared (%#)", (match) => {
   const { result } = renderHook(useCareerMatch);
   act(() => result.current[1](match));
   expect(renderHook(useCareerMatch).result.current[0]).toEqual(match);

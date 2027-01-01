@@ -1,3 +1,4 @@
+import { Perk } from "@aegis/shared/roguelike/Perk";
 import { expect, it } from "vitest";
 import { getCareerMatchRoute } from "@/career/getCareerMatchRoute";
 
@@ -5,6 +6,11 @@ it("opens the reward of a finished journey battle and fight prep after leaving o
   const match = { deckId: "deck", foeId: "palmon" };
   expect(getCareerMatchRoute({ match, matchLogId: "match-1" })).toEqual({ section: "result", id: "match-1" });
   expect(getCareerMatchRoute({ match })).toEqual({ section: "fight", id: "palmon" });
+});
+
+it("goes back to the rival of the day after leaving that fight", () => {
+  const match = { deckId: "deck", foeId: "palmon", dailyAnomaly: Perk.BRAWL.value };
+  expect(getCareerMatchRoute({ match })).toEqual({ section: "fight", id: "daily" });
 });
 
 const friendly = { deckId: "deck", isFriendGame: true };

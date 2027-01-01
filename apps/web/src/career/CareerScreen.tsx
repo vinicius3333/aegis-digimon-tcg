@@ -10,8 +10,10 @@ import { createCareerOpening } from "@/career/boosters/createCareerOpening";
 import { openCareerPacks } from "@/career/boosters/openCareerPacks";
 import { careerApi } from "@/career/careerApi";
 import { CareerCards } from "@/career/cards/CareerCards";
+import type { CareerRivalMatch } from "@/career/CareerRivalMatch";
 import type { CareerRoute } from "@/career/CareerRoute";
 import { CareerSection } from "@/career/CareerSection";
+import { dailyFightId } from "@/career/daily/dailyFightId";
 import { CareerDecks } from "@/career/decks/CareerDecks";
 import { listCareerFormats } from "@/career/decks/listCareerFormats";
 import { CareerFight } from "@/career/fight/CareerFight";
@@ -72,7 +74,7 @@ type Props = {
   onNavigate: (route: CareerRoute) => void;
   onSignIn: () => void;
   onAccountRetry?: () => void;
-  onFight: (fight: { foeId: string; deckId: string }) => void;
+  onFight: (match: CareerRivalMatch) => void;
   onFriendGame: (game: CareerFriendGame) => void;
   onArena: (deckId: string) => void;
 };
@@ -209,7 +211,8 @@ export function CareerScreen({
     const { victories, collection } = profile;
     const shared = { profile, busy, run, onNotice: showMessage };
     const choosePacks = async (choice: CareerPackChoice) => Boolean(await run(() => careerApi.choosePacks(choice)));
-    const rival = findCareerFoe(id ?? "");
+    const daily = id === dailyFightId ? profile.dailyRival : undefined;
+    const rival = findCareerFoe(daily?.foeId ?? id);
     const formats = listCareerFormats({ victories });
     const currentFormat = findNextCareerFoe({ victories })?.region.format ?? formats.at(-1)!;
     const journey = (
@@ -252,7 +255,7 @@ export function CareerScreen({
         return <CareerFriends key={id} code={id} {...shared} onNavigate={onNavigate} onFriendGame={onFriendGame} />;
       case CareerSection.FIGHT.value:
         return rival ? (
-          <CareerFight key={rival.foe.id} {...rival} profile={profile} onNavigate={onNavigate} onFight={onFight} />
+          <CareerFight key={id} {...rival} profile={profile} daily={daily} onNavigate={onNavigate} onFight={onFight} />
         ) : (
           journey
         );
