@@ -137,6 +137,11 @@ describe("offering what the author probably meant", () => {
         "[Main] [Once Per Turn] You may play or use 1 card with [Sukamon] in its text or the [UKN] trait from your hand with the cost reduced by 4.",
       ],
     ],
+    [
+      "nothing that adds an effect",
+      "[Your Turn] When your Digimon get linked, by suspending this Tamer, 1 of your Digimon may app fuse into 2 Digimon cards in the hand.",
+      undefined,
+    ],
     ["nothing for a rule the game does not have", "[On Play] Dance, then this Digimon gets +1000 DP.", undefined],
     ["nothing for a sentence that is read", "[On Play] 1 of your Digimon gains ＜Rush＞ for the turn.", undefined],
   ])("%s", async (_, effectText, intendedTexts) => {

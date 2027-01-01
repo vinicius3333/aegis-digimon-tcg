@@ -41,7 +41,12 @@ export function listIntendedTexts({ index, text, similar, isRead }: Params): str
       ? corrected
       : similar.flatMap(({ text: wording }) => {
           const filled = useOwnValues({ text: spelled, wording, reminders: index.reminders });
-          return filled !== undefined && isClose({ text: spelled, wording: filled }) && isRead(filled) ? filled : [];
+          return filled !== undefined &&
+            countSentences(filled) <= countSentences(spelled) &&
+            isClose({ text: spelled, wording: filled }) &&
+            isRead(filled)
+            ? filled
+            : [];
         });
   const distinct = new Map(intended.map((candidate) => [candidate.toLowerCase().replace(/[\s.]/g, ""), candidate]));
   return [...distinct.values()]
@@ -77,6 +82,10 @@ function useOwnValues({
         printFormatVariation({ format: { text: wording, ...official }, newValues: values, reminders }),
       )
     : undefined;
+}
+
+function countSentences(text: string): number {
+  return text.replace(/\.\s*$/, "").split(/\.\s/).length;
 }
 
 function isClose({ text, wording }: WordingParams): boolean {
