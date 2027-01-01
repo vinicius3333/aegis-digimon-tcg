@@ -110,10 +110,12 @@ function suggestClause({ index, rules, section, text, labels }: ClauseParams): S
     }
     return undefined;
   };
-  const found =
-    (rules && findSetReference({ text, section, rules, findClause })) ??
-    findValidPrintedRule({ index, section, text, labels }) ??
-    findClause(text);
+  const readSentence = (sentence: string) =>
+    (rules && findSetReference({ text: sentence, section, rules, findClause })) ??
+    findValidPrintedRule({ index, section, text: sentence, labels }) ??
+    findClause(sentence) ??
+    findClause(restateCasualWording(sentence));
+  const found = readSentence(text);
   if (found !== undefined) {
     const { match, piece } = found;
     const requirements = scriptRequirementKeys.flatMap((key) => {
