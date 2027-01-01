@@ -315,7 +315,7 @@ button.perk-card[data-passed] {
   }
 }
 
-@media (height < 720px) {
+@media (height < 820px) {
   @container perks (max-width: 580px) {
     .perk-picker {
       gap: 9px;

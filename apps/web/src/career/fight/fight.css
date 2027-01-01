@@ -462,18 +462,9 @@
   }
 }
 
-@container career (max-width: 360px) {
-  .career-fight__scout {
-    gap: 8px;
-  }
-
-  .career-fight__scout > p {
-    font-size: 13px;
-  }
-
-  .career-fight__scout > .career-chip-button {
-    max-width: 92px;
-    padding-inline: 8px;
+@container career (max-width: 480px) {
+  .career-window.career-fight__rival {
+    padding-inline: 12px;
   }
 
   .career-fight__rival dl > div {
@@ -511,6 +502,21 @@
 
   .career-fight__rival .career-loot b {
     font-size: 15px;
+  }
+}
+
+@container career (max-width: 360px) {
+  .career-fight__scout {
+    gap: 8px;
+  }
+
+  .career-fight__scout > p {
+    font-size: 13px;
+  }
+
+  .career-fight__scout > .career-chip-button {
+    max-width: 92px;
+    padding-inline: 8px;
   }
 
   .career-fight .career-fight__rule {

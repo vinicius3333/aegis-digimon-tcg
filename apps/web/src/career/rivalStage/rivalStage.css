@@ -149,6 +149,20 @@
   .career-fight:has(.career-fight__rule) .career-rival-stage > .career-standee {
     bottom: -44px;
   }
+
+  @container (max-height: 230px) {
+    .career-fight .career-rival-stage.career-rival-stage > .career-standee {
+      --size: min(100cqh + 50px, 50cqw);
+
+      right: 0;
+      bottom: -50px;
+      left: auto;
+    }
+
+    .career-fight .career-rival-stage::after {
+      display: none;
+    }
+  }
 }
 
 .career-rival-stage > .career-charm {
