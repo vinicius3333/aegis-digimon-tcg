@@ -77,9 +77,17 @@ export function applyScaling({
       : undefined;
   }
   const scalable = actions.map(recoverFromDeck);
-  return scalable.every(isScalable)
-    ? scalable.map((action) => ({ ...(isTrailing ? action : shareAcrossDigimon(action)), scaling }) as Action)
+  return scalable.every((action) => isScalable(action) || isOwnAlliance(action))
+    ? scalable.map((action) =>
+        isOwnAlliance(action)
+          ? { kind: "RepeatPerCount", countSource: "youHave", countScaling: scaling, action }
+          : ({ ...(isTrailing ? action : shareAcrossDigimon(action)), scaling } as Action),
+      )
     : undefined;
+}
+
+function isOwnAlliance(action: Action): boolean {
+  return action.kind === "GainKeyword" && action.keyword.keyword === "Alliance" && action.target.isSelf === true;
 }
 
 function isSharedPower([first, second, ...others]: readonly Action[]): boolean {
