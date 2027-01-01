@@ -26,7 +26,7 @@ it("uses the booster reveal and opens the full list with deck quantities and fir
   const { main, eggs, aceCardId } = CareerShopStarter.AGUMON;
   const owned = { ...Object.fromEntries([...main, ...eggs]), [aceCardId]: 3 };
   const onClose = vi.fn<() => void>();
-  render(<CareerStarterOpening scope="journey" product={CareerShopStarter.AGUMON} owned={owned} onClose={onClose} />, {
+  render(<CareerStarterOpening product={CareerShopStarter.AGUMON} owned={owned} onClose={onClose} />, {
     wrapper: I18nProvider,
   });
   expect(screen.getByRole("heading", { name: /Gaia Red/ })).toBeTruthy();
@@ -44,29 +44,19 @@ it("uses the booster reveal and opens the full list with deck quantities and fir
   expect(onClose).toHaveBeenCalledOnce();
 });
 
-it.each([
-  ["league", 1],
-  ["journey", 4],
-] as const)("shows the correct Hammer Spark count in the %s starter", (scope, count) => {
+it("shows every copy of a repeated card in the starter", () => {
   vi.spyOn(motionPreference, "useReduced").mockReturnValue(true);
-  render(
-    <CareerStarterOpening scope={scope} product={CareerShopStarter.GABUMON} owned={{}} isReplay onClose={() => {}} />,
-    { wrapper: I18nProvider },
-  );
-  expect(screen.getByRole("button", { name: /ST2-13/ }).closest("li")!.textContent).toBe(`×${count}`);
+  render(<CareerStarterOpening product={CareerShopStarter.GABUMON} owned={{}} isReplay onClose={() => {}} />, {
+    wrapper: I18nProvider,
+  });
+  expect(screen.getByRole("button", { name: /ST2-12/ }).closest("li")!.textContent).toBe("×4");
   expect(screen.getByText("Main deck · 50")).toBeTruthy();
 });
 
 it("goes straight to the cards on reduced motion and never marks replays as new", () => {
   vi.spyOn(motionPreference, "useReduced").mockReturnValue(true);
   render(
-    <CareerStarterOpening
-      scope="journey"
-      product={CareerShopStarter.GABUMON}
-      owned={{ "ST2-01": 4 }}
-      isReplay
-      onClose={() => {}}
-    />,
+    <CareerStarterOpening product={CareerShopStarter.GABUMON} owned={{ "ST2-01": 4 }} isReplay onClose={() => {}} />,
     { wrapper: I18nProvider },
   );
   expect(screen.queryByText("Skip animation")).toBeNull();

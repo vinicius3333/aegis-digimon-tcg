@@ -1,20 +1,16 @@
-import type { CareerScope } from "@aegis/shared/career/CareerScope";
-
-type SaveParams = { scope: CareerScope; deckId: string };
-
-const STORAGE_KEY = "aegis.career.deck";
+const STORAGE_KEY = "aegis.career.deck.journey";
 
 export const careerDeckPreference = {
-  read(scope: CareerScope): string | undefined {
+  read(): string | undefined {
     try {
-      return localStorage.getItem(`${STORAGE_KEY}.${scope}`) ?? undefined;
+      return localStorage.getItem(STORAGE_KEY) ?? undefined;
     } catch {
       return undefined;
     }
   },
-  save({ scope, deckId }: SaveParams): void {
+  save(deckId: string): void {
     try {
-      localStorage.setItem(`${STORAGE_KEY}.${scope}`, deckId);
+      localStorage.setItem(STORAGE_KEY, deckId);
     } catch {
       return;
     }

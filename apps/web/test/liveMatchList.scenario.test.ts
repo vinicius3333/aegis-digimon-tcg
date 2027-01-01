@@ -21,7 +21,10 @@ const accountStore = {
   recordRecentMatch: async () => undefined,
   recordMatch: async () => undefined,
   ensureReady: async () => undefined,
-  pool: { query: async () => ({ rows: [], rowCount: 0 }) },
+  pool: {
+    query: async () => ({ rows: [], rowCount: 0 }),
+    connect: async () => ({ query: async () => ({ rows: [], rowCount: 1 }), release: () => undefined }),
+  },
 };
 
 beforeAll(async () => {

@@ -52,7 +52,7 @@ export function CareerDismantleBatch({ heaps, onAdd, onClose }: Props) {
                   <small>
                     <HudAmount
                       icon="card"
-                      size={16}
+                      size={20}
                       value={heap.count.toLocaleString(locale)}
                       label={t("career.lab.count", { count: heap.count.toLocaleString(locale) })}
                     />

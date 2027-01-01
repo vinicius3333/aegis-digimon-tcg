@@ -29,6 +29,9 @@ import { packOpeningId } from "@/i18n/packOpening.id";
 import { careerId } from "@/i18n/career.id";
 import { careerFriendsId } from "@/i18n/careerFriends.id";
 import { careerPlayersId } from "@/i18n/careerPlayers.id";
+import { careerBattleId } from "@/i18n/careerBattle.id";
+import { careerGuideId } from "@/i18n/careerGuide.id";
+import { roguelikeId } from "@/i18n/roguelike.id";
 import { achievementsId } from "@/i18n/achievements.id";
 import { publicProfileId } from "@/i18n/publicProfile.id";
 import { rankedId } from "@/i18n/ranked.id";
@@ -3420,6 +3423,9 @@ const interfaceMessages = {
   ...careerId,
   ...careerFriendsId,
   ...careerPlayersId,
+  ...careerBattleId,
+  ...careerGuideId,
+  ...roguelikeId,
   ...tournamentCircuitsId,
   ...tournamentOfficialRequestId,
   ...matchQueueId,

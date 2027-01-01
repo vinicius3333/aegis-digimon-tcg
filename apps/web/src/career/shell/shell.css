@@ -9,7 +9,7 @@
 
 .career-shell,
 #aegis-stage:has(.career-shell) > .aegis-dialog-layer,
-.aegis-dialog-layer:has(.career-search) {
+.aegis-dialog-layer:has(.career-waiting-scene) {
   --hud-screen: calc(100dvh / var(--hud-scale, 1));
 
   zoom: var(--hud-scale, 1);
@@ -69,11 +69,6 @@
 
     background-position: center min(0px, 100cqh - var(--lock-height) - var(--still-base) * var(--still-width));
     background-size: var(--still-width) auto;
-  }
-
-  .career-desk[data-tall]:has(.career-locked[data-service="league"]) {
-    background-position: top;
-    background-size: cover;
   }
 
   .career-desk[data-tall]:has(.career-locked[data-service="lab"]) {
@@ -380,10 +375,6 @@
 @container career (min-width: 641px) {
   .career-desk:has(.career-locked) {
     background-position: 100% 45%;
-  }
-
-  .career-desk:has(.career-locked[data-service="arena"]) {
-    background-size: max(118cqw, 210cqh) auto;
   }
 
   .career-window.career-locked {

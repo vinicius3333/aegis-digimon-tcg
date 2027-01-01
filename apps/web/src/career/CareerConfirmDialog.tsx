@@ -8,6 +8,7 @@ type Props = {
   body?: string;
   confirmLabel: string;
   isConfirmBlocked?: boolean;
+  isConfirmMain?: boolean;
   discardLabel?: string;
   busy: boolean;
   onConfirm: () => void;
@@ -20,6 +21,7 @@ export function CareerConfirmDialog({
   body,
   confirmLabel,
   isConfirmBlocked = false,
+  isConfirmMain = false,
   discardLabel,
   busy,
   onConfirm,
@@ -31,10 +33,10 @@ export function CareerConfirmDialog({
     <CareerDialog className="career-confirm" title={title} onClose={onClose}>
       {body ? <p>{body}</p> : null}
       <div onKeyDown={moveMenuFocus}>
-        <CareerButton isMain onClick={onClose}>
+        <CareerButton isMain={!isConfirmMain} isPadStart onClick={onClose}>
           {t("common.cancel")}
         </CareerButton>
-        <CareerButton disabled={busy || isConfirmBlocked} onClick={onConfirm}>
+        <CareerButton isMain={isConfirmMain} disabled={busy || isConfirmBlocked} onClick={onConfirm}>
           {confirmLabel}
         </CareerButton>
         {onDiscard ? (

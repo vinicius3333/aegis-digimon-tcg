@@ -29,6 +29,9 @@ import { packOpeningZhCN } from "@/i18n/packOpening.zh-CN";
 import { careerZhCN } from "@/i18n/career.zh-CN";
 import { careerFriendsZhCN } from "@/i18n/careerFriends.zh-CN";
 import { careerPlayersZhCN } from "@/i18n/careerPlayers.zh-CN";
+import { careerBattleZhCN } from "@/i18n/careerBattle.zh-CN";
+import { careerGuideZhCN } from "@/i18n/careerGuide.zh-CN";
+import { roguelikeZhCN } from "@/i18n/roguelike.zh-CN";
 import { achievementsZhCn } from "@/i18n/achievements.zh-CN";
 import { publicProfileZhCn } from "@/i18n/publicProfile.zh-CN";
 import { rankedZhCn } from "@/i18n/ranked.zh-CN";
@@ -3274,6 +3277,9 @@ const interfaceMessages = {
   ...careerZhCN,
   ...careerFriendsZhCN,
   ...careerPlayersZhCN,
+  ...careerBattleZhCN,
+  ...careerGuideZhCN,
+  ...roguelikeZhCN,
   ...tournamentCircuitsZhCN,
   ...tournamentOfficialRequestZhCN,
   ...matchQueueZhCN,

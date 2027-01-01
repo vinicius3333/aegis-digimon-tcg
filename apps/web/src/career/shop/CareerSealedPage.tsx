@@ -9,7 +9,7 @@ import { useTranslation } from "@/i18n/useTranslation";
 type Props = {
   packs: CareerCounts;
   busy: boolean;
-  onOpen: (order: CareerPackOrder) => void;
+  onOpen: (packs: readonly CareerPackOrder[]) => void;
   onShop: () => void;
 };
 

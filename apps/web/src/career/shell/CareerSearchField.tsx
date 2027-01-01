@@ -45,6 +45,7 @@ export function CareerSearchField({ label, value, onChange, children }: Props) {
         <button
           type="button"
           className="career-icon-button"
+          data-pad={isOpen ? "back" : undefined}
           aria-label={isOpen ? t("common.close") : searchLabel}
           aria-expanded={isOpen}
           aria-controls={isOpen ? fieldId : undefined}

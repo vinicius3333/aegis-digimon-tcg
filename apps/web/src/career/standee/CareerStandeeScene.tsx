@@ -16,6 +16,7 @@ export function CareerStandeeScene({ name }: Props) {
     <Canvas
       flat
       frameloop="demand"
+      resize={{ offsetSize: true }}
       dpr={Math.min(MAXIMUM_PIXEL_RATIO, window.devicePixelRatio)}
       camera={{ fov: 20.8, near: 1, far: 60, position: [0, 3.9, 10] }}
       onCreated={({ camera }) => {

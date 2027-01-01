@@ -1,11 +1,11 @@
 import { expect, it } from "vitest";
-import { CareerLeagueBand } from "@aegis/shared/career/CareerLeagueBand";
+import { careerOpenFormat } from "@/career/careerOpenFormat";
 import { getCareerDeckCraftLimit } from "@/career/decks/getCareerDeckCraftLimit";
 
 const options = {
   owned: 0,
   deck: { mainDeck: [], eggDeck: [] },
-  format: CareerLeagueBand.STANDARD.value,
+  format: careerOpenFormat,
   missing: { craftable: {}, unavailable: {}, hasRestrictions: false },
 };
 

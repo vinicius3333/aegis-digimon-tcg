@@ -122,7 +122,7 @@ export function CareerStart({ busy, onStart }: Props) {
               setIsDeckOpen(true);
             }}
           >
-            <HudIcon name="card" size={20} />
+            <HudIcon name="decks" size={20} />
             {t("deck.exportTabText")}
           </button>
         </section>

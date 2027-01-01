@@ -15,9 +15,9 @@ const newcomer: CareerProfile = {
   collection: { cards: {}, packs: {}, decks: [] },
   missions: [],
   choice: null,
-  mergedSeason: null,
   lastMatch: null,
   challenges: [],
+  roguelike: null,
   lastReward: null,
 };
 

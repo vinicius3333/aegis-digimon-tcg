@@ -63,7 +63,7 @@ export function HomeCareerCustomize({ choices, partnerCardId, onChange, onHide, 
             disabled={isLoading}
             onClick={() => void openPicker()}
           >
-            {t("career.choice.title")}
+            {t("career.card.pick")}
           </Button>
         </div>
         {hasFailed ? <Alert tone="danger">{t("career.error.generic")}</Alert> : null}
@@ -83,7 +83,7 @@ export function HomeCareerCustomize({ choices, partnerCardId, onChange, onHide, 
       </Dialog>
       {ownedIds ? (
         <DeckCoverPicker
-          title={t("career.choice.title")}
+          title={t("career.card.pick")}
           cardIds={ownedIds}
           coverCardId={cardId}
           arts={NO_ARTS}

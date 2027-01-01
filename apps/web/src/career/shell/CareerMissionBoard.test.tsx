@@ -21,11 +21,15 @@ const profile: CareerProfile = {
   victories: ["agumon", "palmon"],
   goals: [],
   collection: { cards: {}, packs: {}, decks: [] },
-  missions: [],
+  missions: [
+    { mission: "first-win", progress: 1, paid: true },
+    { mission: "quick-win", progress: 0, paid: false },
+    { mission: "four-rivals", progress: 2, paid: false },
+  ],
   choice: null,
-  mergedSeason: null,
   lastReward: null,
   lastMatch: null,
+  roguelike: null,
   challenges,
 };
 
@@ -97,6 +101,20 @@ describe("the challenges on the mission board", () => {
   });
 });
 
+describe("the daily missions on the board", () => {
+  it("lists only the missions the server chose for today, each with its own prize", () => {
+    renderBoard();
+    const missions = within(screen.getByRole("list", { name: "Daily missions" })).getAllByRole("listitem");
+    expect(missions).toHaveLength(3);
+    const [first, quick, rivals] = missions.map((mission) => within(mission));
+    expect(first!.getByText("Done")).toBeTruthy();
+    expect(quick!.getByText("Win 1 fight by turn 12")).toBeTruthy();
+    expect(quick!.getByText("+300 Bits")).toBeTruthy();
+    expect(rivals!.getByText("+500 Bits")).toBeTruthy();
+    expect(rivals!.getByRole("progressbar", { name: "2/4" })).toBeTruthy();
+  });
+});
+
 describe("the strip that opens the board", () => {
   const renderStrip = (saved: CareerProfile) =>
     render(
@@ -107,7 +125,7 @@ describe("the strip that opens the board", () => {
 
   it("says when a challenge can be claimed", () => {
     renderStrip(profile);
-    expect(screen.getByRole("button", { name: "Missions: 0/3. Reward to claim" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Missions: 1/3. Reward to claim" })).toBeTruthy();
   });
 
   it("stays quiet otherwise, and names the challenges before the missions unlock", () => {

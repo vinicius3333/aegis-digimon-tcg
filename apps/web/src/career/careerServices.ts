@@ -14,11 +14,6 @@ export const careerServices: Record<CareerService, CareerServiceEntry> = {
     labelKey: "career.service.missions",
     section: CareerSection.CITY.value,
   },
-  [CareerService.ARENA.value]: {
-    foeId: CareerService.ARENA.foeId,
-    labelKey: "career.service.arena",
-    section: CareerSection.JOURNEY.value,
-  },
   [CareerService.LAB.value]: {
     foeId: CareerService.LAB.foeId,
     labelKey: "career.service.lab",

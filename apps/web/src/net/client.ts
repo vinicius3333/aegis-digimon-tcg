@@ -1,5 +1,4 @@
 import { actingSeatOf } from "@/game/actingSeatOf";
-import { CareerLeagueBand } from "@aegis/shared/career/CareerLeagueBand";
 import { IntentReceipts } from "@/net/IntentReceipts";
 import type { TournamentSpectateTarget } from "@/tournaments/TournamentSpectateTarget";
 import { connectRankedMatch } from "@/ranked/connectRankedMatch";
@@ -7,13 +6,13 @@ import type { BotSettings } from "@aegis/shared/bot/BotSettings";
 import { GameMode } from "@aegis/shared/manual/GameMode";
 import { ConnectionErrorCode } from "@aegis/shared/protocol/ConnectionErrorCode";
 import {
-  ROOM_TYPE_CAREER_LEAGUE,
   ROOM_TYPE_CAREER_PRIVATE,
   ROOM_TYPE_CUSTOM,
   ROOM_TYPE_CUSTOM_BOT,
   ROOM_TYPE_CUSTOM_PRIVATE,
   ROOM_TYPE_MANUAL,
   ROOM_TYPE_MANUAL_PRIVATE,
+  ROOM_TYPE_ROGUELIKE,
   ROOM_TYPE_TOURNAMENT,
 } from "@aegis/shared/protocol/messages";
 import { Client, type Room } from "@colyseus/sdk";
@@ -118,8 +117,8 @@ function publicRoomType(options: AegisJoinOptions): string {
   if (options.tournamentGameId && options.tournamentGameToken) {
     return ROOM_TYPE_TOURNAMENT;
   }
-  if (options.careerLeague) {
-    return ROOM_TYPE_CAREER_LEAGUE;
+  if (options.roguelike) {
+    return ROOM_TYPE_ROGUELIKE;
   }
   if (options.customBuild) {
     return ROOM_TYPE_CUSTOM;
@@ -151,7 +150,7 @@ function botRoomType({ customBuild }: AegisJoinOptions): string {
 
 /** Queues split on both settings, so each is always sent explicitly. */
 function withQueueFilters(options: AegisJoinOptions): AegisJoinOptions {
-  const format = options.careerLeague ? CareerLeagueBand.STANDARD.value : deckFormat(options.format, options.unlimited);
+  const format = deckFormat(options.format, options.unlimited);
   return {
     ...options,
     matchTimer: options.matchTimer === true,

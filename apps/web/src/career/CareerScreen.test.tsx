@@ -1,10 +1,9 @@
+import { getCardDefinition } from "@aegis/shared/cards/registry";
 import type { CareerProfile, CareerState } from "@aegis/shared/career/CareerContracts";
 import { careerBackDimension } from "@aegis/shared/career/careerBackDimension";
 import { careerRegions } from "@aegis/shared/career/careerRegions";
 import { CareerStarter } from "@aegis/shared/career/CareerStarter";
-import { CareerScope } from "@aegis/shared/career/CareerScope";
 import type { CareerTrades } from "@aegis/shared/career/trades/CareerTradeContracts";
-import { getCareerStarterMain } from "@aegis/shared/career/getCareerStarterMain";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CareerRoute } from "@/career/CareerRoute";
@@ -12,7 +11,6 @@ import { CareerScreen } from "@/career/CareerScreen";
 import { CareerSection } from "@/career/CareerSection";
 import { expandCareerCounts } from "@/career/deckView/expandCareerCounts";
 import type { CareerFriendGame } from "@/career/friends/CareerFriendGame";
-import type { CareerLeagueGame } from "@/career/league/CareerLeagueGame";
 import { motionPreference } from "@/design/motion/motionPreference";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { DEFAULT_PLAYER } from "@/identity";
@@ -26,17 +24,16 @@ const profile: CareerProfile = {
   collection: { cards: {}, packs: {}, decks: [] },
   missions: [],
   choice: null,
-  mergedSeason: null,
   lastReward: null,
   lastMatch: null,
   challenges: [],
+  roguelike: null,
 };
 
 const noTrades: CareerTrades = { friends: [], trades: [], tradesLeft: 5 };
 
 const state: CareerState = {
   profile,
-  league: { season: 1, week: 1, endsAt: Date.UTC(2030, 0, 1), entry: null, standings: [] },
 };
 
 const { AGUMON } = CareerStarter;
@@ -58,18 +55,9 @@ const completed = {
   victories: [...careerRegions, ...careerBackDimension].flatMap(({ foes }) => foes.map(({ id }) => id)),
 };
 const unlocked: CareerState = { ...ready, profile: { ...completed, collection } };
-const inLeague: CareerState = {
-  ...unlocked,
-  league: {
-    ...state.league,
-    entry: { starter: "agumon", rating: 1040, wins: 3, losses: 1, packsLeft: 2, collection },
-    standings: [{ place: 7, displayName: "Player", rating: 1040, wins: 3, losses: 1, isSelf: true }],
-  },
-};
+type RenderParams = { route: CareerRoute; signedIn?: boolean; saved?: CareerState; onAccountRetry?: () => void };
 
-type RenderParams = { route: CareerRoute; signedIn?: boolean; saved?: CareerState };
-
-function renderCareer({ route, signedIn = true, saved = state }: RenderParams) {
+function renderCareer({ route, signedIn = true, saved = state, onAccountRetry }: RenderParams) {
   vi.stubGlobal(
     "fetch",
     vi.fn<(url: string) => Promise<Response>>(async (url) => {
@@ -81,8 +69,8 @@ function renderCareer({ route, signedIn = true, saved = state }: RenderParams) {
   const onNavigate = vi.fn<(next: CareerRoute) => void>();
   const onSignIn = vi.fn<() => void>();
   const onFight = vi.fn<(fight: { foeId: string; deckId: string }) => void>();
-  const onLeagueGame = vi.fn<(game: CareerLeagueGame) => void>();
   const onFriendGame = vi.fn<(game: CareerFriendGame) => void>();
+  const onArena = vi.fn<(deckId: string) => void>();
   render(
     <I18nProvider>
       <CareerScreen
@@ -93,13 +81,14 @@ function renderCareer({ route, signedIn = true, saved = state }: RenderParams) {
         onExit={onExit}
         onNavigate={onNavigate}
         onSignIn={onSignIn}
+        onAccountRetry={onAccountRetry}
         onFight={onFight}
-        onLeagueGame={onLeagueGame}
         onFriendGame={onFriendGame}
+        onArena={onArena}
       />
     </I18nProvider>,
   );
-  return { onExit, onNavigate, onSignIn, onFight, onLeagueGame, onFriendGame };
+  return { onExit, onNavigate, onSignIn, onFight, onFriendGame, onArena };
 }
 
 afterEach(() => {
@@ -110,12 +99,12 @@ afterEach(() => {
 });
 
 describe("the Career Mode HUD", () => {
-  it("shows the player and the Bits at home, and leaves the mode through the pause menu", async () => {
+  it("shows the player, the Bits and the Data at home, and leaves the mode through the pause menu", async () => {
     const { onExit } = renderCareer({ route: { section: CareerSection.CITY.value } });
     const hud = within(screen.getByRole("banner"));
     expect(await hud.findByText("1,250")).toBeTruthy();
     expect(hud.getByText("Player")).toBeTruthy();
-    expect(hud.queryByText("40")).toBeNull();
+    expect(hud.getByText("40")).toBeTruthy();
     expect(hud.queryByRole("button", { name: "City" })).toBeNull();
     fireEvent.click(hud.getByRole("button", { name: /^Pause/ }));
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Exit" }));
@@ -156,9 +145,7 @@ describe("the Career Mode HUD", () => {
     CareerSection.BOOSTERS.value,
     CareerSection.CARDS.value,
     CareerSection.DECKS.value,
-    CareerSection.LEAGUE.value,
     CareerSection.FRIENDS.value,
-    CareerSection.ARENA.value,
     CareerSection.LAB.value,
   ])("goes home with the back arrow from %s", async (section) => {
     const { onNavigate } = renderCareer({ route: { section }, saved: ready });
@@ -175,15 +162,22 @@ describe("the Career Mode HUD", () => {
       { section: CareerSection.JOURNEY.value, id: "native-forest" },
     ],
     [{ section: CareerSection.DECKS.value, id: "first" }, { section: CareerSection.DECKS.value }],
-    [{ section: CareerSection.LEAGUE.value, id: "standings" }, { section: CareerSection.LEAGUE.value }],
-    [{ section: CareerSection.LEAGUE_DECKS.value }, { section: CareerSection.LEAGUE.value }],
   ])("goes up one level from %o, with home one tap away", async (route, parent) => {
-    const { onNavigate } = renderCareer({ route, saved: inLeague });
+    const { onNavigate } = renderCareer({ route, saved: ready });
     const hud = within(await screen.findByRole("banner"));
     fireEvent.click(await hud.findByRole("button", { name: "Back" }));
     expect(onNavigate).toHaveBeenLastCalledWith(parent);
     fireEvent.click(hud.getByRole("button", { name: "City" }));
     expect(onNavigate).toHaveBeenLastCalledWith({ section: CareerSection.CITY.value });
+  });
+
+  it("offers a retry instead of a sign-in when the account did not load", () => {
+    const onAccountRetry = vi.fn<() => void>();
+    renderCareer({ route: { section: CareerSection.SHOP.value }, signedIn: false, onAccountRetry });
+    expect(screen.queryByRole("button", { name: "Sign in" })).toBeNull();
+    expect(screen.getByText("Could not load Career. Check connection and retry.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(onAccountRetry).toHaveBeenCalledOnce();
   });
 
   it("welcomes a guest and asks for a sign-in", () => {
@@ -201,6 +195,16 @@ describe("home", () => {
     expect(onNavigate).toHaveBeenCalledExactlyOnceWith({ section: CareerSection.FIGHT.value, id: "palmon" });
   });
 
+  it("offers the Arena from the start, and makes it the main tile after the last rival", async () => {
+    const { onNavigate } = renderCareer({ route: { section: CareerSection.CITY.value } });
+    fireEvent.click(await screen.findByRole("button", { name: "Arena" }));
+    expect(onNavigate).toHaveBeenCalledExactlyOnceWith({ section: "roguelike", id: undefined });
+    cleanup();
+    renderCareer({ route: { section: CareerSection.CITY.value }, saved: unlocked });
+    expect(await screen.findByRole("button", { name: /Enter the Arena/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Journey" })).toBeTruthy();
+  });
+
   it("opens the friends page as soon as the Career started", async () => {
     const { onNavigate } = renderCareer({ route: { section: CareerSection.CITY.value } });
     fireEvent.click(await screen.findByRole("button", { name: "Friends" }));
@@ -213,27 +217,19 @@ describe("home", () => {
     expect(onNavigate).toHaveBeenCalledExactlyOnceWith({ section: CareerSection.JOURNEY.value, id: undefined });
   });
 
-  it.each([
-    [/^Lab/, "Lab: beat Drimogemon (2-1)"],
-    [/^Arena/, "Arena: beat Greymon (1-4)"],
-    [/^Ranked/, "Beat every rival in Journey and Back Dimension (1/42). Bonus goals are optional."],
-  ])("tells who opens %s when the player taps it early", async (name, message) => {
+  it("tells who opens the lab when the player taps it early", async () => {
     const { onNavigate } = renderCareer({ route: { section: CareerSection.CITY.value } });
-    fireEvent.click(await screen.findByRole("button", { name }));
-    expect(screen.getByRole("status").textContent).toBe(message);
+    fireEvent.click(await screen.findByRole("button", { name: /^Lab/ }));
+    expect(screen.getByRole("status").textContent).toBe("Lab: beat Drimogemon (2-1)");
     expect(onNavigate).not.toHaveBeenCalled();
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("counts the unopened boosters, and none for Ranked before the player joins", async () => {
+  it("counts the unopened boosters", async () => {
     const packs = { "BT-01": 2, "BT-02": 1 };
-    const saved = { ...inLeague, profile: { ...completed, collection: { ...collection, packs } } };
+    const saved = { ...ready, profile: { ...completed, collection: { ...collection, packs } } };
     renderCareer({ route: { section: CareerSection.CITY.value }, saved });
     expect(await screen.findByRole("button", { name: /^Boosters\s*3$/ })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /^Ranked\s*2$/ })).toBeTruthy();
-    cleanup();
-    renderCareer({ route: { section: CareerSection.CITY.value }, saved: unlocked });
-    expect(await screen.findByRole("button", { name: "Ranked" })).toBeTruthy();
   });
 
   it("features a card of the deck in use, and lets the player change it", async () => {
@@ -248,7 +244,7 @@ describe("home", () => {
 });
 
 describe("the journey without a 3D scene", () => {
-  it("opens fight prep for the next rival, and keeps a rematch shut before the arena opens", async () => {
+  it("opens fight prep for the next rival, and offers a rematch with a beaten one", async () => {
     const { onNavigate } = renderCareer({ route: { section: CareerSection.JOURNEY.value } });
     const panel = within(await screen.findByRole("region", { name: "Regions" }));
     const rivals = within(panel.getByRole("list", { name: "Rivals" })).getAllByRole("button");
@@ -257,8 +253,9 @@ describe("the journey without a 3D scene", () => {
     fireEvent.click(panel.getByRole("button", { name: "Fight Palmon" }));
     expect(onNavigate).toHaveBeenLastCalledWith({ section: CareerSection.FIGHT.value, id: "palmon" });
     fireEvent.click(rivals[0]!);
-    expect(panel.queryByRole("button", { name: /^Fight/ })).toBeNull();
     expect(rivals[0]!.getAttribute("aria-current")).toBe("true");
+    fireEvent.click(panel.getByRole("button", { name: "Fight Agumon" }));
+    expect(onNavigate).toHaveBeenLastCalledWith({ section: CareerSection.FIGHT.value, id: "agumon" });
   });
 
   it("steps to the next region, and jumps to any region from the title", async () => {
@@ -312,12 +309,13 @@ describe("fight prep", () => {
     expect(onFight).toHaveBeenCalledExactlyOnceWith({ foeId: "palmon", deckId: "first" });
   });
 
-  it("previews the rematch payout for a completed Journey before joining Ranked", async () => {
-    renderCareer({ route: { section: CareerSection.FIGHT.value, id: "agumon" }, saved: unlocked });
-    const rival = within(await screen.findByRole("region", { name: "Agumon" }));
+  it("previews the rematch payout for a completed Journey", async () => {
+    const { id, name } = careerBackDimension.at(-1)!.foes[0]!;
+    renderCareer({ route: { section: CareerSection.FIGHT.value, id }, saved: unlocked });
+    const rival = within(await screen.findByRole("region", { name }));
     expect(rival.getByText("Rematch")).toBeTruthy();
-    expect(rival.getByText("2,500 Bits")).toBeTruthy();
-    expect(rival.getByText("12,000 Data")).toBeTruthy();
+    expect(rival.getByText("1,500 Bits")).toBeTruthy();
+    expect(rival.getByText("3,000 Data")).toBeTruthy();
   });
 
   it("marks the bonus as claimed after the goal", async () => {
@@ -359,142 +357,21 @@ it("shows the same four possible boosters on first win and bonus, with a larger 
   expect(preview.queryByText("BT6")).toBeNull();
 });
 
-describe("Ranked", () => {
-  it.each([
-    { section: CareerSection.LEAGUE.value },
-    { section: CareerSection.LEAGUE.value, id: "standings" },
-    { section: CareerSection.LEAGUE.value, id: "boosters" },
-    { section: CareerSection.LEAGUE_DECKS.value, id: "new" },
-  ])("locks a direct link to $section $id until every rival is beaten", async (route) => {
-    const saved = { ...inLeague, profile: { ...completed, victories: completed.victories.slice(0, -1) } };
-    const { onNavigate } = renderCareer({ route, saved });
-    expect((await screen.findByRole("progressbar", { name: /41\/42/ })).getAttribute("aria-valuenow")).toBe("41");
-    expect(screen.getByRole("heading", { name: "Ranked", level: 1 })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Find match" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Go to Journey" }));
-    expect(onNavigate).toHaveBeenCalledWith({ section: CareerSection.JOURNEY.value });
-  });
-
-  const journeyDeck = { ...deck, id: "journey", name: "Journey build", mainDeck: ["BT1-009"] };
-  const withJourneyDeck = {
-    ...inLeague,
-    profile: {
-      ...completed,
-      collection: { ...collection, decks: [deck, journeyDeck], cards: { ...collection.cards, "BT1-009": 1 } },
-    },
-  };
-
-  it("keeps sorting but removes historical queues from Ranked deck sources", async () => {
-    renderCareer({ route: { section: CareerSection.LEAGUE_DECKS.value, id: "from-account" }, saved: inLeague });
-    expect(await screen.findByRole("combobox", { name: "Sort" })).toBeTruthy();
-    expect(screen.queryByRole("combobox", { name: "Set" })).toBeNull();
-  });
-
-  it("offers Journey builds once in the Ranked picker and opens a seasonal copy", async () => {
-    const { onNavigate, onLeagueGame } = renderCareer({
-      route: { section: CareerSection.LEAGUE.value },
-      saved: withJourneyDeck,
-    });
-    fireEvent.click(await screen.findByRole("button", { name: /First deck/ }));
-    const picker = within(screen.getByRole("dialog"));
-    expect(picker.getAllByText("First deck")).toHaveLength(1);
-    fireEvent.click(picker.getByRole("button", { name: /Journey build.*4\/5/ }));
-    expect(onNavigate).toHaveBeenCalledWith({ section: CareerSection.LEAGUE_DECKS.value, id: journeyDeck.id });
-    expect(onLeagueGame).not.toHaveBeenCalled();
-  });
-
-  it("lists Journey builds alongside the seasonal decks", async () => {
-    const { onNavigate } = renderCareer({
-      route: { section: CareerSection.LEAGUE_DECKS.value },
-      saved: withJourneyDeck,
-    });
-    fireEvent.click(await screen.findByRole("button", { name: /Journey build.*4\/5/ }));
-    expect(onNavigate).toHaveBeenCalledWith({ section: CareerSection.LEAGUE_DECKS.value, id: journeyDeck.id });
-  });
-
-  it("checks a Journey copy against the seasonal collection before allowing a save", async () => {
-    renderCareer({ route: { section: CareerSection.LEAGUE_DECKS.value, id: journeyDeck.id }, saved: withJourneyDeck });
-    const buttons = await screen.findAllByRole("button", { name: /Save.*Missing cards: 1/ });
-    expect(buttons.every((button) => button.hasAttribute("disabled"))).toBe(true);
-  });
-
-  it("offers the active Journey deck first and guards incomplete builds before joining", async () => {
-    const custom = { ...deck, id: "custom", name: "Custom deck" };
-    localStorage.setItem("aegis.career.deck.journey", custom.id);
-    const saved = {
-      ...unlocked,
-      profile: { ...completed, collection: { ...collection, decks: [journeyDeck, deck, custom] } },
-    };
-    renderCareer({ route: { section: CareerSection.LEAGUE.value }, saved });
-    const page = within(await screen.findByRole("region", { name: "Choose your deck" }));
-    expect(page.getByRole("button", { name: /Custom deck/, pressed: true })).toBeTruthy();
-    fireEvent.click(page.getByRole("button", { name: /^Journey build/ }));
-    expect(page.getByRole("button", { name: "Join with Journey build" }).hasAttribute("disabled")).toBe(true);
-    fireEvent.click(page.getByRole("button", { name: /^Custom deck/ }));
-    fireEvent.click(page.getByRole("button", { name: "Deck list" }));
-    const preview = within(screen.getByRole("dialog", { name: "Custom deck" }));
-    fireEvent.click(preview.getByRole("button", { name: "Join with Custom deck" }));
-    expect(fetch).toHaveBeenCalledWith(
-      expect.stringContaining("/league/join"),
-      expect.objectContaining({
-        body: JSON.stringify({
-          deckId: custom.id,
-          expectedDeck: { name: custom.name, mainDeck: custom.mainDeck, eggDeck: custom.eggDeck },
-          season: saved.league.season,
-        }),
-      }),
-    );
-  });
-
-  it("keeps all three starters and their previews available as an alternative", async () => {
-    renderCareer({ route: { section: CareerSection.LEAGUE.value }, saved: unlocked });
-    const page = within(await screen.findByRole("region", { name: "Choose your deck" }));
-    fireEvent.click(page.getByRole("button", { name: "Starter decks" }));
-    expect(page.getAllByRole("radio")).toHaveLength(3);
-    fireEvent.click(page.getByRole("radio", { name: "Cocytus Blue" }));
-    expect(page.getByRole("button", { name: "Join with Cocytus Blue" })).toBeTruthy();
-    fireEvent.click(page.getByRole("button", { name: "Deck list" }));
-    expect(screen.getByRole("dialog", { name: "Cocytus Blue" })).toBeTruthy();
-  });
-
-  it("opens the chosen starter after Ranked accepts the enrollment", async () => {
-    const { onNavigate } = renderCareer({ route: { section: CareerSection.LEAGUE.value }, saved: unlocked });
-    const page = within(await screen.findByRole("region", { name: "Choose your deck" }));
-    fireEvent.click(page.getByRole("button", { name: "Starter decks" }));
-    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify(inLeague)));
-    fireEvent.click(page.getByRole("button", { name: "Join with Gaia Red" }));
-    await waitFor(() =>
-      expect(onNavigate).toHaveBeenCalledWith({ section: CareerSection.LEAGUE_STARTER.value, id: "ST1" }),
-    );
-  });
-
-  it.each([
-    [CareerSection.LEAGUE_STARTER.value, "×1", CareerSection.LEAGUE.value],
-    [CareerSection.STARTER.value, "×4", CareerSection.CITY.value],
-  ] as const)("restores the correct Hammer Spark count and destination for %s", async (section, count, destination) => {
+describe("a starter box", () => {
+  it("shows every copy of the starter and returns to the city", async () => {
     vi.spyOn(motionPreference, "useReduced").mockReturnValue(true);
     const starter = CareerStarter.GABUMON;
-    const ranked = getCareerStarterMain({ starter, scope: CareerScope.LEAGUE.value });
-    const saved: CareerState = {
-      profile: {
-        ...completed,
-        starters: [starter.value],
-        collection: { ...collection, cards: Object.fromEntries(starter.main) },
-      },
-      league: {
-        ...inLeague.league,
-        entry: {
-          ...inLeague.league.entry!,
-          starter: starter.value,
-          collection: { ...collection, cards: Object.fromEntries(ranked) },
-        },
-      },
+    const cards = Object.fromEntries(starter.main);
+    const saved = {
+      ...state,
+      profile: { ...completed, starters: [starter.value], collection: { ...collection, cards } },
     };
-    const { onNavigate } = renderCareer({ route: { section, id: starter.productId }, saved });
-    const hammerSpark = await screen.findByRole("button", { name: /ST2-13/ });
-    expect(hammerSpark.closest("li")?.textContent).toBe(count);
+    const route = { section: CareerSection.STARTER.value, id: starter.productId };
+    const { onNavigate } = renderCareer({ route, saved });
+    const repeatedCard = await screen.findByRole("button", { name: /ST2-12/ });
+    expect(repeatedCard.closest("li")?.textContent).toBe("×4");
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    await waitFor(() => expect(onNavigate).toHaveBeenCalledWith({ section: destination }));
+    await waitFor(() => expect(onNavigate).toHaveBeenCalledWith({ section: CareerSection.CITY.value }));
   });
 
   it("replays an owned starter on its own page and shows the shop for unowned boxes", async () => {
@@ -506,150 +383,6 @@ describe("Ranked", () => {
     renderCareer({ route: { section: CareerSection.STARTER.value, id: "ST2" }, saved: unlocked });
     expect(await screen.findByRole("button", { name: "Starter decks" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Open deck" })).toBeNull();
-  });
-
-  it("goes straight to the Ranked lobby when playing a copy of a personal deck", async () => {
-    renderCareer({ route: { section: CareerSection.LEAGUE.value }, saved: unlocked });
-    const join = await screen.findByRole("button", { name: "Join with First deck" });
-    const league = { ...inLeague.league, entry: { ...inLeague.league.entry!, starter: null } };
-    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ ...unlocked, league })));
-    fireEvent.click(join);
-    expect(await screen.findByRole("button", { name: "Find match" })).toBeTruthy();
-    expect(screen.queryByRole("dialog")).toBeNull();
-  });
-
-  it("offers the latest set first regardless of the deck", async () => {
-    renderCareer({ route: { section: CareerSection.LEAGUE.value, id: "boosters" }, saved: inLeague });
-    const page = within(await screen.findByRole("region", { name: "Ranked boosters" }));
-    expect(page.getByRole("button", { pressed: true }).textContent).toMatch(/^EX13/);
-    expect(page.queryByText(/^Band /)).toBeNull();
-  });
-
-  type BoosterParams = { packsLeft: number; packs: Record<string, number> };
-
-  function createBoosterState({ packsLeft, packs }: BoosterParams): CareerState {
-    return {
-      ...inLeague,
-      league: {
-        ...inLeague.league,
-        week: 2,
-        entry: { ...inLeague.league.entry!, packsLeft, collection: { ...collection, packs } },
-      },
-    };
-  }
-
-  const boosterRoute = { section: CareerSection.LEAGUE.value, id: "boosters" };
-
-  it("opens on sealed packs and submits only the selected product in Ranked", async () => {
-    renderCareer({ route: boosterRoute, saved: createBoosterState({ packsLeft: 4, packs: { BT4: 1, BT5: 6 } }) });
-    const page = within(await screen.findByRole("region", { name: "Ranked boosters" }));
-    expect(page.getByRole("button", { name: "To open · 7", current: "page" })).toBeTruthy();
-    fireEvent.click(page.getByRole("button", { name: /^BT5/ }));
-    vi.mocked(fetch).mockResolvedValueOnce(
-      new Response(JSON.stringify({ state: createBoosterState({ packsLeft: 4, packs: { BT4: 1 } }), packs: [] })),
-    );
-    fireEvent.click(page.getByRole("button", { name: "Open 6: BT5" }));
-    expect(fetch).toHaveBeenCalledWith(
-      expect.stringContaining("/packs/open"),
-      expect.objectContaining({
-        body: JSON.stringify({ productId: "BT5", amount: 6, season: inLeague.league.season, scope: "league" }),
-      }),
-    );
-  });
-
-  it("switches from claiming the last weekly pack to opening that set", async () => {
-    renderCareer({ route: boosterRoute, saved: createBoosterState({ packsLeft: 1, packs: { BT4: 1, BT5: 5 } }) });
-    const page = within(await screen.findByRole("region", { name: "Ranked boosters" }));
-    fireEvent.click(page.getByRole("button", { name: "To claim · 1" }));
-    vi.mocked(fetch).mockResolvedValueOnce(
-      new Response(JSON.stringify(createBoosterState({ packsLeft: 0, packs: { BT4: 1, BT5: 6 } }))),
-    );
-    fireEvent.click(page.getByRole("button", { name: /^BT5/ }));
-    fireEvent.click(page.getByRole("button", { name: "Claim 1 · BT5" }));
-    expect(fetch).toHaveBeenCalledWith(
-      expect.stringContaining("/league/packs"),
-      expect.objectContaining({
-        body: JSON.stringify({ productId: "BT5", amount: 1, season: inLeague.league.season }),
-      }),
-    );
-    expect(await page.findByRole("button", { name: "Open 6: BT5" })).toBeTruthy();
-    expect(page.queryByRole("button", { name: /To claim/ })).toBeNull();
-  });
-
-  it("shows the next weekly reward once everything is open", async () => {
-    const { onNavigate } = renderCareer({
-      route: boosterRoute,
-      saved: createBoosterState({ packsLeft: 0, packs: {} }),
-    });
-    const page = within(await screen.findByRole("region", { name: "Ranked boosters" }));
-    expect(page.getByText("Week 3 · +4 boosters")).toBeTruthy();
-    fireEvent.click(page.getByRole("button", { name: "Ranked" }));
-    expect(onNavigate).toHaveBeenCalledWith({ section: CareerSection.LEAGUE.value });
-  });
-
-  it("finds a match in one tap", async () => {
-    const { onLeagueGame } = renderCareer({ route: { section: CareerSection.LEAGUE.value }, saved: inLeague });
-    fireEvent.click(await screen.findByRole("button", { name: "Find match" }));
-    expect(onLeagueGame).toHaveBeenCalledOnce();
-    expect(onLeagueGame.mock.calls[0]![0]).toMatchObject({
-      band: "standard",
-      isPractice: false,
-      deck: { id: "first" },
-    });
-  });
-
-  it("uses the player's own podium portrait and frame beside the Ranked score", async () => {
-    const league: CareerState["league"] = {
-      ...inLeague.league,
-      standings: [
-        { place: 1, displayName: "Leader", rating: 1100, wins: 4, losses: 0, isSelf: false },
-        { place: 2, displayName: "Runner-up", rating: 1080, wins: 3, losses: 0, isSelf: false },
-        { ...inLeague.league.standings[0]!, place: 3, avatarId: "greymon" },
-      ],
-    };
-    renderCareer({ route: { section: CareerSection.LEAGUE.value }, saved: { ...inLeague, league } });
-    await screen.findByRole("button", { name: /Standings.*#3/ });
-    const portrait = document.querySelector(".career-rank__results .ranked-equipped");
-    expect(portrait?.getAttribute("data-tier")).toBe("bronze");
-    expect(portrait?.querySelector("img")?.getAttribute("src")).toBe("/avatars/digimon-world-1/greymon.png");
-    expect(document.querySelector('img[src*="/career-hud/ranks/"]')).toBeNull();
-  });
-
-  it("uses initials and the rating frame when the player has no portrait and is outside the podium", async () => {
-    renderCareer({ route: { section: CareerSection.LEAGUE.value }, saved: inLeague });
-    await screen.findByRole("button", { name: /Standings.*#7/ });
-    const portrait = document.querySelector(".career-rank__results .ranked-equipped");
-    expect(portrait?.textContent).toBe("P");
-    expect(portrait?.getAttribute("data-tier")).toBe("silver");
-  });
-
-  it("keeps the standings, the boosters and the allowed sets one tap away", async () => {
-    const { onNavigate } = renderCareer({ route: { section: CareerSection.LEAGUE.value }, saved: inLeague });
-    fireEvent.click(await screen.findByRole("button", { name: "Allowed sets: All sets" }));
-    expect(within(screen.getByRole("dialog")).getByText(/Everyone shares one queue/)).toBeTruthy();
-    expect(
-      within(screen.getByRole("dialog")).getByText(/When the season ends,.*Ranked.*packs.*Journey collection/),
-    ).toBeTruthy();
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Close" }));
-    fireEvent.click(screen.getByRole("button", { name: "Standings #7" }));
-    expect(onNavigate).toHaveBeenLastCalledWith({ section: CareerSection.LEAGUE.value, id: "standings" });
-    fireEvent.click(screen.getByRole("button", { name: /^Boosters/ }));
-    expect(onNavigate).toHaveBeenLastCalledWith({ section: CareerSection.LEAGUE.value, id: "boosters" });
-  });
-
-  it("keeps standings reachable while the player has no place", async () => {
-    const saved = { ...inLeague, league: { ...inLeague.league, standings: [] } };
-    const { onNavigate } = renderCareer({ route: { section: CareerSection.LEAGUE.value }, saved });
-    const action = await screen.findByRole("button", { name: "Standings" });
-    expect(within(action).getByText("Standings").classList.contains("aegis-sr-only")).toBe(false);
-    fireEvent.click(action);
-    expect(onNavigate).toHaveBeenCalledWith({ section: CareerSection.LEAGUE.value, id: "standings" });
-  });
-
-  it("marks the player in the standings", async () => {
-    renderCareer({ route: { section: CareerSection.LEAGUE.value, id: "standings" }, saved: inLeague });
-    const page = within(await screen.findByRole("region", { name: "Standings" }));
-    expect(page.getByRole("listitem", { current: true }).textContent).toContain("3 W · 1 L");
   });
 });
 
@@ -721,6 +454,25 @@ describe("the shop as a place", () => {
     renderCareer({ route: { section: CareerSection.BOOSTERS.value }, saved });
     expect(await screen.findByRole("button", { name: /^Open 2/ })).toBeTruthy();
   });
+
+  it("opens the chosen packs and shows the cards obtained", async () => {
+    const saved = { ...ready, profile: { ...profile, collection: { ...collection, packs: { BT4: 2 } } } };
+    renderCareer({ route: { section: CareerSection.BOOSTERS.value }, saved });
+    const open = await screen.findByRole("button", { name: /^Open 2/ });
+    const pack = [getCardDefinition("BT4-001")!];
+    const next = {
+      ...saved,
+      profile: { ...profile, collection: { ...collection, cards: { "BT4-001": 2 }, packs: { BT4: 0 } } },
+    };
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ state: next, packs: [pack, pack] })));
+    fireEvent.click(open);
+    expect(await screen.findByRole("heading", { name: "Cards obtained" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /BT4-001, .*New card, ×2$/ })).toBeTruthy();
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining("/packs/open"),
+      expect.objectContaining({ body: JSON.stringify({ productId: "BT4", amount: 2 }) }),
+    );
+  });
 });
 
 describe("the card album", () => {
@@ -740,7 +492,7 @@ describe("the card album", () => {
   });
 });
 
-describe("the laboratory and the arena as places", () => {
+describe("the laboratory as a place", () => {
   it("reviews exact quantities and alternate art separately before submitting a dismantle", async () => {
     const lab = {
       ...profile,
@@ -749,7 +501,7 @@ describe("the laboratory and the arena as places", () => {
     };
     renderCareer({ route: { section: CareerSection.LAB.value }, saved: { ...state, profile: lab } });
     fireEvent.click(await screen.findByRole("button", { name: "Take apart" }));
-    expect(screen.getByText(/Each card returns 50%/)).toBeTruthy();
+    expect(screen.getByText(/Standard art returns 50%/)).toBeTruthy();
     expect(screen.queryByRole("group", { name: /ST1-02$/ })).toBeNull();
     const normal = within(screen.getByRole("group", { name: /BT4-011$/ }));
     fireEvent.click(normal.getByRole("button", { name: "One more" }));
@@ -863,14 +615,11 @@ describe("the laboratory and the arena as places", () => {
     expect(screen.getByRole("button", { name: "Copy limit reached" }).hasAttribute("disabled")).toBe(true);
   });
 
-  it.each([CareerSection.LAB.value, CareerSection.ARENA.value])(
-    "leads from the locked %s to the rival who opens it",
-    async (section) => {
-      const { onNavigate } = renderCareer({ route: { section } });
-      expect(await screen.findByText(/^Beat \w+ · \d-\d /)).toBeTruthy();
-      fireEvent.click(screen.getByRole("button", { name: "Go to Journey" }));
-      expect(onNavigate.mock.calls[0]![0].section).toBe(CareerSection.JOURNEY.value);
-      expect(document.querySelector(".career-desk__window")).toBeNull();
-    },
-  );
+  it("leads from the locked lab to the rival who opens it", async () => {
+    const { onNavigate } = renderCareer({ route: { section: CareerSection.LAB.value } });
+    expect(await screen.findByText(/^Beat \w+ · \d-\d /)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Go to Journey" }));
+    expect(onNavigate.mock.calls[0]![0].section).toBe(CareerSection.JOURNEY.value);
+    expect(document.querySelector(".career-desk__window")).toBeNull();
+  });
 });

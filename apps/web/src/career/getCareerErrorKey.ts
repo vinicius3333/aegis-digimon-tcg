@@ -11,7 +11,6 @@ const errorKeys: Partial<Record<string, TranslationKey>> = {
   [CareerErrorCode.NO_CARDS.value]: "career.error.noCards",
   [CareerErrorCode.DECK_LIMIT.value]: "career.error.deckLimit",
   [CareerErrorCode.ALREADY_OWNED.value]: "career.error.alreadyOwned",
-  [CareerErrorCode.NOT_JOINED.value]: "career.error.notJoined",
   [CareerErrorCode.NOT_FRIENDS.value]: "careerFriends.error.notFriends",
   [CareerErrorCode.TRADE_CLOSED.value]: "careerFriends.error.tradeClosed",
   [CareerErrorCode.TRADE_LIMIT.value]: "careerFriends.error.tradeLimit",

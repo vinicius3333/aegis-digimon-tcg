@@ -29,13 +29,7 @@ export function CareerLab({ onNavigate, ...props }: Props) {
   const { victories } = props.profile;
 
   if (!isCareerServiceOpen({ service: CareerService.LAB.value, victories })) {
-    return (
-      <CareerLockedScene
-        image={getCityStillPath({ name: "decks" })}
-        service={CareerService.LAB}
-        onNavigate={onNavigate}
-      />
-    );
+    return <CareerLockedScene image={getCityStillPath({ name: "decks" })} onNavigate={onNavigate} />;
   }
   return (
     <CareerPanelScene floatingNotice image={image} label={t("career.home.lab")}>

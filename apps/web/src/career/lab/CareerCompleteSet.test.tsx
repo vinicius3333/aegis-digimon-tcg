@@ -22,9 +22,9 @@ function renderSet(data: number) {
     collection: { cards, decks: [], packs: {} },
     choice: null,
     lastReward: null,
-    mergedSeason: null,
     lastMatch: null,
     challenges: [],
+    roguelike: null,
   };
   const onCreate = vi.fn<(cards: CareerCounts) => Promise<boolean>>().mockResolvedValue(true);
   render(

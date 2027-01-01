@@ -45,6 +45,7 @@ export function CareerRivalRail({ foes, victories, goals, currentFoeId, selected
             <button
               type="button"
               className="career-rail__face"
+              data-pad={foe.id === selectedId ? "start follow" : "follow"}
               data-state={state}
               aria-current={foe.id === selectedId || undefined}
               aria-label={`${code} ${foe.name}. ${getCareerFoeStatusText({ foe, state, victories, goals, t })}`}

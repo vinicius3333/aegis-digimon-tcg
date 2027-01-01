@@ -535,7 +535,7 @@ export function DeckEditor({
       {constructed ? null : (
         <p className="deck-card-pool__hint">{addingToSide ? t("deck.sideHint") : t("deck.builderHint")}</p>
       )}
-      <div className="deck-card-grid">
+      <div className="deck-card-grid" data-pad="start">
         {shownPool.map((card) => {
           const inDeck = (addingToSide ? side[card.cardId] : getDeckCount(card)) ?? 0;
           if (constructed) {
@@ -696,7 +696,12 @@ export function DeckEditor({
           {constructed ? (
             <div className="deck-pool-panel">
               <div className="deck-builder-tools">
-                <div className="deck-segmented" role="group" aria-label={t("redesign.decks.editor.pool")}>
+                <div
+                  className="deck-segmented"
+                  data-pad="tabs"
+                  role="group"
+                  aria-label={t("redesign.decks.editor.pool")}
+                >
                   <button type="button" aria-pressed={isDeckView} onClick={() => setIsDeckView(true)}>
                     {t("deck.inDeck")}
                   </button>
@@ -721,6 +726,7 @@ export function DeckEditor({
             <button
               type="button"
               className="deck-info-backdrop"
+              data-pad="skip"
               aria-label={t("common.close")}
               onClick={closeDeckInfo}
             />
@@ -751,7 +757,12 @@ export function DeckEditor({
                   </button>
                 )}
                 <strong>{t("deck.detailsTitle")}</strong>
-                <button type="button" aria-label={t("redesign.decks.editor.closeSheet")} onClick={closeDeckInfo}>
+                <button
+                  type="button"
+                  data-pad="back"
+                  aria-label={t("redesign.decks.editor.closeSheet")}
+                  onClick={closeDeckInfo}
+                >
                   {constructed?.filterSkin.closeIcon ?? "×"}
                 </button>
               </div>

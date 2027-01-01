@@ -47,7 +47,7 @@ export function CareerTabs<Value extends string>({ label, tabs, value, onChange 
   }, [value, isReduced]);
 
   return (
-    <nav ref={bar} className="career-tabs" aria-label={label}>
+    <nav ref={bar} className="career-tabs" data-pad="tabs" aria-label={label}>
       {tabs.map((tab) => (
         <button
           key={tab.value}

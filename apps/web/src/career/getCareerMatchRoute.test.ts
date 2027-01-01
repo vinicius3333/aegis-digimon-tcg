@@ -1,6 +1,4 @@
-import { CareerLeagueBand } from "@aegis/shared/career/CareerLeagueBand";
 import { expect, it } from "vitest";
-import { createCareerDeckListing } from "@/career/createCareerDeckListing";
 import { getCareerMatchRoute } from "@/career/getCareerMatchRoute";
 
 it("opens the reward of a finished journey battle and fight prep after leaving one", () => {
@@ -9,35 +7,23 @@ it("opens the reward of a finished journey battle and fight prep after leaving o
   expect(getCareerMatchRoute({ match })).toEqual({ section: "fight", id: "palmon" });
 });
 
-const ranked = { deckId: "deck" };
-const friendly = { deckId: "deck", isFriendGame: true as const };
+const friendly = { deckId: "deck", isFriendGame: true };
 
-it.each([ranked, friendly])(
-  "opens the result of a finished match against a player, also after a draw (%#)",
-  (match) => {
-    const route = { section: "result", id: "match-1" };
-    expect(getCareerMatchRoute({ match, matchLogId: "match-1" })).toEqual(route);
-    expect(getCareerMatchRoute({ match, matchLogId: "match-1", isDraw: true })).toEqual(route);
-  },
-);
+it("opens the result of a finished friend match, also after a draw", () => {
+  const route = { section: "result", id: "match-1" };
+  expect(getCareerMatchRoute({ match: friendly, matchLogId: "match-1" })).toEqual(route);
+  expect(getCareerMatchRoute({ match: friendly, matchLogId: "match-1", isDraw: true })).toEqual(route);
+});
 
-it("goes back to the page of the match when it ended without a result", () => {
-  expect(getCareerMatchRoute({ match: ranked })).toEqual({ section: "league" });
+it("goes back to the friends page when a friend match ended without a result", () => {
   expect(getCareerMatchRoute({ match: friendly })).toEqual({ section: "friends" });
 });
 
-it("goes back to Ranked after a practice match, which pays nothing", () => {
-  const leagueGame = {
-    band: CareerLeagueBand.STANDARD.value,
-    isPractice: true,
-    deck: createCareerDeckListing({
-      deck: { id: "deck", name: "Blue", mainDeck: ["ST2-03"], eggDeck: ["ST2-01"] },
-      format: CareerLeagueBand.STANDARD.value,
-    }),
-  };
-  expect(getCareerMatchRoute({ match: { deckId: "deck", leagueGame }, matchLogId: "match-1" })).toEqual({
-    section: "league",
-  });
+it("goes back to the Arena after a run match, with the result only when someone won", () => {
+  const match = { deckId: "garurumon", isRoguelike: true };
+  expect(getCareerMatchRoute({ match, matchLogId: "match-1" })).toEqual({ section: "roguelike", id: "match-1" });
+  expect(getCareerMatchRoute({ match, matchLogId: "match-1", isDraw: true })).toEqual({ section: "roguelike" });
+  expect(getCareerMatchRoute({ match })).toEqual({ section: "roguelike" });
 });
 
 it("skips reward polling for a journey draw even when the match has a log ID", () => {

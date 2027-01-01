@@ -14,6 +14,7 @@ const RESTING = { turn: 0.3, lift: 0.01, size: 0.92, tone: 0.8 } as const;
 const EASE = 12;
 const SETTLED = 0.002;
 const TINT = 0.3;
+const FADED = { resting: 0.6, selected: 0.25 } as const;
 
 type Props = {
   shape: StandeeShape;
@@ -24,6 +25,7 @@ type Props = {
   lean: number;
   isSelected: boolean;
   isAway?: boolean;
+  isFaded?: boolean;
   isClear: boolean;
   isShowcase?: boolean;
   light: number;
@@ -40,6 +42,7 @@ export function Standee({
   lean,
   isSelected,
   isAway = false,
+  isFaded = false,
   isClear,
   isShowcase = false,
   light,
@@ -85,6 +88,7 @@ export function Standee({
     const brightest = Math.max(...night) * (1 - TINT);
     const [red, green, blue] = night;
     uniforms.lift!.value = blend("lift");
+    uniforms.faded!.value = isFaded ? MathUtils.lerp(FADED.resting, FADED.selected, share.current) : 0;
     uniforms.light!.value = getStandeeLight({ light, selectedShare: share.current });
     uniforms.tone!.value.set(red, green, blue).multiplyScalar(TINT).addScalar(brightest).multiplyScalar(blend("tone"));
   });

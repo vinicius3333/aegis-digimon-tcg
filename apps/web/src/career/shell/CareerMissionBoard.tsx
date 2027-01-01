@@ -1,15 +1,11 @@
 import { CareerChallenge } from "@aegis/shared/career/CareerChallenge";
 import type { CareerProfile } from "@aegis/shared/career/CareerContracts";
-import { careerEconomy } from "@aegis/shared/career/careerEconomy";
-import { CareerMission } from "@aegis/shared/career/CareerMission";
 import { CareerService } from "@aegis/shared/career/CareerService";
 import { isCareerServiceOpen } from "@aegis/shared/career/isCareerServiceOpen";
-import { CareerBonusStar } from "@/career/CareerBonusStar";
-import { careerMissionKeys } from "@/career/careerMissionKeys";
-import { CareerProgressBar } from "@/career/CareerProgressBar";
 import { CareerChallengeRow } from "@/career/challenges/CareerChallengeRow";
 import { getCareerLockText } from "@/career/home/getCareerLockText";
 import { CareerDialog } from "@/career/shell/CareerDialog";
+import { CareerMissionRow } from "@/career/shell/CareerMissionRow";
 import { CareerMissionTrack } from "@/career/shell/CareerMissionTrack";
 import { HudIcon } from "@/career/shell/HudIcon";
 import type { ShowCareerNotice } from "@/career/shell/ShowCareerNotice";
@@ -30,11 +26,7 @@ export function CareerMissionBoard({ profile, busy, run, onNotice, onClose }: Pr
   const { missions, challenges, victories } = profile;
   const hasMissions = isCareerServiceOpen({ service: CareerService.MISSIONS.value, victories });
   const resetTime = new Date(Date.UTC(2026, 0, 1)).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
-  const entries = Object.values(CareerMission).map((mission) => {
-    const saved = missions.find((candidate) => candidate.mission === mission.value)?.progress ?? 0;
-    return { mission, progress: Math.min(saved, mission.target), isDone: saved >= mission.target };
-  });
-  const done = entries.filter(({ isDone }) => isDone).length;
+  const done = missions.filter(({ paid }) => paid).length;
   const challengeList = (
     <ul aria-label={t("careerPlayers.challenges.title")}>
       {Object.values(CareerChallenge).map(({ value: challenge }) => (
@@ -65,43 +57,18 @@ export function CareerMissionBoard({ profile, busy, run, onNotice, onClose }: Pr
     <CareerDialog
       className="career-missions"
       title={t("career.mission.title")}
-      badge={<CareerMissionTrack done={done} total={entries.length} />}
+      badge={<CareerMissionTrack done={done} total={missions.length} />}
       onClose={onClose}
     >
       <div className="career-dialog__scroll">
         <ul aria-label={t("career.mission.title")}>
-          {entries.map(({ mission, progress, isDone }) => {
-            const progressText = t("career.mission.progress", { progress, target: mission.target });
-            const prizeText = t("career.mission.paid", { bits: careerEconomy.missionBits });
-            return (
-              <li key={mission.value} data-done={isDone || undefined}>
-                <CareerBonusStar isDone={isDone} size={28} />
-                <div>
-                  <span>{t(careerMissionKeys[mission.value])}</span>
-                  <span>
-                    <CareerProgressBar value={progress} maximum={mission.target} label={progressText} />
-                    <small aria-hidden="true">{progressText}</small>
-                  </span>
-                </div>
-                <span className="career-missions__prize">
-                  <HudIcon name={isDone ? "check" : "bits"} size={20} />
-                  {isDone ? (
-                    <>
-                      <span className="aegis-sr-only">{prizeText}</span>
-                      {t("career.mission.done")}
-                    </>
-                  ) : (
-                    <>
-                      <span aria-hidden="true">+{careerEconomy.missionBits}</span>
-                      <span className="aegis-sr-only">{prizeText}</span>
-                    </>
-                  )}
-                </span>
-              </li>
-            );
-          })}
+          {missions.map((entry) => (
+            <CareerMissionRow key={entry.mission} entry={entry} />
+          ))}
         </ul>
-        <p className="career-missions__note">{t("career.mission.reset", { time: resetTime })}</p>
+        <p className="career-missions__note">
+          {t("career.mission.reset", { time: resetTime })} {t("career.mission.players")}
+        </p>
         <h3>{t("careerPlayers.challenges.title")}</h3>
         {challengeList}
       </div>

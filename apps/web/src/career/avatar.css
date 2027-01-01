@@ -16,11 +16,11 @@
   background: linear-gradient(135deg, #fff2, transparent 52%);
   box-shadow:
     inset 0 2px #fff2,
-    inset 0 -3px #07163526;
+    inset 0 -3px 1px #07163526;
   pointer-events: none;
 }
 
-:is(.career-player, .career-podium, .career-rank__results) .career-avatar:not(:has(img))::before {
+.career-player .career-avatar:not(:has(img))::before {
   position: absolute;
   top: 9%;
   right: 10%;

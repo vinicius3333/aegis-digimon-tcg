@@ -41,6 +41,7 @@ export function CareerRegionPanel({
   const [isJumping, setIsJumping] = useState(false);
   const index = journeyAreas.indexOf(region);
   const won = region.foes.filter((foe) => victories.includes(foe.id)).length;
+  const isClear = won === region.foes.length;
   const foe = region.foes.find(({ id }) => id === selectedFoeId) ?? region.foes[0]!;
   const stage = findCareerFoe(foe.id)?.region ?? region;
   const lockText = getCareerFightLockText({
@@ -62,6 +63,7 @@ export function CareerRegionPanel({
       <button
         type="button"
         className="career-icon-button"
+        data-pad={icon}
         aria-label={target?.name ?? region.name}
         disabled={!target}
         onClick={() => {
@@ -91,12 +93,17 @@ export function CareerRegionPanel({
           >
             <HudIcon name="map" size={26} />
             {region.name}
-            <small aria-hidden="true">
+            <small aria-hidden="true" data-clear={isClear || undefined}>
+              {isClear ? <HudIcon name="check" size={16} /> : null}
               {won}/{region.foes.length}
             </small>
             <span className="career-region-panel__dots" aria-hidden="true">
-              {journeyAreas.map(({ id }) => (
-                <i key={id} data-lit={id === region.id || undefined} />
+              {journeyAreas.map((area) => (
+                <i
+                  key={area.id}
+                  data-lit={area.id === region.id || undefined}
+                  data-clear={area.foes.every(({ id }) => victories.includes(id)) || undefined}
+                />
               ))}
             </span>
           </button>

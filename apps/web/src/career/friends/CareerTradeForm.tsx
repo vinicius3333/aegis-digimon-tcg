@@ -1,3 +1,4 @@
+import type { CareerCollection } from "@aegis/shared/career/CareerContracts";
 import type { CareerTradeOffer, CareerTradeOptions } from "@aegis/shared/career/trades/CareerTradeContracts";
 import type { Friend } from "@aegis/shared/friends/Friend";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -6,12 +7,14 @@ import type { CareerTradeCard } from "@/career/friends/CareerTradeCard";
 import { CareerTradePicker } from "@/career/friends/CareerTradePicker";
 import { CareerTradeSlot } from "@/career/friends/CareerTradeSlot";
 import { isEvenCareerTrade } from "@/career/friends/isEvenCareerTrade";
+import { listCareerDeckNeeds } from "@/career/friends/listCareerDeckNeeds";
 import { listCareerTradeCards } from "@/career/friends/listCareerTradeCards";
 import { TradeSide } from "@/career/friends/TradeSide";
 import { getCareerErrorKey } from "@/career/getCareerErrorKey";
 import { CareerButton } from "@/career/shell/CareerButton";
 import { CareerDialog } from "@/career/shell/CareerDialog";
 import type { TranslationKey } from "@/i18n/translationTypes";
+import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 import { useTranslation } from "@/i18n/useTranslation";
 
 const sides = Object.values(TradeSide);
@@ -20,13 +23,15 @@ type Pick = { side: TradeSide; card: CareerTradeCard };
 
 type Props = {
   friend: Friend;
+  collection: CareerCollection;
   busy: boolean;
   onOffer: (offer: CareerTradeOffer) => Promise<boolean>;
   onClose: () => void;
 };
 
-export function CareerTradeForm({ friend, busy, onOffer, onClose }: Props) {
-  const { t } = useTranslation();
+export function CareerTradeForm({ friend, collection, busy, onOffer, onClose }: Props) {
+  const { t, locale } = useTranslation();
+  const getCardName = useTranslatedCardName();
   const { accountId: friendId, displayName: name } = friend;
   const slots = useRef<HTMLDivElement>(null);
   const [options, setOptions] = useState<CareerTradeOptions>();
@@ -37,7 +42,6 @@ export function CareerTradeForm({ friend, busy, onOffer, onClose }: Props) {
   const giving = picks.find((pick) => pick.side === TradeSide.GIVES.value)?.card;
   const receiving = picks.find((pick) => pick.side === TradeSide.RECEIVES.value)?.card;
   const picked = { gives: giving, receives: receiving };
-  const isAnswering = first !== undefined && first.side !== side;
 
   const load = useCallback(async () => {
     setError(undefined);
@@ -58,14 +62,20 @@ export function CareerTradeForm({ friend, busy, onOffer, onClose }: Props) {
     () => options && { gives: listCareerTradeCards(options.gives), receives: listCareerTradeCards(options.receives) },
     [options],
   );
-  const shown = useMemo(() => {
+  const deckNeeds = useMemo(() => listCareerDeckNeeds({ collection }), [collection]);
+  const answered = first && first.side !== side ? first.card : undefined;
+  const [shown, blocked] = useMemo(() => {
     if (!cards) {
-      return [];
+      return [[], []];
     }
     const otherSide = side === TradeSide.GIVES.value ? TradeSide.RECEIVES.value : TradeSide.GIVES.value;
-    const others = first && first.side !== side ? [first.card] : cards[otherSide];
-    return cards[side].filter((card) => others.some((other) => isEvenCareerTrade({ card, other })));
-  }, [cards, side, first]);
+    const others = answered ? [answered] : cards[otherSide];
+    const isEven = (card: CareerTradeCard) => others.some((other) => isEvenCareerTrade({ card, other }));
+    return [
+      cards[side].filter(isEven),
+      cards[side].filter((card) => !isEven(card) && card.printingId !== answered?.printingId),
+    ];
+  }, [cards, side, answered]);
 
   function pickCard(card: CareerTradeCard) {
     const pick = { side, card };
@@ -80,6 +90,25 @@ export function CareerTradeForm({ friend, busy, onOffer, onClose }: Props) {
   function turnTo(value: TradeSide) {
     slots.current?.querySelector<HTMLButtonElement>('[aria-pressed="false"]')?.focus();
     setSide(value);
+  }
+
+  function getBlockedReason(): string {
+    if (answered) {
+      return t("careerFriends.trade.uneven", { value: answered.value.toLocaleString(locale) });
+    }
+    return side === TradeSide.GIVES.value
+      ? t("careerFriends.trade.noMatchGive", { name })
+      : t("careerFriends.trade.noMatchReceive");
+  }
+
+  function getBalance(): string {
+    if (!first) {
+      return t("careerFriends.trade.hint");
+    }
+    const value = first.card.value.toLocaleString(locale);
+    return giving && receiving
+      ? t("careerFriends.trade.fair", { value })
+      : t("careerFriends.trade.needs", { card: getCardName(first.card.card.cardId), value });
   }
 
   async function send() {
@@ -114,8 +143,13 @@ export function CareerTradeForm({ friend, busy, onOffer, onClose }: Props) {
           <CareerTradePicker
             key={side}
             label={t(current.labelKey)}
-            hint={t(isAnswering ? "careerFriends.trade.sameValue" : "careerFriends.trade.hint")}
+            balance={getBalance()}
+            isFair={giving !== undefined && receiving !== undefined}
             cards={shown}
+            blocked={blocked}
+            blockedReason={getBlockedReason()}
+            owned={collection.cards}
+            deckNeeds={side === TradeSide.RECEIVES.value ? deckNeeds : undefined}
             selectedId={picked[side]?.printingId}
             onSelect={pickCard}
           />

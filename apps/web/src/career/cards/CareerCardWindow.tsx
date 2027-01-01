@@ -46,6 +46,7 @@ export function CareerCardWindow({
       <button
         type="button"
         className="career-card-window__card"
+        data-pad="start"
         aria-haspopup="dialog"
         aria-label={t("overlay.zoomCard")}
         onLoadCapture={({ target }) => {

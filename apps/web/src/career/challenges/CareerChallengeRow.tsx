@@ -7,6 +7,8 @@ import { careerChallengeLabels } from "@/career/challenges/careerChallengeLabels
 import type { CareerChallengeTier } from "@/career/challenges/getCareerChallengeTier";
 import { getCareerChallengeTier } from "@/career/challenges/getCareerChallengeTier";
 import { hasCareerChallengeReward } from "@/career/challenges/hasCareerChallengeReward";
+import { PadPulse } from "@/career/gamepad/PadPulse";
+import { vibrateCareerPad } from "@/career/gamepad/vibrateCareerPad";
 import { getCareerPacksText } from "@/career/result/getCareerPacksText";
 import { CareerButton } from "@/career/shell/CareerButton";
 import { HudIcon } from "@/career/shell/HudIcon";
@@ -31,6 +33,7 @@ export function CareerChallengeRow({ progress, busy, run, onNotice }: Props) {
 
   async function claim({ bits, packs }: CareerChallengeTier) {
     if (await run(() => careerApi.claimChallenge(challenge, claimed))) {
+      vibrateCareerPad(PadPulse.REWARD.value);
       const prize = [t("career.loot.bits", { count: bits.toLocaleString(locale) })];
       if (packs > 0) {
         prize.push(getCareerPacksText({ count: packs, t }));
@@ -76,10 +79,10 @@ export function CareerChallengeRow({ progress, busy, run, onNotice }: Props) {
         <CareerButton
           isMain
           disabled={busy}
-          label={`${t("career.league.take")}: ${name}`}
+          label={`${t("career.challenge.claim")}: ${name}`}
           onClick={() => void claim(tier)}
         >
-          {t("career.league.take")}
+          {t("career.challenge.claim")}
         </CareerButton>
       ) : null}
     </li>

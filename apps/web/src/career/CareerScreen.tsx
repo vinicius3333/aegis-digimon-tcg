@@ -1,17 +1,13 @@
 import { CareerShopStarter } from "@aegis/shared/career/CareerShopStarter";
-import type { CareerCounts, CareerProfile, CareerState } from "@aegis/shared/career/CareerContracts";
+import type { CareerProfile } from "@aegis/shared/career/CareerContracts";
 import { careerDeckLimits } from "@aegis/shared/career/careerDeckLimits";
-import { CareerLeagueBand } from "@aegis/shared/career/CareerLeagueBand";
-import { CareerScope } from "@aegis/shared/career/CareerScope";
 import type { CareerStarter } from "@aegis/shared/career/CareerStarter";
 import { findCareerFoe } from "@aegis/shared/career/findCareerFoe";
-import { getCareerJourneyProgress } from "@aegis/shared/career/getCareerJourneyProgress";
-import { CareerLeagueLocked } from "@/career/league/CareerLeagueLocked";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CareerArena } from "@/career/arena/CareerArena";
 import { CareerBoosters } from "@/career/boosters/CareerBoosters";
 import type { CareerOpening } from "@/career/boosters/CareerOpening";
-import type { CareerOpeningOrder } from "@/career/boosters/CareerOpeningOrder";
+import { createCareerOpening } from "@/career/boosters/createCareerOpening";
+import { openCareerPacks } from "@/career/boosters/openCareerPacks";
 import { careerApi } from "@/career/careerApi";
 import { CareerCards } from "@/career/cards/CareerCards";
 import type { CareerRoute } from "@/career/CareerRoute";
@@ -22,11 +18,19 @@ import { CareerFight } from "@/career/fight/CareerFight";
 import { findNextCareerFoe } from "@/career/findNextCareerFoe";
 import type { CareerFriendGame } from "@/career/friends/CareerFriendGame";
 import { CareerFriends } from "@/career/friends/CareerFriends";
+import { CareerGuide } from "@/career/guide/CareerGuide";
+import { CareerGuideMode } from "@/career/guide/CareerGuideMode";
+import { careerGuidePreference } from "@/career/guide/careerGuidePreference";
+import { CareerGuideTopic } from "@/career/guide/CareerGuideTopic";
+import { findDueCareerGuide } from "@/career/guide/findDueCareerGuide";
+import { getCareerGuideRoute } from "@/career/guide/getCareerGuideRoute";
 import { CareerHome } from "@/career/home/CareerHome";
 import { CareerJourney } from "@/career/journey/CareerJourney";
 import { CareerLab } from "@/career/lab/CareerLab";
-import type { CareerLeagueGame } from "@/career/league/CareerLeagueGame";
-import { CareerLeaguePage } from "@/career/league/CareerLeaguePage";
+import { CareerRoguelike } from "@/career/roguelike/CareerRoguelike";
+import { RoguelikeDecks } from "@/career/roguelike/RoguelikeDecks";
+import type { CareerPackChoice } from "@/career/result/CareerPackChoice";
+import type { CareerPackOrder } from "@/career/shop/CareerPackOrder";
 import { CareerResult } from "@/career/result/CareerResult";
 import { CareerButton } from "@/career/shell/CareerButton";
 import type { CareerLeaveGuard } from "@/career/shell/CareerLeaveGuard";
@@ -53,11 +57,11 @@ import { homeCareerRecord } from "@/home/homeCareerRecord";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/career/career.css";
 
-type StarterOpening = { starter: CareerShopStarter; scope: CareerScope; isReplay?: boolean };
+type StarterOpening = { starter: CareerShopStarter; isReplay?: boolean };
+
+type OpenGuide = { mode: CareerGuideMode; section: CareerSection };
 
 type NavigationParams = { next: CareerRoute; nextOpening?: CareerOpening; nextStarter?: StarterOpening };
-
-type ContentParams = { profile: CareerProfile; league: CareerState["league"] };
 
 type Props = {
   route: CareerRoute;
@@ -67,9 +71,10 @@ type Props = {
   onExit: () => void;
   onNavigate: (route: CareerRoute) => void;
   onSignIn: () => void;
+  onAccountRetry?: () => void;
   onFight: (fight: { foeId: string; deckId: string }) => void;
-  onLeagueGame: (game: CareerLeagueGame) => void;
   onFriendGame: (game: CareerFriendGame) => void;
+  onArena: (deckId: string) => void;
 };
 
 export function CareerScreen({
@@ -80,9 +85,10 @@ export function CareerScreen({
   onExit,
   onNavigate: navigate,
   onSignIn,
+  onAccountRetry,
   onFight,
-  onLeagueGame,
   onFriendGame,
+  onArena,
 }: Props) {
   useCareerMusic();
   const { t } = useTranslation();
@@ -91,6 +97,7 @@ export function CareerScreen({
   const { state, loadFailed, error, busy, load, run, clearError } = useCareer({ enabled: signedIn });
   const [notice, setNotice] = useState<CareerNoticeMessage>();
   const [isBoardOpen, setIsBoardOpen] = useState(false);
+  const [guide, setGuide] = useState<OpenGuide>();
   const [origin, setOrigin] = useState<CareerSection>(CareerSection.CITY.value);
   const [starterOpening, setStarterOpening] = useState<StarterOpening>();
   const [opening, setOpening] = useState<CareerOpening>();
@@ -98,29 +105,33 @@ export function CareerScreen({
   const { section, id } = route;
   const savedProfile = state?.profile;
   const isStarted = Boolean(savedProfile);
-  const isInLeague = Boolean(state?.league.entry);
-  const isLeagueStarter = section === CareerSection.LEAGUE_STARTER.value;
-  const isLeaguePage =
-    isLeagueStarter || section === CareerSection.LEAGUE.value || section === CareerSection.LEAGUE_DECKS.value;
-  const journeyProgress = isLeaguePage && savedProfile ? getCareerJourneyProgress(savedProfile) : undefined;
-  const leagueLock = journeyProgress?.isComplete ? undefined : journeyProgress;
 
   useEffect(() => {
     if (page.current) {
       page.current.scrollTop = 0;
     }
-  }, [section, id, isStarted, isInLeague]);
+  }, [section, id, isStarted]);
+
+  useEffect(() => {
+    const mode =
+      savedProfile && !starterOpening
+        ? findDueCareerGuide({ route: { section, id }, profile: savedProfile })
+        : undefined;
+    if (mode) {
+      careerGuidePreference.markShown(mode);
+      setGuide({ mode, section });
+    }
+  }, [section, id, savedProfile, starterOpening]);
 
   function showStarter(nextStarter: StarterOpening) {
     const product = Object.values(CareerShopStarter).find((entry) => entry.value === nextStarter.starter)!;
-    const destination =
-      nextStarter.scope === CareerScope.LEAGUE.value ? CareerSection.LEAGUE_STARTER : CareerSection.STARTER;
-    void goTo({ next: { section: destination.value, id: product.productId }, nextStarter });
+    void goTo({ next: { section: CareerSection.STARTER.value, id: product.productId }, nextStarter });
   }
 
   function goTo({ next, nextOpening, nextStarter }: NavigationParams) {
     return changeCareerScreen(() => {
       setOrigin(section);
+      setGuide(undefined);
       setOpening(nextOpening);
       setStarterOpening(nextStarter);
       navigate(next);
@@ -143,63 +154,64 @@ export function CareerScreen({
     requestLeave(() => onNavigate(next));
   }
 
+  function openGuide() {
+    setGuide({ mode: CareerGuideMode.TOPICS.value, section });
+  }
+
+  function goFromGuide(topic: CareerGuideTopic) {
+    const next = getCareerGuideRoute({ topic, victories: savedProfile?.victories ?? [] });
+    if (topic === CareerGuideTopic.ARENA.value) {
+      careerGuidePreference.markShown(CareerGuideMode.ARENA_INTRO.value);
+    }
+    if (next && (next.section !== section || next.id !== id)) {
+      leaveTo(next);
+      return;
+    }
+    setGuide(undefined);
+    setIsBoardOpen(!next);
+  }
+
   function exitCareer() {
     requestLeave(onExit);
   }
 
   const showMessage: ShowCareerNotice = (message, isWarning) => setNotice({ message, isWarning });
 
-  function getOwnedCards(scope: CareerScope): CareerCounts {
-    const collection = scope === CareerScope.LEAGUE.value ? state?.league.entry?.collection : savedProfile?.collection;
-    return collection?.cards ?? {};
-  }
-
-  async function openPacks(order: CareerOpeningOrder) {
-    const { scope, productId } = order;
-    const owned = getOwnedCards(scope);
+  async function openPacks(packs: readonly CareerPackOrder[]) {
+    const before = state?.profile?.collection;
     await run(async () => {
-      const { packs, state: next } = await careerApi.openPacks(order);
-      const newCardIds = new Set(packs.flat().flatMap(({ cardId }) => (owned[cardId] ? [] : [cardId])));
-      await goTo({
-        next: { section: CareerSection.BOOSTERS.value },
-        nextOpening: { scope, productId, packs, newCardIds },
-      });
+      const { lots, state: next, sealedCount } = await openCareerPacks(packs);
+      const after = next.profile?.collection;
+      if (sealedCount > 0) {
+        void load();
+      }
+      if (before && after) {
+        await goTo({
+          next: { section: CareerSection.BOOSTERS.value },
+          nextOpening: createCareerOpening({ lots, sealedCount, before, after }),
+        });
+      }
       return next;
     });
   }
 
   async function start(starter: CareerStarter) {
+    setStarterOpening({ starter });
     if (await run(() => careerApi.start(starter))) {
       homeCareerRecord.clear();
-      showStarter({ starter, scope: CareerScope.JOURNEY.value });
+      careerGuidePreference.clear();
+      showStarter({ starter });
       document.getElementById("aegis-main")?.focus();
     }
   }
 
-  function renderContent({ profile, league }: ContentParams) {
+  function renderContent(profile: CareerProfile) {
     const { victories, collection } = profile;
-    if (leagueLock) {
-      return <CareerLeagueLocked won={leagueLock.won} total={leagueLock.total} onNavigate={onNavigate} />;
-    }
     const shared = { profile, busy, run, onNotice: showMessage };
-    const chooseCard = (cardId: string) => void run(() => careerApi.chooseCard(cardId));
+    const choosePacks = async (choice: CareerPackChoice) => Boolean(await run(() => careerApi.choosePacks(choice)));
     const rival = findCareerFoe(id ?? "");
     const formats = listCareerFormats({ victories });
     const currentFormat = findNextCareerFoe({ victories })?.region.format ?? formats.at(-1)!;
-    const leaguePage = (
-      <CareerLeaguePage
-        desk={section === CareerSection.LEAGUE.value ? id : undefined}
-        onStarter={(starter) => showStarter({ starter, scope: CareerScope.LEAGUE.value })}
-        accountDecks={accountDecks}
-        league={league}
-        profile={profile}
-        busy={busy}
-        run={run}
-        onNavigate={onNavigate}
-        onOpenPacks={(order) => void openPacks(order)}
-        onPlay={onLeagueGame}
-      />
-    );
     const journey = (
       <CareerJourney
         key={id}
@@ -214,17 +226,28 @@ export function CareerScreen({
         return (
           <CareerHome
             profile={profile}
-            league={league}
             busy={busy}
             onNavigate={onNavigate}
             onOpenMissions={() => setIsBoardOpen(true)}
-            onChooseCard={chooseCard}
+            onOpenGuide={openGuide}
+            onChoosePacks={choosePacks}
+            onOpenPacks={(packs) => void openPacks(packs)}
           />
         );
       case CareerSection.LAB.value:
         return <CareerLab {...shared} onNavigate={onNavigate} />;
-      case CareerSection.ARENA.value:
-        return <CareerArena profile={profile} onNavigate={onNavigate} />;
+      case CareerSection.ROGUELIKE_DECKS.value:
+        return (
+          <RoguelikeDecks
+            id={id}
+            {...shared}
+            accountDecks={accountDecks}
+            leaveGuard={leaveGuard}
+            onNavigate={onNavigate}
+          />
+        );
+      case CareerSection.ROGUELIKE.value:
+        return <CareerRoguelike matchId={id} {...shared} onReload={load} onNavigate={onNavigate} onPlay={onArena} />;
       case CareerSection.FRIENDS.value:
         return <CareerFriends key={id} code={id} {...shared} onNavigate={onNavigate} onFriendGame={onFriendGame} />;
       case CareerSection.FIGHT.value:
@@ -244,7 +267,8 @@ export function CareerScreen({
             busy={busy}
             onReload={load}
             onNavigate={onNavigate}
-            onChooseCard={chooseCard}
+            onChoosePacks={choosePacks}
+            onOpenPacks={(packs) => void openPacks(packs)}
           />
         );
       case CareerSection.STARTER.value:
@@ -258,7 +282,7 @@ export function CareerScreen({
                 : undefined
             }
             onNavigate={onNavigate}
-            onStarter={(starter, isReplay) => showStarter({ starter, scope: CareerScope.JOURNEY.value, isReplay })}
+            onStarter={(starter, isReplay) => showStarter({ starter, isReplay })}
           />
         );
       case CareerSection.BOOSTERS.value:
@@ -266,7 +290,7 @@ export function CareerScreen({
           <CareerSealedPage
             packs={collection.packs}
             busy={busy}
-            onOpen={(order) => void openPacks({ ...order, scope: CareerScope.JOURNEY.value })}
+            onOpen={(packs) => void openPacks(packs)}
             onShop={() => onNavigate({ section: CareerSection.SHOP.value })}
           />
         );
@@ -275,12 +299,11 @@ export function CareerScreen({
       case CareerSection.DECKS.value:
         return (
           <CareerDecks
-            scope={CareerScope.JOURNEY.value}
             id={id}
             profile={profile}
             collection={collection}
             formats={formats}
-            getFormat={() => currentFormat}
+            format={currentFormat}
             busy={busy}
             run={run}
             accountDecks={accountDecks}
@@ -288,36 +311,12 @@ export function CareerScreen({
             onNotice={showMessage}
             onNavigate={onNavigate}
           />
-        );
-      case CareerSection.LEAGUE_STARTER.value:
-      case CareerSection.LEAGUE.value:
-        return leaguePage;
-      case CareerSection.LEAGUE_DECKS.value:
-        return league.entry ? (
-          <CareerDecks
-            key={league.season}
-            season={league.season}
-            scope={CareerScope.LEAGUE.value}
-            id={id}
-            collection={league.entry.collection}
-            journeyDecks={collection.decks}
-            formats={[CareerLeagueBand.STANDARD.value]}
-            getFormat={() => CareerLeagueBand.STANDARD.value}
-            busy={busy}
-            run={run}
-            accountDecks={accountDecks}
-            leaveGuard={leaveGuard}
-            onNotice={showMessage}
-            onNavigate={onNavigate}
-          />
-        ) : (
-          leaguePage
         );
     }
   }
 
   function renderBody() {
-    if (!signedIn) {
+    if (!signedIn && !onAccountRetry) {
       return (
         <CareerWelcome line={t("career.place.welcome")}>
           <CareerButton isMain onClick={onSignIn}>
@@ -327,11 +326,12 @@ export function CareerScreen({
       );
     }
     if (!state) {
+      const hasFailed = loadFailed || Boolean(onAccountRetry);
       return (
         <CareerNotice still="stage-new">
-          <p>{loadFailed ? t("career.loadFailed") : t("common.loading")}</p>
-          {loadFailed ? (
-            <CareerButton isMain onClick={() => void load()}>
+          <p>{hasFailed ? t("career.loadFailed") : t("common.loading")}</p>
+          {hasFailed ? (
+            <CareerButton isMain onClick={() => (onAccountRetry ? onAccountRetry() : void load())}>
               {t("career.retry")}
             </CareerButton>
           ) : null}
@@ -339,32 +339,23 @@ export function CareerScreen({
       );
     }
     return state.profile ? (
-      renderContent({ profile: state.profile, league: state.league })
+      renderContent(state.profile)
     ) : (
       <CareerStart busy={busy} onStart={(starter) => void start(starter)} />
     );
   }
 
   const product =
-    section === CareerSection.STARTER.value || isLeagueStarter
+    section === CareerSection.STARTER.value
       ? Object.values(CareerShopStarter).find((entry) => entry.productId === id)
       : undefined;
-  const starterScope = isLeagueStarter ? CareerScope.LEAGUE.value : CareerScope.JOURNEY.value;
-  const ownsStarter =
-    product &&
-    (isLeagueStarter
-      ? !leagueLock && state?.league.entry?.starter === product.value
-      : savedProfile?.starters.includes(product.value));
-  const selectedStarter =
-    starterOpening?.scope === starterScope && starterOpening.starter === product?.value ? starterOpening : undefined;
+  const ownsStarter = product && savedProfile?.starters.includes(product.value);
+  const selectedStarter = starterOpening?.starter === product?.value ? starterOpening : undefined;
   const isOpeningPacks = opening !== undefined && section === CareerSection.BOOSTERS.value;
   const place = getCareerPlace({
-    route:
-      leagueLock || (isLeaguePage && !isInLeague) || (isLeagueStarter && !ownsStarter)
-        ? { section: CareerSection.LEAGUE.value }
-        : route,
+    route,
     origin,
-    openingScope: isOpeningPacks ? opening.scope : undefined,
+    isOpeningPacks,
     state,
     t,
   });
@@ -389,10 +380,9 @@ export function CareerScreen({
         onNavigate={leaveTo}
       >
         <CareerStarterOpening
-          key={`${starterScope}-${product.productId}`}
-          scope={starterScope}
+          key={product.productId}
           product={product}
-          owned={getOwnedCards(starterScope)}
+          owned={savedProfile?.collection.cards ?? {}}
           isReplay={selectedStarter?.isReplay ?? true}
           onClose={() => onNavigate(place.back ?? { section: CareerSection.CITY.value })}
         />
@@ -409,11 +399,16 @@ export function CareerScreen({
         site={site}
         onExit={exitCareer}
         onNavigate={leaveTo}
+        onOpenGuide={openGuide}
       >
         {isOpeningPacks ? (
           <CareerBoosters
             opening={opening}
-            owned={getOwnedCards(opening.scope)}
+            owned={state?.profile?.collection.cards ?? {}}
+            sealed={state?.profile?.collection.packs}
+            isBusy={busy}
+            onOpen={(packs) => void openPacks(packs)}
+            onShop={() => onNavigate({ section: CareerSection.SHOP.value })}
             onBack={() => onNavigate(place.back ?? { section: CareerSection.CITY.value })}
           />
         ) : (
@@ -428,6 +423,14 @@ export function CareerScreen({
             run={run}
             onNotice={showMessage}
             onClose={() => setIsBoardOpen(false)}
+          />
+        ) : null}
+        {guide?.section === section && savedProfile ? (
+          <CareerGuide
+            mode={guide.mode}
+            profile={savedProfile}
+            onGo={goFromGuide}
+            onClose={() => setGuide(undefined)}
           />
         ) : null}
       </CareerShell>

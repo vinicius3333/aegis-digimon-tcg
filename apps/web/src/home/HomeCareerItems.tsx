@@ -1,8 +1,6 @@
-import { getCareerJourneyProgress } from "@aegis/shared/career/getCareerJourneyProgress";
 import type { CareerSummary } from "@aegis/shared/career/CareerContracts";
-import { careerEconomy } from "@aegis/shared/career/careerEconomy";
 import type { ReactNode } from "react";
-import { careerMissionKeys } from "@/career/careerMissionKeys";
+import { getCareerMissionText } from "@/career/getCareerMissionText";
 import { HudIcon } from "@/career/shell/HudIcon";
 import type { HudIconName } from "@/career/shell/HudIconName";
 import { getNearestCareerMission } from "@/home/getNearestCareerMission";
@@ -29,21 +27,7 @@ function Fact({ icon, value, unit }: FactProps) {
 
 export function HomeCareerItems({ summary, items, onOpenBoosters }: Props) {
   const { t, locale } = useTranslation();
-  const { league, packCount, missions, bits, data } = summary;
-
-  function renderRank(): ReactNode {
-    if (!league || !getCareerJourneyProgress({ victories: summary.victories }).isComplete) {
-      return null;
-    }
-    const points = `${league.rating.toLocaleString(locale)} ${t("career.league.points")}`;
-    const formatLabel = t("career.league.allSets");
-    return (
-      <>
-        <span className="aegis-sr-only">{[t("career.tab.league"), formatLabel, points].join(", ")}</span>
-        <Fact icon="trophy" value={formatLabel} unit={points} />
-      </>
-    );
-  }
+  const { packCount, missions, bits, data } = summary;
 
   function renderBoosters(): ReactNode {
     const count = packCount.toLocaleString(locale);
@@ -61,10 +45,10 @@ export function HomeCareerItems({ summary, items, onOpenBoosters }: Props) {
     }
     const { mission, progress } = nearest;
     const status = t("career.mission.progress", { progress, target: mission.target });
-    const reward = t("career.mission.paid", { bits: careerEconomy.missionBits });
+    const reward = t("career.mission.paid", { bits: mission.bits });
     return (
       <>
-        <span className="aegis-sr-only">{`${t(careerMissionKeys[mission.value])}: ${status}, ${reward}`}</span>
+        <span className="aegis-sr-only">{`${getCareerMissionText({ mission: mission.value, t })}: ${status}, ${reward}`}</span>
         <Fact icon="missions" value={status} unit={reward} />
       </>
     );
@@ -89,7 +73,6 @@ export function HomeCareerItems({ summary, items, onOpenBoosters }: Props) {
   }
 
   const renderers: Record<HomeCareerItem, () => ReactNode> = {
-    [HomeCareerItem.RANKED.value]: renderRank,
     [HomeCareerItem.BOOSTERS.value]: renderBoosters,
     [HomeCareerItem.MISSION.value]: renderMission,
     [HomeCareerItem.BALANCE.value]: renderBalance,

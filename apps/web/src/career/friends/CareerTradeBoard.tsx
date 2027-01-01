@@ -1,4 +1,4 @@
-import type { CareerCounts } from "@aegis/shared/career/CareerContracts";
+import type { CareerCollection } from "@aegis/shared/career/CareerContracts";
 import { careerEconomy } from "@aegis/shared/career/careerEconomy";
 import { getCareerBaseCardId } from "@aegis/shared/career/getCareerBaseCardId";
 import type { CareerTrade, CareerTrades } from "@aegis/shared/career/trades/CareerTradeContracts";
@@ -7,7 +7,9 @@ import { useState } from "react";
 import { careerApi } from "@/career/careerApi";
 import { CareerCardWindow } from "@/career/cards/CareerCardWindow";
 import { CareerConfirmDialog } from "@/career/CareerConfirmDialog";
+import { CareerAddFriend } from "@/career/friends/CareerAddFriend";
 import { CareerFriendName } from "@/career/friends/CareerFriendName";
+import { CareerFriendsLoading } from "@/career/friends/CareerFriendsLoading";
 import { CareerTradeForm } from "@/career/friends/CareerTradeForm";
 import { CareerTradeRow } from "@/career/friends/CareerTradeRow";
 import type { RunCareerTrade } from "@/career/friends/RunCareerTrade";
@@ -15,20 +17,19 @@ import { CareerButton } from "@/career/shell/CareerButton";
 import { CareerCommand } from "@/career/shell/CareerCommand";
 import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 import { useTranslation } from "@/i18n/useTranslation";
-import { pathForRoute } from "@/routes";
 
 const { tradesPerDay, openTradesPerPlayer } = careerEconomy;
 
 type Props = {
   trades: CareerTrades | undefined;
   loadFailed: boolean;
-  owned: CareerCounts;
+  collection: CareerCollection;
   busy: boolean;
   onReload: () => void;
   onTrade: RunCareerTrade;
 };
 
-export function CareerTradeBoard({ trades, loadFailed, owned, busy, onReload, onTrade }: Props) {
+export function CareerTradeBoard({ trades, loadFailed, collection, busy, onReload, onTrade }: Props) {
   const { t } = useTranslation();
   const getCardName = useTranslatedCardName();
   const [accepting, setAccepting] = useState<CareerTrade>();
@@ -36,28 +37,10 @@ export function CareerTradeBoard({ trades, loadFailed, owned, busy, onReload, on
   const [openId, setOpenId] = useState<string>();
 
   if (!trades) {
-    return (
-      <>
-        <p className="career-desk__text" role="status">
-          {t(loadFailed ? "careerFriends.loadFailed" : "common.loading")}
-        </p>
-        {loadFailed ? (
-          <CareerButton isMain onClick={onReload}>
-            {t("career.retry")}
-          </CareerButton>
-        ) : null}
-      </>
-    );
+    return <CareerFriendsLoading hasFailed={loadFailed} onReload={onReload} />;
   }
   if (trades.friends.length === 0) {
-    return (
-      <>
-        <p className="career-desk__text">{t("careerFriends.noFriends")}</p>
-        <a className="career-button" data-main href={pathForRoute({ screen: "friends" })}>
-          {t("careerFriends.addFriend")}
-        </a>
-      </>
-    );
+    return <CareerAddFriend reason={t("careerFriends.noFriends")} />;
   }
 
   const { tradesLeft } = trades;
@@ -162,6 +145,7 @@ export function CareerTradeBoard({ trades, loadFailed, owned, busy, onReload, on
             receives: describe(accepting.receivesId),
           })}
           confirmLabel={t("careerFriends.trade.confirmAction")}
+          isConfirmMain
           busy={busy}
           onConfirm={() => void accept(accepting)}
           onClose={() => setAccepting(undefined)}
@@ -170,6 +154,7 @@ export function CareerTradeBoard({ trades, loadFailed, owned, busy, onReload, on
       {partner ? (
         <CareerTradeForm
           friend={partner}
+          collection={collection}
           busy={busy}
           onOffer={(offer) =>
             onTrade({
@@ -184,7 +169,7 @@ export function CareerTradeBoard({ trades, loadFailed, owned, busy, onReload, on
         <CareerCardWindow
           cardId={getCareerBaseCardId(openId)}
           artId={openId}
-          copies={owned[getCareerBaseCardId(openId)] ?? 0}
+          copies={collection.cards[getCareerBaseCardId(openId)] ?? 0}
           onClose={() => setOpenId(undefined)}
         />
       ) : null}

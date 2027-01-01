@@ -37,7 +37,7 @@ describe("getCityPlaces", () => {
     expect(places[CityLotId.MISSIONS.value]).toMatchObject({ name: "Palmon" });
     expect(places[CityLotId.ARENA.value]).toMatchObject({
       name: "Greymon",
-      route: { section: "journey" },
+      route: { section: "roguelike" },
     });
     expect(places[CityLotId.LAB.value]).toMatchObject({ nextName: "Drimogemon", residents: [] });
     expect(places[CityLotId.NATIVE_FOREST.value]).toMatchObject({ name: "Kunemon", isComplete: true });

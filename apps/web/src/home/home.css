@@ -598,7 +598,8 @@
 .home-career__tiles {
   display: grid;
   width: 100%;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -1416,7 +1417,7 @@
   }
 
   .home-career__tiles {
-    grid-template-columns: repeat(3, auto);
+    grid-auto-columns: auto;
   }
 
   .home-career .aegis-button {

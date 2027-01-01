@@ -5,7 +5,6 @@ import { CareerStarter } from "@aegis/shared/career/CareerStarter";
 import { listCareerFormats } from "@/career/decks/listCareerFormats";
 import { toCountMap } from "@/screens/deckCounts";
 import type { CareerCollection, CareerProfile, CareerState } from "@aegis/shared/career/CareerContracts";
-import { CareerScope } from "@aegis/shared/career/CareerScope";
 import { CareerService } from "@aegis/shared/career/CareerService";
 import { getCareerCraftCost } from "@aegis/shared/career/getCareerCraftCost";
 import { getCareerCraftableCards } from "@aegis/shared/career/getCareerCraftableCards";
@@ -51,9 +50,9 @@ const profile: CareerProfile = {
   missions: [],
   choice: null,
   lastReward: null,
-  mergedSeason: null,
   lastMatch: null,
   challenges: [],
+  roguelike: null,
 };
 
 type RenderParams = { startId?: string; overrides?: Partial<CareerProfile>; sources?: DeckListing[] };
@@ -69,12 +68,11 @@ function renderDecks({ startId, overrides = {}, sources = accountDecks }: Render
     const [cards, setCards] = useState(overrides.collection ?? collection);
     return (
       <CareerDecks
-        scope={CareerScope.JOURNEY.value}
         id={id}
         profile={{ ...profile, ...overrides, collection: cards }}
         collection={cards}
         formats={formats}
-        getFormat={() => formats.at(-1)!}
+        format={formats.at(-1)!}
         accountDecks={sources}
         busy={false}
         run={async (action) => {

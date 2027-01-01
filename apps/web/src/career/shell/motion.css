@@ -88,17 +88,7 @@
   animation-delay: 160ms;
 }
 
-:is(
-    .career-card-grid,
-    .career-deck-cards,
-    .career-packs,
-    .career-standings__list,
-    .career-podium,
-    .career-missions ul,
-    .career-pack-switcher,
-    .career-opening__cards
-  )
-  > li {
+:is(.career-card-grid, .career-deck-cards, .career-packs, .career-missions ul, .career-pack-switcher) > li {
   &:nth-child(-n + 60) {
     animation: career-rise 220ms cubic-bezier(0.2, 0.8, 0.3, 1) 300ms backwards;
   }

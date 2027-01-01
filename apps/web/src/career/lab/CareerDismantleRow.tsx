@@ -29,6 +29,7 @@ export function CareerDismantleRow({ entry, amount, selectedCopies, busy, onChan
       {onOpen ? (
         <button
           type="button"
+          data-pad="details"
           aria-label={`${t("deck.cardDetails")} · ${name} ${printingId}`}
           aria-haspopup="dialog"
           onClick={onOpen}

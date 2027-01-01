@@ -34,6 +34,7 @@ uniform float light;
 uniform float lift;
 uniform vec4 sight;
 uniform float showcase;
+uniform float faded;
 varying vec2 spot;
 varying float piece;
 varying vec3 facing;
@@ -86,6 +87,7 @@ vec4 getFace() {
   float shine = smoothstep(0.0, 0.1, slide) * (1.0 - smoothstep(0.24, 0.3, slide));
   shine += 0.6 * smoothstep(0.35, 0.37, slide) * (1.0 - smoothstep(0.4, 0.43, slide));
   vec3 color = mix(ink.rgb / max(ink.a, 0.004) * light, tone, shine * 0.15);
+  color = mix(color, vec3(dot(color, vec3(0.3, 0.59, 0.11))) * 0.86, faded);
   return vec4(color, ink.a);
 }
 
@@ -126,6 +128,7 @@ export function createStandeeMaterial({ map, isClear, isShowcase = false }: Para
       tone: { value: new Vector3(1, 1, 1) },
       light: { value: 1 },
       lift: { value: 0 },
+      faded: { value: 0 },
       showcase: { value: isShowcase ? 1 : 0 },
       sight: { value: new Vector4(...(isClear ? CLEAR_SIGHT : TRAIL_SIGHT)) },
     },

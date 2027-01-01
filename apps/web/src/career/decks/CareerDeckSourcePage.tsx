@@ -1,10 +1,10 @@
 import { getCareerDeckCards } from "@/career/getCareerDeckCards";
 import type { CareerCounts } from "@aegis/shared/career/CareerContracts";
-import { CareerLeagueBand } from "@aegis/shared/career/CareerLeagueBand";
 import { releaseDateForSet } from "@aegis/shared/cards/cardPool";
 import type { DeckFormat } from "@aegis/shared/deckFormat";
 import { useMemo, useState } from "react";
 import { careerDeckOrderPreference } from "@/career/careerDeckOrderPreference";
+import { careerOpenFormat } from "@/career/careerOpenFormat";
 import { CareerDeckCard } from "@/career/decks/CareerDeckCard";
 import { CareerDeckOrder } from "@/career/decks/CareerDeckOrder";
 import { CareerDeckSource } from "@/career/decks/CareerDeckSource";
@@ -45,8 +45,8 @@ export function CareerDeckSourcePage({ image, source, accountDecks, owned, forma
     value,
     label: getCareerFormatLabel({ format: value, t }),
   }));
-  if (!formats.includes(CareerLeagueBand.STANDARD.value)) {
-    options.push({ value: "", label: t("career.league.allSets") });
+  if (!formats.includes(careerOpenFormat)) {
+    options.push({ value: "", label: t("career.format.allSets") });
   }
   const [order, setOrder] = useState(careerDeckOrderPreference.read);
   const isCommunity = source.value === CareerDeckSource.COMMUNITY.value;

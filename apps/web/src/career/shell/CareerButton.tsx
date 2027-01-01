@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PadRole } from "@/career/gamepad/PadRole";
 import { HudIcon } from "@/career/shell/HudIcon";
 import type { HudIconName } from "@/career/shell/HudIconName";
 import { playSound } from "@/design/sound";
@@ -11,6 +12,8 @@ type Props = {
   count?: number;
   label?: string;
   isMain?: boolean;
+  isPadStart?: boolean;
+  padRole?: PadRole;
   isCurrent?: boolean;
   hasPopup?: boolean;
   disabled?: boolean;
@@ -25,6 +28,8 @@ export function CareerButton({
   count,
   label,
   isMain,
+  isPadStart,
+  padRole,
   isCurrent,
   hasPopup,
   disabled,
@@ -35,12 +40,13 @@ export function CareerButton({
       type="button"
       className="career-button"
       data-main={isMain || undefined}
+      data-pad={isPadStart ? PadRole.START.value : padRole}
       aria-label={label}
       aria-current={isCurrent || undefined}
       aria-haspopup={hasPopup ? "dialog" : undefined}
       disabled={disabled}
       onClick={() => {
-        playSound("nav");
+        playSound(isMain ? "confirm" : "nav");
         onClick();
       }}
     >

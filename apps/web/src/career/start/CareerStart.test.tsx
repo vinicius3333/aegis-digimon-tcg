@@ -27,7 +27,7 @@ afterEach(cleanup);
 
 it("confirms the starter in focus", () => {
   const { onStart } = renderStart();
-  expect(screen.getByRole("group", { name: "Pick a starter" })).toBeTruthy();
+  expect(screen.getByRole("group", { name: "Choose your starter" })).toBeTruthy();
   fireEvent.click(screen.getByRole("radio", { name: "Patamon" }));
   expect(screen.getByRole("heading", { name: /Patamon/ })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: /^Pick Patamon/ }));

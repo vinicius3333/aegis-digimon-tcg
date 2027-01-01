@@ -1,4 +1,3 @@
-import { getCareerDeckOwnership } from "@/career/decks/getCareerDeckOwnership";
 import type { CareerCollection, CareerDeck } from "@aegis/shared/career/CareerContracts";
 import type { DeckFormat } from "@aegis/shared/deckFormat";
 import type { CareerRoute } from "@/career/CareerRoute";
@@ -20,34 +19,24 @@ type Props = {
   image: string;
   collection: CareerCollection;
   activeDeckId: string | undefined;
-  journeyDecks: readonly CareerDeck[];
-  getFormat: (deck: CareerDeck) => DeckFormat;
+  format: DeckFormat;
   onOpen: (deckId: string) => void;
   onCreate: () => void;
-  onNavigate?: (route: CareerRoute) => void;
+  onNavigate: (route: CareerRoute) => void;
 };
 
-export function CareerDeckList({
-  image,
-  collection,
-  journeyDecks,
-  activeDeckId,
-  getFormat,
-  onOpen,
-  onCreate,
-  onNavigate,
-}: Props) {
+export function CareerDeckList({ image, collection, activeDeckId, format, onOpen, onCreate, onNavigate }: Props) {
   const { t } = useTranslation();
   return (
     <CareerPanelScene image={image} label={t("career.decks.title")}>
-      {onNavigate ? <CareerDeckTabs current={CareerSection.DECKS.value} onNavigate={onNavigate} /> : null}
+      <CareerDeckTabs current={CareerSection.DECKS.value} onNavigate={onNavigate} />
       <ul className="career-deck-cards career-desk__scroll">
         {collection.decks.map((deck) => (
           <li key={deck.id}>
             <DeckEntry
               deck={deck}
               collection={collection}
-              format={getFormat(deck)}
+              format={format}
               isActive={deck.id === activeDeckId}
               onOpen={() => onOpen(deck.id)}
             />
@@ -67,23 +56,6 @@ export function CareerDeckList({
             <strong>{t("career.decks.new")}</strong>
           </button>
         </li>
-        {journeyDecks.length > 0 ? (
-          <li className="career-deck-cards__title">
-            <h3>{t("career.league.copyJourney")}</h3>
-          </li>
-        ) : null}
-        {journeyDecks.map((deck) => (
-          <li key={deck.id}>
-            <DeckEntry
-              deck={deck}
-              collection={collection}
-              format={getFormat(deck)}
-              isActive={false}
-              ownedLabel={getCareerDeckOwnership({ deck, owned: collection.cards }).ownedLabel}
-              onOpen={() => onOpen(deck.id)}
-            />
-          </li>
-        ))}
       </ul>
     </CareerPanelScene>
   );
@@ -94,11 +66,10 @@ type EntryProps = {
   collection: CareerCollection;
   format: DeckFormat;
   isActive: boolean;
-  ownedLabel?: string;
   onOpen: () => void;
 };
 
-function DeckEntry({ deck, collection, format, isActive, ownedLabel, onOpen }: EntryProps) {
+function DeckEntry({ deck, collection, format, isActive, onOpen }: EntryProps) {
   const { t } = useTranslation();
   const getCardName = useTranslatedCardName();
   const problem = getCareerDeckProblemText({ deck, owned: collection.cards, format, t, getCardName });
@@ -111,7 +82,7 @@ function DeckEntry({ deck, collection, format, isActive, ownedLabel, onOpen }: E
         <>
           <span className="career-badge" data-tone={problem ? "warning" : undefined}>
             {problem ? <HudIcon name="alert" size={18} /> : null}
-            {ownedLabel ?? `${deck.mainDeck.length}/${MAIN_TARGET}`}
+            {deck.mainDeck.length}/{MAIN_TARGET}
           </span>
           <span className="career-badge">{getCareerFormatLabel({ format, t })}</span>
         </>

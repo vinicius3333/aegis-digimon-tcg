@@ -9,6 +9,7 @@ export function DeckCardMenuButton({ name, onMenu }: Props) {
     <button
       type="button"
       className="deck-card-menu-button"
+      data-pad="details"
       aria-haspopup="dialog"
       aria-label={t("deck.performance.actions", { name })}
       onClick={onMenu}

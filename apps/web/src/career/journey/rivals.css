@@ -48,6 +48,29 @@
   filter: drop-shadow(0 2px 2px #0b254040);
 }
 
+.career-rail__face[data-state="beaten"] .career-charm {
+  filter: grayscale(0.85) brightness(0.92);
+}
+
+.career-rail__face[data-state="beaten"][aria-current] .career-charm {
+  filter: grayscale(0.4);
+}
+
+.career-rail__face[data-state="current"] .career-charm {
+  animation: career-rail-call 1.9s ease-in-out infinite;
+}
+
+@keyframes career-rail-call {
+  18% {
+    translate: 0 -9px;
+  }
+
+  36%,
+  to {
+    translate: none;
+  }
+}
+
 .career-rail__face[aria-current] {
   isolation: isolate;
 }
@@ -64,6 +87,13 @@
 .career-rail__face[aria-current] > .career-rail__charm > img {
   max-width: calc(100% + 6px);
   height: 72px;
+}
+
+@media (hover: hover) {
+  .career-rail__face:not([aria-current]):hover {
+    border-radius: var(--hud-radius-small);
+    background: var(--hud-hover);
+  }
 }
 
 .career-rail__face:focus-visible {

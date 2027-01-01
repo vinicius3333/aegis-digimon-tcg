@@ -43,15 +43,11 @@ export function CareerBuySheet({ product, profile, busy, onBuy, onClose }: Props
       <img className="career-buy__pack" src={product.coverUrl} alt="" draggable={false} />
       <header>
         <h2>{name}</h2>
-        <HudAmount
-          icon="card"
-          size={20}
-          value={`${progress.owned}/${progress.total}`}
-          label={t("career.shop.owned", progress)}
-        />
+        <HudAmount icon="card" value={`${progress.owned}/${progress.total}`} label={t("career.shop.owned", progress)} />
         <button
           type="button"
           className="career-icon-button"
+          data-pad="back"
           aria-label={t("common.close")}
           onClick={() => {
             playSound("nav");

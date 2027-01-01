@@ -1,7 +1,6 @@
 import { getCareerDeckCards } from "@/career/getCareerDeckCards";
-import { careerDeckPreference } from "@/career/careerDeckPreference";
 import { getCareerDeckCraftLimit } from "@/career/decks/getCareerDeckCraftLimit";
-import { CareerLeagueBand } from "@aegis/shared/career/CareerLeagueBand";
+import { careerOpenFormat } from "@/career/careerOpenFormat";
 import type {
   CareerCollection,
   CareerDeck,
@@ -9,12 +8,11 @@ import type {
   CareerProfile,
 } from "@aegis/shared/career/CareerContracts";
 import { careerDeckLimits } from "@aegis/shared/career/careerDeckLimits";
-import { CareerScope } from "@aegis/shared/career/CareerScope";
 import { CareerService } from "@aegis/shared/career/CareerService";
 import { getCareerCraftableCards } from "@aegis/shared/career/getCareerCraftableCards";
 import { isCareerServiceOpen } from "@aegis/shared/career/isCareerServiceOpen";
 import type { DeckFormat } from "@aegis/shared/deckFormat";
-import { useEffect, useMemo, useState, type RefObject } from "react";
+import { useEffect, useMemo, useState, type ReactNode, type RefObject } from "react";
 import { careerApi } from "@/career/careerApi";
 import { CareerCardWindow } from "@/career/cards/CareerCardWindow";
 import { CareerConfirmDialog } from "@/career/CareerConfirmDialog";
@@ -48,9 +46,8 @@ import "@/sealed/sealed.css";
 
 type Props = {
   image: string;
-  scope: CareerScope;
-  season?: number;
-  profile?: CareerProfile;
+  header?: ReactNode;
+  profile: CareerProfile;
   collection: CareerCollection;
   deck: CareerDeck | undefined;
   imported?: DeckListing;
@@ -62,13 +59,13 @@ type Props = {
   onNotice: ShowCareerNotice;
   onBack: () => void;
   onCreated: (deckId: string) => void;
+  onLegalSave?: (deckId: string) => void;
   onChooseSource: (source: CareerDeckSource) => void;
 };
 
 export function CareerDeckEditor({
   image,
-  scope,
-  season,
+  header,
   profile,
   collection,
   deck,
@@ -81,6 +78,7 @@ export function CareerDeckEditor({
   onNotice,
   onBack,
   onCreated,
+  onLegalSave,
   onChooseSource,
 }: Props) {
   const { t } = useTranslation();
@@ -118,13 +116,10 @@ export function CareerDeckEditor({
   const isAtDeckLimit = requiresDeckSlot && collection.decks.length >= careerDeckLimits.decksPerCollection;
   const craftable = useMemo(
     () =>
-      !isAtDeckLimit &&
-      scope === CareerScope.JOURNEY.value &&
-      profile &&
-      isCareerServiceOpen({ service: CareerService.LAB.value, victories: profile.victories })
+      !isAtDeckLimit && isCareerServiceOpen({ service: CareerService.LAB.value, victories: profile.victories })
         ? getCareerCraftableCards(profile)
         : new Set<string>(),
-    [isAtDeckLimit, profile, scope],
+    [isAtDeckLimit, profile],
   );
   const missingCardIds = useMemo(
     () => [...craftable].filter((cardId) => !collection.cards[cardId]),
@@ -140,8 +135,7 @@ export function CareerDeckEditor({
   const isEmpty = draft.mainDeck.length === 0 && draft.eggDeck.length === 0;
   const isChanged = !isSameCareerDeck({ first: draft, second: saved });
   const problem = getCareerDeckProblemText({ deck: draft, owned: collection.cards, format, t, getCardName });
-  const ready =
-    format === CareerLeagueBand.STANDARD.value ? t("career.decks.legalNow") : t("career.decks.legal", { set: format });
+  const ready = format === careerOpenFormat ? t("career.decks.legalNow") : t("career.decks.legal", { set: format });
 
   useEffect(() => {
     leaveGuard.current = isChanged ? (next) => setLeave(() => next) : undefined;
@@ -152,7 +146,7 @@ export function CareerDeckEditor({
 
   async function save() {
     const next = await run(() =>
-      careerApi.saveDeck({ scope, season, id: savedId, expectedDeck: savedId ? saved : undefined, ...draft }),
+      careerApi.saveDeck({ id: savedId, expectedDeck: savedId ? saved : undefined, ...draft }),
     );
     if (next) {
       const confirmed = { ...draft, name: draft.name.trim() };
@@ -160,18 +154,21 @@ export function CareerDeckEditor({
       setDraft((current) => (current === draft ? confirmed : current));
       if (!savedId && next.savedDeckId) {
         setSavedId(next.savedDeckId);
-        if (scope === CareerScope.LEAGUE.value) {
-          careerDeckPreference.save({ scope, deckId: next.savedDeckId });
-        }
       }
       onNotice(t("career.decks.saved"));
+      const deckId = savedId ?? next.savedDeckId;
+      if (deckId && !problem) {
+        onLegalSave?.(deckId);
+      }
     }
     return next;
   }
 
   async function saveAndStay() {
     const next = await save();
-    if (!savedId && next?.savedDeckId) {
+    if (next && onLegalSave && !problem) {
+      onBack();
+    } else if (!savedId && next?.savedDeckId) {
       onCreated(next.savedDeckId);
     }
   }
@@ -183,7 +180,7 @@ export function CareerDeckEditor({
   }
 
   async function remove() {
-    if (!savedId || (await run(() => careerApi.deleteDeck({ scope, season, id: savedId, expectedDeck: saved })))) {
+    if (!savedId || (await run(() => careerApi.deleteDeck({ id: savedId, expectedDeck: saved })))) {
       onBack();
     }
   }
@@ -239,6 +236,7 @@ export function CareerDeckEditor({
 
   return (
     <CareerScene className="career-binder" image={image}>
+      {header}
       <section className="career-editor career-skin" aria-label={saved.name}>
         <DeckEditor
           deck={listing}
@@ -302,7 +300,7 @@ export function CareerDeckEditor({
                           missing,
                         })
                   }
-                  profile={scope === CareerScope.JOURNEY.value ? profile : undefined}
+                  profile={profile}
                   decks={[...collection.decks, { ...draft, id: listing.id, updatedAt: 0 }]}
                   busy={busy}
                   run={run}

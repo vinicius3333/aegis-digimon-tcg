@@ -29,6 +29,9 @@ import { packOpeningIt } from "@/i18n/packOpening.it";
 import { careerIt } from "@/i18n/career.it";
 import { careerFriendsIt } from "@/i18n/careerFriends.it";
 import { careerPlayersIt } from "@/i18n/careerPlayers.it";
+import { careerBattleIt } from "@/i18n/careerBattle.it";
+import { careerGuideIt } from "@/i18n/careerGuide.it";
+import { roguelikeIt } from "@/i18n/roguelike.it";
 import { achievementsIt } from "@/i18n/achievements.it";
 import { publicProfileIt } from "@/i18n/publicProfile.it";
 import { rankedIt } from "@/i18n/ranked.it";
@@ -3156,6 +3159,9 @@ const interfaceMessages = {
   ...careerIt,
   ...careerFriendsIt,
   ...careerPlayersIt,
+  ...careerBattleIt,
+  ...careerGuideIt,
+  ...roguelikeIt,
   ...tournamentCircuitsIt,
   ...tournamentOfficialRequestIt,
   ...matchQueueIt,

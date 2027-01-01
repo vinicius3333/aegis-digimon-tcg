@@ -49,6 +49,20 @@
   font: 700 13px / 1.1 var(--ds-font-body);
 }
 
+.career-region-panel h2 small[data-clear] {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px 2px 4px;
+  color: #4a3000;
+  border-radius: var(--hud-radius-small);
+  background: #ffcf4a;
+}
+
+.career-region-panel__dots > i[data-clear] {
+  background: #e0a526;
+}
+
 .career-region-panel__dots {
   display: flex;
   width: 100%;
@@ -67,6 +81,9 @@
 .career-region-panel__dots > i[data-lit] {
   width: 18px;
   border-radius: 6px;
+}
+
+.career-region-panel__dots > i[data-lit]:not([data-clear]) {
   background: var(--hud-bright);
 }
 

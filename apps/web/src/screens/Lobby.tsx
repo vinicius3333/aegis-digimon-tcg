@@ -120,7 +120,6 @@ export type StartMode =
   | "unlimited"
   | "ranked"
   | "beta"
-  | "careerLeague"
   | "bot"
   | "private_host"
   | "private_guest"

@@ -1,49 +1,47 @@
 import type { CareerCollection } from "@aegis/shared/career/CareerContracts";
 import { careerEconomy } from "@aegis/shared/career/careerEconomy";
-import { CareerLeagueBand } from "@aegis/shared/career/CareerLeagueBand";
-import { CareerScope } from "@aegis/shared/career/CareerScope";
 import type { CareerTradeFriend } from "@aegis/shared/career/trades/CareerTradeContracts";
-import { useContext, useState, type FormEvent } from "react";
-import { careerDeckPreference } from "@/career/careerDeckPreference";
+import { useState, type FormEvent } from "react";
 import type { CareerRoute } from "@/career/CareerRoute";
 import { CareerSection } from "@/career/CareerSection";
 import { CareerDeckControl } from "@/career/decks/CareerDeckControl";
 import { CareerDeckMenu } from "@/career/decks/CareerDeckMenu";
 import { getCareerAceCardId } from "@/career/decks/getCareerAceCardId";
+import { useOpenCareerDecks } from "@/career/decks/useOpenCareerDecks";
+import { CareerAddFriend } from "@/career/friends/CareerAddFriend";
 import type { CareerFriendGame } from "@/career/friends/CareerFriendGame";
-import { CareerFriendName } from "@/career/friends/CareerFriendName";
-import { getCareerDeckProblemText } from "@/career/getCareerDeckProblemText";
+import { CareerFriendList } from "@/career/friends/CareerFriendList";
+import { CareerFriendsLoading } from "@/career/friends/CareerFriendsLoading";
 import { CareerButton } from "@/career/shell/CareerButton";
-import { CareerCommand } from "@/career/shell/CareerCommand";
 import { Field } from "@/design/primitives";
-import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
 import { useTranslation } from "@/i18n/useTranslation";
-import { SocialContext } from "@/social/SocialContext";
 
-const SCOPE = CareerScope.JOURNEY.value;
 const CODE_LENGTH = 6;
-const { friendWinBits, friendLossBits, leagueRatedGamesPerPair, lossMinimumTurns } = careerEconomy;
+const { friendWinBits, friendLossBits, paidMatchesPerPair, lossMinimumTurns } = careerEconomy;
 
 type Props = {
   code?: string;
   collection: CareerCollection;
-  friends: readonly CareerTradeFriend[];
+  friends: readonly CareerTradeFriend[] | undefined;
+  loadFailed: boolean;
+  onReload: () => void;
   onNavigate: (route: CareerRoute) => void;
   onFriendGame: (game: CareerFriendGame) => void;
 };
 
-export function CareerFriendBattle({ code = "", collection, friends, onNavigate, onFriendGame }: Props) {
+export function CareerFriendBattle({
+  code = "",
+  collection,
+  friends,
+  loadFailed,
+  onReload,
+  onNavigate,
+  onFriendGame,
+}: Props) {
   const { t, locale } = useTranslation();
-  const getCardName = useTranslatedCardName();
-  const social = useContext(SocialContext);
-  const [preferredId, setPreferredId] = useState(() => careerDeckPreference.read(SCOPE));
+  const { decks, deck, chooseDeck } = useOpenCareerDecks({ collection });
   const [isChoosing, setIsChoosing] = useState(false);
   const [roomCode, setRoomCode] = useState(() => cleanCode(code));
-  const format = CareerLeagueBand.STANDARD.value;
-  const decks = collection.decks.filter(
-    (entry) => !getCareerDeckProblemText({ deck: entry, owned: collection.cards, format, t, getCardName }),
-  );
-  const deck = decks.find(({ id }) => id === preferredId) ?? decks[0];
   const openDecks = () => onNavigate({ section: CareerSection.DECKS.value });
 
   if (!deck) {
@@ -59,21 +57,21 @@ export function CareerFriendBattle({ code = "", collection, friends, onNavigate,
 
   const { id: deckId } = deck;
   const isCodeReady = roomCode.length === CODE_LENGTH;
-  const available = friends.filter(
-    ({ accountId, hasCareer }) =>
-      hasCareer && social.friends.some((entry) => entry.accountId === accountId && entry.status),
-  );
-
-  function chooseDeck(id: string) {
-    careerDeckPreference.save({ scope: SCOPE, deckId: id });
-    setPreferredId(id);
-    setIsChoosing(false);
-  }
 
   function join() {
     if (isCodeReady) {
       onFriendGame({ deckId, roomCode });
     }
+  }
+
+  function renderFriends() {
+    if (!friends) {
+      return <CareerFriendsLoading hasFailed={loadFailed} onReload={onReload} />;
+    }
+    if (friends.length === 0) {
+      return <CareerAddFriend reason={t("careerFriends.battle.noFriends")} />;
+    }
+    return <CareerFriendList friends={friends} onInvite={(friend) => onFriendGame({ deckId, friend })} />;
   }
 
   function handleSubmit(event: FormEvent) {
@@ -83,49 +81,37 @@ export function CareerFriendBattle({ code = "", collection, friends, onNavigate,
 
   return (
     <>
-      <div className="career-desk__scroll career-friends">
-        <CareerDeckControl
-          name={deck.name}
-          cardId={getCareerAceCardId({ cardIds: deck.mainDeck })}
-          onChange={() => setIsChoosing(true)}
-        />
-        <p>
-          {t("careerFriends.battle.rewards", {
-            win: friendWinBits.toLocaleString(locale),
-            loss: friendLossBits.toLocaleString(locale),
-            turn: lossMinimumTurns,
-          })}{" "}
-          {t("careerFriends.battle.limit", { count: leagueRatedGamesPerPair })}
-        </p>
-        <form className="career-friends__join" onSubmit={handleSubmit}>
-          <Field
-            label={t("lobby.roomCodePlaceholder")}
-            autoComplete="off"
-            autoCapitalize="characters"
-            spellCheck={false}
-            maxLength={CODE_LENGTH}
-            value={roomCode}
-            onChange={(event) => setRoomCode(cleanCode(event.target.value))}
+      <div className="career-desk__scroll career-friends career-friends--battle">
+        <div className="career-friends">
+          <CareerDeckControl
+            name={deck.name}
+            cardId={getCareerAceCardId({ cardIds: deck.mainDeck })}
+            onChange={() => setIsChoosing(true)}
           />
-          <CareerButton isMain={isCodeReady} disabled={!isCodeReady} onClick={join}>
-            {t("lobby.joinRoom")}
-          </CareerButton>
-        </form>
-        {available.length > 0 ? (
-          <section aria-label={t("careerFriends.battle.invite")}>
-            <h3>{t("careerFriends.battle.invite")}</h3>
-            {available.map((friend) => (
-              <CareerCommand
-                key={friend.accountId}
-                opensView
-                disabled={!social.connected}
-                onClick={() => onFriendGame({ deckId, friend })}
-              >
-                <CareerFriendName friend={friend} />
-              </CareerCommand>
-            ))}
-          </section>
-        ) : null}
+          <p>
+            {t("careerFriends.battle.rewards", {
+              win: friendWinBits.toLocaleString(locale),
+              loss: friendLossBits.toLocaleString(locale),
+              turn: lossMinimumTurns,
+            })}{" "}
+            {t("careerFriends.battle.limit", { count: paidMatchesPerPair })}
+          </p>
+          <form className="career-friends__join" onSubmit={handleSubmit}>
+            <Field
+              label={t("lobby.roomCodePlaceholder")}
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              maxLength={CODE_LENGTH}
+              value={roomCode}
+              onChange={(event) => setRoomCode(cleanCode(event.target.value))}
+            />
+            <CareerButton isMain={isCodeReady} disabled={!isCodeReady} onClick={join}>
+              {t("lobby.joinRoom")}
+            </CareerButton>
+          </form>
+        </div>
+        <div className="career-friends">{renderFriends()}</div>
       </div>
       <CareerButton isMain={!isCodeReady} onClick={() => onFriendGame({ deckId })}>
         {t("lobby.createRoom")}
@@ -134,7 +120,10 @@ export function CareerFriendBattle({ code = "", collection, friends, onNavigate,
         <CareerDeckMenu
           groups={[{ title: t("career.deck.own"), entries: decks }]}
           value={deckId}
-          onChoose={chooseDeck}
+          onChoose={(id) => {
+            chooseDeck(id);
+            setIsChoosing(false);
+          }}
           onManage={openDecks}
           onClose={() => setIsChoosing(false)}
         />

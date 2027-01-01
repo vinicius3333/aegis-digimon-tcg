@@ -23,7 +23,12 @@
 
   .career-desk__window > .career-create-tools {
     grid-area: 2 / 3;
-    gap: 4px;
+    flex-wrap: wrap;
+    align-content: start;
+  }
+
+  .career-create-tools > .career-chip-button {
+    flex: 1 0 100%;
   }
 }
 

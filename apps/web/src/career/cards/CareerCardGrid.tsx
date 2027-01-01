@@ -29,13 +29,14 @@ export function CareerCardGrid({ cards, owned, onSelect }: Props) {
   }, [hasMore, pages]);
 
   return (
-    <ul className="career-card-grid">
+    <ul className="career-card-grid" data-pad="start">
       {shown.map(({ cardId }) => {
         const copies = owned[cardId] ?? 0;
         return (
           <li key={cardId}>
             <button
               type="button"
+              data-pad="details"
               aria-haspopup="dialog"
               data-missing={copies === 0 || undefined}
               onClick={() => onSelect(cardId)}

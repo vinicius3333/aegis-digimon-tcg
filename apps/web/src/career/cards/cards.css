@@ -58,10 +58,8 @@
   overflow-y: auto;
   min-height: 0;
   grid-area: album;
-  padding: 10px;
-  border-radius: var(--hud-radius-small);
-  background: var(--hud-inner);
-  box-shadow: var(--hud-well);
+  padding: 12px 4px 4px;
+  border-top: 1px solid var(--hud-rule);
   scrollbar-color: var(--hud-muted) transparent;
   scrollbar-width: thin;
 }
@@ -156,7 +154,7 @@
   }
 }
 
-@container career (min-width: 901px) and (min-height: 501px) {
+@container career (min-width: 1021px) and (min-height: 501px) {
   .career-window.career-cards {
     grid-template-areas:
       "tabs top"
@@ -168,9 +166,13 @@
   .career-cards__filters {
     display: grid;
     grid-area: filters;
-    grid-template-columns: 180px minmax(0, 330px) minmax(0, 1fr);
+    grid-template-columns: 180px minmax(330px, max-content) minmax(0, 1fr);
     align-items: center;
     gap: 18px;
+  }
+
+  .career-cards__filters > .career-options {
+    white-space: nowrap;
   }
 
   .career-window .career-cards__filters > .career-card-colors {

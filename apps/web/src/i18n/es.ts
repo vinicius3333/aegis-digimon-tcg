@@ -29,6 +29,9 @@ import { packOpeningEs } from "@/i18n/packOpening.es";
 import { careerEs } from "@/i18n/career.es";
 import { careerFriendsEs } from "@/i18n/careerFriends.es";
 import { careerPlayersEs } from "@/i18n/careerPlayers.es";
+import { careerBattleEs } from "@/i18n/careerBattle.es";
+import { careerGuideEs } from "@/i18n/careerGuide.es";
+import { roguelikeEs } from "@/i18n/roguelike.es";
 import { achievementsEs } from "@/i18n/achievements.es";
 import { publicProfileEs } from "@/i18n/publicProfile.es";
 import { rankedEs } from "@/i18n/ranked.es";
@@ -2825,6 +2828,9 @@ export const es: Record<keyof typeof en, string> = {
   ...careerEs,
   ...careerFriendsEs,
   ...careerPlayersEs,
+  ...careerBattleEs,
+  ...careerGuideEs,
+  ...roguelikeEs,
   ...tournamentCircuitsEs,
   ...tournamentOfficialRequestEs,
   ...matchQueueEs,

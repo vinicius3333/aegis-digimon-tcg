@@ -36,12 +36,12 @@ export function HomeCareerBanner({ isPending, onOpen, onHide }: Props) {
             {t("career.tab.journey")}
           </li>
           <li>
-            <HudIcon name="trophy" size={TILE_ICON_SIZE} />
-            {t("career.tab.league")}
-          </li>
-          <li>
             <HudIcon name="booster" size={TILE_ICON_SIZE} />
             {t("career.home.boosters")} · {t("career.home.decks")}
+          </li>
+          <li>
+            <HudIcon name="arena" size={TILE_ICON_SIZE} />
+            {t("career.tab.roguelike")}
           </li>
         </ul>
         <Button size="lg" onClick={onOpen}>

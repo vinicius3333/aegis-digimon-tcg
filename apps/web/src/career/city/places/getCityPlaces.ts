@@ -48,6 +48,9 @@ export function getCityPlaces({ victories, next }: Params): CityPlace[] {
     if (service) {
       return { ...place, route: { section: careerServices[service.value].section } };
     }
+    if (lot.id === CityLotId.ARENA.value) {
+      return { ...place, route: { section: CareerSection.ROGUELIKE.value } };
+    }
     const region = careerRegions.find(({ id }) => id === lot.id);
     return { ...place, isComplete: Boolean(region && isCareerRegionComplete({ region, victories })) };
   });

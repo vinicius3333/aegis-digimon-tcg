@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { openingPreference } from "@/career/boosters/openingPreference";
+import { careerPadDevice } from "@/career/gamepad/careerPadDevice";
+import { padVibrationPreference } from "@/career/gamepad/padVibrationPreference";
 import { CareerButton } from "@/career/shell/CareerButton";
 import { CareerCommand } from "@/career/shell/CareerCommand";
 import { CareerConnectionLine } from "@/career/shell/CareerConnectionLine";
@@ -23,6 +25,7 @@ import {
   useMusicEnabled,
   useMusicPick,
 } from "@/design/sound";
+import { ArenaInputDevice } from "@/game/input/ArenaInputDevice";
 import type { TranslationKey } from "@/i18n/translationTypes";
 import { useTranslation } from "@/i18n/useTranslation";
 
@@ -40,9 +43,9 @@ const titleKeys: Record<PauseView, TranslationKey> = {
   [PauseView.NOTIFICATIONS.value]: "notifications.title",
 };
 
-type Props = { site: CareerSite; onClose: () => void; onExit: () => void };
+type Props = { site: CareerSite; onClose: () => void; onExit: () => void; onOpenGuide?: () => void };
 
-export function CareerPauseMenu({ site, onClose, onExit }: Props) {
+export function CareerPauseMenu({ site, onClose, onExit, onOpenGuide }: Props) {
   const { t } = useTranslation();
   const soundId = useId();
   const themeId = useId();
@@ -55,6 +58,8 @@ export function CareerPauseMenu({ site, onClose, onExit }: Props) {
   const isMusicOn = useMusicEnabled();
   const isDark = useDarkMode();
   const { skipAnimations, foil } = openingPreference.useOptions();
+  const { device } = careerPadDevice.useActive();
+  const hasVibration = padVibrationPreference.useEnabled();
   const { connection, inbox, onOpenFeedback } = site;
 
   useEffect(() => {
@@ -109,6 +114,19 @@ export function CareerPauseMenu({ site, onClose, onExit }: Props) {
         <CareerButton isMain onClick={onClose}>
           {t("career.result.continue")}
         </CareerButton>
+        {onOpenGuide ? (
+          <div className="career-pause__group">
+            <CareerCommand
+              opensView
+              onClick={() => {
+                onClose();
+                onOpenGuide();
+              }}
+            >
+              {t("career.guide.title")}
+            </CareerCommand>
+          </div>
+        ) : null}
         <div className="career-pause__group">
           <div className="career-pause__line" role="group" aria-labelledby={soundId}>
             <span id={soundId}>{t("career.menu.sound")}</span>
@@ -179,6 +197,11 @@ export function CareerPauseMenu({ site, onClose, onExit }: Props) {
           <CareerCommand isOn={foil} onClick={() => openingPreference.toggle("foil")}>
             {t("packOpening.foil")}
           </CareerCommand>
+          {device === ArenaInputDevice.GAMEPAD.value ? (
+            <CareerCommand isOn={hasVibration} onClick={padVibrationPreference.toggle}>
+              {t("career.pad.vibration")}
+            </CareerCommand>
+          ) : null}
         </div>
         {inbox || connection ? (
           <div className="career-pause__group">

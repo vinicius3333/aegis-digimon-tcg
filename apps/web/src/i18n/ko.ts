@@ -29,6 +29,9 @@ import { packOpeningKo } from "@/i18n/packOpening.ko";
 import { careerKo } from "@/i18n/career.ko";
 import { careerFriendsKo } from "@/i18n/careerFriends.ko";
 import { careerPlayersKo } from "@/i18n/careerPlayers.ko";
+import { careerBattleKo } from "@/i18n/careerBattle.ko";
+import { careerGuideKo } from "@/i18n/careerGuide.ko";
+import { roguelikeKo } from "@/i18n/roguelike.ko";
 import { achievementsKo } from "@/i18n/achievements.ko";
 import { publicProfileKo } from "@/i18n/publicProfile.ko";
 import { rankedKo } from "@/i18n/ranked.ko";
@@ -3360,6 +3363,9 @@ const interfaceMessages = {
   ...careerKo,
   ...careerFriendsKo,
   ...careerPlayersKo,
+  ...careerBattleKo,
+  ...careerGuideKo,
+  ...roguelikeKo,
   ...tournamentCircuitsKo,
   ...tournamentOfficialRequestKo,
   ...matchQueueKo,

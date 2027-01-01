@@ -36,7 +36,7 @@ export function CareerFeaturedCard({ deck, owned }: Props) {
         type="button"
         className="career-holder"
         aria-haspopup="dialog"
-        aria-label={`${t("career.choice.title")}: ${getCardName(cardId)}`}
+        aria-label={`${t("career.card.pick")}: ${getCardName(cardId)}`}
         onClick={() => {
           playSound("nav");
           setIsChoosing(true);
@@ -51,7 +51,7 @@ export function CareerFeaturedCard({ deck, owned }: Props) {
       {isChoosing ? (
         <CareerDialog
           className="career-featured-menu"
-          title={t("career.choice.title")}
+          title={t("career.card.pick")}
           onClose={() => setIsChoosing(false)}
         >
           <ul onKeyDown={moveMenuFocus}>

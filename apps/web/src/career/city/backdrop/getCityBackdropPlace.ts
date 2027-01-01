@@ -6,7 +6,6 @@ import { getCityStillPath } from "@/career/city/stills/getCityStillPath";
 
 const BINDER = "career-binder";
 const DESK = "career-desk";
-const LEAGUE = "career-league";
 const deskPlaces: Readonly<Record<string, CityBackdropPlace>> = {
   [getCityStillPath({ name: "arena" })]: CityBackdropPlace.ARENA.value,
   [getCityStillPath({ name: "ranked" })]: CityBackdropPlace.RANKED.value,
@@ -28,5 +27,5 @@ export function getCityBackdropPlace({ image, className }: Params): CityBackdrop
   if (className === BINDER) {
     return CityBackdropPlace.CALM.value;
   }
-  return className === DESK || className === LEAGUE ? deskPlaces[image] : regionPlaces[image];
+  return className === DESK ? deskPlaces[image] : regionPlaces[image];
 }

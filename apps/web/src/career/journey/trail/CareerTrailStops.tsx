@@ -54,7 +54,7 @@ export function CareerTrailStops({
   }
 
   return (
-    <ol className="career-trail__stops" aria-label={t("career.trail.stops")} onKeyDown={handleKeyDown}>
+    <ol className="career-trail__stops" data-pad="skip" aria-label={t("career.trail.stops")} onKeyDown={handleKeyDown}>
       {layout.stops.map((stop) => {
         const state = states[stop.index] ?? TrailStopState.LOCKED.value;
         return (

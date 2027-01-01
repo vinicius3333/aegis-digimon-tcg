@@ -397,13 +397,6 @@
   }
 }
 
-@container career (orientation: portrait) and (max-height: 640px) {
-  .career-scene[data-cover].career-league:not(:has(.career-locked)) {
-    --city-anchor: 0.1;
-    --city-y: 10cqh;
-  }
-}
-
 @container career (min-width: 641px) and (max-height: 500px) {
   .career-scene[data-cover]:is(.career-fight, .career-result) {
     --city-anchor: 1;

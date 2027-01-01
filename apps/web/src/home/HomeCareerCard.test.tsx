@@ -51,23 +51,17 @@ describe("the compact career card", () => {
     expect(getArt()).toBe("ST1-03");
     expect(screen.getByText("Next: Palmon (Native Forest)")).toBeTruthy();
     expect(screen.getByText(`1/${foeIds.length} won`)).toBeTruthy();
-    expect(getItems()).toEqual(["3Open", "Win 3 fights: 2/3, +100 Bits2/3+100 Bits"]);
+    expect(getItems()).toEqual(["3Open", "Finish 3 fights, win or lose: 2/3, +200 Bits2/3+200 Bits"]);
   });
 
   it.each<[string, Partial<CareerSummary>, string]>([
-    ["Ranked", { league: null }, "All sets"],
     ["boosters", { packCount: 0 }, "Open"],
-    ["missions that are not open yet", { missions: [] }, "+100 Bits"],
-    ["missions that are all done", { missions: [{ mission: "first-win", progress: 1, paid: true }] }, "+100 Bits"],
+    ["missions that are not open yet", { missions: [] }, "+200 Bits"],
+    ["missions that are all done", { missions: [{ mission: "first-win", progress: 1, paid: true }] }, "+200 Bits"],
   ])("gives no space to %s when there is nothing to show", (_case, summary, text) => {
     const { getItems } = renderCard({ victories, ...summary });
-    expect(getItems()).toHaveLength(2);
+    expect(getItems()).toHaveLength(1);
     expect(screen.queryByText(text)).toBeNull();
-  });
-
-  it("uses the current format even for cached early-set decks after all victories", () => {
-    const { getItems } = renderCard({ victories });
-    expect(getItems()).toContain("Ranked, All sets, 1,012 PointsAll sets1,012 Points");
   });
 
   it("leads from the finished journey to the first boss of the Back Dimension", () => {
@@ -78,7 +72,7 @@ describe("the compact career card", () => {
 
   it("shows the finished career", () => {
     renderCard({ victories });
-    expect(screen.getByText("Every boss is beaten. Ranked is open.")).toBeTruthy();
+    expect(screen.getByText("All rivals beaten!")).toBeTruthy();
   });
 
   it.each([
@@ -93,11 +87,10 @@ describe("the compact career card", () => {
     renderCard();
     fireEvent.click(screen.getByRole("button", { name: "Customize" }));
     fireEvent.click(screen.getByRole("switch", { name: "Bits and Data" }));
-    fireEvent.click(screen.getByRole("switch", { name: "Ranked" }));
     cleanup();
     expect(renderCard().getItems()).toEqual([
       "3Open",
-      "Win 3 fights: 2/3, +100 Bits2/3+100 Bits",
+      "Finish 3 fights, win or lose: 2/3, +200 Bits2/3+200 Bits",
       "1,250 Bits, 40 Data1,25040",
     ]);
   });
@@ -128,13 +121,13 @@ describe("the compact career card", () => {
     renderCard();
     fireEvent.click(screen.getByRole("button", { name: "Customize" }));
     fireEvent.click(screen.getByRole("button", { name: "Pick a card" }));
-    expect(await screen.findByText("Action failed. Try again.")).toBeTruthy();
+    expect(await screen.findByText("Something went wrong. Try again.")).toBeTruthy();
   });
 
   it("falls back to the default items when the saved choice is broken", () => {
     localStorage.setItem("aegis.home-career.card", '{"items":"constructor","cardId":7}');
     const { getArt, getItems } = renderCard({ victories });
-    expect(getItems()).toHaveLength(3);
+    expect(getItems()).toHaveLength(2);
     expect(getArt()).toBe("ST1-03");
   });
 });

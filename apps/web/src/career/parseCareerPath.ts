@@ -2,12 +2,16 @@ import type { CareerRoute } from "@/career/CareerRoute";
 import { CareerSection } from "@/career/CareerSection";
 
 const DETAIL_PATTERN = /^[\w-]+$/;
+const RETIRED_PATTERN = /^league(\/|$)/;
 
 export function parseCareerPath(pathname: string): CareerRoute | undefined {
   if (pathname !== "/career" && !pathname.startsWith("/career/")) {
     return undefined;
   }
   const path = pathname.slice("/career/".length);
+  if (RETIRED_PATTERN.test(path)) {
+    return { section: CareerSection.CITY.value };
+  }
   const sections = Object.values(CareerSection);
   const exact = sections.find((section) => section.path === path);
   if (exact) {

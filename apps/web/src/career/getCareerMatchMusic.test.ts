@@ -12,8 +12,7 @@ describe("the music of a Career match", () => {
     }
   });
 
-  it("gives friend and ranked games the remix", () => {
+  it("gives friend games the remix", () => {
     expect(getCareerMatchMusic({ deckId: "deck", isFriendGame: true })).toBe("battle");
-    expect(getCareerMatchMusic({ deckId: "deck" })).toBe("battle");
   });
 });

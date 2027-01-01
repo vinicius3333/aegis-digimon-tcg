@@ -56,6 +56,13 @@
   box-shadow: var(--hud-card-shadow);
 }
 
+.career-deck-menu .career-command__label small {
+  display: block;
+  color: var(--hud-warn);
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .aegis-dialog.career-deck-menu {
   display: flex;
   overflow: hidden;

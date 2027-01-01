@@ -20,7 +20,7 @@ export function CareerCityBackdrop({ victories = newCareer, inset }: Props) {
   const still = getThemedStillPath({ path: getCityStillPath({ name }), isDark });
 
   return (
-    <div className="city-backdrop" aria-hidden="true" style={{ backgroundImage: `url(${still})` }}>
+    <div className="city-backdrop" style={{ backgroundImage: `url(${still})` }}>
       {canShowStage ? (
         <ClientErrorBoundary fallback={null}>
           <CityBackdropStage victories={victories} inset={inset} isDark={isDark} />

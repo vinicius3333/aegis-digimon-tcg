@@ -10,13 +10,11 @@ import { CareerScene } from "@/career/shell/CareerScene";
 import { HudIcon } from "@/career/shell/HudIcon";
 import { useTranslation } from "@/i18n/useTranslation";
 
-type Props = {
-  image: string;
-  service: typeof CareerService.ARENA | typeof CareerService.LAB;
-  onNavigate: (route: CareerRoute) => void;
-};
+const service = CareerService.LAB;
 
-export function CareerLockedScene({ image, service, onNavigate }: Props) {
+type Props = { image: string; onNavigate: (route: CareerRoute) => void };
+
+export function CareerLockedScene({ image, onNavigate }: Props) {
   const { t, locale } = useTranslation();
   const keeper = findCareerFoe(service.foeId);
   if (!keeper) {
@@ -26,12 +24,17 @@ export function CareerLockedScene({ image, service, onNavigate }: Props) {
   return (
     <CareerScene className="career-desk" image={image}>
       <section className="career-window career-locked" data-service={service.value}>
-        <h2>{service === CareerService.LAB ? t("career.service.labAbout") : t("career.service.arenaAbout")}</h2>
+        <h2>{t("career.service.labAbout")}</h2>
         <p>
           <HudIcon name="lock" />
           {t("career.service.require", { name: foe.name, stage: getCareerStageNumber(keeper), region: region.name })}
         </p>
-        <CareerNewsTiles news={listCareerNews({ foe, region, locale, t })} />
+        <CareerNewsTiles
+          news={[
+            ...listCareerNews({ foe, region, locale, t }),
+            { icon: "decks", label: t("career.deck.of", { name: foe.name }) },
+          ]}
+        />
         <CareerButton isMain onClick={() => onNavigate({ section: CareerSection.JOURNEY.value, id: region.id })}>
           {t("career.service.toJourney")}
         </CareerButton>

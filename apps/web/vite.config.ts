@@ -11,6 +11,8 @@ import { MotionMode } from "./src/design/motion/MotionMode";
 
 const careerUiTests = [
   "src/career/**/*.test.tsx",
+  "src/game/career/**/*.test.tsx",
+  "src/game/perks/**/*.test.tsx",
   "src/home/HomeCareerCard.test.tsx",
   "src/home/useHomeCareer.test.tsx",
   "src/screens/LobbyCareerCard.test.tsx",

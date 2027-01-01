@@ -12,7 +12,7 @@ describe("getCityBackdropPlace", () => {
     ["career-binder", "lab", "calm"],
     ["career-binder", "ranked", "calm"],
     ["career-desk", "arena", "arena"],
-    ["career-league", "ranked", "ranked"],
+    ["career-desk", "ranked", "ranked"],
     ["career-desk", "standings", "standings"],
     ["career-desk", "native-forest", undefined],
     ["career-result", "shop", undefined],

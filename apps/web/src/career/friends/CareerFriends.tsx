@@ -3,9 +3,9 @@ import type { CareerTrades } from "@aegis/shared/career/trades/CareerTradeContra
 import { useCallback, useContext, useEffect, useState } from "react";
 import { careerApi } from "@/career/careerApi";
 import type { CareerRoute } from "@/career/CareerRoute";
-import { getCityStillPath } from "@/career/city/stills/getCityStillPath";
 import { CareerFriendBattle } from "@/career/friends/CareerFriendBattle";
 import type { CareerFriendGame } from "@/career/friends/CareerFriendGame";
+import { careerFriendsScene } from "@/career/friends/careerFriendsScene";
 import { CareerTradeBoard } from "@/career/friends/CareerTradeBoard";
 import { FriendsDesk } from "@/career/friends/FriendsDesk";
 import type { RunCareerTrade } from "@/career/friends/RunCareerTrade";
@@ -69,7 +69,7 @@ export function CareerFriends({ code, profile, busy, run, onNotice, onNavigate, 
   };
 
   return (
-    <CareerPanelScene floatingNotice image={getCityStillPath({ name: "shop" })} label={t("careerFriends.title")}>
+    <CareerPanelScene floatingNotice image={careerFriendsScene} label={t("careerFriends.title")}>
       <CareerTabs
         label={t("careerFriends.title")}
         tabs={[
@@ -86,7 +86,9 @@ export function CareerFriends({ code, profile, busy, run, onNotice, onNavigate, 
         <CareerFriendBattle
           code={code}
           collection={collection}
-          friends={trades?.friends ?? []}
+          friends={trades?.friends}
+          loadFailed={loadFailed}
+          onReload={() => void load()}
           onNavigate={onNavigate}
           onFriendGame={onFriendGame}
         />
@@ -94,7 +96,7 @@ export function CareerFriends({ code, profile, busy, run, onNotice, onNavigate, 
         <CareerTradeBoard
           trades={trades}
           loadFailed={loadFailed}
-          owned={collection.cards}
+          collection={collection}
           busy={busy}
           onReload={() => void load()}
           onTrade={trade}

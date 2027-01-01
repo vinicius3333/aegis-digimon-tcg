@@ -1,8 +1,9 @@
 import type { DeckFormat } from "@aegis/shared/deckFormat";
+import { careerOpenFormat } from "@/career/careerOpenFormat";
 import type { Translate } from "@/i18n/translationTypes";
 
 type Params = { format: DeckFormat; t: Translate };
 
 export function getCareerFormatLabel({ format, t }: Params): string {
-  return format === "standard" ? t("career.league.allSets") : t("career.league.upTo", { set: format });
+  return format === careerOpenFormat ? t("career.format.allSets") : t("career.format.upTo", { set: format });
 }

@@ -168,30 +168,29 @@ button.career-window,
   margin-left: -0.31em;
 }
 
-.career-deck-icon {
+.career-sleeve-icon {
   position: relative;
-  transform: rotate(9deg);
 }
 
-.career-deck-icon > img {
+.career-sleeve-icon > img {
   position: absolute;
-  width: 55%;
-  height: 77%;
-  top: 15%;
-  left: 22.5%;
+  width: 52%;
+  height: 73%;
+  top: 14%;
+  left: 24%;
   transform-origin: 50% 96%;
   border-radius: 10%;
   box-shadow:
-    0 0 0 0.8px #8ecaff,
-    0 2px 3px #07193555;
+    0 0 0 1px #b9e1ff,
+    0 2px 3px #07193566;
 }
 
-.career-deck-icon > img:first-child {
-  transform: rotate(21deg);
+.career-sleeve-icon > img:first-child {
+  transform: translateX(22%) rotate(18deg);
 }
 
-.career-deck-icon > img:last-child {
-  transform: rotate(-21deg);
+.career-sleeve-icon > img:last-child {
+  transform: translateX(-22%) rotate(-18deg);
 }
 
 svg.career-hud-icon {
@@ -359,7 +358,6 @@ svg.career-hud-icon {
   background: var(--hud-action);
   box-shadow:
     inset 0 3px #ffffffb3,
-    inset 4px 0 #ffffff36,
     inset 0 -5px #006ad358;
 }
 
@@ -402,6 +400,12 @@ svg.career-hud-icon {
     .career-window button.career-option,
     .career-opening__skip,
     .career-command,
+    .career-stage,
+    .career-mission-strip,
+    .career-gift,
+    .career-tab,
+    .career-rail__face,
+    .career-bar__key,
     .career-pack-switcher button
   ):not(:disabled):active {
   transform: translateY(var(--hud-press)) scale(var(--hud-squash));
@@ -812,9 +816,18 @@ svg.career-hud-icon {
   outline-offset: 2px;
 }
 
-.career-bar__place:has(.career-bar__back):active,
-.career-bar__key:active {
-  transform: translateY(var(--hud-press));
+.career-bar__place:has(.career-bar__back):active {
+  transform: translateY(var(--hud-press)) scale(var(--hud-squash));
+}
+
+:is(.career-mission-strip, .career-gift, .career-bar__place:has(.career-bar__back), .career-bar__key):active {
+  box-shadow: var(--hud-pressed);
+}
+
+@media (hover: hover) {
+  :is(.career-mission-strip, .career-gift, .career-bar__place:has(.career-bar__back), .career-bar__key):hover {
+    background: var(--hud-hover);
+  }
 }
 
 .career-bar .career-bar__title {
@@ -1375,12 +1388,22 @@ svg.career-hud-icon {
 }
 
 @container career (max-width: 600px) {
-  .career-hud[data-deep]:not([data-section="lab"]) .career-wallet {
+  .career-hud[data-deep] .career-wallet {
     display: none;
   }
 
-  .career-hud:not([data-section="lab"]) .career-wallet li + li {
-    display: none;
+  .career-window.career-wallet:has(li + li) {
+    display: grid;
+    align-content: center;
+    gap: 1px;
+    padding: 3px 12px 3px 8px;
+    font-size: 14px;
+    border-radius: var(--hud-radius);
+  }
+
+  .career-wallet:has(li + li) .career-hud-icon {
+    width: 20px;
+    height: 20px;
   }
 }
 
@@ -1419,12 +1442,6 @@ svg.career-hud-icon {
   .career-window.career-wallet {
     padding: 0 11px 0 7px;
     font-size: 14px;
-  }
-}
-
-@container career (max-width: 500px) {
-  .career-hud[data-section="lab"] .career-wallet li:has(+ li) {
-    display: none;
   }
 }
 
@@ -1519,15 +1536,31 @@ svg.career-hud-icon {
 }
 
 :root[data-motion="reduced"]
-  :is(.career-shell, #aegis-stage:has(.career-shell) .aegis-dialog-layer, .aegis-dialog-layer:has(.career-search)),
+  :is(
+    .career-shell,
+    #aegis-stage:has(.career-shell) .aegis-dialog-layer,
+    .aegis-dialog-layer:has(.career-waiting-scene)
+  ),
 :root[data-motion="reduced"]
-  :is(.career-shell, #aegis-stage:has(.career-shell) .aegis-dialog-layer, .aegis-dialog-layer:has(.career-search))
+  :is(
+    .career-shell,
+    #aegis-stage:has(.career-shell) .aegis-dialog-layer,
+    .aegis-dialog-layer:has(.career-waiting-scene)
+  )
   *,
 :root[data-motion="reduced"]
-  :is(.career-shell, #aegis-stage:has(.career-shell) .aegis-dialog-layer, .aegis-dialog-layer:has(.career-search))
+  :is(
+    .career-shell,
+    #aegis-stage:has(.career-shell) .aegis-dialog-layer,
+    .aegis-dialog-layer:has(.career-waiting-scene)
+  )
   *::before,
 :root[data-motion="reduced"]
-  :is(.career-shell, #aegis-stage:has(.career-shell) .aegis-dialog-layer, .aegis-dialog-layer:has(.career-search))
+  :is(
+    .career-shell,
+    #aegis-stage:has(.career-shell) .aegis-dialog-layer,
+    .aegis-dialog-layer:has(.career-waiting-scene)
+  )
   *::after {
   transition: none !important;
   animation: none !important;

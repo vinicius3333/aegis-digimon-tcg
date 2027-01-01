@@ -21,7 +21,7 @@ export function CareerWallet({ profile, rollDelay }: Props) {
           label={t("career.bits", { count: bits.toLocaleString(locale) })}
         />
       </li>
-      {isCareerServiceOpen({ service: CareerService.LAB.value, victories }) ? (
+      {data > 0 || isCareerServiceOpen({ service: CareerService.LAB.value, victories }) ? (
         <li>
           <HudAmount
             icon="data"

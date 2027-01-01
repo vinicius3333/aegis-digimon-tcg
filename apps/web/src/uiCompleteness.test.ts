@@ -93,6 +93,7 @@ const DELIBERATELY_SILENT: Partial<Record<ServerEventKind, string>> = {
   // Arrives after gameOver and only feeds the board review's card viewers.
   finalReveal: "post-match data read by the board review, not a game event",
   manualAction: "listed in the manual table's Operation history panel",
+  perkDraftStarted: "shown as the perk choice; the log line is perkTaken",
 };
 
 describe("server event coverage", () => {

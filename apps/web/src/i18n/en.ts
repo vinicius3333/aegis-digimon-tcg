@@ -29,6 +29,9 @@ import { packOpeningEn } from "@/i18n/packOpening.en";
 import { careerEn } from "@/i18n/career.en";
 import { careerFriendsEn } from "@/i18n/careerFriends.en";
 import { careerPlayersEn } from "@/i18n/careerPlayers.en";
+import { careerBattleEn } from "@/i18n/careerBattle.en";
+import { careerGuideEn } from "@/i18n/careerGuide.en";
+import { roguelikeEn } from "@/i18n/roguelike.en";
 import { achievementsEn } from "@/i18n/achievements.en";
 import { publicProfileEn } from "@/i18n/publicProfile.en";
 import { rankedEn } from "@/i18n/ranked.en";
@@ -2575,6 +2578,9 @@ export const en = {
   ...careerEn,
   ...careerFriendsEn,
   ...careerPlayersEn,
+  ...careerBattleEn,
+  ...careerGuideEn,
+  ...roguelikeEn,
   ...tournamentCircuitsEn,
   ...tournamentOfficialRequestEn,
   ...matchQueueEn,

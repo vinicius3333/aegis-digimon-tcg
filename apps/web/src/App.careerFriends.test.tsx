@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import type { MatchInvite } from "@aegis/shared/social/MatchInvite";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { AegisClient } from "@/App";
 import type { CareerFriendGame } from "@/career/friends/CareerFriendGame";
 import { I18nProvider } from "@/i18n/I18nProvider";
+import { saveReconnectSession } from "@/net/reconnectSession";
 import type { AegisJoinOptions } from "@/net/types";
 
 const social = vi.hoisted(() => ({
@@ -120,4 +121,22 @@ it("joins by code with the Career deck and opens the result after the match", as
   expect((await screen.findByText(/deck-1/)).textContent).toBe("private_guest ABC234 deck-1 automatic");
   fireEvent.click(screen.getByRole("button", { name: "Continue" }));
   expect(window.location.pathname).toBe("/career/result/match-1");
+});
+
+it.each([
+  [{ deckId: "deck-1", foeId: "agumon" }, "/career/fight/agumon"],
+  [{ deckId: "deck-1", isFriendGame: true }, "/career/friends"],
+  [{ deckId: "deck-1", isRoguelike: true }, "/career/arena"],
+])("returns to Career when the page reloads after the match %o failed", async (match, path) => {
+  sessionStorage.setItem("aegis:careerMatch", JSON.stringify(match));
+  renderClient("/play/game");
+  await waitFor(() => expect(window.location.pathname).toBe(path));
+  expect(sessionStorage.getItem("aegis:careerMatch")).toBeNull();
+});
+
+it("still hosts the friend room after the player reloads the page", async () => {
+  sessionStorage.setItem("aegis:careerMatch", JSON.stringify({ deckId: "deck-1", isFriendGame: true }));
+  saveReconnectSession({ roomId: "room-1", reconnectionToken: "token-1", slot: "legacy", savedAt: Date.now() });
+  renderClient("/play/game");
+  expect((await screen.findByText(/deck-1/)).textContent).toBe("private_host  deck-1 automatic");
 });

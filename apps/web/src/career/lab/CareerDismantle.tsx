@@ -178,7 +178,7 @@ export function CareerDismantle({ profile, busy, run, onNotice }: Props) {
       </p>
       <div className="career-recycle__scroll" key={JSON.stringify([filters, onlyAlternate])}>
         {shown.length === 0 ? <p className="career-desk__text">{t("career.cards.empty")}</p> : null}
-        <ul>{shown.slice(0, limit).map((entry) => renderRow({ entry, review: false }))}</ul>
+        <ul data-pad="start">{shown.slice(0, limit).map((entry) => renderRow({ entry, review: false }))}</ul>
         {shown.length > limit ? (
           <CareerButton onClick={() => setLimit(limit + pageSize)}>{t("ranked.deck.showMore")}</CareerButton>
         ) : null}

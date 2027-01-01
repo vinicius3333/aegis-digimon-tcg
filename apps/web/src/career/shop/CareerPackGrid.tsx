@@ -36,7 +36,7 @@ export function CareerPackGrid({ productIds, owned, price, quantities, selectedI
         <small>
           <HudAmount
             icon="card"
-            size={16}
+            size={20}
             value={`${progress.owned}/${progress.total}`}
             label={t("career.shop.owned", progress)}
           />

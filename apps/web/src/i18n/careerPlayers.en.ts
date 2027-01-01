@@ -5,16 +5,11 @@ export const careerPlayersEn = {
   "careerPlayers.challenges.collection": "Collection",
   "careerPlayers.challenges.collectionHint": "Collect different cards",
   "careerPlayers.challenges.playerWins": "Wins against players",
-  "careerPlayers.challenges.playerWinsHint": "Win Ranked or friend matches that pay a reward",
+  "careerPlayers.challenges.playerWinsHint": "Win matches against other players that pay a reward",
   "careerPlayers.challenges.ready": "Reward to claim",
   "careerPlayers.challenges.claimed": "Received: {prize}",
   "careerPlayers.result.opponent": "Opponent: {name}",
   "careerPlayers.result.unpaid":
     "No reward this time. The match ended too early, or you already had {count} rewarded matches against this player in 24 hours.",
-  "careerPlayers.result.toRanked": "Back to Ranked",
   "careerPlayers.result.toFriends": "Back to Friends",
-  "careerPlayers.league.rules": "Rules and rewards",
-  "careerPlayers.league.win": "Win: {bits} Bits and {packs} for your Journey collection.",
-  "careerPlayers.league.loss": "Loss or draw: {bits} Bits from turn {turn}.",
-  "careerPlayers.league.limit": "Up to {count} rewards against the same player in 24 hours.",
 } as const;

@@ -2,6 +2,7 @@ import type { CareerProfile } from "@aegis/shared/career/CareerContracts";
 import { useState, type RefObject } from "react";
 import type { CareerRoute } from "@/career/CareerRoute";
 import { CareerSection } from "@/career/CareerSection";
+import { resultTimeline } from "@/career/result/resultTimeline";
 import { CareerNoticeSlot } from "@/career/shell/CareerNoticeSlot";
 import { CareerPauseMenu } from "@/career/shell/CareerPauseMenu";
 import type { CareerPlace } from "@/career/shell/CareerPlace";
@@ -12,7 +13,6 @@ import { HudIcon } from "@/career/shell/HudIcon";
 import { playSound } from "@/design/sound";
 import { useTranslation } from "@/i18n/useTranslation";
 
-const REWARD_FLIGHT_MS = 1500;
 const home: CareerRoute = { section: CareerSection.CITY.value };
 
 type Props = {
@@ -23,9 +23,10 @@ type Props = {
   site: CareerSite;
   onExit: () => void;
   onNavigate: (route: CareerRoute) => void;
+  onOpenGuide?: () => void;
 };
 
-export function CareerHud({ ref, route, place, profile, site, onExit, onNavigate }: Props) {
+export function CareerHud({ ref, route, place, profile, site, onExit, onNavigate, onOpenGuide }: Props) {
   const { t } = useTranslation();
   const [isPaused, setIsPaused] = useState(false);
   const { title, back } = place;
@@ -49,6 +50,7 @@ export function CareerHud({ ref, route, place, profile, site, onExit, onNavigate
               <button
                 type="button"
                 className="career-bar__back"
+                data-pad="back"
                 aria-label={isDeep ? t("mobile.back") : t("career.tab.city")}
                 onClick={() => go(back)}
               >
@@ -62,7 +64,7 @@ export function CareerHud({ ref, route, place, profile, site, onExit, onNavigate
         {profile ? (
           <CareerWallet
             profile={profile}
-            rollDelay={route.section === CareerSection.RESULT.value ? REWARD_FLIGHT_MS : 0}
+            rollDelay={route.section === CareerSection.RESULT.value ? resultTimeline.wallet : 0}
           />
         ) : null}
         {isDeep ? (
@@ -78,6 +80,7 @@ export function CareerHud({ ref, route, place, profile, site, onExit, onNavigate
         <button
           type="button"
           className="career-window career-bar__key"
+          data-pad="menu"
           aria-haspopup="dialog"
           aria-label={
             unread > 0
@@ -94,7 +97,14 @@ export function CareerHud({ ref, route, place, profile, site, onExit, onNavigate
         </button>
       </div>
       <CareerNoticeSlot />
-      {isPaused ? <CareerPauseMenu site={site} onClose={() => setIsPaused(false)} onExit={onExit} /> : null}
+      {isPaused ? (
+        <CareerPauseMenu
+          site={site}
+          onClose={() => setIsPaused(false)}
+          onExit={onExit}
+          onOpenGuide={profile ? onOpenGuide : undefined}
+        />
+      ) : null}
     </header>
   );
 }

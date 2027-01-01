@@ -1,5 +1,4 @@
 import type { CareerCounts, CareerProfile, CareerState } from "@aegis/shared/career/CareerContracts";
-import { CareerScope } from "@aegis/shared/career/CareerScope";
 import { CareerService } from "@aegis/shared/career/CareerService";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { useState, type RefObject } from "react";
@@ -22,9 +21,9 @@ const profile: CareerProfile = {
   missions: [],
   choice: null,
   lastReward: null,
-  mergedSeason: null,
   lastMatch: null,
   challenges: [],
+  roguelike: null,
 };
 
 type RenderParams = { mainDeck?: string[]; owned?: number; data?: number };
@@ -39,7 +38,6 @@ function renderEditor({ mainDeck = deck.mainDeck, owned = 3, data = profile.data
     return (
       <CareerDeckEditor
         image=""
-        scope={CareerScope.JOURNEY.value}
         profile={{ ...profile, data, collection }}
         collection={collection}
         deck={edited}
@@ -223,7 +221,6 @@ it("creates multiple copies from the deck menu and caps the quantity at the affo
   const cardId = "BT1-010";
   const craft = vi.spyOn(careerApi, "craftCards").mockResolvedValue({
     profile: { ...profile, collection: { ...profile.collection, cards: { [cardId]: 3, "BT1-009": 3, "BT1-001": 1 } } },
-    league: { season: 1, week: 1, endsAt: 0, entry: null, standings: [] },
   });
   fireEvent.contextMenu(findTile({ container, cardId }).querySelector("button")!);
   const more = screen.getByRole("button", { name: "One more" });

@@ -1,9 +1,6 @@
-import { listJourneyDecksForLeague } from "@/career/league/listJourneyDecksForLeague";
-import { createCareerDeckListing } from "@/career/createCareerDeckListing";
-import type { CareerCollection, CareerDeck, CareerProfile } from "@aegis/shared/career/CareerContracts";
-import { CareerScope } from "@aegis/shared/career/CareerScope";
+import type { CareerCollection, CareerProfile } from "@aegis/shared/career/CareerContracts";
 import type { DeckFormat } from "@aegis/shared/deckFormat";
-import { useState, type RefObject } from "react";
+import { useState, type ReactNode, type RefObject } from "react";
 import { careerDeckPreference } from "@/career/careerDeckPreference";
 import type { CareerRoute } from "@/career/CareerRoute";
 import { CareerSection } from "@/career/CareerSection";
@@ -24,44 +21,41 @@ import "@/career/decks/decks.css";
 const NEW_DECK_ID = "new";
 
 type Props = {
-  scope: CareerScope;
-  season?: number;
   id: string | undefined;
-  profile?: CareerProfile;
-  journeyDecks?: readonly CareerDeck[];
+  profile: CareerProfile;
   collection: CareerCollection;
   formats: readonly DeckFormat[];
-  getFormat: (deck?: CareerDeck) => DeckFormat;
+  format: DeckFormat;
   accountDecks: readonly DeckListing[];
   busy: boolean;
+  header?: ReactNode;
   run: RunCareerAction;
   leaveGuard: RefObject<CareerLeaveGuard | undefined>;
   onNotice: ShowCareerNotice;
   onNavigate: (route: CareerRoute) => void;
+  onLegalSave?: (deckId: string) => void;
 };
 
 export function CareerDecks({
-  scope,
-  season,
   id,
   profile,
-  journeyDecks = [],
   collection,
   formats,
-  getFormat,
+  format,
   accountDecks,
   busy,
+  header,
   run,
   leaveGuard,
   onNotice,
   onNavigate,
+  onLegalSave,
 }: Props) {
   const [createdId, setCreatedId] = useState<string>();
   const [imported, setImported] = useState<CareerImportedDeck>();
   const [isStarting, setIsStarting] = useState(false);
-  const isLeague = scope === CareerScope.LEAGUE.value;
-  const section = isLeague ? CareerSection.LEAGUE_DECKS.value : CareerSection.DECKS.value;
-  const image = getCityStillPath({ name: isLeague ? "ranked" : "decks" });
+  const section = CareerSection.DECKS.value;
+  const image = getCityStillPath({ name: "decks" });
   const deck = collection.decks.find((entry) => entry.id === id);
   const source = findCareerDeckSource(id);
 
@@ -83,27 +77,23 @@ export function CareerDecks({
         accountDecks={accountDecks}
         owned={collection.cards}
         formats={formats}
-        initialFormat={getFormat()}
+        initialFormat={format}
         onPick={openNewDeck}
       />
     );
   }
-  const original = isLeague && id ? journeyDecks.find((entry) => entry.id === id) : undefined;
-  if (deck || original || id === NEW_DECK_ID) {
-    const format = getFormat(deck ?? original);
-    const draft = original ? { deck: createCareerDeckListing({ deck: original, format }), format } : imported;
+  if (deck || id === NEW_DECK_ID) {
     return (
       <CareerDeckEditor
         key={id === createdId ? NEW_DECK_ID : id}
         image={image}
-        scope={scope}
-        season={season}
+        header={header}
         profile={profile}
         collection={collection}
         deck={deck}
-        imported={deck ? undefined : draft?.deck}
+        imported={deck ? undefined : imported?.deck}
         formats={formats}
-        initialFormat={deck ? format : (draft?.format ?? format)}
+        initialFormat={deck ? format : (imported?.format ?? format)}
         busy={busy}
         run={run}
         leaveGuard={leaveGuard}
@@ -114,11 +104,12 @@ export function CareerDecks({
           setImported(undefined);
           onNavigate({ section, id: deckId });
         }}
+        onLegalSave={onLegalSave}
         onChooseSource={openSource}
       />
     );
   }
-  const preferredId = careerDeckPreference.read(scope);
+  const preferredId = careerDeckPreference.read();
   const active = collection.decks.find((entry) => entry.id === preferredId) ?? collection.decks[0];
   return (
     <>
@@ -126,11 +117,10 @@ export function CareerDecks({
         image={image}
         collection={collection}
         activeDeckId={active?.id}
-        journeyDecks={listJourneyDecksForLeague({ journey: journeyDecks, ranked: collection.decks })}
-        getFormat={getFormat}
+        format={format}
         onOpen={(deckId) => onNavigate({ section, id: deckId })}
         onCreate={() => setIsStarting(true)}
-        onNavigate={isLeague ? undefined : onNavigate}
+        onNavigate={onNavigate}
       />
       {isStarting ? (
         <CareerDeckStartMenu

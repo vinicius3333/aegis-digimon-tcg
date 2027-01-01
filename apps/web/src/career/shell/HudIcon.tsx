@@ -1,7 +1,11 @@
+import { findPerk } from "@aegis/shared/roguelike/findPerk";
 import { CareerPackCovers } from "@/career/shell/CareerPackCovers";
 import { cardSleeveById } from "@/design/sleeve";
 import { hudGlyphs } from "@/career/shell/hudGlyphs";
 import type { HudIconName } from "@/career/shell/HudIconName";
+import { PerkTile } from "@/game/perks/PerkTile";
+
+const perkPrefix = "perk-";
 
 type Props = { name: HudIconName; size?: number; packIds?: readonly string[] };
 
@@ -9,10 +13,14 @@ export function HudIcon({ name, size = 24, packIds }: Props) {
   if (name === "booster" && packIds?.length) {
     return <CareerPackCovers productIds={packIds} size={size} />;
   }
-  if (name === "decks") {
+  const perk = name.startsWith(perkPrefix) ? findPerk(name.slice(perkPrefix.length)) : undefined;
+  if (perk) {
+    return <PerkTile perk={perk.value} size={size} />;
+  }
+  if (name === "card" || name === "decks") {
     const sleeve = cardSleeveById("digimon-standard");
     return (
-      <span className="career-hud-icon career-deck-icon" style={{ width: size, height: size }} aria-hidden="true">
+      <span className="career-hud-icon career-sleeve-icon" style={{ width: size, height: size }} aria-hidden="true">
         {[0, 1, 2].map((index) => (
           <img key={index} src={sleeve.src} alt="" draggable={false} />
         ))}

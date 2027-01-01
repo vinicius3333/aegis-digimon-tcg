@@ -8,14 +8,7 @@ export const careerSummary: CareerSummary = {
   packCount: 3,
   missions: [
     { mission: "first-win", progress: 1, paid: true },
-    { mission: "three-wins", progress: 2, paid: false },
+    { mission: "three-fights", progress: 2, paid: false },
     { mission: "goal", progress: 0, paid: false },
   ],
-  league: {
-    rating: 1012,
-    decks: [
-      { id: "first", band: "BT5" },
-      { id: "second", band: "standard" },
-    ],
-  },
 };

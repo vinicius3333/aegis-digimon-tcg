@@ -1,4 +1,5 @@
 import { useThree } from "@react-three/fiber";
+import { Fragment } from "react";
 import { isTrailStopCovered } from "@/career/journey/trail/isTrailStopCovered";
 import type { TrailLayout } from "@/career/journey/trail/TrailLayout";
 import type { TrailMood } from "@/career/journey/trail/TrailMood";
@@ -10,6 +11,7 @@ import { frostLight } from "@/career/standee/frostLight";
 import { lockedStandee } from "@/career/standee/lockedStandee";
 import { NamedStandee } from "@/career/standee/NamedStandee";
 import { Standee } from "@/career/standee/Standee";
+import { TrailBeacon } from "@/career/journey/trail/scene/TrailBeacon";
 import { TrailStopPulse } from "@/career/journey/trail/scene/TrailStopPulse";
 import { useStandeeTexture } from "@/career/standee/useStandeeTexture";
 
@@ -52,13 +54,17 @@ export function TrailStandees({ layout, states, selectedIndex, theme, moods, red
     };
     if ((states[index] ?? TrailStopState.LOCKED.value) !== TrailStopState.LOCKED.value) {
       return (
-        <TrailStopPulse
-          key={foe.id}
-          spot={standee.spot}
-          isPulsing={!reducedMotion && states[index] === TrailStopState.CURRENT.value}
-        >
-          <NamedStandee {...standee} name={foe.name} />
-        </TrailStopPulse>
+        <Fragment key={foe.id}>
+          {states[index] === TrailStopState.CURRENT.value ? (
+            <TrailBeacon spot={standee.spot} reducedMotion={reducedMotion} />
+          ) : null}
+          <TrailStopPulse
+            spot={standee.spot}
+            isPulsing={!reducedMotion && states[index] === TrailStopState.CURRENT.value}
+          >
+            <NamedStandee {...standee} name={foe.name} isFaded={states[index] === TrailStopState.BEATEN.value} />
+          </TrailStopPulse>
+        </Fragment>
       );
     }
     return lockedTexture ? (
