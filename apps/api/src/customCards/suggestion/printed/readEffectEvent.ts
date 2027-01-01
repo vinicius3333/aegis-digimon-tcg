@@ -8,6 +8,7 @@ import { isLookOnlyFilter } from "#api/customCards/suggestion/printed/isLookOnly
 import { type PrintedForm, readFirstMatch } from "#api/customCards/suggestion/printed/readFirstMatch";
 
 const effects = "(?:an effects?|effects)";
+const byEffects = `(?:by|with|from|through|due to) ${effects}`;
 const chosen = String.raw`(?:(?<own>(?:any of |one of )?your)|(?<rival>(?:any of |one of )?(?:your opponent's|an opponent's))|(?<other>another)|an?|any)? ?(?<tokens>tokens or (?:an? )?)?(?<cards>\{cards\}(?: or (?:an? )?\{cards\})?)`;
 
 const forms: readonly PrintedForm<SubTriggerAction>[] = [
@@ -156,6 +157,14 @@ const forms: readonly PrintedForm<SubTriggerAction>[] = [
         : undefined,
   ],
   [/^your opponent draws (?:a card|cards)$/, () => watch({ event: "whenOpponentDraws" })],
+  [
+    new RegExp(`^(?:you|(?<rival>your opponent)) draws? (?:a card|cards|# cards?) ${byEffects}$`),
+    ({ rival }) => watchPlayer({ event: "whenEffectDraws", rival }),
+  ],
+  [
+    new RegExp(`^(?:you|(?<rival>your opponent)) gains? memory ${byEffects}$`),
+    ({ rival }) => watchPlayer({ event: "whenEffectGainsMemory", rival }),
+  ],
 ];
 
 const doubleForms: readonly PrintedForm<SubTriggerAction[]>[] = [
@@ -191,6 +200,10 @@ function isPlainDigimon(filter: Filter | undefined): boolean {
 
 function watch({ event, sourceFilter }: { event: SubTriggerEvent; sourceFilter?: Filter }): SubTriggerAction {
   return { kind: "SubTrigger", event, ...(sourceFilter && { sourceFilter }), actions: [] };
+}
+
+function watchPlayer({ event, rival }: { event: SubTriggerEvent; rival?: FoldedClause }): SubTriggerAction {
+  return watch({ event, sourceFilter: { controller: rival ? "opponent" : "mine" } });
 }
 
 type ChosenParams = { event: SubTriggerEvent; groups: Record<string, FoldedClause | undefined>; filter?: Filter };

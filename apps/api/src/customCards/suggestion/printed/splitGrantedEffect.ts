@@ -25,6 +25,7 @@ const triggers: Readonly<Record<string, string>> = {
   "start of your main phase": "StartOfYourMainPhase",
   "when attacking": "whenAttacking",
   "end of your turn": "EndOfYourTurn",
+  "end of attack": "EndOfAttack",
   "all turns when this digimon suspends": "whenSuspended",
   " when this digimon deletes an opponent's {cards} in battle and survives": "whenDeletesInBattle",
 };

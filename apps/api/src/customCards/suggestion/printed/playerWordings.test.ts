@@ -558,7 +558,6 @@ describe("leaving a sentence to its author when its rule is unclear", () => {
     "[On Deletion] If this Digimon has 1000 DP or more, <Draw 1>.",
     "[On Deletion] If this Digimon is unsuspended, <Draw 1>.",
     "[On Deletion] Gain 1 memory for each digivolution card this Digimon has.",
-    "[On Deletion] You may play 1 level 3 Digimon card from this Digimon's digivolution cards without paying the cost.",
     "[On Play] Delete 1 of your opponent's red blue Digimon.",
     "[On Play] By trashing 1 card in your hand, <Draw 2>. Then, swap the DP of 2 Digimon.",
     "[On Play] Reveal the top 3 cards of your deck. Add 1 [Harbor] trait card among them to the hand.",

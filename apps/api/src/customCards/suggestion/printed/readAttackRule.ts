@@ -2,6 +2,7 @@ import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import type { Filter } from "@aegis/shared/effects/ir/filters/filter";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
 import type { PrintedPartParams } from "#api/customCards/suggestion/printed/PrintedPartParams";
+import { isFieldFilter } from "#api/customCards/suggestion/printed/isFieldFilter";
 import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
 import { printedPatterns } from "#api/customCards/suggestion/printed/printedPatterns";
 import { readPrintedDuration } from "#api/customCards/suggestion/printed/readPrintedDuration";
@@ -16,7 +17,7 @@ const rules = [
   "(?<steady>can't have (?:its|their) attack targets? (?:switched|changed))",
   "(?:doesn't|don't) activate (?:the )?\\[security\\] (?:effects|skills) (?:on|of) (?:any )?(?<muted>\\{cards\\}) (?:it checks|they check)",
   "can only attack (?<only>\\{cards\\})",
-  "can't be blocked by (?:your opponent's|their) (?<blocker>\\{cards\\})",
+  `can't be blocked by ${foe}(?<blocker>\\{cards\\})`,
   "can only digivolve into (?<into>\\{cards\\})",
 ].join("|");
 const rule = new RegExp(
@@ -68,9 +69,20 @@ export function readAttackRule({ clause, subject, isContinuous }: PrintedPartPar
       ? { kind: "Restrict", restriction: "attackOnlySuspendedDigimon", ...terms }
       : undefined;
   }
-  return facts && Object.keys(facts).length === (hasNoStack ? 1 : 0)
-    ? { kind: "Restrict", restriction: hasNoStack ? "cantBeBlockedByNoDigivolution" : "cantBeBlocked", ...terms }
-    : undefined;
+  const blockers: Filter = { kind: ["Digimon"], ...facts };
+  if (!facts || !isFieldFilter(blockers)) {
+    return undefined;
+  }
+  const factCount = Object.keys(facts).length;
+  if (hasNoStack && factCount === 1) {
+    return { kind: "Restrict", restriction: "cantBeBlockedByNoDigivolution", ...terms };
+  }
+  return {
+    kind: "Restrict",
+    restriction: "cantBeBlocked",
+    ...(factCount > 0 && { blockers }),
+    ...terms,
+  };
 }
 
 type Defender = { noDigivolutionCards?: true; defenderLevelMax?: number; defenderHasFewerDigivolutionCards?: true };

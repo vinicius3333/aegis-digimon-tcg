@@ -323,6 +323,62 @@ describe("reading reveals", () => {
   ])("%s", async (sentence, action) => {
     expect(await readActions(`[On Play] ${sentence}`)).toMatchObject([{ kind: "RevealAdd", ...action }]);
   });
+
+  const tamer = { kind: ["Tamer"] };
+
+  it.each<[string, object]>([
+    [
+      "Look at the top 3 cards of your deck. Add 1 of them to your hand and return the rest to the bottom of the deck.",
+      { revealCount: 3, add: [{ filter: {}, count: 1, to: "hand" }], rest: "deckBottom" },
+    ],
+    [
+      "Look at the top 5 cards of your deck, add 1 Tamer card from among them to your hand, then put the rest on the bottom of your deck in any order.",
+      { revealCount: 5, add: [{ filter: tamer, count: 1, to: "hand" }], rest: "deckBottom" },
+    ],
+    [
+      "Look at the top 3 cards of your deck. Add 1 Tamer card among them to the hand. Trash the rest.",
+      { revealCount: 3, add: [{ filter: tamer, count: 1, to: "hand" }], rest: "trash" },
+    ],
+  ])("keeps the look private: %s", async (sentence, action) => {
+    expect(await readActions(`[On Play] ${sentence}`)).toMatchObject([
+      { kind: "RevealAdd", isPrivate: true, ...action },
+    ]);
+  });
+
+  it("shows revealed cards to both players", async () => {
+    const [reveal] = (await readActions(
+      "[On Play] Reveal the top 3 cards of your deck. Add 1 Tamer card among them to the hand. Trash the rest.",
+    ))!;
+    expect(reveal).not.toHaveProperty("isPrivate");
+  });
+});
+
+describe("reading a discount for the next play", () => {
+  it.each([
+    "Reduce the play cost of the next Digimon you play this turn by 2.",
+    "The next Digimon you play this turn costs 2 less.",
+    "The play cost of the next Digimon you play this turn is reduced by 2.",
+    "The next time you play a Digimon this turn, reduce the play cost by 2.",
+  ])("%s", async (sentence) => {
+    expect(await readActions(`[On Play] ${sentence}`)).toEqual([
+      expect.objectContaining({
+        kind: "Replacement",
+        event: "wouldBePlayed",
+        mode: "reduceCost",
+        amount: 2,
+        sourceFilter: { ...digimon, controller: "mine" },
+        duration: "forTheTurn",
+        consumeOnActivate: true,
+      }),
+    ]);
+  });
+
+  it.each([
+    "Reduce the play cost of the next Digimon your opponent plays this turn by 2.",
+    "Reduce the play cost of the next Digimon you play by 2.",
+  ])("leaves for the author: %s", async (sentence) => {
+    expect(await readActions(`[On Play] ${sentence}`)).toBeUndefined();
+  });
 });
 
 describe("refusing plays that miss a fact", () => {
@@ -331,8 +387,8 @@ describe("refusing plays that miss a fact", () => {
     "[On Play] You may play Digimon cards from your hand without paying the cost.",
     "[On Play] You may play 1 level 3 [Harbor] card from your hand without paying the cost.",
     "[End of Your Turn] You may play this card without paying the cost.",
-    "[On Deletion] You may play 1 [Harbormon] from this Digimon's digivolution cards without paying the cost.",
-    "[On Play] Reduce the play cost of the next Digimon you play this turn by 2.",
+    "[On Deletion] You may play 1 [Harbormon] from your hand or this Digimon's digivolution cards without paying the cost.",
+    "[On Deletion] If this Digimon has 3 or more digivolution cards, play 1 [Harbormon] from its digivolution cards without paying the cost.",
     "[On Play] Delete 1 of your opponent's Digimon with a play cost of 4 or less. At the end of the turn, delete it.",
     "[On Play] You may play 1 red Digimon card from your hand without paying the cost. That Digimon gains <Rush> and is deleted at the end of your opponent's turn.",
     "[On Play] You may link this Digimon to 1 of your Digimon without paying the cost.",

@@ -18,6 +18,7 @@ import { readCostChoice } from "#api/customCards/suggestion/printed/readCostChoi
 import { readPairedPlay } from "#api/customCards/suggestion/printed/readPairedPlay";
 import { readMindLink } from "#api/customCards/suggestion/printed/readMindLink";
 import { readNextDigivolution } from "#api/customCards/suggestion/printed/readNextDigivolution";
+import { readNextPlay } from "#api/customCards/suggestion/printed/readNextPlay";
 import { readPlayedDeletion } from "#api/customCards/suggestion/printed/readPlayedDeletion";
 import { readPairedMoves } from "#api/customCards/suggestion/printed/readPairedMoves";
 import { readPrintedAppFusion } from "#api/customCards/suggestion/printed/readPrintedAppFusion";
@@ -158,6 +159,7 @@ function readFoldedPart({ part, clause, context }: FoldedParams): Action[] | und
     readPrintedLink({ clause, subject, cardPlace: context?.cardPlace }) ??
     readPrintedToken(clause) ??
     readNextDigivolution(clause) ??
+    readNextPlay(clause) ??
     readPrintedHatch(clause) ??
     readMindLink(clause) ??
     readPlayedDeletion(clause) ??

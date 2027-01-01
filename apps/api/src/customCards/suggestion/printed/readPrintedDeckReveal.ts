@@ -12,9 +12,9 @@ import { revealBlock } from "#api/customCards/suggestion/revealBlock";
 type Slot = RevealAddAction["add"][number];
 type Steps = Pick<RevealAddAction, "add" | "digivolveOption" | "optionalAfterReveal">;
 
-const opening = String.raw`(?<choice>you may )?reveal (?:(?:the )?top (?<count>#) cards?|(?<listed>#) cards? from the top|the top card) of your deck`;
+const opening = String.raw`(?<choice>you may )?(?:reveal|(?<looks>look at)) (?:(?:the )?top (?<count>#) cards?|(?<listed>#) cards? from the top|the top card) of your deck`;
 const revealed = new RegExp(
-  `^${opening}(?:\\.(?<steps>[^.]+)|,and)?(?:\\.| )(?:otherwise,? ?)?(?<rest>${revealBlock.ends})$`,
+  `^${opening}(?:\\.(?<steps>[^.]+?))?(?:\\.(?:then,? ?)?| |(?:,| )(?:and|then) )(?:otherwise,? ?)?(?<rest>${revealBlock.ends})$`,
 );
 const looked = /^look at the top (?:(?<count>#) cards|card) of your deck$/;
 const joint = /^(?<first>.+?)(?:,and | and )(?<second>(?:you may )?(?:add|play|place|trash) .+)$/;
@@ -29,7 +29,7 @@ export function readPrintedDeckReveal(clause: FoldedClause): Action[] | undefine
   if (!printed?.rest) {
     return readLook(clause);
   }
-  const { choice, count, listed, steps, rest } = printed;
+  const { choice, looks, count, listed, steps, rest } = printed;
   const revealCount = getPrintedCount(count ?? listed) ?? 1;
   const known = steps ? (readSingle({ steps, revealCount }) ?? readSteps(steps)) : { add: [] };
   const end = known && readRest({ text: rest.text, isWhole: !steps });
@@ -39,6 +39,7 @@ export function readPrintedDeckReveal(clause: FoldedClause): Action[] | undefine
           kind: "RevealAdd",
           revealCount,
           rest: end.rest,
+          ...(looks && { isPrivate: true }),
           ...(choice && { optional: true }),
           ...known,
           add: [...known.add, ...end.add],

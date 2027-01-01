@@ -219,12 +219,9 @@ describe("reading the words fans use", () => {
   });
 
   it.each([
-    'This Digimon gains "[End of Attack] Unsuspend this Digimon." for the turn.',
     "If you have a Tamer, you may delete 1 of your opponent's Digimon. Otherwise, <Draw 1>.",
     "If you do, <Draw 1>. Otherwise, gain 1 memory.",
     "Choose one: suspend 1 Digimon or Tamer, or gain 1 memory.",
-    "This Digimon can't be blocked by Digimon with 5000 DP or less this turn.",
-    "Look at the top 5 cards of your deck, add 1 Tamer card from among them to your hand, then put the rest on the bottom of your deck in any order.",
     "Look at your security stack.",
     "Play 1 [Little Flame] Token. (Digimon/Red/3000 DP/<Rush>)",
   ])("leaves for the author: %s", async (text) => {

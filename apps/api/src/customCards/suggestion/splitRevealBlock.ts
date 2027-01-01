@@ -5,7 +5,7 @@ import { sliceClauseTemplate } from "#api/customCards/suggestion/sliceClauseTemp
 type Split = { block: ClauseTemplate; rest: ClauseTemplate | undefined };
 
 const block = new RegExp(
-  String.raw`^(?:(?:you may )?reveal [^"・]*?(?:[.,]|\band )(?:otherwise,? ?)?${revealBlock.ends}|(?:you may )?search your security stack[^"・]*?[.>]${revealBlock.shuffled})(?=\.|$)`,
+  String.raw`^(?:(?:you may )?(?:reveal|look at) [^"・]*?(?:[.,]|\band )(?:(?:otherwise|then),? ?)?${revealBlock.ends}|(?:you may )?search your security stack[^"・]*?[.>]${revealBlock.shuffled})(?=\.|$)`,
 );
 
 export function splitRevealBlock(clause: ClauseTemplate): Split | undefined {

@@ -106,6 +106,13 @@ const forms: readonly PrintedForm<Condition>[] = [
     /^(?:(?:(?:this (?:digimon|card) )?is )?digivolving|this (?:digimon |card )?digivolved) from trash$/,
     () => ({ kind: "digivolvedFromZone", zone: "trash" }),
   ],
+  [
+    /^(?:(?:you|this (?:digimon|card)|it) )?(?:digivolved|(?:is )?digivolving) from (?:an? )?(?<cards>\{cards\})$/,
+    ({ cards }) => {
+      const [filter] = cards?.filters ?? [];
+      return filter && isFieldFilter(filter) ? { kind: "digivolvedFromMatchesFilter", filter } : undefined;
+    },
+  ],
   [/^you(?:'ve| have) digivolved this turn$/, () => ({ kind: "youDigivolvedThisTurn" })],
   [/^this digimon has an? \[on play\] effects?$/, () => ({ kind: "selfHasOnPlayEffect" })],
   [/^(?:this digimon )?attack(?:s|ing) (?:a player|players|your opponent)$/, () => ({ kind: "attackTargetsPlayer" })],

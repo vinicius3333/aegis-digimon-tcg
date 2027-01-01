@@ -1,3 +1,4 @@
+import { asksAboutOtherEvent } from "#api/customCards/suggestion/asksAboutOtherEvent";
 import { findTimingFrame } from "#api/customCards/suggestion/findTimingFrame";
 import { CustomClauseMatch } from "@aegis/shared/customCards/CustomClauseMatch";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
@@ -28,6 +29,8 @@ import { TimingGroup } from "#api/customCards/suggestion/TimingGroup";
 
 const stateLostInTrash =
   /\b(?:this digimon's|(?<!\bunder # of your [^.]*)its) digivolution cards|\b(?:this digimon|it) (?:has (?:#|no\b|a? ?<)|is (?:un)?suspended)|\bdigivolution cards? this digimon has/;
+
+const playedFromOwnStack = /\bplay (?:up to )?#(?:(?!\bfrom\b)[^.])*\bfrom this digimon's digivolution cards\b/;
 
 type Params = { index: SuggestionIndex; section: CustomTextSection; text: string };
 
@@ -61,7 +64,7 @@ export function findAssembledScript({ index, section, text: written }: Params): 
     }
   }
   const cardPlace = getCardPlace({ section, frame });
-  if (cardPlace === CardPlace.TRASH.value && stateLostInTrash.test(body)) {
+  if (cardPlace === CardPlace.TRASH.value && stateLostInTrash.test(body.replace(playedFromOwnStack, ""))) {
     return undefined;
   }
   const undelayed = removeDelayLabel({ clause, group: frame.group });
@@ -77,27 +80,27 @@ export function findAssembledScript({ index, section, text: written }: Params): 
   });
   const costed = found && printCosts({ text, actions: found.actions });
   const actions = costed && burst ? payDigiBurst({ amount: burst.amount, actions: costed }) : costed;
-  return (
-    found &&
-    actions && {
-      match: CustomClauseMatch.COMBINED.value,
-      piece: placeInSection({
-        piece: {
-          effects: frame.effects.map((effect) => ({
-            ...effect,
-            ...(undelayed && { keywords: [{ keyword: "Delay", raw: "＜Delay＞" }] }),
-            ...(burst && {
-              keywords: [{ keyword: "DigiBurst", amount: burst.amount, raw: `＜Digi-Burst ${burst.amount}＞` }],
-            }),
-            ...(undelayed?.condition && { condition: undelayed.condition }),
-            actions,
-          })),
-        },
-        section,
-      }),
-      cardIds: [...new Set(found.cardIds)],
-    }
-  );
+  if (!found || !actions || asksAboutOtherEvent({ frame, actions })) {
+    return undefined;
+  }
+  return {
+    match: CustomClauseMatch.COMBINED.value,
+    piece: placeInSection({
+      piece: {
+        effects: frame.effects.map((effect) => ({
+          ...effect,
+          ...(undelayed && { keywords: [{ keyword: "Delay", raw: "＜Delay＞" }] }),
+          ...(burst && {
+            keywords: [{ keyword: "DigiBurst", amount: burst.amount, raw: `＜Digi-Burst ${burst.amount}＞` }],
+          }),
+          ...(undelayed?.condition && { condition: undelayed.condition }),
+          actions,
+        })),
+      },
+      section,
+    }),
+    cardIds: [...new Set(found.cardIds)],
+  };
 }
 
 function getCardPlace({ section, frame }: { section: CustomTextSection; frame: TimingFrame }): CardPlace | undefined {

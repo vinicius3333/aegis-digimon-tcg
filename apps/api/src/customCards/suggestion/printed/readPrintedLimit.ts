@@ -1,5 +1,6 @@
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import type { RestrictAction } from "@aegis/shared/effects/ir/actions/restrictions";
+import type { DisableTiming } from "@aegis/shared/effects/ir/actions/statics";
 import type { EffectDurationRef } from "@aegis/shared/effects/ir/durations";
 import type { Target } from "@aegis/shared/effects/ir/filters/filter";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
@@ -39,10 +40,11 @@ const limits: Readonly<Record<string, Limit>> = {
   "have its dp reduced": { restriction: "dpImmune" },
 };
 const guarded: ReadonlySet<string> = new Set(["be deleted", "be returned to hands or decks", "have its dp reduced"]);
-const timings: Readonly<Record<string, "whenDigivolving" | "whenAttacking" | "onPlay">> = {
+const timings: Readonly<Record<string, DisableTiming>> = {
   "[when digivolving]": "whenDigivolving",
   "[when attacking]": "whenAttacking",
   "[on play]": "onPlay",
+  "[on deletion]": "onDeletion",
 };
 const ownLeave =
   /^leave the battle area other than by (?:deletion|your effects or by deletion|deletion or (?:by )?your effects)$/;

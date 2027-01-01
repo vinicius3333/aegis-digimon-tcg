@@ -45,10 +45,17 @@ const rewrites: readonly Rewrite[] = [
     "$1$2. ",
   ],
   [
-    /\b(reveal the top \d+ cards of your deck)(?:,? (?:and |then )?|\. ?)(add [^.]{1,160}?) ?(?:among them )?to (?:your|the) hand\b/gi,
+    /(?<=\b(?:reveal|look at) the top \d+ cards of your deck\b[^."]{0,80}[.,]? ?[^."]{0,80}\b(?:add|place|play|trash) (?:up to )?\d+) of (?:them|those cards)\b/gi,
+    " card among them",
+  ],
+  [
+    /\b((?:reveal|look at) the top \d+ cards of your deck)(?:,? (?:and |then )?|\. ?)(add [^.]{1,160}?) ?(?:(?:from )?among them )?to (?:your|the) hand\b/gi,
     "$1. $2 among them to the hand",
   ],
-  [/(?<=\bamong them to the hand)(?:,? and |, ?)(?=(?:place|return) the (?:rest|remaining)\b)/gi, ". "],
+  [
+    /(?<=\bamong them(?: to the hand)?)(?:,? (?:and )?then |,? and |, ?)(?=(?:place|return) the (?:rest|remaining)\b)/gi,
+    ". ",
+  ],
 ];
 
 export function restateSpelling(text: string): string {
