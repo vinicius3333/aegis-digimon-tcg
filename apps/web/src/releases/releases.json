@@ -1,5 +1,20 @@
 [
   {
+    "version": "1.132.0-beta",
+    "releasedAt": "2027-01-01",
+    "summaryKey": "releases.1.132.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.132.0-beta.feature.digivolveReason"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.132.0-beta.fix.immunityTimingLock"
+      }
+    ]
+  },
+  {
     "version": "1.131.0-beta",
     "releasedAt": "2027-01-01",
     "summaryKey": "releases.1.131.0-beta.summary",

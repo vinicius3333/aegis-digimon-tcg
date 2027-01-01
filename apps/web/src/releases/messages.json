@@ -1,4 +1,22 @@
 {
+  "releases.1.132.0-beta.summary": {
+    "en": "This update fixes how immunity works against effects that block [When Digivolving], and explains why a Digimon can't digivolve.",
+    "pt-BR": "Esta atualização corrige como a imunidade funciona contra efeitos que bloqueiam [When Digivolving] e explica por que um Digimon não pode digievoluir.",
+    "es": "Esta actualización corrige cómo funciona la inmunidad contra los efectos que bloquean [When Digivolving] y explica por qué un Digimon no puede digievolucionar.",
+    "it": "Questo aggiornamento corregge il funzionamento dell’immunità contro gli effetti che bloccano [When Digivolving] e spiega perché un Digimon non può digievolvere."
+  },
+  "releases.1.132.0-beta.feature.digivolveReason": {
+    "en": "When you select a Digimon card and tap one of your cards that it can't digivolve onto, a notice now tells you so. If an effect changed the color of that card, the notice names the new color.",
+    "pt-BR": "Quando você seleciona uma carta de Digimon e toca em uma das suas cartas que não pode digievoluir para ela, um aviso agora informa isso. Se um efeito mudou a cor dessa carta, o aviso diz qual é a nova cor.",
+    "es": "Cuando seleccionas una carta de Digimon y tocas una de tus cartas que no puede digievolucionar a ella, ahora un aviso te lo indica. Si un efecto cambió el color de esa carta, el aviso dice cuál es el nuevo color.",
+    "it": "Quando selezioni una carta Digimon e tocchi una delle tue carte che non può digievolvere in essa, ora un avviso te lo segnala. Se un effetto ha cambiato il colore di quella carta, l’avviso indica il nuovo colore."
+  },
+  "releases.1.132.0-beta.fix.immunityTimingLock": {
+    "en": "Immunity to an opponent's effects now also lifts blocks that those effects already placed. For example, if Taomon (ST22-04) blocks the [When Digivolving] effects of your Lucemon and LordKnightmon (AD1-018) then protects it, Lucemon: Chaos Mode (EX14-051) can activate its effect.",
+    "pt-BR": "A imunidade aos efeitos do oponente agora também remove bloqueios que esses efeitos já tinham aplicado. Por exemplo, se Taomon (ST22-04) bloqueia os efeitos [When Digivolving] do seu Lucemon e LordKnightmon (AD1-018) depois o protege, Lucemon: Chaos Mode (EX14-051) pode ativar o efeito dele.",
+    "es": "La inmunidad a los efectos del oponente ahora también anula los bloqueos que esos efectos ya habían aplicado. Por ejemplo, si Taomon (ST22-04) bloquea los efectos [When Digivolving] de tu Lucemon y LordKnightmon (AD1-018) después lo protege, Lucemon: Chaos Mode (EX14-051) puede activar su efecto.",
+    "it": "L’immunità agli effetti dell’avversario ora annulla anche i blocchi che quegli effetti avevano già applicato. Per esempio, se Taomon (ST22-04) blocca gli effetti [When Digivolving] del tuo Lucemon e poi LordKnightmon (AD1-018) lo protegge, Lucemon: Chaos Mode (EX14-051) può attivare il suo effetto."
+  },
   "releases.1.131.0-beta.summary": {
     "en": "Two new EX14 cards are now playable: the white Gemmon and Futre.",
     "pt-BR": "Duas cartas novas de EX14 já estão disponíveis para jogar: o Gemmon branco e Futre.",

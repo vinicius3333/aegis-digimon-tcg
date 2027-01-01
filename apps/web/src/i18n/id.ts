@@ -1703,6 +1703,8 @@ const interfaceMessages = {
   "game.hint.eggsHatch": "Digi-Egg di-hatch ke breeding area, bukan dimainkan dari tangan",
   "game.hint.dropOption": "Lepas Option di battle area untuk menggunakannya",
   "game.hint.cantDigivolveHere": "Kartu itu tidak bisa digivolve di sini",
+  "game.hint.digivolveColorChanged":
+    "Sebuah efek mengubah warna kartu ini menjadi {colors}, jadi kartu itu tidak bisa digivolve di sini",
   "game.hint.cantLinkHere": "Kartu itu tidak dapat di-Link ke Digimon ini",
   "game.hint.cantPlayOnOpponent": "Anda tidak dapat memainkan kartu ke sisi lawan",
   "game.hint.onlySuspended": "Anda hanya dapat menyerang Digimon yang sedang suspend",

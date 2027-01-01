@@ -1595,6 +1595,8 @@ const interfaceMessages = {
   "game.hint.eggsHatch": "Le uova si schiudono nell'area di allevamento, non dalla mano",
   "game.hint.dropOption": "Rilascia un'Option nell'area di battaglia per usarla",
   "game.hint.cantDigivolveHere": "Quella carta non può digievolvere qui",
+  "game.hint.digivolveColorChanged":
+    "Un effetto ha cambiato il colore di questa carta in {colors}, quindi quella carta non può digievolvere qui",
   "game.hint.cantLinkHere": "Quella carta non può essere collegata a questo Digimon",
   "game.hint.cantPlayOnOpponent": "Non puoi giocare una carta sull'avversario",
   "game.hint.onlySuspended": "Puoi attaccare solo Digimon sospesi",

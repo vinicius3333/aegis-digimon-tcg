@@ -153,6 +153,8 @@ export interface EffectTimingDisable {
   timings: DisableTimingMask[];
   duration: EffectDuration;
   continuous?: boolean;
+  originSeat?: Seat;
+  sourceKinds?: string[];
 }
 
 export interface PlayerEffectTimingDisable {
@@ -162,6 +164,7 @@ export interface PlayerEffectTimingDisable {
   duration: EffectDuration;
   matches: (permanentId: string) => boolean;
   continuous?: boolean;
+  sourceKinds?: string[];
 }
 
 export interface DnaLevelOverride {
