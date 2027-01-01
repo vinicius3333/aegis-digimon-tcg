@@ -38,6 +38,7 @@ import {
   parseActivatable,
 } from "../boardModel";
 import { appFusionRoutesForHost, handCardEvolutionRoute } from "../digivolveModel";
+import { findBlockingColorChange } from "@/game/findBlockingColorChange";
 import { ownPermanentTapDestination } from "../ownPermanentStack";
 import { Side } from "../side";
 import type { HandEntry } from "../piece";
@@ -200,6 +201,13 @@ export function boardActions({
     }
   }
 
+  const getDigivolveRefusal = (cardId: string, base: Permanent): string => {
+    const colors = findBlockingColorChange({ cardId, base });
+    return colors
+      ? t("game.hint.digivolveColorChanged", { colors: colors.map((color) => t(`game.color.${color}`)).join(" / ") })
+      : t("game.hint.cantDigivolveHere");
+  };
+
   const selectHandCard = (entry: HandEntry) => {
     if (state.gameMode === GameMode.MANUAL.value) {
       setHandSel(entry.instanceId);
@@ -361,7 +369,12 @@ export function boardActions({
           return;
         }
         if (handActivationEntry) return selectHandCard(handActivationEntry);
-        if (!def?.kinds.includes(CardKind.Option)) return playCard(d.instanceId, true);
+        if (!def?.kinds.includes(CardKind.Option)) {
+          if (perm && findBlockingColorChange({ cardId: d.cardId, base: perm })) {
+            ping(getDigivolveRefusal(d.cardId, perm));
+          }
+          return playCard(d.instanceId, true);
+        }
         ping(t("game.hint.dropOption"));
         return;
       }
@@ -369,7 +382,7 @@ export function boardActions({
         if (viewer.breeding && digivolveTargetsOf(d.instanceId).includes(viewer.breeding.permanentId)) {
           return digivolveWithChoice(viewer.breeding.permanentId, d.instanceId, d.cardId, viewer.breeding, true);
         }
-        ping(t("game.hint.cantDigivolveHere"));
+        ping(viewer.breeding ? getDigivolveRefusal(d.cardId, viewer.breeding) : t("game.hint.cantDigivolveHere"));
         return;
       }
       if (target === "battle-you") {
@@ -447,6 +460,9 @@ export function boardActions({
             initialPermanentId: perm?.permanentId,
           });
       if (route?.kind === "normal") return () => digivolveWithChoice(perm.permanentId, handSel, selCardId, perm);
+      if (getCardDefinition(selCardId)?.kinds.includes(CardKind.Digimon)) {
+        return () => ping(getDigivolveRefusal(selCardId, perm));
+      }
     }
     if (handSel) return undefined;
     return () => openOwnPermanent(perm.permanentId);
