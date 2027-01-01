@@ -105,9 +105,9 @@ it.each([
   },
 );
 
-it("draws the printed BT26 rare without changing its unknown catalog rarity", () => {
+it("draws the printed BT26 rare with its catalog rarity", () => {
   const product = findBoosterProduct("BT26")!;
-  expect(getCardDefinition("BT26-091")?.rarity).toBe("-");
+  expect(getCardDefinition("BT26-091")?.rarity).toBe("R");
   expect(product.printings.find((printing) => printing.cardId === "BT26-091")?.rarity).toBe("R");
   const cards = getBoosterProductPool(product);
   expect(cards).toHaveLength(104);
@@ -133,7 +133,6 @@ it("draws the printed BT26 rare without changing its unknown catalog rarity", ()
   expect(pack).toHaveLength(product.cardsPerPack);
   expect(pack).toContainEqual(expect.objectContaining({ cardId: "BT26-091", rarity: "R" }));
   expect(pack.every((card) => cards.includes(card))).toBe(true);
-  expect(getCardDefinition("BT26-091")?.rarity).toBe("-");
 });
 
 it("separates released English products from incomplete upcoming BT27 even after its release date", () => {

@@ -1,4 +1,16 @@
 {
+  "releases.1.131.0-beta.summary": {
+    "en": "Two new EX14 cards are now playable: the white Gemmon and Futre.",
+    "pt-BR": "Duas cartas novas de EX14 já estão disponíveis para jogar: o Gemmon branco e Futre.",
+    "es": "Ya se pueden jugar dos cartas nuevas de EX14: el Gemmon blanco y Futre.",
+    "it": "Due nuove carte di EX14 sono ora giocabili: il Gemmon bianco e Futre."
+  },
+  "releases.1.131.0-beta.feature.gemmonAndFutre": {
+    "en": "The white Gemmon (EX14-064) and Futre (EX14-074) are now playable, with English and Japanese artwork.",
+    "pt-BR": "O Gemmon branco (EX14-064) e Futre (EX14-074) já estão disponíveis para jogar, com artes em inglês e japonês.",
+    "es": "El Gemmon blanco (EX14-064) y Futre (EX14-074) ya se pueden jugar, con ilustraciones en inglés y japonés.",
+    "it": "Il Gemmon bianco (EX14-064) e Futre (EX14-074) sono ora giocabili, con illustrazioni in inglese e giapponese."
+  },
   "releases.1.130.0-beta.summary": {
     "en": "Replays now show when the match turned and which of your choices cost the most. In Card Lab, you can change the number of any card.",
     "pt-BR": "Os replays agora mostram quando a partida virou e quais das suas escolhas custaram mais. No Card Lab, você pode mudar o número de qualquer carta.",

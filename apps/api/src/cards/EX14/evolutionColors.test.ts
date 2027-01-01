@@ -60,6 +60,9 @@ it.each(["EX14-003", "EX14-004", "EX14-005", "EX14-006", "EX14-007", "EX14-008",
     expect(getCardDefinition(card)).toMatchObject({ colors: [Purple], evoCosts: [] });
   },
 );
+it.each(["EX14-064", "EX14-074"])("%s is white with no evolution circle", (card) => {
+  expect(getCardDefinition(card)).toMatchObject({ colors: [CardColor.White], evoCosts: [] });
+});
 it.each(printed)("$card matches the printed color order and evolution circle", ({ card, colors, level, cost }) => {
   expect(getCardDefinition(card)).toMatchObject({
     colors,
@@ -133,6 +136,8 @@ const alternateRoutes = [
   ["EX14-061", "EX12-047", 4],
   ["EX14-061", "EX12-063", undefined],
   ["EX14-061", "ST3-10", undefined],
+  ["EX14-064", "EX14-004", 0],
+  ["EX14-064", "ST25-01", 0],
 ] as const;
 it.each([...ordinary, ...alternateRoutes.map(([card, base, cost]) => ({ card, base, cost, alternate: true }))])(
   "$card checks $base and charges $cost memory (alternate=$alternate)",
