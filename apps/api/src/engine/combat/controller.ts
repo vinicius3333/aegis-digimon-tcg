@@ -1,3 +1,4 @@
+import { readOnDeletionLock } from "#api/engine/effects/readOnDeletionLock";
 import type { CombatControllerState } from "#api/engine/combat/CombatControllerState";
 import { isSameAttackTarget } from "#api/engine/combat/isSameAttackTarget";
 import type { CounterChoice } from "@aegis/shared/protocol/CounterChoice";
@@ -1597,6 +1598,8 @@ export class CombatController {
         .map((card) => card.instanceId);
       const sacrificeHostInstanceId = sacrifice.topCard!.instanceId;
       const sacrificeHasFortitude = sacrificeStackIds.length > 0 && this.hasKeyword(sacrifice.permanentId, "Fortitude");
+      const sacrificeOnDeletionLock =
+        this.hooks.continuous && readOnDeletionLock({ continuous: this.hooks.continuous, permanent: sacrifice });
       const sacrificeMoved = this.access.deletePermanent(sacrifice.permanentId);
       this.hooks.dropPermanentSubscriptions?.(sacrifice.permanentId);
       if (sacrificeMoved.length > 0) {
@@ -1611,6 +1614,7 @@ export class CombatController {
                   controllerSeat: sacrifice.controllerSeat,
                   topCardId: sacrifice.topCard.cardId,
                   faceDownSourceInstanceIds: sacrificeFaceDownSourceInstanceIds,
+                  ...sacrificeOnDeletionLock,
                 },
               ]
             : [],
@@ -1770,6 +1774,7 @@ export class CombatController {
     // Match deletion watchers while losers are live, but defer their bodies until
     // after removal and the Piercing snapshot. This preserves event-time traits and
     // source counts without allowing a reaction to change battle-trigger eligibility.
+    const { continuous } = this.hooks;
     const deletedPermanentSnapshots = postCardPreventionDeletedIds.flatMap((permanentId) => {
       const permanent = this.access.permanentById(permanentId);
       return permanent?.topCard === undefined
@@ -1788,6 +1793,7 @@ export class CombatController {
               faceDownSourceInstanceIds: [...permanent.stack, ...permanent.linked]
                 .filter((card) => !card.faceUp)
                 .map((card) => card.instanceId),
+              ...(continuous && readOnDeletionLock({ continuous, permanent })),
             },
           ];
     });

@@ -18,11 +18,14 @@ import {
   resolveTotalPlayCostBudgetTargets,
 } from "#api/engine/effects/interpreter/targeting/permanents";
 import { CardKind, filterToDistinctColors, isDigimon } from "@aegis/shared";
-import type { Action, Filter, Target } from "@aegis/shared";
+import type { Action, CardInstance, Filter, Target } from "@aegis/shared";
 import { playEffectInstances, prepareEffectPlayAssembly } from "./effectPlayAssembly.js";
 import { prepareEffectPlayDigiXros } from "./effectPlayDigiXros.js";
+import { canAttemptLink, runLink } from "./link.js";
 import { playableCandidates } from "./play.js";
 import { liveDigivolutionBase } from "./liveDigivolutionBase.js";
+
+type LinkAction = Extract<Action, { kind: "Link" }>;
 
 /** Cards whose rule text changes a static fact only while they are revealed from deck. */
 export function revealedDefinition(
@@ -225,7 +228,10 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
     ctx.namedCounts.set(action.trackCount, 0);
   }
   const revealMultiplier = action.revealScaling === undefined ? 1 : scaleFactor(ctx, action.revealScaling);
-  const revealed = await ctx.fx.reveal(seat, Math.max(0, action.revealCount * revealMultiplier), ctx.source.cardId);
+  const revealCount = Math.max(0, action.revealCount * revealMultiplier);
+  const revealed = action.isPrivate
+    ? ctx.game.player(seat).deck.slice(0, revealCount)
+    : await ctx.fx.reveal(seat, revealCount, ctx.source.cardId);
   if (revealed.length === 0) return;
   ctx.lastRevealedCards = revealed.map((card) => ({
     instanceId: card.instanceId,
@@ -239,6 +245,7 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
   const toPlay: { instanceId: string; costDelta?: number; suspended?: boolean }[] = [];
   const toUseOption: { instanceId: string; costDelta?: number; payCost?: boolean }[] = [];
   const toDigivolve: { instanceId: string; target?: Target; payCost?: boolean }[] = [];
+  const toLink: { card: CardInstance; action: LinkAction }[] = [];
   const toSecurity: { instanceId: string; toTop: boolean; faceDown: boolean }[] = [];
   const toPlaceUnder: { instanceId: string; underFilter?: import("@aegis/shared").Filter; faceDown?: boolean }[] = [];
   const toUnderTamer: { instanceId: string; underFilter?: import("@aegis/shared").Filter; faceDown?: boolean }[] = [];
@@ -539,10 +546,16 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
     } else if (deferredCard !== undefined && !chosen.includes(deferredCard)) {
       chosen = [deferredCard, ...chosen];
     }
+    const linkAction: LinkAction = {
+      kind: "Link",
+      target: { filter: {}, count: 1 },
+      payCost: spec.payCost,
+      costDelta: -(spec.costDelta ?? 0),
+    };
     for (const c of chosen) {
       taken.add(c.instanceId);
       let disposition: {
-        to?: "hand" | "trash" | "play" | "useOption" | "digivolve" | "placeUnder" | "underTamer" | "security";
+        to?: "hand" | "trash" | "play" | "useOption" | "digivolve" | "placeUnder" | "underTamer" | "security" | "link";
         underFilter?: import("@aegis/shared").Filter;
         toTop?: boolean;
         faceDown?: boolean;
@@ -561,6 +574,7 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
             );
           }
           if (choice.to === "useOption") return definition.kinds.includes(CardKind.Option);
+          if (choice.to === "link") return canAttemptLink(ctx, linkAction, [c]);
           return true;
         });
         const labels = choices.map((choice) => choice.to ?? "hand");
@@ -571,6 +585,7 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
         toPlay.push({ instanceId: c.instanceId, costDelta: spec.costDelta, suspended: spec.suspended });
       } else if (disposition.to === "useOption")
         toUseOption.push({ instanceId: c.instanceId, costDelta: spec.costDelta, payCost: spec.payCost });
+      else if (disposition.to === "link") toLink.push({ card: c, action: linkAction });
       else if (disposition.to === "trash") toTrash.push(c.instanceId);
       else if (disposition.to === "digivolve")
         toDigivolve.push({ instanceId: c.instanceId, target: spec.digivolveTarget });
@@ -605,7 +620,7 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
   if (toHand.length > 0) {
     // The reveal is public, so the card the controller takes from it is public too.
     // The hand it lands in is redacted per seat, so name it on the movement event.
-    await ctx.fx.returnToHand(toHand, { publicIdentities: true });
+    await ctx.fx.returnToHand(toHand, { publicIdentities: action.isPrivate !== true });
     // Follow-up clauses such as BT15-011's "If you added cards, trash 1 card in
     // your hand" read this receipt through ifThisEffectActed. RevealAdd used to
     // move the selected cards successfully while leaving the receipt false.
@@ -901,6 +916,9 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
     });
   }
   if (!restDisposed) await disposeRest();
+  for (const { card, action: link } of toLink) {
+    await runLink(ctx, link, [card]);
+  }
 }
 
 /**

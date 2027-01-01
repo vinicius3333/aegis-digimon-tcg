@@ -287,6 +287,12 @@ export function ArenaPermanentInspector({
                     </span>
                   );
                 })}
+                {top?.gradeDigivolution ? (
+                  <span className="arena-permanent-inspector__evolution">
+                    {t("overlay.digivolveCost")} {top.gradeDigivolution.cost} ·{" "}
+                    {top.gradeDigivolution.traits?.join(" / ")}
+                  </span>
+                ) : null}
               </div>
               {printed.requirements ? (
                 <p>

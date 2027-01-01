@@ -28,6 +28,38 @@ describe("BT7-110 Evolution Ancient", () => {
     expect(s.state.memory).toBe(3);
   });
 
+  it("leaves the Digimon and the hand unchanged when the player declines to digivolve", async () => {
+    const s = setupEngine({
+      0: {
+        battleArea: [{ card: "BT7-021", as: "kumamon" }],
+        hand: [
+          { card: "BT7-110", as: "option" },
+          { card: "BT7-030", as: "ancient" },
+        ],
+      },
+    });
+    s.state.memory = 8;
+    await s.ready();
+
+    expect(s.engine.applyIntent(0, { type: "playCard", instanceId: s.inst("option").instanceId })).toEqual({
+      ok: true,
+    });
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
+    expect(
+      s.engine.applyIntent(0, {
+        type: "respondDecision",
+        decisionId: s.state.pendingDecision!.decisionId,
+        response: { kind: "selectCards", instanceIds: [] },
+      }),
+    ).toEqual({ ok: true });
+    await settle(() => s.state.players[0]!.trash.some((card) => card.instanceId === s.inst("option").instanceId));
+
+    expect(s.state.pendingDecision).toBeUndefined();
+    expect(s.perm("kumamon").topCard.cardId).toBe("BT7-021");
+    expect(s.state.players[0]!.hand.map((card) => card.instanceId)).toEqual([s.inst("ancient").instanceId]);
+    expect(s.state.memory).toBe(8);
+  });
+
   it("does not offer an off-color Ten Warriors card", async () => {
     const s = setupEngine(
       {

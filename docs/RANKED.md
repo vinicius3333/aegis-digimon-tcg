@@ -23,6 +23,8 @@ Queues are scoped to deployment slot, format and match length, so a player who a
 
 Search starts at a 100-point Elo difference, expands by 50 every 10 seconds, and stops at 400. The wait that counts is the longer of the two players' waits, so a player who waited long can meet a player who just arrived. Players prefer their own region for the first 30 seconds; a player with no region pairs at once. South America is the initial selector default; players can change it before searching. The region recorded for season statistics is frozen on first participation across formats.
 
+Among the opponents a player can meet, the queue picks the one with the closest Elo. If two are equally close, it picks the one who waited longest.
+
 The queue avoids repeat opponents. A player's last opponent is the opponent of the latest ranked match that player started, while that match had a heartbeat in the last 30 minutes. The queue pairs any other suitable player first, and pairs the two again only after one of them has waited 15 seconds. Migration 083 indexes `ranked_pairs(heartbeat_at)` for this check.
 
 Waiting clients heartbeat every two seconds and expire after 30 seconds without a heartbeat. Seat reservations last 60 seconds; once both players have claimed seats, readiness has a separate 90-second allowance. Expired reservations requeue opponents still polling. Playing rooms heartbeat every 15 seconds; after two minutes without a heartbeat, maintenance voids the unresolved pair without inventing a result. In a series the heartbeat continues between games, until the series ends. A linked account cannot reserve another room while its room lease is active. The room lease expires after two minutes without renewal.
@@ -31,9 +33,9 @@ Waiting clients heartbeat every two seconds and expire after 30 seconds without 
 
 Season 1 starts on 2026-11-06 at 23:00 UTC (20:00 in Brasília). Seasons last exactly 56 days, so season ID 2 starts on 2027-01-01 at 23:00 UTC. Before the first season starts, `/ranked/config` returns no formats, so the queue stays closed, and the season banner shows the start date and the days left until it opens.
 
-The client labels season ID 1 as the Beta Season and numbers later seasons from one, so season ID 2 is shown as Season 1. Only the label changes: season IDs, Elo, counters and rewards work the same as in any other season. While the Beta Season is shown, the season banner explains that Elo and rewards are real, carry over, and that rules may change based on player feedback. `apps/web/src/ranked/isRankedBetaSeason.ts` owns the beta season ID.
+The client labels season ID 1 as the Beta Season and numbers later seasons from one, so season ID 2 is shown as Season 1. Season ID 1 also keeps its own tier minimums and rating step, described below. Season IDs, counters and rewards work the same as in any other season. While the Beta Season is shown, the season banner explains that Elo and rewards are real, carry over, and that rules may change based on player feedback. `apps/web/src/ranked/isRankedBetaSeason.ts` owns the beta season ID.
 
-Each account starts at 1000 Elo per format, with K=32 and scores 1, 0.5 and 0. A series changes Elo once, when it ends, with the weight of one game. BO1 and BO3 share one rating per format. Elo persists between seasons. Season counters start empty; existing historical results are not backfilled into Elo. Leaderboards share placement for equal ratings. Win rate is wins divided by all completed results, including draws. Players with fewer than ten results are provisional and have no placement.
+Each account starts at 1000 Elo per format, with scores 1, 0.5 and 0. K sets how far one result moves a rating. In season ID 1, K is 32. From season ID 2, K is 48 for a player's first 20 results in a format and 24 after that. The count covers all seasons. Each player uses their own K, so the two Elo changes of a match can differ. `apps/api/src/ranked/getRankedKFactor.ts` owns K. A series changes Elo once, when it ends, with the weight of one game. BO1 and BO3 share one rating per format. Elo persists between seasons. Season counters start empty; existing historical results are not backfilled into Elo. Leaderboards share placement for equal ratings. Win rate is wins divided by all completed results, including draws. Players with fewer than ten results are provisional and have no placement.
 
 A series counts as one win, loss or draw. The season standing also counts series results on their own (`bo3_wins`, `bo3_losses` and `bo3_draws` in `ranked_standings`, migration 080), and the lifetime record does the same in `player_stats`. In a season that offers both match lengths, the ranked page and the profile show the record split into BO1 and BO3 next to the total (`bestOfRecords`).
 
@@ -50,7 +52,16 @@ Each player also has a match clock, which ranked rooms always turn on:
 
 [The API contract](API-CONTRACT.md) describes the match clock in full.
 
-Tiers are Bronze below 1000, Silver from 1000, Gold from 1200, Platinum from 1400 and Diamond from 1600. Eligible peak rating is tracked starting with the tenth result. Each completed season grants one badge and profile frame per account, taking the highest eligible tier across formats. Grants are idempotent and permanent; one season reward can be equipped at a time from the Rewards tab.
+Each tier starts at a minimum Elo:
+
+| Season ID | Bronze | Silver | Gold | Platinum | Diamond |
+| --------- | ------ | ------ | ---- | -------- | ------- |
+| 1         | 0      | 1000   | 1200 | 1400     | 1600    |
+| 2 onward  | 0      | 1000   | 1100 | 1200     | 1350    |
+
+`packages/shared/src/ranked/RankedTier.ts` owns the current minimums, and `packages/shared/src/ranked/getRankedSeasonTiers.ts` keeps the minimums of season ID 1. Leaderboards, rewards and the ranked page read the tiers of the season they show.
+
+Eligible peak rating is tracked starting with the tenth result. Each completed season grants one badge and profile frame per account, taking the highest eligible tier across formats. Grants are idempotent and permanent; one season reward can be equipped at a time from the Rewards tab.
 
 ## Best-of-three series
 

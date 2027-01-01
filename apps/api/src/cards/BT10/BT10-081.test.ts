@@ -6,14 +6,23 @@ import "./BT10-081.js";
 import "./BT10-082.js";
 
 describe("BT10-081 Baalmon", () => {
-  it("may trash up to 3 cards from the top of the deck when attacking", async () => {
+  it.each([1, 2, 3])("may trash %i cards from the top of the deck when attacking", async (amount) => {
     const s = setupEngine(
       { 0: { battleArea: [{ card: "BT10-081", as: "baalmon" }], deck: ["BT1-001", "BT1-002", "BT1-003", "BT1-004"] } },
-      { autoAcceptOptional: true, autoSelectCards: true },
+      { autoAcceptOptional: true, autoSelectCards: true, preferOptionIndex: amount - 1 },
     );
     await advance(s.engine).fire(EffectTiming.OnUseAttack, s.perm("baalmon"));
-    expect(s.state.players[0]!.trash).toHaveLength(3);
-    expect(s.state.players[0]!.deck).toHaveLength(1);
+    expect(s.state.players[0]!.trash).toHaveLength(amount);
+    expect(s.state.players[0]!.deck).toHaveLength(4 - amount);
+  });
+
+  it("trashes no card from the deck when the player declines", async () => {
+    const s = setupEngine(
+      { 0: { battleArea: [{ card: "BT10-081", as: "baalmon" }], deck: ["BT1-001", "BT1-002", "BT1-003", "BT1-004"] } },
+      { autoDeclineOptional: true },
+    );
+    await advance(s.engine).fire(EffectTiming.OnUseAttack, s.perm("baalmon"));
+    expect(s.state.players[0]!.deck).toHaveLength(4);
   });
 
   it("counts its deleted stack for the 10-card gate and can play Beelzemon from that stack", async () => {

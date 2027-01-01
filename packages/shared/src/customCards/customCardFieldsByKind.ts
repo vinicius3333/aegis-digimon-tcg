@@ -8,6 +8,7 @@ type KindField = keyof Pick<
   | "dp"
   | "overflowMemory"
   | "evoCosts"
+  | "gradeEvoCost"
   | "form"
   | "secondForm"
   | "attributes"
@@ -28,6 +29,7 @@ export const customCardFieldsByKind: Readonly<Record<CardKind, readonly KindFiel
     "dp",
     "overflowMemory",
     "evoCosts",
+    "gradeEvoCost",
     "form",
     "secondForm",
     "attributes",

@@ -73,6 +73,32 @@ describe("BT12-064 Tuwarmon", () => {
     expect(s.perm("target").topCard.cardId).toBe("BT1-025");
   });
 
+  it.each([[[]], [["BT1-009"]]])("de-digivolves a level 5 Digimon with sources %j", async (under) => {
+    const s = setupEngine(
+      {
+        0: { battleArea: [{ card: "BT12-064", as: "tuwa", under }] },
+        1: { battleArea: [{ card: "BT1-015", as: "target", under: ["BT1-009", "BT1-010"] }] },
+      },
+      { autoSelectCards: true },
+    );
+    await advance(s.engine).fire(EffectTiming.WhenDigivolving, s.perm("tuwa"));
+    expect(s.perm("target").topCard.cardId).toBe("BT1-010");
+  });
+
+  it("de-digivolves only once with 4 sources", async () => {
+    const s = setupEngine(
+      {
+        0: {
+          battleArea: [{ card: "BT12-064", as: "tuwa", under: ["BT1-009", "BT1-009", "BT1-009", "BT1-009"] }],
+        },
+        1: { battleArea: [{ card: "BT1-025", as: "target", under: ["BT1-009", "BT1-010", "BT1-015"] }] },
+      },
+      { autoSelectCards: true },
+    );
+    await advance(s.engine).fire(EffectTiming.WhenDigivolving, s.perm("tuwa"));
+    expect(s.perm("target").topCard.cardId).toBe("BT1-015");
+  });
+
   it("Saves itself, then places another Save Digimon in exact order", async () => {
     const s = setupEngine(
       {

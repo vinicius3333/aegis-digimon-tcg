@@ -169,7 +169,24 @@ describe("card face text fit", () => {
   });
 });
 
+describe("card face labels", () => {
+  it.each([
+    { effectText: "[Breeding] [Your Turn] Draw 1.", isPink: true },
+    { effectText: "[Hand] [Counter] ＜Blast Digivolve＞", isPink: true },
+    { effectText: "[Security] [All Turns] Draw 1.", isPink: true },
+    { effectText: "[Security] Draw 1.", isPink: false },
+  ])("prints the place label of $effectText as official cards do", ({ effectText, isPink }) => {
+    expect(getFills(layout({ effectText }).commands).includes("#c02a86")).toBe(isPink);
+  });
+});
+
 describe("card face mark", () => {
+  it("prints the longest artist name at a readable size", () => {
+    const creatorName = "x".repeat(customCardLimits.creatorNameMaxLength);
+    const credit = layout({ creatorName }).texts.find(({ text }) => text === creatorName);
+    expect(credit!.font.size).toBeGreaterThan(20);
+  });
+
   it.each(Object.values(CustomCardArtMode))("stays between 21% and 52% of the width in $value mode", ({ value }) => {
     const { texts } = layout({}, value);
     const letters = texts.filter((command) => command.isSideways);

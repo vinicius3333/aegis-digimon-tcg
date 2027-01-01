@@ -1942,6 +1942,7 @@ const interfaceMessages = {
   "overlay.dispositionSecurity": "La placer dans la sécurité",
   "overlay.dispositionPlaceUnder": "La placer sous un Digimon",
   "overlay.dispositionUnderTamer": "La placer sous un Tamer",
+  "overlay.dispositionLink": "La lier à ce Digimon",
   "overlay.orderCardsHint": "Placez les cartes dans l'ordre du deck. La carte numéro 1 sera la plus proche du dessus.",
   "overlay.orderStackTopHint":
     "Disposez les cartes de digivolution. Le numéro 1 sera placé directement sous la carte du dessus.",

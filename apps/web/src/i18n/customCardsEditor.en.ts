@@ -83,6 +83,8 @@ export const customCardsEditorEn = {
   "customCards.editor.details.name": "Card name",
   "customCards.editor.details.number": "Card number",
   "customCards.editor.details.numberHint": "The card prints {card}. A published card keeps its number.",
+  "customCards.editor.details.numberReused":
+    "This number belonged to a deleted card. Decks that still list it will use this card.",
   "customCards.editor.details.rarity": "Rarity",
   "customCards.editor.details.noRarity": "No rarity",
   "customCards.editor.details.stats": "Costs and stats",
@@ -112,6 +114,10 @@ export const customCardsEditorEn = {
   "customCards.editor.evo.cost": "Memory cost",
   "customCards.editor.evo.remove": "Remove digivolution cost {number}",
   "customCards.editor.evo.add": "Add a digivolution cost",
+  "customCards.editor.evo.allColors": "All colors",
+  "customCards.editor.evo.grade": "From Appmon grade",
+  "customCards.editor.evo.addGrade": "Add an Appmon grade cost (any color)",
+  "customCards.editor.evo.removeGrade": "Remove the Appmon grade cost",
   "customCards.editor.details.optionSide": "Option side",
   "customCards.editor.details.isDual": "Dual Card: add an Option side",
   "customCards.editor.details.isDualHint":
@@ -143,6 +149,8 @@ export const customCardsEditorEn = {
   "customCards.editor.text.moreNamed": "Show more to insert into: {label}",
   "customCards.editor.text.fewerNamed": "Show fewer to insert into: {label}",
   "customCards.editor.text.howTo": "Type [ for triggers, < for keywords, or start typing an action.",
+  "customCards.editor.text.places": "Choose where each effect prints",
+  "customCards.editor.text.placeOf": "Where to print: {text}",
   "customCards.editor.art.title": "Card art",
   "customCards.editor.art.framed": "Artwork",
   "customCards.editor.art.framedBody": "Add a picture. Aegis draws the frame and the text around it.",
@@ -430,7 +438,24 @@ export const customCardsEditorEn = {
   "customCards.editor.json.advanced": "JSON (advanced)",
   "customCards.editor.json.open": "Open the JSON",
   "customCards.editor.json.title": "Script as JSON",
-  "customCards.editor.json.note": "For authors who know the script format. You do not need this view to make a card.",
+  "customCards.editor.json.note": "Use the JSON when Aegis does not understand a sentence. Most cards do not need it.",
+  "customCards.editor.json.hint":
+    "You can also write this effect as JSON. A short guide and an example help you start.",
+  "customCards.editor.json.write": "Write it as JSON",
+  "customCards.editor.json.guide.title": "How to use the JSON",
+  "customCards.editor.json.guide.effects": "“effects” is a list. Write one effect for each sentence on your card.",
+  "customCards.editor.json.guide.description":
+    "“description” is the sentence, word for word. It links the effect to the sentence.",
+  "customCards.editor.json.guide.trigger":
+    "“trigger” says when the effect happens. “actions” lists what happens, in order.",
+  "customCards.editor.json.guide.requirement":
+    "This line sets a rule for the card, not an effect. Write it in the list “{key}”, next to “effects”.",
+  "customCards.editor.json.guide.start":
+    "Start from the example below and change its values. For a complete script, open “{options}” and choose “{copy}”.",
+  "customCards.editor.json.guide.check":
+    "Aegis shows each problem and its line. When no problem is left, check the plain words and confirm the effects.",
+  "customCards.editor.json.guide.example": "Example action",
+  "customCards.editor.json.guide.add": "Add this example to the script",
   "customCards.editor.json.label": "Script JSON",
   "customCards.editor.json.size": "Script size in KB",
   "customCards.editor.json.line": "Go to line {line}",

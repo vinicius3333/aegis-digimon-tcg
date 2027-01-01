@@ -2,6 +2,9 @@ import type { CompiledCard, CompiledEffects } from "./ir/card.js";
 import type { AppFusionRequirement, AssemblyRequirement, DnaDigivolveRequirement } from "./ir/requirements/fusion.js";
 import type { BaseGrantedDigivolve, DigivolutionRequirement } from "./ir/requirements/digivolve.js";
 import type { DigiXrosRequirement } from "./ir/requirements/xrosLink.js";
+import { customCardDefinitions } from "#shared/customCards/customCardDefinitions";
+import { readTamerOntoDigivolveSpec } from "./readTamerOntoDigivolveSpec.js";
+import type { TamerOntoDigivolveSpec } from "./readTamerOntoDigivolveSpec.js";
 import effectsJson from "./effects.json" with { type: "json" };
 import generatedDigivolveOverridesJson from "./generated-digivolve-overrides.json" with { type: "json" };
 
@@ -1597,17 +1600,12 @@ const GENERATED_DIGIVOLUTION_OVERRIDES = generatedDigivolveOverridesJson as unkn
  * cost-label projections.
  */
 export function digivolutionRequirementsFor(cardId: string): DigivolutionRequirement[] | undefined {
-  return (
+  const requirements =
     ALTERNATE_DIGIVOLUTION_OVERRIDES[cardId] ??
     GENERATED_DIGIVOLUTION_OVERRIDES[cardId] ??
-    compiledEffects[cardId]?.digivolutionRequirement
-  );
-}
-
-export interface TamerOntoDigivolveSpec {
-  asLevel: number;
-  baseColors?: DigivolutionRequirement["baseColors"];
-  costOverride?: number;
+    compiledEffects[cardId]?.digivolutionRequirement;
+  const gradeDigivolution = customCardDefinitions.get(cardId)?.gradeDigivolution;
+  return gradeDigivolution ? [...(requirements ?? []), gradeDigivolution] : requirements;
 }
 
 /**
@@ -1623,45 +1621,7 @@ export interface TamerOntoDigivolveSpec {
  * SPECIFIC named requirement the card also prints, e.g. `[Takuya Kanbara]: Cost 2`).
  */
 export function tamerOntoDigivolveSpec(cardId: string): TamerOntoDigivolveSpec | undefined {
-  const compiled = compiledEffects[cardId];
-  if (!compiled) return undefined;
-  for (const effect of compiled.effects ?? []) {
-    if (effect.trigger !== "Static") continue;
-    for (const action of effect.actions ?? []) {
-      const act = action as {
-        kind?: unknown;
-        asLevel?: unknown;
-        costOverride?: unknown;
-        target?: { filter?: unknown };
-        onto?: unknown;
-      };
-      if ((act.kind !== "TamerOntoDigivolve" && act.kind !== "Digivolve") || typeof act.asLevel !== "number") {
-        continue;
-      }
-      const targetFilter = act.target?.filter as
-        | { kind?: unknown; colors?: DigivolutionRequirement["baseColors"] }
-        | undefined;
-      const onto = act.onto as
-        | {
-            filter?: { kind?: unknown; colors?: DigivolutionRequirement["baseColors"] };
-            kind?: unknown;
-            colors?: DigivolutionRequirement["baseColors"];
-          }
-        | undefined;
-      const ontoFilter = onto?.filter ?? onto;
-      const tamerFilter =
-        Array.isArray(targetFilter?.kind) && targetFilter.kind.includes("Tamer") ? targetFilter : ontoFilter;
-      if (!Array.isArray(tamerFilter?.kind) || !tamerFilter.kind.includes("Tamer")) continue;
-      return {
-        asLevel: act.asLevel,
-        ...(Array.isArray(tamerFilter.colors) && tamerFilter.colors.length > 0
-          ? { baseColors: [...tamerFilter.colors] }
-          : {}),
-        ...(typeof act.costOverride === "number" ? { costOverride: act.costOverride } : {}),
-      };
-    }
-  }
-  return undefined;
+  return readTamerOntoDigivolveSpec(compiledEffects[cardId]?.effects ?? []);
 }
 
 /** The "as if level N" part of {@link tamerOntoDigivolveSpec}. */

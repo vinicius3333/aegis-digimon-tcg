@@ -13,7 +13,7 @@ type SetAction =
   | { kind: "PlayCustomToken"; customTokens: string[]; count: number; payCost: boolean }
   | { kind: "GainCustomKeyword"; target: Target; customKeyword: string; duration: "forTheTurn" };
 type ActionChoice = { value: string; label: string; note: string; action: Action };
-type CommonAction = { kind: string; labelKey: TranslationKey; action?: Action };
+type CommonAction = { kind: string; labelKey?: TranslationKey; action?: Action };
 
 const OPPONENT_DIGIMON: Target = { filter: { controller: "opponent", kind: ["Digimon"] }, count: 1 };
 const OWN_DIGIMON: Target = { filter: { controller: "mine", kind: ["Digimon"] }, count: 1 };
@@ -97,6 +97,17 @@ const COMMON_ACTIONS: readonly CommonAction[] = [
   { kind: "Attack", labelKey: "customCards.editor.actionName.attack" },
   { kind: "SubTrigger", labelKey: "customCards.editor.actionName.subTrigger" },
   { kind: "Replacement", labelKey: "customCards.editor.actionName.replacement" },
+  {
+    kind: "ReducePlayCost",
+    action: {
+      kind: "ReducePlayCost",
+      payment: {
+        kind: "automatic",
+        condition: { kind: "youHave", filter: { controller: "mine", kind: ["Tamer"] } },
+      },
+      amount: { kind: "fixed", value: 2 },
+    },
+  },
 ];
 
 function toScriptAction(action: SetAction): Action {
@@ -137,7 +148,9 @@ export function listActionChoices({ messages, t, rules = {} }: Params): ActionCh
     return [
       {
         value: kind,
-        label: known ? t(known.labelKey) : capitalizeFirst(messages[`customCards.readback.actionName.${kind}`] ?? kind),
+        label: known?.labelKey
+          ? t(known.labelKey)
+          : capitalizeFirst(messages[`customCards.readback.actionName.${kind}`] ?? kind),
         note: getReadbackText({ segments: effects[0]?.actions[0]?.segments ?? [], messages }),
         action,
       },

@@ -88,6 +88,8 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.number": "Nomor kartu",
   "customCards.editor.details.numberHint":
     "Kartu menampilkan {card}. Kartu yang sudah diterbitkan tetap memakai nomornya.",
+  "customCards.editor.details.numberReused":
+    "Nomor ini milik kartu yang sudah dihapus. Deck yang masih memuatnya akan memakai kartu ini.",
   "customCards.editor.details.rarity": "Kelangkaan",
   "customCards.editor.details.noRarity": "Tanpa kelangkaan",
   "customCards.editor.details.stats": "Cost dan stat",
@@ -117,6 +119,10 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.evo.cost": "Biaya Memory",
   "customCards.editor.evo.remove": "Hapus Digivolution cost {number}",
   "customCards.editor.evo.add": "Tambah Digivolution cost",
+  "customCards.editor.evo.allColors": "Semua warna",
+  "customCards.editor.evo.grade": "Dari grade Appmon",
+  "customCards.editor.evo.addGrade": "Tambah cost grade Appmon (warna apa pun)",
+  "customCards.editor.evo.removeGrade": "Hapus cost grade Appmon",
   "customCards.editor.details.optionSide": "Sisi Option",
   "customCards.editor.details.isDual": "Kartu Dual: tambahkan sisi Option",
   "customCards.editor.details.isDualHint":
@@ -148,6 +154,8 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.text.fewerNamed": "Tampilkan lebih sedikit untuk disisipkan ke: {label}",
   "customCards.editor.text.howTo":
     "Ketik [ untuk pemicu, < untuk kata kunci, atau mulai ketik aksi dalam bahasa Inggris.",
+  "customCards.editor.text.places": "Pilih letak cetak setiap efek",
+  "customCards.editor.text.placeOf": "Letak cetak: {text}",
   "customCards.editor.art.title": "Ilustrasi kartu",
   "customCards.editor.art.framed": "Ilustrasi",
   "customCards.editor.art.framedBody": "Tambahkan gambar. Aegis menggambar bingkai dan teks di sekitarnya.",
@@ -440,7 +448,25 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.json.open": "Buka JSON",
   "customCards.editor.json.title": "Skrip sebagai JSON",
   "customCards.editor.json.note":
-    "Untuk pembuat yang memahami format skrip. Anda tidak memerlukan tampilan ini untuk membuat kartu.",
+    "Gunakan JSON saat Aegis tidak memahami sebuah kalimat. Sebagian besar kartu tidak memerlukannya.",
+  "customCards.editor.json.hint":
+    "Anda juga bisa menulis efek ini sebagai JSON. Panduan singkat dan contoh membantu Anda memulai.",
+  "customCards.editor.json.write": "Tulis sebagai JSON",
+  "customCards.editor.json.guide.title": "Cara menggunakan JSON",
+  "customCards.editor.json.guide.effects":
+    "“effects” adalah daftar. Tulis satu efek untuk setiap kalimat di kartu Anda.",
+  "customCards.editor.json.guide.description":
+    "“description” adalah kalimat itu, kata demi kata. Isinya menghubungkan efek dengan kalimat.",
+  "customCards.editor.json.guide.trigger":
+    "“trigger” menentukan kapan efek terjadi. “actions” mencantumkan apa yang terjadi, secara berurutan.",
+  "customCards.editor.json.guide.requirement":
+    "Baris ini menetapkan aturan kartu, bukan efek. Tulis di daftar “{key}”, di samping “effects”.",
+  "customCards.editor.json.guide.start":
+    "Mulai dari contoh di bawah, lalu ubah nilainya. Untuk skrip lengkap, buka “{options}” dan pilih “{copy}”.",
+  "customCards.editor.json.guide.check":
+    "Aegis menampilkan setiap masalah beserta barisnya. Jika tidak ada masalah lagi, periksa bahasa biasa dan konfirmasi efeknya.",
+  "customCards.editor.json.guide.example": "Contoh aksi",
+  "customCards.editor.json.guide.add": "Tambahkan contoh ini ke skrip",
   "customCards.editor.json.label": "JSON skrip",
   "customCards.editor.json.size": "Ukuran skrip dalam KB",
   "customCards.editor.json.line": "Ke baris {line}",

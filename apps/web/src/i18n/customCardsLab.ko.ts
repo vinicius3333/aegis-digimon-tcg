@@ -140,6 +140,7 @@ export const customCardsLabKo: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.scriptProblem": "스크립트에 문제 있음",
   "cardLab.workspace.changed": "v{version} 이후 변경됨",
   "cardLab.workspace.deleteNamed": "{name} 삭제",
+  "cardLab.workspace.duplicateNamed": "{name} 복제",
   "cardLab.workspace.deleteCardTitle": "{name}을(를) 삭제할까요?",
   "cardLab.workspace.deleteCardBody":
     "초안에서 {number} 카드가 제거됩니다. 게시된 버전에는 카드가 유지됩니다. 이 카드가 들어간 예시 덱에는 다른 카드를 넣어야 합니다.",

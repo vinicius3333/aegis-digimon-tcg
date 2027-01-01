@@ -375,6 +375,11 @@ export function scaleFactor(ctx: EffectContext, scaling: Scaling): number {
       raw = candidates.reduce((max, p) => Math.max(max, p.stack.length), 0);
       break;
     }
+    case "digivolutionCardsOfAllFiltered": {
+      const holders = candidatePermanents(ctx, { filter, count: "all" });
+      raw = holders.reduce((total, holder) => total + holder.stack.length, 0);
+      break;
+    }
     case "targetFaceDownDigivolutionCards":
       // ModifyDP resolves this per target after selection; returning 1 keeps the generic
       // dispatch path alive until each target's own stack is available.

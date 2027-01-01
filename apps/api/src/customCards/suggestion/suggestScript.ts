@@ -17,12 +17,17 @@ import { addKeywordTimingLabels } from "#api/customCards/suggestion/addKeywordTi
 import type { CardTextClause } from "#api/customCards/suggestion/CardTextClause";
 import type { ClauseScript } from "#api/customCards/suggestion/ClauseScript";
 import { combineScriptPieces } from "#api/customCards/suggestion/combineScriptPieces";
+import { findAdaptedScript } from "#api/customCards/suggestion/findAdaptedScript";
 import { findAssembledScript } from "#api/customCards/suggestion/findAssembledScript";
 import { findClauseScript } from "#api/customCards/suggestion/findClauseScript";
 import { findCombinedScript } from "#api/customCards/suggestion/findCombinedScript";
 import { findPrintedRule } from "#api/customCards/suggestion/findPrintedRule";
 import { findSetReference } from "#api/customCards/suggestion/findSetReference";
 import { findSimilarClauses } from "#api/customCards/suggestion/findSimilarClauses";
+import { hasUnclearReactivation } from "#api/customCards/suggestion/hasUnclearReactivation";
+import { nameSetTokens } from "#api/customCards/suggestion/nameSetTokens";
+import { readsWholeClause } from "#api/customCards/suggestion/readsWholeClause";
+import { restateCasualWording } from "#api/customCards/suggestion/printed/restateCasualWording";
 import { readRequirementLine } from "#api/customCards/suggestion/readRequirementLine";
 import type { ScriptPiece } from "#api/customCards/suggestion/ScriptPiece";
 import { splitCardText } from "#api/customCards/suggestion/splitCardText";
@@ -58,7 +63,13 @@ export async function suggestScript({ index, request, rules }: Params): Promise<
         : suggested,
     );
   }
-  const pieces = scripted.flatMap(({ piece }) => piece ?? []);
+  const readPieces = scripted.flatMap(({ piece }) => piece ?? []);
+  const pieces = scripted.flatMap(({ clause, piece }) =>
+    !piece ||
+    (clause.match === CustomClauseMatch.COMBINED.value && hasUnclearReactivation({ piece, pieces: readPieces }))
+      ? []
+      : piece,
+  );
   const keptPieces = new Set(pieces.slice(0, countPiecesThatFit(pieces)));
   const clauses = scripted.map(({ clause, piece }) =>
     piece === undefined || keptPieces.has(piece) ? clause : withoutScript(clause),
@@ -81,8 +92,24 @@ function isMisplacedMain({ section, piece }: { section: CustomTextSection; piece
 }
 
 function suggestClause({ index, rules, section, text, labels }: ClauseParams): ScriptedClause {
-  const findClause = (sentence: string) =>
-    findClauseScript({ index, section, text: sentence }) ?? findValidCombination({ index, section, text: sentence });
+  const findClause = (sentence: string) => {
+    const withTokens = (found: ClauseScript) => ({
+      ...found,
+      piece: nameSetTokens({ piece: found.piece, tokenNames: rules?.tokenNames }),
+    });
+    const isUsable = (found: ClauseScript) =>
+      canCombine([withTokens(found).piece]) &&
+      [sentence, restateCasualWording(sentence)].some((text) =>
+        readsWholeClause({ found, text, reminders: index.reminders }),
+      );
+    for (const find of [findClauseScript, findValidCombination, findAdaptedScript]) {
+      const found = find({ index, section, text: sentence, isUsable });
+      if (found !== undefined && isUsable(found)) {
+        return withTokens(found);
+      }
+    }
+    return undefined;
+  };
   const found =
     (rules && findSetReference({ text, section, rules, findClause })) ??
     findValidPrintedRule({ index, section, text, labels }) ??
@@ -121,7 +148,7 @@ function suggestClause({ index, rules, section, text, labels }: ClauseParams): S
 }
 
 function getMissingCostRange(text: string): ScriptNumberRange | undefined {
-  if (!/^\(?\s*\[(?:(?:dna )?digivol(?:ve|ution)|app fusion)\]/i.test(text) || /:\s*cost\b/i.test(text)) {
+  if (!/^\(?\s*\[(?:(?:dna )?digivol(?:ve|ution)|app fusion)\]/i.test(text) || /[.:]\s*cost\b/i.test(text)) {
     return undefined;
   }
   const requirement = readRequirementLine(addPrintedDigivolutionCost({ text, cost: 0 }));

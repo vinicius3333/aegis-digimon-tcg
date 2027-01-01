@@ -22,6 +22,10 @@ const cards = {
   courtRule: { name: "Court Rule", effectText: "[Rule] Trait: Has the [Tidal Court] type." },
   blackThree: { name: "Black Three", colors: [Black] },
   digivolves: { name: "Tidelord", level: 5, effectText: "[Digivolve] [Tideling]: Cost 2" },
+  tideEngine: { name: "Tide Engine", level: 4, effectText: "＜Decode (Blue Lv.4)＞" },
+  tideEngineToken: { name: "Tide Engine", level: 4, playCost: undefined, effectText: "＜Decode (Blue Lv.4)＞" },
+  overhauls: { name: "Tide Engine Overhaul", level: 5, effectText: "[Digivolve] [Tide Engine] w/play cost. Cost: 2" },
+  succeeds: { name: "Tide Successor", level: 5, effectText: "<Succession «[Tide Engine] w/play cost»>" },
   bursts: {
     name: "Tidelord Burst",
     level: 7,
@@ -111,6 +115,17 @@ describe("custom cards that digivolve by a printed requirement line", () => {
 
   it("refuse a card with a longer name", () => {
     expect(setupDigivolution({ base: "tidelingX", result: "digivolves" }).digivolve()).toBe(false);
+  });
+
+  it.each([
+    ["tideEngine", true],
+    ["tideEngineToken", false],
+  ] as const)("digivolve only from the named card that has a play cost: %s", async (base, isAllowed) => {
+    const { setup, digivolve } = setupDigivolution({ base, result: "overhauls" });
+    await setup.ready();
+    expect(digivolve()).toBe(isAllowed);
+    await settle(() => setup.perm("base").topCard.cardId === getId(isAllowed ? "overhauls" : base));
+    expect(setup.state.memory).toBe(isAllowed ? 3 : 5);
   });
 
   it("burst digivolve by returning the named Tamer to the hand", async () => {
@@ -256,14 +271,21 @@ describe("custom cards with a printed keyword that needs a specifier", () => {
     await setup.ready();
     setup.state.turnSeat = 1;
     expect(await advance(setup.engine).verb.deletePermanent([setup.perm("holder").permanentId], "byEffect")).toBe(1);
-    const { battleArea } = setup.state.players[0]!;
-    await settle(() => battleArea.length > 0);
+    const { battleArea, trash } = setup.state.players[0]!;
+    await settle(() => battleArea.length > 0 || trash.length > under.length);
     assertNoLoudGap(setup);
     return battleArea.map(({ topCard }) => topCard.cardId).sort();
   }
 
   it("Decode plays only the specified digivolution card", async () => {
     expect(await deleteByOpponent({ holder: "decodes", under: ["redFour", "blueFour"] })).toEqual([getId("blueFour")]);
+  });
+
+  it.each([
+    ["tideEngine", ["blueFour"]],
+    ["tideEngineToken", []],
+  ] as const)("Succession takes the effects of the named card only with a play cost: %s", async (source, played) => {
+    expect(await deleteByOpponent({ holder: "succeeds", under: ["blueFour", source] })).toEqual(played.map(getId));
   });
 
   it("Partition plays one of each specified digivolution card", async () => {

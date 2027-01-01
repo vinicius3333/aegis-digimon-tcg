@@ -1,8 +1,11 @@
+import { getRankedSeasonTiers } from "#shared/ranked/getRankedSeasonTiers";
 import { RankedTier } from "#shared/ranked/RankedTier";
 
-export function getRankedTier(rating: number): RankedTier {
+type Params = { rating: number; seasonId: number };
+
+export function getRankedTier({ rating, seasonId }: Params): RankedTier {
   return (
-    Object.values(RankedTier)
+    getRankedSeasonTiers({ seasonId })
       .reverse()
       .find((tier) => rating >= tier.minimum)?.value ?? RankedTier.BRONZE.value
   );

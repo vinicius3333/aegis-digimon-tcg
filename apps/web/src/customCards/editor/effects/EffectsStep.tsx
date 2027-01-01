@@ -1,8 +1,11 @@
 import { Suspense, useState } from "react";
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
+import type { PrintedOnlyClause } from "@aegis/shared/customCards/PrintedOnlyClause";
 import type { CustomCardFactsProblem } from "@aegis/shared/customCards/CustomCardFactsProblem";
 import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
+import { scriptRequirementKeys } from "@aegis/shared/customCards/ScriptRequirementKey";
 import { formatCustomScript } from "@aegis/shared/customCards/script/formatCustomScript";
+import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
 import type { CompiledCard } from "@aegis/shared/effects/ir/card";
 import { CustomCardZoomDialog } from "@/customCards/components/CustomCardZoomDialog";
 import { CardTextFields } from "@/customCards/editor/details/CardTextFields";
@@ -10,7 +13,6 @@ import { adoptSuggestion } from "@/customCards/editor/draft/adoptSuggestion";
 import { changeScriptText } from "@/customCards/editor/draft/changeScriptText";
 import { getFactsBeforeCopy } from "@/customCards/editor/draft/getFactsBeforeCopy";
 import { isDualDraft } from "@/customCards/editor/draft/isDualDraft";
-import { keepOptionColors } from "@/customCards/editor/draft/keepOptionColors";
 import { listTextSections } from "@/customCards/editor/draft/listTextSections";
 import type { CopiedFacts, ScriptDraft } from "@/customCards/editor/draft/ScriptDraft";
 import { ScriptOrigin } from "@/customCards/editor/draft/ScriptOrigin";
@@ -19,6 +21,7 @@ import { trackTextEdit } from "@/customCards/editor/draft/trackTextEdit";
 import { undoScriptChange } from "@/customCards/editor/draft/undoScriptChange";
 import { SentenceDialog, type SentenceTarget } from "@/customCards/editor/effects/SentenceDialog";
 import { addOfficialEffect } from "@/customCards/editor/effects/addOfficialEffect";
+import { canWriteAsJson } from "@/customCards/editor/effects/canWriteAsJson";
 import { ConfirmScriptButton, type ScriptConfirmation } from "@/customCards/editor/effects/ConfirmScriptButton";
 import { getSentenceRows, type SentenceRow } from "@/customCards/editor/effects/getSentenceRows";
 import { getShownScript } from "@/customCards/editor/effects/getShownScript";
@@ -29,6 +32,7 @@ import { needsNoEffect } from "@/customCards/editor/effects/needsNoEffect";
 import { replaceClauseText } from "@/customCards/editor/effects/replaceClauseText";
 import { ScriptBanner } from "@/customCards/editor/effects/ScriptBanner";
 import { ScriptJsonEditor } from "@/customCards/editor/effects/ScriptJsonEditor";
+import { ScriptJsonGuide } from "@/customCards/editor/effects/ScriptJsonGuide";
 import { SentenceChangeNotice } from "@/customCards/editor/effects/SentenceChangeNotice";
 import { SentenceEffects } from "@/customCards/editor/effects/SentenceEffects";
 import { SentenceItem } from "@/customCards/editor/effects/SentenceItem";
@@ -89,6 +93,8 @@ type EditEffectParams = Pick<ChangeSentenceParams, "textKey" | "rows" | "index">
   edited: CompiledCard;
   removedIndex?: number;
 };
+type JsonRequest = { id: number; sentence?: PrintedOnlyClause };
+
 type SyncNotice = {
   textKey: CustomTextKey;
   index: number;
@@ -127,6 +133,7 @@ export function EffectsStep({
   const [sentenceTarget, setSentenceTarget] = useState<SentenceTarget>();
   const [isEditingText, setIsEditingText] = useState(false);
   const [view, setView] = useState<"words" | "json">("words");
+  const [jsonRequest, setJsonRequest] = useState<JsonRequest>();
   const [syncNotice, setSyncNotice] = useState<SyncNotice>();
   const currentNotice =
     syncNotice?.scriptText === script.text && syncNotice.printedText === facts[syncNotice.textKey]
@@ -170,6 +177,13 @@ export function EffectsStep({
     });
   }
 
+  const jsonRow = allRows.find(({ location }) => JSON.stringify(location) === JSON.stringify(jsonRequest?.sentence));
+
+  function openJson(sentence: PrintedOnlyClause | undefined) {
+    setView("json");
+    setJsonRequest({ id: (jsonRequest?.id ?? 0) + 1, sentence });
+  }
+
   function changeByAuthor(text: string) {
     onScriptChange(changeScriptText({ script, text, origin: ScriptOrigin.AUTHOR.value }));
   }
@@ -181,10 +195,6 @@ export function EffectsStep({
       changeByAuthor(text);
       return;
     }
-    const after = {
-      ...texts,
-      optionColors: texts.optionColors && keepOptionColors({ colors: facts.colors, optionColors: texts.optionColors }),
-    };
     const { effectText, inheritedEffectText, securityEffectText, linkDp, linkRequirementText, linkEffectText } = facts;
     const { optionName, optionEffectText, optionColors } = facts;
     const before = {
@@ -199,9 +209,9 @@ export function EffectsStep({
       optionColors,
     };
     onScriptChange(
-      changeScriptText({ script, text, origin: ScriptOrigin.AUTHOR.value, copiedFacts: { before, after } }),
+      changeScriptText({ script, text, origin: ScriptOrigin.AUTHOR.value, copiedFacts: { before, after: texts } }),
     );
-    onFactsChange(after);
+    onFactsChange(texts);
   }
 
   function undoEdit() {
@@ -410,6 +420,20 @@ export function EffectsStep({
     return started !== undefined;
   }
 
+  function addExample({ effects = [], ...requirements }: Partial<CompiledCard>): boolean {
+    const extended = { ...shownScript, effects: [...shownScript.effects, ...effects] };
+    for (const key of scriptRequirementKeys) {
+      if (requirements[key]) {
+        Object.assign(extended, { [key]: [...(shownScript[key] ?? []), ...requirements[key]] });
+      }
+    }
+    const added = validateCustomScript(extended, script.rules);
+    if (added.isValid) {
+      changeByAuthor(formatCustomScript(added.script));
+    }
+    return added.isValid;
+  }
+
   const onEdited =
     isInvalid || script.isKeptManual || script.beforeTextEdit
       ? undefined
@@ -489,7 +513,7 @@ export function EffectsStep({
     {
       key: "json",
       label: t("customCards.editor.json.advanced"),
-      onSelect: () => setView("json"),
+      onSelect: () => openJson(allRows.find(canWriteAsJson)?.location),
       hidden: view === "json",
     },
     {
@@ -612,6 +636,7 @@ export function EffectsStep({
                       isKeptManual={script.isKeptManual}
                       onOpenCard={setOpenCardId}
                       onEditSentence={() => setSentenceTarget({ section, edit: getSentencePosition({ rows, index }) })}
+                      onWriteJson={() => openJson(row.location)}
                       onRemoveSentence={
                         onEdited && (() => changeSentence({ section, textKey, text, rows, index, wording: "" }))
                       }
@@ -693,6 +718,15 @@ export function EffectsStep({
             text={script.text}
             problems={scriptProblems}
             hasLastValidScript={script.lastValidScript !== undefined}
+            guide={
+              <ScriptJsonGuide
+                key={jsonRequest?.id}
+                sentence={jsonRow?.location}
+                rules={script.rules}
+                messages={messages}
+                onAdd={onEdited && jsonRow && canWriteAsJson(jsonRow) ? addExample : undefined}
+              />
+            }
             onChange={({ text, isTyping }) =>
               onScriptChange(changeScriptText({ script, text, origin: ScriptOrigin.AUTHOR.value, isTyping }))
             }

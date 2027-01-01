@@ -86,6 +86,8 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.name": "카드 이름",
   "customCards.editor.details.number": "카드 번호",
   "customCards.editor.details.numberHint": "카드에 {card}로 표시됩니다. 공개된 카드의 번호는 바꿀 수 없습니다.",
+  "customCards.editor.details.numberReused":
+    "이 번호는 삭제된 카드의 번호였습니다. 이 번호가 남아 있는 덱은 이 카드를 사용합니다.",
   "customCards.editor.details.rarity": "레어리티",
   "customCards.editor.details.noRarity": "레어리티 없음",
   "customCards.editor.details.stats": "코스트 및 능력치",
@@ -115,6 +117,10 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.evo.cost": "메모리 코스트",
   "customCards.editor.evo.remove": "진화 코스트 {number} 제거",
   "customCards.editor.evo.add": "진화 코스트 추가",
+  "customCards.editor.evo.allColors": "모든 색상",
+  "customCards.editor.evo.grade": "진화 전 어플몬 그레이드",
+  "customCards.editor.evo.addGrade": "어플몬 그레이드 진화 코스트 추가 (모든 색상)",
+  "customCards.editor.evo.removeGrade": "어플몬 그레이드 진화 코스트 제거",
   "customCards.editor.details.optionSide": "옵션 면",
   "customCards.editor.details.isDual": "듀얼 카드: 옵션 면 추가",
   "customCards.editor.details.isDualHint":
@@ -146,6 +152,8 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.text.fewerNamed": "{label}에 삽입할 항목 줄여서 보기",
   "customCards.editor.text.howTo":
     "‘[’를 입력하면 발동 시점이, 여는 꺾쇠괄호를 입력하면 키워드가 표시됩니다. 동작은 영어로 입력하세요.",
+  "customCards.editor.text.places": "각 효과의 인쇄 위치 선택",
+  "customCards.editor.text.placeOf": "인쇄 위치: {text}",
   "customCards.editor.art.title": "카드 일러스트",
   "customCards.editor.art.framed": "일러스트",
   "customCards.editor.art.framedBody": "그림을 추가하세요. Aegis가 주변에 프레임과 문구를 그립니다.",
@@ -435,7 +443,23 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.json.open": "JSON 열기",
   "customCards.editor.json.title": "JSON 형식 스크립트",
   "customCards.editor.json.note":
-    "스크립트 형식을 아는 제작자용 화면입니다. 카드를 만들 때 이 화면은 필요하지 않습니다.",
+    "Aegis가 문장을 이해하지 못할 때 JSON을 사용하세요. 대부분의 카드에는 필요하지 않습니다.",
+  "customCards.editor.json.hint": "이 효과를 JSON으로 작성할 수도 있습니다. 짧은 안내와 예시를 보고 시작하세요.",
+  "customCards.editor.json.write": "JSON으로 작성",
+  "customCards.editor.json.guide.title": "JSON 사용 방법",
+  "customCards.editor.json.guide.effects": "“effects”는 목록입니다. 카드의 문장마다 효과를 하나씩 작성하세요.",
+  "customCards.editor.json.guide.description":
+    "“description”에는 문장을 그대로 적습니다. 이 값이 효과를 문장과 연결합니다.",
+  "customCards.editor.json.guide.trigger":
+    "“trigger”는 효과가 발생하는 시점입니다. “actions”에는 일어나는 일을 순서대로 적습니다.",
+  "customCards.editor.json.guide.requirement":
+    "이 줄은 효과가 아니라 카드의 규칙을 정합니다. “effects” 옆의 “{key}” 목록에 작성하세요.",
+  "customCards.editor.json.guide.start":
+    "아래 예시에서 시작해 값을 바꾸세요. 전체 스크립트가 필요하면 “{options}”을 열고 “{copy}”를 선택하세요.",
+  "customCards.editor.json.guide.check":
+    "Aegis가 문제와 해당 줄을 보여 줍니다. 문제가 모두 없어지면 쉬운 설명을 확인하고 효과를 확인하세요.",
+  "customCards.editor.json.guide.example": "예시 동작",
+  "customCards.editor.json.guide.add": "이 예시를 스크립트에 추가",
   "customCards.editor.json.label": "스크립트 JSON",
   "customCards.editor.json.size": "스크립트 크기 (KB)",
   "customCards.editor.json.line": "{line}번째 줄로 이동",

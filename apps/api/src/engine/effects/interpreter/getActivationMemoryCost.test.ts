@@ -189,6 +189,7 @@ describe("activation memory cost projection", () => {
       { to: "useOption", payCost: false },
       { to: "hand", orDispositions: [{ to: "useOption" }] },
       { to: "hand", costDelta: 3, orDispositions: [{ to: "play" }] },
+      { to: "hand", costDelta: 2, orDispositions: [{ to: "link" }] },
     ]) {
       const effect = JSON.parse(
         JSON.stringify({ actions: [{ kind: "RevealAdd", add: [{ filter: {}, count: 1, ...slot }] }] }),

@@ -40,6 +40,7 @@ export function createRestrictionsVerbs(pc: PrimitivesContext) {
       byEffectsOnly?: boolean;
       exceptInBattle?: boolean;
       continuous?: boolean;
+      matchesBlocker?: (permanentId: string) => boolean;
     },
   ): void => {
     if (opts?.continuous !== true && continuousOpt() === undefined) {
@@ -61,6 +62,7 @@ export function createRestrictionsVerbs(pc: PrimitivesContext) {
       byOpponentEffectsOnly: opts?.byOpponentEffectsOnly,
       byEffectsOnly: opts?.byEffectsOnly,
       exceptInBattle: opts?.exceptInBattle,
+      matchesBlocker: opts?.matchesBlocker,
       originSeat: effectSeatStack.at(-1) ?? engine.controllerSeat(),
       sourceKinds: effectSourceKindsStack.at(-1) ?? [],
     });

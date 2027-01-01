@@ -221,7 +221,7 @@ export class CustomSetStore {
         requireUniqueTokenNames([...others.map((row) => row.facts), facts]);
         const previousTime = previous ? Number(previous.updated_at) : null;
         if (
-          (previousCardNumber === cardNumber && retiredCardNumbers.includes(cardNumber)) ||
+          (expectedUpdatedAt === undefined && retiredCardNumbers.includes(previousCardNumber)) ||
           (previousCardNumber !== cardNumber && !previous) ||
           (expectedSetCode !== undefined && expectedSetCode !== setCode) ||
           (expectedUpdatedAt !== undefined && previousTime !== expectedUpdatedAt)
@@ -229,7 +229,7 @@ export class CustomSetStore {
           throw new CustomCardsFailure(CustomCardsError.CARD_CHANGED.value);
         }
         if (previousCardNumber !== cardNumber) {
-          if (retiredCardNumbers.includes(cardNumber) || others.some((row) => row.card_number === cardNumber)) {
+          if (others.some((row) => row.card_number === cardNumber)) {
             throw new CustomCardsFailure(CustomCardsError.CARD_NUMBER_TAKEN.value);
           }
           await moveCustomCard({ database, accountId, setId, from: previousCardNumber, to: cardNumber });
@@ -269,6 +269,12 @@ export class CustomSetStore {
             card.updatedAt,
           ],
         );
+        if (retiredCardNumbers.includes(cardNumber)) {
+          await database.query("UPDATE custom_sets SET retired_card_numbers=$2 WHERE id=$1", [
+            setId,
+            JSON.stringify(retiredCardNumbers.filter((retired) => retired !== cardNumber)),
+          ]);
+        }
         if (getTokenName(previous?.facts) !== getTokenName(facts)) {
           await this.refreshScripts({ database, accountId, setId });
         }

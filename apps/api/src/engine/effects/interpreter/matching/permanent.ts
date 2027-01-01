@@ -6,6 +6,7 @@ import { printedKeywordsOf } from "../../../combat/keywords.js";
 import { hasPlayCost } from "../../../cards/cardData.js";
 import { COLOR_MAP, KIND_MAP } from "../maps.js";
 import { scaleFactor } from "../scaling.js";
+import { getDeletedStackIds } from "#api/engine/effects/interpreter/matching/getDeletedStackIds";
 import { definitionMatches, matchNameOrTrait, textHasKeyword } from "./definition.js";
 import { selfTargetPermanent } from "./selfTarget.js";
 import { CardKind, effectiveExactNames, PRINTED_TIMING_LABELS, traitKey } from "@aegis/shared";
@@ -30,10 +31,8 @@ export function selfStackMatchesTrait(ctx: EffectContext, filter: Filter | undef
   const self = ctx.source.permanent();
   if (self !== undefined)
     return self.stack.some((card) => card.faceUp === true && definitionMatches(filter, ctx.game.definitionOf(card)));
-  const deletedStackIds = ctx.trigger.deletedWasStackInstanceIds;
-  if (deletedStackIds === undefined || deletedStackIds.length === 0) return false;
   const trash = ctx.game.player(ctx.source.ownerSeat).trash;
-  return deletedStackIds.some((instanceId) => {
+  return getDeletedStackIds(ctx).some((instanceId) => {
     const card = trash.find((candidate) => candidate.instanceId === instanceId);
     // Deletion LKI reads the moved stack instance, retaining its event-time visibility state.
     return card?.faceUp === true && definitionMatches(filter, ctx.game.definitionOf(card));
@@ -885,7 +884,8 @@ export function permanentMatchesFilter(
     (filter.colorsAll && filter.colorsAll.length > 0) ||
     (filter.excludeColors && filter.excludeColors.length > 0) ||
     filter.multicolor === true ||
-    filter.colorCount !== undefined
+    filter.colorCount !== undefined ||
+    filter.colorCountMin !== undefined
   ) {
     const effective = typeof ctx.game.effectiveColors === "function" ? ctx.game.effectiveColors(permanent) : def.colors;
     if (filter.colors && filter.colors.length > 0) {
@@ -902,12 +902,14 @@ export function permanentMatchesFilter(
     }
     if (filter.multicolor === true && new Set(effective).size < 2) return false;
     if (filter.colorCount !== undefined && new Set(effective).size !== filter.colorCount) return false;
+    if (filter.colorCountMin !== undefined && new Set(effective).size < filter.colorCountMin) return false;
     const {
       colors: _colors,
       colorsAll: _colorsAll,
       excludeColors: _excludeColors,
       multicolor: _multicolor,
       colorCount: _colorCount,
+      colorCountMin: _colorCountMin,
       ...rest
     } = filter;
     filter = rest;

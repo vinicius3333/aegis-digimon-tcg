@@ -109,6 +109,7 @@ export interface TriggerInfo {
     stackInstanceIds?: string[];
     /** Sources with no card information at deletion, before trash makes them face up (§4-7-9). */
     faceDownSourceInstanceIds?: string[];
+    onDeletionLockedInstanceIds?: string[];
   }>;
   /** Physical cards that became link cards in the current linking operation. */
   linkedInstanceIds?: string[];
@@ -236,6 +237,7 @@ export interface TriggerInfo {
   digivolvingIntoCardId?: string;
   /** Printed level of the permanent's top card immediately before a digivolution. */
   previousDigivolutionLevel?: number;
+  digivolvedFromCardIds?: readonly string[];
   addedToHand?: {
     instanceIds: string[];
     returnedFromFieldInstanceIds?: string[];
@@ -353,6 +355,7 @@ export interface TriggerInfo {
    * being the OPPONENT of its own controller's seat.
    */
   drawingSeat?: Seat;
+  memoryGainingSeat?: Seat;
   /**
    * The seat whose hand an EFFECT just added one or more cards to
    * (whenEffectAddsToOpponentHand). Distinct from `drawingSeat`: this fires for any

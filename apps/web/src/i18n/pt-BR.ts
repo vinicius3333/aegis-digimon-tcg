@@ -1642,6 +1642,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   "overlay.dispositionSecurity": "Colocar na segurança",
   "overlay.dispositionPlaceUnder": "Colocar sob um Digimon",
   "overlay.dispositionUnderTamer": "Colocar sob um Tamer",
+  "overlay.dispositionLink": "Vincular a este Digimon",
   "overlay.orderCardsHint": "Organize as cartas na ordem do deck. A carta 1 fica mais perto do topo.",
   "overlay.orderStackTopHint": "Organize as cartas de digievolução. A carta 1 fica logo abaixo da carta do topo.",
   "overlay.orderStackBottomHint": "Organize as cartas de digievolução. A carta 1 fica no fundo da pilha.",

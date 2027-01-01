@@ -102,6 +102,13 @@ export function createPresentationProgress(
       };
       return {
         ...step,
+        onDiscard() {
+          try {
+            step.onDiscard?.();
+          } finally {
+            release();
+          }
+        },
         async run(context) {
           try {
             await step.run(context);

@@ -63,6 +63,17 @@ describe("splitting a text with several community cards", () => {
     expect(splitCommunityCardTexts(`1. ${line}\n2) ${line}`)?.cardTexts).toEqual([`1. ${line}`, `2) ${line}`]);
   });
 
+  it("splits cards in the format with labeled values, also next to the other format", () => {
+    const labeled =
+      "Lv.4 - Tidewamon\n[Sup. | Tool | Tidefolk] [Blu.]\nPlay Cost: 6\n6000 DP\n\n---\n[Your Turn] <Draw 1>.";
+    const split = splitCommunityCardTexts([DIGIMON, labeled, labeled, OPTION].join("\n\n"));
+    expect(split?.unreadTexts).toEqual([]);
+    expect(split?.cardTexts.map((text) => parseCommunityCardText(text))).toEqual(
+      [DIGIMON, labeled, labeled, OPTION].map((text) => parseCommunityCardText(text)),
+    );
+    expect(split?.cardTexts).toHaveLength(4);
+  });
+
   it("does not start a card at a color that only marks a digivolution cost", () => {
     const text = DIGIMON.replace("0🟡", "🟡 Lv. 2: Cost 0");
     expect(splitCommunityCardTexts(text)?.cardTexts).toEqual([text]);

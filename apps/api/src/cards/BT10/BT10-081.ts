@@ -7,16 +7,13 @@ const compiled: CompiledCard = {
       trigger: "WhenAttacking",
       actions: [
         {
-          kind: "Trash",
-          target: {
-            filter: {
-              controller: "mine",
-              zone: "deck",
-            },
-            count: 3,
-            upTo: true,
-          },
+          kind: "TrashTopDeck",
+          controller: "mine",
+          amount: 3,
+          upTo: true,
+          minimum: 1,
           optional: true,
+          abortOnDecline: true,
         },
       ],
     },

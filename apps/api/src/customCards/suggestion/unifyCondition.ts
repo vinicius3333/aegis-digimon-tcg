@@ -1,3 +1,5 @@
+import { isFields } from "#api/customCards/suggestion/isFields";
+
 type Fields = Readonly<Record<string, unknown>>;
 
 const seatByCondition: Readonly<Record<string, string>> = {
@@ -72,8 +74,4 @@ function unifyExactCount([first, second, ...others]: readonly unknown[]): Fields
 
 function isTamerOnly(filter: unknown): boolean {
   return JSON.stringify(filter) === '{"kind":["Tamer"]}';
-}
-
-function isFields(value: unknown): value is Fields {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

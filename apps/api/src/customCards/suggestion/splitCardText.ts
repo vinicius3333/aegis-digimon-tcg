@@ -2,6 +2,7 @@ import { hasPrintedCopyLimit } from "@aegis/shared/customCards/hasPrintedCopyLim
 import { splitPrintedClauses } from "@aegis/shared/effects/printedClauses";
 import type { CardTextClause } from "#api/customCards/suggestion/CardTextClause";
 import { CardTextClauseKind } from "#api/customCards/suggestion/CardTextClauseKind";
+import { separateJoinedLines } from "#api/customCards/suggestion/separateJoinedLines";
 
 type Span = { start: number; end: number };
 type FoundClause = CardTextClause & { start: number };
@@ -11,18 +12,21 @@ const requirementLine =
 const requirementStart =
   /\[(?:Digivolve|DNA Digivol\w+|App Fusion|DigiXros[^\]]*|Assembly[^\]]*|Link|Burst Digivolve)\]|(?<!Burst |DNA |\w)Digivolve: |(?<![[＜<\w])DigiXros -\d+: /gi;
 const requirementEnd =
-  /(?:: ?[Cc]ost \d+(?: by returning 1 \[[^\]]*\] to (?:the |your )?hand)?|(?:stacked on top of each other|on top and digivolve|Digimon['’]s top card|reduces the play cost)\.?\)?)\.?(?=\s*(?:$|[A-Z[(<＜]))/g;
+  /(?:[.:] ?[Cc]ost:? ?\d+(?: by returning 1 \[[^\]]*\] to (?:the |your )?hand)?|(?:stacked on top of each other|on top and digivolve|Digimon['’]s top card|reduces the play cost)\.?\)?)\.?(?=\s*(?:$|[A-Z[(<＜]))/g;
 const digivolution = /^(?:\[Digivolve\]|Digivolve: )/i;
 const keywordAfterRequirement = /(?<!w\/\s?|with |or |^\s*)[＜<]/;
 const ruleLine = /^\s*\(Rule\)/;
 const leadingKeyword = /^\s*([＜<][^＞>]*[＞>])\s*(?:\([^()]*(?:\([^()]*\)[^()]*)*\))?\s*\.?/;
 const keywordWithBody = /delay|digi-?burst|use req/i;
 const trailingKeywords =
-  /(?<=\.)\s*(?:[＜<](?!\[|Draw|Recovery|De-Digivolve)[^＞>]*[＞>]\s*(?:\([^()]*(?:\([^()]*\)[^()]*)*\))?\s*\.?\s*)+$/i;
+  /(?<=\.)\s*(?:[＜<](?!\[|Draw|Recovery|De-Digivolve)[^＞>]*[＞>]\s*(?:\([^()]*(?:\([^()]*\)[^()]*)*\)\s*)?(?:\.\s*)?)+$/i;
+const keywordsAfterEffect =
+  /(?<=[.)])[^\S\n]*(?:[＜<](?!\[|Draw|Recovery|De-Digivolve|Save|Blitz|Digi-?Burst|Delay|Mind Link)[^＞>]*[＞>]\s*(?:\([^()]*(?:\([^()]*\)[^()]*)*\)\s*)?(?:\.\s*)?)+$/i;
 
 export function splitCardText(text: string): CardTextClause[] {
+  const printed = separateJoinedLines(text);
   const found: FoundClause[] = [];
-  let remaining = text;
+  let remaining = printed;
 
   function take({ start, end, kind }: Span & { kind: CardTextClauseKind }): void {
     const clause = remaining.slice(start, end).trimStart();
@@ -32,7 +36,7 @@ export function splitCardText(text: string): CardTextClause[] {
     remaining = remaining.slice(0, start) + " ".repeat(end - start) + remaining.slice(end);
   }
 
-  for (const line of listLines(text)) {
+  for (const line of listLines(printed)) {
     if (requirementLine.test(line.text)) {
       for (const span of listRequirementSpans(line.text)) {
         const isDigivolution = digivolution.test(line.text.slice(span.start, span.end).trim());
@@ -82,12 +86,22 @@ export function splitCardText(text: string): CardTextClause[] {
   for (const { text: clause, labels } of splitPrintedClauses(remaining)) {
     const start = remaining.indexOf(getFirstLine(clause), searchStart);
     searchStart = start + 1;
+    const keywordStart = clause.search(keywordsAfterEffect);
+    const effect = keywordStart < 0 ? clause : clause.slice(0, keywordStart).trimEnd();
     found.push({
       start,
       kind: CardTextClauseKind.TIMED.value,
-      text: clause.replace(/\s*\n\s*/g, "\n"),
+      text: effect.replace(/\s*\n\s*/g, "\n"),
       labels: [...labels],
     });
+    for (const span of keywordStart < 0 ? [] : listLeadingKeywordSpans(clause.slice(keywordStart))) {
+      found.push({
+        start: start + keywordStart + span.start,
+        kind: CardTextClauseKind.KEYWORD.value,
+        text: clause.slice(keywordStart + span.start, keywordStart + span.end).trim(),
+        labels: [],
+      });
+    }
   }
   return found
     .sort((first, second) => first.start - second.start)

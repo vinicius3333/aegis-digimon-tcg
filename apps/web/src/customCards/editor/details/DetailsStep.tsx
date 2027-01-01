@@ -14,6 +14,7 @@ import { EditableCard } from "@/customCards/editor/details/EditableCard";
 import { EvoCostRows } from "@/customCards/editor/details/EvoCostRows";
 import { getFactsProblem } from "@/customCards/editor/details/getFactsProblem";
 import { getFactsProblemMessage } from "@/customCards/editor/details/getFactsProblemMessage";
+import { GradeEvoCostRow } from "@/customCards/editor/details/GradeEvoCostRow";
 import { LinkFields } from "@/customCards/editor/details/LinkFields";
 import { listOfficialTraits } from "@/customCards/editor/details/listOfficialTraits";
 import { OptionSideFields } from "@/customCards/editor/details/OptionSideFields";
@@ -22,7 +23,6 @@ import { Stepper } from "@/customCards/editor/details/Stepper";
 import { TraitListField } from "@/customCards/editor/details/TraitListField";
 import { isDualDraft } from "@/customCards/editor/draft/isDualDraft";
 import { isTokenDraft } from "@/customCards/editor/draft/isTokenDraft";
-import { keepOptionColors } from "@/customCards/editor/draft/keepOptionColors";
 import { listDraftFields } from "@/customCards/editor/draft/listDraftFields";
 import type { PreviewedCard } from "@/customCards/editor/preview/PreviewedCard";
 import type { CustomCardTextBlock } from "@/customCards/face/CustomCardTextBlock";
@@ -46,6 +46,7 @@ type Props = {
   displayId: string;
   cardNumber: number;
   isNumberTaken: boolean;
+  isNumberReused: boolean;
   onNumberChange: (cardNumber: number) => void;
   problems: readonly CustomCardFactsProblem[];
   onChange: (change: Partial<CustomCardFacts>) => void;
@@ -59,6 +60,7 @@ export function DetailsStep({
   displayId,
   cardNumber,
   isNumberTaken,
+  isNumberReused,
   onNumberChange,
   problems,
   onChange,
@@ -198,14 +200,7 @@ export function DetailsStep({
             colors={facts.colors}
             maxColors={customCardLimits.colorsMax}
             problem={getMessage("colors")}
-            onChange={(colors) =>
-              onChange({
-                colors,
-                ...(facts.optionColors && {
-                  optionColors: keepOptionColors({ colors, optionColors: facts.optionColors }),
-                }),
-              })
-            }
+            onChange={(colors) => onChange({ colors })}
           />
         }
       />
@@ -249,6 +244,13 @@ export function DetailsStep({
               onChange={changeToken}
             />
           ) : null}
+          {isToken ? (
+            <Switch
+              checked={playCost === undefined}
+              label={t("customCards.editor.details.noPlayCost")}
+              onChange={(isOn) => onChange({ playCost: isOn ? undefined : 0 })}
+            />
+          ) : null}
 
           <div ref={effectRef}>
             <CardEffectEditor
@@ -269,8 +271,8 @@ export function DetailsStep({
               <Icons.ArrowUp size={18} />
               {t("customCards.editor.evo.title")}
               <small>
-                {groupEvoCosts(facts.evoCosts)
-                  .map((group) => `Lv.${group.level}`)
+                {groupEvoCosts(facts)
+                  .map((group) => group.label)
                   .join(" · ")}
               </small>
               <Icons.ChevronDown size={18} />
@@ -283,6 +285,7 @@ export function DetailsStep({
                 problems={problems}
                 onChange={(evoCosts) => onChange({ evoCosts })}
               />
+              <GradeEvoCostRow cost={facts.gradeEvoCost} onChange={(gradeEvoCost) => onChange({ gradeEvoCost })} />
             </div>
           </details>
         ) : null}
@@ -370,6 +373,7 @@ export function DetailsStep({
                   {isNumberTaken
                     ? t("customCards.error.cardNumberTaken")
                     : t("customCards.editor.details.numberHint", { card: displayId })}
+                  {isNumberReused ? ` ${t("customCards.editor.details.numberReused")}` : null}
                 </span>
               </div>
               <label className="aegis-field">
@@ -407,13 +411,6 @@ export function DetailsStep({
                 label={t("customCards.editor.details.noLevel")}
                 description={t("customCards.editor.details.noLevelHint")}
                 onChange={(isOn) => onChange(getLevelChange(isOn ? undefined : levelMin))}
-              />
-            ) : null}
-            {isToken ? (
-              <Switch
-                checked={playCost === undefined}
-                label={t("customCards.editor.details.noPlayCost")}
-                onChange={(isOn) => onChange({ playCost: isOn ? undefined : 0 })}
               />
             ) : null}
             {fields.includes("overflowMemory") ? (

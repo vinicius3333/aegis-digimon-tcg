@@ -56,6 +56,8 @@ export type SubTriggerEvent =
   | "whenEffectSuspends"
   | "whenEffectTrashes"
   | "whenOpponentDraws"
+  | "whenEffectDraws"
+  | "whenEffectGainsMemory"
   | "whenCardAddedToSecurity"
   | "opponentAddsSecurityToHand"
   | "whenCardPlacedInDigivolution"

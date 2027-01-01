@@ -158,7 +158,10 @@ function getPayload({ action, context, depth }: GetActionParams): ActivationMemo
     case "RevealAdd":
       return action.add.some((slot) =>
         [slot.to, ...(slot.orDispositions ?? []).map((disposition) => disposition.to)].some(
-          (destination) => destination === "useOption" || (destination === "play" && slot.costDelta !== undefined),
+          (destination) =>
+            destination === "useOption" ||
+            destination === "link" ||
+            (destination === "play" && slot.costDelta !== undefined),
         ),
       )
         ? UNKNOWN

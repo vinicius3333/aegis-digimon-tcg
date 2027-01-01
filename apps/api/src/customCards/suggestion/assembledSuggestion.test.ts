@@ -68,6 +68,59 @@ describe("composing printed reactions", () => {
   });
 
   it.each([
+    { terms: "with the cost reduced by 2", price: { payCost: true, reduceCostBy: 2 } },
+    { terms: "without paying the cost", price: { payCost: false } },
+  ])("reads linked cards, the suspended Tamer and a card to play or use $terms", async ({ terms, price }) => {
+    const { matches, effects } = await suggest({
+      effectText: `[Your Turn] When [Tidefolk] trait cards link to any of your Digimon, by suspending this Tamer, you may play or use 1 [Tidefolk] trait card from your hand ${terms}.`,
+    });
+    const cards = { controller: "mine", nameOrTrait: [tidefolk] };
+    const payment = { from: ["hand"], ...price, optional: true };
+    expect(matches).toEqual(["combined"]);
+    expect(effects).toEqual([
+      {
+        trigger: "YourTurn",
+        actions: [
+          {
+            kind: "SubTrigger",
+            event: "whenLinked",
+            sourceFilter: { controller: "mine", kind: ["Digimon"] },
+            linkedCardFilter: { nameOrTrait: [tidefolk] },
+            actions: [
+              {
+                kind: "Modal",
+                choose: 1,
+                options: [
+                  [
+                    {
+                      kind: "PlayWithoutCost",
+                      target: { filter: { ...cards, kind: ["Digimon", "Tamer"] }, count: 1 },
+                      ...payment,
+                    },
+                  ],
+                  [{ kind: "UseOptionWithoutCost", filter: { ...cards, kind: ["Option"] }, ...payment }],
+                ],
+                cost: {
+                  kind: "suspend",
+                  target: { filter: { isSelfRef: true }, count: 1, isSelf: true },
+                  raw: "by suspending this Tamer",
+                },
+                optional: true,
+                abortOnDecline: true,
+              },
+            ],
+          },
+        ],
+      },
+    ]);
+  });
+
+  it.each([
+    "[Your Turn] When other [Tidefolk] trait cards link to any of your Digimon, gain 1 memory.",
+    "[Your Turn] When [Tidefolk] trait cards link to any of your opponent's Digimon, gain 1 memory.",
+    "[Your Turn] When [Tidefolk] trait cards link to any of your Tamers, gain 1 memory.",
+    "[On Play] You may play or use 2 [Tidefolk] trait cards from your hand with the cost reduced by 2.",
+    "[On Play] You may play or use 1 [Tidefolk] trait card from your opponent's hand with the cost reduced by 2.",
     "[When Moving] draw 1 unless a Tamer is in play",
     "[When Moving] draw 0",
     "[When Moving][Unknown] draw 1",
@@ -205,6 +258,61 @@ describe("suggesting a script for a known sentence about other cards", () => {
     ]);
   });
 
+  it("reads a revealed card that goes to the hand or links with a reduced cost", async () => {
+    const { matches, effects } = await suggest({
+      effectText:
+        "[On Play] [When Attacking] Reveal the top 3 cards of your deck. Among them you may add 1 [Tidefolk], [Harbor] or [Relay] trait card to your hand or link 1 such card to this Digimon with the cost reduced by 2. Trash the rest.",
+    });
+    expect(matches).toEqual(["combined"]);
+    expect(effects).toEqual(
+      ["OnPlay", "WhenAttacking"].map((trigger) => ({
+        trigger,
+        actions: [
+          {
+            kind: "RevealAdd",
+            revealCount: 3,
+            add: [
+              {
+                filter: { nameOrTrait: [{ match: "trait", tokens: ["Tidefolk", "Harbor", "Relay"] }] },
+                count: 1,
+                to: "hand",
+                optional: true,
+                costDelta: 2,
+                orDispositions: [{ to: "link" }],
+              },
+            ],
+            rest: "trash",
+          },
+        ],
+      })),
+    );
+  });
+
+  it("grants a keyword only while this Digimon has one of the printed traits", async () => {
+    const { matches, effects } = await suggest({
+      linkEffectText: "[Your Turn] This Digimon with the [Tidefolk] or [Harbor] trait gains <Rush>.",
+    });
+    expect(matches).toEqual(["combined"]);
+    expect(effects).toMatchObject([
+      {
+        trigger: "YourTurn",
+        isLinked: true,
+        actions: [
+          {
+            kind: "GainKeyword",
+            keyword: { keyword: "Rush" },
+            target: { filter: { isSelfRef: true }, count: 1, isSelf: true },
+            duration: "permanent",
+            condition: {
+              kind: "selfHasTrait",
+              filter: { nameOrTrait: [{ match: "trait", tokens: ["Tidefolk", "Harbor"] }] },
+            },
+          },
+        ],
+      },
+    ]);
+  });
+
   it("reads the kind of a card next to its trait", async () => {
     const { effects } = await suggest({
       effectText:
@@ -293,11 +401,43 @@ describe("suggesting a script for a new combination of known parts", () => {
     });
   });
 
+  it("leaves the sentence after a condition free of it", async () => {
+    const { effects } = await suggest({
+      effectText: "[On Play] If you have 2 or more Tamers, gain 1 memory. Then, <Draw 1>.",
+    });
+    const [gain, draw] = effects?.[0]?.actions ?? [];
+    expect(gain).toMatchObject({ kind: "GainMemory", condition: { kind: "youHave", count: 2 } });
+    expect(draw).toEqual({ kind: "Draw", controller: "mine", amount: 1 });
+  });
+
+  it("asks for a cost only in front of the action it pays for", async () => {
+    const { effects } = await suggest({
+      effectText: "[On Play] <Draw 1>. Then, by trashing 1 card in your hand, gain 1 memory.",
+    });
+    const [draw, gain] = effects?.[0]?.actions ?? [];
+    expect(draw).toEqual({ kind: "Draw", controller: "mine", amount: 1 });
+    expect(gain).toMatchObject({ kind: "GainMemory", cost: { kind: "trash" }, optional: true });
+  });
+
+  it("keeps the sentence after a cost behind that cost", async () => {
+    const { effects } = await suggest({
+      effectText: "[On Play] By trashing 1 card in your hand, <Draw 2>. Then, gain 1 memory.",
+    });
+    expect(effects?.[0]?.actions).toMatchObject([
+      {
+        kind: "CostGatedBlock",
+        cost: { kind: "trash" },
+        abortOnDecline: true,
+        actions: [
+          { kind: "Draw", amount: 2 },
+          { kind: "GainMemory", amount: 1 },
+        ],
+      },
+    ]);
+  });
+
   it.each([
-    ["a condition that may cover the next sentence", "If you have 2 or more Tamers, gain 1 memory. Then, <Draw 1>."],
-    ["a cost in the middle of a chain", "<Draw 1>. Then, by trashing 1 card in your hand, gain 1 memory."],
-    ["a cost with a second sentence", "By trashing 1 card in your hand, <Draw 2>. Then, gain 1 memory."],
-    ["a reference to an earlier choice", "You may trash 1 card in your hand. If you do, <Draw 2>."],
+    ["a reference to a choice that was never made", "<Draw 1>. Then, delete the chosen Digimon."],
     ["an unknown part", "<Draw 1> and shuffle 2 cards into the tide."],
     ["an unknown description of cards", "<Draw 1> and trash 2 soaked cards in your hand."],
   ])("gives no script for %s", async (_reason, body) => {
@@ -305,5 +445,119 @@ describe("suggesting a script for a new combination of known parts", () => {
       effects: undefined,
       matches: ["similar"],
     });
+  });
+});
+
+describe("reading wordings that players write", () => {
+  const self = { filter: { isSelfRef: true }, count: 1, isSelf: true };
+
+  it.each([
+    ["Return all of your opponent's suspended Digimon to the bottom of their deck.", "all", "deckBottom"],
+    ["Return 1 of your opponent's suspended Digimon to its owner's hand.", 1, "hand"],
+    ["Return 2 of your opponent's suspended Digimon to the top of the deck.", 2, "deckTop"],
+  ])("returns the opponent's cards: %s", async (body, count, to) => {
+    expect((await suggest({ optionEffectText: `[Main] ${body}` })).effects).toMatchObject([
+      {
+        trigger: "Main",
+        actions: [
+          {
+            kind: "Return",
+            to,
+            target: { count, filter: { controller: "opponent", kind: ["Digimon"], suspended: true } },
+          },
+        ],
+      },
+    ]);
+  });
+
+  it("protects from Option effects and then uses the Option side when the Digimon unsuspends", async () => {
+    const { effects } = await suggest({
+      effectText:
+        "[All Turns][Once Per Turn] When this Digimon unsuspends, until your opponent's turn ends, this Digimon is unaffected by their Option effects. Then, you may activate 1 [Main] effect on this card's Option side.",
+    });
+    expect(effects).toMatchObject([
+      {
+        trigger: "AllTurns",
+        frequency: "OncePerTurn",
+        actions: [
+          {
+            kind: "SubTrigger",
+            event: "whenUnsuspended",
+            sourceFilter: { isSelfRef: true },
+            actions: [
+              {
+                kind: "Restrict",
+                restriction: "beAffected",
+                target: self,
+                fromSourceKind: ["Option"],
+                byOpponentEffectsOnly: true,
+                duration: "untilOpponentTurnEnd",
+              },
+              { kind: "ActivateMain", optional: true },
+            ],
+          },
+        ],
+      },
+    ]);
+  });
+
+  it.each([
+    "This Digimon isn't affected by your opponent's Option effects until their turn ends.",
+    "Until the end of your opponent's turn, this Digimon isn't affected by their Option effects.",
+    "Your opponent's Option effects don't affect this Digimon until their turn ends.",
+  ])("reads the same protection in other words: %s", async (body) => {
+    expect((await suggest({ effectText: `[When Digivolving] ${body}` })).effects).toMatchObject([
+      {
+        trigger: "WhenDigivolving",
+        actions: [
+          { restriction: "beAffected", target: self, fromSourceKind: ["Option"], duration: "untilOpponentTurnEnd" },
+        ],
+      },
+    ]);
+  });
+
+  it("keeps a protection without a duration for as long as its timing lasts", async () => {
+    const { effects } = await suggest({
+      effectText: "[All Turns] This Digimon isn't affected by your opponent's effects.",
+    });
+    expect(effects).toMatchObject([
+      { trigger: "AllTurns", actions: [{ restriction: "beAffected", target: self, duration: "permanent" }] },
+    ]);
+    expect(effects?.[0]?.actions?.[0]).not.toHaveProperty("fromSourceKind");
+  });
+
+  it.each([
+    "Until your opponent's turn ends, this Digimon gets +3000 DP and gains <Blocker>.",
+    "This Digimon gets +3000 DP and gains <Blocker> until your opponent's turn ends.",
+  ])("gives both parts of a sentence the same duration: %s", async (body) => {
+    expect((await suggest({ effectText: `[When Digivolving] ${body}` })).effects).toMatchObject([
+      {
+        actions: [
+          { kind: "ModifyDP", target: self, amount: 3000, duration: "untilOpponentTurnEnd" },
+          { kind: "GainKeyword", target: self, keyword: { keyword: "Blocker" }, duration: "untilOpponentTurnEnd" },
+        ],
+      },
+    ]);
+  });
+
+  it("returns the Digimon of both players when no owner is named", async () => {
+    expect((await suggest({ effectText: "[When Digivolving] Return all Digimon to the hand." })).effects).toEqual([
+      {
+        trigger: "WhenDigivolving",
+        actions: [
+          { kind: "Return", target: { filter: { controller: "any", kind: ["Digimon"] }, count: "all" }, to: "hand" },
+        ],
+      },
+    ]);
+  });
+
+  it.each([
+    ["a protection that never says when it ends", "This Digimon is unaffected by your opponent's Option effects."],
+    [
+      "a protection the match cannot limit",
+      "For the turn, this Digimon isn't affected by your opponent's Tamer cards.",
+    ],
+  ])("gives no script for %s", async (_reason, body) => {
+    expect((await suggest({ effectText: `[When Digivolving] ${body}` })).effects).toBeUndefined();
   });
 });

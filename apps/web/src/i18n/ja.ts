@@ -1897,6 +1897,7 @@ const interfaceMessages = {
   "overlay.dispositionSecurity": "セキュリティに置く",
   "overlay.dispositionPlaceUnder": "デジモンの下に置く",
   "overlay.dispositionUnderTamer": "テイマーの下に置く",
+  "overlay.dispositionLink": "このデジモンにリンクする",
   "overlay.orderCardsHint": "カードをデッキに置く順に並べてください。1番が一番上側になります。",
   "overlay.orderStackTopHint": "進化元を並べてください。1番が一番上のカードの直下になります。",
   "overlay.orderStackBottomHint": "進化元を並べてください。1番が進化元の一番下になります。",

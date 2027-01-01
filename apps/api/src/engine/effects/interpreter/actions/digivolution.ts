@@ -42,7 +42,8 @@ export async function runDigivolutionAction(ctx: EffectContext, action: Action, 
           : amount;
       // A scaling on DeDigivolve is a repetition count, not one larger peel. BT21-061 Q4568:
       // four Tamer colors perform De-Digivolve 1 twice, with state checked between peels.
-      const repeat = scale ?? 1;
+      const raisesLevelCeiling = action.scaling?.levelCeilingAdd !== undefined;
+      const repeat = raisesLevelCeiling ? 1 : (scale ?? 1);
       const customMatchGuard = findCustomMatchGuard(ctx);
       for (let i = 0; i < repeat; i++) {
         customMatchGuard?.countStep();

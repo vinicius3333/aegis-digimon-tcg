@@ -2,17 +2,21 @@ import { describe, expect, it } from "vitest";
 import { calculateElo } from "#api/ranked/calculateElo";
 import { canPairRankedPlayers } from "#api/ranked/canPairRankedPlayers";
 import { RankedRoundClock } from "#api/ranked/RankedRoundClock";
+import { getRankedKFactor } from "#api/ranked/getRankedKFactor";
 import { getRankedSeason } from "#api/ranked/getRankedSeason";
-import { getRankedTier } from "@aegis/shared/ranked/getRankedTier";
 
 const entry = { rating: 1000, queuedAt: 0, region: "south_america", format: "standard", slot: "blue", bestOf: 1 };
 
 describe("competitive matchmaking rules", () => {
   it("uses expected results, draws and a nonnegative rating", () => {
-    expect(calculateElo({ rating: 1000, opponentRating: 1000, score: 1 })).toBe(1016);
-    expect(calculateElo({ rating: 1000, opponentRating: 1000, score: 0 })).toBe(984);
-    expect(calculateElo({ rating: 1000, opponentRating: 1000, score: 0.5 })).toBe(1000);
-    expect(calculateElo({ rating: 0, opponentRating: 0, score: 0 })).toBe(0);
+    expect(calculateElo({ rating: 1000, opponentRating: 1000, score: 1, kFactor: 32 })).toBe(1016);
+    expect(calculateElo({ rating: 1000, opponentRating: 1000, score: 0, kFactor: 32 })).toBe(984);
+    expect(calculateElo({ rating: 1000, opponentRating: 1000, score: 0.5, kFactor: 32 })).toBe(1000);
+    expect(calculateElo({ rating: 0, opponentRating: 0, score: 0, kFactor: 32 })).toBe(0);
+  });
+  it("moves new ratings faster than settled ones and leaves the beta season unchanged", () => {
+    expect([0, 19, 20, 500].map((results) => getRankedKFactor({ seasonId: 2, results }))).toEqual([48, 48, 24, 24]);
+    expect([0, 19, 20, 500].map((results) => getRankedKFactor({ seasonId: 1, results }))).toEqual([32, 32, 32, 32]);
   });
   it("expands rating and region as the longer waiter waits, even against a new arrival", () => {
     const second = { ...entry, rating: 1200, region: "europe" };
@@ -48,18 +52,11 @@ describe("competitive matchmaking rules", () => {
       true,
     );
   });
-  it("keeps contiguous eight-week UTC seasons and tier thresholds", () => {
+  it("keeps contiguous eight-week UTC seasons", () => {
     const first = getRankedSeason(Date.UTC(2026, 10, 13));
     expect(first.endsAt - first.startsAt).toBe(56 * 86_400_000);
     expect(getRankedSeason(first.endsAt).id).toBe(first.id + 1);
     expect(getRankedSeason(first.endsAt).startsAt).toBe(first.endsAt);
-    expect([999, 1000, 1200, 1400, 1600].map(getRankedTier)).toEqual([
-      "bronze",
-      "silver",
-      "gold",
-      "platinum",
-      "diamond",
-    ]);
   });
 });
 

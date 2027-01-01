@@ -3,7 +3,8 @@ import type { customCardsPasteEn } from "@/i18n/customCardsPaste.en";
 export const customCardsPasteZhTW: Record<keyof typeof customCardsPasteEn, string> = {
   "cardLab.pasteCards.title": "批次貼上卡牌",
   "cardLab.pasteCards.label": "卡牌文字",
-  "cardLab.pasteCards.hint": "請依序貼上各張卡牌。每張卡牌的第一行要有費用和顏色；數碼蛋只需要顏色。",
+  "cardLab.pasteCards.hint":
+    "請依序貼上各張卡牌。每張卡牌的第一行要有費用和顏色；數碼蛋只需要顏色。第一行也可以是等級和名稱，例如「Lv.4 - 名稱」。",
   "cardLab.pasteCards.tooLong": "這段文字太長。請減少一次貼上的卡牌數量。",
   "cardLab.pasteCards.read": "已讀取的卡牌：{count} 張",
   "cardLab.pasteCards.count": "要新增的卡牌：{count} 張。此系列的空位：{free} 個。",

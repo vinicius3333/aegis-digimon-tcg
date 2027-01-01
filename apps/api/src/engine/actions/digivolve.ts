@@ -358,6 +358,7 @@ export interface DigivolveDeps {
     previousLevel?: number,
     baseWasDigimon?: boolean,
     isDnaDigivolve?: boolean,
+    baseCardIds?: readonly string[],
   ): Promise<void>;
   /** Optional narration hook (server -> client event log). */
   emit?: (event: DigivolveEvent) => void;

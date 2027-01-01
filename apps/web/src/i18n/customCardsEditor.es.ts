@@ -88,6 +88,8 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.name": "Nombre de la carta",
   "customCards.editor.details.number": "Número de carta",
   "customCards.editor.details.numberHint": "La carta muestra {card}. Una carta publicada conserva su número.",
+  "customCards.editor.details.numberReused":
+    "Este número era de una carta eliminada. Los mazos que aún lo incluyen usarán esta carta.",
   "customCards.editor.details.rarity": "Rareza",
   "customCards.editor.details.noRarity": "Sin rareza",
   "customCards.editor.details.stats": "Costos y estadísticas",
@@ -117,6 +119,10 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.evo.cost": "Costo de memoria",
   "customCards.editor.evo.remove": "Quitar costo de digievolución {number}",
   "customCards.editor.evo.add": "Añadir costo de digievolución",
+  "customCards.editor.evo.allColors": "Todos los colores",
+  "customCards.editor.evo.grade": "Desde grado Appmon",
+  "customCards.editor.evo.addGrade": "Añadir costo por grado Appmon (cualquier color)",
+  "customCards.editor.evo.removeGrade": "Quitar costo por grado Appmon",
   "customCards.editor.details.optionSide": "Lado Option",
   "customCards.editor.details.isDual": "Carta Dual: añadir un lado Option",
   "customCards.editor.details.isDualHint":
@@ -150,6 +156,8 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.text.fewerNamed": "Mostrar menos para insertar en: {label}",
   "customCards.editor.text.howTo":
     "Escribe [ para ver los disparadores, < para las palabras clave o empieza a escribir una acción en inglés.",
+  "customCards.editor.text.places": "Elegir dónde se imprime cada efecto",
+  "customCards.editor.text.placeOf": "Dónde imprimir: {text}",
   "customCards.editor.art.title": "Arte de la carta",
   "customCards.editor.art.framed": "Ilustración",
   "customCards.editor.art.framedBody": "Añade una imagen. Aegis dibuja el marco y el texto alrededor.",
@@ -440,7 +448,24 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.json.open": "Abrir el JSON",
   "customCards.editor.json.title": "Script en JSON",
   "customCards.editor.json.note":
-    "Para autores que conocen el formato de script. No necesitas esta vista para crear una carta.",
+    "Usa el JSON cuando Aegis no entienda una frase. La mayoría de las cartas no lo necesita.",
+  "customCards.editor.json.hint":
+    "También puedes escribir este efecto en JSON. Una guía breve y un ejemplo te ayudan a empezar.",
+  "customCards.editor.json.write": "Escribirlo en JSON",
+  "customCards.editor.json.guide.title": "Cómo usar el JSON",
+  "customCards.editor.json.guide.effects": "“effects” es una lista. Escribe un efecto por cada frase de la carta.",
+  "customCards.editor.json.guide.description":
+    "“description” es la frase, palabra por palabra. Une el efecto con la frase.",
+  "customCards.editor.json.guide.trigger":
+    "“trigger” dice cuándo ocurre el efecto. “actions” enumera lo que ocurre, en orden.",
+  "customCards.editor.json.guide.requirement":
+    "Esta línea fija una regla de la carta, no un efecto. Escríbela en la lista “{key}”, junto a “effects”.",
+  "customCards.editor.json.guide.start":
+    "Empieza con el ejemplo de abajo y cambia sus valores. Para un script completo, abre “{options}” y elige “{copy}”.",
+  "customCards.editor.json.guide.check":
+    "Aegis muestra cada problema y su línea. Cuando no quede ninguno, revisa el texto simple y confirma los efectos.",
+  "customCards.editor.json.guide.example": "Acción de ejemplo",
+  "customCards.editor.json.guide.add": "Añadir este ejemplo al script",
   "customCards.editor.json.label": "JSON del script",
   "customCards.editor.json.size": "Tamaño del script en KB",
   "customCards.editor.json.line": "Ir a la línea {line}",

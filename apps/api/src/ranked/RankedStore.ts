@@ -374,17 +374,20 @@ export class RankedStore {
       const blockedIds = candidates.length ? await findBlockedAccountIds({ db, accountId }) : new Set<string>();
       const isRematch = (second: Entry) =>
         lastOpponents.get(accountId) === second.account_id || lastOpponents.get(second.account_id) === accountId;
-      const pairable = candidates.filter(
-        (second) =>
-          !blockedIds.has(second.account_id) &&
-          JSON.stringify(second.banlist) === JSON.stringify(entry.banlist) &&
-          canPairRankedPlayers({
-            first,
-            second: { ...second, queuedAt: Number(second.queued_at), bestOf: second.best_of },
-            now,
-            isRematch: isRematch(second),
-          }),
-      );
+      const getRatingGap = (second: Entry) => Math.abs(entry.rating - second.rating);
+      const pairable = candidates
+        .filter(
+          (second) =>
+            !blockedIds.has(second.account_id) &&
+            JSON.stringify(second.banlist) === JSON.stringify(entry.banlist) &&
+            canPairRankedPlayers({
+              first,
+              second: { ...second, queuedAt: Number(second.queued_at), bestOf: second.best_of },
+              now,
+              isRematch: isRematch(second),
+            }),
+        )
+        .sort((left, right) => getRatingGap(left) - getRatingGap(right));
       const candidate = pairable.find((second) => !isRematch(second)) ?? pairable[0];
       if (candidate) {
         const pairId = randomUUID();

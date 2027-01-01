@@ -206,6 +206,20 @@ for (const { id, speed, mobile } of cases) {
     }
   });
 }
+test("a digivolution during an attack and its results reach the board before the security checks", async ({ page }) => {
+  const replay = new ReplayPacingPage(page);
+  await replay.open(recordingFor("attack-arts-digivolve-from-trash"), "4", true);
+  await replay.play();
+  const uncheckedField = await page.waitForFunction(() => {
+    const { board } = (window as unknown as { replayEvidence: () => Evidence }).replayEvidence();
+    const [attacker, defender] = board.players;
+    const field = attacker!.battleArea.map((permanent) => permanent.topCard.cardId);
+    return defender!.securityCount === 5 && field.length === 2
+      ? { field, opposing: defender!.battleArea.length }
+      : null;
+  });
+  expect(await uncheckedField.jsonValue()).toEqual({ field: ["LM-068", "EX7-055"], opposing: 0 });
+});
 for (const index of [36, 51]) {
   test(`seek into a De-Digivolve chain and resume from action ${index + 1}`, async ({ page }) => {
     const replay = new ReplayPacingPage(page);

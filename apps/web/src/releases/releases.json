@@ -1,5 +1,119 @@
 [
   {
+    "version": "1.128.0-beta",
+    "releasedAt": "2027-01-01",
+    "summaryKey": "releases.1.128.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.128.0-beta.feature.readEffects"
+      },
+      {
+        "textKey": "releases.1.128.0-beta.feature.allColors"
+      },
+      {
+        "textKey": "releases.1.128.0-beta.feature.duplicateCard"
+      },
+      {
+        "textKey": "releases.1.128.0-beta.feature.effectPlace"
+      },
+      {
+        "textKey": "releases.1.128.0-beta.feature.pasteLabels"
+      },
+      {
+        "textKey": "releases.1.128.0-beta.feature.setLimits"
+      },
+      {
+        "textKey": "releases.1.128.0-beta.feature.keywordJson"
+      },
+      {
+        "textKey": "releases.1.128.0-beta.feature.reuseNumber"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.128.0-beta.fix.gankoomon"
+      },
+      {
+        "textKey": "releases.1.128.0-beta.fix.evolutionAncient"
+      },
+      {
+        "textKey": "releases.1.128.0-beta.fix.baalmon"
+      },
+      {
+        "textKey": "releases.1.128.0-beta.fix.dantemon"
+      },
+      {
+        "textKey": "releases.1.128.0-beta.fix.tuwarmon"
+      },
+      {
+        "textKey": "releases.1.128.0-beta.fix.doruGreymon"
+      },
+      {
+        "textKey": "releases.1.128.0-beta.fix.deletedTogether"
+      },
+      {
+        "textKey": "releases.1.128.0-beta.fix.dualOption"
+      },
+      {
+        "textKey": "releases.1.128.0-beta.fix.tokenCost"
+      },
+      {
+        "textKey": "releases.1.128.0-beta.fix.cardLabels"
+      }
+    ]
+  },
+  {
+    "version": "1.127.0-beta",
+    "releasedAt": "2026-12-31",
+    "summaryKey": "releases.1.127.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.127.0-beta.feature.rankedTiers"
+      },
+      {
+        "textKey": "releases.1.127.0-beta.feature.rankedElo"
+      },
+      {
+        "textKey": "releases.1.127.0-beta.feature.rankedPairing"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.127.0-beta.fix.cresgarurumon"
+      },
+      {
+        "textKey": "releases.1.127.0-beta.fix.attackBoard"
+      },
+      {
+        "textKey": "releases.1.127.0-beta.fix.settingsSidebar"
+      },
+      {
+        "textKey": "releases.1.127.0-beta.fix.simplifiedChinese"
+      }
+    ]
+  },
+  {
+    "version": "1.126.0-beta",
+    "releasedAt": "2026-12-31",
+    "summaryKey": "releases.1.126.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.126.0-beta.feature.cardTexts"
+      },
+      {
+        "textKey": "releases.1.126.0-beta.feature.writeJson"
+      },
+      {
+        "textKey": "releases.1.126.0-beta.feature.cards"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.126.0-beta.fix.cherubimon"
+      }
+    ]
+  },
+  {
     "version": "1.125.0-beta",
     "releasedAt": "2026-12-30",
     "summaryKey": "releases.1.125.0-beta.summary",

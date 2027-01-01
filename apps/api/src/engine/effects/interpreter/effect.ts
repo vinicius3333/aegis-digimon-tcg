@@ -2,6 +2,7 @@ import { printedSentence } from "#api/engine/decisions/printedSentence";
 import { OptionalActivationCancelled } from "#api/engine/effects/OptionalActivationCancelled";
 import { canCancelOptionalActivation } from "#api/engine/effects/interpreter/canCancelOptionalActivation";
 import { keepsFollowUpAfterDeclinedTarget } from "#api/engine/effects/interpreter/keepsFollowUpAfterDeclinedTarget";
+import { excludeMovedCardFromCost } from "#api/engine/effects/interpreter/cost/excludeMovedCardFromCost";
 import { asksApartFromYesPreset } from "#api/engine/effects/interpreter/asksApartFromYesPreset";
 import { getSingleHandActionCostBenefit } from "#api/engine/effects/interpreter/getSingleHandActionCostBenefit";
 import { getSingleHandCostBenefit } from "#api/engine/effects/interpreter/getSingleHandCostBenefit";
@@ -1059,7 +1060,10 @@ export function canActivateEffect(
     // its trigger subject and incorrectly suppress the watcher entirely (EX10-067's
     // triggerSource placement host).
     if (action.kind === "SubTrigger" || action.kind === "Replacement") return true;
-    const primaryPayable = action.cost === undefined || typeof action.cost === "number" || canPayCost(ctx, action.cost);
+    const primaryPayable =
+      action.cost === undefined ||
+      typeof action.cost === "number" ||
+      canPayCost(ctx, excludeMovedCardFromCost({ action, cost: action.cost }));
     if (!primaryPayable) return false;
     if (action.additionalCost !== undefined && !canPayCost(ctx, action.additionalCost)) return false;
     if ((action.additionalCosts ?? []).some((cost) => !canPayCost(ctx, cost))) return false;

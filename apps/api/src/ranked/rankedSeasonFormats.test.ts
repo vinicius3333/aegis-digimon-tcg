@@ -118,16 +118,16 @@ describe("ranked season with Standard and Pauper", () => {
       [players[0]],
     );
     expect(ratings.rows).toEqual([
-      { format: "pauper", rating: 984 },
-      { format: "standard", rating: 1016 },
+      { format: "pauper", rating: 976 },
+      { format: "standard", rating: 1024 },
     ]);
     const standings = await accounts.pool.query(
       "SELECT format,rating,wins,losses FROM ranked_standings WHERE season_id=2 AND account_id=$1 ORDER BY format",
       [players[1]],
     );
     expect(standings.rows).toEqual([
-      { format: "pauper", rating: 1016, wins: 1, losses: 0 },
-      { format: "standard", rating: 984, wins: 0, losses: 1 },
+      { format: "pauper", rating: 1024, wins: 1, losses: 0 },
+      { format: "standard", rating: 976, wins: 0, losses: 1 },
     ]);
   });
 
@@ -149,12 +149,75 @@ describe("ranked season with Standard and Pauper", () => {
     await new RankedSeasonStore(accounts).finalizeSeasons(2_000);
 
     expect((await accounts.pool.query("SELECT account_id,tier FROM ranked_rewards WHERE season_id=2")).rows).toEqual([
-      { account_id: players[0], tier: getRankedTier(1650) },
+      { account_id: players[0], tier: getRankedTier({ rating: 1650, seasonId: 2 }) },
     ]);
-    expect(getRankedTier(1650)).not.toBe(getRankedTier(1250));
+    expect(getRankedTier({ rating: 1650, seasonId: 2 })).not.toBe(getRankedTier({ rating: 1250, seasonId: 2 }));
     expect((await accounts.pool.query("SELECT desired_tier FROM ranked_discord")).rows).toEqual([
-      { desired_tier: getRankedTier(1650) },
+      { desired_tier: getRankedTier({ rating: 1650, seasonId: 2 }) },
     ]);
+  });
+});
+
+describe("ranked season balance", () => {
+  it("closes the beta season with its own tier cuts and later seasons with the current cuts", async () => {
+    await accounts.pool.query("INSERT INTO ranked_seasons (id,starts_at,ends_at) VALUES (1,0,1000),(2,1000,2000)");
+    for (const seasonId of [1, 2]) {
+      await accounts.pool.query(
+        "INSERT INTO ranked_standings (season_id,account_id,format,region,rating,peak_rating,wins) VALUES ($1,$2,'standard','south_america',1360,1360,12)",
+        [seasonId, players[0]],
+      );
+    }
+
+    await new RankedSeasonStore(accounts).finalizeSeasons(3_000);
+
+    expect((await accounts.pool.query("SELECT season_id,tier FROM ranked_rewards ORDER BY season_id")).rows).toEqual([
+      { season_id: 1, tier: "gold" },
+      { season_id: 2, tier: "diamond" },
+    ]);
+  });
+
+  it("settles the rating step after twenty results counted across seasons", async () => {
+    await accounts.pool.query("INSERT INTO ranked_seasons (id,starts_at,ends_at) VALUES (1,0,1000)");
+    await accounts.pool.query(
+      "INSERT INTO ranked_standings (season_id,account_id,format,region,wins,losses) VALUES (1,$1,'standard','south_america',10,10),(1,$2,'pauper','south_america',10,10)",
+      [players[0], players[1]],
+    );
+
+    await playGame({ format: "standard", winner: 0 });
+
+    const ratings = await accounts.pool.query("SELECT account_id,rating FROM ranked_ratings WHERE format='standard'");
+    expect(ratings.rows).toHaveLength(2);
+    expect(ratings.rows).toEqual(
+      expect.arrayContaining([
+        { account_id: players[0], rating: 1012 },
+        { account_id: players[1], rating: 976 },
+      ]),
+    );
+  });
+
+  it("pairs the closest rating before the longest wait", async () => {
+    for (const [seat, rating] of [1090, 1010, 1000].entries()) {
+      await accounts.pool.query("INSERT INTO ranked_ratings (account_id,format,rating) VALUES ($1,'standard',$2)", [
+        players[seat],
+        rating,
+      ]);
+    }
+    const waitingQueue = new RankedStore(accounts);
+    for (const seat of [0, 1]) {
+      await waitingQueue.joinQueue({
+        accountId: players[seat]!,
+        deckId: decks[seat]!,
+        format: "standard",
+        slot: "blue",
+        now: SEASON_TWO + seat,
+      });
+    }
+
+    const newcomer = await joinQueue(2, "standard", SEASON_TWO + 2);
+
+    expect(newcomer.status).toBe(RankedQueueStatus.RESERVED.value);
+    expect((await waitingQueue.pollQueue(players[1]!, SEASON_TWO + 3)).pairId).toBe(newcomer.pairId);
+    expect((await waitingQueue.pollQueue(players[0]!, SEASON_TWO + 3)).status).toBe(RankedQueueStatus.WAITING.value);
   });
 });
 

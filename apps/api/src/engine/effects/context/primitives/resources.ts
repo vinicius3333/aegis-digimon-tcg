@@ -10,6 +10,7 @@ export interface ResourcePrimitives {
   gainMemory(n: number): void;
   /** Gain memory for a specific seat (effect controller), with Tamer-effect policy check. */
   gainMemoryForSeat(seat: Seat, n: number, opts?: { isTamerEffect?: boolean }): void;
+  fireWhenEffectGainsMemory?(seat: Seat): Promise<void> | undefined;
   restrictMemoryGain(seat: Seat, duration: EffectDuration): void;
   restrictCostReduction(seat: Seat, costType: "play" | "digivolve" | "all", duration: EffectDuration): void;
   /** Restrict a seat from digivolving its unsuspended Digimon for a bounded duration. */

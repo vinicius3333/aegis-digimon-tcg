@@ -134,6 +134,7 @@ export const customCardsLabZhTW: Record<keyof typeof customCardsLabEn, string> =
   "cardLab.workspace.scriptProblem": "腳本有問題",
   "cardLab.workspace.changed": "自 v{version} 後已變更",
   "cardLab.workspace.deleteNamed": "刪除 {name}",
+  "cardLab.workspace.duplicateNamed": "複製 {name}",
   "cardLab.workspace.deleteCardTitle": "要刪除 {name} 嗎？",
   "cardLab.workspace.deleteCardBody":
     "這會從草稿中移除 {number}，已發布的版本仍會保留這張卡牌。包含這張卡牌的示範卡組將需要替換卡牌。",

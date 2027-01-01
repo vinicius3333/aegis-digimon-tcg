@@ -3,6 +3,7 @@ import type { CustomCardFactsProblem } from "@aegis/shared/customCards/CustomCar
 import type { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { SheetDialog } from "@/customCards/components/SheetDialog";
 import { CardTextField } from "@/customCards/editor/details/CardTextField";
+import { EffectPlaces } from "@/customCards/editor/details/EffectPlaces";
 import { getFactsProblem } from "@/customCards/editor/details/getFactsProblem";
 import { getFactsProblemMessage } from "@/customCards/editor/details/getFactsProblemMessage";
 import { listTextSections } from "@/customCards/editor/draft/listTextSections";
@@ -64,6 +65,7 @@ export function CardEffectEditor({
         </div>
       ))}
       <p className="cc-section-note">{t("customCards.editor.text.howTo")}</p>
+      <EffectPlaces facts={facts} onChange={onChange} />
       {hasText ? (
         <button
           type="button"

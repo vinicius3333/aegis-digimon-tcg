@@ -7,5 +7,6 @@ export function replaceSetCard({ set, card, previousCardNumber }: Params): OwnCu
     ({ cardNumber }) => cardNumber !== card.cardNumber && cardNumber !== previousCardNumber,
   );
   const cards = [...others, card].sort((first, second) => first.cardNumber - second.cardNumber);
-  return { ...set, cards, cardCount: cards.length };
+  const retiredCardNumbers = set.retiredCardNumbers?.filter((cardNumber) => cardNumber !== card.cardNumber);
+  return { ...set, cards, cardCount: cards.length, retiredCardNumbers };
 }

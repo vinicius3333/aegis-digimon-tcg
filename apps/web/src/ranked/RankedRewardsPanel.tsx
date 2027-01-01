@@ -1,5 +1,6 @@
 import { RankedDiscordStatus } from "@aegis/shared/ranked/RankedDiscordStatus";
-import { RankedTier } from "@aegis/shared/ranked/RankedTier";
+import type { RankedTier } from "@aegis/shared/ranked/RankedTier";
+import { getRankedSeasonTiers } from "@aegis/shared/ranked/getRankedSeasonTiers";
 import { useState } from "react";
 import type { RankedRewards } from "@aegis/shared/ranked/RankedContracts";
 import { request } from "@/account/client";
@@ -9,9 +10,15 @@ import { useRankedRequest } from "@/ranked/useRankedRequest";
 import { RankedCosmeticPreview } from "@/ranked/RankedCosmeticPreview";
 import { getRankedSeasonLabel } from "@/ranked/getRankedSeasonLabel";
 
-type Props = { player?: PlayerIdentity; signedIn: boolean; currentTier?: RankedTier; onEquipped?: () => void };
+type Props = {
+  player?: PlayerIdentity;
+  signedIn: boolean;
+  seasonId?: number;
+  currentTier?: RankedTier;
+  onEquipped?: () => void;
+};
 
-export function RankedRewardsPanel({ player, signedIn, currentTier, onEquipped }: Props) {
+export function RankedRewardsPanel({ player, signedIn, seasonId, currentTier, onEquipped }: Props) {
   const { t, locale } = useTranslation();
   const { data, error, refresh } = useRankedRequest<RankedRewards>(signedIn ? "/ranked/rewards" : null);
   const [busy, setBusy] = useState(false);
@@ -38,7 +45,7 @@ export function RankedRewardsPanel({ player, signedIn, currentTier, onEquipped }
         <h3 className="ranked-rewards__title">{t("ranked.season.cosmetics")}</h3>
         <p>{t("ranked.season.eligibility")}</p>
         <ol className="ranked-tier-track" aria-label={t("ranked.season.tiers")}>
-          {Object.values(RankedTier).map((tier) => (
+          {getRankedSeasonTiers({ seasonId }).map((tier) => (
             <li key={tier.value} data-tier={tier.value} data-current={tier.value === currentTier || undefined}>
               <RankedCosmeticPreview player={player} tier={tier.value} />
               {tier.value === currentTier ? <span className="ranked-you">{t("ranked.season.you")}</span> : null}

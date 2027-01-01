@@ -32,6 +32,7 @@ const compiled: CompiledCard = {
             target: { filter: { isSelfRef: true, zone: "digivolutionCards" }, count: 4, upTo: true, minimum: 1 },
             raw: "＜Digi-Burst up to 4＞",
           },
+          scaling: { per: 1, unit: "cards", usePaidCount: true },
         },
       ],
     },

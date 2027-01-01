@@ -85,15 +85,18 @@ describe("suggesting a script from card text", () => {
 
   it("offers the closest official wording first even under another timing", async () => {
     const { clauses } = await suggest({
-      effectText: "[All Turns] [Once Per Turn] When an opponent's Digimon is deleted, gain 1 memory.",
+      effectText: "[All Turns] [Once Per Turn] When an opponent's drenched Digimon is deleted, gain 1 memory.",
     });
     expect(clauses).toMatchObject([{ match: "similar" }]);
     expect(clauses[0]?.similar[0]?.cardIds).toContain("ST7-05");
   });
 
-  it("does not put a new name into a wording that few official cards vary", async () => {
-    const effectText = "[Start of Your Main Phase] If you have [Tidal Court]/[Calumon], gain 1 memory.";
-    expect(await suggest({ effectText })).toMatchObject({ script: undefined, matches: ["similar"] });
+  it("puts a new name into a wording that few official cards vary", async () => {
+    const effectText =
+      "[End of Your Turn] 2 of your Digimon may DNA digivolve into [Tidal Court] in the hand. Then, 1 of your Digimon may attack.";
+    const { script, matches, isComplete } = await suggest({ effectText });
+    expect({ matches, isComplete }).toEqual({ matches: ["combined"], isComplete: true });
+    expect(JSON.stringify(script?.effects)).toContain('"tokens":["Tidal Court"],"match":"nameExact"');
   });
 
   it("gives a known body the effects of the author's timings", async () => {
@@ -137,16 +140,12 @@ describe("suggesting a script from card text", () => {
     ]);
   });
 
-  it.each([
-    "[On Play] You may trash 1 card in your hand. If you do, gain 1 memory.",
-    "[On Play] By trashing 1 card in your hand, ＜Draw 2＞. Then, gain 1 memory.",
-    "[On Play] If you have a Tamer in play, gain 1 memory. Then, ＜Draw 1＞.",
-    "[Your Turn] When this Digimon attacks, gain 1 memory. Then, ＜Draw 1＞.",
-    "[On Play] Place this card in the battle area.",
-    "[On Play] This Digimon gets +3000 DP.",
-  ])("does not combine conditional or timing-bound wording: %s", async (effectText) => {
-    expect((await suggest({ effectText })).script).toBeUndefined();
-  });
+  it.each(["[On Play] Place this card in the battle area.", "[On Play] This Digimon gets +3000 DP."])(
+    "does not combine wording that depends on its timing: %s",
+    async (effectText) => {
+      expect((await suggest({ effectText })).script).toBeUndefined();
+    },
+  );
 
   it("keeps the known clauses when another clause is unknown", async () => {
     const { script, matches, isComplete } = await suggest({
@@ -194,7 +193,8 @@ describe("suggesting a script from card text", () => {
   it("reads the Option side from official Option wordings and runs it as Main effects", async () => {
     const { script, clauses, isComplete } = await suggest({
       effectText: "[When Digivolving] <Draw 1>.",
-      optionEffectText: "＜Use Req. ([TS] trait)＞\n[Main] Delete 1 of your opponent's Digimon.\n＜Arts Digivolve＞",
+      optionEffectText:
+        "＜Use Req. ([DATA SQUAD] trait)＞\n[Main] Delete 1 of your opponent's Digimon.\n＜Arts Digivolve＞",
     });
     expect(clauses.map(({ section, match, effectCount }) => [section, match, effectCount])).toEqual([
       ["effect", "exact", 1],

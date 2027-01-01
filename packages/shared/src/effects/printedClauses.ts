@@ -84,6 +84,8 @@ const WATCHER_EVENT_PHRASES: Readonly<Partial<Record<SubTriggerEvent, RegExp>>> 
   whenMovedFromBreeding: /\bbreeding area\b/i,
   whenOpponentMovedFromBreeding: /\bbreeding area\b/i,
   whenOpponentDraws: /\bdraws?\b/i,
+  whenEffectDraws: /\bdraws?\b/i,
+  whenEffectGainsMemory: /\bgains?\b[^.]*\bmemory\b/i,
   whenBattleWon: /\bwins? (?:a|the) battle\b/i,
   whenDigivolutionTrashed: /\bdigivolution cards?\b[^.]*\btrashed\b/i,
   whenTrashedFromDigivolutionCards: /\btrashed from\b[^.]*\bdigivolution cards?\b/i,
@@ -119,14 +121,14 @@ const timingBoundary = () => new RegExp(`\\[(${timingLabelsPattern})\\]`, "g");
 
 /** A granted effect's quoted timing belongs to the enclosing clause, not a new one. */
 export function isInsidePrintedQuote(text: string, index: number): boolean {
-  for (const match of text.matchAll(/"[^"]*"|“[^”]*”/g)) {
+  for (const match of text.matchAll(/"[^"]*"|“[^”]*”|”[^”]*”|\(Digimon\/(?:[^()]|\([^()]*\))*\)/g)) {
     if (match.index < index && index < match.index + match[0].length) return true;
   }
   return false;
 }
 
 const timingReferenceTail = new RegExp(
-  `^\\s*(?:(?:or|and|,|/)\\s*\\[(?:${timingLabelsPattern})\\]\\s*)*effects?\\b`,
+  `^\\s*(?:(?:or|and|,|/)\\s*\\[(?:${timingLabelsPattern})\\]\\s*)*(?:effects?|skills?|as an effect)\\b`,
   "i",
 );
 
@@ -154,6 +156,7 @@ export function splitPrintedClauses(text: string | undefined): PrintedClause[] {
     if (isInsidePrintedQuote(text, match.index)) continue;
     // "activate 1 of that Digimon's [When Digivolving] effects" mentions a timing mid-sentence.
     if (isPrintedTimingReference(text, match.index + match[0].length)) continue;
+    if (/\battach\s*$/.test(text.slice(0, match.index))) continue;
     marks.push({ label: canonicalLabel(match[1] ?? ""), index: match.index, end: match.index + match[0].length });
   }
   const groups: { labels: Set<string>; start: number }[] = [];

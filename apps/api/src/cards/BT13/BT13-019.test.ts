@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { setupEngine } from "../../engine/testkit/harness.js";
 import { settle } from "../../engine/testkit/harness.js";
+import type { BoardSpec } from "#api/engine/scenario/types";
 import { compiled } from "./BT13-019.js";
 import "../BT10/BT10-085.js";
 
@@ -154,5 +155,35 @@ describe("BT13-019 Gankoomon", () => {
       expect.arrayContaining([s.inst("omnimon").instanceId, s.inst("otherGankoomon").instanceId]),
     );
     expect(s.state.players[0]!.battleArea).toHaveLength(1);
+  });
+
+  it.each<[string, BoardSpec[0]]>([
+    [
+      "a Sistermon under a battle-area Digimon",
+      { battleArea: [{ card: "BT13-016", under: [{ card: "BT10-085", as: "misplaced" }] }] },
+    ],
+    [
+      "a Sistermon under the breeding-area Digimon",
+      { breeding: { card: "BT13-007", under: [{ card: "BT10-085", as: "misplaced" }] } },
+    ],
+    ["a Royal Knight in the trash", { trash: [{ card: "BT5-111", as: "misplaced" }] }],
+    [
+      "a Royal Knight under a battle-area Digimon",
+      { battleArea: [{ card: "BT13-016", under: [{ card: "BT5-111", as: "misplaced" }] }] },
+    ],
+  ])("does not play %s", async (_place, seat) => {
+    const s = setupEngine(
+      { 0: { ...seat, hand: [{ card: "BT13-019", as: "gankoomon" }] } },
+      { autoAcceptOptional: true, autoSelectCards: true },
+    );
+
+    await playGankoomon(s);
+
+    expect(s.state.players[0]!.battleArea.map(({ topCard }) => topCard.instanceId)).toContain(
+      s.inst("gankoomon").instanceId,
+    );
+    expect(s.state.players[0]!.battleArea.map(({ topCard }) => topCard.instanceId)).not.toContain(
+      s.inst("misplaced").instanceId,
+    );
   });
 });

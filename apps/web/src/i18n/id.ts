@@ -1910,6 +1910,7 @@ const interfaceMessages = {
   "overlay.dispositionSecurity": "Masukkan ke dalam security",
   "overlay.dispositionPlaceUnder": "Tempatkan di bawah Digimon",
   "overlay.dispositionUnderTamer": "Tempatkan di bawah Tamer",
+  "overlay.dispositionLink": "Link ke Digimon ini",
   "overlay.orderCardsHint": "Susun kartu sesuai urutan deck. Nomor 1 akan paling dekat ke atas.",
   "overlay.orderStackTopHint": "Susun digivolution card. Nomor 1 akan berada tepat di bawah kartu teratas.",
   "overlay.orderStackBottomHint": "Susun digivolution card. Nomor 1 akan menjadi kartu paling bawah tumpukan.",
