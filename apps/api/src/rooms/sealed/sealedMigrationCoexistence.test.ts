@@ -45,10 +45,11 @@ const laterIds = [
   "092-replay-archetypes",
   "093-custom-set-keywords",
   "094-career-players",
+  "095-career-roguelike",
 ];
 
 it("appends canonical sealed migrations after the complete upstream registry", () => {
-  expect(migrations.slice(-39).map((migration) => migration.id)).toEqual([
+  expect(migrations.slice(-40).map((migration) => migration.id)).toEqual([
     "057-deck-matchup-results",
     "058-optional-ranked-region",
     "059-competitive-archetypes",

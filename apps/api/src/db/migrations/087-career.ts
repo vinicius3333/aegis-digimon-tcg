@@ -28,32 +28,6 @@ const STATEMENTS = [
     PRIMARY KEY (account_id, match_id)
   )`,
   "CREATE INDEX career_battles_played_idx ON career_battles (account_id, played_at)",
-  `CREATE TABLE career_league_entries (
-    season integer NOT NULL,
-    account_id uuid NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
-    starter text NOT NULL,
-    rating integer NOT NULL,
-    wins integer NOT NULL DEFAULT 0,
-    losses integer NOT NULL DEFAULT 0,
-    packs_claimed integer NOT NULL DEFAULT 0,
-    joined_at bigint NOT NULL,
-    merged_at bigint,
-    PRIMARY KEY (season, account_id)
-  )`,
-  "CREATE INDEX career_league_entries_account_idx ON career_league_entries (account_id, merged_at)",
-  "CREATE INDEX career_league_entries_rating_idx ON career_league_entries (season, rating)",
-  `CREATE TABLE career_league_matches (
-    match_id text PRIMARY KEY,
-    season integer NOT NULL,
-    format text NOT NULL,
-    first_account_id uuid REFERENCES accounts(id) ON DELETE SET NULL,
-    second_account_id uuid REFERENCES accounts(id) ON DELETE SET NULL,
-    winner_account_id uuid REFERENCES accounts(id) ON DELETE SET NULL,
-    first_change integer NOT NULL,
-    second_change integer NOT NULL,
-    finished_at bigint NOT NULL
-  )`,
-  "CREATE INDEX career_league_matches_pair_idx ON career_league_matches (first_account_id, second_account_id, finished_at)",
 ];
 
 export const career: Migration = {

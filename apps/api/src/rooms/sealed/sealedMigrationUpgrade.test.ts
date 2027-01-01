@@ -81,6 +81,7 @@ for (const missing of [null, "058-optional-ranked-region"]) {
         "092-replay-archetypes",
         "093-custom-set-keywords",
         "094-career-players",
+        "095-career-roguelike",
       ]);
       expect(
         (
