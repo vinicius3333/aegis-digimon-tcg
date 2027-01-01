@@ -1,6 +1,7 @@
 import { ANIMATION_TIMINGS as T } from "./animationTimings.js";
 import type { ServerEvent } from "./events.js";
 import type { Seat } from "../schema/enums.js";
+import { Perk } from "#shared/roguelike/Perk";
 import {
   CARD_ARRIVAL_NARRATION_MS,
   PHASE_NARRATION_MS,
@@ -81,15 +82,23 @@ export const EVENT_ANIMATION_MS: Partial<Record<ServerEvent["kind"], number>> = 
   deletionPrevented: T.cardShake + T.cardShakeHold + T.dpPulse,
   dpModifierApplied: T.dpPulse + T.dpPulseFatalHold,
   memoryChanged: T.memoryArc + T.memoryMarkerPop,
+  perkTaken: T.perkFlash,
 };
+
+const ANOMALY_SCENES: ReadonlySet<Perk | undefined> = new Set([
+  Perk.SURPRISE_BOX.value,
+  Perk.ROULETTE.value,
+  Perk.GIANT_WAVE.value,
+]);
 
 /** How long `viewer`'s screen spends on `event` at `speed`. */
 export function eventAnimationMs(
-  event: Pick<ServerEvent, "kind"> & { seat?: Seat },
+  event: Pick<ServerEvent, "kind"> & { seat?: Seat; perk?: Perk },
   viewer: Seat,
   speed: EffectSpeed,
 ): number {
-  const base = EVENT_ANIMATION_MS[event.kind] ?? DEFAULT_EVENT_MS;
+  const isAnomalyScene = event.kind === "perkTriggered" && ANOMALY_SCENES.has(event.perk);
+  const base = isAnomalyScene ? T.anomalyScene : (EVENT_ANIMATION_MS[event.kind] ?? DEFAULT_EVENT_MS);
   const scaled = SPEED_SCALED_EVENTS.has(event.kind) ? Math.round(base * EFFECT_SPEED_SCALE[speed]) : base;
   const opponentShowcase = SHOWCASE_EVENTS.has(event.kind) && event.seat !== undefined && event.seat !== viewer;
   return scaled + (opponentShowcase ? OPPONENT_SHOWCASE_EXTRA_HOLD_MS[speed] : 0);

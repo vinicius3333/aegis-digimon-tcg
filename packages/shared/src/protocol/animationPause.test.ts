@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { Perk } from "#shared/roguelike/Perk";
 import {
   EFFECT_SPEED_SCALE,
   EFFECT_UNIT_MS,
@@ -32,6 +33,13 @@ describe("eventAnimationMs", () => {
       base + OPPONENT_SHOWCASE_EXTRA_HOLD_MS.slow,
     );
     expect(eventAnimationMs({ kind: "cardPlayed", seat: 1 }, 0, "normal")).toBe(base);
+  });
+
+  it("waits for the scene of an anomaly and not for the symbol of another perk", () => {
+    const wait = (perk: Perk) => eventAnimationMs({ kind: "perkTriggered", seat: 0, perk }, 0, "normal");
+    const scenes = [Perk.SURPRISE_BOX.value, Perk.ROULETTE.value, Perk.GIANT_WAVE.value];
+    expect(scenes.map(wait)).toEqual(scenes.map(() => ANIMATION_TIMINGS.anomalyScene));
+    expect(wait(Perk.RESOURCES.value)).toBeLessThan(ANIMATION_TIMINGS.anomalyScene);
   });
 
   it("accepts only known speeds", () => {

@@ -175,5 +175,8 @@ it("preserves every existing synchronized GameState field ordinal before appendi
     {
       name: "customFailureCardId",
     },
+    {
+      name: "perks",
+    },
   ]);
 });
