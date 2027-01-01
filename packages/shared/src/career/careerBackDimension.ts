@@ -40,8 +40,6 @@ const stages: readonly Stage[] = [
       id: "magneticdramon",
       name: "Magneticdramon",
       colors: ["Black"],
-      openingLevel: 4,
-      security: 6,
       anomaly: Perk.LONG_TURN.value,
       perk: Perk.FORTRESS.value,
       goal: { kind: CareerGoalKind.NO_OPTIONS.value },
