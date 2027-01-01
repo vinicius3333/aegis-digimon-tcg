@@ -2,6 +2,7 @@ import { Perk } from "@aegis/shared/roguelike/Perk";
 import { CardKind, EffectDuration } from "@aegis/shared/schema/enums";
 import type { Permanent } from "@aegis/shared/schema/Permanent";
 import { definitionOf } from "#api/engine/cards/cardData";
+import type { EvoCostMatch, PlayCostFacts } from "#api/engine/effects/modifiers";
 import { drawCards } from "#api/engine/gameEngine/turnFlow";
 import { grantPerkKeywords } from "#api/engine/perks/grantPerkKeywords";
 import { listDigimon } from "#api/engine/perks/listDigimon";
@@ -9,7 +10,9 @@ import { listRescuable } from "#api/engine/perks/listRescuable";
 import { listSmallDigimon } from "#api/engine/perks/listSmallDigimon";
 import { offerGiantAttack } from "#api/engine/perks/offerGiantAttack";
 import { openSurpriseBox } from "#api/engine/perks/openSurpriseBox";
+import { PerkCallbackKind } from "#api/engine/perks/PerkCallbackKind";
 import type { PerkContext } from "#api/engine/perks/PerkContext";
+import type { PerkCostTarget } from "#api/engine/perks/PerkCostTarget";
 import type { PerkEffect } from "#api/engine/perks/PerkEffect";
 import { raiseGiantWave } from "#api/engine/perks/raiseGiantWave";
 import { rescueDigimon } from "#api/engine/perks/rescueDigimon";
@@ -38,10 +41,7 @@ export const perkEffects: Record<Perk, PerkEffect> = {
     },
   },
   [FAST_EVOLUTION.value]: {
-    applyAura: ({ engine, seat }) =>
-      engine.primitives.changeEvoCost(({ target }) => target.controllerSeat === seat, -FAST_EVOLUTION.numbers.cost, {
-        continuous: true,
-      }),
+    applyAura: (context) => cutDigivolveCost({ ...context, cost: FAST_EVOLUTION.numbers.cost }),
   },
   [RESOURCES.value]: {
     startTurn: async ({ engine, seat }) => {
@@ -52,7 +52,7 @@ export const perkEffects: Record<Perk, PerkEffect> = {
   [SWARM.value]: {
     applyAura: (context) => {
       grantPerkKeywords({ ...context, keywords: SWARM.keywords });
-      cutDigimonCost({ ...context, cost: SWARM.numbers.cost });
+      cutPlayCost({ ...context, kinds: [CardKind.Digimon], cost: SWARM.numbers.cost });
     },
   },
   [TACTICS.value]: {
@@ -130,19 +130,35 @@ export const perkEffects: Record<Perk, PerkEffect> = {
         digimon: listBigDigimon({ ...context, minLevel: GIANTS_HOUR.numbers.level }),
         keywords: GIANTS_HOUR.keywords,
       });
-      cutDigimonCost({ ...context, ...GIANTS_HOUR.numbers });
+      cutPlayCost({
+        ...context,
+        kinds: [CardKind.Digimon],
+        cost: GIANTS_HOUR.numbers.cost,
+        minLevel: GIANTS_HOUR.numbers.level,
+      });
     },
     play: offerGiantAttack,
   },
 };
 
-function cutDigimonCost({ engine, seat, cost, level = 0 }: PerkContext & { cost: number; level?: number }): void {
-  engine.primitives.changePlayCost(
-    ({ def, controllerSeat }) =>
-      controllerSeat === seat && def.kinds.includes(CardKind.Digimon) && (def.level ?? 0) >= level,
-    -cost,
-    { continuous: true },
-  );
+type CutCostParams = PerkContext & { cost: number; minLevel?: number };
+
+function cutPlayCost({ engine, cost, seat, kinds, minLevel = 0 }: CutCostParams & Pick<PerkCostTarget, "kinds">): void {
+  const payload: PerkCostTarget = { seat, minLevel, kinds };
+  const matches = engine.runtimeCallbacks.create<(facts: PlayCostFacts) => boolean>({
+    key: PerkCallbackKind.PLAY_COST_MATCH.value,
+    payload,
+  });
+  engine.primitives.changePlayCost(matches, -cost, { continuous: true });
+}
+
+function cutDigivolveCost({ engine, cost, seat, minLevel = 0 }: CutCostParams): void {
+  const payload: PerkCostTarget = { seat, minLevel, kinds: [CardKind.Digimon] };
+  const matches = engine.runtimeCallbacks.create<(match: EvoCostMatch) => boolean>({
+    key: PerkCallbackKind.DIGIVOLVE_COST_MATCH.value,
+    payload,
+  });
+  engine.primitives.changeEvoCost(matches, -cost, { continuous: true });
 }
 
 type RaiseDpParams = Pick<PerkContext, "engine"> & { digimon: readonly Permanent[]; dp: number };
@@ -168,7 +184,7 @@ function applyLittleGiants(context: PerkContext): void {
 
 function applyFinalForm(context: PerkContext): void {
   const { level, cost, checks } = FINAL_FORM.numbers;
-  const { engine, seat } = context;
+  const { engine } = context;
   const digimon = listBigDigimon({ ...context, minLevel: level });
   grantPerkKeywords({ ...context, digimon, keywords: FINAL_FORM.keywords, checks });
   for (const { permanentId } of digimon) {
@@ -176,20 +192,11 @@ function applyFinalForm(context: PerkContext): void {
       engine.primitives.restrict(permanentId, restriction, EffectDuration.UntilEachTurnEnd, { continuous: true });
     }
   }
-  engine.primitives.changeEvoCost(
-    ({ target, into }) => target.controllerSeat === seat && (into?.level ?? 0) >= level,
-    -cost,
-    { continuous: true },
-  );
+  cutDigivolveCost({ ...context, cost, minLevel: level });
 }
 
 function applyTactics({ engine, seat }: PerkContext): void {
-  const kinds: readonly CardKind[] = [CardKind.Option, CardKind.Tamer];
-  engine.primitives.changePlayCost(
-    ({ def, controllerSeat }) => controllerSeat === seat && def.kinds.some((kind) => kinds.includes(kind)),
-    -TACTICS.numbers.cost,
-    { continuous: true },
-  );
+  cutPlayCost({ engine, seat, kinds: [CardKind.Option, CardKind.Tamer], cost: TACTICS.numbers.cost });
   for (const card of engine.state.players[seat]?.hand ?? []) {
     engine.primitives.waiveColorRequirement(card.instanceId, EffectDuration.UntilEachTurnEnd);
   }

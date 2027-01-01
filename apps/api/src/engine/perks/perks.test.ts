@@ -1,5 +1,7 @@
+import { requireCardDefinition } from "@aegis/shared/cards/registry";
 import { Perk } from "@aegis/shared/roguelike/Perk";
 import { PerkDraftReason } from "@aegis/shared/roguelike/PerkDraftReason";
+import { PerkKind } from "@aegis/shared/roguelike/PerkKind";
 import { roguelikeRules } from "@aegis/shared/roguelike/roguelikeRules";
 import { Phase, type Seat } from "@aegis/shared/schema/enums";
 import { afterEach, describe, expect, it } from "vitest";
@@ -440,3 +442,37 @@ it("keeps the perks and their effects after a saved match is restored", async ()
   await restored.completion;
   expect(engine.applyIntent(0, { type: "surrender" })).toEqual({ ok: true });
 });
+
+it.each(Object.values(Perk).map(({ value, kind }) => ({ perk: value, kind })))(
+  "gives the bot search the same match when $perk is in play",
+  async ({ perk, kind }) => {
+    const { engine, state, perm } = arrange({ perks: { 0: kind === PerkKind.ANOMALY.value ? [] : [perk] } });
+    if (kind === PerkKind.ANOMALY.value) {
+      state.perks!.anomaly = perk;
+    }
+    const { permanentId: targetId } = perm("ultimate0");
+    engine.randomStreams = [new SeededRandom({ seed: 7 }), new SeededRandom({ seed: 8 })];
+    engine.rngForSeat = (seat) => () => engine.randomStreams![seat]!.next();
+    void engine.turnMachine.runTurn();
+    await advance(engine).waitForMainPhase(0);
+    const restored = restoreGameEngine({
+      snapshot: JSON.parse(JSON.stringify(snapshotGameEngine({ engine }))),
+      hooks: { seed: 1, emit: () => {}, requestDecision: () => undefined },
+    });
+    await restored.ready;
+    const readCosts = (match: typeof engine) => {
+      const { modifiers } = advance(match).ledgers;
+      const target = match.state.players[0]!.battleArea.find(({ permanentId }) => permanentId === targetId)!;
+      const played = ["BT1-009", "BT1-024", "BT1-085"].map((cardId) =>
+        modifiers.playCostFor({ def: requireCardDefinition(cardId), controllerSeat: 0 }, 20),
+      );
+      return { played, digivolved: modifiers.evoCostFor(target, requireCardDefinition("BT1-019")) };
+    };
+    expect(readCosts(restored.engine)).toEqual(readCosts(engine));
+    expect(restored.engine.state.toJSON()).toEqual(state.toJSON());
+    for (const played of [restored.engine, engine]) {
+      expect(played.applyIntent(0, { type: "surrender" })).toEqual({ ok: true });
+    }
+    await restored.completion;
+  },
+);
