@@ -77,6 +77,33 @@ describe("conditions about a Digimon that was deleted, in a real match", () => {
   });
 });
 
+describe("one choice over a whole sentence, in a real match", () => {
+  it.each([
+    { wording: "trash 1 card in your hand and gain 1 memory", declined: false, memory: 6, hand: 0 },
+    { wording: "trash 1 card in your hand and gain 1 memory", declined: true, memory: 5, hand: 1 },
+    { wording: "trash 1 card in your hand, gain 1 memory and <Draw 1>", declined: false, memory: 6, hand: 1 },
+    { wording: "trash 1 card in your hand, gain 1 memory and <Draw 1>", declined: true, memory: 5, hand: 1 },
+  ])(
+    "leaves $memory memory for 'you may $wording', declined $declined",
+    async ({ wording, declined, memory, hand }) => {
+      const source = await readCard(`[On Deletion] You may ${wording}.`);
+      const match = setupCustomScriptMatch({
+        cards: { source: { ...stranger, ...source }, stranger },
+        board: (ids) => ({
+          0: { battleArea: [{ card: ids.source, as: "source" }], hand: [ids.stranger], deck: [ids.stranger] },
+          1: {},
+        }),
+        autoDeclineOptional: declined,
+      });
+      await match.ready();
+      await advance(match.engine).verb.deletePermanent([match.perm("source").permanentId], "byEffect");
+      await match.resolve();
+      expect(match.state.memory).toBe(memory);
+      expect(match.state.players[0]!.hand).toHaveLength(hand);
+    },
+  );
+});
+
 describe("events that no official card scripts the same way, in a real match", () => {
   it.each([
     { wording: "your opponent's security is checked", drawn: 1 },
