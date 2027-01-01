@@ -1,4 +1,5 @@
 import type { CustomBuildPayload } from "@aegis/shared/customCards/CustomBuildContracts";
+import type { Perk } from "@aegis/shared/roguelike/Perk";
 import type { OpeningHands } from "#api/engine/random/OpeningHands";
 import type { GameRulesPolicy } from "@aegis/shared/sealed/GameRulesPolicy";
 import type { TournamentBanlistCard } from "@aegis/shared/tournaments/index";
@@ -74,6 +75,7 @@ export interface ReplayDeckRules {
   unlimited?: boolean;
   format?: DeckFormat;
   customBuild?: string;
+  perks?: readonly Perk[];
 }
 
 export interface ReplaySeat {

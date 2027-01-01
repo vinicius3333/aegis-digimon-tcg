@@ -11,6 +11,7 @@ import { BotPlayer } from "./BotPlayer.js";
 import { createEvaluationPolicy, type BotPolicy } from "./policy.js";
 import { resolveBotProfile, type BotProfile, type BotProfileName } from "./profiles.js";
 import { createMatchReplayRecorder, type MatchReplayCursor } from "#api/bot/createMatchReplayRecorder";
+import type { Perk } from "@aegis/shared/roguelike/Perk";
 import type { ReplayDeckRules, ReplayRecord } from "#api/replays/inputs/types";
 import "../cards/index.js";
 
@@ -38,6 +39,7 @@ export interface SeatConfig {
   maxMainPhaseActions?: number;
   deck?: Decklist;
   label?: string;
+  perks?: readonly Perk[];
 }
 
 export interface MatchOptions {
@@ -266,7 +268,8 @@ export async function runBotMatch(options: MatchOptions): Promise<MatchResult> {
 
   for (const seat of [0, 1] as const) {
     const deck = options.seats[seat].deck ?? (seat === 0 ? RED_DECK : BLUE_DECK);
-    const deckRules = options.deckRules ?? {};
+    const { perks } = options.seats[seat];
+    const deckRules = { ...options.deckRules, ...(perks ? { perks } : {}) };
     const seatPlayer = () =>
       engine.seatPlayer(seat, `bot-${seat}`, { displayName: stats[seat].label, deck, ...deckRules });
     if (recorder) {

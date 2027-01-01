@@ -5,6 +5,7 @@ import { definitionOf } from "../../cards/cardData.js";
 import { canActivate, canTrigger } from "../../effects/kernel.js";
 import { effectsOf, type CollectedEffect } from "../../effects/collect.js";
 import { effectProvenanceKinds } from "#api/engine/effects/effectProvenance";
+import { runPerkPlay } from "#api/engine/perks/runPerkPlay";
 import type { EffectContext, TriggerInfo } from "../../effects/EffectContext.js";
 import { digivolvedFromTamerBase } from "../subTriggerIdentity.js";
 import { findInstance } from "../intents.js";
@@ -94,6 +95,9 @@ export async function firePlayEntryWindows(
       parkArmedToEnclosingWindow: () => shouldDeferNestedTiming(engine),
     },
   );
+  if (scopedTrigger.enteredByEffect === undefined) {
+    await runPerkPlay({ engine, permanentId: entryPermanentId });
+  }
 }
 
 /**

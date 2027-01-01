@@ -225,6 +225,32 @@ describe("BotPlayer action pacing and player attacks", () => {
     bot.dispose();
   });
 
+  it("picks a perk as soon as the opposing client finished presenting, however much was queued", async () => {
+    vi.useFakeTimers();
+    const { state } = botState();
+    const intents: Intent[] = [];
+    const bot = new BotPlayer(1, state, (intent) => void intents.push(intent), FIXED_THINK);
+    for (let index = 0; index < 20; index++) {
+      bot.onEvent({ kind: "effectTriggered", timing: "WhenDigivolving" } as ServerEvent);
+    }
+    bot.onOpponentPresentation({ phase: "started", pendingCount: 2, mode: "live" });
+    bot.onDecisionRequested({
+      decisionId: "perk",
+      seat: 1,
+      kind: "chooseOption",
+      promptText: "Choose a perk",
+      options: {
+        perkDraft: { reason: "comeback", perks: ["rescue", "recovery", "full-hand"], secondsToChoose: 25 },
+      },
+    });
+    await advance(5_000);
+    expect(intents).toEqual([]);
+    bot.onOpponentPresentation({ phase: "finished", pendingCount: 0, mode: "live" });
+    await advance(PRESENTED_ACTION_BEAT_MAX_MS + PRESENTATION_START_GRACE_MS);
+    expect(intents).toMatchObject([{ type: "respondDecision", decisionId: "perk" }]);
+    bot.dispose();
+  });
+
   it("extends the queued narration when a new scene arrives during its wait", async () => {
     vi.useFakeTimers();
     const { state } = botState();

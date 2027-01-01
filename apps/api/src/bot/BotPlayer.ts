@@ -24,7 +24,7 @@ import {
 import { attackCandidates } from "./candidates.js";
 import { createEvaluationPolicy, type BotPolicy } from "./policy.js";
 import { resolveBotProfile, type BotProfile, type BotProfileName } from "./profiles.js";
-import { createBotRandom } from "./rng.js";
+import { createBotRandom, type BotRandom } from "./rng.js";
 import { buildBotView, type BotView } from "./view.js";
 import type { LiveSearchFallbackCounts } from "#api/bot/search/LiveSearchFallback";
 
@@ -115,6 +115,7 @@ export class BotPlayer {
   private resumeMainPhaseWhenIdle = false;
   private lastTurnStarted = -1;
   private breedingActionTurn = -1;
+  private passedMainTurn = -1;
   /** The attack currently in its block window, so the block appraisal knows the target. */
   private pendingAttackTargetsPlayer = true;
   private pendingAttackTargetPermanentId: string | undefined;
@@ -145,6 +146,7 @@ export class BotPlayer {
   private readonly pause: (minMs: number, maxMs: number) => Promise<void>;
   private readonly canChooseMainAction: () => boolean;
   private readonly maxMainPhaseActions: number;
+  private readonly perkRandom: BotRandom;
 
   constructor(
     private readonly seat: Seat,
@@ -167,6 +169,7 @@ export class BotPlayer {
     this.clientPacesChains = options.clientPacesChains === true;
     this.maxMainPhaseActions = options.maxMainPhaseActions ?? MAX_MAIN_PHASE_ACTIONS;
     if (!(this.maxMainPhaseActions > 0)) throw new Error("maxMainPhaseActions must be positive");
+    this.perkRandom = createBotRandom(seed ^ 0x9e4b);
     const random = createBotRandom(seed ^ 0x9e37);
     const injected = options.thinkDelay;
     this.usesRealTimePacing = injected === undefined;
@@ -277,7 +280,7 @@ export class BotPlayer {
       void this.reflex().then(answer);
       return;
     }
-    void this.nextActionDelay().then(answer);
+    void (request.options?.perkDraft ? this.nextOwnActionDelay() : this.nextActionDelay()).then(answer);
   }
 
   private async answerDecision(
@@ -286,6 +289,16 @@ export class BotPlayer {
     stillOpen: () => boolean,
   ): Promise<void> {
     if (!stillOpen()) return;
+    const draft = request.options?.perkDraft;
+    if (draft) {
+      const optionIndex = Math.floor(this.perkRandom.next() * draft.perks.length);
+      this.act({
+        type: "respondDecision",
+        decisionId: request.decisionId,
+        response: { kind: "chooseOption", optionIndex },
+      });
+      return;
+    }
     const view = this.view();
     const answer = this.resolvePolicyIntent(
       (signal) => this.policy.answerDecision(view, request, signal),
@@ -365,6 +378,11 @@ export class BotPlayer {
         break;
       case "turnEnded":
         this.deferForNarration(TURN_NARRATION_MS);
+        break;
+      case "memoryChanged":
+        if (event.to > event.from && this.passedMainTurn === this.state.turnCount) {
+          this.startMainPhaseLoop();
+        }
         break;
       case "attackDeclared":
         this.pendingAttackTargetsPlayer = event.target.kind === "player";
@@ -574,6 +592,8 @@ export class BotPlayer {
     if (result !== undefined && result.ok === false) {
       this.policy.noteRejected(intent);
       if (this.policy !== this.fallbackPolicy) this.fallbackPolicy.noteRejected(intent);
+    } else if (intent.type === "endPhase" && this.isMyMainPhase()) {
+      this.passedMainTurn = this.state.turnCount;
     }
     return result;
   }

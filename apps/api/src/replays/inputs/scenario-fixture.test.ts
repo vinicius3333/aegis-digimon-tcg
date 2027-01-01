@@ -36,7 +36,7 @@ describe("portable fixture replays", () => {
   });
 
   it("replays the opening hand a player redrew before a career fight", async () => {
-    const foe = careerRegions[0].foes[0];
+    const foe = careerRegions[0]!.foes[0]!;
     const record: ReplayRecord = {
       format: REPLAY_FORMAT,
       matchId: "career-mulligan",
