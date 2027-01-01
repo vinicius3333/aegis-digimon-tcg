@@ -226,7 +226,7 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.banner.noneUnderstood": "Aegisは{total}文のいずれも理解できませんでした",
   "customCards.editor.banner.oneNotUnderstood": "Aegisはこの文を理解できません",
   "customCards.editor.banner.manualUntilThen":
-    "それまでこのカードは手動です。プライベートルームの手動テーブルでのみプレイできます。",
+    "すべての文に効果が付くまで、このカードは手動です。プライベートルームの手動テーブルでのみプレイできます。",
   "customCards.editor.suggestion.loading": "テキストを読み取り中…",
   "customCards.editor.suggestion.limited": "現在リクエストが集中しています。数秒後にAegisが再試行します。",
   "customCards.editor.suggestion.failed": "Aegisはテキストを読み取れませんでした",

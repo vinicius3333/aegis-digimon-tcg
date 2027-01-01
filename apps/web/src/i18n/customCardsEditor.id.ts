@@ -227,7 +227,7 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.banner.noneUnderstood": "Aegis tidak memahami satu pun dari {total} kalimat",
   "customCards.editor.banner.oneNotUnderstood": "Aegis tidak memahami kalimat ini",
   "customCards.editor.banner.manualUntilThen":
-    "Sampai saat itu, kartu ini Manual: Anda hanya bisa memainkannya di meja manual dalam ruang pribadi.",
+    "Sampai setiap kalimat punya efek, kartu ini Manual: Anda hanya bisa memainkannya di meja manual dalam ruang pribadi.",
   "customCards.editor.suggestion.loading": "Membaca teks Anda…",
   "customCards.editor.suggestion.limited": "Sedang banyak permintaan. Aegis mencoba lagi dalam beberapa detik.",
   "customCards.editor.suggestion.failed": "Aegis tidak dapat membaca teks",

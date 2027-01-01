@@ -65,6 +65,10 @@
   gap: 4px;
 }
 
+.cc-preview-dock:has(> .cc-confirm) > button:first-child {
+  width: 48px;
+}
+
 .cc-preview-dock:has(> .cc-confirm) > div:not(.cc-confirm) {
   display: none;
 }

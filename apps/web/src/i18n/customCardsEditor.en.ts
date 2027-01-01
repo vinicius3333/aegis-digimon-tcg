@@ -221,7 +221,7 @@ export const customCardsEditorEn = {
   "customCards.editor.banner.noneUnderstood": "Aegis understands none of the {total} sentences",
   "customCards.editor.banner.oneNotUnderstood": "Aegis does not understand this sentence",
   "customCards.editor.banner.manualUntilThen":
-    "Until then the card is Manual: you can play it only on a private manual table.",
+    "Until every sentence has an effect, the card is Manual: you can play it only on a private manual table.",
   "customCards.editor.suggestion.loading": "Reading your text…",
   "customCards.editor.suggestion.limited": "Many requests right now. Aegis tries again in a few seconds.",
   "customCards.editor.suggestion.failed": "Aegis could not read the text",

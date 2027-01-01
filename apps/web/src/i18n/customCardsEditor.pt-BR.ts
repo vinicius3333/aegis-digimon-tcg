@@ -226,7 +226,7 @@ export const customCardsEditorPtBR: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.banner.noneUnderstood": "O Aegis não entende nenhuma das {total} frases",
   "customCards.editor.banner.oneNotUnderstood": "O Aegis não entende esta frase",
   "customCards.editor.banner.manualUntilThen":
-    "Até lá, a carta fica como Manual: você só pode jogá-la em uma sala privada na mesa manual.",
+    "Enquanto faltar efeito em alguma frase, a carta fica como Manual: você só pode jogá-la em uma sala privada na mesa manual.",
   "customCards.editor.suggestion.loading": "Lendo seu texto…",
   "customCards.editor.suggestion.limited": "Muitas solicitações agora. O Aegis tenta de novo em alguns segundos.",
   "customCards.editor.suggestion.failed": "O Aegis não conseguiu ler o texto",

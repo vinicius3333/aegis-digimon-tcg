@@ -210,7 +210,7 @@ export const customCardsEditorZhCN: Record<keyof typeof customCardsEditorEn, str
   "customCards.editor.banner.someUnderstood": "Aegis 理解了 {total} 句中的 {understood} 句",
   "customCards.editor.banner.noneUnderstood": "Aegis 无法理解这 {total} 句中的任何一句",
   "customCards.editor.banner.oneNotUnderstood": "Aegis 无法理解这一句",
-  "customCards.editor.banner.manualUntilThen": "在此之前，此卡牌为手动：只能在私人房间的手动牌桌游玩。",
+  "customCards.editor.banner.manualUntilThen": "在每句话都有效果之前，此卡牌为手动：只能在私人房间的手动牌桌游玩。",
   "customCards.editor.suggestion.loading": "正在读取你的文字…",
   "customCards.editor.suggestion.limited": "当前请求较多，Aegis 会在几秒后重试。",
   "customCards.editor.suggestion.failed": "Aegis 无法读取文字",

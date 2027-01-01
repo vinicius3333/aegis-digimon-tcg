@@ -225,7 +225,7 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.banner.noneUnderstood": "Aegis가 {total}개 문장 중 아무것도 이해하지 못했습니다",
   "customCards.editor.banner.oneNotUnderstood": "Aegis가 이 문장을 이해하지 못했습니다",
   "customCards.editor.banner.manualUntilThen":
-    "그때까지 이 카드는 수동입니다. 비공개 방의 수동 테이블에서만 플레이할 수 있습니다.",
+    "모든 문장에 효과가 생길 때까지 이 카드는 수동입니다. 비공개 방의 수동 테이블에서만 플레이할 수 있습니다.",
   "customCards.editor.suggestion.loading": "문구를 읽는 중…",
   "customCards.editor.suggestion.limited": "지금 요청이 많습니다. 몇 초 뒤에 Aegis가 다시 시도합니다.",
   "customCards.editor.suggestion.failed": "Aegis가 문구를 읽지 못했습니다",

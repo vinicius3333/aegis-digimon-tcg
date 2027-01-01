@@ -1290,7 +1290,10 @@
 }
 
 @media (width < 960px) {
-  .cc-missing-sentences button,
+  .cc-script-status:has(.cc-missing-sentences) :is(p, .cc-missing-sentences) {
+    display: none;
+  }
+
   .cc-wording-options > button,
   .cc-clause-cards button,
   .cc-json-guide summary {

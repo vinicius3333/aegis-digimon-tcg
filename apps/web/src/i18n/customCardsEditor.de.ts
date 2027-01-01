@@ -234,7 +234,7 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.banner.noneUnderstood": "Aegis versteht keinen der {total} Sätze",
   "customCards.editor.banner.oneNotUnderstood": "Aegis versteht diesen Satz nicht",
   "customCards.editor.banner.manualUntilThen":
-    "Bis dahin ist die Karte Manuell: Sie können sie nur an einem privaten manuellen Tisch spielen.",
+    "Solange ein Satz keinen Effekt hat, ist die Karte Manuell: Sie können sie nur an einem privaten manuellen Tisch spielen.",
   "customCards.editor.suggestion.loading": "Ihr Text wird gelesen…",
   "customCards.editor.suggestion.limited": "Gerade viele Anfragen. Aegis versucht es in ein paar Sekunden erneut.",
   "customCards.editor.suggestion.failed": "Aegis konnte den Text nicht lesen",
