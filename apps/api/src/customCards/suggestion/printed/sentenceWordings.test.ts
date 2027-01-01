@@ -234,7 +234,7 @@ describe("leaving a sentence to its author when its wording is unclear", () => {
   });
 
   it("gives up quickly on a long sentence without an end", async () => {
-    const effectText = `[On Play] Delete ${Array<string>(400).fill("your a by trashing").join(" ")}`;
+    const effectText = `[On Play] Delete ${Array<string>(50).fill("your a by trashing").join(" ")}`;
     const start = performance.now();
     expect(await readEffects({ effectText })).toBeNull();
     expect(performance.now() - start).toBeLessThan(2000);

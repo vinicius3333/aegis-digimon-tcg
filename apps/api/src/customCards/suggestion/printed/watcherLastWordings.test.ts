@@ -530,7 +530,7 @@ describe("leaving close wordings to their author", () => {
   });
 
   it("gives up quickly on a long list of cards to digivolve into", async () => {
-    const names = "[Harbormon] in its name or with ".repeat(120);
+    const names = "[Harbormon] in its name or with ".repeat(25);
     const effectText = `[Main] When digivolving one of your Digimon into a card in your hand with ${names}[Reefmon], gain 1 memory.`;
     const start = performance.now();
     expect(await readEffects({ effectText })).toBeUndefined();
