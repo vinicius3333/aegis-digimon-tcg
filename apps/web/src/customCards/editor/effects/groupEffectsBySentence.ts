@@ -12,7 +12,7 @@ export function groupEffectsBySentence({ card, effects, effectIndexes }: Params)
     const sharesTrigger = effectIndexes.some((other) => other !== index && effects[other]?.trigger === effect?.trigger);
     const sentence =
       effect && printedClauseForEffect({ definition: card, effect, requireHints: sharesTrigger })?.trim();
-    const key = sentence ?? index;
+    const key = sentence ? `${effect?.isInherited}-${effect?.isLinked}-${sentence}` : index;
     groups.set(key, { sentence, effectIndexes: [...(groups.get(key)?.effectIndexes ?? []), index] });
   }
   return [...groups.values()];

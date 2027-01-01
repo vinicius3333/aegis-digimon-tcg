@@ -22,62 +22,73 @@ export function SimilarCards({ sentence, cards, isDisabled, onOpenCard, onUseTex
   const { t } = useTranslation();
   return (
     <ul className="cc-similar-cards" aria-label={t("customCards.editor.clause.wordings")}>
-      {cards.map(({ text, cardIds: [cardId], script }) => (
-        <li key={text}>
-          {cardId ? (
-            <button
-              type="button"
-              aria-label={t("customCards.editor.clause.openCard", { card: cardId })}
-              onClick={() => onOpenCard(cardId)}
-            >
-              <CustomCardFace cardId={cardId} />
-            </button>
-          ) : null}
-          <div>
+      {cards.map(({ text, cardIds: [cardId], script }) => {
+        const pieces = compareWording({ sentence, wording: text });
+        const ownWords = pieces.flatMap((piece) => (piece.change === WordChange.REMOVED.value ? [piece.text] : []));
+        return (
+          <li key={text}>
             {cardId ? (
-              <b>
-                {getCardDefinition(cardId)?.nameEn} <code>{cardId}</code>
-              </b>
+              <button
+                type="button"
+                aria-label={t("customCards.editor.clause.openCard", { card: cardId })}
+                onClick={() => onOpenCard(cardId)}
+              >
+                <CustomCardFace cardId={cardId} />
+              </button>
             ) : null}
-            <p>
-              {compareWording({ sentence, wording: text })
-                .filter(({ change }) => change !== WordChange.REMOVED.value)
-                .map((piece, index) => {
-                  const Words = piece.change === WordChange.ADDED.value ? "mark" : "span";
-                  return (
-                    <span key={index}>
-                      {index > 0 ? " " : null}
-                      <Words>
-                        <EffectText text={piece.text} />
-                      </Words>
-                    </span>
-                  );
-                })}
-            </p>
-            {onCopyEffect && script !== undefined ? (
-              <Button
-                size="sm"
-                icon={Icons.Copy}
-                disabled={isDisabled}
-                aria-label={t("customCards.editor.clause.startNamed", { wording: text })}
-                onClick={() => onCopyEffect(script)}
-              >
-                {t("customCards.editor.clause.start")}
-              </Button>
-            ) : (
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={isDisabled}
-                aria-label={t("customCards.editor.clause.useNamed", { wording: text })}
-                onClick={() => onUseText(text)}
-              >
-                {t("customCards.editor.clause.use")}
-              </Button>
-            )}
-          </div>
-        </li>
-      ))}
+            <div>
+              {cardId ? (
+                <b>
+                  {getCardDefinition(cardId)?.nameEn} <code>{cardId}</code>
+                </b>
+              ) : null}
+              <p>
+                {pieces
+                  .filter(({ change }) => change !== WordChange.REMOVED.value)
+                  .map((piece, index) => {
+                    const isAdded = piece.change === WordChange.ADDED.value;
+                    const Words = isAdded ? "mark" : "span";
+                    return (
+                      <span key={index}>
+                        {index > 0 ? " " : null}
+                        <Words>
+                          {isAdded ? (
+                            <span className="aegis-sr-only">{t("customCards.editor.clause.added")} </span>
+                          ) : null}
+                          <EffectText text={piece.text} />
+                        </Words>
+                      </span>
+                    );
+                  })}
+              </p>
+              {ownWords.length > 0 ? (
+                <small>{t("customCards.editor.clause.onlyYours", { words: ownWords.join(" · ") })}</small>
+              ) : null}
+              {onCopyEffect && script !== undefined ? (
+                <Button
+                  size="sm"
+                  icon={Icons.Copy}
+                  disabled={isDisabled}
+                  aria-label={t("customCards.editor.clause.startNamed", { wording: text })}
+                  onClick={() => onCopyEffect(script)}
+                >
+                  {t("customCards.editor.clause.start")}
+                </Button>
+              ) : (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={isDisabled}
+                  aria-label={t("customCards.editor.clause.useNamed", { wording: text })}
+                  onClick={() => onUseText(text)}
+                >
+                  {t("customCards.editor.clause.use")}
+                </Button>
+              )}
+            </div>
+          </li>
+        );
+      })}
     </ul>
   );
 }

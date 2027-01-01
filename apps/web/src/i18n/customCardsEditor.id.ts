@@ -258,6 +258,7 @@ export const customCardsEditorId: Record<keyof typeof customCardsEditorEn, strin
     "Salin efeknya. Lalu ubah bagian yang ditandai agar sesuai dengan kalimat Anda.",
   "customCards.editor.clause.added": "ditambahkan:",
   "customCards.editor.clause.dropped": "dihilangkan:",
+  "customCards.editor.clause.onlyYours": "Hanya di teks Anda: {words}",
   "customCards.editor.clause.edit": "Edit kalimat",
   "customCards.editor.clause.apply": "Terapkan perubahan",
   "customCards.editor.clause.remove": "Hapus kalimat ini",

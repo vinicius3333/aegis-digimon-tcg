@@ -585,6 +585,7 @@
 
 .cc-similar-cards li > div {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   gap: var(--ds-space-2);
 }
@@ -592,6 +593,18 @@
 .cc-similar-cards p {
   margin: 0;
   line-height: 1.6;
+}
+
+.cc-similar-cards small {
+  color: var(--ds-text-2);
+  font-size: var(--ds-text-sm);
+  line-height: 1.5;
+}
+
+.cc-similar-cards .aegis-button {
+  max-width: 100%;
+  line-height: 1.35;
+  white-space: normal;
 }
 
 .cc-similar-cards code {
@@ -1411,7 +1424,7 @@
     width: 100%;
   }
 
-  .cc-wordings li:has(.cc-wording-actions > :nth-child(2)) {
+  .cc-wordings li {
     grid-template-columns: minmax(0, 1fr);
   }
 

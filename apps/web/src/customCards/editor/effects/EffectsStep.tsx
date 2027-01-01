@@ -629,6 +629,7 @@ export function EffectsStep({
                       }
                       isStale={isStale}
                       isKeptManual={script.isKeptManual}
+                      isDual={isDualDraft(facts)}
                       onOpenCard={setOpenCardId}
                       onEditSentence={() => setSentenceTarget({ section, edit: getSentencePosition({ rows, index }) })}
                       onWriteJson={() => openJson(row.location)}

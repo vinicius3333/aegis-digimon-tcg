@@ -5,14 +5,14 @@ import { CustomTextSection } from "@aegis/shared/customCards/CustomTextSection";
 import { readPrintedTiming } from "@aegis/shared/customCards/readPrintedTiming";
 import { getOfficialCustomScript } from "@aegis/shared/customCards/script/getOfficialCustomScript";
 import { validateCustomScript } from "@aegis/shared/customCards/script/validateCustomScript";
-import type { CompiledCard } from "@aegis/shared/effects/ir/card";
+import type { CardEffect, CompiledCard } from "@aegis/shared/effects/ir/card";
 import { CustomCardFace } from "@/customCards/components/CustomCardFace";
 import { SheetDialog } from "@/customCards/components/SheetDialog";
 import type { CopiedFacts } from "@/customCards/editor/draft/ScriptDraft";
-import { fitEffectToSection } from "@/customCards/editor/effects/fitEffectToSection";
 import { getTextSectionKey } from "@/customCards/editor/effects/getTextSectionKey";
 import { getEffectSection } from "@/customCards/editor/effects/getEffectSection";
 import { groupEffectsBySentence } from "@/customCards/editor/effects/groupEffectsBySentence";
+import { listFittingEffects } from "@/customCards/editor/effects/listFittingEffects";
 import { SentenceEffects } from "@/customCards/editor/effects/SentenceEffects";
 import { splitPrintedLines } from "@/customCards/editor/effects/splitPrintedLines";
 import { useReadbackMessages } from "@/customCards/editor/effects/useReadbackMessages";
@@ -25,7 +25,7 @@ import "@/customCards/editor/effects/effects.css";
 
 type Props = {
   hasScript: boolean;
-  target?: { section: CustomTextSection; sentence: string };
+  target?: { section: CustomTextSection; sentence: string; isDual: boolean };
   onCopy: (copy: { script: CompiledCard; texts?: CopiedFacts }) => void;
   onClose: () => void;
 };
@@ -86,28 +86,24 @@ export function CopyOfficialDialog({ hasScript, target, onCopy, onClose }: Props
     return validation?.isValid ? validation.script : undefined;
   }, [cardId]);
 
-  const isDual = card?.isDualCard === true;
-  const fittingEffects = new Map(
-    target && script
-      ? script.effects.flatMap((effect, index) => {
-          const fitting = fitEffectToSection({ effect, isDual, ...target });
-          return fitting ? [[index, fitting] as const] : [];
-        })
-      : [],
-  );
-  const effectGroups =
+  const fittingEffects: ReadonlyMap<number, CardEffect> =
+    target && script ? listFittingEffects({ effects: script.effects, ...target }) : new Map();
+  const printedTriggers: readonly string[] = (target && readPrintedTiming(target.sentence)?.triggers) ?? [];
+  const sentenceGroups =
     card && script
       ? groupEffectsBySentence({ card, effects: script.effects, effectIndexes: [...fittingEffects.keys()] })
       : [];
-  const printedTriggers: readonly string[] = (target && readPrintedTiming(target.sentence)?.triggers) ?? [];
-  const picked =
-    pickedIndexes ??
-    effectGroups.flatMap(({ effectIndexes }) =>
-      effectGroups.length === 1 ||
-      effectIndexes.some((index) => printedTriggers.includes(fittingEffects.get(index)?.trigger ?? ""))
-        ? effectIndexes
-        : [],
+  const effectGroups = sentenceGroups.map((group) => {
+    const sameTiming = group.effectIndexes.filter((index) =>
+      printedTriggers.includes(fittingEffects.get(index)?.trigger ?? ""),
     );
+    const hasSameTiming = sameTiming.length > 0;
+    return { ...group, effectIndexes: hasSameTiming ? sameTiming : group.effectIndexes, hasSameTiming };
+  });
+  const startingGroup =
+    effectGroups.find(({ hasSameTiming }) => hasSameTiming) ??
+    (effectGroups.length === 1 ? effectGroups[0] : undefined);
+  const picked = pickedIndexes ?? startingGroup?.effectIndexes ?? [];
   const pickedEffects = [...fittingEffects].flatMap(([index, effect]) => (picked.includes(index) ? [effect] : []));
   const canCopy = target ? pickedEffects.length > 0 : script !== undefined;
 
@@ -116,7 +112,11 @@ export function CopyOfficialDialog({ hasScript, target, onCopy, onClose }: Props
 
   function getSectionEffects(section: CustomTextSection): number[] {
     return (script?.effects ?? []).flatMap((effect, index) =>
-      getEffectSection({ effect, isDual, isSecurityInMainText: !printedTexts?.securityEffectText }) === section &&
+      getEffectSection({
+        effect,
+        isDual: card?.isDualCard === true,
+        isSecurityInMainText: !printedTexts?.securityEffectText,
+      }) === section &&
       (!target || fittingEffects.has(index))
         ? [index]
         : [],

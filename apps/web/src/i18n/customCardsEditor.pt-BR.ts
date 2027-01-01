@@ -258,6 +258,7 @@ export const customCardsEditorPtBR: Record<keyof typeof customCardsEditorEn, str
     "Copie o efeito dela. Depois, mude as partes marcadas para combinar com sua frase.",
   "customCards.editor.clause.added": "adicionado:",
   "customCards.editor.clause.dropped": "removido:",
+  "customCards.editor.clause.onlyYours": "Só no seu texto: {words}",
   "customCards.editor.clause.edit": "Editar frase",
   "customCards.editor.clause.apply": "Aplicar alterações",
   "customCards.editor.clause.remove": "Remover esta frase",

@@ -19,6 +19,11 @@ it("gives each effect the sentence that the card prints for it", () => {
   ]);
 });
 
+it("keeps a main effect and an inherited effect with the same sentence apart", () => {
+  const groups = groupOfficialEffects("BT14-073");
+  expect(groups.map(({ effectIndexes }) => effectIndexes)).toEqual([[0], [1]]);
+});
+
 it("keeps the effects of one sentence with two timings together", () => {
   const effects = [
     { trigger: "OnPlay", actions: [{ kind: "Draw", controller: "mine", amount: 1 }] },

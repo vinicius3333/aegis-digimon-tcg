@@ -26,6 +26,7 @@ type Props = {
   syncLabel?: TranslationKey;
   isStale: boolean;
   isKeptManual: boolean;
+  isDual: boolean;
   onOpenCard: (cardId: string) => void;
   onUseWording: (wording: string) => void;
   onEditSentence: () => void;
@@ -76,6 +77,7 @@ export function SentenceItem({
   syncLabel,
   isStale,
   isKeptManual,
+  isDual,
   onOpenCard,
   onUseWording,
   onEditSentence,
@@ -92,7 +94,7 @@ export function SentenceItem({
   const jsonHintId = useId();
   const otherWaysId = useId();
   const itemRef = useRef<HTMLLIElement>(null);
-  const [isRefused, setIsRefused] = useState(false);
+  const [refusedSentence, setRefusedSentence] = useState<string>();
   const [showsWordings, setShowsWordings] = useState(false);
   const [isCopying, setIsCopying] = useState(false);
   const [showsOtherWays, setShowsOtherWays] = useState(false);
@@ -121,7 +123,7 @@ export function SentenceItem({
 
   function startFrom(officialScript: string) {
     const isStarted = onStartFrom?.(officialScript) === true;
-    setIsRefused(!isStarted);
+    setRefusedSentence(isStarted ? undefined : clause.text);
     if (isStarted) {
       itemRef.current?.focus({ preventScroll: true });
     }
@@ -257,7 +259,9 @@ export function SentenceItem({
                   </Button>
                 ) : null}
               </div>
-              {isRefused ? <Alert tone="danger">{t("customCards.editor.effect.refused")}</Alert> : null}
+              {refusedSentence === clause.text ? (
+                <Alert tone="danger">{t("customCards.editor.effect.refused")}</Alert>
+              ) : null}
             </div>
           ) : null}
           {isOtherWaysCollapsible ? (
@@ -296,7 +300,7 @@ export function SentenceItem({
         <Suspense fallback={null}>
           <LazyCopyOfficialDialog
             hasScript={false}
-            target={{ section: clause.section, sentence: clause.text }}
+            target={{ section: clause.section, sentence: clause.text, isDual }}
             onClose={() => setIsCopying(false)}
             onCopy={({ script }) => {
               setIsCopying(false);

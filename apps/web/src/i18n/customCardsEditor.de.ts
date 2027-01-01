@@ -266,6 +266,7 @@ export const customCardsEditorDe: Record<keyof typeof customCardsEditorEn, strin
     "Kopieren Sie ihren Effekt. Ändern Sie danach die markierten Teile passend zu Ihrem Satz.",
   "customCards.editor.clause.added": "hinzugefügt:",
   "customCards.editor.clause.dropped": "entfernt:",
+  "customCards.editor.clause.onlyYours": "Nur in Ihrem Text: {words}",
   "customCards.editor.clause.edit": "Satz bearbeiten",
   "customCards.editor.clause.apply": "Änderungen anwenden",
   "customCards.editor.clause.remove": "Diesen Satz entfernen",

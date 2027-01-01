@@ -252,6 +252,7 @@ export const customCardsEditorEn = {
   "customCards.editor.clause.startHelp": "Copy its effect. Then change the marked parts to match your sentence.",
   "customCards.editor.clause.added": "added:",
   "customCards.editor.clause.dropped": "dropped:",
+  "customCards.editor.clause.onlyYours": "Only in your text: {words}",
   "customCards.editor.clause.edit": "Edit sentence",
   "customCards.editor.clause.apply": "Apply changes",
   "customCards.editor.clause.remove": "Remove this sentence",

@@ -59,6 +59,18 @@ describe("copying one effect of an official card into a sentence", () => {
     ]);
   });
 
+  it("copies only the timing that the sentence prints", async () => {
+    const { dialog, savedCards } = await openUnreadSentence();
+    selectCard({ dialog, cardId: "EX13-044" });
+    fireEvent.click(dialog.getByRole("button", { name: "Copy this effect" }));
+    clickButton("Confirm effects");
+    clickButton("Save card");
+    await waitFor(() => expect(savedCards).toHaveLength(1));
+    expect(JSON.parse(savedCards[0]?.script ?? "").effects.map(({ trigger }: { trigger: string }) => trigger)).toEqual([
+      "OnPlay",
+    ]);
+  });
+
   it("copies nothing until the author picks an effect", async () => {
     const { dialog } = await openUnreadSentence();
     selectCard({ dialog, cardId: "BT23-081" });

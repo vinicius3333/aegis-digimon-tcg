@@ -81,6 +81,7 @@ describe("building an effect from parts", () => {
     await startFromOfficialEffect();
     clickButton("Undo");
     expect(await screen.findAllByRole("button", { name: /^Copy this effect/ })).toHaveLength(1);
+    expect(screen.getByText(/^Only in your text: /)).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Use this text/ })).toBeNull();
     clickButton("More cards like this (1)");
     expect(screen.getAllByRole("button", { name: /^Use this text/ })).toHaveLength(1);

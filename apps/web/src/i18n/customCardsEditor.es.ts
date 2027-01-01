@@ -261,6 +261,7 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
     "Copia su efecto. Después cambia las partes marcadas para que coincidan con tu frase.",
   "customCards.editor.clause.added": "añadido:",
   "customCards.editor.clause.dropped": "quitado:",
+  "customCards.editor.clause.onlyYours": "Solo en tu texto: {words}",
   "customCards.editor.clause.edit": "Editar frase",
   "customCards.editor.clause.apply": "Aplicar cambios",
   "customCards.editor.clause.remove": "Quitar esta frase",

@@ -257,6 +257,7 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.startHelp": "効果をコピーし、印の付いた部分をあなたの文に合わせて変更してください。",
   "customCards.editor.clause.added": "追加:",
   "customCards.editor.clause.dropped": "削除:",
+  "customCards.editor.clause.onlyYours": "あなたの文だけにある語: {words}",
   "customCards.editor.clause.edit": "文を編集",
   "customCards.editor.clause.apply": "変更を適用",
   "customCards.editor.clause.remove": "この文を削除",

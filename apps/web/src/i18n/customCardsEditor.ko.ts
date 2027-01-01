@@ -256,6 +256,7 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.clause.startHelp": "효과를 복사한 다음, 표시된 부분을 내 문장에 맞게 바꾸세요.",
   "customCards.editor.clause.added": "추가됨:",
   "customCards.editor.clause.dropped": "빠짐:",
+  "customCards.editor.clause.onlyYours": "내 문장에만 있는 말: {words}",
   "customCards.editor.clause.edit": "문장 수정",
   "customCards.editor.clause.apply": "변경 사항 적용",
   "customCards.editor.clause.remove": "이 문장 제거",
