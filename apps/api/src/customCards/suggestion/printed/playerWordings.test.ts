@@ -309,6 +309,10 @@ describe("reading printed effects that no official card words the same way", () 
       [{ kind: "AppFuse", source: self, into: { kind: ["Digimon"] }, from: ["hand"], optional: true }],
     ],
     [
+      "You can app fuse this Digimon into 1 Digimon card in your hand.",
+      [{ kind: "AppFuse", source: self, into: { kind: ["Digimon"] }, from: ["hand"], optional: true }],
+    ],
+    [
       "<Mind Link> with 1 of your Digimon with the [Harbor] trait.",
       [{ kind: "MindLink", target: { filter: { ...ownDigimon, ...harbor }, count: 1 } }],
     ],

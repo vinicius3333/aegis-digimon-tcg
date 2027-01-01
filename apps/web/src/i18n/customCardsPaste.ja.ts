@@ -1,10 +1,19 @@
 import type { customCardsPasteEn } from "@/i18n/customCardsPaste.en";
 
 export const customCardsPasteJa: Record<keyof typeof customCardsPasteEn, string> = {
-  "cardLab.pasteCards.title": "カードをまとめて貼り付け",
-  "cardLab.pasteCards.label": "カードのテキスト",
+  "cardLab.pasteCards.title": "カードをまとめて取り込む",
+  "cardLab.pasteCards.label": "カードのテキストまたはJSON",
   "cardLab.pasteCards.hint":
     "カードを続けて貼り付けてください。各カードは、コストと色がある行で始めます。デジタマは色だけで始めます。「Lv.4 - 名前」のように、レベルと名前で始めることもできます。",
+  "cardLab.pasteCards.jsonTitle": "JSONのカード",
+  "cardLab.pasteCards.jsonHelp":
+    "カードのリストを貼り付けるか、ファイルを開いてください。カードの効果を追加するには、効果スクリプトを「script」に入れてください。",
+  "cardLab.pasteCards.jsonFile": "JSONファイルを開く",
+  "cardLab.pasteCards.jsonExample": "JSONの例を使う",
+  "cardLab.pasteCards.jsonFields": "カードの項目",
+  "cardLab.pasteCards.jsonProblem": "{line}行目、{column}文字目：{message}",
+  "cardLab.pasteCards.script": "効果スクリプトあり",
+  "cardLab.pasteCards.scriptProblems": "効果スクリプトの問題：{count}件。カードを追加した後に修正できます。",
   "cardLab.pasteCards.tooLong": "テキストが長すぎます。カードの枚数を減らして貼り付けてください。",
   "cardLab.pasteCards.read": "読み取ったカード：{count}枚",
   "cardLab.pasteCards.count": "追加するカード：{count}枚。このセットの空き：{free}枚。",
@@ -14,6 +23,8 @@ export const customCardsPasteJa: Record<keyof typeof customCardsPasteEn, string>
   "cardLab.pasteCards.missing": "Aegisはこのカードを追加できません。不足しているか、使用できない項目：{fields}",
   "cardLab.pasteCards.manualNote":
     "効果テキストがあるカードは「手動」で始まります。Aegisに効果を処理させるには、カードを開いて「効果」のステップに進んでください。",
+  "cardLab.pasteCards.scriptNote":
+    "Aegisは効果スクリプトとカードのテキストを照合しません。スクリプトがあるカードを1枚ずつ開き、効果を確認してください。",
   "cardLab.pasteCards.imageNote":
     "カードを追加した後、Aegisがカード画像を作成します。完了するまでこのページを開いたままにしてください。",
   "cardLab.pasteCards.tooMany":

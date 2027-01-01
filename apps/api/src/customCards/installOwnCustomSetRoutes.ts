@@ -38,6 +38,7 @@ import { parseCustomRevision } from "#api/customCards/parseCustomRevision";
 import { parseCustomText } from "#api/customCards/parseCustomText";
 import { readCustomImageBody } from "#api/customCards/readCustomImageBody";
 import { readCustomSetCards } from "#api/customCards/readCustomSetCards";
+import type { SubmittedCustomCard } from "#api/customCards/SubmittedCustomCard";
 import { requireOwnCustomSet } from "#api/customCards/requireOwnCustomSet";
 import { getSuggestionIndex } from "#api/customCards/suggestion/getSuggestionIndex";
 import { suggestScript } from "#api/customCards/suggestion/suggestScript";
@@ -328,12 +329,18 @@ function parseImageHash(value: unknown): string | null {
   return value;
 }
 
-function parseCreateCards(body: unknown): unknown[] {
+function parseCreateCards(body: unknown): SubmittedCustomCard[] {
   const { cards } = parseCustomRequestBody(body);
   if (!Array.isArray(cards) || cards.length === 0) {
     throw new CustomCardsFailure(CustomCardsError.INVALID_REQUEST.value);
   }
-  return cards;
+  return cards.map((card: unknown) => {
+    if (typeof card !== "object" || card === null) {
+      return { facts: card, script: null };
+    }
+    const { script = null, ...facts } = card as Record<string, unknown>;
+    return { facts, script: parseScript(script) };
+  });
 }
 
 function parseCard(body: unknown): PutCustomCardRequest {

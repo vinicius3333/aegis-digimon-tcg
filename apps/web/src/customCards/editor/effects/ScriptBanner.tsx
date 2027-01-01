@@ -77,7 +77,7 @@ function getUnconfirmedMessage({ hasBehavior, suggestionStatus, understood, tota
   }
   const left = total - understood;
   if (left === 0) {
-    return { title: "customCards.editor.confirm.title", note };
+    return { title: "customCards.editor.confirm.title", body: "customCards.editor.confirm.changeHint", note };
   }
   return {
     title: left === 1 ? "customCards.editor.confirm.oneLeft" : "customCards.editor.confirm.manyLeft",

@@ -209,7 +209,7 @@ export const customCardsLabZhCN: Record<keyof typeof customCardsLabEn, string> =
   "cardLab.blocker.noCards": "请至少添加一张卡牌",
   "cardLab.blocker.faceMissing": "缺少卡图。请打开卡牌并保存。",
   "cardLab.blocker.artMissing": "缺少插画。请添加图片或选择无图片。",
-  "cardLab.blocker.scriptInvalid": "脚本存在问题",
+  "cardLab.blocker.scriptInvalid": "效果有错误。请打开卡牌并修正。",
   "cardLab.blocker.deckInvalid": "此卡组不符合构筑规则",
   "cardLab.blocker.setBlocked": "管理员已封禁此系列",
   "cardLab.publish.steps": "发布步骤",

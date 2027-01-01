@@ -7,15 +7,15 @@ import { useTranslation } from "@/i18n/useTranslation";
 import "@/customCards/editor/effects/effects.css";
 
 type Props = {
+  label: string;
   sentence: string;
   wordings: readonly SimilarOfficialClause[];
   isDisabled: boolean;
   onOpenCard: (cardId: string) => void;
   onUse: (wording: string) => void;
-  onStart?: (script: string) => void;
 };
 
-export function OfficialWordings({ sentence, wordings, isDisabled, onOpenCard, onUse, onStart }: Props) {
+export function OfficialWordings({ label, sentence, wordings, isDisabled, onOpenCard, onUse }: Props) {
   const { t } = useTranslation();
   function renderPiece({ text, change }: { text: string; change: WordChange }) {
     if (change === WordChange.KEPT.value) {
@@ -34,8 +34,8 @@ export function OfficialWordings({ sentence, wordings, isDisabled, onOpenCard, o
     );
   }
   return wordings.length === 0 ? null : (
-    <ul className="cc-wordings" aria-label={t("customCards.editor.clause.wordings")}>
-      {wordings.map(({ text, cardIds, script }) => (
+    <ul className="cc-wordings" aria-label={label}>
+      {wordings.map(({ text, cardIds }) => (
         <li key={text}>
           <div>
             <p>
@@ -58,17 +58,6 @@ export function OfficialWordings({ sentence, wordings, isDisabled, onOpenCard, o
             >
               {t("customCards.editor.clause.use")}
             </Button>
-            {onStart && script !== undefined ? (
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={isDisabled}
-                aria-label={t("customCards.editor.clause.startNamed", { wording: text })}
-                onClick={() => onStart(script)}
-              >
-                {t("customCards.editor.clause.start")}
-              </Button>
-            ) : null}
           </div>
         </li>
       ))}

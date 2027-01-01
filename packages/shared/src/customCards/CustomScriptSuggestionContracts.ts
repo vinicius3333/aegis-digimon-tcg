@@ -26,6 +26,7 @@ export interface SuggestedClause {
   cardIds: string[];
   similar: SimilarOfficialClause[];
   digivolutionCostRange?: ScriptNumberRange;
+  intendedTexts?: string[];
 }
 
 export interface CustomScriptSuggestion {

@@ -1,4 +1,5 @@
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
+import type { CustomScriptProblem } from "@aegis/shared/customCards/script/CustomScriptProblem";
 
 export type PastedCard = {
   key: string;
@@ -6,4 +7,7 @@ export type PastedCard = {
   completeFacts?: CustomCardFacts;
   missingFields: (keyof CustomCardFacts)[];
   unplacedLines: string[];
+  refusedPaths?: string[];
+  script?: string;
+  scriptProblems?: CustomScriptProblem[];
 };

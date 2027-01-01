@@ -3,6 +3,8 @@ import { WordChange } from "@/customCards/editor/effects/WordChange";
 type Params = { sentence: string; wording: string };
 type ComparedText = { text: string; change: WordChange };
 
+const PREPOSITION = /^(?:for|from|in|until|with)$/;
+
 function splitWords(text: string): string[] {
   return text.match(/(?:\[[^\]]*\]|＜[^＞]*＞)[^\s[＜]*|\S+/g) ?? [];
 }
@@ -22,6 +24,28 @@ function listSharedLengths({ words, others }: { words: string[]; others: string[
     }
   }
   return lengths;
+}
+
+function startAtPreposition(compared: readonly ComparedText[]): ComparedText[] {
+  const pieces = compared.map((piece) => ({ ...piece }));
+  for (const [index, piece] of pieces.entries()) {
+    const before = pieces[index - 1];
+    const after = pieces[index + 1];
+    const words = piece.text.split(" ");
+    const last = words.at(-1)!;
+    if (
+      piece.change === WordChange.ADDED.value &&
+      before &&
+      after &&
+      PREPOSITION.test(last) &&
+      before.text.endsWith(` ${last}`)
+    ) {
+      before.text = before.text.slice(0, -last.length - 1);
+      piece.text = [last, ...words.slice(0, -1)].join(" ");
+      after.text = `${last} ${after.text}`;
+    }
+  }
+  return pieces;
 }
 
 export function compareWording({ sentence, wording }: Params): ComparedText[] {
@@ -59,5 +83,5 @@ export function compareWording({ sentence, wording }: Params): ComparedText[] {
       column += 1;
     }
   }
-  return compared;
+  return startAtPreposition(compared);
 }

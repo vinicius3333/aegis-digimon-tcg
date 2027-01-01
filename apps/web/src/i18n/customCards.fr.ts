@@ -113,9 +113,10 @@ export const customCardsFr: Record<keyof typeof customCardsEn, string> = {
   "customCards.error.notPublished": "Publiez d’abord ce set.",
   "customCards.error.ownSet": "C’est votre propre set.",
   "customCards.error.copyNotAllowed": "Ce set ne peut pas être copié pour le moment.",
+  "customCards.error.cardNumberLocked":
+    "Un autre joueur a cette carte dans un deck enregistré. Son numéro ne peut pas changer.",
   "customCards.error.cardNumberTaken":
     "Une autre carte utilise ce numéro, ou une carte supprimée l’a utilisé. Choisissez un autre numéro.",
-  "customCards.error.cardNumberLocked": "Une carte publiée garde son numéro.",
   "customCards.error.invalidKeyword": "Ce mot-clé n’est pas valide. Vérifiez son nom et ses effets.",
   "customCards.error.keywordNotFound": "Ce mot-clé n’est pas dans le set.",
   "customCards.mode.printedOnlyCount": "Imprimé seulement : {count}",

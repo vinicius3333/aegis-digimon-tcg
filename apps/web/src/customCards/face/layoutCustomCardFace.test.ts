@@ -183,8 +183,25 @@ describe("card face labels", () => {
 describe("card face mark", () => {
   it("prints the longest artist name at a readable size", () => {
     const creatorName = "x".repeat(customCardLimits.creatorNameMaxLength);
-    const credit = layout({ creatorName }).texts.find(({ text }) => text === creatorName);
-    expect(credit!.font.size).toBeGreaterThan(20);
+    const lines = layout({ creatorName }).texts.filter(({ isSideways }) => isSideways);
+    expect(lines.map(({ text }) => text).join("")).toBe(creatorName);
+    for (const { x, font } of lines) {
+      expect(font.size).toBeGreaterThan(20);
+      expect(x - font.size * 0.25).toBeGreaterThan(customCardLimits.faceWidth * (1 - 0.068));
+      expect(x + font.size * 0.75).toBeLessThan(customCardLimits.faceWidth);
+    }
+  });
+
+  it.each([
+    ["An artist whose name fills one full line", ["An artist whose name fills one full line"]],
+    ["A first artist with a name & a second artist", ["A first artist with a", "name & a second artist"]],
+    [
+      "First artist with a really long name here & a second artist with a long name too",
+      ["First artist with a really long name here", "& a second artist with a long name too"],
+    ],
+  ])("prints %s on as few lines as it needs", (creatorName, expected) => {
+    const lines = layout({ creatorName }).texts.filter(({ isSideways }) => isSideways);
+    expect(lines.map(({ text }) => text)).toEqual(expected);
   });
 
   it.each(Object.values(CustomCardArtMode))("stays between 21% and 52% of the width in $value mode", ({ value }) => {

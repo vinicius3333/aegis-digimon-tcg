@@ -6,14 +6,15 @@ import { printedPatterns } from "#api/customCards/suggestion/printed/printedPatt
 import { readPrintedTarget } from "#api/customCards/suggestion/printed/readPrintedTarget";
 
 const fused = new RegExp(
-  `^(?<target>${printedPatterns.target}) may app fuse into (?:an? )?(?<into>\\{cards\\}) from (?<source>hand|trash)$`,
+  `^(?:(?<target>${printedPatterns.target}) (?:may|can) app fuse|you (?:may|can) app fuse (?<chosen>${printedPatterns.target})) into (?:an? |(?<amount>#) )?(?<into>\\{cards\\}) from (?<source>hand|trash)$`,
 );
 
 export function readPrintedAppFusion({ clause, subject }: PrintedPartParams): Action | undefined {
   const printed = matchFoldedClause({ clause, pattern: fused });
-  const source = readPrintedTarget({ clause: printed?.target, subject });
+  const source = readPrintedTarget({ clause: printed?.target ?? printed?.chosen, subject });
   const [into] = printed?.into?.filters ?? [];
-  return source?.count === 1 && into
+  const [amount = 1] = printed?.amount?.values ?? [];
+  return source?.count === 1 && amount === 1 && into
     ? {
         kind: "AppFuse",
         source,
