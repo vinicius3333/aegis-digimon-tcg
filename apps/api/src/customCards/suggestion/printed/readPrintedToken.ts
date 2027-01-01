@@ -1,5 +1,6 @@
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
 import { resolveTokenCardId } from "@aegis/shared/cards/tokens";
+import { describeToken } from "#api/customCards/suggestion/printed/describeToken";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
 import { matchFoldedClause } from "#api/customCards/suggestion/printed/matchFoldedClause";
 
@@ -18,7 +19,7 @@ export function readPrintedToken(clause: FoldedClause): Action | undefined {
   return printed && isKnown && !(printed.rival && printed.seat) && typeof count === "number" && count > 0
     ? {
         kind: "PlayToken",
-        tokens,
+        tokens: tokens.map(describeToken),
         count,
         payCost: false,
         ...(printed.rival && { controller: "mine" }),
