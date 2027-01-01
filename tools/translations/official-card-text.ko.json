@@ -9155,6 +9155,26 @@
       "cardId": "EX14-057",
       "field": "inheritedEffectText",
       "reason": "unavailable-source-field"
+    },
+    {
+      "cardId": "EX14-064",
+      "field": "effectText",
+      "reason": "unavailable-source-field"
+    },
+    {
+      "cardId": "EX14-064",
+      "field": "inheritedEffectText",
+      "reason": "unavailable-source-field"
+    },
+    {
+      "cardId": "EX14-074",
+      "field": "effectText",
+      "reason": "unavailable-source-field"
+    },
+    {
+      "cardId": "EX14-074",
+      "field": "securityEffectText",
+      "reason": "unavailable-source-field"
     }
   ],
   "conflicts": [

@@ -15895,5 +15895,13 @@
   },
   "EX14-034": {
     "[Digivolve]Lv.5w/[CS]trait:Cost3[OnPlay][WhenDigivolving][Counter][OncePerTurn]Youmaysuspend1ofyouropponent'sDigimonorTamers.Then,youmaydelete1oftheirlowestDPDigimon.[AllTurns]Whenanyofyouropponent'sDigimonorTamerssuspend,byplacingthisDigimon'stopstackedcardasitsbottomdigivolutioncard,youmayreturn1oftheirsuspendedDigimonorTamerstothebottomofthedeck.": "【進化】特徴「CS」を持つLv.5：コスト3\n【登場時】【進化時】【カウンター】［ターン1回］相手のデジモン/テイマー1体をレストできる。その後、最もDPの低い相手のデジモン1体を消滅できる。\n【お互いのターン】相手のデジモン/テイマーがレストしたとき、このデジモンに重ねられているカードを上から1枚このデジモンの進化元の下に置くことで、レスト状態の相手のデジモン/テイマー1体をデッキの下に戻せる。"
+  },
+  "EX14-064": {
+    "[Digivolve][Tokomon]:Cost0[YourTurn]WhenthisDigimonwoulddigivolveintoaDigimoncardwith[Gemmon]initstext,reducethecostby1.": "【進化】「トコモン」：コスト0\n【自分のターン】このデジモンが「ジェムモン」の記述があるデジモンカードに進化するとき、支払うコスト-1。",
+    "[OnDeletion]Youmayplay1[Gemmon]or[Futre]fromyourhandwithoutpayingthecost.": "【消滅時】自分の手札から、「ジェムモン」/「フトゥレ」1枚をコストを支払わず登場できる。"
+  },
+  "EX14-074": {
+    "[StartofYourMainPhase]ByreturningthisTamertothebottomofthedeck,youmayplay1[KanataHondo]fromyourhandwithoutpayingthecost.After,ifyoudon'thaveaDigimon,youmayplay1[Gemmon]fromyourtrashwithoutpayingthecost.[OnPlay]Revealthetop3cardsofyourdeck.Add1[ALYSION]traitcardamongthemtothehand.Returntheresttothebottomofthedeck.": "【自分のメインフェイズ開始時】このテイマーをデッキの下に戻すことで、自分の手札から、「本堂カナタ」1枚をコストを支払わず登場できる。さらに、自分のデジモンがいないなら、自分のトラッシュから、「ジェムモン」1枚をコストを支払わず登場できる。\n【登場時】自分のデッキの上から3枚オープンする。その中の特徴「アリシオン」を持つカード1枚を手札に加える。残りはデッキの下に戻す。",
+    "[Security]Playthiscardwithoutpayingthecost.": "【セキュリティ】このカードをコストを支払わず登場させる。"
   }
 }
