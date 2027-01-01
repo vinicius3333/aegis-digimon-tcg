@@ -16,6 +16,7 @@ export interface RevealAddAction extends ActionBase {
   kind: "RevealAdd";
   /** Whose deck is revealed; omitted means the source owner's deck. */
   controller?: Controller;
+  isPrivate?: true;
   revealCount: number;
   /**
    * An earlier category may not take a card that a later mandatory category with another

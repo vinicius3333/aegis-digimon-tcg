@@ -78,9 +78,15 @@ export async function runResourceAction(ctx: EffectContext, action: Action, scop
         return false;
       }
       const effectiveSourceKinds = ctx.effectSourceKinds ?? effectProvenanceKinds(ctx);
+      const memoryBefore = ctx.game.state.memory;
       ctx.fx.gainMemoryForSeat(seat, amount, {
         isTamerEffect: effectiveSourceKinds.includes(CardKind.Tamer),
       });
+      const hasGained = amount > 0 && ctx.game.state.memory !== memoryBefore;
+      const watchers = hasGained ? ctx.fx.fireWhenEffectGainsMemory?.(seat) : undefined;
+      if (watchers) {
+        await watchers;
+      }
       return false;
     }
     case "PayMemoryUpTo": {
@@ -122,13 +128,11 @@ export async function runResourceAction(ctx: EffectContext, action: Action, scop
             ? [ctx.game.opponentOf(ctx.source.ownerSeat)]
             : [ctx.source.ownerSeat];
       let totalTrashed = 0;
-      const amount = await chooseDeckTrashAmount({
-        ctx,
-        maximum: action.amount * (scale ?? 1),
-        minimum: action.minimum,
-        upTo: action.upTo,
-        optional: action.optional,
-      });
+      const maximum = action.amount * (scale ?? 1);
+      const amount =
+        action.upTo === true
+          ? await chooseDeckTrashAmount({ ctx, maximum, minimum: action.minimum, optional: action.optional })
+          : maximum;
       const finishAnnouncement =
         action.effectTextPart !== undefined && ctx.activeTiming !== undefined
           ? ctx.fx.announceEffect?.(ctx, {

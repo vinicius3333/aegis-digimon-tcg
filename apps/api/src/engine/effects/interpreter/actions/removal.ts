@@ -656,13 +656,11 @@ export async function runRemovalAction(ctx: EffectContext, action: Action, scope
         const seat =
           target.filter.controller === "opponent" ? ctx.game.opponentOf(ctx.source.ownerSeat) : ctx.source.ownerSeat;
         const deck = ctx.game.player(seat).deck;
-        const n = await chooseDeckTrashAmount({
-          ctx,
-          maximum: target.count === "all" ? deck.length : target.count,
-          minimum: target.minimum,
-          upTo: target.upTo,
-          optional: action.optional,
-        });
+        const maximum = target.count === "all" ? deck.length : target.count;
+        const n =
+          target.upTo === true
+            ? await chooseDeckTrashAmount({ ctx, maximum, minimum: target.minimum, optional: action.optional })
+            : maximum;
         const topCards = deck.slice(0, n);
         const topIds = topCards.map((card) => card.instanceId);
         if (topIds.length > 0) {

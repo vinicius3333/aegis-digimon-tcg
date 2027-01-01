@@ -80,6 +80,7 @@ export interface RestrictAction extends ActionBase {
   while?: Condition;
   /** Keep the restriction only while its recipient continues to match the original target filter. */
   whileMatchesTargetFilter?: boolean;
+  blockers?: Filter;
 }
 
 /** Declare a card category, reveal the opponent's top deck card, and gain matching immunity. */

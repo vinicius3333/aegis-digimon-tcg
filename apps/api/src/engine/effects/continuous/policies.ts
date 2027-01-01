@@ -123,7 +123,7 @@ export interface PlayMatch {
 }
 
 /** A timing window a `DisableTimingEffect` masks (mirrors the IR `DisableTiming`). */
-export type DisableTimingMask = "whenDigivolving" | "whenAttacking" | "onPlay";
+export type DisableTimingMask = "whenDigivolving" | "whenAttacking" | "onPlay" | "onDeletion";
 
 /**
  * Security-effect disable (the security half of the source `rule implementation` split):

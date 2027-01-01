@@ -181,6 +181,8 @@ export function createSubTriggerInstall({
     event === "onDigivolutionCardReturnToDeckBottom" ||
     event === "whenHandTrashed" ||
     event === "whenOpponentDraws" ||
+    event === "whenEffectDraws" ||
+    event === "whenEffectGainsMemory" ||
     event === "endOfOpponentTurn" ||
     event === "whenEffectAddsToOpponentHand" ||
     // whenHatch/whenEffectAddsToHand/whenEffectAddsToDeck/whenCardReturnsFromTrashToHand carry
@@ -474,6 +476,14 @@ export function createSubTriggerInstall({
       ? (subCtx: EffectContext): boolean => {
           const ds = subCtx.trigger?.drawingSeat;
           return ds !== undefined && ds !== subCtx.source.ownerSeat;
+        }
+      : undefined;
+  const playerResourceGate =
+    event === "whenEffectDraws" || event === "whenEffectGainsMemory"
+      ? (subCtx: EffectContext): boolean => {
+          const seat = event === "whenEffectDraws" ? subCtx.trigger.drawingSeat : subCtx.trigger.memoryGainingSeat;
+          const wantsOpponent = sourceFilter?.controller === "opponent";
+          return seat !== undefined && (seat !== subCtx.source.ownerSeat) === wantsOpponent;
         }
       : undefined;
   // `endOfOpponentTurn` ("at the end of your opponent's turn", EX3-069/EX4-058/EX4-071/EX6-070/
@@ -1084,6 +1094,7 @@ export function createSubTriggerInstall({
     whenSuspendedSelfGate,
     whenUnsuspendedSelfGate,
     whenOpponentDrawsGate,
+    playerResourceGate,
     endOfOpponentTurnGate,
     effectAddsToOpponentHandGate,
     whenHatchGate,

@@ -228,7 +228,10 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
     ctx.namedCounts.set(action.trackCount, 0);
   }
   const revealMultiplier = action.revealScaling === undefined ? 1 : scaleFactor(ctx, action.revealScaling);
-  const revealed = await ctx.fx.reveal(seat, Math.max(0, action.revealCount * revealMultiplier), ctx.source.cardId);
+  const revealCount = Math.max(0, action.revealCount * revealMultiplier);
+  const revealed = action.isPrivate
+    ? ctx.game.player(seat).deck.slice(0, revealCount)
+    : await ctx.fx.reveal(seat, revealCount, ctx.source.cardId);
   if (revealed.length === 0) return;
   ctx.lastRevealedCards = revealed.map((card) => ({
     instanceId: card.instanceId,
@@ -617,7 +620,7 @@ export async function runRevealAdd(ctx: EffectContext, action: Extract<Action, {
   if (toHand.length > 0) {
     // The reveal is public, so the card the controller takes from it is public too.
     // The hand it lands in is redacted per seat, so name it on the movement event.
-    await ctx.fx.returnToHand(toHand, { publicIdentities: true });
+    await ctx.fx.returnToHand(toHand, { publicIdentities: action.isPrivate !== true });
     // Follow-up clauses such as BT15-011's "If you added cards, trash 1 card in
     // your hand" read this receipt through ifThisEffectActed. RevealAdd used to
     // move the selected cards successfully while leaving the receipt false.

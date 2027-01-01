@@ -13,6 +13,25 @@ const colorNames = Object.values(CardColor).filter((color) => color !== CardColo
 const colorList = { array: { min: 1, max: colorNames.length, items: { values: colorNames } } };
 const lowerCaseColors = colorNames.map((color) => color.toLowerCase());
 const fewestCounted = { number: { min: 1, max: 15 } };
+const label = { text: "label" } as const;
+const prose = { text: "prose" } as const;
+const playerResourceEvent = (event: string) => ({
+  keys: {
+    kind: { values: ["SubTrigger"] },
+    event: { values: [event] },
+    sourceFilter: { family: "Filter" },
+    actions: { array: { min: 1, max: 4, items: { family: "Action" } } },
+    condition: { family: "Condition" },
+    fireCondition: { family: "Condition" },
+    cost: { family: "Cost" },
+    optional: flag,
+    abortOnDecline: flag,
+    oncePerTurnKey: label,
+    raw: prose,
+    effectTextPart: prose,
+  },
+  needs: [["actions", "event"]],
+});
 const allStacksUnit = { values: ["digivolutionCardsOfAllFiltered"] };
 
 export const customOnlyScriptGrammar: ScriptGrammar = {
@@ -71,6 +90,14 @@ export const customOnlyScriptGrammar: ScriptGrammar = {
     },
     Condition: {
       variants: {
+        digivolvedFromMatchesFilter: {
+          keys: {
+            kind: { values: ["digivolvedFromMatchesFilter"] },
+            filter: { family: "Filter" },
+            raw: { text: "prose" },
+          },
+          needs: [["filter"]],
+        },
         triggerPlayedByEffectSource: { keys: { filter: { family: "Filter" } }, needs: [["filter"]] },
         selfHasCustomKeyword: {
           keys: {
@@ -91,13 +118,33 @@ export const customOnlyScriptGrammar: ScriptGrammar = {
             placementCost: { family: "DigivolutionRequirement.placementCost" },
           },
         },
+        DisableTimingEffect: {
+          keys: {
+            timings: {
+              array: {
+                min: 1,
+                max: 4,
+                items: { values: ["onDeletion", "onPlay", "whenAttacking", "whenDigivolving"] },
+              },
+            },
+            duration: { values: ["forTheTurn"] },
+          },
+        },
         DigivolveViaPlacement: { keys: {}, needs: [["into", "placeCost"]] },
         DeleteByDPBudget: { keys: { baseBudget: dpLimit } },
         DynamicDigivolutionNames: { keys: { levelMax: { number: { min: 1, max: 7 } } } },
+        GainTriggeredEffect: { keys: { gainedTrigger: { values: ["EndOfAttack"] } } },
         "GrantStatic/color": { keys: { tokens: colorList } },
         MinDpFloor: { keys: { floor: dpLimit } },
         ModifyDP: { keys: { duration: { values: ["forTheAttack"] } } },
         PayMemoryUpTo: { keys: { amount: dpLimit } },
+        "Replacement/wouldBePlayed": {
+          keys: { duration: { values: ["forTheTurn"] }, consumeOnActivate: { booleans: [true] } },
+        },
+        Restrict: { keys: { blockers: { family: "Filter" } } },
+        RevealAdd: { keys: { isPrivate: { booleans: [true] } } },
+        "SubTrigger/whenEffectDraws": playerResourceEvent("whenEffectDraws"),
+        "SubTrigger/whenEffectGainsMemory": playerResourceEvent("whenEffectGainsMemory"),
         RepeatPerCount: { keys: { times: { number: { min: 1, max: 15 } } }, needs: [["action", "times"]] },
         WaiveColorRequirement: { keys: { color: { values: lowerCaseColors } } },
         GainCustomKeyword: {

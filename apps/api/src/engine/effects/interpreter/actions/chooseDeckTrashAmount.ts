@@ -4,14 +4,10 @@ interface Params {
   ctx: EffectContext;
   maximum: number;
   minimum?: number;
-  upTo?: boolean;
   optional?: boolean;
 }
 
-export async function chooseDeckTrashAmount({ ctx, maximum, minimum, upTo, optional }: Params): Promise<number> {
-  if (upTo !== true) {
-    return maximum;
-  }
+export async function chooseDeckTrashAmount({ ctx, maximum, minimum, optional }: Params): Promise<number> {
   const fewest = Math.min(minimum ?? (optional === true ? 1 : 0), maximum);
   if (fewest === maximum) {
     return maximum;

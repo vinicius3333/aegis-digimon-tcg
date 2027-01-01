@@ -1013,7 +1013,7 @@ export function buildPrimitives(engine: GameEngine): Primitives {
     reactivateOnPlay: (permanentId, opts) => reactivateOnPlay(engine, permanentId, opts),
     fireEnteredByEffect: (timing, instanceId, ownerSeat, opts) =>
       fireEnteredByEffectTiming(engine, timing, instanceId, ownerSeat, opts),
-    fireWhenDigivolving: (seat, permanent, previousLevel, isDnaDigivolve) =>
+    fireWhenDigivolving: (seat, permanent, previousLevel, isDnaDigivolve, baseCardIds) =>
       digivolveDeps(engine).fireWhenDigivolving!(
         engine.state,
         seat,
@@ -1021,6 +1021,7 @@ export function buildPrimitives(engine: GameEngine): Primitives {
         previousLevel,
         undefined,
         isDnaDigivolve,
+        baseCardIds,
       ),
     prepareAppFusion: async (seat, target, result, into) => {
       const deps = digivolveDeps(engine);
