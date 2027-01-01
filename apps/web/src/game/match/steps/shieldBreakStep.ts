@@ -67,7 +67,7 @@ export function shieldBreakStep({
     // FIRST break of a run takes the track: a destruction that spends several cards
     // breaks the same shield once per card, and each of those would otherwise cancel
     // the card before it.
-    replace,
+    replace: replace && !queue.hasPendingStep((step) => step.id.startsWith("perk-")),
     async run(context) {
       if (context.mode !== "live") {
         afterClauses?.();

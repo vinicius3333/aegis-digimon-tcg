@@ -231,3 +231,34 @@ it("shows the inherited text when the accepted effect is inherited", () => {
     "by deleting 1 of your other Digimon, it doesn't leave",
   );
 });
+
+it("names the perks of a perk choice, and the perk that asks for a card", () => {
+  const perkDraft = { reason: "comeback", perks: ["rescue", "recovery"], secondsToChoose: 25 };
+  const draft = {
+    request: {
+      decisionId: "draft",
+      seat: 0,
+      kind: "chooseOption",
+      promptText: "Choose a perk",
+      options: { choices: perkDraft.perks, perkDraft },
+    },
+    response: { kind: "chooseOption", optionIndex: 0 },
+  } as unknown as ReplayDecision;
+  const rescue = {
+    request: {
+      decisionId: "rescue",
+      seat: 0,
+      kind: "selectCards",
+      promptText: "Choose a Digimon to play",
+      options: { perk: "rescue" },
+    },
+    response: { kind: "selectCards", instanceIds: [] },
+  } as unknown as ReplayDecision;
+
+  expect(describeReplayDecision({ decision: draft, states: [], getCardName, t })).toMatchObject({
+    question: "perk.draft.comeback",
+    answer: "perk.rescue.name",
+    notChosen: [{ text: "perk.recovery.name" }],
+  });
+  expect(describeReplayDecision({ decision: rescue, states: [], getCardName, t }).question).toBe("perk.rescue.name");
+});

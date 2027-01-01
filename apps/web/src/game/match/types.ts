@@ -1,3 +1,4 @@
+import type { PerkCue } from "@/game/perks/PerkCue";
 import type { RefObject } from "react";
 import type { CardInstance, GameState, Permanent, Seat } from "@aegis/shared";
 import type { MemoryHold } from "./present/memoryHold";
@@ -339,6 +340,7 @@ export interface MatchCues {
   effectSources: readonly EffectActivation[];
   /** The deck piles currently riffling, as `${seat}:${pile}`. */
   deckRiffles: ReadonlyMap<string, number>;
+  perkCue: PerkCue | undefined;
   /** The seats whose security stack a recovered card is currently flying back onto. */
   securityFlights: ReadonlyMap<number, number>;
   /**

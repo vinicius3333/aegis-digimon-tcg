@@ -68,6 +68,7 @@ export function enqueueArrivals({
   effectResults,
   costClause,
   arrivalPresentations,
+  flippedCardId,
   causingEffectGate,
   deckReturn,
 }: {
@@ -102,6 +103,7 @@ export function enqueueArrivals({
   /** A ＜Delay＞ clause not read yet: what its controller puts on the field waits for it. */
   costClause?: CostClause;
   arrivalPresentations: ReadonlyMap<ServerEvent, ArrivalPresentation>;
+  flippedCardId?: string;
   causingEffectGate?: PresentationGate | null;
   /** A paid deck return from an earlier batch that is still flying to its pile. */
   deckReturn?: RemovalLink | undefined;
@@ -121,7 +123,8 @@ export function enqueueArrivals({
   for (const [eventIndex, event] of fresh.entries()) {
     showcaseKeyRef.current += 1;
     const key = showcaseKeyRef.current;
-    const showcase = zoneShowcaseFromEvent(event, viewerSeat, key);
+    const wasFlipped = event.kind === "cardPlayed" && event.cardId === flippedCardId;
+    const showcase = wasFlipped ? null : zoneShowcaseFromEvent(event, viewerSeat, key);
     const burst = permanentBurstFromEvent(event, key);
     if (!showcase && !burst) continue;
     arriving = true;
@@ -214,6 +217,7 @@ export function enqueueArrivals({
     if (
       burst &&
       (showcase ||
+        wasFlipped ||
         opponentsFieldArrival ||
         tokenFieldArrival ||
         securityReveal !== undefined ||

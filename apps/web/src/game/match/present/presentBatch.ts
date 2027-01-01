@@ -53,6 +53,9 @@ import { withoutId } from "../eventLookup";
 import { batchFacts } from "./batchFacts";
 import { combatScenes, effectsBeforeBattleSettled, splitBeforeBattle } from "./combat";
 import { collectBatchAnnouncements } from "./announcements";
+import { createPerkStep } from "@/game/perks/createPerkStep";
+import { listPerkScenes } from "@/game/perks/listPerkScenes";
+import type { PerkCue } from "@/game/perks/PerkCue";
 import { enqueueArrivals } from "./arrivals";
 import { enqueueAttackAnnouncement } from "./attackAnnouncement";
 import { presentSecurityAttack } from "./securityAttacker";
@@ -252,6 +255,7 @@ export function presentServerBatch({
   setPermanentBursts,
   setEffectSources,
   setDeckRiffles,
+  setPerkCue,
   setHeldMemory,
   setAttackAnnouncement,
   setAttackAwaitingCause,
@@ -387,6 +391,7 @@ export function presentServerBatch({
   setPermanentBursts: Dispatch<SetStateAction<ReadonlyMap<string, PermanentBurst>>>;
   setEffectSources: Dispatch<SetStateAction<readonly EffectActivation[]>>;
   setDeckRiffles: Dispatch<SetStateAction<ReadonlyMap<string, number>>>;
+  setPerkCue: Dispatch<SetStateAction<PerkCue | undefined>>;
   setHeldMemory: Dispatch<SetStateAction<MemoryHold | undefined>>;
   setAttackAnnouncement: Dispatch<SetStateAction<AttackAnnouncement | null>>;
   setAttackAwaitingCause: Dispatch<SetStateAction<boolean>>;
@@ -447,6 +452,11 @@ export function presentServerBatch({
   enqueuePhaseOrderRef.current = phaseOrderFor(fresh);
   // Sequential pacing: which effect unit this batch announces or carries the results of.
   const sequential = presentationPacingRef.current === "sequential" && !replayingHistory;
+  const perkScenes = replayingHistory ? [] : listPerkScenes(fresh);
+  const perkGate = perkScenes.length > 0 ? createPresentationGate() : undefined;
+  if (perkGate) {
+    effectAnnounceGateRef.current = perkGate;
+  }
   const precedingAnnouncement = effectAnnounceGateRef.current;
   const earlierUnitsSettled = sequential ? effectSequence.unsettled() : null;
   const sequenced = sequential ? effectSequence.observeBatch(batchId, stateVersion, fresh) : undefined;
@@ -553,6 +563,10 @@ export function presentServerBatch({
       ...(replayingHistory ? { mode: "replay" as const } : {}),
     });
   };
+  for (const [index, event] of perkScenes.entries()) {
+    const gate = index === perkScenes.length - 1 ? perkGate : undefined;
+    enqueue(createPerkStep({ key: `${batchId}-${index}`, event, gate, queue, setPerkCue }));
+  }
   if (attackCause && attackReady) {
     setAttackAwaitingCause(true);
     const readyToAttack = () => {
@@ -886,6 +900,7 @@ export function presentServerBatch({
       setPermanentBursts,
       arrivalHoldIds,
       arrivalPresentations,
+      flippedCardId: perkScenes.find((event) => event.kind === "perkTriggered")?.card?.cardId,
       // A newly used Option must arrive before its own Main clause can focus it.
       // Results after the opener already wait on unitGate via effectResults.
       causingEffectGate: sequenced?.opened.length ? precedingAnnouncement : precedingArrivalCause,

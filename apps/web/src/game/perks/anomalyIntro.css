@@ -1,0 +1,184 @@
+.anomaly-intro {
+  position: fixed;
+  z-index: 10050;
+  inset: 0;
+  display: grid;
+  grid-template: auto auto 44px / minmax(0, 1fr) minmax(0, 320px) minmax(0, 1fr);
+  align-content: safe center;
+  align-items: center;
+  gap: 22px 0;
+  overflow-y: auto;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  color: #fff;
+  cursor: pointer;
+  user-select: none;
+  background: #051428eb;
+  container: perks / inline-size;
+}
+
+.anomaly-intro[data-leaving] {
+  pointer-events: none;
+  animation: anomaly-intro-leave var(--intro-leave) ease-in both;
+}
+
+.anomaly-intro__title {
+  grid-column: 1 / -1;
+  font: 800 clamp(26px, 3.4vw, 42px) / 1.1 var(--ds-font-display);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.anomaly-intro > .perk-card {
+  animation: anomaly-intro-card 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@container perks (min-width: 581px) {
+  .anomaly-intro .perk-face__effect {
+    font-size: 19px;
+    line-height: 1.36;
+  }
+}
+
+.anomaly-intro__player {
+  --player-tone: #0b5cb0;
+
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  max-width: min(100%, 340px);
+  filter: drop-shadow(0 5px 8px #02091a80);
+  animation: anomaly-intro-player 360ms cubic-bezier(0.16, 1, 0.3, 1) 260ms backwards;
+}
+
+.anomaly-intro__player[data-side="rival"] {
+  --player-tone: #465a74;
+
+  flex-direction: row-reverse;
+  justify-self: start;
+}
+
+.anomaly-intro__player > b {
+  overflow: hidden;
+  padding: 11px 20px 13px;
+  font: 700 24px / 1.15 var(--ds-font-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--player-tone);
+}
+
+.anomaly-intro__player::after {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  margin-inline: 10px;
+  content: "";
+  background: #fff;
+  clip-path: polygon(100% 0, 100% 100%, 0 50%);
+}
+
+.anomaly-intro__player[data-side="rival"]::after {
+  clip-path: polygon(0 0, 0 100%, 100% 50%);
+}
+
+.anomaly-intro__skip {
+  min-width: 88px;
+  min-height: 44px;
+  grid-column: 1 / -1;
+  justify-self: center;
+  color: #fff;
+  font: 600 16px / 1 var(--ds-font-body);
+  cursor: pointer;
+  border: 0;
+  background: none;
+}
+
+.anomaly-intro__skip:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (orientation: portrait) and (width < 700px) {
+  .anomaly-intro {
+    grid-template: auto auto auto auto 44px / minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .anomaly-intro > .perk-card {
+    grid-row: 3;
+  }
+
+  .anomaly-intro__player,
+  .anomaly-intro__player[data-side="rival"] {
+    max-width: 100%;
+    flex-direction: column;
+    justify-self: center;
+    gap: 8px;
+  }
+
+  .anomaly-intro__player[data-side="viewer"] {
+    grid-row: 4;
+    flex-direction: column-reverse;
+  }
+
+  .anomaly-intro__player > b {
+    box-sizing: border-box;
+    max-width: 100%;
+    font-size: 20px;
+  }
+
+  .anomaly-intro__player::after {
+    width: 30px;
+    height: 18px;
+    margin: 0;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+
+  .anomaly-intro__player[data-side="rival"]::after {
+    clip-path: polygon(0 100%, 100% 100%, 50% 0);
+  }
+}
+
+@media (height < 520px) and (orientation: landscape) {
+  .anomaly-intro {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 390px) minmax(0, 1fr);
+    gap: 4px 0;
+    padding-block: 8px;
+  }
+
+  .anomaly-intro .perk-face__effect {
+    font-size: 16px;
+  }
+
+  .anomaly-intro__title {
+    font-size: 24px;
+  }
+
+  .anomaly-intro__player > b {
+    font-size: 18px;
+  }
+}
+
+@keyframes anomaly-intro-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes anomaly-intro-card {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+
+@keyframes anomaly-intro-player {
+  from {
+    opacity: 0;
+  }
+}
+
+[data-motion="reduced"] .anomaly-intro,
+[data-motion="reduced"] .anomaly-intro > * {
+  animation: none;
+}

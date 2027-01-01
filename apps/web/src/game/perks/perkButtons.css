@@ -1,0 +1,227 @@
+.perk-buttons {
+  --perk-target: 42px;
+  --perk-size: 1;
+
+  position: relative;
+  z-index: 6;
+  display: flex;
+  flex: none;
+  pointer-events: auto;
+}
+
+.perk-buttons > button {
+  display: grid;
+  width: var(--perk-target);
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  border: 0;
+  background: none;
+}
+
+.perk-buttons > button:disabled {
+  cursor: default;
+}
+
+.perk-buttons > button > span {
+  position: relative;
+  display: grid;
+  padding: 2px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 2px 5px #02101f73;
+  transition: scale 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  zoom: var(--perk-size);
+}
+
+.perk-buttons > button > [data-acted] {
+  animation: perk-button-acted 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.perk-buttons > button > span > b {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  min-width: 20px;
+  color: #7a0f1a;
+  font: 800 15px / 20px var(--ds-font-display);
+  text-align: center;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 3px #02101f8c;
+}
+
+.perk-buttons > button > [data-now] {
+  background: #ffe14d;
+  outline: 3px solid #ffe14d;
+}
+
+.perk-buttons > button > [data-now] > b {
+  background: #ffe14d;
+}
+
+@media (hover: hover) {
+  .perk-buttons > button:not(:disabled):hover > span {
+    scale: 1.1;
+  }
+}
+
+.perk-buttons > button:focus-visible {
+  outline: none;
+}
+
+.perk-buttons > button:focus-visible > span {
+  outline: 3px solid #35d5ff;
+  outline-offset: 2px;
+}
+
+.game-opponent-bar > .perk-buttons {
+  align-self: flex-start;
+  margin-right: auto;
+}
+
+.aegis-arena .game-board .game-opponent-bar > .game-player-line:has(+ .perk-buttons) {
+  margin-right: 6px;
+}
+
+.game-memory-band > .perk-buttons {
+  margin-block: -8px;
+}
+
+@media (width >= 1024px) and (height >= 600px) {
+  .game-player-dock > .perk-buttons {
+    position: absolute;
+    right: 2rem;
+    bottom: 3.9rem;
+  }
+
+  .game-player-dock:has(> .game-viewer-pile-dock) > .perk-buttons {
+    right: auto;
+    bottom: 1.125rem;
+    left: calc(100% - 15rem);
+  }
+}
+
+@media (width >= 1024px) and (height >= 760px) {
+  .game-board .game-memory-band > .perk-buttons {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .game-board .game-memory-band:has(> .perk-buttons) > .game-phase-rail {
+    margin-right: 50px;
+  }
+}
+
+@media (height < 600px) and (orientation: landscape) {
+  .perk-buttons {
+    --perk-target: 44px;
+    --perk-size: 0.75;
+  }
+
+  .game-opponent-bar > .perk-buttons {
+    align-self: center;
+  }
+
+  .game-board .game-opponent-bar:has(> .perk-buttons) {
+    grid-auto-columns: auto;
+    grid-auto-flow: column;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .game-board .game-player-dock > .perk-buttons {
+    grid-area: 5 / 4;
+    align-self: end;
+    justify-self: end;
+  }
+}
+
+@media (width < 1024px) and (orientation: portrait) {
+  .perk-buttons {
+    --perk-target: 44px;
+    --perk-size: 0.75;
+  }
+
+  .aegis-arena .game-board .game-opponent-bar:has(> .perk-buttons) {
+    grid-template-columns: minmax(28px, auto) auto minmax(22px, 1fr) 36px;
+  }
+
+  .aegis-arena .game-board .game-opponent-bar > .perk-buttons {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    margin: -4px -8px;
+  }
+
+  .aegis-arena .game-board .game-opponent-bar > .game-player-line:has(+ .perk-buttons) {
+    margin-right: 0;
+  }
+
+  .game-opponent-bar:has(> .perk-buttons) > .game-opponent-hand::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    min-width: 16px;
+    color: #fff;
+    font: 700 12px / 16px var(--ds-font-body);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    content: attr(data-hand-count);
+    border-radius: 5px;
+    background: var(--ds-ink);
+  }
+
+  .aegis-arena .game-board:where([data-compact-hand]):has(> .game-player-dock > .perk-buttons) {
+    --arena-hand-reserved: 34px;
+  }
+
+  .game-player-dock > .perk-buttons {
+    position: absolute;
+    top: 0;
+    left: 4px;
+  }
+
+  .game-player-dock > .perk-buttons > button {
+    place-items: start center;
+  }
+
+  .game-player-dock:has(> .game-player-line[data-timed]) > .perk-buttons {
+    left: 112px;
+  }
+
+  .game-board .game-player-dock:has(> .perk-buttons) .game-hand-hint {
+    bottom: calc(100% + 3px);
+  }
+
+  .game-board:not([data-compact-hand]) .game-player-dock > .perk-buttons {
+    right: 100px;
+    left: auto;
+  }
+
+  .game-memory-band > .perk-buttons {
+    margin: -8px 2px -8px -8px;
+  }
+}
+
+@media (width < 380px) and (orientation: portrait) {
+  .game-opponent-bar > [data-timed] + .perk-buttons {
+    --perk-target: 40px;
+  }
+
+  .game-opponent-bar:has(> .perk-buttons > :nth-child(4)) > .game-player-line[data-timed] > .game-player-line__avatar {
+    display: none !important;
+  }
+}
+
+@keyframes perk-button-acted {
+  35% {
+    transform: scale(1.45);
+  }
+}
+
+[data-motion="reduced"] .perk-buttons > button > span {
+  animation: none;
+  transition: none;
+}
