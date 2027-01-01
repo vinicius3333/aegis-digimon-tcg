@@ -133,11 +133,17 @@ const sparedDeletion =
   /^your opponent chooses # of their [^.]+\.delete all of their [^.]+ other than the chosen [^.]+$/;
 const blockPaidKinds: ReadonlySet<Action["kind"]> = new Set([
   "AddDPFromTrashedCard",
+  "AppFuse",
+  "Battle",
   "DisableSecurityEffect",
+  "Hatch",
+  "MindLink",
   "ModifySecurityDP",
   "Recover",
+  "SetMemory",
   "StackTrashLock",
 ]);
+const branchedKinds: ReadonlySet<Action["kind"]> = new Set(["ActivateForeignEffect", "AppFuse", "MindLink"]);
 const ownOutcomes: ReadonlySet<Condition["kind"]> = new Set(["ifThisEffectActed", "ifThisEffectDigivolved"]);
 const paidCardLook = /"sameColorAsLastDeleted":/;
 const subjectlessKinds: ReadonlySet<Action["kind"]> = new Set(["Draw", "GainMemory"]);
@@ -978,8 +984,9 @@ function followWatcher(watcher: Action): (action: Action) => Action {
 type ConditionParams = { condition: Condition | undefined; actions: Action[]; isLasting?: boolean };
 
 function applyCondition({ condition, actions, isLasting }: ConditionParams): Action[] {
-  const isBorrowed = actions[0]?.kind === "ActivateForeignEffect";
-  return (actions.length === 1 && !isBorrowed) || isLasting
+  const [first] = actions;
+  const isBranched = first !== undefined && branchedKinds.has(first.kind);
+  return (actions.length === 1 && !isBranched) || isLasting
     ? actions.map((action) => ({ ...action, condition }) as Action)
     : [{ kind: "ConditionalBranch", condition, ifTrue: actions } as Action];
 }

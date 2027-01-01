@@ -134,3 +134,26 @@ describe("reading what a player pays", () => {
     expect(await readActions(`[When Attacking] ${wording}`)).toBeUndefined();
   });
 });
+
+describe("reading actions that are paid as a block", () => {
+  it.each([
+    ["1 of your Digimon may app fuse into a Digimon card in the hand", "AppFuse"],
+    ["1 of your Digimon may battle 1 of your opponent's Digimon", "Battle"],
+    ["you may hatch in your breeding area", "Hatch"],
+    ["<Mind Link> with 1 of your Digimon", "MindLink"],
+    ["set your memory to 3", "SetMemory"],
+  ])("by suspending this Tamer, %s", async (paid, kind) => {
+    expect(await readActions(`[On Play] By suspending this Tamer, ${paid}.`)).toMatchObject([
+      { kind: "CostGatedBlock", cost: { kind: "suspend", target: self }, actions: [{ kind }] },
+    ]);
+  });
+
+  it.each([
+    ["1 of your Digimon may app fuse into a Digimon card in the trash", "AppFuse"],
+    ["<Mind Link> with 1 of your Digimon", "MindLink"],
+  ])("if you have a Tamer, %s", async (held, kind) => {
+    expect(await readActions(`[On Play] If you have a Tamer, ${held}.`)).toMatchObject([
+      { kind: "ConditionalBranch", condition: { kind: "youHave" }, ifTrue: [{ kind }] },
+    ]);
+  });
+});
