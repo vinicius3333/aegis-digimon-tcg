@@ -81,7 +81,7 @@ export function CareerRoguelike({ matchId, profile, busy, run: runAction, onRelo
     return <RoguelikePrize {...claimed} busy={busy} onStart={() => void start()} onNavigate={onNavigate} />;
   }
   if (!run) {
-    return <RoguelikeEntry victories={victories} busy={busy} onStart={() => void start()} />;
+    return <RoguelikeEntry profile={profile} busy={busy} onStart={() => void start()} />;
   }
   if (run.status === RoguelikeRunStatus.FINISHED.value) {
     return <RoguelikeFinish run={run} victories={victories} busy={busy} onClaim={() => void claim(run.wins)} />;

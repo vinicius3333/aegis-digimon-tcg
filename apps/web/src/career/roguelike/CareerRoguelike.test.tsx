@@ -90,6 +90,18 @@ afterEach(() => {
 });
 
 describe("the Arena run", () => {
+  it("explains a run before it starts: the goal, the steps, the top prize and the lives", () => {
+    renderArena({ roguelike: null });
+    expect(screen.getByRole("heading", { name: "Win 5 matches before you lose 3" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "3 of 3 lives." })).toBeTruthy();
+    const steps = ["Choose 1 of 3 perks", "Bring your deck", "Face another player"];
+    const [loop] = screen.getAllByRole("list");
+    expect([...loop!.children].map((step) => step.querySelector("strong")?.textContent)).toEqual(steps);
+    const { bits } = getRoguelikePrize({ run: { wins: 5, fullGames: 5 }, victories: profile.victories });
+    expect(screen.getByText("Win up to")).toBeTruthy();
+    expect(screen.getByText(`+${bits.toLocaleString("en")}`)).toBeTruthy();
+  });
+
   it("starts without a deck", async () => {
     const saved = { collection: { ...collection, decks: [] } };
     const { getRequests } = renderArena({ roguelike: null, saved });
@@ -129,7 +141,8 @@ describe("the Arena run", () => {
 
   it("shows the perks, the free place and the lives, and looks for a rival with the chosen deck", () => {
     const { onPlay } = renderArena({ roguelike: run });
-    const perks = within(screen.getByRole("list", { name: "Your perks" }));
+    expect(screen.getByRole("heading", { name: "Perks you chose" })).toBeTruthy();
+    const perks = within(screen.getByRole("list", { name: "Perks you chose" }));
     expect(perks.getAllByRole("listitem")).toHaveLength(2);
     expect(perks.getByText("Win the next match to hold one more perk")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "1 of 5 wins" })).toBeTruthy();
@@ -161,20 +174,34 @@ describe("the Arena run", () => {
     expect(onNavigate).toHaveBeenCalledWith({ section: "roguelike" });
   });
 
-  it("shows the same prizes that the server pays, with a smaller one for a run that stops early", () => {
-    renderArena({ roguelike: { ...run, wins: 0, fullGames: 1 } });
-    const now = getRoguelikePrize({ run: { wins: 0, fullGames: 1 }, victories: profile.victories });
-    expect(now.packs).toBe(0);
-    expect(document.querySelector("dl > div")?.textContent).toContain(`+${now.bits}`);
+  it("shows only the prize of the next win and keeps the rest in the prize list", () => {
+    renderArena({ roguelike: run });
+    const findBits = (wins: number) =>
+      getRoguelikePrize({ run: { wins, fullGames: 3 }, victories: profile.victories }).bits.toLocaleString("en");
+    expect(screen.getByText("Prize with 1 more win")).toBeTruthy();
+    expect(screen.getByText(`+${findBits(2)}`)).toBeTruthy();
+    expect(screen.queryByText(`+${findBits(1)}`)).toBeNull();
+    expect(screen.queryByText(/^Each match pays too/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "All prizes" }));
-    const rows = within(screen.getByRole("dialog"))
-      .getAllByRole("listitem")
-      .filter((row) => row.closest("ol") === row.parentElement);
+    const dialog = within(screen.getByRole("dialog"));
+    const rows = dialog.getAllByRole("listitem").filter((row) => row.closest("ol") === row.parentElement);
+    expect(rows).toHaveLength(6);
     for (const [wins, row] of rows.entries()) {
-      const { bits } = getRoguelikePrize({ run: { wins, fullGames: 3 }, victories: profile.victories });
-      expect(row.textContent).toContain(`+${bits.toLocaleString("en")}`);
+      expect(row.textContent).toContain(`+${findBits(wins)}`);
     }
-    expect(screen.getByText("With no wins, finish 3 matches to get the full prize.")).toBeTruthy();
+    expect(rows[1]!.getAttribute("aria-current")).toBe("true");
+    expect(dialog.getByText("Each match pays too: win 500 Bits, loss 250 Bits.")).toBeTruthy();
+    expect(dialog.getByText("With no wins, finish 3 matches to get the full prize.")).toBeTruthy();
+  });
+
+  it("shows the smaller prize of a run that stops early before the player confirms", () => {
+    renderArena({ roguelike: { ...run, wins: 0, fullGames: 1 } });
+    const early = getRoguelikePrize({ run: { wins: 0, fullGames: 1 }, victories: profile.victories });
+    expect(early.packs).toBe(0);
+    fireEvent.click(screen.getByRole("button", { name: "End run" }));
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByText(`+${early.bits.toLocaleString("en")}`)).toBeTruthy();
+    expect(dialog.queryByText(/booster/i)).toBeNull();
   });
 
   it("claims the prize of a finished run", async () => {

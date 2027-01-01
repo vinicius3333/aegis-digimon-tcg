@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { CareerButton } from "@/career/shell/CareerButton";
 import { CareerDialog } from "@/career/shell/CareerDialog";
 import { moveMenuFocus } from "@/career/shell/moveMenuFocus";
@@ -14,6 +15,7 @@ type Props = {
   onConfirm: () => void;
   onDiscard?: () => void;
   onClose: () => void;
+  children?: ReactNode;
 };
 
 export function CareerConfirmDialog({
@@ -27,11 +29,13 @@ export function CareerConfirmDialog({
   onConfirm,
   onDiscard,
   onClose,
+  children,
 }: Props) {
   const { t } = useTranslation();
   return (
     <CareerDialog className="career-confirm" title={title} onClose={onClose}>
       {body ? <p>{body}</p> : null}
+      {children}
       <div onKeyDown={moveMenuFocus}>
         <CareerButton isMain={!isConfirmMain} isPadStart onClick={onClose}>
           {t("common.cancel")}

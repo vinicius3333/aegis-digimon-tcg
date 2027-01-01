@@ -19,6 +19,7 @@ type Props = { starter: string | undefined };
 
 export function CareerGuideArena({ starter }: Props) {
   const { t } = useTranslation();
+  const { winsToFinish, hearts } = roguelikeRules;
   const [{ value, coverCardId }] = findCareerGuideStarters(starter);
   const pay = [
     { label: t("roguelike.pay.win"), bits: roguelikePrizes.winBits },
@@ -41,7 +42,7 @@ export function CareerGuideArena({ starter }: Props) {
       </div>
       <HudIcon name="next" size={34} />
       <div className="career-window career-guide__goal">
-        <strong>{t("roguelike.step.run", { wins: roguelikeRules.winsToFinish })}</strong>
+        <strong>{t("roguelike.step.run", { wins: winsToFinish, losses: hearts })}</strong>
         <RoguelikeTrack run={run} />
         <ul className="career-loot">
           {pay.map(({ label, bits }) => (

@@ -96,7 +96,7 @@ afterEach(() => {
 describe("the deck editor of the Arena", () => {
   it("shows the current perks with their short effect", () => {
     renderEditor("first");
-    const row = screen.getByRole("heading", { name: "Your perks" }).parentElement!;
+    const row = screen.getByRole("heading", { name: "Perks you chose" }).parentElement!;
     expect(row.textContent).toContain("FortressBlocker, Reboot");
     expect(row.textContent).toContain("Power+3,000 DP");
   });
