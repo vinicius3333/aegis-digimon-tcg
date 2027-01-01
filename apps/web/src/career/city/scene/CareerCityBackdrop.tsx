@@ -11,9 +11,9 @@ import "@/career/city/scene/cityBackdrop.css";
 
 const newCareer: readonly string[] = [];
 
-type Props = { victories?: readonly string[]; inset?: CityInset };
+type Props = { victories?: readonly string[]; inset?: CityInset; residentLimit?: number };
 
-export function CareerCityBackdrop({ victories = newCareer, inset }: Props) {
+export function CareerCityBackdrop({ victories = newCareer, inset, residentLimit }: Props) {
   const isDark = useDarkMode();
   const canShowStage = useMemo(isWebGlAvailable, []);
   const name = getNearestCityStage({ victoryCount: victories.length });
@@ -23,7 +23,7 @@ export function CareerCityBackdrop({ victories = newCareer, inset }: Props) {
     <div className="city-backdrop" style={{ backgroundImage: `url(${still})` }}>
       {canShowStage ? (
         <ClientErrorBoundary fallback={null}>
-          <CityBackdropStage victories={victories} inset={inset} isDark={isDark} />
+          <CityBackdropStage victories={victories} inset={inset} residentLimit={residentLimit} isDark={isDark} />
         </ClientErrorBoundary>
       ) : null}
     </div>

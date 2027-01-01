@@ -31,6 +31,7 @@ import { careerFriendsEs } from "@/i18n/careerFriends.es";
 import { careerPlayersEs } from "@/i18n/careerPlayers.es";
 import { careerBattleEs } from "@/i18n/careerBattle.es";
 import { careerGuideEs } from "@/i18n/careerGuide.es";
+import { careerResidentsEs } from "@/i18n/careerResidents.es";
 import { roguelikeEs } from "@/i18n/roguelike.es";
 import { achievementsEs } from "@/i18n/achievements.es";
 import { publicProfileEs } from "@/i18n/publicProfile.es";
@@ -2831,6 +2832,7 @@ export const es: Record<keyof typeof en, string> = {
   ...careerPlayersEs,
   ...careerBattleEs,
   ...careerGuideEs,
+  ...careerResidentsEs,
   ...roguelikeEs,
   ...tournamentCircuitsEs,
   ...tournamentOfficialRequestEs,

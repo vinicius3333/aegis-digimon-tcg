@@ -247,6 +247,7 @@ export const careerKo: Record<keyof typeof careerEn, string> = {
   "career.place.residents10": "열 명 귀환했구먼. 조용한 골목도 시끌벅적해.",
   "career.place.residents20": "디지몬 스무 마리야! 광장이 몇 년 만에 북적이네.",
   "career.place.residentsAll": "모두 집에 왔어! 하지만 정상 너머에서 무언가 꿈틀대네.",
+  "career.stroll.title": "산책하기",
   "career.resident.list": "도시의 디지몬",
   "career.resident.thanks": "여기가 마음에 들어. 초대해 줘서 고마워!",
   "career.resident.luck": "다음 배틀도 힘내!",

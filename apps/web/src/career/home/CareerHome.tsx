@@ -10,6 +10,8 @@ import type { CareerRoute } from "@/career/CareerRoute";
 import { CareerSection } from "@/career/CareerSection";
 import { CareerCityBackdrop } from "@/career/city/scene/CareerCityBackdrop";
 import { findNextCareerFoe } from "@/career/findNextCareerFoe";
+import { CareerStroll } from "@/career/home/CareerStroll";
+import { CareerStrollButton } from "@/career/home/CareerStrollButton";
 import { careerFriendsScene } from "@/career/friends/careerFriendsScene";
 import { CareerGuideButton } from "@/career/guide/CareerGuideButton";
 import { CareerArenaTile } from "@/career/home/CareerArenaTile";
@@ -26,6 +28,7 @@ import type { CareerPackChoice } from "@/career/result/CareerPackChoice";
 import { CareerPendingChoice } from "@/career/result/CareerPendingChoice";
 import type { CareerKeptService } from "@/career/shell/CareerKeptService";
 import { CareerNoticeSlot } from "@/career/shell/CareerNoticeSlot";
+import { changeCareerScreen } from "@/career/shell/changeCareerScreen";
 import { HudIcon } from "@/career/shell/HudIcon";
 import { moveMenuFocus } from "@/career/shell/moveMenuFocus";
 import type { CareerPackOrder } from "@/career/shop/CareerPackOrder";
@@ -56,6 +59,7 @@ export function CareerHome({
 }: Props) {
   const { t } = useTranslation();
   const [lock, setLock] = useState<CareerLock>();
+  const [isStrolling, setIsStrolling] = useState(false);
   const dismissLock = useCallback(() => setLock(undefined), []);
   const { victories, collection, dailyRival } = profile;
   const next = findNextCareerFoe({ victories });
@@ -73,6 +77,12 @@ export function CareerHome({
     return { lockText, onClick: () => setLock({ text: lockText }) };
   }
 
+  const changeStroll = (isNext: boolean) => void changeCareerScreen(() => setIsStrolling(isNext));
+
+  if (isStrolling) {
+    return <CareerStroll victories={victories} onClose={() => changeStroll(false)} />;
+  }
+
   return (
     <div className="career-home">
       <div className="career-home__body">
@@ -82,6 +92,7 @@ export function CareerHome({
             <CareerDailyRivalButton daily={dailyRival} onClick={goTo(CareerSection.FIGHT.value, dailyFightId)} />
           ) : null}
           <CareerGuideButton onClick={onOpenGuide} />
+          {victories.length > 0 ? <CareerStrollButton onClick={() => changeStroll(true)} /> : null}
           <CareerPendingChoice
             foeId={profile.choice?.foeId}
             profile={profile}

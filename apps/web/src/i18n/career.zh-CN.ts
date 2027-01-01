@@ -245,6 +245,7 @@ export const careerZhCN: Record<keyof typeof careerEn, string> = {
   "career.place.residents10": "十位回家了。安静的小巷现在也热闹啦。",
   "career.place.residents20": "二十只数码宝贝！广场好多年没这么热闹了。",
   "career.place.residentsAll": "大家都回家了！但顶峰之外似乎有异动。",
+  "career.stroll.title": "逛城市",
   "career.resident.list": "城市里的数码宝贝",
   "career.resident.thanks": "我喜欢这里。谢谢你的邀请！",
   "career.resident.luck": "下一场对战加油！",

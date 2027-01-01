@@ -243,6 +243,7 @@ export const careerEn = {
   "career.place.residents10": "Ten back home. Even the quiet lanes chatter now.",
   "career.place.residents20": "Twenty Digimon here! The square hasn't buzzed in years.",
   "career.place.residentsAll": "Everyone is home! But something stirs past the summit.",
+  "career.stroll.title": "Stroll",
   "career.resident.list": "Digimon in the city",
   "career.resident.thanks": "I like it here. Thanks for the invite!",
   "career.resident.luck": "Good luck in your next battle!",

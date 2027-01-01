@@ -246,6 +246,7 @@ export const careerPtBR: Record<keyof typeof careerEn, string> = {
   "career.place.residents10": "Dez de volta ao lar. Até as vielas já têm conversa.",
   "career.place.residents20": "Vinte Digimon aqui! A praça não vibrava assim há anos.",
   "career.place.residentsAll": "Todos voltaram! Mas algo se mexe além do cume.",
+  "career.stroll.title": "Passear",
   "career.resident.list": "Digimon na cidade",
   "career.resident.thanks": "Gostei daqui. Obrigado pelo convite!",
   "career.resident.luck": "Boa sorte na próxima batalha!",

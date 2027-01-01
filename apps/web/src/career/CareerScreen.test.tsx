@@ -198,6 +198,16 @@ describe("the Career Mode HUD", () => {
 });
 
 describe("home", () => {
+  it("hides the menus during a stroll and brings them back with Escape", async () => {
+    renderCareer({ route: { section: CareerSection.CITY.value }, saved: ready });
+    fireEvent.click(await screen.findByRole("button", { name: "Stroll" }));
+    const back = await screen.findByRole("button", { name: "Back" });
+    expect(document.activeElement).toBe(back);
+    expect(screen.queryByRole("navigation", { name: "Career Mode" })).toBeNull();
+    fireEvent.keyDown(back, { key: "Escape" });
+    expect(await screen.findByRole("navigation", { name: "Career Mode" })).toBeTruthy();
+  });
+
   it("opens fight prep against the next rival from the largest tile", async () => {
     const { onNavigate } = renderCareer({ route: { section: CareerSection.CITY.value } });
     fireEvent.click(await screen.findByRole("button", { name: /^Journey.*Fight Palmon/ }));

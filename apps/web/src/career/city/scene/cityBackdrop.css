@@ -1,7 +1,7 @@
 .city-backdrop {
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  overflow: clip;
   background: center / cover;
 }
 

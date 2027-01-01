@@ -31,6 +31,7 @@ import { careerFriendsPtBR } from "@/i18n/careerFriends.pt-BR";
 import { careerPlayersPtBR } from "@/i18n/careerPlayers.pt-BR";
 import { careerBattlePtBR } from "@/i18n/careerBattle.pt-BR";
 import { careerGuidePtBR } from "@/i18n/careerGuide.pt-BR";
+import { careerResidentsPtBR } from "@/i18n/careerResidents.pt-BR";
 import { roguelikePtBR } from "@/i18n/roguelike.pt-BR";
 import { achievementsPt } from "@/i18n/achievements.pt-BR";
 import { publicProfilePt } from "@/i18n/publicProfile.pt-BR";
@@ -2599,6 +2600,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   ...careerPlayersPtBR,
   ...careerBattlePtBR,
   ...careerGuidePtBR,
+  ...careerResidentsPtBR,
   ...roguelikePtBR,
   ...tournamentCircuitsPtBR,
   ...tournamentOfficialRequestPtBR,

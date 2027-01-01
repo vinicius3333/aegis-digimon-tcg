@@ -31,6 +31,7 @@ import { careerFriendsJa } from "@/i18n/careerFriends.ja";
 import { careerPlayersJa } from "@/i18n/careerPlayers.ja";
 import { careerBattleJa } from "@/i18n/careerBattle.ja";
 import { careerGuideJa } from "@/i18n/careerGuide.ja";
+import { careerResidentsJa } from "@/i18n/careerResidents.ja";
 import { roguelikeJa } from "@/i18n/roguelike.ja";
 import { achievementsJa } from "@/i18n/achievements.ja";
 import { publicProfileJa } from "@/i18n/publicProfile.ja";
@@ -3393,6 +3394,7 @@ const interfaceMessages = {
   ...careerPlayersJa,
   ...careerBattleJa,
   ...careerGuideJa,
+  ...careerResidentsJa,
   ...roguelikeJa,
   ...tournamentCircuitsJa,
   ...tournamentOfficialRequestJa,

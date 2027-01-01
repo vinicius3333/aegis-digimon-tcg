@@ -248,6 +248,7 @@ export const careerJa: Record<keyof typeof careerEn, string> = {
   "career.place.residents10": "10体帰還じゃ。静かな路地にも笑い声が響くのう。",
   "career.place.residents20": "20体も暮らしておる！広場が何年ぶりかの賑わいじゃ。",
   "career.place.residentsAll": "全員帰ってきたぞ！だが頂点の先で何かがうごめいておる。",
+  "career.stroll.title": "街を散歩",
   "career.resident.list": "街にいるデジモン",
   "career.resident.thanks": "ここが気に入ったよ。誘ってくれてありがとう！",
   "career.resident.luck": "次のバトルも応援してるよ！",

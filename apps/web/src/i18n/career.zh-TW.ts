@@ -245,6 +245,7 @@ export const careerZhTW: Record<keyof typeof careerEn, string> = {
   "career.place.residents10": "十位回家囉。原本安靜的巷子也熱鬧了。",
   "career.place.residents20": "二十隻數碼寶貝！廣場好多年沒這麼熱鬧了。",
   "career.place.residentsAll": "大家都回家了！但頂峰之外似乎有異動。",
+  "career.stroll.title": "逛城市",
   "career.resident.list": "城市裡的數碼寶貝",
   "career.resident.thanks": "我喜歡這裡。謝謝你的邀請！",
   "career.resident.luck": "下一場對戰加油！",

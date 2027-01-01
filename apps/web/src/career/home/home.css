@@ -39,6 +39,14 @@
   pointer-events: auto;
 }
 
+.career-window.career-stroll__back {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+}
+
 .career-home__notes {
   display: flex;
   align-items: start;

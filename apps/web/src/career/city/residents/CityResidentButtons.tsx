@@ -1,8 +1,8 @@
 import { useEffect, useState, type RefObject } from "react";
 import type { CityGreeting } from "@/career/city/residents/CityGreeting";
 import type { CityResident } from "@/career/city/residents/CityResident";
-import { cityResidentLines } from "@/career/city/residents/cityResidentLines";
 import { cityResidentSpots } from "@/career/city/residents/cityResidentSpots";
+import { getResidentLineKey } from "@/career/city/residents/getResidentLineKey";
 import { playSound } from "@/design/sound";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/career/city/residents/residents.css";
@@ -18,7 +18,7 @@ type Props = {
 
 export function CityResidentButtons({ residents, greeting, elements, onGreet }: Props) {
   const { t } = useTranslation();
-  const [greets, setGreets] = useState(0);
+  const [taps, setTaps] = useState<Readonly<Record<string, number>>>({});
 
   useEffect(() => {
     if (!greeting) {
@@ -49,14 +49,20 @@ export function CityResidentButtons({ residents, greeting, elements, onGreet }: 
               aria-label={name}
               onClick={() => {
                 playSound("group");
-                setGreets(greets + 1);
-                onGreet({ residentId: id, count: greets + 1 });
+                const greets = Object.values(taps).reduce((sum, count) => sum + count, 0);
+                const own = taps[id] ?? 0;
+                setTaps({ ...taps, [id]: own + 1 });
+                onGreet({
+                  residentId: id,
+                  count: greets + 1,
+                  lineKey: getResidentLineKey({ residentId: id, taps: own, greets }),
+                });
               }}
             />
             {isTalking ? (
               <p key={greeting.count} role="status">
                 <strong>{name}</strong>
-                {t(cityResidentLines[greeting.count % cityResidentLines.length]!)}
+                {t(greeting.lineKey)}
               </p>
             ) : null}
           </li>

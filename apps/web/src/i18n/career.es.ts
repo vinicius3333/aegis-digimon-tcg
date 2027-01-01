@@ -248,6 +248,7 @@ export const careerEs: Record<keyof typeof careerEn, string> = {
   "career.place.residents10": "Diez de vuelta. Hasta las calles calmas ya charlan.",
   "career.place.residents20": "¡Veinte Digimon aquí! La plaza no vibraba así hace años.",
   "career.place.residentsAll": "¡Todos en casa! Pero algo se mueve tras la cima.",
+  "career.stroll.title": "Pasear",
   "career.resident.list": "Digimon en la ciudad",
   "career.resident.thanks": "Me gusta estar aquí. ¡Gracias por invitarme!",
   "career.resident.luck": "¡Suerte en tu próxima batalla!",

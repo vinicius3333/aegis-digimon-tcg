@@ -2,7 +2,6 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { getCityPlaces } from "@/career/city/places/getCityPlaces";
 import type { CityGreeting } from "@/career/city/residents/CityGreeting";
 import { CityResidentButtons } from "@/career/city/residents/CityResidentButtons";
-import { cityResidentSpots } from "@/career/city/residents/cityResidentSpots";
 import { listCityResidents } from "@/career/city/residents/listCityResidents";
 import type { CityInset } from "@/career/city/scene/CityInset";
 import { getCityBackdropInset } from "@/career/city/scene/getCityBackdropInset";
@@ -20,9 +19,9 @@ const CityResidentScene = createLazyComponent({
   pick: (module) => module.CityResidentScene,
 });
 
-type Props = { victories: readonly string[]; inset?: CityInset; isDark: boolean };
+type Props = { victories: readonly string[]; inset?: CityInset; residentLimit?: number; isDark: boolean };
 
-export function CityBackdropStage({ victories, inset: givenInset, isDark }: Props) {
+export function CityBackdropStage({ victories, inset: givenInset, residentLimit = 4, isDark }: Props) {
   const reducedMotion = motionPreference.useReduced();
   const [isLoading, setIsLoading] = useState(true);
   const [motion] = useState(() => createTrailMotion({ start: 0, target: 0 }));
@@ -33,8 +32,8 @@ export function CityBackdropStage({ victories, inset: givenInset, isDark }: Prop
   const size = useTrailStageSize(root);
   const places = useMemo(() => getCityPlaces({ victories, next: undefined }), [victories]);
   const residents = useMemo(
-    () => listCityResidents({ victories, limit: cityResidentSpots.length, turn }),
-    [victories, turn],
+    () => listCityResidents({ victories, limit: residentLimit, turn }),
+    [victories, residentLimit, turn],
   );
   const changeLoading = useCallback((isWaiting: boolean) => setIsLoading(isWaiting), []);
   const inset = givenInset ?? getCityBackdropInset(size);
