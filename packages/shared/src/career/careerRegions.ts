@@ -55,7 +55,6 @@ export const careerRegions: readonly CareerRegion[] = [
         id: "drimogemon",
         name: "Drimogemon",
         colors: ["Black"],
-        openingLevel: 3,
         goal: { kind: CareerGoalKind.WIN_BY_TURN.value, amount: 14 },
       },
       {
