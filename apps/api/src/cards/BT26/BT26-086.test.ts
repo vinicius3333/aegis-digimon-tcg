@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { EffectTiming, getCardDefinition } from "@aegis/shared";
+import type { SubTriggerAction } from "@aegis/shared";
 import { compiled } from "./BT26-086.js";
+import { evaluateCondition } from "../../engine/effects/interpreter/conditions.js";
+import type { EffectContext } from "../../engine/effects/context/effectContext.js";
 import { advance } from "../../engine/testkit/advance.js";
 import { setupEngine, settle } from "../../engine/testkit/harness.js";
 import { observe } from "../../engine/testkit/observe.js";
@@ -307,7 +310,13 @@ describe("BT26-086 compiled behavior", () => {
             {
               kind: "Return",
               to: "deckBottom",
-              condition: { kind: "selfLinkCountAtLeast", value: 7 },
+              condition: {
+                kind: "allOf",
+                conditions: [
+                  { kind: "selfLinkCountAtLeast", value: 7 },
+                  { kind: "not", condition: { kind: "selfLinkCountAtLeast", value: 8 } },
+                ],
+              },
               target: { filter: { controller: "opponent", zone: "security", position: "top" }, count: 1 },
             },
           ],
@@ -489,6 +498,23 @@ describe("BT26-086 compiled behavior", () => {
       await loop;
     },
   );
+
+  it.each([
+    [6, false],
+    [7, true],
+    [8, false],
+  ])("with %s link cards, returns the opponent's security card: %s", (count, isMet) => {
+    const s = setupEngine({
+      0: {
+        battleArea: [{ card: "BT26-086", as: "dantemon", linked: Array.from({ length: count }, () => "BT26-010") }],
+      },
+    });
+    const source = { ownerSeat: 0, permanent: () => s.perm("dantemon") };
+    const ctx = { source, game: {} } as unknown as EffectContext;
+    const linked = compiled.effects.find((effect) => effect.trigger === "AllTurns")!.actions[0] as SubTriggerAction;
+
+    expect(evaluateCondition(ctx, linked.actions[1]!.condition!)).toBe(isMet);
+  });
 
   it("uses the linked reaction only once per turn and needs seven links to return security to deck", async () => {
     const once = setupEngine(

@@ -134,6 +134,7 @@ export const customCardsLabEn = {
   "cardLab.workspace.scriptProblem": "Script has problems",
   "cardLab.workspace.changed": "Changed since v{version}",
   "cardLab.workspace.deleteNamed": "Delete {name}",
+  "cardLab.workspace.duplicateNamed": "Duplicate {name}",
   "cardLab.workspace.deleteCardTitle": "Delete {name}?",
   "cardLab.workspace.deleteCardBody":
     "This removes {number} from your draft. Published versions keep the card. Showcase decks with this card need a new one.",

@@ -162,7 +162,7 @@ export function EditableCard({
             />
             {onOpenEvolution ? (
               <EditEvoCostsButton
-                costs={facts.evoCosts}
+                facts={facts}
                 effectTop={(effectTop ?? mainBottom) * height}
                 onOpen={onOpenEvolution}
               />

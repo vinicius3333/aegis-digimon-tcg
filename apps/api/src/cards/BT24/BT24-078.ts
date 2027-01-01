@@ -65,7 +65,7 @@ export const compiled: CompiledCard = {
           kind: "PlayMultiple",
           filter: {
             controller: "mine",
-            kind: ["Digimon"],
+            kind: ["Digimon", "Tamer"],
             nameOrTrait: [{ tokens: ["Evil", "Fallen Angel"], match: "trait" }],
           },
           from: ["trash"],

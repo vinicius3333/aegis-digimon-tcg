@@ -78,8 +78,20 @@ describe("accepted facts", () => {
     });
   });
 
+  it("turns an Appmon grade cost into a digivolution requirement on that trait", () => {
+    const facts = { ...digimon, gradeEvoCost: { grade: "Ult.", memoryCost: 4 } };
+    const result = parseCustomCardFacts(facts);
+    expect(result).toEqual({ ok: true, facts });
+    if (!result.ok) {
+      return;
+    }
+    const definition = buildCustomCardDefinition({ facts: result.facts, identity });
+    expect(definition.gradeDigivolution).toEqual({ traits: ["Ult."], cost: 4, isAlternate: false });
+    expect(definition).not.toHaveProperty("gradeEvoCost");
+  });
+
   it("prints the Option side of a Dual Card under the official definition fields", () => {
-    const colors = ["Blue", "Red"];
+    const colors = ["Red"];
     const result = parseCustomCardFacts({ ...digimon, ...optionSide, colors, inheritedEffectText: "" });
     expect(result).toEqual({ ok: true, facts: { ...digimon, ...optionSide, colors } });
     if (!result.ok) {
@@ -271,6 +283,9 @@ describe("rejected facts", () => {
     [{ evoCosts: [{ color: "Blue", level: 4 }] }, ["evoCosts", 0, "memoryCost"], "required"],
     [{ evoCosts: [...digimon.evoCosts, ...digimon.evoCosts] }, ["evoCosts", 1], "duplicate"],
     [{ evoCosts: [null] }, ["evoCosts", 0], "invalid_type"],
+    [{ gradeEvoCost: { grade: "Mega", memoryCost: 2 } }, ["gradeEvoCost", "grade"], "invalid_value"],
+    [{ gradeEvoCost: { grade: "Ult." } }, ["gradeEvoCost", "memoryCost"], "required"],
+    [{ gradeEvoCost: "Ult." }, ["gradeEvoCost"], "invalid_type"],
     [{ types: ["Relay", ""] }, ["types", 1], "required"],
     [{ types: Array<string>(9).fill("Relay") }, ["types"], "too_many"],
     [{ rarity: "P" }, ["rarity"], "invalid_value"],
@@ -293,7 +308,7 @@ describe("rejected facts", () => {
     [{ ...optionSide, optionEffectText: undefined }, ["optionEffectText"], "required"],
     [{ ...optionSide, optionEffectText: "x".repeat(1001) }, ["optionEffectText"], "too_long"],
     [{ ...optionSide, optionColors: [] }, ["optionColors"], "required"],
-    [{ ...optionSide, optionColors: ["Red"] }, ["optionColors", 0], "invalid_value"],
+    [{ ...optionSide, optionColors: ["None"] }, ["optionColors", 0], "invalid_value"],
     [
       { ...optionSide, colors: ["Red", "Blue", "Green"], optionColors: ["Red", "Blue", "Green"] },
       ["optionColors"],

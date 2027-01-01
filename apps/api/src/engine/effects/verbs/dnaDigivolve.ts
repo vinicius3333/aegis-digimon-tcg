@@ -268,10 +268,11 @@ export function createDnaDigivolveVerbs(pc: PrimitivesContext) {
     // the placement procedure (mirrors applyDigivolve step 6), not an optional card effect.
     await draw(seat, 1, { drawReason: "digivolution" });
     if (opts?.publicEntry === true) {
-      await engine.fireWhenDigivolving?.(seat, permanent, undefined, true);
+      await engine.fireWhenDigivolving?.(seat, permanent, undefined, true, materialSourceCardIds);
     } else {
       await engine.fireEnteredByEffect?.(EffectTiming.WhenDigivolving, instance.instanceId, seat, {
         isDnaDigivolve: true,
+        baseCardIds: materialSourceCardIds,
       });
     }
     return permanent;
@@ -485,9 +486,11 @@ export function createDnaDigivolveVerbs(pc: PrimitivesContext) {
     // effect is complete") together say App Fusion IS "digivolving" for the entering card's own
     // [When Digivolving] window, so it fires here.
     if (opts?.publicEntry === true) {
-      await engine.fireWhenDigivolving?.(seat, permanent, previousLevel);
+      await engine.fireWhenDigivolving?.(seat, permanent, previousLevel, undefined, [priorTop.cardId]);
     } else {
-      await engine.fireEnteredByEffect?.(EffectTiming.WhenDigivolving, instance.instanceId, seat);
+      await engine.fireEnteredByEffect?.(EffectTiming.WhenDigivolving, instance.instanceId, seat, {
+        baseCardIds: [priorTop.cardId],
+      });
     }
     return permanent;
   };

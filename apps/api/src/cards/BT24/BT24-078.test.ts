@@ -1,8 +1,9 @@
-import { getCardDefinition } from "@aegis/shared";
+import { CardKind, getCardDefinition } from "@aegis/shared";
 import { observe } from "../../engine/testkit/observe.js";
 import { describe, expect, it } from "vitest";
 import { advance } from "../../engine/testkit/advance.js";
 import { setupEngine, settle } from "../../engine/testkit/harness.js";
+import { setupCustomScriptMatch } from "#api/engine/testkit/setupCustomScriptMatch";
 import { compiled as BT24_078 } from "./BT24-078.js";
 import "../index.js";
 
@@ -623,6 +624,44 @@ describe("BT24-078 Creepymon (X Antibody)", () => {
     expect(s.state.players[0]!.hand.map((card) => card.instanceId)).toContain(s.inst("bonusDraw").instanceId);
     expect(s.state.players[0]!.trash.map((card) => card.instanceId)).toContain(s.inst("nonmatching").instanceId);
     expect(s.state.pendingDecision).toBeFalsy();
+  });
+
+  it("plays an [Evil] trait Tamer from the trash within the total play cost", async () => {
+    const tamer = { kind: CardKind.Tamer, level: undefined, dp: undefined };
+    const s = setupCustomScriptMatch({
+      cards: {
+        evilTamer: { ...tamer, name: "Evil Tamer", playCost: 4, types: ["Evil"] },
+        otherTamer: { ...tamer, name: "Other Tamer", playCost: 4, types: ["Hero"] },
+      },
+      board: ({ evilTamer, otherTamer }) => ({
+        0: {
+          battleArea: [{ card: "BT2-075", as: "base" }],
+          hand: [{ card: "BT24-078", as: "creepymonX" }],
+          trash: [
+            { card: evilTamer, as: "evil" },
+            { card: otherTamer, as: "other" },
+          ],
+        },
+      }),
+      memory: 10,
+    });
+    await s.ready();
+
+    expect(
+      s.engine.applyIntent(0, {
+        type: "digivolve",
+        permanentId: s.perm("base").permanentId,
+        instanceId: s.inst("creepymonX").instanceId,
+      }),
+    ).toEqual({ ok: true });
+    await s.resolve();
+
+    expect(s.state.players[0]!.battleArea.map(({ topCard }) => topCard.instanceId)).toEqual([
+      s.inst("creepymonX").instanceId,
+      s.inst("evil").instanceId,
+    ]);
+    expect(s.state.players[0]!.trash.map(({ instanceId }) => instanceId)).toEqual([s.inst("other").instanceId]);
+    expect(s.state.memory).toBe(5);
   });
 
   it("publicly refuses PlayMultiple with eligible candidates", async () => {

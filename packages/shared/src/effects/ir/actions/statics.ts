@@ -39,7 +39,7 @@ export interface GrantAuraToOpponentsAction extends ActionBase {
 }
 
 /** The timing windows a `DisableTimingEffect` can suppress. */
-export type DisableTiming = "whenDigivolving" | "whenAttacking" | "onPlay";
+export type DisableTiming = "whenDigivolving" | "whenAttacking" | "onPlay" | "onDeletion";
 
 /**
  * Suppress a target permanent's [When Digivolving] / [When Attacking] / [On Play] windows, usually

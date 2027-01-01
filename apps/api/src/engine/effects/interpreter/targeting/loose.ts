@@ -374,6 +374,12 @@ function candidateLooseInstancesIncludingReserved(
             filter.zone === undefined ? undefined : Array.isArray(filter.zone) ? filter.zone : [filter.zone];
           if (branchZones !== undefined && !branchZones.includes(zone)) return false;
           if (
+            filter.excludeSelf === true &&
+            (zone === "hand" || zone === "trash") &&
+            cand.instanceId === ctx.source.instanceId
+          )
+            return false;
+          if (
             cand.hostPermanentId !== undefined &&
             cand.faceUp === false &&
             !definitionMatches(filter, FACE_DOWN_STACKED_CARD_FACTS)

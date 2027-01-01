@@ -13,7 +13,6 @@ import { adoptSuggestion } from "@/customCards/editor/draft/adoptSuggestion";
 import { changeScriptText } from "@/customCards/editor/draft/changeScriptText";
 import { getFactsBeforeCopy } from "@/customCards/editor/draft/getFactsBeforeCopy";
 import { isDualDraft } from "@/customCards/editor/draft/isDualDraft";
-import { keepOptionColors } from "@/customCards/editor/draft/keepOptionColors";
 import { listTextSections } from "@/customCards/editor/draft/listTextSections";
 import type { CopiedFacts, ScriptDraft } from "@/customCards/editor/draft/ScriptDraft";
 import { ScriptOrigin } from "@/customCards/editor/draft/ScriptOrigin";
@@ -196,10 +195,6 @@ export function EffectsStep({
       changeByAuthor(text);
       return;
     }
-    const after = {
-      ...texts,
-      optionColors: texts.optionColors && keepOptionColors({ colors: facts.colors, optionColors: texts.optionColors }),
-    };
     const { effectText, inheritedEffectText, securityEffectText, linkDp, linkRequirementText, linkEffectText } = facts;
     const { optionName, optionEffectText, optionColors } = facts;
     const before = {
@@ -214,9 +209,9 @@ export function EffectsStep({
       optionColors,
     };
     onScriptChange(
-      changeScriptText({ script, text, origin: ScriptOrigin.AUTHOR.value, copiedFacts: { before, after } }),
+      changeScriptText({ script, text, origin: ScriptOrigin.AUTHOR.value, copiedFacts: { before, after: texts } }),
     );
-    onFactsChange(after);
+    onFactsChange(texts);
   }
 
   function undoEdit() {

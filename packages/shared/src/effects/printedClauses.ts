@@ -84,6 +84,8 @@ const WATCHER_EVENT_PHRASES: Readonly<Partial<Record<SubTriggerEvent, RegExp>>> 
   whenMovedFromBreeding: /\bbreeding area\b/i,
   whenOpponentMovedFromBreeding: /\bbreeding area\b/i,
   whenOpponentDraws: /\bdraws?\b/i,
+  whenEffectDraws: /\bdraws?\b/i,
+  whenEffectGainsMemory: /\bgains?\b[^.]*\bmemory\b/i,
   whenBattleWon: /\bwins? (?:a|the) battle\b/i,
   whenDigivolutionTrashed: /\bdigivolution cards?\b[^.]*\btrashed\b/i,
   whenTrashedFromDigivolutionCards: /\btrashed from\b[^.]*\bdigivolution cards?\b/i,

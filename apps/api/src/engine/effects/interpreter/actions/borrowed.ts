@@ -1,5 +1,6 @@
 // Running another card's effect, or an Option, as an effect of this one.
 
+import type { DisableTiming } from "@aegis/shared/effects/ir/actions/statics";
 import { getEffectOrigin } from "#api/engine/effects/getEffectOrigin";
 import { effectProvenanceKinds } from "../../effectProvenance.js";
 import type { EffectContext } from "../../EffectContext.js";
@@ -45,7 +46,8 @@ function borrowedTiming(trigger: EffectTrigger): EffectTiming | undefined {
   return undefined;
 }
 
-function disabledTimingForTrigger(trigger: EffectTrigger): "whenDigivolving" | "onPlay" | undefined {
+function disabledTimingForTrigger(trigger: EffectTrigger): DisableTiming | undefined {
+  if (trigger === "OnDeletion" || trigger === "OnDestroyedAnyone") return "onDeletion";
   if (trigger === "WhenDigivolving") return "whenDigivolving";
   if (trigger === "OnPlay") return "onPlay";
   return undefined;

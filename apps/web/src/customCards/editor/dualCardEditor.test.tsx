@@ -85,16 +85,17 @@ describe("Option side of a card", () => {
     expect([optionName, optionEffectText, optionColors]).toEqual([undefined, undefined, undefined]);
   });
 
-  it("offers only the card colors and drops an option color that the card loses", async () => {
+  it("offers every color and keeps the choice when the card colors change", async () => {
     openCardEditor({ set: createSetWithFacts(DUAL_FACTS), cardNumber: 1 });
     await screen.findByLabelText("Option name");
-    const listColors = () =>
+    const listChosen = () =>
       within(getOptionColors())
-        .getAllByRole("button")
-        .map((chip) => `${chip.textContent}${chip.getAttribute("aria-pressed") === "true" ? " selected" : ""}`);
-    expect(listColors()).toEqual(["Blue", "Red selected"]);
+        .getAllByRole("button", { pressed: true })
+        .map((chip) => chip.textContent);
+    fireEvent.click(within(getOptionColors()).getByRole("button", { name: "Purple" }));
+    expect(listChosen()).toEqual(["Red", "Purple"]);
     fireEvent.click(within(screen.getByRole("group", { name: "Colors" })).getByRole("button", { name: "Red" }));
-    expect(listColors()).toEqual(["Blue selected"]);
+    expect(listChosen()).toEqual(["Red", "Purple"]);
   });
 
   it("asks for the Option name and effect before it saves", async () => {
@@ -149,7 +150,7 @@ describe("Option side of a card", () => {
     expect(JSON.parse(savedCards[0]?.script ?? "")).toMatchObject({ effects: [{ trigger: "Main" }] });
   });
 
-  it("copies the Option side of an official Dual Card and keeps the card colors", async () => {
+  it("copies the Option side of an official Dual Card with its own colors", async () => {
     const { savedCards } = openCardEditor({ set: createOwnSet(), cardNumber: 1 });
     await screen.findByLabelText("Card name");
     openEffects();
@@ -166,7 +167,7 @@ describe("Option side of a card", () => {
     expect(savedCards[0]?.facts).toMatchObject({
       optionName: "Habakiri",
       optionEffectText: expect.stringContaining("[Main]"),
-      optionColors: [CardColor.Blue],
+      optionColors: [CardColor.Yellow],
     });
   });
 

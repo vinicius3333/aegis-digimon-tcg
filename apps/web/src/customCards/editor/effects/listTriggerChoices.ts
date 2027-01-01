@@ -18,6 +18,7 @@ const COMMON_TRIGGERS: readonly EffectTrigger[] = [
   "OpponentsTurn",
   "Main",
   "Static",
+  "BeforePayCost",
   "StartOfYourMainPhase",
   "EndOfYourTurn",
   "Counter",

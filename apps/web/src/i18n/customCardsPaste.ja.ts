@@ -4,7 +4,7 @@ export const customCardsPasteJa: Record<keyof typeof customCardsPasteEn, string>
   "cardLab.pasteCards.title": "カードをまとめて貼り付け",
   "cardLab.pasteCards.label": "カードのテキスト",
   "cardLab.pasteCards.hint":
-    "カードを続けて貼り付けてください。各カードは、コストと色がある行で始めます。デジタマは色だけで始めます。",
+    "カードを続けて貼り付けてください。各カードは、コストと色がある行で始めます。デジタマは色だけで始めます。「Lv.4 - 名前」のように、レベルと名前で始めることもできます。",
   "cardLab.pasteCards.tooLong": "テキストが長すぎます。カードの枚数を減らして貼り付けてください。",
   "cardLab.pasteCards.read": "読み取ったカード：{count}枚",
   "cardLab.pasteCards.count": "追加するカード：{count}枚。このセットの空き：{free}枚。",

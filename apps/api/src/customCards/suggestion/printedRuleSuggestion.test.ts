@@ -268,6 +268,57 @@ describe("suggesting a script from printed rules", () => {
     });
   });
 
+  it.each(["w/play cost. Cost: 2", "w/ play cost: Cost 2", "with a play cost: Cost 2"])(
+    "digivolves from a named card that has a play cost: %s",
+    async (ending) => {
+      const { script, isComplete } = await suggest({ effectText: `[Digivolve] [Mournmon] ${ending}` });
+      expect(isComplete).toBe(true);
+      expect(script?.digivolutionRequirement).toEqual([
+        { namesExact: ["Mournmon"], basePlayCostMin: 0, cost: 2, isAlternate: true },
+      ]);
+    },
+  );
+
+  it("digivolves from a named card that has no play cost", async () => {
+    const { script } = await suggest({ effectText: "[Digivolve] [Mournmon] w/o play cost: Cost 2" });
+    expect(script?.digivolutionRequirement).toEqual([
+      { namesExact: ["Mournmon"], baseWithoutPlayCost: true, cost: 2, isAlternate: true },
+    ]);
+  });
+
+  it.each(["<Succession «[Mournmon] w/play cost»>", "＜Succession ([Mournmon] w/play cost)＞"])(
+    "takes the effects of a named card that has a play cost: %s",
+    async (effectText) => {
+      const { script, isComplete } = await suggest({ effectText });
+      expect(isComplete).toBe(true);
+      expect(script?.effects).toMatchObject([
+        {
+          trigger: "Static",
+          keywordEffect: "Succession",
+          actions: [
+            {
+              kind: "GrantStatic",
+              grant: "effects",
+              filter: { nameOrTrait: [{ tokens: ["Mournmon"], match: "nameExact" }], playCostGte: 0 },
+              topmostOnly: true,
+            },
+          ],
+        },
+      ]);
+    },
+  );
+
+  it("reads a cost after a full stop and the line that follows it", async () => {
+    const { script, isComplete } = await suggest({
+      effectText: "[App Fusion] [Mournmon] & [Tidemon]. Cost: 0\n<Reboot>",
+    });
+    expect(isComplete).toBe(true);
+    expect(script).toMatchObject({
+      appFusionRequirement: [{ names: ["Mournmon", "Tidemon"], cost: 0 }],
+      effects: [{ trigger: "Static", keywords: [{ keyword: "Reboot" }] }],
+    });
+  });
+
   it("gives one DigiXros requirement at most, because a card plays only its first", async () => {
     const { script, isComplete } = await suggest({ effectText: "[DigiXros -2] [A] x [B]\n[DigiXros -3] [C] x [D]" });
     expect(isComplete).toBe(false);

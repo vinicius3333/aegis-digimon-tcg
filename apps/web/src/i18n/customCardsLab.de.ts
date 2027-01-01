@@ -145,6 +145,7 @@ export const customCardsLabDe: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.scriptProblem": "Skript hat Probleme",
   "cardLab.workspace.changed": "Geändert seit v{version}",
   "cardLab.workspace.deleteNamed": "{name} löschen",
+  "cardLab.workspace.duplicateNamed": "{name} duplizieren",
   "cardLab.workspace.deleteCardTitle": "{name} löschen?",
   "cardLab.workspace.deleteCardBody":
     "Damit entfernen Sie {number} aus Ihrem Entwurf. Veröffentlichte Versionen behalten die Karte. Beispieldecks mit dieser Karte brauchen eine neue.",

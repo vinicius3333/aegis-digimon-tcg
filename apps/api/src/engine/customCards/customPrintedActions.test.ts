@@ -5,6 +5,7 @@ import type { ScriptPiece } from "#api/customCards/suggestion/ScriptPiece";
 import type { SuggestionIndex } from "#api/customCards/suggestion/SuggestionIndex";
 import { suggestScript } from "#api/customCards/suggestion/suggestScript";
 import { advance } from "#api/engine/testkit/advance";
+import { observe } from "#api/engine/testkit/observe";
 import { setupCustomScriptMatch } from "#api/engine/testkit/setupCustomScriptMatch";
 import "#api/cards/index";
 
@@ -181,6 +182,91 @@ describe("printed reactions to a linked card", () => {
       expect(match.state.memory).toBe(memory);
     },
   );
+});
+
+describe("printed reveals that may link a card", () => {
+  const TEXT =
+    "[On Play] [When Attacking] Reveal the top 3 cards of your deck. Among them you may add 1 [Social], [Tool] or [Navi] trait card to your hand or link 1 such card to this Digimon with the cost reduced by 2. Trash the rest.";
+  const ADD = 0;
+  const LINK = 1;
+  const plug = {
+    types: ["Tool"],
+    linkDp: 1000,
+    linkRequirementText: "[Link] [Harbor] trait: Cost 3",
+    linkEffectText: "[When Linking] ＜Draw 1＞",
+    effects: [{ trigger: "WhenLinking", isLinked: true, actions: [{ kind: "Draw", controller: "mine", amount: 1 }] }],
+  };
+
+  it.each([
+    { choice: LINK, found: "plug", linked: ["plug"], hand: ["bottom"], memory: 1 },
+    { choice: ADD, found: "plug", linked: [], hand: ["plug"], memory: 2 },
+    { choice: LINK, found: "unlinkable", linked: [], hand: ["unlinkable"], memory: 2 },
+    { choice: LINK, found: "otherHost", linked: [], hand: ["otherHost"], memory: 2 },
+  ] as const)("resolves choice $choice for a revealed $found", async ({ choice, found, linked, hand, memory }) => {
+    const source = await readPrinted(TEXT);
+    const match = setupCustomScriptMatch({
+      preferOptionIndex: choice,
+      cards: {
+        source: { ...source, types: ["Harbor"] },
+        plug,
+        unlinkable: { types: ["Navi"] },
+        otherHost: { ...plug, linkRequirementText: "[Link] [Relay] trait: Cost 3" },
+        outsider: { types: ["Other"] },
+        bottom: {},
+      },
+      board: (ids) => ({
+        0: {
+          hand: [{ card: ids.source, as: "play" }],
+          deck: [ids.outsider, ids[found], ids.outsider, ids.bottom, ids.bottom],
+        },
+        1: {},
+      }),
+    });
+    await match.play("play");
+    const player = match.state.players[0]!;
+    const getIds = (keys: readonly ("plug" | "unlinkable" | "otherHost" | "bottom")[]) =>
+      keys.map((key) => match.cardIds[key]);
+    expect(player.battleArea[0]!.linked.map(({ cardId }) => cardId)).toEqual(getIds(linked));
+    expect(player.hand.map(({ cardId }) => cardId)).toEqual(getIds(hand));
+    expect(player.trash.map(({ cardId }) => cardId)).toEqual([match.cardIds.outsider, match.cardIds.outsider]);
+    expect(match.state.memory).toBe(memory);
+  });
+});
+
+describe("printed keywords for a Digimon with one of several traits", () => {
+  it.each([
+    { trait: "Social", hasRush: true },
+    { trait: "Creation", hasRush: true },
+    { trait: "Other", hasRush: false },
+  ])("a linked card gives a $trait Digimon Rush: $hasRush", async ({ trait, hasRush }) => {
+    const linkEffectText = "[Your Turn] This Digimon with the [Social] or [Creation] trait gains <Rush>.";
+    const { isComplete, script } = await suggestScript({ index, request: { linkEffectText } });
+    expect(isComplete).toBe(true);
+    const match = setupCustomScriptMatch({
+      cards: {
+        host: { types: [trait] },
+        plug: {
+          linkDp: 1000,
+          linkRequirementText: `[Link] [${trait}] trait: Cost 1`,
+          linkEffectText,
+          effects: (JSON.parse(script ?? "{}") as ScriptPiece).effects,
+        },
+      },
+      board: (ids) => ({
+        0: { battleArea: [{ card: ids.host, as: "host" }], hand: [{ card: ids.plug, as: "plug" }] },
+        1: {},
+      }),
+    });
+    await match.ready();
+    const linkCard = {
+      type: "linkCard" as const,
+      instanceId: match.inst("plug").instanceId,
+      targetPermanentId: match.perm("host").permanentId,
+    };
+    expect(match.engine.applyIntent(0, linkCard)).toEqual({ ok: true });
+    await match.resolve();
+    expect(observe(match.engine).hasKeyword(match.perm("host"), "Rush")).toBe(hasRush);
+  });
 });
 
 describe("printed triggers and card destinations", () => {

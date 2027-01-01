@@ -83,6 +83,8 @@ export const customCardsEditorEn = {
   "customCards.editor.details.name": "Card name",
   "customCards.editor.details.number": "Card number",
   "customCards.editor.details.numberHint": "The card prints {card}. A published card keeps its number.",
+  "customCards.editor.details.numberReused":
+    "This number belonged to a deleted card. Decks that still list it will use this card.",
   "customCards.editor.details.rarity": "Rarity",
   "customCards.editor.details.noRarity": "No rarity",
   "customCards.editor.details.stats": "Costs and stats",
@@ -112,6 +114,10 @@ export const customCardsEditorEn = {
   "customCards.editor.evo.cost": "Memory cost",
   "customCards.editor.evo.remove": "Remove digivolution cost {number}",
   "customCards.editor.evo.add": "Add a digivolution cost",
+  "customCards.editor.evo.allColors": "All colors",
+  "customCards.editor.evo.grade": "From Appmon grade",
+  "customCards.editor.evo.addGrade": "Add an Appmon grade cost (any color)",
+  "customCards.editor.evo.removeGrade": "Remove the Appmon grade cost",
   "customCards.editor.details.optionSide": "Option side",
   "customCards.editor.details.isDual": "Dual Card: add an Option side",
   "customCards.editor.details.isDualHint":
@@ -143,6 +149,8 @@ export const customCardsEditorEn = {
   "customCards.editor.text.moreNamed": "Show more to insert into: {label}",
   "customCards.editor.text.fewerNamed": "Show fewer to insert into: {label}",
   "customCards.editor.text.howTo": "Type [ for triggers, < for keywords, or start typing an action.",
+  "customCards.editor.text.places": "Choose where each effect prints",
+  "customCards.editor.text.placeOf": "Where to print: {text}",
   "customCards.editor.art.title": "Card art",
   "customCards.editor.art.framed": "Artwork",
   "customCards.editor.art.framedBody": "Add a picture. Aegis draws the frame and the text around it.",

@@ -1787,6 +1787,7 @@ const interfaceMessages = {
   "overlay.dispositionSecurity": "Mettila in sicurezza",
   "overlay.dispositionPlaceUnder": "Mettila sotto un Digimon",
   "overlay.dispositionUnderTamer": "Mettila sotto un Tamer",
+  "overlay.dispositionLink": "Collegala a questo Digimon",
   "overlay.orderCardsHint": "Disponi le carte nell'ordine del mazzo. Il numero 1 sarà più vicino alla cima.",
   "overlay.orderStackTopHint": "Disponi le carte di digievoluzione. Il numero 1 sarà subito sotto la carta superiore.",
   "overlay.orderStackBottomHint": "Disponi le carte di digievoluzione. Il numero 1 sarà la carta in fondo alla pila.",

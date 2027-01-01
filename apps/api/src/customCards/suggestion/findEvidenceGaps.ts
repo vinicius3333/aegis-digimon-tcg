@@ -1,4 +1,5 @@
 import { colorNames } from "#api/customCards/suggestion/colorNames";
+import { findDerivedNumbers } from "#api/customCards/suggestion/findDerivedNumbers";
 import { getKeywordName } from "#api/customCards/suggestion/getKeywordName";
 import { listScriptLeaves } from "#api/customCards/suggestion/listScriptLeaves";
 import { normalizeClauseText } from "#api/customCards/suggestion/normalizeClauseText";
@@ -17,9 +18,11 @@ const scaledRequirementCost = /^\[digivolve\].*: ?cost \d+ for each\b/i;
 const otherEffectReference = /(?<!n't )\bactivate\b[^.]*\[(?:main|security)\][^.]*\beffects?\b/i;
 const tokenDescription = /\(digimon\/[^)]*\)?/gi;
 const plainTokenDescription = /\([^()]*tokens are[^()]*\)?/gi;
+const multicolored = /\bmulti-?colou?r(?:ed)?\b/i;
 const severalColors = /\b2 or more colors\b|\b2-color\b/gi;
 const droppedToZero = /\b0 dp\b/gi;
 const fusedPair = /\b2 of your digimon\b/gi;
+const statedMaximum = /\bthere are (\d+) or (?:fewer|less)\b/gi;
 const anyNumber = 99;
 const unlimitedCount = 10000;
 const keywordActionKinds: Readonly<Record<string, RegExp>> = {
@@ -90,9 +93,19 @@ function findNumberGaps({ clause, rules, keywordTexts, json }: Evidence): Eviden
     ),
   );
   const scriptText = [...rules, ...keywordTexts].map(({ value }) => (typeof value === "string" ? value : "")).join(" ");
-  const textNumbers = new Set((scriptText.match(/\d+/g) ?? []).map(Number));
-  const withoutNames = clause.replace(/\[[^\]]*\]/g, "");
-  const clauseNumbers = new Set((withoutNames.match(/\d+/g) ?? []).map(Number));
+  const textNumbers = new Set([
+    ...(scriptText.match(/\d+/g) ?? []).map(Number),
+    ...findDerivedNumbers({ clause, rules }),
+  ]);
+  const withoutNames = clause
+    .replace(/\[[^\]]*\]/g, "")
+    .replace(statedMaximum, (wording: string, most: string) =>
+      json.includes(`"totalDigimonCount","op":"gte","value":${Number(most) + 1}`) ? "" : wording,
+    );
+  const clauseNumbers = new Set([
+    ...(withoutNames.match(/\d+/g) ?? []).map(Number),
+    ...(multicolored.test(withoutNames) ? [2] : []),
+  ]);
   const withoutImplied = [
     ...(/"multicolor":true/.test(json) ? [severalColors] : []),
     ...(/dpZero|dpReachedZero/i.test(json) ? [droppedToZero] : []),

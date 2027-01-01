@@ -1,3 +1,4 @@
+import type { DisableTiming } from "@aegis/shared/effects/ir/actions/statics";
 import type { RuntimeObjectRegistry } from "#api/engine/snapshot/RuntimeObjectRegistry";
 import type { RuntimeCallbackRegistry } from "#api/engine/snapshot/RuntimeCallbackRegistry";
 import type { CardDefinition, CardInstance, GameState, Permanent, PlayerState, Seat, ZoneRef } from "@aegis/shared";
@@ -85,5 +86,5 @@ export interface GameAccess {
     sourceZone?: ZoneRef,
   ): { cost: number } | undefined;
   /** Whether the permanent is currently prevented from activating this timing. */
-  isTimingEffectDisabled?(permanentId: string, timing: "whenDigivolving" | "whenAttacking" | "onPlay"): boolean;
+  isTimingEffectDisabled?(permanentId: string, timing: DisableTiming): boolean;
 }

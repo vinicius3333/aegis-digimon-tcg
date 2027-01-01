@@ -373,6 +373,7 @@ export class ContinuousEffectLedger {
       exceptInBattle?: boolean;
       originSeat?: Seat;
       sourceKinds?: string[];
+      matchesBlocker?: (permanentId: string) => boolean;
     },
   ): void {
     this.restrictions.push(
@@ -387,6 +388,7 @@ export class ContinuousEffectLedger {
         byOpponentEffectsOnly: opts?.byOpponentEffectsOnly,
         byEffectsOnly: opts?.byEffectsOnly,
         ...(opts?.exceptInBattle === true ? { exceptInBattle: true } : {}),
+        ...(opts?.matchesBlocker && { matchesBlocker: opts.matchesBlocker }),
       }),
     );
   }
@@ -509,7 +511,7 @@ export class ContinuousEffectLedger {
     permanentId: string,
     restriction: Restriction,
     sourceKind?: string,
-    opts?: { byOpponentEffect?: boolean; byEffect?: boolean; inBattle?: boolean },
+    opts?: { byOpponentEffect?: boolean; byEffect?: boolean; inBattle?: boolean; blockerPermanentId?: string },
   ): boolean {
     // Printed "can't suspend" effects are recorded as `beSuspended` by the
     // interpreter so effect-driven suspension can honor them. The combat
@@ -525,7 +527,12 @@ export class ContinuousEffectLedger {
       byEffectsOnly?: boolean;
       exceptInBattle?: boolean;
       fromSourceKind?: string[];
+      matchesBlocker?: (permanentId: string) => boolean;
     }): boolean => {
+      const { matchesBlocker } = entry;
+      if (matchesBlocker && !(opts?.blockerPermanentId && matchesBlocker(opts.blockerPermanentId))) {
+        return false;
+      }
       if (entry.byOpponentEffectsOnly === true && opts?.byOpponentEffect === false) return false;
       if (entry.byEffectsOnly === true && opts?.byEffect === false) return false;
       if (entry.exceptInBattle === true && opts?.inBattle === true) return false;

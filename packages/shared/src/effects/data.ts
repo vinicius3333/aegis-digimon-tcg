@@ -2,6 +2,7 @@ import type { CompiledCard, CompiledEffects } from "./ir/card.js";
 import type { AppFusionRequirement, AssemblyRequirement, DnaDigivolveRequirement } from "./ir/requirements/fusion.js";
 import type { BaseGrantedDigivolve, DigivolutionRequirement } from "./ir/requirements/digivolve.js";
 import type { DigiXrosRequirement } from "./ir/requirements/xrosLink.js";
+import { customCardDefinitions } from "#shared/customCards/customCardDefinitions";
 import { readTamerOntoDigivolveSpec } from "./readTamerOntoDigivolveSpec.js";
 import type { TamerOntoDigivolveSpec } from "./readTamerOntoDigivolveSpec.js";
 import effectsJson from "./effects.json" with { type: "json" };
@@ -1599,11 +1600,12 @@ const GENERATED_DIGIVOLUTION_OVERRIDES = generatedDigivolveOverridesJson as unkn
  * cost-label projections.
  */
 export function digivolutionRequirementsFor(cardId: string): DigivolutionRequirement[] | undefined {
-  return (
+  const requirements =
     ALTERNATE_DIGIVOLUTION_OVERRIDES[cardId] ??
     GENERATED_DIGIVOLUTION_OVERRIDES[cardId] ??
-    compiledEffects[cardId]?.digivolutionRequirement
-  );
+    compiledEffects[cardId]?.digivolutionRequirement;
+  const gradeDigivolution = customCardDefinitions.get(cardId)?.gradeDigivolution;
+  return gradeDigivolution ? [...(requirements ?? []), gradeDigivolution] : requirements;
 }
 
 /**

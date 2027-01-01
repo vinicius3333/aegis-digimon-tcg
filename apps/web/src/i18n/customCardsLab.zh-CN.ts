@@ -134,6 +134,7 @@ export const customCardsLabZhCN: Record<keyof typeof customCardsLabEn, string> =
   "cardLab.workspace.scriptProblem": "脚本存在问题",
   "cardLab.workspace.changed": "自 v{version} 后有改动",
   "cardLab.workspace.deleteNamed": "删除 {name}",
+  "cardLab.workspace.duplicateNamed": "复制 {name}",
   "cardLab.workspace.deleteCardTitle": "删除 {name}？",
   "cardLab.workspace.deleteCardBody":
     "这会从草稿中移除 {number}，已发布的版本仍会保留该卡牌。包含此卡牌的示例卡组需要更换其他卡牌。",

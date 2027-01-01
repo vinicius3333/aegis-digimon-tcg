@@ -1,17 +1,17 @@
-import type { EvoCost } from "@aegis/shared/cards/types";
+import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
 import { customCardTemplateMetrics } from "@/customCards/face/customCardTemplateMetrics";
 import { getEvoRingLayout } from "@/customCards/face/getEvoRingLayout";
 import { groupEvoCosts } from "@/customCards/face/groupEvoCosts";
 import { Icons } from "@/design/icons";
 import { useTranslation } from "@/i18n/useTranslation";
 
-type Props = { costs: readonly EvoCost[]; effectTop: number; onOpen: () => void };
+type Props = { facts: CustomCardFacts; effectTop: number; onOpen: () => void };
 
-export function EditEvoCostsButton({ costs, effectTop, onOpen }: Props) {
+export function EditEvoCostsButton({ facts, effectTop, onOpen }: Props) {
   const { t } = useTranslation();
   const title = t("customCards.editor.evo.title");
   const { evoTop, width, height } = customCardTemplateMetrics;
-  const layout = getEvoRingLayout({ groups: groupEvoCosts(costs), effectTop });
+  const layout = getEvoRingLayout({ groups: groupEvoCosts(facts), effectTop });
   const lastRing = layout.at(-1)?.ring;
   const stackHeight = lastRing ? lastRing.y + lastRing.height - evoTop : 0;
   const pencil = (
@@ -36,7 +36,7 @@ export function EditEvoCostsButton({ costs, effectTop, onOpen }: Props) {
           {layout.map(({ group, strip }, index) =>
             strip ? (
               <span
-                key={group.level}
+                key={group.label}
                 className="cc-face-evo-strip"
                 style={{
                   left: `calc(${(strip.x / width) * 100}cqi - var(--cc-evo-left))`,

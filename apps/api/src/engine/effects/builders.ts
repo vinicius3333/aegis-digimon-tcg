@@ -193,6 +193,10 @@ export const onDeletion = (opts: BuilderOptions): Effect =>
       const deleted = ctx.trigger?.deletedInstanceIds;
       if (deleted === undefined) return true;
       if (!deleted.includes(ctx.source.instanceId)) return false;
+      const isLocked = ctx.trigger.deletedPermanentSnapshots?.some(({ onDeletionLockedInstanceIds }) =>
+        onDeletionLockedInstanceIds?.includes(ctx.source.instanceId),
+      );
+      if (isLocked && opts.irTrigger !== undefined) return false;
       // Inherited effects must exist at deletion, before native effects can move
       // the deleted top card into another Digimon's stack (P-239 / EX10-048).
       const deletedStack = ctx.trigger.deletedWasStackInstanceIds;

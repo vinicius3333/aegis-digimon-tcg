@@ -153,7 +153,7 @@ export function createGameAccess(
   linkCostReduction?: (recipientId: string, cardTraits: readonly string[]) => number,
   hasKeyword?: (permanentId: string, keyword: string) => boolean,
   digivolvedThisTurn?: (seat: Seat) => boolean,
-  isTimingEffectDisabled?: (permanentId: string, timing: "whenDigivolving" | "whenAttacking" | "onPlay") => boolean,
+  isTimingEffectDisabled?: (permanentId: string, timing: DisableTiming) => boolean,
   effectiveColors?: (permanent: Permanent) => import("@aegis/shared").CardColor[],
   colorRequirementWaived?: (instanceId: string) => boolean,
   colorRequirementAlternatives?: (instanceId: string) => import("@aegis/shared").CardColor[],

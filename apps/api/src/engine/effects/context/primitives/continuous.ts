@@ -33,6 +33,7 @@ export interface ContinuousPrimitives {
       byEffectsOnly?: boolean;
       exceptInBattle?: boolean;
       continuous?: boolean;
+      matchesBlocker?: (permanentId: string) => boolean;
     },
   ): void;
   /**

@@ -5,6 +5,15 @@ type ReviewedDerivedRules = DerivedRules & { start: string };
 const level = "/levelComparison/value";
 
 export const reviewedDerivedRules: Readonly<Record<string, readonly ReviewedDerivedRules[]>> = {
+  "BT6-075": [
+    {
+      start: "[On Play] You may place 1 [Kinkakumon]",
+      rules: [
+        { field: "/target/count", value: 2, plus: [0, 2] },
+        { field: "/condition/count", value: 3, plus: [4], offset: 1 },
+      ],
+    },
+  ],
   "BT9-080": [
     { start: "[On Play] Play 1 purple", rules: [{ field: "/condition/value", value: 2, plus: [2], offset: 1 }] },
   ],
@@ -59,6 +68,12 @@ export const reviewedDerivedRules: Readonly<Record<string, readonly ReviewedDeri
       rules: [{ field: "/baseColorCountMax", value: 2, plus: [1], offset: -1 }],
     },
   ],
+  "BT26-086": [
+    {
+      start: "[All Turns] [Once Per Turn] When this Digimon gets linked",
+      rules: [{ field: "/condition/value", value: 8, plus: [1], offset: 1 }],
+    },
+  ],
   "EX2-018": [
     {
       start: "[On Play] For each of your opponent's Digimon",
@@ -83,6 +98,13 @@ export const reviewedDerivedRules: Readonly<Record<string, readonly ReviewedDeri
   ],
   "EX13-026": [createRevealRules("[When Moving] [On Play] Reveal the top 3")],
   "EX13-027": [createRevealRules("[When Moving] [On Play] Reveal the top 3")],
+  "EX13-035": [
+    {
+      start: "[On Play] [When Digivolving] You may play up to 2",
+      unwritten: [9],
+      rules: ["/playCostLte", "/totalPlayCostBudget"].map((field) => ({ field, value: 12, plus: [4, 9] })),
+    },
+  ],
   "EX13-036": [
     {
       start: "[Security] [On Play] 1 of your opponent's Digimon",

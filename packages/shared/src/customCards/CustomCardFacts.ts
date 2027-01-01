@@ -1,4 +1,5 @@
 import type { EvoCost } from "#shared/cards/types";
+import type { GradeEvoCost } from "#shared/customCards/GradeEvoCost";
 import type { PackRarity } from "#shared/packOpening/PackRarity";
 import type { CardColor, CardKind } from "#shared/schema/enums";
 
@@ -13,6 +14,7 @@ export interface CustomCardFacts {
   dp?: number;
   overflowMemory?: number;
   evoCosts: EvoCost[];
+  gradeEvoCost?: GradeEvoCost;
   form?: string;
   secondForm?: string;
   attributes: string[];

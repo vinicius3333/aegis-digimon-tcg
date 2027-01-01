@@ -13,6 +13,7 @@ const material = new RegExp(
     String.raw`(?:(?:lv\. ?|level )(?<level>\d+)(?: or (?<bound>lower|higher))? ?|(?<dpMax>\d+) dp or lower ?)?`,
     `(?:(?<names>${nameList})(?: (?<namesPlace>${place}))? ?)?(?:(?<kind>digimon|tamer)(?: cards?)? ?|cards? ?)?`,
     `(?:(?:w/|with )(?<references>${reference}(?: or w/${reference})*) ?)?(?:w/o (?<excluded>${nameList}) trait)?`,
+    `(?:(?<playCost>w/o?|with(?:out)?) ?(?:a )?play cost)?`,
     `(?:(?:w/|& )different (?<different>names|levels|colors|card numbers))?$`,
   ].join(""),
   "i",
@@ -36,6 +37,7 @@ export function readPrintedMaterial(text: string): PrintedMaterial | undefined {
     ...(groups.dpMax && { dpMax: Number(groups.dpMax) }),
     ...(references.length > 0 && { references }),
     ...(groups.excluded && { excludedTraits: listTokens(groups.excluded) }),
+    ...(groups.playCost && { hasPlayCost: /^w(?:\/|ith)$/i.test(groups.playCost) }),
     ...(different && { different }),
   } as PrintedMaterial;
 }

@@ -1,3 +1,4 @@
+import type { DisableTiming } from "@aegis/shared/effects/ir/actions/statics";
 import { getEffectOrigin } from "#api/engine/effects/getEffectOrigin";
 import { isTimingActivationDisabled } from "../../effects/timingActivation.js";
 import { EffectTiming, Permanent, type Seat, type ZoneRef } from "@aegis/shared";
@@ -13,6 +14,13 @@ import { withPendingSubTriggers } from "../subTriggers.js";
 import { collectRuleProcessPending, hasRuleProcessPending } from "../ruleProcess.js";
 import { shouldDeferNestedTiming } from "../windows.js";
 import { buildEffectContext, cardSourceOf } from "../effectContext.js";
+
+const timingLocks: Partial<Record<EffectTiming, DisableTiming>> = {
+  [EffectTiming.WhenDigivolving]: "whenDigivolving",
+  [EffectTiming.OnPlay]: "onPlay",
+  [EffectTiming.OnUseAttack]: "whenAttacking",
+  [EffectTiming.OnDestroyedAnyone]: "onDeletion",
+};
 
 /**
  * The entry windows one PLAY opens, as a single pool: the played card's own [On Play], the
@@ -117,6 +125,7 @@ export async function fireEnteredByEffectTiming(
     digivolvedFromZone?: ZoneRef;
     baseWasDigimon?: boolean;
     previousDigivolutionLevel?: number;
+    baseCardIds?: readonly string[];
     playedFromZone?: ZoneRef;
     digiXrosMaterialCount?: number;
     playedByEffectSourceCardId?: string;
@@ -158,8 +167,10 @@ export async function fireEnteredByEffectTiming(
     );
     return;
   }
+  const digivolvedFromCardIds = opts?.baseCardIds ?? subjectPermanent?.stack.slice(-1).map(({ cardId }) => cardId);
   const scopedTrigger: TriggerInfo = {
     ...effectEntryTrigger,
+    ...(timing === EffectTiming.WhenDigivolving ? { digivolvedFromCardIds } : {}),
     ...(attackerPermanentId !== undefined ? { attackerPermanentId } : {}),
     ...(opts?.isDnaDigivolve === true ? { isDnaDigivolve: true } : {}),
     ...(opts?.digivolvedFromZone !== undefined ? { digivolvedFromZone: opts.digivolvedFromZone } : {}),
@@ -191,6 +202,7 @@ export async function fireEnteredByEffectTiming(
   const watcherTrigger = {
     subjectPermanentId,
     digivolvedInstanceId: instanceId,
+    digivolvedFromCardIds,
     ...(subjectPermanent === undefined ? {} : { digivolvedSubject: subjectPermanent.clone() }),
     ...effectEntryTrigger,
     ...(opts?.previousDigivolutionLevel === undefined
@@ -300,14 +312,7 @@ export async function reactivateOnPlay(
       return timings
         .filter((timing) => timing !== EffectTiming.OnDeclaration)
         .flatMap((timing) => {
-          const timingKey: "whenDigivolving" | "onPlay" | "whenAttacking" | undefined =
-            timing === EffectTiming.WhenDigivolving
-              ? "whenDigivolving"
-              : timing === EffectTiming.OnPlay
-                ? "onPlay"
-                : timing === EffectTiming.OnUseAttack
-                  ? "whenAttacking"
-                  : undefined;
+          const timingKey = timingLocks[timing];
           return effectsOf(timing, source).map((effect) => ({ effect, source, ctx, timing: timingKey }));
         });
     }),

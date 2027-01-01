@@ -143,6 +143,7 @@ export const customCardsLabFr: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.scriptProblem": "Problème de script",
   "cardLab.workspace.changed": "Modifiée depuis v{version}",
   "cardLab.workspace.deleteNamed": "Supprimer {name}",
+  "cardLab.workspace.duplicateNamed": "Dupliquer {name}",
   "cardLab.workspace.deleteCardTitle": "Supprimer {name} ?",
   "cardLab.workspace.deleteCardBody":
     "Cela retire {number} de votre brouillon. Les versions publiées gardent la carte. Les decks d’exemple qui la contiennent devront la remplacer.",

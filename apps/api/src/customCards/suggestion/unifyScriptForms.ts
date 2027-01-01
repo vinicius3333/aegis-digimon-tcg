@@ -1,3 +1,5 @@
+import { isFields } from "#api/customCards/suggestion/isFields";
+import { isWatchedSecuritySeat } from "#api/customCards/suggestion/isWatchedSecuritySeat";
 import type { Cost } from "@aegis/shared/effects/ir/predicates/costs";
 import { unifyCondition } from "#api/customCards/suggestion/unifyCondition";
 import { isPrintedByCondition } from "#api/engine/effects/interpreter/isPrintedByCondition";
@@ -6,7 +8,7 @@ type Fields = Record<string, unknown>;
 
 const watcherKeys: ReadonlySet<string> = new Set(["sourceFilter", "triggerFilter"]);
 const fieldEvents: ReadonlySet<unknown> = new Set(["whenPlayed", "whenOneOfYoursDigivolves"]);
-const untargetedKinds: ReadonlySet<unknown> = new Set(["Draw", "GainMemory"]);
+const untargetedKinds: ReadonlySet<unknown> = new Set(["ActivateMain", "Draw", "GainMemory"]);
 const handWording = /(?:from|in) your hand/i;
 const looseZones: ReadonlySet<unknown> = new Set(["hand", "trash"]);
 
@@ -55,7 +57,7 @@ function unifyFields({ controllerDefault, ...fields }: Fields): Fields {
     const { zone, ...watched } = unified.sourceFilter;
     unified.sourceFilter = { ...watched, ...(zone !== "battleArea" && zone !== undefined && { zone }) };
   }
-  if (fields.event === "whenSecurityRemoved" && isWatchedSecuritySeat(fields)) {
+  if (isWatchedSecuritySeat(fields)) {
     delete unified.fireCondition;
   }
   if (fields.event === "whenHandTrashed" && fields.handTrashedController !== undefined) {
@@ -89,11 +91,6 @@ function unifyFields({ controllerDefault, ...fields }: Fields): Fields {
     unified.isSelf = true;
   }
   return unified;
-}
-
-function isWatchedSecuritySeat({ fireCondition, sourceFilter }: Fields): boolean {
-  const seat = isFields(sourceFilter) ? (sourceFilter.controller ?? "mine") : "mine";
-  return isFields(fireCondition) && fireCondition.kind === "triggerRemovedSecuritySeat" && fireCondition.seat === seat;
 }
 
 function canMissTarget(kind: unknown): boolean {
@@ -134,8 +131,4 @@ function withoutPlayedKind(target: Fields): Fields {
   const { kind, ...others } = isFields(target.filter) ? target.filter : {};
   const isAnyPlayed = Array.isArray(kind) && [...kind].sort().join() === "Digimon,Tamer";
   return isAnyPlayed ? { ...target, filter: others } : target;
-}
-
-function isFields(value: unknown): value is Fields {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

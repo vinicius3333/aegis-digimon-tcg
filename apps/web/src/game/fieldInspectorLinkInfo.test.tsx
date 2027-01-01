@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
 import { getCardDefinition } from "@aegis/shared";
+import { AppmonGrade } from "@aegis/shared/customCards/AppmonGrade";
+import { registerCustomCardDefinitions } from "@aegis/shared/customCards/registerCustomCardDefinitions";
+import { releaseCustomCardDefinitions } from "@aegis/shared/customCards/releaseCustomCardDefinitions";
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it, onTestFinished, vi } from "vitest";
+import { createCustomBuildPayload } from "@/customCards/testkit/createCustomBuildPayload";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { ArenaPermanentInspector } from "@/game/ArenaPermanentInspector";
 import { buildPrintedCardDetail } from "@/game/permanentDetail";
@@ -32,6 +36,14 @@ it.each(["EX11-027", "BT21-009"])("shows the link effect, link cost and link DP 
   );
   expect(panel.querySelector('[data-role="link-requirement"]')?.textContent).toBe(definition.linkRequirement!.trim());
   expect(panel.textContent).toContain(`Link DP +${definition.linkDp!.toLocaleString("en")}`);
+});
+
+it("shows the digivolution cost by Appmon grade of a custom card", () => {
+  const facts = { level: 6, gradeEvoCost: { grade: AppmonGrade.ULTIMATE.value, memoryCost: 4 } };
+  const { definition } = createCustomBuildPayload({ cards: [{ cardNumber: 6, facts }] }).cards[0]!;
+  onTestFinished(() => releaseCustomCardDefinitions([definition.cardId]));
+  registerCustomCardDefinitions([definition]);
+  expect(renderFieldInspector(definition.cardId).textContent).toContain("4 · Ult.");
 });
 
 it("keeps inherited and security text hidden for a Digimon on the field", () => {

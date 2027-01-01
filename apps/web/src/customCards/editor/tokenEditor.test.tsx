@@ -10,6 +10,16 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("gives a Token a play cost", async () => {
+  const { savedCards } = openCardEditor({ set: createOwnSet(), cardNumber: 1 });
+  fireEvent.click(await screen.findByRole("switch", { name: /^Token/ }));
+  fireEvent.click(screen.getByRole("switch", { name: "No play cost" }));
+  fireEvent.change(screen.getByLabelText("Play cost"), { target: { value: "4" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save card" }));
+  await screen.findByText("Saved");
+  expect(savedCards[0]!.facts).toMatchObject({ isToken: true, playCost: 4 });
+});
+
 it("saves a Token without the facts that only a deck card has", async () => {
   const set = createOwnSet();
   Object.assign(set.cards[0]!.facts, { inheritedEffectText: "＜Blocker＞", maxCountInDeck: 50 });

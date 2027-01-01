@@ -88,6 +88,8 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.name": "Nombre de la carta",
   "customCards.editor.details.number": "Número de carta",
   "customCards.editor.details.numberHint": "La carta muestra {card}. Una carta publicada conserva su número.",
+  "customCards.editor.details.numberReused":
+    "Este número era de una carta eliminada. Los mazos que aún lo incluyen usarán esta carta.",
   "customCards.editor.details.rarity": "Rareza",
   "customCards.editor.details.noRarity": "Sin rareza",
   "customCards.editor.details.stats": "Costos y estadísticas",
@@ -117,6 +119,10 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.evo.cost": "Costo de memoria",
   "customCards.editor.evo.remove": "Quitar costo de digievolución {number}",
   "customCards.editor.evo.add": "Añadir costo de digievolución",
+  "customCards.editor.evo.allColors": "Todos los colores",
+  "customCards.editor.evo.grade": "Desde grado Appmon",
+  "customCards.editor.evo.addGrade": "Añadir costo por grado Appmon (cualquier color)",
+  "customCards.editor.evo.removeGrade": "Quitar costo por grado Appmon",
   "customCards.editor.details.optionSide": "Lado Option",
   "customCards.editor.details.isDual": "Carta Dual: añadir un lado Option",
   "customCards.editor.details.isDualHint":
@@ -150,6 +156,8 @@ export const customCardsEditorEs: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.text.fewerNamed": "Mostrar menos para insertar en: {label}",
   "customCards.editor.text.howTo":
     "Escribe [ para ver los disparadores, < para las palabras clave o empieza a escribir una acción en inglés.",
+  "customCards.editor.text.places": "Elegir dónde se imprime cada efecto",
+  "customCards.editor.text.placeOf": "Dónde imprimir: {text}",
   "customCards.editor.art.title": "Arte de la carta",
   "customCards.editor.art.framed": "Ilustración",
   "customCards.editor.art.framedBody": "Añade una imagen. Aegis dibuja el marco y el texto alrededor.",

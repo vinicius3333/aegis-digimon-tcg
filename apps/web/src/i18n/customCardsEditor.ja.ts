@@ -86,6 +86,8 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.name": "カード名",
   "customCards.editor.details.number": "カード番号",
   "customCards.editor.details.numberHint": "カードには{card}と表示されます。公開済みカードの番号は変更できません。",
+  "customCards.editor.details.numberReused":
+    "この番号は削除済みのカードのものでした。この番号が残っているデッキでは、このカードが使われます。",
   "customCards.editor.details.rarity": "レアリティ",
   "customCards.editor.details.noRarity": "レアリティなし",
   "customCards.editor.details.stats": "コストとステータス",
@@ -115,6 +117,10 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.evo.cost": "メモリーコスト",
   "customCards.editor.evo.remove": "進化コスト {number} を削除",
   "customCards.editor.evo.add": "進化コストを追加",
+  "customCards.editor.evo.allColors": "すべての色",
+  "customCards.editor.evo.grade": "進化元のアプモングレード",
+  "customCards.editor.evo.addGrade": "アプモングレードの進化コストを追加（色不問）",
+  "customCards.editor.evo.removeGrade": "アプモングレードの進化コストを削除",
   "customCards.editor.details.optionSide": "オプション面",
   "customCards.editor.details.isDual": "デュアルカード: オプション面を追加",
   "customCards.editor.details.isDualHint":
@@ -146,6 +152,8 @@ export const customCardsEditorJa: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.text.fewerNamed": "{label}への挿入候補を減らして表示",
   "customCards.editor.text.howTo":
     "[ で発揮タイミング、< でキーワードを検索できます。アクションは英語で入力してください。",
+  "customCards.editor.text.places": "各効果の印刷位置を選ぶ",
+  "customCards.editor.text.placeOf": "印刷位置：{text}",
   "customCards.editor.art.title": "カードイラスト",
   "customCards.editor.art.framed": "イラスト",
   "customCards.editor.art.framedBody": "画像を追加してください。Aegisがその周りに枠とテキストを描画します。",

@@ -1,3 +1,4 @@
+import { readOnDeletionLock } from "#api/engine/effects/readOnDeletionLock";
 import { noteTargetOutcome } from "#api/engine/effects/verbs/noteTargetOutcome";
 import { EffectTargetOutcomeKind } from "@aegis/shared/protocol/EffectTargetOutcomeKind";
 import { emitEffectTargetsSelected } from "#api/engine/effects/verbs/emitEffectTargetsSelected";
@@ -140,6 +141,7 @@ export function createSharedHelpers(pc: PrimitivesContext) {
               faceDownSourceInstanceIds: [...permanent.stack, ...permanent.linked]
                 .filter((card) => !card.faceUp)
                 .map((card) => card.instanceId),
+              ...readOnDeletionLock({ continuous, permanent }),
             },
           ];
     });

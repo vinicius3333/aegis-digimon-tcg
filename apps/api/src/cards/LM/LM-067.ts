@@ -49,12 +49,11 @@ const deleteForEachTrashedCard: Action = {
     },
     raw: "By trashing up to 3 [Three Musketeers] text cards from any of your Digimon's digivolution cards",
   },
+  scaling: { per: 1, unit: "cards", usePaidCount: true },
   optional: true,
   raw: "By trashing up to 3 [Three Musketeers] text cards from any of your Digimon's digivolution cards, for each one trashed, delete 1 of your opponent's play cost 7 or lower Digimon.",
 };
 
-// An "up to" trash cost scales the target count by the cards actually trashed, so every card
-// is trashed first and the chosen Digimon then leave in one simultaneous deletion.
 const deletionWindow = (trigger: "WhenDigivolving" | "WhenAttacking"): CardEffect => ({
   trigger,
   actions: [deleteForEachTrashedCard],

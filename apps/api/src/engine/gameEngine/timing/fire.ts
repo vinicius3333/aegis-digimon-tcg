@@ -206,6 +206,8 @@ export async function runTimingWindow(
       } finally {
         engine.turnEndWindowSeat = enclosingTurnEndSeat;
       }
+    } else if (timing === EffectTiming.OnEndAttack && engine.subTriggers.subscriptionsFor("endOfAttack").length > 0) {
+      await withPendingSubTriggers(engine, ["endOfAttack"], trigger, runWindow, { onlyInitiallyArmed: true });
     } else {
       await runWindow();
     }

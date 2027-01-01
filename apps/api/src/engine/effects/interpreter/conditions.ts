@@ -4,6 +4,7 @@ import { attackedWithDigimonThisTurn } from "../../turnActivity.js";
 import type { EffectContext } from "../EffectContext.js";
 import { COLOR_MAP, KIND_MAP } from "./maps.js";
 import { definitionMatches, matchNameOrTrait } from "./matching/definition.js";
+import { getDeletedStackIds } from "#api/engine/effects/interpreter/matching/getDeletedStackIds";
 import {
   compareNumber,
   permanentMatchesFilter,
@@ -598,7 +599,7 @@ export function evaluateCondition(ctx: EffectContext, cond: Condition): boolean 
       // "if this card had digivolution cards" asked from an OnDeletion window: the permanent is
       // already off the field, so a live stack read (selfHasNoDigivolutionCards) cannot answer it.
       // The deletion payload carries what the stack held (BT2-083).
-      return (ctx.trigger.deletedWasStackInstanceIds?.length ?? 0) > 0;
+      return getDeletedStackIds(ctx).length > 0;
     case "ifThisEffectDidNotSuspend":
       return (ctx.lastSuspendedPermanentIds?.length ?? 0) === 0;
     case "selfHasInDigivolutionCards": {
@@ -922,6 +923,15 @@ export function evaluateCondition(ctx: EffectContext, cond: Condition): boolean 
       return ctx.trigger.isDnaDigivolve === true;
     case "digivolvedFromZone":
       return ctx.trigger.digivolvedFromZone === cond.zone;
+    case "digivolvedFromMatchesFilter": {
+      const { filter } = cond;
+      return (
+        filter !== undefined &&
+        ctx.trigger.digivolvedFromCardIds?.some((cardId) =>
+          definitionMatches(filter, ctx.game.definitionOf({ cardId })),
+        ) === true
+      );
+    }
     case "playedFromZone":
       return ctx.trigger.playedFromZone === cond.zone;
     case "digiXrosCount":
@@ -989,9 +999,8 @@ export function evaluateCondition(ctx: EffectContext, cond: Condition): boolean 
     case "triggerDeletedStackMatchesFilter": {
       const filter = cond.filter;
       if (filter === undefined) return false;
-      const ids = ctx.trigger.deletedWasStackInstanceIds ?? [];
       const trash = ctx.game.player(ctx.source.ownerSeat).trash;
-      return ids.some((id) => {
+      return getDeletedStackIds(ctx).some((id) => {
         const card = trash.find((candidate) => candidate.instanceId === id);
         return card !== undefined && definitionMatches(filter, ctx.game.definitionOf(card));
       });

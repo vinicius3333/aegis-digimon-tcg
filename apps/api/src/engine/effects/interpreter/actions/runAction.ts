@@ -61,6 +61,7 @@ import { isSameAttackTarget } from "#api/engine/combat/isSameAttackTarget";
 import type { DecisionApi } from "#api/engine/effects/context/decisions";
 import { getOptionalPlayPreviewCards } from "#api/engine/effects/interpreter/actions/getOptionalPlayPreviewCards";
 import { picksFromHand } from "#api/engine/effects/interpreter/actions/picksFromHand";
+import { excludeMovedCardFromCost } from "#api/engine/effects/interpreter/cost/excludeMovedCardFromCost";
 
 function clearDeleteOutcome(ctx: EffectContext, action: Extract<Action, { kind: "Delete" }>): void {
   ctx.lastDeleteCount = 0;
@@ -636,7 +637,9 @@ async function runActionInner(ctx: EffectContext, action: Action): Promise<boole
       action.target.filter?.playCostLteScaling !== undefined);
   const actionCost = action.kind === "DigivolveViaPlacement" ? undefined : action.cost;
   const payableActionCost =
-    actionCost !== undefined && typeof actionCost !== "number" ? borrowedProcessingCost(ctx, actionCost) : actionCost;
+    actionCost !== undefined && typeof actionCost !== "number"
+      ? borrowedProcessingCost(ctx, excludeMovedCardFromCost({ action, cost: actionCost }))
+      : actionCost;
   const additionalCost = action.kind === "RawUnparsed" ? undefined : action.additionalCost;
   const additionalCosts = action.kind === "RawUnparsed" ? [] : (action.additionalCosts ?? []);
   const placementCosts = [
@@ -1505,45 +1508,21 @@ async function runActionInner(ctx: EffectContext, action: Action): Promise<boole
     acceptedBeforeItsPick = !pickAsksAfterCost;
     markActivationChosen(ctx);
   }
-  // An "up to N" <Digi-Burst> cost scales its action by the number of cards actually paid
-  //. The runtime record omits the `scaling` hint for
-  // this case, so the paid count is the sole scale factor — overriding the residual-stack read
-  // scaleFactor would otherwise return for a `digivolutionCards` unit.
-  const digiBurstScale =
-    action.kind !== "RawUnparsed" &&
-    action.kind !== "DigivolveViaPlacement" &&
-    action.cost?.kind === "trash" &&
-    action.cost.target?.upTo === true
-      ? (costModifierPaidCount ?? costPayment.paidCount)
-      : undefined;
-  // The upTo-Digi-Burst paid count and a `scaling` ("for each") hint are two
-  // independent multipliers; the current catalog never carries both (BT7-040 is the
-  // only upTo-Digi-Burst and has no scaling). Silently letting the paid count win
-  // would drop a real scaling factor and produce a wrong multiplier — surface it
-  // loudly instead of guessing how to combine them.
-  // For an up-to Digi-Burst cost, `digiBurstScale` is the authoritative
-  // multiplier. A coexisting scaling hint is the printed "for each card
-  // trashed" wording, not a second board count (EX10-033).
   // Scaling ("for each/every"): compute the multiplier from live state and apply it
   // to the amount (Draw/GainMemory/ModifyDP/ModifySecurityDP) or the target count
   // (Delete/Trash/Return/... ). A factor of 0 means the action does nothing.
   // A `usePaidCount` scaling reads the count of cards actually paid by THIS action's cost
   // ("for every Tamer this effect suspended", BT17-041) rather than re-counting the board.
   const paidCountScale =
-    action.kind !== "RawUnparsed" && (action.scaling?.usePaidCount === true || costModifierPaidCount !== undefined)
-      ? Math.floor(
-          (costModifierPaidCount ?? costPayment.paidCount) /
-            (action.scaling?.per && action.scaling.per > 0 ? action.scaling.per : 1),
-        )
+    action.kind !== "RawUnparsed" && action.scaling?.usePaidCount === true
+      ? Math.floor((costModifierPaidCount ?? costPayment.paidCount) / (action.scaling.per > 0 ? action.scaling.per : 1))
       : undefined;
   const scale =
-    digiBurstScale !== undefined
-      ? digiBurstScale
-      : paidCountScale !== undefined
-        ? paidCountScale
-        : action.kind !== "RawUnparsed" && action.scaling
-          ? scaleFactor(ctx, action.scaling)
-          : undefined;
+    paidCountScale !== undefined
+      ? paidCountScale
+      : action.kind !== "RawUnparsed" && action.scaling
+        ? scaleFactor(ctx, action.scaling)
+        : undefined;
   // A scale of 0 makes a "for each X" action do nothing — EXCEPT a SET cost-modifier,
   // where a count of 0 is a meaningful absolute cost (e.g. "cost = your security count"
   // with an empty security stack sets the cost to 0). That case resolves its own value.

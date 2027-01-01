@@ -20,7 +20,7 @@ const SECTION_FIELDS: Readonly<Record<string, TextSection>> = {
   Link: "linkEffectText",
 };
 const { dualCost, colorRun, costStart, costlessStart, optionStart } = communityCardPatterns;
-const evoCost = new RegExp(`(?<!\\d)(\\d{1,2})\\s*(${colorRun})`, "gu");
+const evoCost = new RegExp(`(?<!\\d)(\\d{1,2})\\s*(${colorRun})(?:[ ]*Lv\\.?[ ]*(\\d))?`, "gu");
 const levelLine = /(?:^[ ]*|\s(?=Lv[^\n[<＜|]*\|))Lv\.?\s*(\d+|-)(?:[ ]+([^\n[<＜]+?))?(?=[ ]*(?:\n|\(?\[|[<＜]|$))/m;
 const nameLine = /^(.*?)(?:\s+(0|\d{3,})(?:\s*DP)?)?$/;
 const inlineTraits = /^(.+?)\s+([^\s/]+\/.+)$/;
@@ -107,10 +107,11 @@ function getHeaderArea(card: string): string {
 function readDigimonHeader({ card, level }: { card: string; level: RegExpExecArray }): ReadPart {
   const beforeLevel = card.slice(0, level.index);
   const printedLevel = Number(level[1]);
-  const evoCosts: EvoCost[] = [...beforeLevel.matchAll(evoCost)].flatMap(([, cost, run]) =>
+  const previousLevel = Number.isNaN(printedLevel) ? 0 : printedLevel - 1;
+  const evoCosts: EvoCost[] = [...beforeLevel.matchAll(evoCost)].flatMap(([, cost, run, fromLevel]) =>
     readColorRun(run).map((color) => ({
       color,
-      level: Number.isNaN(printedLevel) ? 0 : printedLevel - 1,
+      level: Number(fromLevel ?? previousLevel),
       memoryCost: Number(cost),
     })),
   );

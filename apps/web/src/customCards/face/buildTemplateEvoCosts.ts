@@ -64,7 +64,7 @@ function buildGroup({ group, ring, scale, strip }: EvoRingLayout, index: number)
     ),
     buildTemplateLayer({ layer: index === 0 ? "evo-ring-first" : "evo-ring", box: ring }),
     ...colors.map((color) => buildTemplateLayer({ layer: `evo-wedge-${color}`, box: ring })),
-    buildText(`Lv.${group.level}`, strip ? LEVEL_ONLY : LEVEL),
+    buildText(group.label, strip ? LEVEL_ONLY : LEVEL),
     ...(strip ? [] : [buildText(String(group.costs[0]!.memoryCost), COST)]),
   ];
 }

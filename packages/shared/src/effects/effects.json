@@ -7989,9 +7989,13 @@
         "trigger": "WhenAttacking",
         "actions": [
           {
-            "kind": "Trash",
-            "target": { "filter": { "controller": "mine", "zone": "deck" }, "count": 3, "upTo": true },
-            "optional": true
+            "kind": "TrashTopDeck",
+            "controller": "mine",
+            "amount": 3,
+            "upTo": true,
+            "minimum": 1,
+            "optional": true,
+            "abortOnDecline": true
           }
         ]
       },
@@ -22033,8 +22037,8 @@
                 "kind": ["Digimon"],
                 "excludeNameOrTrait": [{ "tokens": ["Omnimon", "Gankoomon"], "match": "nameExact" }],
                 "or": [
-                  { "nameOrTrait": [{ "tokens": ["Sistermon"], "match": "name" }] },
-                  { "trait": "Royal Knight", "hostFilter": { "zone": "breeding" } }
+                  { "zone": "trash", "nameOrTrait": [{ "tokens": ["Sistermon"], "match": "name" }] },
+                  { "zone": "digivolutionCards", "trait": "Royal Knight", "hostFilter": { "zone": "breeding" } }
                 ]
               },
               "count": 1,
@@ -22057,8 +22061,8 @@
                 "kind": ["Digimon"],
                 "excludeNameOrTrait": [{ "tokens": ["Omnimon", "Gankoomon"], "match": "nameExact" }],
                 "or": [
-                  { "nameOrTrait": [{ "tokens": ["Sistermon"], "match": "name" }] },
-                  { "trait": "Royal Knight", "hostFilter": { "zone": "breeding" } }
+                  { "zone": "trash", "nameOrTrait": [{ "tokens": ["Sistermon"], "match": "name" }] },
+                  { "zone": "digivolutionCards", "trait": "Royal Knight", "hostFilter": { "zone": "breeding" } }
                 ]
               },
               "count": 1,
@@ -99702,7 +99706,7 @@
             "kind": "PlayMultiple",
             "filter": {
               "controller": "mine",
-              "kind": ["Digimon"],
+              "kind": ["Digimon", "Tamer"],
               "nameOrTrait": [{ "tokens": ["Evil", "Fallen Angel"], "match": "trait" }]
             },
             "from": ["trash"],
@@ -124004,7 +124008,8 @@
                 "minimum": 1
               },
               "raw": "＜Digi-Burst up to 4＞"
-            }
+            },
+            "scaling": { "per": 1, "unit": "cards", "usePaidCount": true }
           }
         ]
       }
@@ -126768,7 +126773,8 @@
             "from": ["hand"],
             "payCost": true,
             "ignoreLevelRequirement": true,
-            "colorsMatchDigivolvingSource": true
+            "colorsMatchDigivolvingSource": true,
+            "optional": true
           }
         ]
       },
@@ -230619,7 +230625,14 @@
                 "kind": "Return",
                 "target": { "filter": { "controller": "opponent", "zone": "security", "position": "top" }, "count": 1 },
                 "to": "deckBottom",
-                "condition": { "kind": "selfLinkCountAtLeast", "value": 7, "raw": "if this Digimon has 7 link cards" }
+                "condition": {
+                  "kind": "allOf",
+                  "conditions": [
+                    { "kind": "selfLinkCountAtLeast", "value": 7 },
+                    { "kind": "not", "condition": { "kind": "selfLinkCountAtLeast", "value": 8 } }
+                  ],
+                  "raw": "if this Digimon has 7 link cards"
+                }
               }
             ]
           }
@@ -240949,6 +240962,7 @@
               },
               "raw": "By trashing up to 3 [Three Musketeers] text cards from any of your Digimon's digivolution cards"
             },
+            "scaling": { "per": 1, "unit": "cards", "usePaidCount": true },
             "optional": true,
             "raw": "By trashing up to 3 [Three Musketeers] text cards from any of your Digimon's digivolution cards, for each one trashed, delete 1 of your opponent's play cost 7 or lower Digimon."
           }
@@ -240973,6 +240987,7 @@
               },
               "raw": "By trashing up to 3 [Three Musketeers] text cards from any of your Digimon's digivolution cards"
             },
+            "scaling": { "per": 1, "unit": "cards", "usePaidCount": true },
             "optional": true,
             "raw": "By trashing up to 3 [Three Musketeers] text cards from any of your Digimon's digivolution cards, for each one trashed, delete 1 of your opponent's play cost 7 or lower Digimon."
           }

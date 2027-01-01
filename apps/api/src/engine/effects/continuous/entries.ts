@@ -35,6 +35,7 @@ export interface RestrictionEntry {
    */
   byEffectsOnly?: boolean;
   exceptInBattle?: boolean;
+  matchesBlocker?: (permanentId: string) => boolean;
 }
 
 export interface PlayerRestrictionEntry {

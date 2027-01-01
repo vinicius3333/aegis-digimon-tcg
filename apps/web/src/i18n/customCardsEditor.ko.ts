@@ -86,6 +86,8 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.name": "카드 이름",
   "customCards.editor.details.number": "카드 번호",
   "customCards.editor.details.numberHint": "카드에 {card}로 표시됩니다. 공개된 카드의 번호는 바꿀 수 없습니다.",
+  "customCards.editor.details.numberReused":
+    "이 번호는 삭제된 카드의 번호였습니다. 이 번호가 남아 있는 덱은 이 카드를 사용합니다.",
   "customCards.editor.details.rarity": "레어리티",
   "customCards.editor.details.noRarity": "레어리티 없음",
   "customCards.editor.details.stats": "코스트 및 능력치",
@@ -115,6 +117,10 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.evo.cost": "메모리 코스트",
   "customCards.editor.evo.remove": "진화 코스트 {number} 제거",
   "customCards.editor.evo.add": "진화 코스트 추가",
+  "customCards.editor.evo.allColors": "모든 색상",
+  "customCards.editor.evo.grade": "진화 전 어플몬 그레이드",
+  "customCards.editor.evo.addGrade": "어플몬 그레이드 진화 코스트 추가 (모든 색상)",
+  "customCards.editor.evo.removeGrade": "어플몬 그레이드 진화 코스트 제거",
   "customCards.editor.details.optionSide": "옵션 면",
   "customCards.editor.details.isDual": "듀얼 카드: 옵션 면 추가",
   "customCards.editor.details.isDualHint":
@@ -146,6 +152,8 @@ export const customCardsEditorKo: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.text.fewerNamed": "{label}에 삽입할 항목 줄여서 보기",
   "customCards.editor.text.howTo":
     "‘[’를 입력하면 발동 시점이, 여는 꺾쇠괄호를 입력하면 키워드가 표시됩니다. 동작은 영어로 입력하세요.",
+  "customCards.editor.text.places": "각 효과의 인쇄 위치 선택",
+  "customCards.editor.text.placeOf": "인쇄 위치: {text}",
   "customCards.editor.art.title": "카드 일러스트",
   "customCards.editor.art.framed": "일러스트",
   "customCards.editor.art.framedBody": "그림을 추가하세요. Aegis가 주변에 프레임과 문구를 그립니다.",

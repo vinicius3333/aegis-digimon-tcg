@@ -1,3 +1,4 @@
+import { isFields } from "#api/customCards/suggestion/isFields";
 import type { CardDefinition } from "@aegis/shared/cards/types";
 import { getCardDefinition } from "@aegis/shared/cards/registry";
 
@@ -55,8 +56,4 @@ function isOwnCard({ filter, cardId, nameEn }: OwnCardParams): boolean {
 
 function isAffordableCost(condition: unknown): boolean {
   return isFields(condition) && condition.kind === "memoryAtLeast" && Number(condition.value) < 0;
-}
-
-function isFields(value: unknown): value is Fields {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

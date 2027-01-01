@@ -179,8 +179,11 @@ export async function runRestrictionAction(ctx: EffectContext, action: Action, s
       const byOpponentEffectsOnly = action.byOpponentEffectsOnly === true ? true : undefined;
       const byEffectsOnly = action.byEffectsOnly === true ? true : undefined;
       const exceptInBattle = action.exceptInBattle === true ? true : undefined;
+      const matchesBlocker =
+        action.blockers && createTrackedPermanentFilterMatch({ ctx, filter: action.blockers, sourceKinds: undefined });
       for (const id of ids) {
         ctx.fx.restrict(id, restriction, duration, {
+          matchesBlocker,
           fromSourceKind,
           byOpponentEffectsOnly,
           byEffectsOnly,

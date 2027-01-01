@@ -146,6 +146,7 @@ export interface PrimitivesEngine {
     permanent: Permanent,
     previousLevel?: number,
     isDnaDigivolve?: boolean,
+    baseCardIds?: readonly string[],
   ) => Promise<void>;
   /** Run the would-digivolve and before-cost windows for effect-driven App Fusion. */
   prepareAppFusion?: (seat: Seat, target: Permanent, result: CardInstance, into: CardDefinition) => Promise<void>;
@@ -262,6 +263,7 @@ export interface PrimitivesEngine {
       digivolvedFromZone?: import("@aegis/shared").ZoneRef;
       baseWasDigimon?: boolean;
       previousDigivolutionLevel?: number;
+      baseCardIds?: readonly string[];
       playedFromZone?: import("@aegis/shared").ZoneRef;
       digiXrosMaterialCount?: number;
       playedByEffectSourceCardId?: string;
