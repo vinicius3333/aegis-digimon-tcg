@@ -214,10 +214,17 @@ describe("home", () => {
     expect(onNavigate).toHaveBeenCalledExactlyOnceWith({ section: CareerSection.FIGHT.value, id: "palmon" });
   });
 
-  it("offers the Arena from the start, and makes it the main tile after the last rival", async () => {
+  it("offers the Arena from the start, beside the Journey after the first boss, and alone after the last rival", async () => {
     const { onNavigate } = renderCareer({ route: { section: CareerSection.CITY.value } });
     fireEvent.click(await screen.findByRole("button", { name: "Arena" }));
     expect(onNavigate).toHaveBeenCalledExactlyOnceWith({ section: "roguelike", id: undefined });
+    cleanup();
+    renderCareer({
+      route: { section: CareerSection.CITY.value },
+      saved: { ...ready, profile: { ...ready.profile!, victories: ["agumon", "palmon", "greymon"] } },
+    });
+    expect(await screen.findByRole("button", { name: /Enter the Arena/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Journey.*Fight Drimogemon/ })).toBeTruthy();
     cleanup();
     renderCareer({ route: { section: CareerSection.CITY.value }, saved: unlocked });
     expect(await screen.findByRole("button", { name: /Enter the Arena/ })).toBeTruthy();

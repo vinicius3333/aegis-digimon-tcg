@@ -1,6 +1,7 @@
 import type { CareerProfile } from "@aegis/shared/career/CareerContracts";
 import { careerRegions } from "@aegis/shared/career/careerRegions";
 import { CareerService } from "@aegis/shared/career/CareerService";
+import { isCareerRegionCleared } from "@aegis/shared/career/isCareerRegionCleared";
 import { isCareerServiceOpen } from "@aegis/shared/career/isCareerServiceOpen";
 import { useCallback, useState } from "react";
 import { CareerDailyRivalButton } from "@/career/daily/CareerDailyRivalButton";
@@ -63,6 +64,7 @@ export function CareerHome({
   const dismissLock = useCallback(() => setLock(undefined), []);
   const { victories, collection, dailyRival } = profile;
   const next = findNextCareerFoe({ victories });
+  const isArenaMain = !next || isCareerRegionCleared({ region: careerRegions[0]!, victories });
   const deckId = careerDeckPreference.read();
   const deck = collection.decks.find((entry) => entry.id === deckId) ?? collection.decks[0];
   const sealed = Object.values(collection.packs).reduce((sum, count) => sum + count, 0);
@@ -106,7 +108,12 @@ export function CareerHome({
           <CareerNoticeSlot />
           {lock ? <CareerHomeLock lock={lock} onDismiss={dismissLock} /> : null}
         </div>
-        <nav className="career-home__menu" aria-label={t("career.mode.name")} onKeyDown={moveMenuFocus}>
+        <nav
+          className="career-home__menu"
+          data-pair={(next && isArenaMain) || undefined}
+          aria-label={t("career.mode.name")}
+          onKeyDown={moveMenuFocus}
+        >
           {next ? (
             <>
               <button
@@ -130,7 +137,7 @@ export function CareerHome({
               />
             </>
           ) : null}
-          <CareerArenaTile run={profile.roguelike} isHero={!next} onClick={goTo(CareerSection.ROGUELIKE.value)} />
+          <CareerArenaTile run={profile.roguelike} isHero={isArenaMain} onClick={goTo(CareerSection.ROGUELIKE.value)} />
           {next ? null : (
             <CareerModeTile
               still={getCareerRegionTilePath({ region: careerRegions.at(-1)! })}

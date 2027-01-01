@@ -344,6 +344,19 @@
     inset 0 -4px 1px #006ad358;
 }
 
+.career-home__menu[data-pair] > .career-mode[data-hero] {
+  grid-column: span 6;
+}
+
+.career-home__menu[data-pair] > .career-mode:not([data-hero]) {
+  height: auto;
+  grid-row: span 2;
+}
+
+.career-home__menu[data-pair] .career-mode__caption > em {
+  font-size: 12px;
+}
+
 @media (hover: hover) {
   .career-mode:hover .career-mode__action {
     filter: brightness(1.06);
@@ -462,6 +475,22 @@
 @container career (max-width: 900px) {
   .career-gift__title {
     display: none;
+  }
+}
+
+@container career (max-width: 900px) {
+  .career-home__menu[data-pair] > .career-mode[data-hero] .career-mode__caption {
+    gap: 6px;
+    padding: 0 10px;
+  }
+
+  .career-home__menu[data-pair] > .career-mode[data-hero] .career-mode__caption > strong {
+    font-size: 17px;
+  }
+
+  .career-home__menu[data-pair] .career-mode__action {
+    padding: 0 6px;
+    font-size: 16px;
   }
 }
 
