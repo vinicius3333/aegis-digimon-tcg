@@ -142,6 +142,16 @@ describe("offering what the author probably meant", () => {
       "[Your Turn] When your Digimon get linked, by suspending this Tamer, 1 of your Digimon may app fuse into 2 Digimon cards in the hand.",
       undefined,
     ],
+    [
+      "nothing that changes the player who chooses",
+      "[On Play] Your opponent may delete 1 of your level 3 Digimon.",
+      undefined,
+    ],
+    [
+      "nothing that reads a cost as DP",
+      "[On Play] Delete 1 of your opponent's Digimon that cost 4 or less.",
+      undefined,
+    ],
     ["nothing for a rule the game does not have", "[On Play] Dance, then this Digimon gets +1000 DP.", undefined],
     ["nothing for a sentence that is read", "[On Play] 1 of your Digimon gains ＜Rush＞ for the turn.", undefined],
   ])("%s", async (_, effectText, intendedTexts) => {
@@ -159,6 +169,16 @@ describe("offering what the author probably meant", () => {
     for (const effectText of clauses.flatMap((clause) => clause.intendedTexts ?? [])) {
       expect((await suggestScript({ index, request: { effectText } })).isComplete).toBe(true);
     }
+  });
+});
+
+describe("leaving a sentence unread when its words can mean another card", () => {
+  it.each([
+    "[On Play] Suspend 1 of your opponent's Digimon. Then, delete the rest of your opponent's Digimon.",
+    "[On Play] By trashing 1 card with the [Harbor] trait from this Digimon's digivolution cards, activate 1 of its [On Play] effects.",
+    "[On Play] By placing 1 [Greymon] from your hand in this Digimon's digivolution cards, activate 1 of its [On Play] effects.",
+  ])("%s", async (effectText) => {
+    expect((await suggestScript({ index, request: { effectText } })).isComplete).toBe(false);
   });
 });
 

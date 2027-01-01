@@ -20,6 +20,8 @@ type Params = {
 const unlimitedChange =
   /\b((?:gets?|gains?) (?:[+-]\d{4,5} dp|<[^<>]{1,40}>(?:(?:, ?| and )<[^<>]{1,40}>){0,5}))(?! ?(?:for (?:the|this) |until ))(?: the turn\b)?/gi;
 const securityWithoutOwner = /\bthe (?=(?:top|bottom)(?: \d+)? security cards?\b)/gi;
+const connectives =
+  /^(?:an?|and|any|by|cards?|digimon|each|for|from|has|have|in|into|is|are|it|its|of|on|or|s|the|their|them|then|this|to|traits?|with|would)$/;
 const unclearWordings: readonly WordingRewrite[] = [
   [unlimitedChange, "$1 for the turn"],
   [unlimitedChange, "$1 until your opponent's turn ends"],
@@ -29,14 +31,21 @@ const unclearWordings: readonly WordingRewrite[] = [
 
 export function listIntendedTexts({ index, text, similar, isRead }: Params): string[] {
   const written = normalizeClauseText(text);
+  if (written.length > suggestionLimits.intendedTextLengthMax) {
+    return [];
+  }
   const spelled = correctSpelling({ text: written, wordingsByWord: index.wordingsByWord });
-  const bases = [spelled, restateCasualWording(spelled)];
+  const bases = [...new Set([spelled, restateCasualWording(spelled)])];
   const corrected = [
-    spelled,
+    ...(spelled !== written && isRead(spelled) ? [spelled] : []),
     ...unclearWordings.flatMap(
-      ([pattern, replacement]) => bases.map((base) => base.replace(pattern, replacement as string)).find(isRead) ?? [],
+      ([pattern, replacement]) =>
+        bases
+          .map((base) => base.replace(pattern, replacement as string))
+          .filter((candidate) => !bases.includes(candidate))
+          .find(isRead) ?? [],
     ),
-  ].filter((candidate) => candidate !== written && isRead(candidate));
+  ];
   const intended =
     corrected.length > 0
       ? corrected
@@ -96,6 +105,10 @@ function countSentences(text: string): number {
 function isClose({ text, wording }: WordingParams): boolean {
   const words = listClauseWords(text);
   const others = listClauseWords(wording);
-  const shared = [...words].filter((word) => others.has(word)).length;
-  return shared / (words.size + others.size - shared) >= suggestionLimits.intendedSimilarityMin;
+  const shared = [...words].filter((word) => others.has(word));
+  const changed = [...words, ...others].filter((word) => !words.has(word) || !others.has(word));
+  return (
+    changed.every((word) => connectives.test(word)) &&
+    shared.length / (shared.length + changed.length) >= suggestionLimits.intendedSimilarityMin
+  );
 }

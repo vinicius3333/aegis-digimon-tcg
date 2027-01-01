@@ -5,7 +5,10 @@ const traits = String.raw`\[[^[\]]{1,60}\](?:(?:, ?| ?or )\[[^[\]]{1,60}\]){0,5}
 export const authorWordings: readonly WordingRewrite[] = [
   [/\bdgimon\b/gi, "Digimon"],
   [/\bwth\b/gi, "with"],
-  [/\bthe rest of (your opponent's|their) (?=digimon\b)/gi, "all of $1 other "],
+  [
+    /(?<=\bchooses? \d+ of [^.]{1,80}\. ?(?:then, ?)?[^.]{0,80})\bthe rest of (your opponent's|their) (?=digimon\b)/gi,
+    "all of $1 other ",
+  ],
   [/\bthe rest (?=the (?:bottom|top) of\b)/gi, "the rest to "],
   [
     /(?<=, ?)(cards from under your tamers) can also be placed for (?:its|their) digixros\b/gi,
@@ -39,7 +42,7 @@ export const authorWordings: readonly WordingRewrite[] = [
   [/\bgive to (1 of your (?:opponent'?s )?digimon) ?([+-]) ?(\d{4,5}) dp\b/gi, "$1 gets $2$3 DP"],
   [/\b(play|use) one (?=\[)/gi, "$1 1 "],
   [
-    /(?<=\bthis digimon's digivolution cards, ?(?:you may )?)activate 1 of its (?=\[)/gi,
+    /(?<=\bare placed in this digimon's digivolution cards, ?(?:you may )?)activate 1 of its (?=\[)/gi,
     "activate 1 of this Digimon's ",
   ],
 ];

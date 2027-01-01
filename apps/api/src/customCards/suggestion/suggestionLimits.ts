@@ -4,6 +4,7 @@ export const suggestionLimits = {
   similarityMin: 0.4,
   intendedTextsMax: 3,
   intendedSimilarityMin: 0.7,
+  intendedTextLengthMax: 300,
   cardIdsMax: 5,
   timingWordingsMin: 3,
   bodySourcesMin: 2,
