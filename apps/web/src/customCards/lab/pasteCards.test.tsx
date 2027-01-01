@@ -68,9 +68,9 @@ function openWorkspace(createCards: CreateCards, cards?: OwnCustomSet["cards"]) 
 }
 
 async function pasteCards(text: string) {
-  fireEvent.click(await screen.findByRole("button", { name: "Paste cards" }));
-  const dialog = within(screen.getByRole("dialog", { name: "Paste cards" }));
-  fireEvent.change(dialog.getByLabelText("Text of your cards"), { target: { value: text } });
+  fireEvent.click(await screen.findByRole("button", { name: "Import cards" }));
+  const dialog = within(screen.getByRole("dialog", { name: "Import cards" }));
+  fireEvent.change(dialog.getByLabelText("Text or JSON of your cards"), { target: { value: text } });
   return dialog;
 }
 
@@ -171,7 +171,7 @@ describe("pasting many cards into a set", () => {
     fireEvent.click(getAddButton(dialog));
     expect((await dialog.findByRole("alert")).textContent).toMatch(message);
     expect(document.activeElement).toBe(getAddButton(dialog));
-    expect(dialog.getByLabelText<HTMLTextAreaElement>("Text of your cards").value).toBe(SET_TEXT);
+    expect(dialog.getByLabelText<HTMLTextAreaElement>("Text or JSON of your cards").value).toBe(SET_TEXT);
     await waitFor(() => expect(dialog.queryByRole("region", { name: "Cards read: 4" })).toBeTruthy());
     fireEvent.keyDown(document.activeElement!, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -195,7 +195,7 @@ describe("pasting many cards into a set", () => {
     openWorkspace(addToSet);
     const dialog = await pasteCards([DIGIMON, VANILLA].join("\n\n"));
     const changeText = (value: string) =>
-      fireEvent.change(dialog.getByLabelText("Text of your cards"), { target: { value } });
+      fireEvent.change(dialog.getByLabelText("Text or JSON of your cards"), { target: { value } });
     fireEvent.click(getCard(dialog, "Embermon"));
     changeText([DIGIMON, TAMER, VANILLA].join("\n\n"));
     expect([getCard(dialog, "Juno Vale").checked, getCard(dialog, "Embermon").checked]).toEqual([true, false]);
@@ -210,17 +210,17 @@ describe("pasting many cards into a set", () => {
     openWorkspace(addToSet);
     const dialog = await pasteCards([DIGIMON, VANILLA].join("\n\n"));
     fireEvent.click(getCard(dialog, "Embermon"));
-    fireEvent.keyDown(dialog.getByLabelText("Text of your cards"), { key: "Escape" });
+    fireEvent.keyDown(dialog.getByLabelText("Text or JSON of your cards"), { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Paste cards" }));
-    const reopened = within(screen.getByRole("dialog", { name: "Paste cards" }));
+    fireEvent.click(screen.getByRole("button", { name: "Import cards" }));
+    const reopened = within(screen.getByRole("dialog", { name: "Import cards" }));
     expect(getCard(reopened, "Embermon").checked).toBe(false);
     fireEvent.click(getAddButton(reopened));
     expect(await screen.findByText("Card images made: 1")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Paste cards" }));
-    expect(screen.getByLabelText<HTMLTextAreaElement>("Text of your cards").value).toBe("");
+    fireEvent.click(screen.getByRole("button", { name: "Import cards" }));
+    expect(screen.getByLabelText<HTMLTextAreaElement>("Text or JSON of your cards").value).toBe("");
   });
 
   it("keeps only the text of the card it could not add", async () => {
@@ -231,9 +231,9 @@ describe("pasting many cards into a set", () => {
     expect(await screen.findByText("Card images made: 1")).toBeTruthy();
     expect(sent[0]!.cards.map(({ name }) => name)).toEqual(["Embermon"]);
 
-    fireEvent.click(screen.getByRole("button", { name: "Paste cards" }));
-    const reopened = within(screen.getByRole("dialog", { name: "Paste cards" }));
-    expect(reopened.getByLabelText<HTMLTextAreaElement>("Text of your cards").value).toBe(NO_DP);
+    fireEvent.click(screen.getByRole("button", { name: "Import cards" }));
+    const reopened = within(screen.getByRole("dialog", { name: "Import cards" }));
+    expect(reopened.getByLabelText<HTMLTextAreaElement>("Text or JSON of your cards").value).toBe(NO_DP);
     expect(reopened.getByRole("region", { name: "Cards read: 1" })).toBeTruthy();
     expect(reopened.getByText("Cards with a problem: 1")).toBeTruthy();
   });
@@ -243,8 +243,8 @@ describe("pasting many cards into a set", () => {
     const dialog = await pasteCards(["My new set", DIGIMON, VANILLA, TAMER].join("\n\n"));
     fireEvent.click(getAddButton(dialog));
     expect(await screen.findByText("Card images made: 3")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Paste cards" }));
-    expect(screen.getByLabelText<HTMLTextAreaElement>("Text of your cards").value).toBe("");
+    fireEvent.click(screen.getByRole("button", { name: "Import cards" }));
+    expect(screen.getByLabelText<HTMLTextAreaElement>("Text or JSON of your cards").value).toBe("");
   });
 
   it("keeps the unread text and the cards with a problem in their original order", () => {
@@ -280,10 +280,103 @@ describe("pasting many cards into a set", () => {
     fireEvent.keyDown(addButton, { key: "Escape" });
     fireEvent.click(dialog.getByRole("button", { name: "Cancel" }));
     fireEvent.click(document.querySelector(".aegis-dialog-layer")!);
-    expect(screen.getByRole("dialog", { name: "Paste cards" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Import cards" })).toBeTruthy();
     release();
     expect(await screen.findByText("Card images made: 1")).toBeTruthy();
     expect(sent).toHaveLength(1);
+  });
+
+  it("adds the cards of a JSON list with their effect scripts", async () => {
+    const sent = openWorkspace(addToSet);
+    fireEvent.click(await screen.findByRole("button", { name: "Import cards" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Import cards" }));
+    fireEvent.click(dialog.getByRole("button", { name: "Use the JSON example" }));
+
+    expect(dialog.getByRole("region", { name: "Cards read: 3" })).toBeTruthy();
+    expect(
+      dialog.getByText("Digimon · Yellow · Lv.3 · Play cost 3 · 2000 DP · With effect script", { exact: false }),
+    ).toBeTruthy();
+    expect(dialog.queryByText(/Problems in the effect script: [1-9]/)).toBeNull();
+    expect(dialog.getByText(/does not compare an effect script with the text/)).toBeTruthy();
+    fireEvent.click(getCard(dialog, "Lantern Drift"));
+    fireEvent.click(getCard(dialog, "Juno Vale"));
+    expect(dialog.queryByText(/start as Manual/)).toBeNull();
+    fireEvent.click(getAddButton(dialog));
+
+    expect(await screen.findByText("Card images made: 1")).toBeTruthy();
+    const [card] = sent[0]!.cards;
+    expect(card).toMatchObject({ name: "Lexamon", playCost: 3 });
+    expect(JSON.parse(card!.script!)).toMatchObject({ effects: [{ trigger: "OnPlay" }, { isInherited: true }] });
+  });
+
+  it("names the fields to correct, and keeps only those cards after it adds the others", async () => {
+    const sent = openWorkspace(addToSet);
+    const good = { name: "Embermon", kind: "Option", colors: ["Red"], playCost: 2, effectText: "[Main] <Draw 1>" };
+    const refused = { name: "Cindermon", kind: "Digimon", colors: "Red", cost: 3, dp: 2000 };
+    const dialog = await pasteCards(
+      JSON.stringify([{ ...good, script: { effects: [{ trigger: "Main", actions: [{ kind: "Drow" }] }] } }, refused]),
+    );
+
+    expect(getCard(dialog, "Cindermon").disabled).toBe(true);
+    expect(dialog.getByText("Aegis cannot add this card. Missing or not allowed: cost, colors, playCost")).toBeTruthy();
+    expect(dialog.getByText(/^Problems in the effect script: 1\./)).toBeTruthy();
+    fireEvent.click(getAddButton(dialog));
+    expect(await screen.findByText("Card images made: 1")).toBeTruthy();
+    expect(sent[0]!.cards.map(({ name }) => name)).toEqual(["Embermon"]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Import cards" }));
+    const left = screen.getByLabelText<HTMLTextAreaElement>("Text or JSON of your cards").value;
+    expect(JSON.parse(left)).toEqual([refused]);
+  });
+
+  it("adds a card without its script when the script does nothing, and reads a script written as text", async () => {
+    const sent = openWorkspace(addToSet);
+    const facts = { kind: "Option", colors: ["Red"], playCost: 2, effectText: "[Main] <Draw 1>" };
+    const effects = [{ trigger: "Main", actions: [{ kind: "Draw", controller: "mine", amount: 1 }] }];
+    const dialog = await pasteCards(
+      JSON.stringify([
+        { ...facts, name: "Embermon", script: { effects: [] } },
+        { ...facts, name: "Cindermon", script: JSON.stringify({ effects }) },
+      ]),
+    );
+    expect(dialog.getAllByText(/With effect script/)).toHaveLength(1);
+    expect(dialog.getByText(/start as Manual/)).toBeTruthy();
+    fireEvent.click(getAddButton(dialog));
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]!.cards.map(({ script }) => script && JSON.parse(script))).toMatchObject([undefined, { effects }]);
+  });
+
+  it("refuses only the card whose script is too long", async () => {
+    openWorkspace(addToSet);
+    const facts = { kind: "Option", colors: ["Red"], playCost: 2 };
+    const dialog = await pasteCards(
+      JSON.stringify([
+        { ...facts, name: "Embermon" },
+        { ...facts, name: "Cindermon", script: { effects: [], note: "a".repeat(70_000) } },
+      ]),
+    );
+    expect(getCard(dialog, "Cindermon").disabled).toBe(true);
+    expect(dialog.getByText(/Missing or not allowed: script\./)).toBeTruthy();
+    expect(isAddBlocked(dialog)).toBe(false);
+  });
+
+  it("explains JSON with too many levels", async () => {
+    openWorkspace(addToSet, []);
+    const dialog = await pasteCards(`[${'{"script":'.repeat(40_000)}1${"}".repeat(40_000)}]`);
+    expect(isAddBlocked(dialog)).toBe(true);
+    expect(dialog.getByText(/^Line 1, column \d+:/)).toBeTruthy();
+  });
+
+  it("opens a JSON file and says where its error is", async () => {
+    openWorkspace(addToSet);
+    fireEvent.click(await screen.findByRole("button", { name: "Import cards" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Import cards" }));
+    const text = '[\n  { "name": "Embermon" "kind": "Digimon" }\n]';
+    fireEvent.change(dialog.getByLabelText("Open a JSON file"), {
+      target: { files: [Object.assign(new File([text], "cards.json"), { text: async () => text })] },
+    });
+    expect(await dialog.findByText(/^Line 2, column 24: This is not valid JSON/)).toBeTruthy();
+    expect(isAddBlocked(dialog)).toBe(true);
   });
 
   it("explains a text without cards and a text that is too long", async () => {
@@ -292,7 +385,7 @@ describe("pasting many cards into a set", () => {
     expect(dialog.getByText(/Aegis cannot read this text/)).toBeTruthy();
     expect(dialog.getByRole("figure")).toBeTruthy();
     expect(isAddBlocked(dialog)).toBe(true);
-    fireEvent.change(dialog.getByLabelText("Text of your cards"), { target: { value: "a".repeat(240_001) } });
+    fireEvent.change(dialog.getByLabelText("Text or JSON of your cards"), { target: { value: "a".repeat(240_001) } });
     expect(dialog.getByText("This text is too long. Paste fewer cards at a time.")).toBeTruthy();
     expect(isAddBlocked(dialog)).toBe(true);
   });

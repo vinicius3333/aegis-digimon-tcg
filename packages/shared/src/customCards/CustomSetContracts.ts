@@ -64,8 +64,12 @@ export interface DeleteCustomCardRequest {
   expectedUpdatedAt: number;
 }
 
+export interface NewCustomSetCard extends CustomCardFacts {
+  script?: string | null;
+}
+
 export interface CreateCustomSetCardsRequest {
-  cards: CustomCardFacts[];
+  cards: NewCustomSetCard[];
 }
 
 export interface CustomSetCard extends CustomSetCardInput {

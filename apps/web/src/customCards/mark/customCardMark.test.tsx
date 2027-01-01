@@ -13,7 +13,11 @@ import { I18nProvider } from "@/i18n/I18nProvider";
 
 const payload = createCustomBuildPayload({
   build: 21,
-  cards: [{ cardNumber: 6, facts: { creatorName: "Maré Azul" } }, { cardNumber: 7 }],
+  cards: [
+    { cardNumber: 6, facts: { creatorName: "Maré Azul" } },
+    { cardNumber: 7 },
+    { cardNumber: 8, facts: { creatorName: "A first artist with a name & a second artist" } },
+  ],
 });
 const customCardId = payload.cards[0]!.definition.cardId;
 
@@ -52,6 +56,17 @@ describe.each(cardViews)("the custom mark on %s", (_name, renderCard) => {
     cleanup();
     expect(countMarks("BT1-010")).toBe(0);
   });
+});
+
+it("shows a long credit whole, on two lines", () => {
+  render(
+    <I18nProvider>
+      <CardFull cardId={payload.cards[2]!.definition.cardId} zoomOnHover={false} />
+    </I18nProvider>,
+  );
+  expect(document.querySelector("[data-custom-mark]")?.textContent).toBe(
+    "A first artist with a\nname & a second artist",
+  );
 });
 
 it("never prints the internal id of a custom card", () => {

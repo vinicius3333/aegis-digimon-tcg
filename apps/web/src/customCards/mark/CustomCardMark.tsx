@@ -8,9 +8,8 @@ type Props = { cardId: string };
 
 function MarkSpine({ creatorName }: { creatorName?: string }) {
   const { t } = useTranslation();
-  const { text, height, length } = getCardSignature(creatorName);
+  const { text, lines, height, fontSize } = getCardSignature(creatorName);
   const label = t("customCards.mark.custom");
-  const fontSize = Math.min(3.7, (height - 4) / length);
   return (
     <span className="cc-card-mark" role="img" aria-label={creatorName ? `${label} · ${text}` : label} data-custom-mark>
       <span
@@ -18,7 +17,7 @@ function MarkSpine({ creatorName }: { creatorName?: string }) {
         aria-hidden="true"
         style={{ height: `${height}cqw`, fontSize: `${fontSize}cqw` }}
       >
-        {text}
+        {lines.join("\n")}
       </span>
     </span>
   );

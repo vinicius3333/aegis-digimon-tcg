@@ -100,6 +100,88 @@ describe("reading the looks of a card", () => {
   });
 });
 
+describe("offering what the author probably meant", () => {
+  const perTamer =
+    "[Your Turn] [Once Per Turn] When security stacks are removed from, 1 of your opponent's Digimon gets -3000 DP";
+  it.each([
+    [
+      "a change without a duration",
+      `${perTamer} for each of your [Xros Heart] trait Tamers.`,
+      [
+        `${perTamer} for the turn for each of your [Xros Heart] trait Tamers.`,
+        `${perTamer} until your opponent's turn ends for each of your [Xros Heart] trait Tamers.`,
+      ],
+    ],
+    [
+      "a duration without its first word",
+      "[On Play] 1 of your Digimon gains ＜Rush＞ the turn.",
+      [
+        "[On Play] 1 of your Digimon gains ＜Rush＞ for the turn.",
+        "[On Play] 1 of your Digimon gains ＜Rush＞ until your opponent's turn ends.",
+      ],
+    ],
+    [
+      "a misspelled word",
+      "[On Play] Delte 1 of your opponent's level 3 Digimon.",
+      ["[On Play] Delete 1 of your opponent's level 3 Digimon."],
+    ],
+    [
+      "a security card without an owner",
+      "[When Attacking] Trash the top security card.",
+      ["[When Attacking] Trash your top security card.", "[When Attacking] Trash your opponent's top security card."],
+    ],
+    [
+      "a missing word, with the author's own name and number",
+      "[Main] [Once Per Turn] You may play or use 1 card with [Sukamon] in text or the [UKN] trait from your hand with the cost reduced by 4.",
+      [
+        "[Main] [Once Per Turn] You may play or use 1 card with [Sukamon] in its text or the [UKN] trait from your hand with the cost reduced by 4.",
+      ],
+    ],
+    [
+      "nothing that adds an effect",
+      "[Your Turn] When your Digimon get linked, by suspending this Tamer, 1 of your Digimon may app fuse into 2 Digimon cards in the hand.",
+      undefined,
+    ],
+    [
+      "nothing that changes the player who chooses",
+      "[On Play] Your opponent may delete 1 of your level 3 Digimon.",
+      undefined,
+    ],
+    [
+      "nothing that reads a cost as DP",
+      "[On Play] Delete 1 of your opponent's Digimon that cost 4 or less.",
+      undefined,
+    ],
+    ["nothing for a rule the game does not have", "[On Play] Dance, then this Digimon gets +1000 DP.", undefined],
+    ["nothing for a sentence that is read", "[On Play] 1 of your Digimon gains ＜Rush＞ for the turn.", undefined],
+  ])("%s", async (_, effectText, intendedTexts) => {
+    const { clauses } = await suggestScript({ index, request: { effectText } });
+    expect(clauses.map((clause) => clause.intendedTexts)).toEqual([intendedTexts]);
+  });
+
+  it("offers only sentences that are read", async () => {
+    const { clauses } = await suggestScript({
+      index,
+      request: {
+        effectText: "[All Turns] When this Digimon suspends, suspend 1 of your opponents as high level Digimon.",
+      },
+    });
+    for (const effectText of clauses.flatMap((clause) => clause.intendedTexts ?? [])) {
+      expect((await suggestScript({ index, request: { effectText } })).isComplete).toBe(true);
+    }
+  });
+});
+
+describe("leaving a sentence unread when its words can mean another card", () => {
+  it.each([
+    "[On Play] Suspend 1 of your opponent's Digimon. Then, delete the rest of your opponent's Digimon.",
+    "[On Play] By trashing 1 card with the [Harbor] trait from this Digimon's digivolution cards, activate 1 of its [On Play] effects.",
+    "[On Play] By placing 1 [Greymon] from your hand in this Digimon's digivolution cards, activate 1 of its [On Play] effects.",
+  ])("%s", async (effectText) => {
+    expect((await suggestScript({ index, request: { effectText } })).isComplete).toBe(false);
+  });
+});
+
 describe("reading sentences that depend on each other", () => {
   it.each([
     [

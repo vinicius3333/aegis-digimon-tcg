@@ -111,6 +111,7 @@ export const customOnlyScriptGrammar: ScriptGrammar = {
     },
     Action: {
       variants: {
+        ActivateMain: { keys: { fromTopCard: { booleans: [true] } } },
         Delete: { keys: { dpCeiling: dpLimit } },
         Digivolve: {
           keys: {

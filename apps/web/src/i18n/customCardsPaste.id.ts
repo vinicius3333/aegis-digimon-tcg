@@ -1,10 +1,20 @@
 import type { customCardsPasteEn } from "@/i18n/customCardsPaste.en";
 
 export const customCardsPasteId: Record<keyof typeof customCardsPasteEn, string> = {
-  "cardLab.pasteCards.title": "Tempel kartu",
-  "cardLab.pasteCards.label": "Teks kartu Anda",
+  "cardLab.pasteCards.title": "Impor kartu",
+  "cardLab.pasteCards.label": "Teks atau JSON kartu Anda",
   "cardLab.pasteCards.hint":
     "Tempel kartu-kartu Anda secara berurutan. Setiap kartu dimulai dengan baris berisi biaya dan warna, atau hanya warna untuk Digi-Egg. Kartu juga dapat dimulai dengan level dan nama, seperti “Lv.4 - Nama”.",
+  "cardLab.pasteCards.jsonTitle": "Kartu dalam JSON",
+  "cardLab.pasteCards.jsonHelp":
+    "Tempel daftar kartu atau buka file. Untuk menambahkan efek kartu, tulis skrip efeknya di “script”.",
+  "cardLab.pasteCards.jsonFile": "Buka file JSON",
+  "cardLab.pasteCards.jsonExample": "Gunakan contoh JSON",
+  "cardLab.pasteCards.jsonFields": "Kolom kartu",
+  "cardLab.pasteCards.jsonProblem": "Baris {line}, kolom {column}: {message}",
+  "cardLab.pasteCards.script": "Dengan skrip efek",
+  "cardLab.pasteCards.scriptProblems":
+    "Masalah di skrip efek: {count}. Anda dapat memperbaikinya setelah menambahkan kartu.",
   "cardLab.pasteCards.tooLong": "Teks ini terlalu panjang. Tempel lebih sedikit kartu sekaligus.",
   "cardLab.pasteCards.read": "Kartu terbaca: {count}",
   "cardLab.pasteCards.count": "Kartu yang akan ditambahkan: {count}. Tempat kosong di set ini: {free}.",
@@ -14,6 +24,8 @@ export const customCardsPasteId: Record<keyof typeof customCardsPasteEn, string>
   "cardLab.pasteCards.missing": "Aegis tidak dapat menambahkan kartu ini. Belum ada atau tidak diizinkan: {fields}",
   "cardLab.pasteCards.manualNote":
     "Kartu dengan teks efek dimulai sebagai Manual. Agar Aegis menjalankan efeknya, buka kartu lalu masuk ke langkah Efek.",
+  "cardLab.pasteCards.scriptNote":
+    "Aegis tidak membandingkan skrip efek dengan teks kartu. Buka setiap kartu yang memiliki skrip dan periksa efeknya.",
   "cardLab.pasteCards.imageNote":
     "Setelah Anda menambahkan kartu, Aegis akan membuat gambarnya. Biarkan halaman ini terbuka sampai semuanya siap.",
   "cardLab.pasteCards.tooMany":

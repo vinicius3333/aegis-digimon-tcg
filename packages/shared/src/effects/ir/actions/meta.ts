@@ -13,6 +13,7 @@ export interface ActivateMainAction extends ActionBase {
   kind: "ActivateMain";
   target?: Target;
   count?: number;
+  fromTopCard?: true;
 }
 
 /** An effect win condition. */

@@ -583,6 +583,8 @@ export const customScriptReadbackMessages: Readonly<Record<string, string>> = {
   "customCards.readback.Action.Prevent": "prevent it",
   "customCards.readback.Action.Prevent.with.mode": "{mode}",
   "customCards.readback.Action.ActivateMain": "activate this card's main effect",
+  "customCards.readback.Action.ActivateMain.with.fromTopCard": "activate the main effect {fromTopCard}",
+  "customCards.readback.value.fromTopCard.true": "on the Option side of the top card",
   "customCards.readback.Action.ActivateEffect": "activate the {effectType} effect of {target}",
   "customCards.readback.Action.ActivateForeignEffect": "activate the {fromTriggers} effect of {filter}",
   "customCards.readback.Action.ReactivateEffect": "activate the {fromTrigger} effect again",

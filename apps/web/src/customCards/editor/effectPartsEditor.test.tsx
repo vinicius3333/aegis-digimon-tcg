@@ -41,8 +41,7 @@ async function startFromOfficialEffect() {
   await screen.findByLabelText("Card name");
   const steps = within(screen.getByRole("navigation", { name: "Card steps" }));
   fireEvent.click(steps.getByRole("button", { name: /Effects/ }));
-  fireEvent.click(await screen.findByRole("button", { name: /^Official wordings/ }));
-  fireEvent.click(await screen.findByRole("button", { name: `Start from this effect: ${OFFICIAL_TEXT}` }));
+  fireEvent.click(await screen.findByRole("button", { name: `Copy this effect: ${OFFICIAL_TEXT}` }));
   return editor;
 }
 
@@ -68,7 +67,7 @@ describe("building an effect from parts", () => {
     const { savedCards } = await startFromOfficialEffect();
     expect(getEffect().textContent).toMatch(/Delete 1 of your opponent's Digimon/);
     expect(document.activeElement?.textContent).toContain(SENTENCE);
-    expect(screen.queryByRole("button", { name: /^Start from this effect/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Copy this effect/ })).toBeNull();
     clickButton("Confirm effects");
     clickButton("Save card");
     await waitFor(() => expect(savedCards).toHaveLength(1));
@@ -81,8 +80,11 @@ describe("building an effect from parts", () => {
   it("offers to start only from a wording that has a script", async () => {
     await startFromOfficialEffect();
     clickButton("Undo");
-    expect(await screen.findAllByRole("button", { name: /^Use this wording/ })).toHaveLength(2);
-    expect(screen.getAllByRole("button", { name: /^Start from this effect/ })).toHaveLength(1);
+    expect(await screen.findAllByRole("button", { name: /^Copy this effect/ })).toHaveLength(1);
+    expect(screen.getByText(/^Only in your text: /)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Use this text/ })).toBeNull();
+    clickButton("More cards like this (1)");
+    expect(screen.getAllByRole("button", { name: /^Use this text/ })).toHaveLength(1);
   });
 
   it("adds and removes a condition, a cost and a filter through the menus", async () => {

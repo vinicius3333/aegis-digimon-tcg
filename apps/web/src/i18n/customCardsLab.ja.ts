@@ -222,7 +222,7 @@ export const customCardsLabJa: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.blocker.noCards": "カードを1枚以上追加してください",
   "cardLab.blocker.faceMissing": "カード画像がありません。カードを開いて保存してください。",
   "cardLab.blocker.artMissing": "イラストがありません。画像を追加するか、画像なしを選んでください。",
-  "cardLab.blocker.scriptInvalid": "スクリプトに問題があります",
+  "cardLab.blocker.scriptInvalid": "効果にエラーがあります。カードを開いて修正してください。",
   "cardLab.blocker.deckInvalid": "このデッキはデッキ構築ルールを満たしていません",
   "cardLab.blocker.setBlocked": "スタッフがこのセットをブロックしました",
   "cardLab.publish.steps": "公開手順",

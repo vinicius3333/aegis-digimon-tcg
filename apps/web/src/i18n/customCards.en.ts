@@ -101,9 +101,9 @@ export const customCardsEn = {
   "customCards.error.notPublished": "Publish this set first.",
   "customCards.error.ownSet": "This is your own set.",
   "customCards.error.copyNotAllowed": "This set cannot be copied right now.",
+  "customCards.error.cardNumberLocked": "Another player has this card in a saved deck. Its number cannot change.",
   "customCards.error.cardNumberTaken":
     "Another card uses this number, or a deleted card used it. Choose another number.",
-  "customCards.error.cardNumberLocked": "A published card keeps its number.",
   "customCards.error.invalidKeyword": "This keyword is not valid. Check its name and effects.",
   "customCards.error.keywordNotFound": "This keyword is not in the set.",
   "customCards.mode.printedOnlyCount": "Printed only: {count}",

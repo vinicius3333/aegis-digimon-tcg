@@ -218,7 +218,7 @@ export const customCardsLabKo: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.blocker.noCards": "카드를 1장 이상 추가하세요",
   "cardLab.blocker.faceMissing": "카드 이미지가 없습니다. 카드를 열어 저장하세요.",
   "cardLab.blocker.artMissing": "일러스트가 없습니다. 이미지를 추가하거나 이미지 없음을 선택하세요.",
-  "cardLab.blocker.scriptInvalid": "스크립트에 문제가 있습니다",
+  "cardLab.blocker.scriptInvalid": "효과에 오류가 있습니다. 카드를 열어 수정하세요.",
   "cardLab.blocker.deckInvalid": "이 덱은 덱 규칙에 맞지 않습니다",
   "cardLab.blocker.setBlocked": "운영진이 이 세트를 차단했습니다",
   "cardLab.publish.steps": "게시 단계",

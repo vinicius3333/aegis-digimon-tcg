@@ -35,6 +35,7 @@ const limits: Readonly<Record<string, Limit>> = {
   "be deleted in battle": { restriction: "beDeletedInBattle" },
   "be deleted by battle": { restriction: "beDeletedInBattle" },
   "be deleted other than in battle": { restriction: "beDeleted", exceptInBattle: true },
+  "be deleted other than by battle": { restriction: "beDeleted", exceptInBattle: true },
   "be deleted by effects": { restriction: "beDeleted", byEffectsOnly: true },
   "be returned to hands or decks": { restriction: "beReturned" },
   "have its dp reduced": { restriction: "dpImmune" },

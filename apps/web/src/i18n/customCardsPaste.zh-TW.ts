@@ -1,10 +1,18 @@
 import type { customCardsPasteEn } from "@/i18n/customCardsPaste.en";
 
 export const customCardsPasteZhTW: Record<keyof typeof customCardsPasteEn, string> = {
-  "cardLab.pasteCards.title": "批次貼上卡牌",
-  "cardLab.pasteCards.label": "卡牌文字",
+  "cardLab.pasteCards.title": "批次匯入卡牌",
+  "cardLab.pasteCards.label": "卡牌文字或 JSON",
   "cardLab.pasteCards.hint":
     "請依序貼上各張卡牌。每張卡牌的第一行要有費用和顏色；數碼蛋只需要顏色。第一行也可以是等級和名稱，例如「Lv.4 - 名稱」。",
+  "cardLab.pasteCards.jsonTitle": "JSON 格式的卡牌",
+  "cardLab.pasteCards.jsonHelp": "請貼上卡牌清單，或開啟檔案。要加入卡牌的效果，請把效果腳本放在「script」中。",
+  "cardLab.pasteCards.jsonFile": "開啟 JSON 檔案",
+  "cardLab.pasteCards.jsonExample": "使用 JSON 範例",
+  "cardLab.pasteCards.jsonFields": "卡牌的欄位",
+  "cardLab.pasteCards.jsonProblem": "第 {line} 行，第 {column} 欄：{message}",
+  "cardLab.pasteCards.script": "含效果腳本",
+  "cardLab.pasteCards.scriptProblems": "效果腳本中的問題：{count} 個。新增卡牌後可以修改。",
   "cardLab.pasteCards.tooLong": "這段文字太長。請減少一次貼上的卡牌數量。",
   "cardLab.pasteCards.read": "已讀取的卡牌：{count} 張",
   "cardLab.pasteCards.count": "要新增的卡牌：{count} 張。此系列的空位：{free} 個。",
@@ -14,6 +22,7 @@ export const customCardsPasteZhTW: Record<keyof typeof customCardsPasteEn, strin
   "cardLab.pasteCards.missing": "Aegis 無法新增這張卡牌。缺少或不允許的項目：{fields}",
   "cardLab.pasteCards.manualNote":
     "有效果文字的卡牌一開始是「手動」。要讓 Aegis 執行效果，請開啟卡牌並前往「效果」步驟。",
+  "cardLab.pasteCards.scriptNote": "Aegis 不會把效果腳本與卡牌文字進行比較。請開啟每張帶腳本的卡牌並檢查效果。",
   "cardLab.pasteCards.imageNote": "新增卡牌後，Aegis 會產生卡牌圖片。請保持此頁面開啟，直到全部完成。",
   "cardLab.pasteCards.tooMany": "此系列放不下所有這些卡牌。需要排除的卡牌：{count} 張。",
   "cardLab.pasteCards.noRoom": "Aegis 沒有新增任何卡牌。此系列的空位：{count} 個。",

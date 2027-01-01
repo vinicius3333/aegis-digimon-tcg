@@ -15,7 +15,8 @@ const placedWin = /^if your battle area has # or more placed\[\*\]s?,you win the
 const returnPair = /^by returning #\[\*\]and #\[\*\]from trash to the (top|bottom) of the deck$/;
 const playOrUse =
   /^you may play or use # \{cards\} from (hand or trash|trash|hand) (with the cost reduced by #|without paying the cost)$/;
-const activateMain = /^(you may )?activate # ?\[main\] ?effect on this card's option side$/;
+const activateMain =
+  /^(you may )?activate # ?\[main\] ?effect on (?:this card's|((?:this|the|this digimon's) top (?:stacked )?card's)) option side$/;
 const securityPlacement =
   /^(you may )?place # \{cards\} from (hand or trash|trash|hand) as your (top|bottom) security card$/;
 const revealToHandOrLink =
@@ -44,7 +45,11 @@ export function readPrintedAction({ part, template, values, phrases }: Params): 
   const activated =
     part === SentencePart.ACTION.value || part === SentencePart.PAID_CHOICE.value ? activateMain.exec(text) : null;
   if (activated && count === 1) {
-    return { kind: "ActivateMain", ...(activated[1] && { optional: true }) };
+    return {
+      kind: "ActivateMain",
+      ...(activated[2] && { fromTopCard: true }),
+      ...(activated[1] && { optional: true }),
+    };
   }
   if (part === SentencePart.COST.value && !filter && count === 1 && values[2] === 1) {
     const destination = returnPair.exec(text)?.[1];

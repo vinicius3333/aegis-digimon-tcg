@@ -87,6 +87,12 @@
   max-height: max(20dvh, calc(6em + 22px));
 }
 
+.cc-paste-json__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+}
+
 .cc-paste-cards-status {
   display: grid;
   min-width: 0;

@@ -44,11 +44,11 @@ describe("choosing the number of a card", () => {
     const { savedCards } = openCardEditor({ set: createOwnSet({ retiredCardNumbers: [9] }), savedNumber: 9 });
     fireEvent.change(await screen.findByLabelText("Card name"), { target: { value: "Ninemon" } });
     await typeCardNumber("9");
-    expect(screen.getByText(/This number belonged to a deleted card/)).toBeTruthy();
+    expect(screen.getByText(/This number belonged to another card/)).toBeTruthy();
     clickSave();
     await screen.findByText("Saved");
     expect(savedCards).toMatchObject([{ expectedUpdatedAt: null, facts: { name: "Ninemon" } }]);
-    expect(screen.queryByText(/This number belonged to a deleted card/)).toBeNull();
+    expect(screen.queryByText(/This number belonged to another card/)).toBeNull();
   });
 
   it("does not send a number that another card uses", async () => {
