@@ -9,9 +9,10 @@ type Params = { payload: CustomBuildPayload; signedIn: boolean };
 type UsedPlayDecks = { decks: PlayDeck[]; isLoading: boolean; error: unknown; reload: () => Promise<void> };
 
 export function usePlayDecks({ payload, signedIn }: Params): UsedPlayDecks {
+  const { setId, build } = payload;
   const loadSavedDecks = useCallback(
-    async () => (signedIn ? (await customCardsApi.listMyDecks()).decks : []),
-    [signedIn],
+    async () => (signedIn ? (await customCardsApi.listMyDecks({ setId, build })).decks : []),
+    [signedIn, setId, build],
   );
   const { value: savedDecks, error, isLoading, reload } = useRequest(loadSavedDecks);
   const decks = useMemo(() => buildPlayDecks({ payload, savedDecks: savedDecks ?? [] }), [payload, savedDecks]);

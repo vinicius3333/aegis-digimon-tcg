@@ -139,7 +139,7 @@ it("checks the room again and preselects the saved personal deck without autojoi
     mode: CustomPlayMode.PRIVATE_AUTOMATIC.value,
   } as const;
   vi.mocked(lookupPrivateRoom).mockResolvedValue({ ...rules, customBuild: setId + ":87" });
-  stubCustomCardsFetch({
+  const fetchStub = stubCustomCardsFetch({
     "/custom-sets/configuration": { audience: "everyone", canUse: true, limits: {} },
     "/custom-decks": { decks: [{ deckId, setId, name: "Personal", mainDeck: buildRoomDeck("#002"), eggDeck: [] }] },
     "/builds/87": payload,
@@ -151,6 +151,9 @@ it("checks the room again and preselects the saved personal deck without autojoi
     </I18nProvider>,
   );
   expect(await screen.findByRole("radio", { name: /Personal/ })).toHaveProperty("checked", true);
+  expect(fetchStub.mock.calls.map(([url]) => String(url))).toContainEqual(
+    expect.stringMatching(new RegExp(`/custom-decks\\?setId=${setId}&build=${build}$`)),
+  );
   expect(lookupPrivateRoom).toHaveBeenCalledExactlyOnceWith("ABC234");
   expect(start).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Join room" }));

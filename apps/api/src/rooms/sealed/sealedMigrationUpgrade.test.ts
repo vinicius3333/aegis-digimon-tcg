@@ -80,6 +80,7 @@ for (const missing of [null, "058-optional-ranked-region"]) {
         "092-replay-archetypes",
         "093-custom-set-keywords",
         "095-replay-analyses",
+        "096-custom-deck-builds",
       ]);
       expect(
         (

@@ -77,7 +77,7 @@ function LoadedDeck({ target, navigate }: LoadedDeckProps) {
   function save(contents: CustomDeckContents): Promise<unknown> {
     return draftSet
       ? customCardsApi.putShowcaseDeck({ setId, deckId, request: contents })
-      : customCardsApi.putDeck({ deckId, request: { setId, ...contents } });
+      : customCardsApi.putDeck({ deckId, request: { setId, build, ...contents } });
   }
 
   async function deleteDeck() {

@@ -7,7 +7,6 @@ export const CustomCardsError = {
   SET_NOT_FOUND: { name: "SET_NOT_FOUND", value: "set_not_found" },
   CARD_CHANGED: { name: "CARD_CHANGED", value: "card_changed" },
   CARD_NOT_FOUND: { name: "CARD_NOT_FOUND", value: "card_not_found" },
-  CARD_NUMBER_LOCKED: { name: "CARD_NUMBER_LOCKED", value: "card_number_locked" },
   CARD_NUMBER_TAKEN: { name: "CARD_NUMBER_TAKEN", value: "card_number_taken" },
   DECK_NOT_FOUND: { name: "DECK_NOT_FOUND", value: "deck_not_found" },
   BUILD_NOT_FOUND: { name: "BUILD_NOT_FOUND", value: "build_not_found" },

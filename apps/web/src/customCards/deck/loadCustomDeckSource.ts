@@ -42,7 +42,8 @@ export async function loadCustomDeckSource(target: CustomDeckTarget): Promise<Cu
   }
   const { deckId } = target;
   const { decks } = await customCardsApi.listMyDecks();
-  const savedContents = findSavedDeck({ decks, deckId });
-  const { setId } = savedContents;
-  return { setId, deckId, savedContents, publishedBuild: await getUsedBuild({ setId, build: target.build }) };
+  const { setId } = findSavedDeck({ decks, deckId });
+  const publishedBuild = await getUsedBuild({ setId, build: target.build });
+  const { decks: buildDecks } = await customCardsApi.listMyDecks(publishedBuild);
+  return { setId, deckId, savedContents: findSavedDeck({ decks: buildDecks, deckId }), publishedBuild };
 }

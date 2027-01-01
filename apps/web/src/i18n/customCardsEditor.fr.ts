@@ -93,7 +93,7 @@ export const customCardsEditorFr: Record<keyof typeof customCardsEditorEn, strin
   "customCards.editor.details.numberHint":
     "La carte affiche {card}. Si vous changez le numéro d’une carte publiée, publiez de nouveau le set avant d’utiliser vos decks.",
   "customCards.editor.details.numberReused":
-    "Ce numéro appartenait à une autre carte. Les decks qui l’utilisent encore prendront cette carte.",
+    "Ce numéro appartenait à une autre carte. Si cette autre carte a été supprimée, les decks qui l’utilisent encore peuvent prendre celle-ci.",
   "customCards.editor.details.rarity": "Rareté",
   "customCards.editor.details.noRarity": "Aucune rareté",
   "customCards.editor.details.stats": "Coûts et statistiques",

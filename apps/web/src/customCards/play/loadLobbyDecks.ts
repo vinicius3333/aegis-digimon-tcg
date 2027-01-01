@@ -55,8 +55,12 @@ export async function loadLobbyDecks({ library, target, limit }: Params) {
       if (!payload) {
         throw new Error("Custom build unavailable");
       }
+      const usesOtherNumbers = library.decks.some(
+        (deck) => deck.setId === source.setId && deck.build !== undefined && deck.build !== build,
+      );
+      const { decks: savedDecks } = usesOtherNumbers ? await customCardsApi.listMyDecks(reference) : library;
       const playablePayload = source.isDraft ? { ...payload, kind: CustomBuildKind.PREVIEW.value } : payload;
-      return buildPlayDecks({ payload: playablePayload, savedDecks: library.decks })
+      return buildPlayDecks({ payload: playablePayload, savedDecks })
         .filter(({ isShowcase }) => source.isShowcase === undefined || isShowcase === source.isShowcase)
         .map((deck) => ({
           ...deck,

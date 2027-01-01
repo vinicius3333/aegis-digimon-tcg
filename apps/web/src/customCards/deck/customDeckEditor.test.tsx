@@ -220,7 +220,7 @@ describe("saving a custom deck", () => {
     );
     expect(getSentRequest(fetchStub, "PUT")).toEqual({
       url: expect.stringMatching(/\/custom-decks\/new-deck$/),
-      body: { setId, name: "Harbor", mainDeck: ["#006", "BT1-010"], eggDeck: [] },
+      body: { setId, build: 61, name: "Harbor", mainDeck: ["#006", "BT1-010"], eggDeck: [] },
     });
   });
 
