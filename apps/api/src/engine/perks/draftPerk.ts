@@ -38,6 +38,9 @@ function drawOffer({ engine, seat, perks, reason }: Params) {
   if (!random) {
     throw new Error("Perks need the match random stream");
   }
+  if (reason === PerkDraftReason.OPENING.value) {
+    return drawPerkOffer({ excluded: [], random });
+  }
   if (reason === PerkDraftReason.LEVEL.value) {
     const held = perks.active.filter((active) => active.seat === seat).map(({ perk }) => perk);
     const rival = perks.active.filter((active) => active.seat !== seat).map(({ perk }) => perk);

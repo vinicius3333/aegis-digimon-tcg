@@ -85,6 +85,16 @@
   margin-right: 6px;
 }
 
+.game-opponent-bar > .perk-buttons:has(+ .career-goal) {
+  margin-right: 6px;
+}
+
+.game-opponent-bar > .perk-buttons + .career-goal {
+  align-self: flex-start;
+  height: 2.75rem;
+  margin-right: auto;
+}
+
 .game-memory-band > .perk-buttons {
   margin-block: -8px;
 }
@@ -146,6 +156,10 @@
 
   .aegis-arena .game-board .game-opponent-bar:has(> .perk-buttons) {
     grid-template-columns: minmax(28px, auto) auto minmax(22px, 1fr) 36px;
+  }
+
+  .aegis-arena .game-board .game-opponent-bar:has(> .perk-buttons + .career-goal) {
+    grid-template-columns: minmax(28px, auto) auto minmax(22px, 1fr) auto 36px;
   }
 
   .aegis-arena .game-board .game-opponent-bar > .perk-buttons {

@@ -15,6 +15,7 @@ import "@/game/perks/perks.css";
 const HURRY_SECONDS = 5;
 
 const words: Record<PerkDraftReason, { title: TranslationKey; detail: TranslationKey }> = {
+  [PerkDraftReason.OPENING.value]: { title: "perk.draft.opening", detail: "perk.draft.openingDetail" },
   [PerkDraftReason.COMEBACK.value]: { title: "perk.draft.comeback", detail: "perk.draft.comebackDetail" },
   [PerkDraftReason.LEVEL.value]: { title: "perk.draft.level", detail: "perk.draft.levelDetail" },
 };
@@ -22,7 +23,7 @@ const words: Record<PerkDraftReason, { title: TranslationKey; detail: Translatio
 type Props = {
   reason: PerkDraftReason;
   perks: readonly Perk[];
-  secondsToChoose: number;
+  secondsToChoose?: number;
   onChoose: (optionIndex: number) => void;
 };
 
@@ -32,6 +33,7 @@ export function PerkDraft({ reason, perks, secondsToChoose, onChoose }: Props) {
   const [isChosen, setIsChosen] = useState(false);
   const [isViewingBoard, setIsViewingBoard] = useState(false);
   const secondsLeft = usePerkCountdown({ seconds: secondsToChoose, isStopped: isChosen });
+  const isHurrying = (secondsLeft !== undefined && secondsLeft <= HURRY_SECONDS) || undefined;
   const stage = document.getElementById("aegis-stage") ?? document.body;
   const { title, detail } = words[reason];
 
@@ -44,11 +46,11 @@ export function PerkDraft({ reason, perks, secondsToChoose, onChoose }: Props) {
         type="button"
         autoFocus
         className="perk-draft-return"
-        data-hurry={secondsLeft <= HURRY_SECONDS || undefined}
+        data-hurry={isHurrying}
         onClick={() => setIsViewingBoard(false)}
       >
         {t("perk.draft.return")}
-        <b aria-hidden="true">{secondsLeft}</b>
+        {secondsLeft === undefined ? null : <b aria-hidden="true">{secondsLeft}</b>}
       </button>,
       stage,
     );
@@ -69,15 +71,17 @@ export function PerkDraft({ reason, perks, secondsToChoose, onChoose }: Props) {
         }}
       />
       <footer className="perk-draft__footer">
-        <span
-          className="perk-draft__timer"
-          data-hurry={secondsLeft <= HURRY_SECONDS || undefined}
-          style={{ "--perk-seconds": secondsToChoose, "--perk-left": secondsLeft } as CSSProperties}
-        >
-          <i aria-hidden="true" />
-          <b aria-hidden="true">{secondsLeft}</b>
-          <span className="aegis-sr-only">{t("perk.draft.time", { count: secondsToChoose })}</span>
-        </span>
+        {secondsToChoose === undefined ? null : (
+          <span
+            className="perk-draft__timer"
+            data-hurry={isHurrying}
+            style={{ "--perk-seconds": secondsToChoose, "--perk-left": secondsLeft } as CSSProperties}
+          >
+            <i aria-hidden="true" />
+            <b aria-hidden="true">{secondsLeft}</b>
+            <span className="aegis-sr-only">{t("perk.draft.time", { count: secondsToChoose })}</span>
+          </span>
+        )}
         <button type="button" className="perk-draft__board" onClick={() => setIsViewingBoard(true)}>
           {t("overlay.viewBoard")}
         </button>

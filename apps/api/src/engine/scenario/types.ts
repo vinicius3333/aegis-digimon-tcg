@@ -66,6 +66,8 @@ export interface ScenarioFixture {
   isFirstPlayersFirstTurn: boolean;
   openingMulligan?: boolean;
   anomaly?: Perk;
+  perkSeat?: Seat;
+  rivalPerk?: Perk;
   /** Explicit opt-in for regression boards testing an invalid initial gauge. */
   allowOutOfRangeMemory?: boolean;
   effects?: { permanent: string; kind: "suspendLock" | "holyProtection" }[];

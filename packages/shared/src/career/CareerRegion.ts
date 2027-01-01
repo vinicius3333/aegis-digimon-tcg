@@ -12,8 +12,9 @@ export type CareerFoe = {
   colors: readonly `${CardColor}`[];
   boss?: boolean;
   anomaly?: Perk;
+  perk?: Perk;
   openingLevel?: 3 | 4 | 5;
-  security?: 6 | 7;
+  security?: 4 | 6 | 7;
   lendsUntil?: HistoricalDeckSet;
   goal: CareerGoal;
 };

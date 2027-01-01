@@ -100,6 +100,7 @@ import { ClientState, CloseCode, Room, Client, ServerError, matchMaker, type Del
 import { canCreateRoom, deploymentDrainStartedAt } from "../deployment/admission.js";
 import { tokenBucketLimiter, type TokenBucketOptions } from "../http/rateLimit.js";
 import { getRoomRandomness } from "#api/rooms/getRoomRandomness";
+import { untimePerkDraft } from "#api/rooms/untimePerkDraft";
 import { BREEDING_PHASE_RULES } from "#api/engine/gameEngine/BREEDING_PHASE_RULES";
 import { OPENING_HAND_RULES } from "#api/engine/random/OPENING_HAND_RULES";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -4663,7 +4664,8 @@ export class AegisRoom extends Room<{
   private armPerkDraftTimeout(seat: Seat, { decisionId, options }: DecisionRequest): void {
     this.perkDraftTimeout?.clear();
     this.perkDraftTimeout = undefined;
-    if (!options?.perkDraft) {
+    const seconds = options?.perkDraft?.secondsToChoose;
+    if (seconds === undefined) {
       return;
     }
     this.perkDraftTimeout = this.clock.setTimeout(
@@ -4676,7 +4678,7 @@ export class AegisRoom extends Room<{
           });
         }
       },
-      (options.perkDraft.secondsToChoose + PERK_DRAFT_GRACE_SECONDS) * 1000,
+      (seconds + PERK_DRAFT_GRACE_SECONDS) * 1000,
     );
     if (this.incidentPausedAt !== undefined) {
       this.perkDraftTimeout.pause();
@@ -5779,7 +5781,8 @@ export class AegisRoom extends Room<{
     return this.state.stateVersion + (open && !open.recipient ? 1 : 0);
   }
 
-  private requestDecision(seat: Seat, req: DecisionRequest): void {
+  private requestDecision(seat: Seat, request: DecisionRequest): void {
+    const req = this.soloBattle ? untimePerkDraft(request) : request;
     this.debug("decision.requested", { seat, request: req });
     this.pendingDecisionRequest = req;
     if (req.kind !== "mulligan") this.matchClock?.grantDecisionBonus(seat);

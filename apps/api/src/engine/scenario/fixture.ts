@@ -61,6 +61,10 @@ export function validateScenarioFixture(fixture: ScenarioFixture): void {
     throw new Error("Invalid scenario openingMulligan");
   if (fixture.anomaly !== undefined && findPerk(fixture.anomaly)?.kind !== PerkKind.ANOMALY.value)
     throw new Error("Invalid scenario anomaly");
+  if (fixture.perkSeat !== undefined && fixture.perkSeat !== 0 && fixture.perkSeat !== 1)
+    throw new Error("Invalid scenario perkSeat");
+  if (fixture.rivalPerk !== undefined && findPerk(fixture.rivalPerk)?.kind !== PerkKind.MAIN.value)
+    throw new Error("Invalid scenario rivalPerk");
   if (!fixture.board || Object.keys(fixture.board).some((seat) => seat !== "0" && seat !== "1"))
     throw new Error("Scenario board must contain only seats 0 and 1");
   const aliases = new Set<string>();

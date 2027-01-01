@@ -15,7 +15,7 @@ import { CareerDeckControl } from "@/career/decks/CareerDeckControl";
 import { CareerDeckMenu } from "@/career/decks/CareerDeckMenu";
 import { getCareerAceCardId } from "@/career/decks/getCareerAceCardId";
 import { CareerFoeDeckView } from "@/career/deckView/CareerFoeDeckView";
-import { CareerFightAnomaly } from "@/career/fight/CareerFightAnomaly";
+import { CareerFightPerk } from "@/career/fight/CareerFightPerk";
 import { getCareerFightLockText } from "@/career/fight/getCareerFightLockText";
 import { getCareerPrize } from "@aegis/shared/career/getCareerPrize";
 import { listCareerLenders } from "@/career/fight/listCareerLenders";
@@ -173,13 +173,18 @@ export function CareerFight({ region, foe, profile, daily, onNavigate, onFight }
               </dd>
             </div>
           </dl>
-          {rule ? (
-            <p className="career-fight__rule">
-              <HudIcon name="alert" size={24} />
-              {rule}
-            </p>
+          {rule || foe.perk || anomaly ? (
+            <div className="career-fight__traits">
+              {rule ? (
+                <p className="career-fight__rule">
+                  <HudIcon name="alert" size={24} />
+                  {rule}
+                </p>
+              ) : null}
+              {foe.perk ? <CareerFightPerk perk={foe.perk} ownerName={foe.name} /> : null}
+              {anomaly ? <CareerFightPerk perk={anomaly} /> : null}
+            </div>
           ) : null}
-          {anomaly ? <CareerFightAnomaly anomaly={anomaly} /> : null}
         </section>
         {lockText ? (
           <div className="career-window career-fight__lock">

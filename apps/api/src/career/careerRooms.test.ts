@@ -5,8 +5,11 @@ import { careerAreas } from "@aegis/shared/career/careerAreas";
 import { createCareerBattleId } from "@aegis/shared/career/createCareerBattleId";
 import { ConnectionErrorCode } from "@aegis/shared/protocol/ConnectionErrorCode";
 import { CHAT_CHANNEL } from "@aegis/shared/protocol/chat";
+import type { DecisionRequest } from "@aegis/shared/protocol/events";
+import { DECISION_CHANNEL } from "@aegis/shared/protocol/messages";
 import { RematchStatus } from "@aegis/shared/protocol/RematchStatus";
 import { Perk } from "@aegis/shared/roguelike/Perk";
+import { PerkDraftReason } from "@aegis/shared/roguelike/PerkDraftReason";
 import { AccountStore } from "#api/accounts/AccountStore";
 import { CareerStore } from "#api/career/CareerStore";
 import { readLastCareerMatch } from "#api/career/players/readLastCareerMatch";
@@ -160,21 +163,41 @@ describe("journey battles", () => {
     const openingIds = new Set([...player.hand].map((card) => card.instanceId));
 
     expect(getEngine(room).applyIntent(0, { type: "mulligan", keep: false }).ok).toBe(true);
-    await vi.waitFor(() => expect(room.state.turnCount).toBe(1));
+    await vi.waitFor(() => expect(room.state.pendingDecision).toMatchObject({ kind: "chooseOption", seat: 0 }));
     expect(player.hasMulliganed).toBe(true);
     expect(player.hand).toHaveLength(5);
     expect(player.security).toHaveLength(5);
     expect([...player.hand].some((card) => openingIds.has(card.instanceId))).toBe(false);
   });
 
-  it("plays a boss under its rule, without the perk drafts of the Arena", () => {
-    const room = createBattleRoom("greymon");
+  it("lets only the player choose a perk before turn one and gives the rival their own", async () => {
+    const room = createBattleRoom("garurumon");
     const client = createClient("player");
     room.clients.push(client);
     room.onJoin(client, { displayName: "Player", deck: RED_DECK, format: room.state.format } as AegisJoinOptions);
     expect(room.addBot()).toBe(true);
-    expect(room.state.perks).toMatchObject({ anomaly: Perk.GIANTS_HOUR.value });
-    expect([...room.state.perks!.active]).toEqual([]);
+    const readPerks = () => room.state.perks!.active.map(({ seat, perk }) => ({ seat, perk }));
+    const rivalPerk = { seat: 1, perk: Perk.ASSAULT.value };
+    expect(room.state.perks).toMatchObject({ anomaly: Perk.GIANT_WAVE.value });
+    expect(readPerks()).toEqual([rivalPerk]);
+
+    expect(getEngine(room).applyIntent(0, { type: "mulligan", keep: true }).ok).toBe(true);
+    await vi.waitFor(() => expect(room.state.pendingDecision).toMatchObject({ kind: "chooseOption", seat: 0 }));
+    expect(room.state.turnCount).toBe(0);
+    const { options } = vi
+      .mocked(client.send)
+      .mock.calls.findLast(([type]) => (type as string) === DECISION_CHANNEL)![1] as DecisionRequest;
+    expect(options?.perkDraft).toMatchObject({ reason: PerkDraftReason.OPENING.value });
+    expect(options?.perkDraft?.secondsToChoose).toBeUndefined();
+
+    const { decisionId } = room.state.pendingDecision!;
+    getEngine(room).applyIntent(0, {
+      type: "respondDecision",
+      decisionId,
+      response: { kind: "chooseOption", optionIndex: 1 },
+    });
+    await vi.waitFor(() => expect(room.state.turnCount).toBe(1));
+    expect(readPerks()).toEqual([rivalPerk, { seat: 0, perk: options!.perkDraft!.perks[1] }]);
   });
 
   it("leaves the greeting and the farewell to the lines of the rival on the client", async () => {

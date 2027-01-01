@@ -55,12 +55,14 @@ export const careerRegions: readonly CareerRegion[] = [
         id: "drimogemon",
         name: "Drimogemon",
         colors: ["Black"],
+        perk: Perk.TACTICS.value,
         goal: { kind: CareerGoalKind.WIN_BY_TURN.value, amount: 14 },
       },
       {
         id: "meramon",
         name: "Meramon",
         colors: ["Red"],
+        perk: Perk.ASSAULT.value,
         goal: { kind: CareerGoalKind.KEEP_SECURITY.value, amount: 2 },
       },
       {
@@ -68,6 +70,7 @@ export const careerRegions: readonly CareerRegion[] = [
         name: "Tyrannomon",
         colors: ["Green"],
         openingLevel: 4,
+        perk: Perk.DOUBLE_STRIKE.value,
         goal: { kind: CareerGoalKind.NO_TAMERS.value },
       },
       {
@@ -78,6 +81,7 @@ export const careerRegions: readonly CareerRegion[] = [
         anomaly: Perk.GIANT_WAVE.value,
         openingLevel: 4,
         security: 6,
+        perk: Perk.FORTRESS.value,
         goal: { kind: CareerGoalKind.WIN_BY_TURN.value, amount: 16 },
       },
     ],
@@ -96,6 +100,7 @@ export const careerRegions: readonly CareerRegion[] = [
         name: "Birdramon",
         colors: ["Red"],
         openingLevel: 3,
+        perk: Perk.ASSAULT.value,
         goal: { kind: CareerGoalKind.WIN_BY_TURN.value, amount: 12 },
       },
       {
@@ -103,6 +108,7 @@ export const careerRegions: readonly CareerRegion[] = [
         name: "Shellmon",
         colors: ["Blue"],
         security: 6,
+        perk: Perk.FORTRESS.value,
         goal: { kind: CareerGoalKind.NO_OPTIONS.value },
       },
       {
@@ -110,6 +116,7 @@ export const careerRegions: readonly CareerRegion[] = [
         name: "Unimon",
         colors: ["Yellow"],
         openingLevel: 4,
+        perk: Perk.TACTICS.value,
         goal: { kind: CareerGoalKind.KEEP_SECURITY.value, amount: 3 },
       },
       {
@@ -120,6 +127,7 @@ export const careerRegions: readonly CareerRegion[] = [
         anomaly: Perk.BRAWL.value,
         openingLevel: 4,
         security: 6,
+        perk: Perk.ASSAULT.value,
         goal: { kind: CareerGoalKind.KEEP_SECURITY.value, amount: 2 },
       },
     ],
@@ -137,6 +145,7 @@ export const careerRegions: readonly CareerRegion[] = [
         id: "kokatorimon",
         name: "Kokatorimon",
         colors: ["Red"],
+        perk: Perk.SWARM.value,
         goal: { kind: CareerGoalKind.WIN_BY_TURN.value, amount: 12 },
       },
       {
@@ -145,13 +154,14 @@ export const careerRegions: readonly CareerRegion[] = [
         colors: ["Blue"],
         openingLevel: 3,
         lendsUntil: "BT22",
+        perk: Perk.FAST_EVOLUTION.value,
         goal: { kind: CareerGoalKind.KEEP_SECURITY.value, amount: 3 },
       },
       {
         id: "cherrymon",
         name: "Cherrymon",
         colors: ["Green"],
-        security: 6,
+        perk: Perk.REBIRTH.value,
         goal: { kind: CareerGoalKind.NO_TAMERS.value },
       },
       {
@@ -162,6 +172,7 @@ export const careerRegions: readonly CareerRegion[] = [
         anomaly: Perk.SURPRISE_BOX.value,
         openingLevel: 4,
         security: 6,
+        perk: Perk.TACTICS.value,
         goal: { kind: CareerGoalKind.WIN_BY_TURN.value, amount: 14 },
       },
     ],
@@ -180,6 +191,7 @@ export const careerRegions: readonly CareerRegion[] = [
         name: "Tekkamon",
         colors: ["Black"],
         openingLevel: 4,
+        perk: Perk.DOUBLE_STRIKE.value,
         goal: { kind: CareerGoalKind.KEEP_SECURITY.value, amount: 2 },
       },
       {
@@ -188,6 +200,7 @@ export const careerRegions: readonly CareerRegion[] = [
         colors: ["Purple"],
         openingLevel: 4,
         lendsUntil: "AD1",
+        perk: Perk.ASSAULT.value,
         goal: { kind: CareerGoalKind.WIN_BY_TURN.value, amount: 12 },
       },
       {
@@ -195,6 +208,7 @@ export const careerRegions: readonly CareerRegion[] = [
         name: "Giromon",
         colors: ["Black"],
         security: 6,
+        perk: Perk.ASSAULT.value,
         goal: { kind: CareerGoalKind.NO_OPTIONS.value },
       },
       {
@@ -205,6 +219,7 @@ export const careerRegions: readonly CareerRegion[] = [
         anomaly: Perk.ROULETTE.value,
         openingLevel: 4,
         security: 6,
+        perk: Perk.SWARM.value,
         goal: { kind: CareerGoalKind.KEEP_SECURITY.value, amount: 3 },
       },
     ],
@@ -214,7 +229,7 @@ export const careerRegions: readonly CareerRegion[] = [
     name: "Freezeland",
     scene: "/career-trail/regions/freezeland.webp",
     format: "EX5",
-    botDifficulty: BotDifficulty.EXPERT.value,
+    botDifficulty: BotDifficulty.STANDARD.value,
     requires: "factorial-town",
     opens: ["BT15", "BT16", "BT17", "EX6"],
     foes: [
@@ -222,7 +237,7 @@ export const careerRegions: readonly CareerRegion[] = [
         id: "penguinmon",
         name: "Penguinmon",
         colors: ["Blue"],
-        openingLevel: 3,
+        perk: Perk.SWARM.value,
         goal: { kind: CareerGoalKind.WIN_BY_TURN.value, amount: 12 },
       },
       {
@@ -232,6 +247,7 @@ export const careerRegions: readonly CareerRegion[] = [
         openingLevel: 4,
         security: 6,
         lendsUntil: "EX12",
+        perk: Perk.TACTICS.value,
         goal: { kind: CareerGoalKind.KEEP_SECURITY.value, amount: 2 },
       },
       {
@@ -239,6 +255,7 @@ export const careerRegions: readonly CareerRegion[] = [
         name: "Angemon",
         colors: ["Yellow"],
         lendsUntil: "BT17",
+        perk: Perk.RESOURCES.value,
         goal: { kind: CareerGoalKind.NO_TAMERS.value },
       },
       {
@@ -247,7 +264,7 @@ export const careerRegions: readonly CareerRegion[] = [
         colors: ["Purple", "Blue", "White"],
         boss: true,
         anomaly: Perk.GIANT_WAVE.value,
-        security: 6,
+        perk: Perk.ASSAULT.value,
         goal: { kind: CareerGoalKind.WIN_BY_TURN.value, amount: 12 },
       },
     ],
@@ -257,7 +274,7 @@ export const careerRegions: readonly CareerRegion[] = [
     name: "Gear Savanna",
     scene: "/career-trail/regions/gear-savanna.webp",
     format: "BT17",
-    botDifficulty: BotDifficulty.EXPERT.value,
+    botDifficulty: BotDifficulty.STANDARD.value,
     requires: "freezeland",
     optional: true,
     opens: ["BT18-19", "BT19-20", "EX7", "EX8"],
@@ -267,6 +284,8 @@ export const careerRegions: readonly CareerRegion[] = [
         name: "Patamon",
         colors: ["Yellow"],
         lendsUntil: "EX12",
+        security: 4,
+        perk: Perk.FAST_EVOLUTION.value,
         goal: { kind: CareerGoalKind.WIN_BY_TURN.value, amount: 12 },
       },
       {
@@ -274,6 +293,7 @@ export const careerRegions: readonly CareerRegion[] = [
         name: "Piximon",
         colors: ["Green"],
         openingLevel: 4,
+        perk: Perk.TACTICS.value,
         goal: { kind: CareerGoalKind.KEEP_SECURITY.value, amount: 3 },
       },
       {
@@ -281,14 +301,14 @@ export const careerRegions: readonly CareerRegion[] = [
         name: "Mamemon",
         colors: ["Black"],
         openingLevel: 4,
-        security: 6,
+        perk: Perk.POWER.value,
         goal: { kind: CareerGoalKind.NO_OPTIONS.value },
       },
       {
         id: "metalmamemon",
         name: "MetalMamemon",
         colors: ["Black", "Red"],
-        openingLevel: 5,
+        perk: Perk.FORTRESS.value,
         goal: { kind: CareerGoalKind.WIN_BY_TURN.value, amount: 12 },
       },
       {
@@ -296,6 +316,7 @@ export const careerRegions: readonly CareerRegion[] = [
         name: "Ninjamon",
         colors: ["Green"],
         openingLevel: 4,
+        perk: Perk.ASSAULT.value,
         goal: { kind: CareerGoalKind.NO_TAMERS.value },
       },
       {
@@ -304,6 +325,7 @@ export const careerRegions: readonly CareerRegion[] = [
         colors: ["Black", "Yellow"],
         boss: true,
         anomaly: Perk.LONG_TURN.value,
+        perk: Perk.RESOURCES.value,
         goal: { kind: CareerGoalKind.KEEP_SECURITY.value, amount: 2 },
       },
     ],
@@ -321,6 +343,7 @@ export const careerRegions: readonly CareerRegion[] = [
         id: "devimon",
         name: "Devimon",
         colors: ["Purple", "Yellow"],
+        perk: Perk.ASSAULT.value,
         goal: { kind: CareerGoalKind.KEEP_SECURITY.value, amount: 2 },
       },
       {
@@ -328,6 +351,7 @@ export const careerRegions: readonly CareerRegion[] = [
         name: "Megadramon",
         colors: ["Purple", "Black", "Blue"],
         openingLevel: 4,
+        perk: Perk.DOUBLE_STRIKE.value,
         goal: { kind: CareerGoalKind.WIN_BY_TURN.value, amount: 12 },
       },
       {
@@ -335,7 +359,7 @@ export const careerRegions: readonly CareerRegion[] = [
         name: "MetalGreymon",
         colors: ["Red", "Black"],
         openingLevel: 4,
-        security: 6,
+        perk: Perk.POWER.value,
         goal: { kind: CareerGoalKind.KEEP_SECURITY.value, amount: 2 },
       },
       {
@@ -344,8 +368,8 @@ export const careerRegions: readonly CareerRegion[] = [
         colors: ["Black", "Red"],
         boss: true,
         anomaly: Perk.GIANTS_HOUR.value,
-        openingLevel: 5,
-        security: 7,
+        security: 6,
+        perk: Perk.RESOURCES.value,
         goal: { kind: CareerGoalKind.WIN_BY_TURN.value, amount: 14 },
       },
     ],

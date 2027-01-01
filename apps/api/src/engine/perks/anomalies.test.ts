@@ -6,8 +6,8 @@ import { RouletteBonus } from "@aegis/shared/roguelike/RouletteBonus";
 import { Phase, type Seat } from "@aegis/shared/schema/enums";
 import { afterEach, describe, expect, it } from "vitest";
 import { drawAnomaly } from "#api/engine/perks/drawAnomaly";
+import { layFixturePerks } from "#api/engine/perks/layFixturePerks";
 import { seatPerks } from "#api/engine/perks/seatPerks";
-import { setAnomaly } from "#api/engine/perks/setAnomaly";
 import { SeededRandom } from "#api/engine/random/SeededRandom";
 import { restoreGameEngine } from "#api/engine/snapshot/restoreGameEngine";
 import { snapshotGameEngine } from "#api/engine/snapshot/snapshotGameEngine";
@@ -76,7 +76,7 @@ function readAfterTrigger<Value>(scenario: EngineSetup, read: () => Value): Valu
 
 it("keeps a fixed anomaly free of the perk drafts of the Arena", async () => {
   const scenario = setupEngine({ 0: { deck, security: 1 }, 1: { deck, security: 5 } });
-  setAnomaly({ state: scenario.state, anomaly: Perk.ROULETTE.value });
+  layFixturePerks({ state: scenario.state, anomaly: Perk.ROULETTE.value });
   await openTurn(scenario, 1);
   const kinds = scenario.events.map(({ kind }) => kind);
   expect(kinds).toContain("perkTriggered");

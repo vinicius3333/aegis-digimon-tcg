@@ -805,15 +805,16 @@ export function BoardStage({
               ) : undefined
             }
             careerGoal={
-              readouts.careerGoal && isCareerGoalReady ? (
-                <CareerGoalChip
-                  {...readouts.careerGoal}
-                  turnCount={readouts.displayedTurnCount}
-                  securityCount={viewerSecurityCount}
-                />
-              ) : (
-                readouts.perks?.rival
-              )
+              <>
+                {readouts.perks?.rival}
+                {readouts.careerGoal && isCareerGoalReady ? (
+                  <CareerGoalChip
+                    {...readouts.careerGoal}
+                    turnCount={readouts.displayedTurnCount}
+                    securityCount={viewerSecurityCount}
+                  />
+                ) : null}
+              </>
             }
             handStripRef={anchors.opponentHandStrip}
             opponentName={opponentName}

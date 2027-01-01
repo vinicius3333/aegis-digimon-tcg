@@ -76,6 +76,8 @@ export const roguelikeJa: Record<keyof typeof roguelikeEn, string> = {
   "perk.full-charge.short": "毎ターン メモリー{memory}以上",
   "perk.little-giants.short": "Lv.{level}以下：Rush、DP+{dp}",
   "perk.final-form.short": "Lv.{level}以上：ブロックされない",
+  "perk.draft.opening": "パークを選んでスタート！",
+  "perk.draft.openingDetail": "この対戦で使うパークを1つ選ぼう。",
   "perk.draft.comeback": "ここから逆転！",
   "perk.draft.comebackDetail": "セキュリティが残りわずか。今すぐ使う効果を1つ選ぼう。",
   "perk.draft.level": "これで互角！",

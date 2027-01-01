@@ -38,6 +38,8 @@ export function getCareerScenario({ foe, anomaly = foe.anomaly }: Params): Scena
     isFirstPlayersFirstTurn: true,
     openingMulligan: true,
     anomaly,
+    perkSeat: 0,
+    rivalPerk: foe.perk,
     presentation: { timed: false },
     board: {
       0: createSeat({

@@ -766,7 +766,7 @@ export interface DecisionRequest {
     selectionContext?: "attackSource" | "attackTarget" | "partitionActivation" | "materialSaveActivation";
     orderDestination?: "deckTop" | "deckBottom" | "stackTop" | "stackBottom"; // explains how ordered positions map to the destination
     choices?: string[]; // modal labels for chooseOption
-    perkDraft?: { reason: PerkDraftReason; perks: Perk[]; secondsToChoose: number };
+    perkDraft?: { reason: PerkDraftReason; perks: Perk[]; secondsToChoose?: number };
     perk?: Perk;
     /** `chooseOption` only: the zone whose ends the "top" and "bottom" choices name. */
     topBottomZone?: "digivolutionCards" | "security" | "deck";

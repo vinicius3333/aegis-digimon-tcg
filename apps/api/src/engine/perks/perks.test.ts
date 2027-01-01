@@ -3,8 +3,10 @@ import { Perk } from "@aegis/shared/roguelike/Perk";
 import { PerkDraftReason } from "@aegis/shared/roguelike/PerkDraftReason";
 import { PerkKind } from "@aegis/shared/roguelike/PerkKind";
 import { roguelikeRules } from "@aegis/shared/roguelike/roguelikeRules";
+import { ActivePerk } from "@aegis/shared/schema/ActivePerk";
 import { Phase, type Seat } from "@aegis/shared/schema/enums";
 import { afterEach, describe, expect, it } from "vitest";
+import { layFixturePerks } from "#api/engine/perks/layFixturePerks";
 import { seatPerks } from "#api/engine/perks/seatPerks";
 import { SeededRandom } from "#api/engine/random/SeededRandom";
 import { restoreGameEngine } from "#api/engine/snapshot/restoreGameEngine";
@@ -385,6 +387,34 @@ describe("the levelling pick", () => {
   it("does not come when both hold the same number", async () => {
     const perks = { 0: [Perk.POWER.value], 1: [Perk.ASSAULT.value] };
     const scenario = await openTurn(arrange({ perks, turnCount: 1 }));
+    expect(scenario.decisions).toHaveLength(0);
+  });
+});
+
+describe("a Journey fight", () => {
+  const rivalPerk = Perk.ASSAULT.value;
+
+  it.each([
+    { turnSeat: 0, reasons: [PerkDraftReason.COMEBACK.value] },
+    { turnSeat: 1, reasons: [] },
+  ] as const)(
+    "offers comeback perks on the turn of seat $turnSeat only to the player",
+    async ({ turnSeat, reasons }) => {
+      const scenario = arrange({ perks: {}, security: 1, turnSeat });
+      layFixturePerks({ state: scenario.state, perkSeat: 0, rivalPerk });
+      await openTurn(scenario);
+      expect(scenario.decisions.map(({ req }) => req.options?.perkDraft?.reason)).toEqual(reasons);
+      expect(scenario.state.perks?.active.map(({ seat, perk }) => ({ seat, perk }))).toEqual([
+        { seat: 1, perk: rivalPerk },
+      ]);
+    },
+  );
+
+  it("gives the rival no levelling pick when only the player holds a perk", async () => {
+    const scenario = arrange({ perks: {}, turnCount: 1, turnSeat: 1 });
+    layFixturePerks({ state: scenario.state, perkSeat: 0 });
+    scenario.state.perks!.active.push(new ActivePerk().assign({ seat: 0, perk: Perk.POWER.value }));
+    await openTurn(scenario);
     expect(scenario.decisions).toHaveLength(0);
   });
 });

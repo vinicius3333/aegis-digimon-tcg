@@ -77,6 +77,8 @@ export const roguelikePtBR: Record<keyof typeof roguelikeEn, string> = {
   "perk.full-charge.short": "Por turno: {memory} de memória ou mais",
   "perk.little-giants.short": "Nível {level} ou menor: Rush, +{dp} DP",
   "perk.final-form.short": "Nível {level} ou maior: sem bloqueio",
+  "perk.draft.opening": "Comece com um perk!",
+  "perk.draft.openingDetail": "Escolha 1 para esta partida.",
   "perk.draft.comeback": "Hora da virada!",
   "perk.draft.comebackDetail": "Sua segurança está baixa. Escolha 1 reforço para agora.",
   "perk.draft.level": "Equilibre a partida!",

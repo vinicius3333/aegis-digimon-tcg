@@ -1,15 +1,18 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PerkDraft } from "@/game/perks/PerkDraft";
 import { I18nProvider } from "@/i18n/I18nProvider";
 
 const perks = ["recovery", "de-digivolve", "all-out"] as const;
 
-function renderDraft() {
+type DraftProps = Pick<ComponentProps<typeof PerkDraft>, "reason" | "secondsToChoose">;
+
+function renderDraft({ reason, secondsToChoose }: DraftProps = { reason: "comeback", secondsToChoose: 20 }) {
   const onChoose = vi.fn<(optionIndex: number) => void>();
   render(
     <I18nProvider>
-      <PerkDraft reason="comeback" perks={perks} secondsToChoose={20} onChoose={onChoose} />
+      <PerkDraft reason={reason} perks={perks} secondsToChoose={secondsToChoose} onChoose={onChoose} />
     </I18nProvider>,
   );
   return onChoose;
@@ -50,5 +53,14 @@ describe("the perk choice during a battle", () => {
     const dialog = within(screen.getByRole("dialog", { name: "Time to turn it around!" }));
     expect(dialog.getByText("12")).toBeTruthy();
     expect(dialog.getAllByRole("button")).toHaveLength(perks.length + 1);
+  });
+
+  it("gives the player all the time they want before a Journey fight", () => {
+    renderDraft({ reason: "opening" });
+    const dialog = within(screen.getByRole("dialog", { name: "Start with a perk!" }));
+    expect(dialog.queryByText(/seconds to choose/)).toBeNull();
+    pass(60_000);
+    fireEvent.click(dialog.getByRole("button", { name: "View board" }));
+    expect(screen.getByRole("button", { name: "Choose your perk" }).textContent).toBe("Choose your perk");
   });
 });

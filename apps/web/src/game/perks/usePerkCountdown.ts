@@ -4,13 +4,13 @@ import { playSound } from "@/design/sound";
 const SECOND_MS = 1000;
 const LAST_SECONDS = 5;
 
-type Params = { seconds: number; isStopped: boolean };
+type Params = { seconds: number | undefined; isStopped: boolean };
 
-export function usePerkCountdown({ seconds, isStopped }: Params): number {
+export function usePerkCountdown({ seconds, isStopped }: Params): number | undefined {
   const [left, setLeft] = useState(seconds);
 
   useEffect(() => {
-    if (isStopped) {
+    if (isStopped || seconds === undefined) {
       return;
     }
     const endsAt = performance.now() + seconds * SECOND_MS;

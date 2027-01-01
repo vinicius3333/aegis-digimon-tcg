@@ -25,9 +25,11 @@ import { effectiveColors } from "../effects/continuous.js";
 import { linkMax } from "../effects/mindLink.js";
 import { logError } from "../../logger.js";
 import { runSetup, finalizeSecurity, mulliganRedraw, makeRng, seatSeed, type Decklist } from "#api/engine/setup";
+import { PerkDraftReason } from "@aegis/shared/roguelike/PerkDraftReason";
+import { draftPerk } from "#api/engine/perks/draftPerk";
 import { drawAnomaly } from "#api/engine/perks/drawAnomaly";
+import { layFixturePerks } from "#api/engine/perks/layFixturePerks";
 import { seatPerks } from "#api/engine/perks/seatPerks";
-import { setAnomaly } from "#api/engine/perks/setAnomaly";
 import { layScenarioFixture, type ScenarioFixture } from "../scenario/fixture.js";
 import { validateDecklist } from "../deckValidation.js";
 import type { SeatJoinOptions } from "./types.js";
@@ -188,9 +190,7 @@ export function startScenarioFixture(engine: GameEngine, fixture: ScenarioFixtur
   engine.rngForSeat = (seat) => random[seat]!;
   engine.randomStreams = [random[0]!.generator, random[1]!.generator];
   const references = layScenarioFixture(engine.state, fixture, decks);
-  if (fixture.anomaly) {
-    setAnomaly({ state: engine.state, anomaly: fixture.anomaly });
-  }
+  layFixturePerks({ state: engine.state, ...fixture });
   engine.matchSetupStarted = true;
   applyScenarioEffects(engine, fixture, references);
   engine.hooks.emit({ kind: "matchStarted", firstSeat: engine.state.turnSeat });
@@ -200,6 +200,17 @@ export function startScenarioFixture(engine: GameEngine, fixture: ScenarioFixtur
 async function playScenarioFixture(engine: GameEngine, fixture: ScenarioFixture): Promise<void> {
   if (fixture.openingMulligan) {
     await runMulliganWindow(engine, fixture.turnSeat);
+    if (engine.state.gameOver) {
+      return;
+    }
+  }
+  if (fixture.perkSeat !== undefined && engine.state.perks) {
+    await draftPerk({
+      engine,
+      seat: fixture.perkSeat,
+      perks: engine.state.perks,
+      reason: PerkDraftReason.OPENING.value,
+    });
     if (engine.state.gameOver) {
       return;
     }

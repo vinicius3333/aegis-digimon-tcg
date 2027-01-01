@@ -78,6 +78,8 @@ export const roguelikeId: Record<keyof typeof roguelikeEn, string> = {
   "perk.full-charge.short": "Tiap giliran: {memory} memory atau lebih",
   "perk.little-giants.short": "Level {level} atau lebih rendah: Rush, +{dp} DP",
   "perk.final-form.short": "Level {level} atau lebih tinggi: tak bisa diblokir",
+  "perk.draft.opening": "Mulai dengan satu perk!",
+  "perk.draft.openingDetail": "Pilih 1 untuk pertandingan ini.",
   "perk.draft.comeback": "Saatnya membalikkan keadaan!",
   "perk.draft.comebackDetail": "Security Anda tinggal sedikit. Pilih 1 bantuan untuk sekarang.",
   "perk.draft.level": "Samakan kekuatan!",

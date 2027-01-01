@@ -419,7 +419,17 @@
   font: 700 17px / 1 var(--ds-font-display);
 }
 
-.career-fight .career-fight__anomaly {
+.career-fight__traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.career-fight__traits > * {
+  flex: 1 1 auto;
+}
+
+.career-fight .career-fight__perk {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
@@ -432,18 +442,44 @@
   background: color-mix(in srgb, var(--hud-accent) 9%, var(--hud-inner));
 }
 
-.career-fight__anomaly > span {
+.career-fight__perk > span {
   display: grid;
 }
 
-.career-fight__anomaly small {
+.career-fight__perk small {
   color: var(--hud-muted);
   font-size: 12px;
   font-weight: 600;
 }
 
-.career-fight__anomaly b {
+.career-fight__perk b {
   font-size: 16px;
+}
+
+@container career (max-height: 700px) {
+  .career-fight .career-fight__perk {
+    padding-block: 4px;
+  }
+
+  .career-fight__perk > span {
+    display: block;
+  }
+
+  .career-fight__perk b {
+    margin-right: 6px;
+  }
+
+  .career-fight__perk > .career-hud-icon {
+    zoom: 0.6;
+  }
+
+  .career-fight__perk small {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
 }
 
 .career-fight .career-fight__rule {
@@ -646,8 +682,27 @@
   }
 
   .career-fight__panel .career-fight__rule {
+    flex-basis: 100%;
     padding: 3px 8px;
     font-size: 13px;
+  }
+
+  .career-fight .career-fight__perk {
+    flex: 1 1 0;
+    padding: 3px 8px;
+    font-size: 13px;
+  }
+
+  .career-fight .career-fight__perk[data-owned] {
+    flex-grow: 1.5;
+  }
+
+  .career-fight__perk:not([data-owned]) > span > span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
 }
 

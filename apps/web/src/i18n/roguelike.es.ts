@@ -77,6 +77,8 @@ export const roguelikeEs: Record<keyof typeof roguelikeEn, string> = {
   "perk.full-charge.short": "Por turno: {memory} de memoria o más",
   "perk.little-giants.short": "Nivel {level} o menor: Rush, +{dp} DP",
   "perk.final-form.short": "Nivel {level} o mayor: sin bloqueo",
+  "perk.draft.opening": "¡Empieza con una ventaja!",
+  "perk.draft.openingDetail": "Elige 1 para esta partida.",
   "perk.draft.comeback": "¡Hora de remontar!",
   "perk.draft.comebackDetail": "Tu seguridad está baja. Elige 1 refuerzo para ahora mismo.",
   "perk.draft.level": "¡Iguala la partida!",

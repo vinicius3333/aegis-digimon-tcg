@@ -9,17 +9,19 @@ import { perkEffects } from "#api/engine/perks/perkEffects";
 
 type Params = { engine: GameEngine };
 
+type SeatParams = { perks: PerkMatchState; seat: Seat };
+
 export async function runPerkTurnStart({ engine }: Params): Promise<void> {
   const { perks, turnSeat, turnCount } = engine.state;
   if (!perks) {
     return;
   }
   const trailing = turnCount === 1 ? findTrailingSeat(perks) : undefined;
-  if (trailing !== undefined) {
+  if (trailing !== undefined && countDrafts({ perks, seat: trailing }) < roguelikeRules.comebackSecurity.length) {
     await draftPerk({ engine, perks, seat: trailing, reason: PerkDraftReason.LEVEL.value });
   }
   if (isComebackOwed({ engine, perks, seat: turnSeat })) {
-    perks.comebackDrafts[turnSeat] = (perks.comebackDrafts[turnSeat] ?? 0) + 1;
+    perks.comebackDrafts[turnSeat] = countDrafts({ perks, seat: turnSeat }) + 1;
     await draftPerk({ engine, perks, seat: turnSeat, reason: PerkDraftReason.COMEBACK.value });
   }
   for (const { perk } of listPerksInPlay(engine.state).filter(({ seat }) => seat === turnSeat)) {
@@ -41,8 +43,12 @@ function findTrailingSeat(perks: PerkMatchState): Seat | undefined {
   return lead > 0 ? 1 : 0;
 }
 
-function isComebackOwed({ engine, perks, seat }: Params & { perks: PerkMatchState; seat: Seat }): boolean {
+function countDrafts({ perks, seat }: SeatParams): number {
+  return perks.comebackDrafts[seat] ?? 0;
+}
+
+function isComebackOwed({ engine, perks, seat }: Params & SeatParams): boolean {
   const security = engine.state.players[seat]?.security.length ?? 0;
   const earned = roguelikeRules.comebackSecurity.filter((limit) => security <= limit).length;
-  return (perks.comebackDrafts[seat] ?? 0) < earned;
+  return countDrafts({ perks, seat }) < earned;
 }

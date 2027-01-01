@@ -78,6 +78,8 @@ export const roguelikeFr: Record<keyof typeof roguelikeEn, string> = {
   "perk.full-charge.short": "Par tour : {memory} de mémoire ou plus",
   "perk.little-giants.short": "Niveau {level} ou moins : Rush, +{dp} DP",
   "perk.final-form.short": "Niveau {level} ou plus : imblocable",
+  "perk.draft.opening": "Commencez avec un atout !",
+  "perk.draft.openingDetail": "Choisissez-en 1 pour ce match.",
   "perk.draft.comeback": "L'heure de la remontée !",
   "perk.draft.comebackDetail": "Votre sécurité est basse. Choisissez 1 renfort immédiat.",
   "perk.draft.level": "Égalisez la partie !",

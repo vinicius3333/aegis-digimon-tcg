@@ -32,6 +32,13 @@ describe("career journey", () => {
     }
   });
 
+  it("gives every rival after the first region a perk of their own", () => {
+    for (const region of careerAreas) {
+      const kinds = region.foes.map((foe) => findPerk(foe.perk)?.kind);
+      expect(new Set(kinds)).toEqual(new Set([region === forest ? undefined : PerkKind.MAIN.value]));
+    }
+  });
+
   it("sells every product once and only opens products from the catalog", () => {
     const products = [...careerStartingProducts, ...careerAreas.flatMap((region) => region.opens)];
     expect(new Set(products).size).toBe(products.length);

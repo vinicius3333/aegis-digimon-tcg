@@ -326,10 +326,14 @@ describe("the journey without a 3D scene", () => {
 });
 
 describe("fight prep", () => {
-  it("explains the rule of a boss, which a normal rival does not have", async () => {
+  it("explains the perk of a rival and the rule of a boss", async () => {
     const boss = { ...ready, profile: { ...completed, collection } };
     renderCareer({ route: { section: CareerSection.FIGHT.value, id: "greymon" }, saved: boss });
     expect(await screen.findByText("Giants' hour")).toBeTruthy();
+    expect(screen.queryByText("Perks of Greymon")).toBeNull();
+    cleanup();
+    renderCareer({ route: { section: CareerSection.FIGHT.value, id: "meramon" }, saved: boss });
+    expect((await screen.findByText("Perks of Meramon")).parentElement!.textContent).toContain("Assault");
     cleanup();
     renderCareer({ route: { section: CareerSection.FIGHT.value, id: "agumon" }, saved: boss });
     await screen.findByRole("button", { name: "Rematch" });

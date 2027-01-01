@@ -294,6 +294,10 @@
     height: 206px;
   }
 
+  .career-match-intro__side:has(> .career-match-intro__perks) > img {
+    height: 160px;
+  }
+
   .career-match-intro__goal {
     margin-top: 8px !important;
     padding-block: 5px 6px;

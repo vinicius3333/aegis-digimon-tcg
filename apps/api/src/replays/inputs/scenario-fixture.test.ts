@@ -35,7 +35,7 @@ describe("portable fixture replays", () => {
     expect(JSON.stringify(canonical)).not.toContain("private-");
   });
 
-  it("replays the opening hand a player redrew before a career fight", async () => {
+  it("replays the opening hand a player redrew and the perk they chose before a career fight", async () => {
     const foe = careerRegions[0]!.foes[0]!;
     const record: ReplayRecord = {
       format: REPLAY_FORMAT,
@@ -53,6 +53,17 @@ describe("portable fixture replays", () => {
         },
         { kind: "intent", ok: true, stateVersion: 1, seat: 0, intent: { type: "mulligan", keep: false } },
         { kind: "intent", ok: true, stateVersion: 2, seat: 1, intent: { type: "mulligan", keep: true } },
+        {
+          kind: "intent",
+          ok: true,
+          stateVersion: 3,
+          seat: 0,
+          intent: {
+            type: "respondDecision",
+            decisionId: "dec-1",
+            response: { kind: "chooseOption", optionIndex: 2 },
+          },
+        },
       ],
     };
     const replay = await runReplay(record);
@@ -60,6 +71,7 @@ describe("portable fixture replays", () => {
       expect(replay.divergences).toEqual([]);
       expect(replay.state.turnCount).toBe(1);
       expect(replay.state.players.map((player) => player.hasMulliganed)).toEqual([true, false]);
+      expect(replay.state.perks?.active.map(({ seat }) => seat)).toEqual([0]);
     } finally {
       await replay.applyIntent(0, { type: "surrender" });
     }

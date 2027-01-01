@@ -76,6 +76,8 @@ export const roguelikeKo: Record<keyof typeof roguelikeEn, string> = {
   "perk.full-charge.short": "매 턴 메모리 {memory} 이상",
   "perk.little-giants.short": "Lv.{level} 이하: Rush, DP +{dp}",
   "perk.final-form.short": "Lv.{level} 이상: 블록 불가",
+  "perk.draft.opening": "특전과 함께 시작!",
+  "perk.draft.openingDetail": "이번 경기에서 쓸 특전 1개를 고르세요.",
   "perk.draft.comeback": "이제 역전할 시간!",
   "perk.draft.comebackDetail": "시큐리티가 얼마 남지 않았습니다. 지금 쓸 효과 1개를 고르세요.",
   "perk.draft.level": "이제 대등하게!",

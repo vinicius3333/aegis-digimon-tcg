@@ -71,6 +71,8 @@ export const roguelikeZhTW: Record<keyof typeof roguelikeEn, string> = {
   "perk.full-charge.short": "每回合：記憶體至少{memory}",
   "perk.little-giants.short": "{level}級或以下：Rush，DP +{dp}",
   "perk.final-form.short": "{level}級或以上：不會被阻擋",
+  "perk.draft.opening": "帶著強化開戰！",
+  "perk.draft.openingDetail": "為本場選擇1個強化。",
   "perk.draft.comeback": "逆轉的時刻！",
   "perk.draft.comebackDetail": "安防所剩不多。選擇1個立即生效的強化。",
   "perk.draft.level": "拉平差距！",

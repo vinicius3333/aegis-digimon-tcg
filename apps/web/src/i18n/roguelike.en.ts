@@ -73,6 +73,8 @@ export const roguelikeEn = {
   "perk.full-charge.short": "Each turn: {memory} memory or more",
   "perk.little-giants.short": "Level {level} or lower: Rush, +{dp} DP",
   "perk.final-form.short": "Level {level} or higher: can't be blocked",
+  "perk.draft.opening": "Start with a perk!",
+  "perk.draft.openingDetail": "Choose 1 for this match.",
   "perk.draft.comeback": "Time to turn it around!",
   "perk.draft.comebackDetail": "Your security is low. Choose 1 boost for right now.",
   "perk.draft.level": "Even the match!",
