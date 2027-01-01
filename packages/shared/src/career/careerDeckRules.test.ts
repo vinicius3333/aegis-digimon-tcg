@@ -1,7 +1,5 @@
-import { CareerLeagueBand } from "#shared/career/CareerLeagueBand";
-import { CareerScope } from "#shared/career/CareerScope";
-import { getCareerStarterMain } from "#shared/career/getCareerStarterMain";
 import { describe, expect, it } from "vitest";
+import { CareerShopStarter } from "#shared/career/CareerShopStarter";
 import { CareerStarter } from "#shared/career/CareerStarter";
 import { getCareerDeckProblem } from "#shared/career/getCareerDeckProblem";
 import { isCareerGoalMet } from "#shared/career/isCareerGoalMet";
@@ -30,12 +28,11 @@ describe("career decks", () => {
     expect(getCareerDeckProblem({ deck, owned, format: "BT5" })).toBeUndefined();
   });
 
-  it.each(Object.values(CareerStarter))("offers a legal $digimon deck in Ranked", (starter) => {
-    const main = getCareerStarterMain({ starter, scope: CareerScope.LEAGUE.value });
-    const deck = { mainDeck: expandCards(main), eggDeck: expandCards(starter.eggs) };
-    const owned = Object.fromEntries([...main, ...starter.eggs]);
-    expect(getCareerDeckProblem({ deck, owned, format: CareerLeagueBand.STANDARD.value })).toBeUndefined();
-    expect(getCareerStarterMain({ starter, scope: CareerScope.JOURNEY.value })).toEqual(starter.main);
+  it.each(Object.values(CareerShopStarter))("gives $productId a deck that friend battles accept", ({ main, eggs }) => {
+    const deck = { mainDeck: expandCards(main), eggDeck: expandCards(eggs) };
+    const owned = Object.fromEntries([...main, ...eggs]);
+    expect(deck.mainDeck).toHaveLength(50);
+    expect(getCareerDeckProblem({ deck, owned, format: "standard" })).toBeUndefined();
   });
 
   it("refuses cards the player does not own", () => {

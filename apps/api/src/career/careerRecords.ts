@@ -2,7 +2,7 @@ import { getCareerBaseCardId } from "@aegis/shared/career/getCareerBaseCardId";
 import { getCareerPrintings } from "@aegis/shared/career/getCareerPrintings";
 import type { CareerChallenge } from "@aegis/shared/career/CareerChallenge";
 import type { CareerShopStarter } from "@aegis/shared/career/CareerShopStarter";
-import type { CareerCardChoice, CareerCollection, CareerDeck } from "@aegis/shared/career/CareerContracts";
+import type { CareerBoosterChoice, CareerCollection } from "@aegis/shared/career/CareerContracts";
 import type { CareerStarter } from "@aegis/shared/career/CareerStarter";
 import type { Queryable } from "#api/db/migrator";
 
@@ -10,24 +10,21 @@ export type CareerProfileRecord = {
   starters: [CareerStarter, ...CareerShopStarter[]];
   bits: number;
   data: number;
-  choices: CareerCardChoice[];
+  choices: CareerBoosterChoice[];
   challenges: Partial<Record<CareerChallenge, number>>;
 };
 
 type AccountParams = { db: Queryable; accountId: string };
 
 type ReadProfileParams = AccountParams & { lock?: boolean };
-type MissionParams = AccountParams & { opened: number; dayStart: number };
-type AccountDeckParams = AccountParams & { deckId: string };
-type SavedDeck = Pick<CareerDeck, "name" | "mainDeck" | "eggDeck">;
-
-type ScopeParams = AccountParams & { scope: string };
 
 type SaveProfileParams = AccountParams & { profile: CareerProfileRecord };
 
-type SaveCollectionParams = ScopeParams & { collection: CareerCollection };
+type SaveCollectionParams = AccountParams & { collection: CareerCollection };
 
 export type CareerVictoryRecord = { foeId: string; goalMet: boolean; firstAt: number };
+
+const collectionScope = "journey";
 
 export const careerRecords = {
   async readProfile({ db, accountId, lock = false }: ReadProfileParams): Promise<CareerProfileRecord | undefined> {
@@ -35,7 +32,8 @@ export const careerRecords = {
       `SELECT starters, bits, data, choices, challenges FROM career_profiles WHERE account_id=$1${lock ? " FOR UPDATE" : ""}`,
       [accountId],
     );
-    return rows[0];
+    const profile = rows[0];
+    return profile && { ...profile, choices: profile.choices.map(({ foeId }) => ({ foeId })) };
   },
 
   async saveProfile({ db, accountId, profile }: SaveProfileParams): Promise<void> {
@@ -52,18 +50,10 @@ export const careerRecords = {
     );
   },
 
-  async readAccountDeck({ db, accountId, deckId }: AccountDeckParams): Promise<SavedDeck | undefined> {
-    const { rows } = await db.query<SavedDeck>(
-      'SELECT name, main_deck AS "mainDeck", egg_deck AS "eggDeck" FROM saved_decks WHERE account_id=$1 AND id=$2',
-      [accountId, deckId],
-    );
-    return rows[0];
-  },
-
-  async readCollection({ db, accountId, scope }: ScopeParams): Promise<CareerCollection> {
+  async readCollection({ db, accountId }: AccountParams): Promise<CareerCollection> {
     const { rows } = await db.query<CareerCollection>(
       "SELECT cards, packs, decks FROM career_collections WHERE account_id=$1 AND scope=$2",
-      [accountId, scope],
+      [accountId, collectionScope],
     );
     const collection = rows[0] ?? { cards: {}, packs: {}, decks: [] };
     for (const [printingId, amount] of Object.entries(collection.cards)) {
@@ -78,26 +68,18 @@ export const careerRecords = {
     return collection;
   },
 
-  async saveCollection({ db, accountId, scope, collection }: SaveCollectionParams): Promise<void> {
+  async saveCollection({ db, accountId, collection }: SaveCollectionParams): Promise<void> {
     await db.query(
       `INSERT INTO career_collections (account_id, scope, cards, packs, decks) VALUES ($1, $2, $3, $4, $5)
        ON CONFLICT (account_id, scope) DO UPDATE SET cards=EXCLUDED.cards, packs=EXCLUDED.packs, decks=EXCLUDED.decks`,
       [
         accountId,
-        scope,
+        collectionScope,
         JSON.stringify(getCareerPrintings(collection)),
         JSON.stringify(collection.packs),
         JSON.stringify(collection.decks),
       ],
     );
-  },
-
-  async readMissionTotals({ db, accountId, opened, dayStart }: MissionParams) {
-    const { rows } = await db.query<{ goal_met: boolean }>(
-      "SELECT goal_met FROM career_battles WHERE account_id=$1 AND won=true AND played_at>$2 AND played_at>=$3",
-      [accountId, opened, dayStart],
-    );
-    return { wins: rows.length, goals: rows.filter((row) => row.goal_met).length };
   },
 
   async readVictories({ db, accountId }: AccountParams): Promise<CareerVictoryRecord[]> {

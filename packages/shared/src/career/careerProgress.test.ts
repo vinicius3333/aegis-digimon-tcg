@@ -43,14 +43,14 @@ describe("career journey", () => {
     expect(getCareerFoeAccess({ foeId: "unknown", victories: forestFoes })).toBe("region-locked");
   });
 
-  it("keeps rematches closed until Greymon joins the city", () => {
-    expect(getCareerFoeAccess({ foeId: "agumon", victories: ["agumon"] })).toBe("arena-locked");
+  it("lets the player fight a beaten rival again right away", () => {
+    expect(getCareerFoeAccess({ foeId: "agumon", victories: ["agumon"] })).toBe("rematch");
     expect(getCareerFoeAccess({ foeId: "agumon", victories: forestFoes })).toBe("rematch");
   });
 
   it("allows only unlocked fights and rematches", () => {
     expect(canPlayCareerFoe(getCareerFoeAccess({ foeId: "agumon", victories: [] }))).toBe(true);
-    expect(canPlayCareerFoe(getCareerFoeAccess({ foeId: "agumon", victories: ["agumon"] }))).toBe(false);
+    expect(canPlayCareerFoe(getCareerFoeAccess({ foeId: "agumon", victories: ["agumon"] }))).toBe(true);
     expect(canPlayCareerFoe(getCareerFoeAccess({ foeId: "agumon", victories: forestFoes }))).toBe(true);
     expect(canPlayCareerFoe(getCareerFoeAccess({ foeId: "greymon", victories: [] }))).toBe(false);
     expect(canPlayCareerFoe(getCareerFoeAccess({ foeId: "drimogemon", victories: [] }))).toBe(false);

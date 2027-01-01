@@ -1,13 +1,10 @@
 import { randomUUID } from "node:crypto";
 import type { CareerCounts } from "@aegis/shared/career/CareerContracts";
-import { CareerScope } from "@aegis/shared/career/CareerScope";
 import { CareerStarter } from "@aegis/shared/career/CareerStarter";
 import { careerEconomy } from "@aegis/shared/career/careerEconomy";
-import { careerLeagueCalendar } from "@aegis/shared/career/careerLeagueCalendar";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { AccountStore } from "#api/accounts/AccountStore";
 import { CareerStore } from "#api/career/CareerStore";
-import { completeCareerJourney } from "#api/career/completeCareerJourney.fixture";
 import { addCareerCards } from "#api/career/trades/addCareerCards.fixture";
 import { createMemoryPool } from "#api/db/memoryPool.fixture";
 
@@ -65,7 +62,7 @@ async function readNotifications(accountId: string) {
 }
 
 beforeEach(async () => {
-  clock = careerLeagueCalendar.startsAt + 60_000;
+  clock = Date.UTC(2026, 11, 21, 0, 1);
   accounts = new AccountStore(createMemoryPool());
   store = new CareerStore(accounts, { now: () => (clock += 1), random: () => 0 });
   senderId = await createAccount("Sender");
@@ -118,16 +115,15 @@ describe("offering a trade", () => {
   });
 
   it("refuses a copy that a saved deck needs, whatever its art", async () => {
-    const scope = CareerScope.JOURNEY.value;
     const deck = { name: "Keep", mainDeck: ["BT4-011"], eggDeck: [] };
     const options = { accountId: senderId, friendId: recipientId };
     await addCards(recipientId, { "BT1-012": 1 });
     await addCards(senderId, { "BT4-011_P1": 1 });
-    await store.saveDeck({ accountId: senderId, scope, deck });
+    await store.saveDeck({ accountId: senderId, deck });
     expect((await store.trades.getOptions(options)).gives).toEqual({ [card]: 1 });
     await addCards(senderId, { "BT4-011": 1 });
     expect((await store.trades.getOptions(options)).gives).toEqual({ [card]: 1, "BT4-011": 1, "BT4-011_P1": 1 });
-    await store.saveDeck({ accountId: senderId, scope, deck: { ...deck, mainDeck: ["BT4-011", "BT4-011"] } });
+    await store.saveDeck({ accountId: senderId, deck: { ...deck, mainDeck: ["BT4-011", "BT4-011"] } });
     expect((await store.trades.getOptions(options)).gives).toEqual({ [card]: 1 });
     await expect(offer("BT4-011", "BT1-012")).rejects.toThrow("collection-changed");
   });
@@ -269,20 +265,5 @@ describe("answering a trade", () => {
     clock += dayMs;
     await accept(trades[0]!.id);
     expect(await countOwned(thirdId, wanted)).toBe(1);
-  });
-
-  it("returns the sender's finished season first and asks the recipient to reload theirs", async () => {
-    const season = store.league.getSeason();
-    for (const accountId of [senderId, recipientId]) {
-      await completeCareerJourney({ accounts, accountId });
-      await store.league.join({ accountId, season, starter: CareerStarter.AGUMON.value });
-    }
-    clock = careerLeagueCalendar.startsAt + careerLeagueCalendar.weeks * careerLeagueCalendar.weekMs + 1;
-    const tradeId = await offerTrade();
-    await expect(accept(tradeId)).rejects.toThrow("collection-changed");
-    expect((await store.getState(recipientId)).profile!.mergedSeason).toBe(season);
-    await accept(tradeId);
-    expect(await countOwned(senderId, "ST1-02")).toBe(8);
-    expect(await countOwned(senderId, wanted)).toBe(1);
   });
 });

@@ -1,11 +1,9 @@
-import { careerLeagueCalendar } from "@aegis/shared/career/careerLeagueCalendar";
-import { CareerLeagueBand } from "@aegis/shared/career/CareerLeagueBand";
 import { CareerStarter } from "@aegis/shared/career/CareerStarter";
-import { completeCareerJourney } from "#api/career/completeCareerJourney.fixture";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Client } from "colyseus";
+import { ClientState, type Client } from "colyseus";
 import { careerAreas } from "@aegis/shared/career/careerAreas";
 import { createCareerBattleId } from "@aegis/shared/career/createCareerBattleId";
+import { ConnectionErrorCode } from "@aegis/shared/protocol/ConnectionErrorCode";
 import { RematchStatus } from "@aegis/shared/protocol/RematchStatus";
 import { AccountStore } from "#api/accounts/AccountStore";
 import { CareerStore } from "#api/career/CareerStore";
@@ -175,7 +173,7 @@ describe("journey battles", () => {
       room.onJoin(client, {
         displayName: "Player",
         deck: RED_DECK,
-        format: CareerLeagueBand.BT5.value,
+        format: "BT5",
       } as AegisJoinOptions);
       expect(room.addBot()).toBe(true);
       return [...room.state.players].flatMap(({ hand, security }) => [listCardIds(hand), listCardIds(security)]);
@@ -183,40 +181,6 @@ describe("journey battles", () => {
     for (const pile of [0, 1, 2, 3]) {
       expect(new Set(fights.map((fight) => fight[pile])).size).toBeGreaterThan(1);
     }
-  });
-});
-
-describe("league matches", () => {
-  it("refuses to create a historical Career queue", () => {
-    expect(() =>
-      createRoom({ careerLeagueRoom: true, allowFormatSelection: true, format: CareerLeagueBand.BT5.value }),
-    ).toThrow("Standard");
-  });
-
-  it("seats two Career decks in the Standard queue and rates the result", async () => {
-    const players = [await createPlayer("tamer"), await createPlayer("rival")];
-    const room = createRoom({ careerLeagueRoom: true, format: CareerLeagueBand.STANDARD.value, bestOf: 3 });
-    expect(room.state.matchTimer).toBe(true);
-    expect(room.state.series.bestOf).toBe(1);
-    for (const [index, account] of players.entries()) {
-      await completeCareerJourney({ accounts, accountId: account.id });
-      await store.league.join({
-        season: store.league.getSeason(),
-        accountId: account.id,
-        starter: CareerStarter.GABUMON.value,
-      });
-      const deckId = (await store.getState(account.id)).league.entry!.collection.decks[0]!.id;
-      expect(await join(room, account.id, { careerDeckId: "stolen" })).toBe(false);
-      expect(await join(room, account.id, { careerDeckId: deckId, displayName: `Player ${index}` })).toBe(true);
-    }
-    const engine = getEngine(room);
-    engine.applyIntent(0, { type: "ready" });
-    engine.applyIntent(1, { type: "ready" });
-    engine.applyIntent(1, { type: "surrender" });
-    await vi.waitFor(async () => {
-      expect((await store.getState(players[0]!.id)).league.entry).toMatchObject({ rating: 1016, wins: 1 });
-      expect((await store.getState(players[1]!.id)).league.entry).toMatchObject({ rating: 984, losses: 1 });
-    });
   });
 });
 
@@ -236,9 +200,9 @@ describe("friend matches", () => {
   it("plays a single Standard game with both saved Journey decks and pays the result", async () => {
     const host = await createFriend("host");
     const guest = await createFriend("guest");
-    const room = createRoom({ ...settings, format: CareerLeagueBand.BT5.value, bestOf: 3, unlimited: true });
+    const room = createRoom({ ...settings, format: "BT5", bestOf: 3, unlimited: true });
     const { roomCode, matchLogId } = room.state;
-    expect(room.state).toMatchObject({ format: CareerLeagueBand.STANDARD.value, unlimited: false });
+    expect(room.state).toMatchObject({ format: "standard", unlimited: false });
     expect(room.state.series.bestOf).toBe(1);
     expect(await join(room, host.accountId, { careerDeckId: host.careerDeckId })).toBe(true);
     expect(room.privateRoomInfo()).toMatchObject({ isCareer: true, waiting: true, hostAccountId: host.accountId });
@@ -286,36 +250,73 @@ describe("friend matches", () => {
   });
 });
 
-it.each([1, 2])("closes a waiting Ranked room with %i unready players at season end", async (players) => {
-  const { startsAt, weekMs, weeks } = careerLeagueCalendar;
-  const boundary = startsAt + weekMs * weeks;
-  let now = boundary - 2000;
-  const currentTime = vi.spyOn(Date, "now").mockImplementation(() => now);
-  try {
-    store = new CareerStore(accounts, { now: () => now });
-    const settings = { careerLeagueRoom: true, format: CareerLeagueBand.STANDARD.value };
-    const waiting = createRoom(settings);
-    waiting.disconnect = vi.fn<AegisRoom["disconnect"]>(async () => {});
-    async function enterLeague(name: string) {
-      const { id: accountId } = await createPlayer(name);
-      await completeCareerJourney({ accounts, accountId });
-      await store.league.join({ season: store.league.getSeason(), accountId, starter: CareerStarter.AGUMON.value });
-      const { league } = await store.getState(accountId);
-      return { accountId, options: { careerDeckId: league.entry!.collection.decks[0]!.id } };
-    }
-    const seated = [];
-    for (let index = 0; index < players; index++) {
-      const entrant = await enterLeague("before-" + index);
-      seated.push(await join(waiting, entrant.accountId, entrant.options));
-    }
-    expect(seated).toEqual(Array.from({ length: players }, () => true));
-    now = boundary + 2000;
-    const second = await enterLeague("after");
-    expect(await join(waiting, second.accountId, second.options)).toBe(false);
-    waiting.clock.tick();
-    expect(waiting.disconnect).toHaveBeenCalledOnce();
-    expect(await join(createRoom(settings), second.accountId, second.options)).toBe(true);
-  } finally {
-    currentTime.mockRestore();
+describe("two joins of one account at the same moment", () => {
+  type Entry = { accountId: string; careerDeckId?: string };
+
+  const friendRoom = { careerPrivateRoom: true, private: true };
+  const casualRoom = { allowFormatSelection: true, format: "BT10" as const };
+
+  async function enterJourney(name: string): Promise<Entry> {
+    const { id: accountId } = await createPlayer(name);
+    const { profile } = await store.getState(accountId);
+    return { accountId, careerDeckId: profile!.collection.decks[0]!.id };
   }
+
+  async function createOptions(room: AegisRoom, { accountId, careerDeckId }: Entry): Promise<AegisJoinOptions> {
+    return {
+      displayName: "Player",
+      deck: RED_DECK,
+      format: room.state.format as AegisJoinOptions["format"],
+      roomCode: room.state.roomCode,
+      authTicket: await accounts.createRoomTicket(accountId),
+      careerDeckId,
+    };
+  }
+
+  async function countClaims(accountId: string): Promise<number> {
+    const { rows } = await accounts.pool.query("SELECT 1 FROM account_active_rooms WHERE account_id=$1", [accountId]);
+    return rows.length;
+  }
+
+  it.each([
+    { kind: "a friend room", settings: friendRoom },
+    { kind: "the casual queue", settings: casualRoom },
+  ])("seats only the first of them in $kind", async ({ settings }) => {
+    const entry = await enterJourney("tamer");
+    const room = createRoom(settings);
+    const options = [await createOptions(room, entry), await createOptions(room, entry)];
+    const [first, second] = await Promise.allSettled(
+      options.map((joinOptions, index) => room.onAuth(createClient(`tab-${index}`), joinOptions)),
+    );
+    expect(first).toMatchObject({ status: "fulfilled", value: true });
+    expect(second).toMatchObject({
+      status: "rejected",
+      reason: { message: ConnectionErrorCode.ALREADY_IN_MATCH.value },
+    });
+  });
+
+  it("lets the account in again after a join that failed or was refused", async () => {
+    const entry = await enterJourney("tamer");
+    const room = createRoom(friendRoom);
+    const broken = await createOptions(room, { ...entry, careerDeckId: "stolen" });
+    const valid = await createOptions(room, entry);
+    const results = await Promise.allSettled([
+      room.onAuth(createClient("broken"), broken),
+      room.onAuth(createClient("early"), valid),
+    ]);
+    expect(results).toMatchObject([{ status: "fulfilled", value: false }, { status: "rejected" }]);
+    expect(await room.onAuth(createClient("retry"), await createOptions(room, entry))).toBe(true);
+  });
+
+  it("does not make the player wait for a tab that closed while it was joining", async () => {
+    const entry = await enterJourney("tamer");
+    const room = createRoom(casualRoom);
+    const closedTab = createClient("closed");
+    const abandoned = room.onAuth(closedTab, await createOptions(room, entry));
+    closedTab.state = ClientState.LEAVING;
+    const options = await createOptions(room, entry);
+    expect(await room.onAuth(createClient("open"), options)).toBe(true);
+    expect(await abandoned).toBe(false);
+    expect(await countClaims(entry.accountId)).toBe(1);
+  });
 });

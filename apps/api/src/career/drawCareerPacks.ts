@@ -1,6 +1,5 @@
 import type { CareerCounts } from "@aegis/shared/career/CareerContracts";
 import { CareerErrorCode } from "@aegis/shared/career/CareerErrorCode";
-import { CareerScope } from "@aegis/shared/career/CareerScope";
 import { getCareerPackPool } from "@aegis/shared/career/getCareerPackPool";
 import type { PackCard } from "@aegis/shared/packOpening/PackCard";
 import { drawBoosterPack } from "@aegis/shared/packOpening/drawBoosterPack";
@@ -12,7 +11,6 @@ import { countCareerCards } from "#api/career/countCareerCards";
 type Params = {
   productId: string;
   amount: number;
-  scope: CareerScope;
   owned: CareerCounts;
   random: () => number;
 };
@@ -43,16 +41,12 @@ function pickRegularCard({ card, pool, copies, inPack, random }: PickParams): Pa
   return card;
 }
 
-export function drawCareerPacks({ productId, amount, scope, owned, random }: Params): PackCard[][] {
+export function drawCareerPacks({ productId, amount, owned, random }: Params): PackCard[][] {
   const product = findBoosterProduct(productId);
   if (!product) {
     throw new CareerError(CareerErrorCode.INVALID.value);
   }
   const cards = getCareerPackPool(product);
-  const draw = () => drawBoosterPack({ setId: productId, cards, random });
-  if (scope === CareerScope.LEAGUE.value) {
-    return Array.from({ length: amount }, draw);
-  }
   const pool = cards
     .filter((card) => !card.artId)
     .map((card) => ({
@@ -61,7 +55,7 @@ export function drawCareerPacks({ productId, amount, scope, owned, random }: Par
     }));
   const copies = { ...owned };
   return Array.from({ length: amount }, () => {
-    const pack = draw();
+    const pack = drawBoosterPack({ setId: productId, cards, random });
     const inPack = countCareerCards(pack.map(({ cardId }) => cardId));
     const chosen = pack.map((card) => {
       if (card.artId) {

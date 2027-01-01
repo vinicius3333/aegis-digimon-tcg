@@ -1,19 +1,15 @@
-import { CareerScope } from "@aegis/shared/career/CareerScope";
 import { getCareerPackPool } from "@aegis/shared/career/getCareerPackPool";
 import { findBoosterProduct } from "@aegis/shared/packOpening/findBoosterProduct";
 import { describe, expect, it } from "vitest";
 import { drawCareerPacks } from "#api/career/drawCareerPacks";
 
 const productId = "BT4";
-const options = { productId, random: () => 0.3, amount: 2, owned: {}, scope: CareerScope.JOURNEY.value };
+const options = { productId, random: () => 0.3, amount: 2, owned: {} };
 const pool = getCareerPackPool(findBoosterProduct(productId)!);
 
 describe("Journey pack priorities", () => {
-  it("prefers missing cards across a whole batch without changing slots or Ranked packs", () => {
+  it("prefers missing cards across a whole batch without changing slots", () => {
     const [first, second] = drawCareerPacks(options);
-    const [ranked, repeat] = drawCareerPacks({ ...options, scope: CareerScope.LEAGUE.value });
-    expect(first).toEqual(ranked);
-    expect(repeat).toEqual(ranked);
     expect(second!.map((card) => card.rarity)).toEqual(first!.map((card) => card.rarity));
     const ids = [...first!, ...second!].map((card) => card.cardId);
     expect(new Set(ids).size).toBe(24);

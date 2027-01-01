@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as wait } from "node:timers/promises";
 import { CareerStarter } from "@aegis/shared/career/CareerStarter";
-import { careerLeagueCalendar } from "@aegis/shared/career/careerLeagueCalendar";
 import { Pool } from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { AccountStore } from "#api/accounts/AccountStore";
@@ -12,7 +11,7 @@ import { addCareerCards } from "#api/career/trades/addCareerCards.fixture";
 const enabled = process.env.POSTGRES_TESTS === "1";
 const connection = process.env.POSTGRES_TEST_URL;
 const schema = `career_trades_${randomUUID().replaceAll("-", "")}`;
-const clock = { now: () => careerLeagueCalendar.startsAt + 60_000 };
+const clock = { now: () => Date.UTC(2026, 11, 21, 0, 1) };
 const firstCard = "BT1-009";
 const secondCard = "BT1-011";
 

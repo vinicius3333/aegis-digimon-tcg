@@ -5,26 +5,32 @@ import { careerEconomy } from "#shared/career/careerEconomy";
 
 type Params = { foe: CareerFoe; victories: readonly string[] };
 
-const bossIds = careerAreas.flatMap(({ foes }) => foes.filter((foe) => foe.boss).map((foe) => foe.id));
+type BonusParams = { foe: CareerFoe; regionIndex: number };
 
 export function getCareerPrize({ foe, victories }: Params) {
-  if (getCareerJourneyProgress({ victories }).isComplete) {
-    return {
-      bits: careerEconomy.completedJourneyBits,
-      data: careerEconomy.completedJourneyData,
-      packs: 0,
-      hasCardChoice: false,
-    };
-  }
-  const bosses = bossIds.filter((id) => victories.includes(id)).length;
   const firstWin = !victories.includes(foe.id);
-  const hasCardChoice = firstWin && foe.boss === true;
+  const regionIndex = careerAreas.findIndex(({ foes }) => foes.some(({ id }) => id === foe.id));
+  const bosses = careerAreas
+    .slice(0, firstWin ? undefined : regionIndex + 1)
+    .flatMap(({ foes }) => foes)
+    .filter(({ id, boss }) => boss && victories.includes(id)).length;
+  const hasBoosterChoice = firstWin && foe.boss === true;
   const { bossBits, bossPacks, victoryBits, victoryPacks, bitsPerBoss, dataPerBoss } = careerEconomy;
   const basePacks = foe.boss ? bossPacks : victoryPacks;
+  const { isComplete } = getCareerJourneyProgress({ victories });
+  const bonus = isComplete ? getCompletedBonus({ foe, regionIndex }) : { bits: 0, data: 0 };
   return {
-    bits: (hasCardChoice ? bossBits : victoryBits) + bosses * bitsPerBoss,
-    data: bosses * dataPerBoss,
+    bits: (hasBoosterChoice ? bossBits : victoryBits) + bosses * bitsPerBoss + bonus.bits,
+    data: bosses * dataPerBoss + bonus.data,
     packs: firstWin ? basePacks : 0,
-    hasCardChoice,
+    hasBoosterChoice,
+  };
+}
+
+function getCompletedBonus({ foe: { boss }, regionIndex }: BonusParams) {
+  const { completedBitsPerRegion, completedDataPerRegion, completedBossBits, completedBossData } = careerEconomy;
+  return {
+    bits: regionIndex * completedBitsPerRegion + (boss ? completedBossBits : 0),
+    data: regionIndex * completedDataPerRegion + (boss ? completedBossData : 0),
   };
 }

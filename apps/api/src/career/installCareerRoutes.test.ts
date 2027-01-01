@@ -1,10 +1,6 @@
-import { careerLeagueCalendar } from "@aegis/shared/career/careerLeagueCalendar";
-import { careerDeckLimits } from "@aegis/shared/career/careerDeckLimits";
 import type { CareerTradeResult } from "@aegis/shared/career/trades/CareerTradeContracts";
 import { addCareerCards } from "#api/career/trades/addCareerCards.fixture";
-import { careerRecords } from "#api/career/careerRecords";
-import type { CareerDeckSaveResult } from "@aegis/shared/career/CareerContracts";
-import { CareerScope } from "@aegis/shared/career/CareerScope";
+import type { CareerDeckSaveResult, CareerState } from "@aegis/shared/career/CareerContracts";
 import { completeCareerJourney } from "#api/career/completeCareerJourney.fixture";
 import { CareerStarter } from "@aegis/shared/career/CareerStarter";
 import type { AddressInfo } from "node:net";
@@ -30,7 +26,7 @@ beforeEach(async () => {
   const session = await accounts.issueSession(account);
   cookie = `aegis_session=${session.id}`;
   accountId = account.id;
-  clock = careerLeagueCalendar.startsAt + 1000;
+  clock = Date.UTC(2026, 11, 21, 0, 0, 1);
   store = new CareerStore(accounts, { now: () => clock });
   const app = express();
   app.use(express.json());
@@ -73,7 +69,7 @@ describe("the deck of a rival", () => {
 
 it("returns the saved deck ID alongside the refreshed collection", async () => {
   await store.start({ accountId, starter: CareerStarter.AGUMON.value });
-  const deck = { scope: CareerScope.JOURNEY.value, name: "Another draft", mainDeck: ["ST1-03"], eggDeck: [] };
+  const deck = { name: "Another draft", mainDeck: ["ST1-03"], eggDeck: [] };
   const response = await fetch(`${baseUrl}/career/decks`, {
     method: "POST",
     headers: { cookie, "content-type": "application/json" },
@@ -85,6 +81,29 @@ it("returns the saved deck ID alongside the refreshed collection", async () => {
   expect(result.profile!.collection.decks.find(({ id }) => id === result.savedDeckId)).toMatchObject({
     name: deck.name,
   });
+});
+
+it("pays the boss boosters once and explains why the second request is refused", async () => {
+  await store.start({ accountId, starter: CareerStarter.AGUMON.value });
+  await accounts.pool.query("UPDATE career_profiles SET choices=$2 WHERE account_id=$1", [
+    accountId,
+    JSON.stringify([{ foeId: "greymon" }]),
+  ]);
+  const choose = (productId: string) =>
+    fetch(`${baseUrl}/career/packs/choose`, {
+      method: "POST",
+      headers: { cookie, "content-type": "application/json" },
+      body: JSON.stringify({ foeId: "greymon", productId }),
+    });
+  const locked = await choose("BT6");
+  expect(locked.status).toBe(403);
+  expect(await locked.json()).toEqual({ error: "locked" });
+  const paid = await choose("BT5");
+  expect(paid.status).toBe(200);
+  expect(await paid.json()).toMatchObject({ profile: { choice: null, collection: { packs: { BT5: 6 } } } });
+  const repeated = await choose("BT5");
+  expect(repeated.status).toBe(409);
+  expect(await repeated.json()).toEqual({ error: "collection-changed" });
 });
 
 describe("creating many cards at once", () => {
@@ -130,7 +149,6 @@ it("requires the reviewed counts before dismantling and rejects a second confirm
     accountId,
     id,
     expectedDeck: { name, mainDeck, eggDeck },
-    scope: CareerScope.JOURNEY.value,
   });
   function dismantle(expectedOwned?: Record<string, number>) {
     return fetch(`${baseUrl}/career/cards/dismantle`, {
@@ -149,7 +167,6 @@ it("requires the reviewed counts before dismantling and rejects a second confirm
 });
 
 describe("confirming changes against the collection the player saw", () => {
-  const scope = CareerScope.JOURNEY.value;
   const craft = { cards: { "BT1-009": 1 }, expectedOwned: { "BT1-009": 0 } };
 
   function submit(path: string, body: unknown, method = "POST") {
@@ -166,66 +183,16 @@ describe("confirming changes against the collection the player saw", () => {
     await accounts.pool.query("UPDATE career_profiles SET data=1000 WHERE account_id=$1", [accountId]);
   });
 
-  it("does not spend Data before returning a seasonal deck to the last Journey slot", async () => {
-    const { profile, league } = await store.getState(accountId);
-    const collection = profile!.collection;
-    const first = collection.decks[0]!;
-    collection.decks = Array.from({ length: careerDeckLimits.decksPerCollection - 1 }, (_, i) => ({
-      ...first,
-      id: String(i),
-    }));
-    await careerRecords.saveCollection({ db: accounts.pool, accountId, scope, collection });
-    expect((await submit("league/join", { season: league.season, starter: CareerStarter.GABUMON.value })).status).toBe(
-      200,
-    );
-    clock += careerLeagueCalendar.weeks * careerLeagueCalendar.weekMs;
-    expect((await submit("cards/craft-all", { ...craft, requiresDeckSlot: true })).status).toBe(409);
-    const after = (await store.getState(accountId)).profile!;
-    expect(after.data).toBe(profile!.data);
-    expect(after.collection.decks).toHaveLength(careerDeckLimits.decksPerCollection);
-    expect(after.collection.cards["BT1-009"]).toBeUndefined();
-  });
-
-  it("does not use a new season's quota or sealed boosters from an old tab", async () => {
-    const season = store.league.getSeason();
-    const starter = CareerStarter.AGUMON.value;
-    const order = { season, productId: "BT5", amount: 1 };
-    expect((await submit("league/join", { season, starter })).status).toBe(200);
-    clock += careerLeagueCalendar.weeks * careerLeagueCalendar.weekMs;
-    const current = (await store.getState(accountId)).league.season;
-    expect((await submit("league/join", { season, starter })).status).toBe(409);
-    expect((await submit("league/join", { season: current, starter })).status).toBe(200);
-    expect((await submit("league/packs", { ...order, season: current })).status).toBe(200);
-    const before = await store.getState(accountId);
-    expect((await submit("league/packs", order)).status).toBe(409);
-    expect((await submit("packs/open", { ...order, scope: CareerScope.LEAGUE.value })).status).toBe(409);
-    expect(await store.getState(accountId)).toEqual(before);
-  });
-
-  it("rejects a stale edit, deletion or Ranked preview without losing a newer edit", async () => {
-    const { profile, league } = await store.getState(accountId);
+  it("rejects a stale edit or deletion without losing a newer edit", async () => {
+    const { profile } = await store.getState(accountId);
     const { id, name, mainDeck, eggDeck } = profile!.collection.decks[0]!;
     const expectedDeck = { name, mainDeck, eggDeck };
-    const edit = { ...expectedDeck, id, scope, expectedDeck };
+    const edit = { ...expectedDeck, id, expectedDeck };
     expect((await submit("decks", { ...edit, eggDeck: [] })).status).toBe(200);
     expect((await submit("decks", { ...edit, name: "Renamed" })).status).toBe(409);
-    expect((await submit("decks/" + scope + "/" + id, { expectedDeck }, "DELETE")).status).toBe(409);
-    expect((await submit("league/join", { season: league.season, deckId: id, expectedDeck })).status).toBe(409);
+    expect((await submit("decks/" + id, { expectedDeck }, "DELETE")).status).toBe(409);
     const after = await store.getState(accountId);
     expect(after.profile!.collection.decks[0]).toMatchObject({ id, name, eggDeck: [] });
-    expect(after.league.entry).toBeNull();
-  });
-
-  it("rejects a changed account deck when confirming the Ranked preview", async () => {
-    const { profile, league } = await store.getState(accountId);
-    const { name, mainDeck, eggDeck } = profile!.collection.decks[0]!;
-    const expectedDeck = { name, mainDeck, eggDeck };
-    const { id } = await accounts.saveDeck(accountId, { ...expectedDeck, eggDeck: [] });
-    const order = { season: league.season, accountDeckId: id, expectedDeck };
-    expect((await submit("league/join", order)).status).toBe(409);
-    expect((await submit("league/join", { ...order, expectedDeck: { ...expectedDeck, eggDeck: [] } })).status).toBe(
-      200,
-    );
   });
 
   it("rejects a malformed slot flag and a stale single-card confirmation without a second charge", async () => {
@@ -306,5 +273,41 @@ describe("challenges and trades over HTTP", () => {
     const response = await send("trades/friends/nope");
     expect(response.status).toBe(403);
     expect(await response.json()).toEqual({ error: "not-friends" });
+  });
+});
+
+describe("an Arena run over HTTP", () => {
+  function post(step: string, body: unknown = {}, headers: Record<string, string> = { cookie }) {
+    return fetch(`${baseUrl}/career/roguelike/${step}`, {
+      method: "POST",
+      headers: { "content-type": "application/json", ...headers },
+      body: JSON.stringify(body),
+    });
+  }
+
+  it("needs an account at every step", async () => {
+    for (const step of ["start", "perk", "retire", "claim"]) {
+      expect((await post(step, {}, {})).status).toBe(401);
+    }
+  });
+
+  it("starts, accepts one offered perk, ends and pays nothing without a match", async () => {
+    await store.start({ accountId, starter: CareerStarter.AGUMON.value });
+    const { bits, data } = (await store.getState(accountId)).profile!;
+    const started = (await (await post("start")).json()) as CareerState;
+    const [perk] = started.profile!.roguelike!.offer;
+    expect((await post("start")).status).toBe(409);
+    expect((await post("perk", { perk: "recovery" })).status).toBe(400);
+    expect((await post("claim")).status).toBe(400);
+    expect(await (await post("perk", { perk })).json()).toMatchObject({
+      profile: { roguelike: { perks: [perk], offer: [], hearts: 3 } },
+    });
+    expect((await post("perk", { perk })).status).toBe(400);
+    expect((await post("retire")).status).toBe(200);
+    expect(await (await post("claim")).json()).toMatchObject({
+      prize: { bits: 0, data: 0, packs: {} },
+      state: { profile: { bits, data, roguelike: null } },
+    });
+    expect((await post("claim")).status).toBe(400);
   });
 });

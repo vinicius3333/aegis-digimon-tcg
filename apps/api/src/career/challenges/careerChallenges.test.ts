@@ -1,6 +1,5 @@
 import { CareerChallenge } from "@aegis/shared/career/CareerChallenge";
 import { CareerStarter } from "@aegis/shared/career/CareerStarter";
-import { careerLeagueCalendar } from "@aegis/shared/career/careerLeagueCalendar";
 import { careerRivalIds } from "@aegis/shared/career/careerRivalIds";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { AccountStore } from "#api/accounts/AccountStore";
@@ -15,7 +14,7 @@ let accountId: string;
 
 beforeEach(async () => {
   accounts = new AccountStore(createMemoryPool());
-  store = new CareerStore(accounts, { now: () => careerLeagueCalendar.startsAt + 60_000, random: () => 0 });
+  store = new CareerStore(accounts, { now: () => Date.UTC(2026, 11, 21, 0, 1), random: () => 0 });
   accountId = (await accounts.accountForIdentity("discord", "tamer", "Tamer")).id;
   await store.start({ accountId, starter: CareerStarter.AGUMON.value });
 });

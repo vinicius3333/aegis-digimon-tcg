@@ -9,7 +9,6 @@ export const CareerErrorCode = {
   NO_CARDS: { name: "NO_CARDS", value: "no-cards", status: 409 },
   DECK_LIMIT: { name: "DECK_LIMIT", value: "deck-limit", status: 409 },
   INVALID: { name: "INVALID", value: "invalid", status: 400 },
-  NOT_JOINED: { name: "NOT_JOINED", value: "not-joined", status: 409 },
   NOT_FRIENDS: { name: "NOT_FRIENDS", value: "not-friends", status: 403 },
   TRADE_CLOSED: { name: "TRADE_CLOSED", value: "trade-closed", status: 409 },
   TRADE_LIMIT: { name: "TRADE_LIMIT", value: "trade-limit", status: 409 },

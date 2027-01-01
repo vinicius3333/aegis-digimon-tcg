@@ -1,23 +1,21 @@
 import { careerRecords } from "#api/career/careerRecords";
 import { CareerErrorCode } from "@aegis/shared/career/CareerErrorCode";
-import { CareerLeagueBand } from "@aegis/shared/career/CareerLeagueBand";
 import { CareerStarter } from "@aegis/shared/career/CareerStarter";
 import { completeCareerJourney } from "#api/career/completeCareerJourney.fixture";
 import { randomUUID } from "node:crypto";
-import { CareerScope } from "@aegis/shared/career/CareerScope";
 import { careerEconomy } from "@aegis/shared/career/careerEconomy";
-import { careerLeagueCalendar } from "@aegis/shared/career/careerLeagueCalendar";
 import { Pool } from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { AccountStore } from "#api/accounts/AccountStore";
 import { CareerBattleStore } from "#api/career/CareerBattleStore";
 import { CareerStore } from "#api/career/CareerStore";
 import { getCareerFoeDeck } from "#api/career/decks/getCareerFoeDeck";
+import { CareerFriendStore } from "#api/career/players/CareerFriendStore";
 
 const enabled = process.env.POSTGRES_TESTS === "1";
 const connection = process.env.POSTGRES_TEST_URL;
 const schema = `career_${randomUUID().replaceAll("-", "")}`;
-const clock = { now: () => careerLeagueCalendar.startsAt + 60_000 };
+const clock = { now: () => Date.UTC(2026, 11, 21, 0, 1) };
 
 describe.skipIf(!enabled)("career transactions across connections", () => {
   let admin: Pool;
@@ -73,7 +71,7 @@ describe.skipIf(!enabled)("career transactions across connections", () => {
     expect(profile!.collection.decks[0]!.mainDeck).toContain(chosen.coverCardId);
   });
 
-  it("reads a boss reward, balance and card choice from the same snapshot during a win", async () => {
+  it("reads a boss reward, balance and booster choice from the same snapshot during a win", async () => {
     let now = clock.now();
     const battles = new CareerBattleStore(otherAccounts, { now: () => ++now });
     function win(foeId: string) {
@@ -109,7 +107,7 @@ describe.skipIf(!enabled)("career transactions across connections", () => {
   });
 
   it("opens a booster once when two devices open it at the same time", async () => {
-    const order = { accountId, scope: CareerScope.JOURNEY.value, productId: "BT5", amount: 1 };
+    const order = { accountId, productId: "BT5", amount: 1 };
     const before = (await career.getState(accountId)).profile!.collection;
     const results = await Promise.allSettled([career.openPacks(order), otherCareer.openPacks(order)]);
     const after = (await career.getState(accountId)).profile!.collection;
@@ -117,6 +115,25 @@ describe.skipIf(!enabled)("career transactions across connections", () => {
     expect(countFulfilled(results)).toBe(1);
     expect(after.packs.BT5).toBeUndefined();
     expect(countCards(after.cards) - countCards(before.cards)).toBe(12);
+  });
+
+  it("pays each waiting boss reward once when two devices claim it at the same time", async () => {
+    await accounts.pool.query("UPDATE career_profiles SET choices=$2 WHERE account_id=$1", [
+      accountId,
+      JSON.stringify([{ foeId: "meteormon" }, { foeId: "greymon" }]),
+    ]);
+    const claims = await Promise.allSettled([
+      career.choosePacks({ accountId, foeId: "meteormon", productId: "BT5" }),
+      otherCareer.choosePacks({ accountId, foeId: "meteormon", productId: "BT4" }),
+    ]);
+    expect(countFulfilled(claims)).toBe(1);
+    expect(claims.find(({ status }) => status === "rejected")).toMatchObject({
+      reason: { status: 409, code: CareerErrorCode.COLLECTION_CHANGED.value },
+    });
+    const { choice, collection } = (await career.getState(accountId)).profile!;
+    expect(choice).toEqual({ foeId: "greymon" });
+    const paid = claims[0]!.status === "fulfilled" ? { BT4: 1, BT5: 6 } : { BT4: 6, BT5: 1 };
+    expect(collection.packs).toEqual({ "BT01-03-V1": 1, ...paid });
   });
 
   it("charges only once for two simultaneous confirmations of one crafting order", async () => {
@@ -133,7 +150,7 @@ describe.skipIf(!enabled)("career transactions across connections", () => {
   it("accepts only one edit of the same saved list across connections", async () => {
     const { id, name, mainDeck, eggDeck } = (await career.getState(accountId)).profile!.collection.decks[0]!;
     const expectedDeck = { name, mainDeck, eggDeck };
-    const request = { accountId, scope: CareerScope.JOURNEY.value, id, expectedDeck };
+    const request = { accountId, id, expectedDeck };
     const edits = [
       { ...expectedDeck, eggDeck: [] },
       { ...expectedDeck, name: "Renamed" },
@@ -148,16 +165,14 @@ describe.skipIf(!enabled)("career transactions across connections", () => {
   });
 
   it("keeps the two server-assigned deck IDs distinct during concurrent imports", async () => {
-    const scope = CareerScope.JOURNEY.value;
     const deck = { mainDeck: ["ST1-03"], eggDeck: [] };
     const [first, second] = await Promise.all([
-      career.saveDeck({ accountId, scope, deck: { ...deck, name: "First" } }),
-      otherCareer.saveDeck({ accountId, scope, deck: { ...deck, name: "Second" } }),
+      career.saveDeck({ accountId, deck: { ...deck, name: "First" } }),
+      otherCareer.saveDeck({ accountId, deck: { ...deck, name: "Second" } }),
     ]);
     expect(first).not.toBe(second);
     await career.saveDeck({
       accountId,
-      scope,
       id: first,
       expectedDeck: { ...deck, name: "First" },
       deck: { ...deck, name: "Edited" },
@@ -173,7 +188,7 @@ describe.skipIf(!enabled)("career transactions across connections", () => {
 
   it("refuses the second review of the same extra on two devices", async () => {
     await completeCareerJourney({ accounts, accountId });
-    const owner = { db: accounts.pool, accountId, scope: CareerScope.JOURNEY.value };
+    const owner = { db: accounts.pool, accountId };
     const collection = await careerRecords.readCollection(owner);
     collection.cards["BT1-009"] = 5;
     await careerRecords.saveCollection({ ...owner, collection });
@@ -202,7 +217,7 @@ describe.skipIf(!enabled)("career transactions across connections", () => {
     expect((await career.getState(accountId)).profile).toMatchObject({ bits: 200, victories: ["agumon"] });
   });
 
-  it("pays one completed Journey reward plus one daily bonus across simultaneous reports", async () => {
+  it("pays one completed Journey reward plus one daily mission across simultaneous reports", async () => {
     await completeCareerJourney({ accounts, accountId });
     const battle = {
       accountId,
@@ -218,67 +233,32 @@ describe.skipIf(!enabled)("career transactions across connections", () => {
       new CareerBattleStore(otherAccounts, clock).recordBattle(battle),
     ]);
     expect((await career.getState(accountId)).profile).toMatchObject({
-      bits: 2600,
-      data: 12000,
-      lastReward: { firstWin: false, bits: 2600, missionBits: 100, data: 12000, packs: {} },
+      bits: 450,
+      data: 100,
+      lastReward: { firstWin: false, bits: 450, missionBits: 200, data: 100, packs: {} },
     });
   });
 
-  it("joins a season and claims its last booster once", async () => {
-    await completeCareerJourney({ accounts, accountId });
-    const season = career.league.getSeason();
-    const join = { accountId, season, starter: CareerStarter.GABUMON.value };
-    expect(countFulfilled(await Promise.allSettled([career.league.join(join), otherCareer.league.join(join)]))).toBe(1);
-    await career.league.claimPacks({ accountId, season, productId: "BT5", amount: 10 });
-    await career.league.claimPacks({ accountId, season, productId: "BT5", amount: 1 });
-    const claim = { accountId, season, productId: "BT4", amount: 1 };
-    const results = await Promise.allSettled([career.league.claimPacks(claim), otherCareer.league.claimPacks(claim)]);
-    expect(countFulfilled(results)).toBe(1);
-    const { league } = await career.getState(accountId);
-    expect(league.standings).toMatchObject([{ isSelf: true, place: 1 }]);
-    expect(league.entry).toMatchObject({
-      packsLeft: 0,
-      collection: { packs: { BT5: 11, BT4: 1 } },
-    });
-  });
-
-  it("pays three of four simultaneous Ranked results while both players claim boosters", async () => {
-    const season = career.league.getSeason();
+  it("pays three of four friend matches of one pair that end together", async () => {
     const rivalId = (await accounts.accountForIdentity("discord", randomUUID(), "Rival")).id;
     await career.start({ accountId: rivalId, starter: CareerStarter.AGUMON.value });
-    for (const player of [accountId, rivalId]) {
-      await completeCareerJourney({ accounts, accountId: player });
-      await career.league.join({ accountId: player, season, starter: CareerStarter.GABUMON.value });
-    }
-    const countPacks = (packs: Record<string, number>) => Object.values(packs).reduce((sum, count) => sum + count, 0);
-    const before = countPacks((await career.getState(accountId)).profile!.collection.packs);
-    const record = (store: CareerStore, accountIds: [string, string]) =>
-      store.league.recordMatch({
+    await completeCareerJourney({ accounts, accountId });
+    const record = (store: AccountStore, accountIds: [string, string]) =>
+      new CareerFriendStore(store, clock).recordMatch({
         matchId: randomUUID(),
-        season,
-        format: CareerLeagueBand.STANDARD.value,
         accountIds,
         winnerAccountId: accountId,
         turnCount: careerEconomy.lossMinimumTurns,
+        winnerSecurityCount: 0,
       });
-    const claim = (store: CareerStore, player: string) =>
-      store.league.claimPacks({ accountId: player, season, productId: "BT5", amount: 1 });
     await Promise.all([
-      record(career, [accountId, rivalId]),
-      claim(otherCareer, accountId),
-      record(otherCareer, [rivalId, accountId]),
-      claim(career, rivalId),
-      record(career, [rivalId, accountId]),
-      claim(otherCareer, accountId),
-      record(otherCareer, [accountId, rivalId]),
-      claim(career, rivalId),
+      record(accounts, [accountId, rivalId]),
+      record(otherAccounts, [rivalId, accountId]),
+      record(accounts, [rivalId, accountId]),
+      record(otherAccounts, [accountId, rivalId]),
     ]);
-    const winner = await career.getState(accountId);
-    const loser = await career.getState(rivalId);
-    expect(winner.profile!.bits).toBe(careerEconomy.leagueWinBits * 3);
-    expect(loser.profile!.bits).toBe(careerEconomy.leagueLossBits * 3);
-    expect(countPacks(winner.profile!.collection.packs)).toBe(before + 3);
-    expect(winner.league.entry).toMatchObject({ wins: 4, collection: { packs: { BT5: 2 } } });
-    expect(loser.league.entry).toMatchObject({ losses: 4, collection: { packs: { BT5: 2 } } });
+    const missionBits = careerEconomy.easyMissionBits + careerEconomy.hardMissionBits;
+    expect((await career.getState(accountId)).profile!.bits).toBe(careerEconomy.friendWinBits * 3 + missionBits);
+    expect((await career.getState(rivalId)).profile!.bits).toBe(careerEconomy.friendLossBits * 3);
   });
 });

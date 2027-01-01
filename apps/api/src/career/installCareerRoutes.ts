@@ -1,8 +1,8 @@
 import type { Express, Request, Response } from "express";
 import { CareerErrorCode } from "@aegis/shared/career/CareerErrorCode";
-import { CareerScope } from "@aegis/shared/career/CareerScope";
 import { findCareerFoe } from "@aegis/shared/career/findCareerFoe";
 import type { CareerTradeResult } from "@aegis/shared/career/trades/CareerTradeContracts";
+import type { RoguelikeClaimResult } from "@aegis/shared/roguelike/RoguelikeClaimResult";
 import type { AuthSession } from "#api/accounts/AccountStore";
 import { CareerError } from "#api/career/CareerError";
 import type { CareerStore } from "#api/career/CareerStore";
@@ -17,14 +17,6 @@ type Params = {
 };
 
 type Handler = (params: { accountId: string; body: Record<string, unknown>; req: Request }) => Promise<unknown>;
-
-function parseScope(value: unknown): CareerScope {
-  const scope = Object.values(CareerScope).find((entry) => entry.value === value);
-  if (!scope) {
-    throw new CareerError(CareerErrorCode.INVALID.value);
-  }
-  return scope.value;
-}
 
 export function installCareerRoutes({ app, store, session }: Params): void {
   const limit = tokenBucketLimiter({ capacity: 60, refillMs: 500 });
@@ -94,15 +86,7 @@ export function installCareerRoutes({ app, store, session }: Params): void {
   );
   app.post(
     "/career/packs/open",
-    handle(({ accountId, body }) =>
-      store.openPacks({
-        accountId,
-        scope: parseScope(body.scope),
-        season: body.season,
-        productId: body.productId,
-        amount: body.amount,
-      }),
-    ),
+    handle(({ accountId, body }) => store.openPacks({ accountId, productId: body.productId, amount: body.amount })),
   );
   app.post(
     "/career/cards/craft",
@@ -128,8 +112,8 @@ export function installCareerRoutes({ app, store, session }: Params): void {
     ),
   );
   app.post(
-    "/career/cards/choose",
-    handle(({ accountId, body }) => store.chooseCard({ accountId, cardId: body.cardId })),
+    "/career/packs/choose",
+    handle(({ accountId, body }) => store.choosePacks({ accountId, foeId: body.foeId, productId: body.productId })),
   );
   app.post(
     "/career/decks",
@@ -138,52 +122,39 @@ export function installCareerRoutes({ app, store, session }: Params): void {
       if (!input) {
         throw new CareerError(CareerErrorCode.INVALID.value);
       }
-      const { scope, id, ...deck } = input;
-      const savedDeckId = await store.saveDeck({
-        accountId,
-        scope,
-        id,
-        deck,
-        expectedDeck: body.expectedDeck,
-        season: body.season,
-      });
+      const { id, ...deck } = input;
+      const savedDeckId = await store.saveDeck({ accountId, id, deck, expectedDeck: body.expectedDeck });
       return { ...(await store.getState(accountId)), savedDeckId };
     }),
   );
   app.delete(
-    "/career/decks/:scope/:id",
+    "/career/decks/:id",
     handle(({ accountId, body, req }) =>
-      store.deleteDeck({
-        accountId,
-        expectedDeck: body.expectedDeck,
-        season: body.season,
-        scope: parseScope(req.params.scope),
-        id: String(req.params.id),
-      }),
-    ),
-  );
-  app.post(
-    "/career/league/join",
-    handle(({ accountId, body }) =>
-      store.league.join({
-        accountId,
-        season: body.season,
-        expectedDeck: body.expectedDeck,
-        starter: body.starter,
-        deckId: body.deckId,
-        accountDeckId: body.accountDeckId,
-      }),
-    ),
-  );
-  app.post(
-    "/career/league/packs",
-    handle(({ accountId, body }) =>
-      store.league.claimPacks({ accountId, season: body.season, productId: body.productId, amount: body.amount }),
+      store.deleteDeck({ accountId, expectedDeck: body.expectedDeck, id: String(req.params.id) }),
     ),
   );
   app.post(
     "/career/challenges/claim",
     handle(({ accountId, body }) => store.claimChallenge({ accountId, challenge: body.challenge, tier: body.tier })),
+  );
+  app.post(
+    "/career/roguelike/start",
+    handle(({ accountId }) => store.roguelike.start({ accountId })),
+  );
+  app.post(
+    "/career/roguelike/perk",
+    handle(({ accountId, body }) => store.roguelike.choosePerk({ accountId, perk: body.perk })),
+  );
+  app.post(
+    "/career/roguelike/retire",
+    handle(({ accountId }) => store.roguelike.retire({ accountId })),
+  );
+  app.post(
+    "/career/roguelike/claim",
+    handle(async ({ accountId }): Promise<RoguelikeClaimResult> => {
+      const prize = await store.roguelike.claim({ accountId });
+      return { state: await store.getState(accountId), prize };
+    }),
   );
   app.get(
     "/career/trades",

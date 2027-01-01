@@ -1,5 +1,4 @@
 import type { CareerDeckInput } from "@aegis/shared/career/CareerContracts";
-import { CareerScope } from "@aegis/shared/career/CareerScope";
 import { careerDeckLimits } from "@aegis/shared/career/careerDeckLimits";
 import { getCardDefinition } from "@aegis/shared/cards/registry";
 import { CardKind } from "@aegis/shared/schema/enums";
@@ -22,7 +21,6 @@ export function parseCareerDeckInput(value: unknown): CareerDeckInput | undefine
   const name = typeof input?.name === "string" ? input.name.trim() : "";
   if (
     !input ||
-    !Object.values(CareerScope).some((scope) => scope.value === input.scope) ||
     name.length === 0 ||
     name.length > careerDeckLimits.nameLength ||
     (input.id !== undefined && typeof input.id !== "string") ||
@@ -32,7 +30,6 @@ export function parseCareerDeckInput(value: unknown): CareerDeckInput | undefine
     return undefined;
   }
   return {
-    scope: input.scope!,
     name,
     mainDeck: [...input.mainDeck],
     eggDeck: [...input.eggDeck],

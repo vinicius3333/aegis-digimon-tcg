@@ -1,6 +1,6 @@
 export const CareerMatchKind = {
-  RANKED: { name: "RANKED", value: "ranked" },
   FRIEND: { name: "FRIEND", value: "friend" },
+  ROGUELIKE: { name: "ROGUELIKE", value: "roguelike" },
 } as const;
 
 export type CareerMatchKind = (typeof CareerMatchKind)[keyof typeof CareerMatchKind]["value"];

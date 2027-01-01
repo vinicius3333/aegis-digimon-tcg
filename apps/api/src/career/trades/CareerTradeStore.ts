@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { CareerCollection } from "@aegis/shared/career/CareerContracts";
 import { CareerErrorCode } from "@aegis/shared/career/CareerErrorCode";
-import { CareerScope } from "@aegis/shared/career/CareerScope";
 import { careerEconomy } from "@aegis/shared/career/careerEconomy";
 import { getCareerPrintings } from "@aegis/shared/career/getCareerPrintings";
 import type {
@@ -14,7 +13,6 @@ import type { AccountStore } from "#api/accounts/AccountStore";
 import { findBlockedAccountIds } from "#api/blocks/findBlockedAccountIds";
 import { addCareerCounts } from "#api/career/addCareerCounts";
 import { CareerError } from "#api/career/CareerError";
-import type { CareerLeagueStore } from "#api/career/CareerLeagueStore";
 import { careerRecords } from "#api/career/careerRecords";
 import type { CareerTrader } from "#api/career/trades/CareerTrader";
 import { listCareerTradeCards } from "#api/career/trades/listCareerTradeCards";
@@ -27,7 +25,7 @@ import { notify } from "#api/notifications/NotificationStore";
 import { runRankedTransaction } from "#api/ranked/runRankedTransaction";
 import { publishSocialChange } from "#api/social/publishSocialChange";
 
-type Dependencies = { accounts: AccountStore; league: CareerLeagueStore; now: () => number };
+type Dependencies = { accounts: AccountStore; now: () => number };
 
 type AccountParams = { db: Queryable; accountId: string };
 
@@ -88,12 +86,10 @@ function swapCopies({ collection, givesId, receivesId }: SwapParams): CareerColl
 
 export class CareerTradeStore {
   private readonly accounts: AccountStore;
-  private readonly league: CareerLeagueStore;
   private readonly now: () => number;
 
-  constructor({ accounts, league, now }: Dependencies) {
+  constructor({ accounts, now }: Dependencies) {
     this.accounts = accounts;
-    this.league = league;
     this.now = now;
   }
 
@@ -176,7 +172,6 @@ export class CareerTradeStore {
     const id = requireTradeId(tradeId);
     await this.accounts.ensureReady();
     const { sender_id: senderId } = await this.requireIncomingTrade({ db: this.accounts.pool, accountId, id });
-    await this.league.mergeFinishedSeasons(senderId);
     await runRankedTransaction({
       accounts: this.accounts,
       serialize: false,
@@ -192,9 +187,7 @@ export class CareerTradeStore {
           lock: true,
         });
         await this.requireFriends({ db, accountId, friendId: senderId });
-        const current = this.league.getSeason();
         for (const traderId of traders.keys()) {
-          await this.league.requireSettledJourney({ db, accountId: traderId, current });
           if ((await this.countTradesLeft({ db, accountId: traderId })) === 0) {
             throw new CareerError(CareerErrorCode.TRADE_LIMIT.value);
           }
@@ -202,17 +195,14 @@ export class CareerTradeStore {
         const sender = traders.get(senderId)!;
         const recipient = traders.get(accountId)!;
         requireCareerSwap({ sender, recipient, senderCard, recipientCard });
-        const scope = CareerScope.JOURNEY.value;
         await careerRecords.saveCollection({
           db,
           accountId: senderId,
-          scope,
           collection: swapCopies({ collection: sender.collection, givesId: senderCard, receivesId: recipientCard }),
         });
         await careerRecords.saveCollection({
           db,
           accountId,
-          scope,
           collection: swapCopies({ collection: recipient.collection, givesId: recipientCard, receivesId: senderCard }),
         });
         await db.query("UPDATE career_trades SET status=$2, closed_at=$3 WHERE id=$1", [

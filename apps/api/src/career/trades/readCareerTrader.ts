@@ -1,5 +1,4 @@
 import { CareerErrorCode } from "@aegis/shared/career/CareerErrorCode";
-import { CareerScope } from "@aegis/shared/career/CareerScope";
 import { CareerError } from "#api/career/CareerError";
 import { careerRecords } from "#api/career/careerRecords";
 import type { CareerTrader } from "#api/career/trades/CareerTrader";
@@ -12,7 +11,7 @@ export async function readCareerTrader({ db, accountId, lock }: Params): Promise
   if (!profile) {
     throw new CareerError(CareerErrorCode.NOT_STARTED.value);
   }
-  const collection = await careerRecords.readCollection({ db, accountId, scope: CareerScope.JOURNEY.value });
+  const collection = await careerRecords.readCollection({ db, accountId });
   const victories = await careerRecords.readVictories({ db, accountId });
   return { starters: profile.starters, victories: victories.map(({ foeId }) => foeId), collection };
 }

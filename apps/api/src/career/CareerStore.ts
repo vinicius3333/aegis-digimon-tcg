@@ -18,7 +18,6 @@ import type {
 } from "@aegis/shared/career/CareerContracts";
 import { CareerChallenge } from "@aegis/shared/career/CareerChallenge";
 import { CareerErrorCode } from "@aegis/shared/career/CareerErrorCode";
-import { CareerScope } from "@aegis/shared/career/CareerScope";
 import { CareerService } from "@aegis/shared/career/CareerService";
 import { careerDeckLimits } from "@aegis/shared/career/careerDeckLimits";
 import { careerEconomy } from "@aegis/shared/career/careerEconomy";
@@ -26,46 +25,43 @@ import { findCareerStarter } from "@aegis/shared/career/findCareerStarter";
 import { getCareerCraftableCards } from "@aegis/shared/career/getCareerCraftableCards";
 import { getCareerCraftCost } from "@aegis/shared/career/getCareerCraftCost";
 import { getCareerDismantleValue } from "@aegis/shared/career/getCareerDismantleValue";
-import { getCareerJourneyProgress } from "@aegis/shared/career/getCareerJourneyProgress";
 import { getCareerOpenProducts } from "@aegis/shared/career/getCareerOpenProducts";
 import { getCareerPrizeProducts } from "@aegis/shared/career/getCareerPrizeProducts";
 import { isCareerServiceOpen } from "@aegis/shared/career/isCareerServiceOpen";
+import { isSameCareerDeck } from "@aegis/shared/career/isSameCareerDeck";
 import { getCardDefinition } from "@aegis/shared/cards/registry";
 import type { Queryable } from "#api/db/migrator";
 import type { AccountStore } from "#api/accounts/AccountStore";
 import { CareerError } from "#api/career/CareerError";
-import { CareerLeagueStore } from "#api/career/CareerLeagueStore";
 import { careerRecords, type CareerProfileRecord } from "#api/career/careerRecords";
 import { addCareerCounts } from "#api/career/addCareerCounts";
 import { getCareerChallengeProgress } from "#api/career/challenges/getCareerChallengeProgress";
 import { countCareerCards } from "#api/career/countCareerCards";
 import { createCareerStarterCollection } from "#api/career/createCareerStarterCollection";
+import { getCareerMissionProgress } from "#api/career/daily/getCareerMissionProgress";
+import { readCareerDayBattles } from "#api/career/daily/readCareerDayBattles";
 import { drawCareerPacks } from "#api/career/drawCareerPacks";
 import { drawCareerRandom } from "#api/career/drawCareerRandom";
-import { getCareerMissionProgress } from "#api/career/getCareerMissionProgress";
-import { getCareerScopeKey } from "#api/career/getCareerScopeKey";
-import { mergeCareerCollections } from "#api/career/mergeCareerCollections";
 import { parseCareerCardCounts } from "#api/career/parseCareerCardCounts";
 import { countCareerPlayerWins } from "#api/career/players/countCareerPlayerWins";
 import { readLastCareerMatch } from "#api/career/players/readLastCareerMatch";
-import { readCareerMissionTotals } from "#api/career/readCareerMissionTotals";
 import { requireCareerBoosterCount } from "#api/career/requireCareerBoosterCount";
 import { CareerTradeStore } from "#api/career/trades/CareerTradeStore";
+import { roguelikeRecords } from "#api/roguelike/roguelikeRecords";
+import { RoguelikeStore } from "#api/roguelike/RoguelikeStore";
 import { runRankedTransaction } from "#api/ranked/runRankedTransaction";
 
 type ReadParams = { db: Queryable; accountId: string };
-
-type ProfileParams = ReadParams & { mergedSeason: number | null };
 
 type Options = { now?: () => number; random?: () => number };
 
 type StarterParams = { accountId: string; starter: unknown };
 
-type BuyParams = { accountId: string; productId: unknown; amount: unknown };
+type PacksParams = { accountId: string; productId: unknown; amount: unknown };
 
-type OpenParams = { accountId: string; season?: unknown; scope: CareerScope; productId: unknown; amount: unknown };
+type ChoosePacksParams = { accountId: string; foeId: unknown; productId: unknown };
 
-type CardParams = { accountId: string; cardId: unknown };
+type CraftCardParams = { accountId: string; cardId: unknown; expectedOwned: unknown };
 
 type CardsParams = { accountId: string; cards: unknown };
 
@@ -77,14 +73,12 @@ type DismantleParams = CardsParams & { expectedOwned: unknown };
 
 type SaveDeckParams = {
   accountId: string;
-  scope: CareerScope;
   deck: Omit<CareerDeck, "id" | "updatedAt">;
   id?: string;
   expectedDeck?: unknown;
-  season?: unknown;
 };
 
-type DeleteDeckParams = { accountId: string; scope: CareerScope; id: string; expectedDeck: unknown; season?: unknown };
+type DeleteDeckParams = { accountId: string; id: string; expectedDeck: unknown };
 
 type Draft = {
   db: Queryable;
@@ -96,14 +90,12 @@ type Draft = {
 
 type EditParams = {
   accountId: string;
-  season?: unknown;
-  scope?: CareerScope;
   edit: (draft: Draft) => void | Promise<void>;
 };
 
 export class CareerStore {
-  readonly league: CareerLeagueStore;
   readonly trades: CareerTradeStore;
+  readonly roguelike: RoguelikeStore;
   private readonly now: () => number;
   private readonly random: () => number;
 
@@ -113,17 +105,13 @@ export class CareerStore {
   ) {
     this.now = now;
     this.random = random;
-    this.league = new CareerLeagueStore(accounts, now);
-    this.trades = new CareerTradeStore({ accounts, league: this.league, now });
+    this.trades = new CareerTradeStore({ accounts, now });
+    this.roguelike = new RoguelikeStore({ accounts, now, random });
   }
 
   async getState(accountId: string): Promise<CareerState> {
-    const mergedSeason = await this.league.mergeFinishedSeasons(accountId);
-    return this.readSnapshot(async (db) => {
-      const profile = await this.readProfile({ db, accountId, mergedSeason });
-      const league = await this.league.getLeague({ db, accountId, victories: profile?.victories ?? [] });
-      return { profile, league };
-    });
+    await this.accounts.ensureReady();
+    return this.readSnapshot(async (db) => ({ profile: await this.readProfile({ db, accountId }) }));
   }
 
   async getProgress(accountId: string): Promise<CareerProgress> {
@@ -152,21 +140,18 @@ export class CareerStore {
       return { victories: null };
     }
     const records = await careerRecords.readVictories({ db, accountId });
-    const { packs } = await careerRecords.readCollection({ db, accountId, scope: CareerScope.JOURNEY.value });
+    const { packs } = await careerRecords.readCollection({ db, accountId });
     const victories = records.map((victory) => victory.foeId);
     const hasMissions = isCareerServiceOpen({ service: CareerService.MISSIONS.value, victories });
-    const league = await this.league.getRank({ db, accountId, victories });
-    const totals = hasMissions
-      ? await readCareerMissionTotals({ db, accountId, victories: records, now: this.now() })
-      : undefined;
+    const now = this.now();
+    const battles = await readCareerDayBattles({ db, accountId, victories: records, now });
     return {
       victories,
       starter: profile.starters[0]!,
       bits: profile.bits,
       data: profile.data,
       packCount: Object.values(packs).reduce((sum, count) => sum + count, 0),
-      missions: totals ? getCareerMissionProgress(totals) : [],
-      league,
+      missions: hasMissions ? getCareerMissionProgress({ battles, now }) : [],
     };
   }
 
@@ -193,7 +178,6 @@ export class CareerStore {
         await careerRecords.saveCollection({
           db,
           accountId,
-          scope: CareerScope.JOURNEY.value,
           collection: { ...collection, packs: countCareerCards(careerEconomy.startingPacks) },
         });
       },
@@ -219,38 +203,39 @@ export class CareerStore {
         }
         this.spendBits(draft, careerEconomy.starterPrice);
         draft.profile.starters.push(chosen.value);
-        draft.collection = mergeCareerCollections({
-          target: draft.collection,
-          source: createCareerStarterCollection({ starter: chosen, deckId: randomUUID(), now: this.now() }),
+        const { cards, decks } = createCareerStarterCollection({
+          starter: chosen,
+          deckId: randomUUID(),
+          now: this.now(),
         });
+        draft.collection.cards = addCareerCounts({ counts: draft.collection.cards, added: cards });
+        const owned = draft.collection.decks;
+        const added = decks.filter((first) => !owned.some((second) => isSameCareerDeck({ first, second })));
+        draft.collection.decks = [...owned, ...added];
       },
     });
   }
 
-  async buyPacks({ accountId, productId, amount }: BuyParams): Promise<void> {
+  async buyPacks({ accountId, productId, amount }: PacksParams): Promise<void> {
     const count = requireCareerBoosterCount(amount);
     await this.edit({
       accountId,
       edit: (draft) => {
-        if (typeof productId !== "string" || !getCareerOpenProducts(draft).includes(productId)) {
-          throw new CareerError(CareerErrorCode.LOCKED.value);
-        }
+        const chosenId = this.requireOpenProduct(draft, productId);
         this.spendBits(draft, careerEconomy.boosterPrice * count);
         draft.collection.packs = addCareerCounts({
           counts: draft.collection.packs,
-          added: { [productId]: count },
+          added: { [chosenId]: count },
         });
       },
     });
   }
 
-  async openPacks({ accountId, scope, productId, amount, season }: OpenParams): Promise<CareerPackResult> {
+  async openPacks({ accountId, productId, amount }: PacksParams): Promise<CareerPackResult> {
     const count = requireCareerBoosterCount(amount);
     let packs: CareerPackResult["packs"] = [];
     await this.edit({
       accountId,
-      scope,
-      season,
       edit: ({ collection }) => {
         if (
           typeof productId !== "string" ||
@@ -259,7 +244,7 @@ export class CareerStore {
         ) {
           throw new CareerError(CareerErrorCode.NO_PACKS.value);
         }
-        packs = drawCareerPacks({ productId, amount: count, owned: collection.cards, scope, random: this.random });
+        packs = drawCareerPacks({ productId, amount: count, owned: collection.cards, random: this.random });
         collection.packs = addCareerCounts({ counts: collection.packs, added: { [productId]: -count } });
         const drawn = packs.flat();
         collection.cards = addCareerCounts({
@@ -275,7 +260,7 @@ export class CareerStore {
     return { state: await this.getState(accountId), packs };
   }
 
-  async craftCard({ accountId, cardId, expectedOwned }: CardParams & { expectedOwned: unknown }): Promise<void> {
+  async craftCard({ accountId, cardId, expectedOwned }: CraftCardParams): Promise<void> {
     if (typeof cardId !== "string") {
       throw new CareerError(CareerErrorCode.INVALID.value);
     }
@@ -370,15 +355,20 @@ export class CareerStore {
     });
   }
 
-  async chooseCard({ accountId, cardId }: CardParams): Promise<void> {
+  async choosePacks({ accountId, foeId, productId }: ChoosePacksParams): Promise<void> {
     await this.edit({
       accountId,
       edit: (draft) => {
-        if (typeof cardId !== "string" || !draft.profile.choices[0]?.cardIds.includes(cardId)) {
-          throw new CareerError(CareerErrorCode.INVALID.value);
+        const { choices } = draft.profile;
+        if (!choices.some((choice) => choice.foeId === foeId)) {
+          throw new CareerError(CareerErrorCode.COLLECTION_CHANGED.value);
         }
-        draft.profile.choices = draft.profile.choices.slice(1);
-        draft.collection.cards = addCareerCounts({ counts: draft.collection.cards, added: { [cardId]: 1 } });
+        const chosenId = this.requireOpenProduct(draft, productId);
+        draft.profile.choices = choices.filter((choice) => choice.foeId !== foeId);
+        draft.collection.packs = addCareerCounts({
+          counts: draft.collection.packs,
+          added: { [chosenId]: careerEconomy.bossChoicePacks },
+        });
       },
     });
   }
@@ -413,12 +403,10 @@ export class CareerStore {
     });
   }
 
-  async saveDeck({ accountId, scope, deck, id, expectedDeck, season }: SaveDeckParams): Promise<string> {
+  async saveDeck({ accountId, deck, id, expectedDeck }: SaveDeckParams): Promise<string> {
     const deckId = id ?? randomUUID();
     await this.edit({
       accountId,
-      scope,
-      season,
       edit: ({ collection }) => {
         const required = countCareerCards([...deck.mainDeck, ...deck.eggDeck]);
         if (Object.entries(required).some(([cardId, count]) => count > (collection.cards[cardId] ?? 0))) {
@@ -439,11 +427,9 @@ export class CareerStore {
     return deckId;
   }
 
-  async deleteDeck({ accountId, scope, id, expectedDeck, season }: DeleteDeckParams): Promise<void> {
+  async deleteDeck({ accountId, id, expectedDeck }: DeleteDeckParams): Promise<void> {
     await this.edit({
       accountId,
-      scope,
-      season,
       edit: ({ collection }) => {
         requireCareerDeckSnapshot({ deck: collection.decks.find((entry) => entry.id === id), expectedDeck });
         collection.decks = collection.decks.filter((entry) => entry.id !== id);
@@ -457,6 +443,13 @@ export class CareerStore {
     }
   }
 
+  private requireOpenProduct({ victories }: Draft, productId: unknown): string {
+    if (typeof productId !== "string" || !getCareerOpenProducts({ victories }).includes(productId)) {
+      throw new CareerError(CareerErrorCode.LOCKED.value);
+    }
+    return productId;
+  }
+
   private spendBits(draft: Draft, price: number): void {
     if (draft.profile.bits < price) {
       throw new CareerError(CareerErrorCode.NOT_ENOUGH_BITS.value);
@@ -464,12 +457,7 @@ export class CareerStore {
     draft.profile.bits -= price;
   }
 
-  private async edit({
-    accountId,
-    scope = CareerScope.JOURNEY.value,
-    season: expectedSeason,
-    edit,
-  }: EditParams): Promise<void> {
+  private async edit({ accountId, edit }: EditParams): Promise<void> {
     await runRankedTransaction({
       accounts: this.accounts,
       serialize: false,
@@ -478,20 +466,7 @@ export class CareerStore {
         if (!profile) {
           throw new CareerError(CareerErrorCode.NOT_STARTED.value);
         }
-        const season = this.league.getSeason();
-        if (scope === CareerScope.LEAGUE.value) {
-          if (expectedSeason !== season) throw new CareerError(CareerErrorCode.COLLECTION_CHANGED.value);
-        } else {
-          await this.league.requireSettledJourney({ db, accountId, current: season });
-        }
-        const key = getCareerScopeKey({ scope, season });
-        const collection =
-          scope === CareerScope.LEAGUE.value
-            ? await this.league.readSeasonCollection({ db, accountId, season })
-            : await careerRecords.readCollection({ db, accountId, scope: key });
-        if (scope === CareerScope.LEAGUE.value && Object.keys(collection.cards).length === 0) {
-          throw new CareerError(CareerErrorCode.NOT_JOINED.value);
-        }
+        const collection = await careerRecords.readCollection({ db, accountId });
         const victories = await careerRecords.readVictories({ db, accountId });
         const draft: Draft = {
           db,
@@ -500,31 +475,26 @@ export class CareerStore {
           victories: victories.map((victory) => victory.foeId),
           goals: victories.filter((victory) => victory.goalMet).map((victory) => victory.foeId),
         };
-        if (
-          scope === CareerScope.LEAGUE.value &&
-          !getCareerJourneyProgress({ victories: draft.victories }).isComplete
-        ) {
-          throw new CareerError(CareerErrorCode.LOCKED.value);
-        }
         await edit(draft);
         await careerRecords.saveProfile({ db, accountId, profile: draft.profile });
-        await careerRecords.saveCollection({ db, accountId, scope: key, collection: draft.collection });
+        await careerRecords.saveCollection({ db, accountId, collection: draft.collection });
       },
     });
   }
 
-  private async readProfile({ db, accountId, mergedSeason }: ProfileParams): Promise<CareerProfile | null> {
+  private async readProfile({ db, accountId }: ReadParams): Promise<CareerProfile | null> {
     const profile = await careerRecords.readProfile({ db, accountId });
     if (!profile) {
       return null;
     }
-    const collection = await careerRecords.readCollection({ db, accountId, scope: CareerScope.JOURNEY.value });
+    const collection = await careerRecords.readCollection({ db, accountId });
     const victories = await careerRecords.readVictories({ db, accountId });
     const latest = await db.query<{ reward: CareerBattleReward }>(
       "SELECT reward FROM career_battles WHERE account_id=$1 ORDER BY played_at DESC LIMIT 1",
       [accountId],
     );
-    const totals = await readCareerMissionTotals({ db, accountId, victories, now: this.now() });
+    const now = this.now();
+    const battles = await readCareerDayBattles({ db, accountId, victories, now });
     const { choices, challenges, ...balance } = profile;
     const goals = victories.filter((victory) => victory.goalMet).map((victory) => victory.foeId);
     return {
@@ -533,7 +503,7 @@ export class CareerStore {
       victories: victories.map((victory) => victory.foeId),
       goals,
       collection,
-      missions: getCareerMissionProgress(totals),
+      missions: getCareerMissionProgress({ battles, now }),
       lastReward: latest.rows[0]?.reward ?? null,
       lastMatch: await readLastCareerMatch({ db, accountId }),
       challenges: getCareerChallengeProgress({
@@ -542,7 +512,7 @@ export class CareerStore {
         playerWins: await countCareerPlayerWins({ db, accountId }),
         claimed: challenges,
       }),
-      mergedSeason,
+      roguelike: await roguelikeRecords.readRun({ db, accountId }),
     };
   }
 }
