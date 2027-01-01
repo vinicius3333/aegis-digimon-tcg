@@ -16,7 +16,7 @@ const WIDTH = 6.8 * UNIT;
 const LEFT = customCardLimits.faceWidth - WIDTH;
 const RADIUS = 1.6 * UNIT;
 const RING = 0.4 * UNIT;
-const FONT = { family: customCardFaceFonts.display, size: 3.7 * UNIT, weight: 700 };
+const FONT = { family: customCardFaceFonts.display, weight: 700 };
 
 function buildSpinePath({ height, outset }: SpineParams): string {
   const left = LEFT - outset;
@@ -37,8 +37,10 @@ function buildSpinePath({ height, outset }: SpineParams): string {
 export function buildCustomCardMarkCommands({ creatorName, measure }: Params): CustomCardFaceCommand[] {
   const signature = getCardSignature(creatorName);
   const height = signature.height * UNIT;
-  const { text } = signature;
-  const size = FONT.size * Math.min(1, (height - 4 * UNIT) / measure({ text, font: FONT }));
+  const { lines } = signature;
+  const font = { ...FONT, size: signature.maxFontSize * UNIT };
+  const longest = Math.max(...lines.map((text) => measure({ text, font })));
+  const size = font.size * Math.min(1, (height - 4 * UNIT) / longest);
   return [
     {
       kind: CustomCardFaceCommandKind.PATH.value,
@@ -50,12 +52,14 @@ export function buildCustomCardMarkCommands({ creatorName, measure }: Params): C
       path: buildSpinePath({ height, outset: 0 }),
       fill: customCardFacePalette.ink,
     },
-    buildFaceText({
-      text,
-      x: LEFT + WIDTH / 2 - size * 0.33,
-      y: TOP + height / 2,
-      font: { ...FONT, size },
-      isSideways: true,
-    }),
+    ...lines.map((text, index) =>
+      buildFaceText({
+        text,
+        x: LEFT + WIDTH / 2 - size * 0.33 + size * ((lines.length - 1) / 2 - index),
+        y: TOP + height / 2,
+        font: { ...font, size },
+        isSideways: true,
+      }),
+    ),
   ];
 }

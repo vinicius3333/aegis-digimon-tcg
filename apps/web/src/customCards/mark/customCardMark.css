@@ -19,6 +19,7 @@
   writing-mode: vertical-rl;
   text-orientation: sideways;
   white-space: pre;
+  text-align: center;
   border-radius: 1.6cqw 0 0 1.6cqw;
   color: var(--ds-on-ink);
   background: var(--ds-ink);
