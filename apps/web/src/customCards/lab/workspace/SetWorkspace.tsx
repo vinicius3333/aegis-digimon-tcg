@@ -20,9 +20,11 @@ import { CardImagesDialog } from "@/customCards/lab/workspace/CardImagesDialog";
 import { duplicateCard } from "@/customCards/lab/workspace/duplicateCard";
 import { emptyPasteCardsDraft } from "@/customCards/lab/workspace/emptyPasteCardsDraft";
 import { getNextVersion } from "@/customCards/lab/workspace/getNextVersion";
+import { listCardsWithoutImage } from "@/customCards/lab/workspace/listCardsWithoutImage";
 import { PasteCardsDialog } from "@/customCards/lab/workspace/PasteCardsDialog";
 import { PublishDialog } from "@/customCards/lab/workspace/PublishDialog";
 import { SetSharing } from "@/customCards/lab/workspace/SetSharing";
+import { SortCardsDialog } from "@/customCards/lab/workspace/SortCardsDialog";
 import { WorkspaceAbout } from "@/customCards/lab/workspace/WorkspaceAbout";
 import { WorkspaceCards } from "@/customCards/lab/workspace/WorkspaceCards";
 import { WorkspaceDecks } from "@/customCards/lab/workspace/WorkspaceDecks";
@@ -88,6 +90,16 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
     setFirstAddedIndex(addedFocusIndex.current);
     setMessage(t("cardLab.pasteCards.added", { count }));
     openCardImages();
+  }
+
+  function showSortedCards(sortedSet: OwnCustomSet) {
+    onChanged(sortedSet);
+    setMessage(t("cardLab.sortCards.done"));
+    if (listCardsWithoutImage(sortedSet).length > 0) {
+      openCardImages();
+    } else {
+      closeDialog();
+    }
   }
 
   function openCopy(card: CustomSetCard) {
@@ -227,6 +239,7 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
             onDelete={(card) => setDeletion({ kind: "card", card })}
             onMakeImages={openCardImages}
             onPasteCards={() => setDialog(WorkspaceDialog.PASTE_CARDS.value)}
+            onSortCards={() => setDialog(WorkspaceDialog.SORT_CARDS.value)}
             onSeeProblems={openPublish}
           />
         ) : null}
@@ -289,6 +302,9 @@ export function SetWorkspace({ set, navigate, onChanged, onReload }: Props) {
             closeDialog();
           }}
         />
+      ) : null}
+      {dialog === WorkspaceDialog.SORT_CARDS.value ? (
+        <SortCardsDialog set={set} onSorted={showSortedCards} onClose={closeDialog} />
       ) : null}
       {dialog === WorkspaceDialog.CARD_IMAGES.value ? (
         <CardImagesDialog

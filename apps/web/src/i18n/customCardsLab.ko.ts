@@ -163,6 +163,14 @@ export const customCardsLabKo: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.byLevel": "레벨",
   "cardLab.workspace.byKind": "카드 종류",
   "cardLab.workspace.level": "Lv.{level}",
+  "cardLab.workspace.sort": "카드 정렬",
+  "cardLab.workspace.sortNumber": "번호순",
+  "cardLab.workspace.sortName": "이름순",
+  "cardLab.workspace.sortColor": "색상순",
+  "cardLab.workspace.sortLevel": "레벨순",
+  "cardLab.workspace.sortKind": "카드 종류순",
+  "cardLab.workspace.allKinds": "모든 카드 종류",
+  "cardLab.workspace.allLevels": "모든 레벨",
   "cardLab.workspace.decksLead": "세트의 플레이 방식을 보여 주는 예시 덱을 최대 {count}개 추가할 수 있습니다.",
   "cardLab.workspace.addDeck": "예시 덱 추가",
   "cardLab.workspace.decksLeft": "{count}개 더 추가할 수 있습니다.",
@@ -196,6 +204,13 @@ export const customCardsLabKo: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.deleteSetBody":
     "초안과 세트 페이지가 제거됩니다. 열려 있는 방과 저장된 리플레이에는 게시된 버전이 유지됩니다.",
   "cardLab.workspace.keepSet": "세트 유지",
+  "cardLab.sortCards.action": "카드 번호 다시 매기기",
+  "cardLab.sortCards.title": "이 세트의 카드 번호를 다시 매길까요?",
+  "cardLab.sortCards.body":
+    "디지타마, 디지몬, 테이머, 옵션, 토큰 순서로 새 번호가 붙습니다. 각 그룹은 색, 레벨, 이름 순서입니다. 덱의 카드는 그대로입니다. 번호가 바뀐 카드의 이미지는 다시 만듭니다.",
+  "cardLab.sortCards.unframed":
+    "이 기기에 일러스트 위치가 저장되지 않은 카드: {count}장. 이미지를 다시 만들려면 카드를 하나씩 열어 저장하세요.",
+  "cardLab.sortCards.done": "카드 번호를 다시 매겼습니다",
   "cardLab.keywords.tab": "키워드",
   "cardLab.keywords.lead": "이 세트만의 키워드입니다.",
   "cardLab.keywords.full": "이 세트의 키워드는 최대 개수인 {count}개입니다. 추가하려면 하나를 삭제하세요.",

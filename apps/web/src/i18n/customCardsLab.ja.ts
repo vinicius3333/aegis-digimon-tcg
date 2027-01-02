@@ -166,6 +166,14 @@ export const customCardsLabJa: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.byLevel": "レベル",
   "cardLab.workspace.byKind": "カードの種類",
   "cardLab.workspace.level": "Lv.{level}",
+  "cardLab.workspace.sort": "カードを並べ替え",
+  "cardLab.workspace.sortNumber": "番号順",
+  "cardLab.workspace.sortName": "名前順",
+  "cardLab.workspace.sortColor": "色順",
+  "cardLab.workspace.sortLevel": "レベル順",
+  "cardLab.workspace.sortKind": "カードの種類順",
+  "cardLab.workspace.allKinds": "すべてのカードの種類",
+  "cardLab.workspace.allLevels": "すべてのレベル",
   "cardLab.workspace.decksLead": "セットの遊び方を紹介するサンプルデッキを最大{count}個まで追加できます。",
   "cardLab.workspace.addDeck": "サンプルデッキを追加",
   "cardLab.workspace.decksLeft": "あと{count}個追加できます。",
@@ -199,6 +207,13 @@ export const customCardsLabJa: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.deleteSetBody":
     "下書きとセットページが削除されます。進行中のルームと保存済みリプレイには公開済みのバージョンが残ります。",
   "cardLab.workspace.keepSet": "セットを残す",
+  "cardLab.sortCards.action": "カード番号を振り直す",
+  "cardLab.sortCards.title": "このセットのカード番号を振り直しますか？",
+  "cardLab.sortCards.body":
+    "デジタマ、デジモン、テイマー、オプション、トークンの順に新しい番号が付きます。各グループは色、Lv.、名前の順です。デッキのカードは変わりません。番号が変わったカードの画像は作り直されます。",
+  "cardLab.sortCards.unframed":
+    "この端末にイラストの位置が保存されていないカード：{count}枚。画像を作り直すには、1枚ずつ開いて保存してください。",
+  "cardLab.sortCards.done": "カード番号を振り直しました",
   "cardLab.keywords.tab": "キーワード",
   "cardLab.keywords.lead": "このセット専用のキーワードです。",
   "cardLab.keywords.full": "このセットのキーワードは上限の{count}個です。追加するには1つ削除してください。",
