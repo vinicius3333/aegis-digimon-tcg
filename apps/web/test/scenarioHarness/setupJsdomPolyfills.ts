@@ -83,6 +83,22 @@ if (typeof window !== "undefined" && typeof window.matchMedia !== "function") {
   })) as unknown as typeof window.matchMedia;
 }
 
+if (typeof document !== "undefined") {
+  const { configure } = await import("@testing-library/react");
+  configure({ asyncUtilTimeout: 10_000 });
+}
+
+if (typeof window !== "undefined" && typeof globalThis.CSS?.escape !== "function") {
+  globalThis.CSS = {
+    ...globalThis.CSS,
+    escape: (value: string) => value.replace(/[^\w-]/g, "\\$&"),
+  } as typeof globalThis.CSS;
+}
+
+if (typeof document !== "undefined" && typeof document.elementFromPoint !== "function") {
+  document.elementFromPoint = () => null;
+}
+
 if (typeof window !== "undefined" && typeof document !== "undefined") {
   const computeStyle = window.getComputedStyle.bind(window);
   window.getComputedStyle = ((element: Element, pseudoElement?: string | null) => {

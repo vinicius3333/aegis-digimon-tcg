@@ -8,6 +8,7 @@
 import { createServer, type Server as HttpServer } from "node:http";
 import { Server as ColyseusServer } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
+import { OPENING_HAND_RULES } from "@aegis-api/engine/random/OPENING_HAND_RULES.js";
 import { defineAegisRooms } from "@aegis-api/rooms/defineAegisRooms.js";
 // Side-effect import: registers every implemented card EffectModule, exactly as
 // apps/api/src/index.ts does at real server boot.
@@ -20,6 +21,7 @@ export interface TestServer {
 
 /** Starts a fresh AegisRoom-hosting Colyseus server on an ephemeral port. */
 export async function startTestServer(): Promise<TestServer> {
+  Object.assign(OPENING_HAND_RULES, { smoothOpeningHands: false });
   const httpServer: HttpServer = createServer();
   const gameServer = new ColyseusServer({
     transport: new WebSocketTransport({ server: httpServer }),

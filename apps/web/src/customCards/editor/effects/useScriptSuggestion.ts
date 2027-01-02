@@ -8,6 +8,7 @@ import { AccountApiError } from "@/account/client";
 import { customCardsApi } from "@/customCards/api/customCardsApi";
 import type { ScriptReading } from "@/customCards/editor/draft/ScriptDraft";
 import { getPrintedTextKey } from "@/customCards/editor/draft/getPrintedTextKey";
+import { SCRIPT_SUGGESTION_TIMING } from "@/customCards/editor/effects/SCRIPT_SUGGESTION_TIMING";
 import { SuggestionStatus } from "@/customCards/editor/effects/SuggestionStatus";
 
 type SuggestionResult = { suggestion: CustomScriptSuggestion; previous?: CustomScriptSuggestion };
@@ -29,9 +30,6 @@ export type UsedScriptSuggestion = {
 
 type Failure = { textKey: string; status: SuggestionStatus };
 
-const TYPING_PAUSE_MS = 600;
-const REQUEST_INTERVAL_MS = 1_100;
-const LIMITED_PAUSE_MS = 5_000;
 const TOO_MANY_REQUESTS = 429;
 
 function getSuggestionRequest(facts: SuggestCustomScriptRequest): SuggestCustomScriptRequest {
@@ -85,7 +83,7 @@ export function useScriptSuggestion({
     let timeoutId: number;
 
     async function request() {
-      nextRequestAt.current = Date.now() + REQUEST_INTERVAL_MS;
+      nextRequestAt.current = Date.now() + SCRIPT_SUGGESTION_TIMING.requestIntervalMs;
       try {
         let previous: CustomScriptSuggestion | undefined;
         if (beforeTextEdit) {
@@ -116,14 +114,16 @@ export function useScriptSuggestion({
         const isLimited = error instanceof AccountApiError && error.status === TOO_MANY_REQUESTS;
         setFailure({ textKey, status: (isLimited ? SuggestionStatus.LIMITED : SuggestionStatus.FAILED).value });
         if (isLimited) {
-          nextRequestAt.current = Date.now() + LIMITED_PAUSE_MS;
-          timeoutId = window.setTimeout(() => void request(), LIMITED_PAUSE_MS);
+          nextRequestAt.current = Date.now() + SCRIPT_SUGGESTION_TIMING.limitedPauseMs;
+          timeoutId = window.setTimeout(() => void request(), SCRIPT_SUGGESTION_TIMING.limitedPauseMs);
         }
       }
     }
 
     const isFirstRequest = nextRequestAt.current === 0;
-    const pause = isFirstRequest ? 0 : Math.max(TYPING_PAUSE_MS, nextRequestAt.current - Date.now());
+    const pause = isFirstRequest
+      ? 0
+      : Math.max(SCRIPT_SUGGESTION_TIMING.typingPauseMs, nextRequestAt.current - Date.now());
     timeoutId = window.setTimeout(() => void request(), pause);
     return () => {
       isCurrent = false;

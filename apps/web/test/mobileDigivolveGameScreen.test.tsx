@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "./scenarioHarne
 
 const mocked = vi.hoisted(() => ({
   roomResult: { current: undefined as unknown },
-  room: { roomId: "mobile-digivolve-ui-room", onMessage: () => () => {}, send: () => {} },
+  room: { roomId: "mobile-digivolve-ui-room", state: {}, onMessage: () => () => {}, send: () => {} },
   digivolve: vi.fn(),
   dnaDigivolve: vi.fn(),
 }));
@@ -15,7 +15,7 @@ vi.mock("../src/net/useRoom", () => ({
 }));
 
 vi.mock("../src/net/intents", () => ({
-  intents: { digivolve: mocked.digivolve, dnaDigivolve: mocked.dnaDigivolve },
+  intents: { showNothingToDoPrompts: () => undefined, digivolve: mocked.digivolve, dnaDigivolve: mocked.dnaDigivolve },
 }));
 
 afterEach(() => {

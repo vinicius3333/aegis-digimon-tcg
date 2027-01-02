@@ -8,6 +8,7 @@ import { RED_DECK, BLUE_DECK } from "@aegis-api/engine/testDecks.js";
 import { scenario } from "./scenarioHarness/scenario";
 import { startTestServer, type TestServer } from "./scenarioHarness/server";
 import { joinHeadlessOpponent } from "./scenarioHarness/headlessOpponent";
+import { waitForActionPhase } from "./scenarioHarness/waitForActionPhase";
 import { findDecisionSurface } from "./scenarioHarness/decisions";
 import { EVENT_CHANNEL, type SequencedServerEvent } from "@aegis/shared";
 
@@ -65,7 +66,7 @@ scenario("complex-decisions", () => {
     vi.unstubAllEnvs();
   });
 
-  it("confirms zero and maximum three from four same-name targets through the UI", async () => {
+  it("confirms the minimum one and maximum three from same-name targets through the UI", async () => {
     vi.stubEnv("VITE_AEGIS_API_URL", server.endpoint);
     const { GameScreen } = await import("../src/game/GameScreen");
     const joinOptions: AegisJoinOptions & { seed?: number } = {
@@ -106,6 +107,7 @@ scenario("complex-decisions", () => {
     // The opponent's seed-5684466 opening has real BT1-009 Monodramon cards.
     // Playing them with the headless client uses ordinary room intents.
     await vi.waitFor(() => expect(opponent.room.state.turnSeat).toBe(1), { timeout: 10_000 });
+    await waitForActionPhase(opponent);
     if (opponent.room.state.phase === "Breeding") opponent.endPhase();
     await vi.waitFor(() => expect(opponent.room.state.phase).toBe("Main"), { timeout: 10_000 });
     for (let count = 0; count < 2; count += 1) {
@@ -119,7 +121,7 @@ scenario("complex-decisions", () => {
 
     await vi.waitFor(() => expect(opponent.room.state.turnSeat).toBe(0), { timeout: 10_000 });
     await endBreedingStep();
-    const opponentZonesBeforeZeroTarget =
+    const opponentZonesBeforeMinimum =
       opponent.room.state.players[1]!.handCount + opponent.room.state.players[1]!.deckCount;
     const firstOption = within(screen.getByTestId("hand")).getAllByRole("img", { name: /river of power/i })[0]!;
     tap(firstOption);
@@ -137,35 +139,43 @@ scenario("complex-decisions", () => {
     });
     const firstDecisionId = opponent.room.state.pendingDecision!.decisionId;
 
-    // “Up to 3” permits choosing zero. Confirming zero consumes the played
-    // Option but leaves both eligible permanents and their exact identities alone.
-    fireEvent.click(within(firstPrompt).getByRole("button", { name: /^pass$/i }));
+    expect(within(firstPrompt).queryByRole("button", { name: /^pass$/i })).toBeNull();
+    const [returnedId, returnedCandidate] = firstCandidateButtons[0]!;
+    const returnedIndex = firstTargets.indexOf(returnedId);
+    const returnedInstanceId = firstTargetInstances[returnedIndex]!;
+    const [remainingId] = firstTargets.filter((id) => id !== returnedId);
+    const [remainingInstanceId] = firstTargetInstances.filter((id) => id !== returnedInstanceId);
+    tap(returnedCandidate);
+    const confirmMinimum = within(firstPrompt).getByRole("button", { name: /confirm targets/i });
+    await vi.waitFor(() => expect(confirmMinimum.hasAttribute("disabled")).toBe(false), { timeout: 10_000 });
+    fireEvent.click(confirmMinimum);
     await vi.waitFor(() => expect(opponent.room.state.pendingDecision?.decisionId).not.toBe(firstDecisionId), {
       timeout: 10_000,
     });
     await vi.waitFor(
       () => {
-        expect(opponent.room.state.players[1]!.battleArea.map(({ permanentId }) => permanentId)).toEqual(firstTargets);
-        expect(opponent.room.state.players[1]!.battleArea.map(({ topCard }) => topCard!.instanceId)).toEqual(
-          firstTargetInstances,
-        );
+        expect(opponent.room.state.players[1]!.battleArea.map(({ permanentId }) => permanentId)).toEqual([remainingId]);
+        expect(opponent.room.state.players[1]!.battleArea.map(({ topCard }) => topCard!.instanceId)).toEqual([
+          remainingInstanceId,
+        ]);
         expect(opponent.room.state.players[1]!.handCount + opponent.room.state.players[1]!.deckCount).toBe(
-          opponentZonesBeforeZeroTarget,
+          opponentZonesBeforeMinimum + 1,
         );
         expect(
-          opponent.room.state.players[1]!.hand.some(({ instanceId }) => firstTargetInstances.includes(instanceId)),
-        ).toBe(false);
+          opponent.room.state.players[1]!.hand.map(({ instanceId }) => instanceId).filter((instanceId) =>
+            firstTargetInstances.includes(instanceId),
+          ),
+        ).toEqual([returnedInstanceId]);
       },
       { timeout: 10_000 },
     );
 
-    // Add two more duplicate-name cards on ordinary future turns, one per turn.
-    // Passing and playing are driven by the headless client's real room intents.
-    for (let added = 0; added < 2; added += 1) {
+    for (let added = 0; added < 3; added += 1) {
       if (opponent.room.state.turnSeat !== 1) {
         await endTurnStep(10_000);
         await waitForTurnSeat(opponent, 1);
       }
+      await waitForActionPhase(opponent);
       if (opponent.room.state.phase === "Breeding") opponent.endPhase();
       await vi.waitFor(() => expect(opponent.room.state.phase).toBe("Main"), { timeout: 10_000 });
       const card = opponent.room.state.players[1]!.hand.find(({ cardId }) => cardId === "BT1-009");
@@ -179,7 +189,7 @@ scenario("complex-decisions", () => {
         opponent.endPhase();
         await waitForTurnSeat(opponent, 0);
       }
-      if (added === 0) {
+      if (added < 2) {
         await endBreedingStep();
         await waitForOwnMain(opponent);
         await endTurnStep(10_000);
@@ -212,11 +222,11 @@ scenario("complex-decisions", () => {
       expect(target).toBeDefined();
       tap(target!);
     }
-    expect(within(maximumPrompt).getByText(/^3 selected of 0–3$/i)).toBeTruthy();
+    expect(within(maximumPrompt).getByText(/^3 selected of 1–3$/i)).toBeTruthy();
     const fourthCandidate = candidateButtons.find(([id]) => id === fourthCandidateId)?.[1];
     expect(fourthCandidate).toBeDefined();
     tap(fourthCandidate!);
-    expect(within(maximumPrompt).getByText(/^3 selected of 0–3$/i)).toBeTruthy();
+    expect(within(maximumPrompt).getByText(/^3 selected of 1–3$/i)).toBeTruthy();
     // At the cap the field picker keeps the earlier three and ignores the fourth
     // eligible target, so the fourth Monodramon is the one left on the field.
     const selectedIds = initialSelectedIds;
@@ -302,6 +312,7 @@ scenario("complex-decisions", () => {
     // played through room intents; the first then uses its printed Training
     // keyword through a valid activateEffect intent to suspend itself.
     await vi.waitFor(() => expect(opponent.room.state.turnSeat).toBe(1), { timeout: 10_000 });
+    await waitForActionPhase(opponent);
     if (opponent.room.state.phase === "Breeding") opponent.endPhase();
     await vi.waitFor(() => expect(opponent.room.state.phase).toBe("Main"), { timeout: 10_000 });
     const playMojyamonIfAvailable = async () => {

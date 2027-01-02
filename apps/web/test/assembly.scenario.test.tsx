@@ -73,7 +73,7 @@ scenario("assembly", () => {
     const trashBefore = player.trash.map((card) => card.instanceId);
     await chooseHandPlay(/^darumamon$/i);
     let dialog = await screen.findByRole("dialog");
-    let confirm = within(dialog).getByRole("button", { name: /^assembly \(1 cards\)$/i });
+    let confirm = within(dialog).getByRole("button", { name: /^assembly \(1 card\)$/i });
     expect((confirm as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(within(dialog).getByRole("button", { name: /^musyamon \(trash\)$/i }));
     expect((confirm as HTMLButtonElement).disabled).toBe(false);
@@ -86,7 +86,7 @@ scenario("assembly", () => {
     await chooseHandPlay(/^darumamon$/i);
     dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: /^musyamon \(trash\)$/i }));
-    confirm = within(dialog).getByRole("button", { name: /^assembly \(1 cards\)$/i });
+    confirm = within(dialog).getByRole("button", { name: /^assembly \(1 card\)$/i });
     fireEvent.click(confirm);
     await finishTriggeredTurn(opponent);
     await vi.waitFor(

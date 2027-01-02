@@ -16,7 +16,7 @@ import { matchLogDisplayPreference } from "@/game/log/matchLogDisplayPreference"
 
 const mocked = vi.hoisted(() => ({
   roomResult: { current: undefined as unknown },
-  room: { roomId: "effect-resolved-toast-room", onMessage: () => () => {}, send: () => {} },
+  room: { roomId: "effect-resolved-toast-room", state: {}, onMessage: () => () => {}, send: () => {} },
 }));
 
 vi.mock("../src/net/useRoom", () => ({
@@ -47,7 +47,11 @@ it("shows Titamon's hand-trash All Turns clause from the real engine announcemen
     { room: mocked.room, status: "connected", state: s.state, sessionId: "viewer-session", stateVersion: 1 },
     activation,
   );
-  const notice = await screen.findByRole("status");
+  const notice = await waitFor(() => {
+    const shown = document.querySelector(".match-notice[data-variant=effect]");
+    expect(shown).not.toBeNull();
+    return shown!;
+  });
   const printed = getCardDefinition("BT25-084")!.effectText!.split("\n");
   expect(notice.textContent).toContain(printed.find((line) => line.startsWith("[All Turns] When your hand")));
   expect(notice.textContent).not.toContain("When this Digimon would leave");

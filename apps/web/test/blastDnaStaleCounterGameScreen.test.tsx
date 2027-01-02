@@ -34,7 +34,10 @@ it("GH5346 replaces the accepted Blast DNA counter with Omnimon targets despite 
       security: ["BT1-010"],
     },
     1: {
-      battleArea: [{ card: "BT19-014", as: "attacker" }],
+      battleArea: [
+        { card: "BT19-014", as: "attacker" },
+        { card: "BT1-013", as: "bystander", suspended: true },
+      ],
       deck: ["BT1-010"],
       security: ["BT1-010"],
     },
@@ -94,7 +97,10 @@ it("GH5346 replaces the accepted Blast DNA counter with Omnimon targets despite 
   const decision = s.decisions.at(-1)!.req;
   expect(decision.kind).toBe("chooseTargets");
   expect(decision.sourceCardId).toBe("BT17-078");
-  expect(decision.options?.candidateInstanceIds).toEqual([s.perm("attacker").permanentId]);
+  expect(decision.options?.candidateInstanceIds).toEqual([
+    s.perm("attacker").permanentId,
+    s.perm("bystander").permanentId,
+  ]);
   expect(s.state.combatWindow?.kind).toBe("counter");
   expect(s.events.some((e) => e.kind === "counterResolved")).toBe(false);
   // applyIntent returns the refusal; the room broadcasts it (as in the Oracle receipt).

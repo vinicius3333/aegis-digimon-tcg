@@ -8,6 +8,8 @@ import { CardTextField } from "@/i18n/CardTextField";
 import { normalizePrintedTextKey } from "@/i18n/normalizePrintedTextKey";
 import contextOverrides from "@/i18n/cardTextContextOverrides.json";
 
+vi.mock("@aegis/shared/cards/registry", { spy: true });
+
 const translations = await loadPrintedCardTranslations();
 
 it.each(["AD1-011", "BT16-025", "BT16-012", "BT16-063", "BT16-077"])(
