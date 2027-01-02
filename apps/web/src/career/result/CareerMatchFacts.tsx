@@ -3,7 +3,7 @@ import type { CareerMatchSummary } from "@/career/result/CareerMatchSummary";
 import { playSound } from "@/design/sound";
 import { getResultStats } from "@/game/screen/layout/getResultStats";
 import { useTranslation } from "@/i18n/useTranslation";
-import { downloadReplay, type ReadyReplay } from "@/replays/files";
+import { downloadReplay, replayBlob, type ReadyReplay } from "@/replays/files";
 import { replayPath } from "@/replays/library";
 import { findLocalReplay, localReplayFile } from "@/replays/local";
 import "@/career/result/matchFacts.css";
@@ -65,7 +65,7 @@ export function CareerMatchFacts({ summary }: Props) {
             className="career-chip-button"
             onClick={() => {
               playSound("nav");
-              downloadReplay(replay);
+              downloadReplay(replay, replayBlob(replay));
             }}
           >
             {t("replay.prompt.download")}
