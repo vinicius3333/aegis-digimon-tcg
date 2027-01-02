@@ -29,7 +29,7 @@ export function MulliganOverlay({
         <span className="decision-board-return__status" aria-live="polite">
           {t("overlay.awaitingMulligan")}
         </span>
-        <Button icon={Icons.ArrowLeft} onClick={() => setIsViewingBoard(false)}>
+        <Button icon={Icons.ArrowLeft} data-arena-cancel onClick={() => setIsViewingBoard(false)}>
           {t("overlay.returnToMulligan")}
         </Button>
       </div>
@@ -39,7 +39,12 @@ export function MulliganOverlay({
 
   return (
     <Scrim className="mulligan-scrim">
-      <section className="mulligan-sheet" aria-labelledby="mulligan-title" onClick={(e) => e.stopPropagation()}>
+      <section
+        className="mulligan-sheet"
+        data-arena-surface
+        aria-labelledby="mulligan-title"
+        onClick={(e) => e.stopPropagation()}
+      >
         <Badge className="mulligan-badge" tone="primary">
           <Icons.Dices size={13} />
           {t("overlay.openingHand")}

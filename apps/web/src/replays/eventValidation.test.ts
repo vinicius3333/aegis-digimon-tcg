@@ -43,3 +43,14 @@ it("accepts optional movement origins and rejects malformed owners and hosts", (
   expect(validReplayEvent({ ...event, fromHost: { permanentId: "host" } })).toBe(false);
   expect(validReplayEvent({ ...event, fromHost: null })).toBe(false);
 });
+
+it("accepts the flipped card and the bonus of an anomaly and rejects broken ones", () => {
+  const event = { kind: "perkTriggered", seat: 0, seq: 1, batch: "turn", stateVersion: 1 };
+  const box = { ...event, perk: "surprise-box" };
+  const roulette = { ...event, perk: "roulette" };
+  expect(validReplayEvent({ ...box, card: { cardId: "BT1-009", artId: "BT1-009_P1", to: "field" } })).toBe(true);
+  expect(validReplayEvent({ ...box, card: { cardId: "BT1-009", to: "trash" } })).toBe(false);
+  expect(validReplayEvent({ ...box, card: "BT1-009" })).toBe(false);
+  expect(validReplayEvent({ ...roulette, bonus: "memory" })).toBe(true);
+  expect(validReplayEvent({ ...roulette, bonus: "turn" })).toBe(false);
+});

@@ -23,7 +23,9 @@ export function PoolCard({
   owned,
   artId,
   disabled = false,
+  showRestrictions = owned === undefined,
 }: {
+  showRestrictions?: boolean;
   owned?: number;
   artId?: string;
   disabled?: boolean;
@@ -41,10 +43,10 @@ export function PoolCard({
   const language = useCardImageLanguage();
   const [hover, setHover] = useState(false);
   let banLabel: string | undefined;
-  if (owned === undefined) {
+  if (showRestrictions) {
     banLabel = pairConflict ? t("deck.pairBadge") : formatRestrictionLabel(cardId, format);
   }
-  const banned = owned === undefined && formatCopyLimit(cardId, format) === 0;
+  const banned = showRestrictions && formatCopyLimit(cardId, format) === 0;
   const blocked = banned || pairConflict;
   const hasCopies = inDeck > 0;
   const beta = isBetaCard(cardId, format);

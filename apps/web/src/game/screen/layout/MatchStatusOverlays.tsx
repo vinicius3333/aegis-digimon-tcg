@@ -76,6 +76,7 @@ export function MatchStatusOverlays({
         friendMatchId?: string;
         chat?: PostGameChat;
         onContinueVsBot?: () => void;
+        onContinue?: () => void;
         practice?: boolean;
         notice?: ReactNode;
       })
@@ -151,6 +152,7 @@ export function MatchStatusOverlays({
           friendMatchId={gameOver.friendMatchId}
           chat={gameOver.chat}
           onContinueVsBot={gameOver.onContinueVsBot}
+          onContinue={gameOver.onContinue}
           practice={gameOver.practice}
           notice={gameOver.notice}
         />

@@ -8,6 +8,8 @@ import { RankedTier } from "@aegis/shared/ranked/RankedTier";
 import type { RankedLeaderboard } from "@aegis/shared/ranked/RankedContracts";
 import type { PublicReplayPage } from "@aegis/shared/replays/PublicReplay";
 import type { DeckListing } from "@/game/decks";
+import { careerSummary } from "@/home/careerSummary.fixture";
+import { homeCareerPreference } from "@/home/homeCareerPreference";
 import { HomeMatchQueue } from "@/home/HomeMatchQueue";
 import { I18nProvider } from "@/i18n";
 import { Home } from "@/screens/Home";
@@ -40,6 +42,8 @@ function renderHome(overrides: Partial<Parameters<typeof Home>[0]> = {}) {
     onOpenTournaments: vi.fn<() => void>(),
     onCreateTournament: vi.fn<() => void>(),
     onOpenBooster: vi.fn<() => void>(),
+    onOpenCareer: vi.fn<() => void>(),
+    onOpenCareerBoosters: vi.fn<() => void>(),
     onOpenBugForum: vi.fn<() => void>(),
     onOpenBugReport: vi.fn<(reportId: number) => void>(),
     onEditDeck: vi.fn<(deck: DeckListing) => void>(),
@@ -97,6 +101,9 @@ beforeEach(() => {
       if (url.includes("/tournaments")) {
         return new Response(JSON.stringify([]), { status: 200 });
       }
+      if (url.includes("/career/progress")) {
+        return new Response(JSON.stringify(careerSummary), { status: 200 });
+      }
       const page = url.includes("/replays/public") ? publicReplayPage : liveMatchPage;
       return new Response(JSON.stringify(page), { status: 200 });
     }),
@@ -105,7 +112,8 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
-  localStorage.removeItem("aegis:locale");
+  localStorage.clear();
+  homeCareerPreference.setShown(true);
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -179,6 +187,42 @@ describe("the home screen", () => {
     expect(props.onOpenBugReport).toHaveBeenCalledWith(4);
     fireEvent.click(screen.getByRole("button", { name: "Open forum" }));
     expect(props.onOpenBugForum).toHaveBeenCalled();
+  });
+
+  it("shows a player with a career the compact card and its ways in", async () => {
+    const props = renderHome({ accountId: "account-1" });
+    expect(screen.queryByRole("heading", { name: "Career Mode" })).toBeNull();
+    expect(screen.getByRole("heading", { name: "Your next match" })).toBeTruthy();
+    expect(await screen.findByText("Next: Greymon (Native Forest)")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Enter File City" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(props.onOpenCareer).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("button", { name: "Open boosters: 3" }));
+    expect(props.onOpenCareerBoosters).toHaveBeenCalledOnce();
+  });
+
+  it("removes Career Mode from Home until the player turns it on again", async () => {
+    renderHome({ accountId: "account-1" });
+    fireEvent.click(await screen.findByRole("button", { name: "Customize" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hide Career Mode" }));
+    expect(screen.queryByText("Career Mode")).toBeNull();
+
+    cleanup();
+    requestedUrls.length = 0;
+    renderHome({ accountId: "account-1" });
+    expect(screen.queryByText("Career Mode")).toBeNull();
+    expect(requestedUrls.some((url) => url.includes("/career"))).toBe(false);
+
+    act(() => homeCareerPreference.setShown(true));
+    expect(await screen.findByRole("region", { name: "Career Mode" })).toBeTruthy();
+  });
+
+  it("invites a guest to enter Career Mode without asking the server for progress", () => {
+    renderHome();
+    expect(screen.getByRole("button", { name: "Enter File City" })).toBeTruthy();
+    expect(requestedUrls.some((url) => url.includes("/career"))).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Hide Career Mode" }));
+    expect(screen.queryByText("Career Mode")).toBeNull();
   });
 
   it("asks guests to sign in from the bug forum card without loading reports", async () => {

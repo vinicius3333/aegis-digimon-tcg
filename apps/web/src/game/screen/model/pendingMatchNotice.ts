@@ -178,6 +178,9 @@ function getConnectionFailureTitle(error: string | undefined): TranslationKey {
   if (error === ConnectionErrorCode.ALREADY_IN_MATCH.value) {
     return "resumeMatch.title";
   }
+  if (error === ConnectionErrorCode.ALREADY_SEARCHING.value) {
+    return "game.alreadySearchingTitle";
+  }
   if (error === "ranked_search_moved") {
     return "ranked.season.searchMovedTitle";
   }

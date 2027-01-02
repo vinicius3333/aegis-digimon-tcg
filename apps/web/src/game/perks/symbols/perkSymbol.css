@@ -1,0 +1,55 @@
+.perk-symbol {
+  display: block;
+  overflow: visible;
+  color: #fff;
+}
+
+.perk-symbol :is(path, rect, circle, line) {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: var(--perk-line, 3.2);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.perk-symbol [data-solid] {
+  fill: currentcolor;
+}
+
+.perk-symbol :is(path, circle)[data-cut] {
+  stroke: var(--perk-color);
+}
+
+.perk-symbol :is(path, circle)[data-cut][data-solid] {
+  fill: var(--perk-color);
+}
+
+.perk-symbol .perk-symbol__wall {
+  stroke-width: 6;
+}
+
+.perk-symbol text {
+  fill: currentcolor;
+  font-family: var(--ds-font-display);
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+.perk-symbol text[data-cut] {
+  fill: var(--perk-color);
+}
+
+.perk-symbol .perk-symbol__keep {
+  fill: #fff;
+  stroke: none;
+}
+
+.perk-symbol .perk-symbol__gap * {
+  fill: #000;
+  stroke: #000;
+  stroke-width: calc(var(--perk-line, 3.2) + 6);
+}
+
+.perk-symbol .perk-symbol__gap text {
+  display: none;
+}

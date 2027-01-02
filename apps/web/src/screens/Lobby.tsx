@@ -17,6 +17,7 @@ import { SECURITY_STACK_SIZE } from "@aegis/shared/rules/SECURITY_STACK_SIZE";
 import { readBotDeckPreference } from "@/bot/readBotDeckPreference";
 import { saveBotDeckPreference } from "@/bot/saveBotDeckPreference";
 import { GameModeSwitch } from "@/screens/GameModeSwitch";
+import { LobbyCareerCard } from "@/screens/LobbyCareerCard";
 import { LobbyMode } from "@/screens/LobbyMode";
 import { GameMode } from "@aegis/shared/manual/GameMode";
 import { useTranslatedCardName } from "@/i18n/useTranslatedCardName";
@@ -269,6 +270,7 @@ export function Lobby({
   privateRoom,
   onLeavePrivateRoom,
   onOpenCustomRoom,
+  onOpenCareerRoom,
   customPlay,
   timerOptions,
   onTimerOptionsChange,
@@ -354,6 +356,7 @@ export function Lobby({
   privateRoom?: PrivateRoom;
   onLeavePrivateRoom?: () => void;
   onOpenCustomRoom?: (code: string) => void;
+  onOpenCareerRoom?: (code: string) => void;
   customPlay?: CustomMatchOptions;
 }) {
   const [privateSealed, setPrivateSealed] = useState(() => {
@@ -438,6 +441,8 @@ export function Lobby({
   const guestCode = privateRoom?.code ?? roomCodeInput;
   const onOpenCustomRoomRef = useRef(onOpenCustomRoom);
   onOpenCustomRoomRef.current = onOpenCustomRoom;
+  const onOpenCareerRoomRef = useRef(onOpenCareerRoom);
+  onOpenCareerRoomRef.current = onOpenCareerRoom;
   const privateGuest = !usingCustom && mode === "private" && (privateRoom ? !privateRoom.host : privateSub === "join");
   useEffect(() => {
     if (!privateGuest || privateRoom) return;
@@ -452,6 +457,10 @@ export function Lobby({
           }
           if (rules.customBuild && onOpenCustomRoomRef.current) {
             onOpenCustomRoomRef.current(guestCode);
+            return;
+          }
+          if (rules.isCareer && onOpenCareerRoomRef.current) {
+            onOpenCareerRoomRef.current(guestCode);
             return;
           }
           setGuestRules({
@@ -1271,6 +1280,7 @@ export function Lobby({
                 </button>
               );
             })}
+            <LobbyCareerCard onOpen={() => onNav("career")} />
           </div>
 
           {usingCustom && customPlay ? (

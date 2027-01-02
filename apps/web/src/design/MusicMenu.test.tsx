@@ -65,6 +65,8 @@ describe("header music menu", () => {
       "Out There",
       "Cipher",
       "Boléro",
+      "Boléro (piano)",
+      "Boléro (orchestra)",
       "Random",
     ]);
   });

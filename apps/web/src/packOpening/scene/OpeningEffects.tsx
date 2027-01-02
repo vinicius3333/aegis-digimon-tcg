@@ -15,6 +15,9 @@ import {
   type Texture,
 } from "three";
 import { PackOpeningPhase } from "@/packOpening/PackOpeningPhase";
+import { getPackTearProgress } from "@/packOpening/scene/getPackTearProgress";
+import { PACK_SHAPE } from "@/packOpening/scene/packShape";
+import { PACK_TEAR_TIMELINE } from "@/packOpening/scene/packTearTimeline";
 
 type Vector = [number, number, number];
 
@@ -23,16 +26,22 @@ type Props = {
   phase: PackOpeningPhase;
   phaseStartedAt: RefObject<number>;
   chargePosition: Vector;
+  packScale: number;
+  special: boolean;
+  energyColor: string;
   hitColor: string;
   prismatic: boolean;
   reducedMotion: boolean;
+  particleShare: number;
 };
 
-const ENERGY_COLOR = new Color("#5ff0ff");
 const WHITE = new Color("#ffffff");
 const STREAM_COUNT = 170;
-const SPARK_COUNT = 300;
+const SPARK_COUNT = 260;
+const TEAR_SPARK_SHARE = 0.6;
+const SPARK_GRAVITY = 2.6;
 const GLITTER_COUNT = 140;
+const PILLAR_HEIGHT = 8;
 
 const PLAIN_VERTEX_SHADER = `
   varying vec2 vUv;
@@ -62,10 +71,10 @@ const SHOCKWAVE_FRAGMENT_SHADER = `
   varying vec2 vUv;
   void main() {
     float radius = length(vUv - 0.5) * 2.0;
-    float front = exp(-pow((radius - uProgress) * 14.0, 2.0));
+    float front = exp(-pow((radius - uProgress) * 22.0, 2.0));
     float wake = smoothstep(uProgress, 0.0, radius) * 0.25 * step(radius, uProgress);
     float fade = (1.0 - uProgress) * step(0.0, uProgress) * step(uProgress, 1.0);
-    gl_FragColor = vec4(mix(uColor, vec3(1.0), front * 0.4) * (front * 1.8 + wake) * fade, 1.0);
+    gl_FragColor = vec4(mix(uColor, vec3(1.0), front * 0.4) * (front * 0.9 + wake * 0.6) * fade, 1.0);
   }
 `;
 
@@ -81,7 +90,8 @@ function buildGlowTexture(): Texture {
   if (context) {
     const gradient = context.createRadialGradient(32, 32, 0, 32, 32, 32);
     gradient.addColorStop(0, "rgba(255,255,255,1)");
-    gradient.addColorStop(0.25, "rgba(255,255,255,0.7)");
+    gradient.addColorStop(0.2, "rgba(255,255,255,0.5)");
+    gradient.addColorStop(0.5, "rgba(255,255,255,0.12)");
     gradient.addColorStop(1, "rgba(255,255,255,0)");
     context.fillStyle = gradient;
     context.fillRect(0, 0, 64, 64);
@@ -188,18 +198,25 @@ export function OpeningEffects({
   phase,
   phaseStartedAt,
   chargePosition,
+  packScale,
+  special,
+  energyColor,
   hitColor,
   prismatic,
   reducedMotion,
+  particleShare,
 }: Props) {
   const pillar = useRef<Mesh>(null);
   const flash = useRef<Mesh>(null);
   const shockwave = useRef<Mesh>(null);
-  const halo = useRef<Mesh>(null);
   const light = useRef<PointLight>(null);
   const stream = useRef<Points>(null);
   const sparks = useRef<Points>(null);
   const glitter = useRef<Points>(null);
+  const openedScale = packScale * PACK_SHAPE.openScale;
+  const mouthHeight = PACK_SHAPE.tearHeight * openedScale;
+  const mouthWidth = PACK_SHAPE.width * openedScale;
+  const energy = useMemo(() => new Color(energyColor), [energyColor]);
   const hit = useMemo(() => new Color(hitColor), [hitColor]);
   const color = useMemo(() => new Color(), []);
   const glowSprite = useMemo(buildGlowTexture, []);
@@ -211,10 +228,6 @@ export function OpeningEffects({
         uniforms: { uTime: { value: 0 }, uIntensity: { value: 0 }, uColor: { value: new Color() } },
       }),
       shockwave: buildGlowShader({
-        fragmentShader: SHOCKWAVE_FRAGMENT_SHADER,
-        uniforms: { uProgress: { value: -1 }, uColor: { value: new Color() } },
-      }),
-      halo: buildGlowShader({
         fragmentShader: SHOCKWAVE_FRAGMENT_SHADER,
         uniforms: { uProgress: { value: -1 }, uColor: { value: new Color() } },
       }),
@@ -240,6 +253,12 @@ export function OpeningEffects({
     [],
   );
 
+  useEffect(() => {
+    for (const geometry of [streamGeometry, sparkGeometry, glitterGeometry]) {
+      geometry.setDrawRange(0, geometry.getAttribute("position").count * particleShare);
+    }
+  }, [particleShare, streamGeometry, sparkGeometry, glitterGeometry]);
+
   useEffect(
     () => () => {
       for (const material of Object.values(materials)) {
@@ -261,13 +280,15 @@ export function OpeningEffects({
     const bursting = phase === PackOpeningPhase.BURST.value;
     const charge = charging ? clampUnit(elapsed / PackOpeningPhase.CHARGING.durationSeconds) : 0;
     const blast = bursting ? clampUnit(elapsed / PackOpeningPhase.BURST.durationSeconds) : 1;
+    const tear = bursting ? getPackTearProgress(elapsed) * motion : 0;
+    const sinceTorn = bursting ? elapsed - PACK_TEAR_TIMELINE.tearSeconds : -1;
     const colorMix = bursting ? 1 : clampUnit((charge - 0.4) / 0.45);
     const pointScale = state.size.height * state.viewport.dpr * 0.5;
     if (prismatic && colorMix > 0) {
       color.setHSL((time * 0.45) % 1, 0.95, 0.62);
-      color.lerp(ENERGY_COLOR, 1 - colorMix);
+      color.lerp(energy, 1 - colorMix);
     } else {
-      color.copy(ENERGY_COLOR).lerp(hit, colorMix);
+      color.copy(energy).lerp(hit, colorMix);
     }
 
     if (stream.current) {
@@ -275,7 +296,7 @@ export function OpeningEffects({
       if (stream.current.visible) {
         const positions = streamGeometry.getAttribute("position") as BufferAttribute;
         const alphas = streamGeometry.getAttribute("aAlpha") as BufferAttribute;
-        for (let index = 0; index < STREAM_COUNT; index += 1) {
+        for (let index = 0; index < STREAM_COUNT * particleShare; index += 1) {
           const seedAngle = (streamSeeds[index * 3] ?? 0) * Math.PI * 2;
           const seedRadius = 0.9 + (streamSeeds[index * 3 + 1] ?? 0) * 1.1;
           const seedPhase = streamSeeds[index * 3 + 2] ?? 0;
@@ -303,24 +324,28 @@ export function OpeningEffects({
     }
 
     if (sparks.current) {
-      sparks.current.visible = bursting && elapsed < 1.6 && motion > 0;
+      sparks.current.visible = bursting && motion > 0;
       if (sparks.current.visible) {
         const positions = sparkGeometry.getAttribute("position") as BufferAttribute;
         const alphas = sparkGeometry.getAttribute("aAlpha") as BufferAttribute;
-        const travel = (1 - Math.exp(-elapsed * 3.2)) / 3.2;
-        for (let index = 0; index < SPARK_COUNT; index += 1) {
-          const theta = (sparkSeeds[index * 3] ?? 0) * Math.PI * 2;
-          const lift = (sparkSeeds[index * 3 + 1] ?? 0) * 2 - 1;
-          const speed = 2.8 + (sparkSeeds[index * 3 + 2] ?? 0) * 5.5;
-          const spread = Math.sqrt(1 - lift * lift);
+        for (let index = 0; index < SPARK_COUNT * particleShare; index += 1) {
+          const seedBirth = sparkSeeds[index * 3] ?? 0;
+          const seedAngle = (sparkSeeds[index * 3 + 1] ?? 0) * 2 - 1;
+          const seedSpeed = sparkSeeds[index * 3 + 2] ?? 0;
+          const followsTear = index < SPARK_COUNT * particleShare * TEAR_SPARK_SHARE;
+          const birth = PACK_TEAR_TIMELINE.tearSeconds * (followsTear ? seedBirth : 1);
+          const across = followsTear ? getPackTearProgress(birth) : seedBirth;
+          const age = elapsed - birth;
+          const lifetime = 0.35 + seedSpeed * 0.75;
+          const travel = (1 - Math.exp(-Math.max(0, age) * 3.4)) / 3.4;
+          const speed = 1.6 + seedSpeed * (followsTear ? 2.6 : 4.8);
           positions.setXYZ(
             index,
-            Math.cos(theta) * spread * speed * travel,
-            (lift + 0.18) * speed * travel - 1.6 * elapsed * elapsed,
-            Math.sin(theta) * spread * speed * travel * 0.7,
+            (across - 0.5) * mouthWidth + seedAngle * speed * travel * 0.8,
+            speed * travel - SPARK_GRAVITY * Math.max(0, age) ** 2 * 0.5,
+            0.1 + Math.cos(index * 2.4) * speed * travel * 0.35,
           );
-          const lifetime = 0.7 + (sparkSeeds[index * 3 + 2] ?? 0) * 0.9;
-          alphas.setX(index, (1 - clampUnit(elapsed / lifetime)) ** 1.5);
+          alphas.setX(index, age > 0 ? (1 - clampUnit(age / lifetime)) ** 1.5 : 0);
         }
         positions.needsUpdate = true;
         alphas.needsUpdate = true;
@@ -338,15 +363,15 @@ export function OpeningEffects({
       if (glitter.current.visible) {
         const positions = glitterGeometry.getAttribute("position") as BufferAttribute;
         const alphas = glitterGeometry.getAttribute("aAlpha") as BufferAttribute;
-        for (let index = 0; index < GLITTER_COUNT; index += 1) {
+        for (let index = 0; index < GLITTER_COUNT * particleShare; index += 1) {
           const seedX = (glitterSeeds[index * 3] ?? 0) * 2 - 1;
           const seedY = glitterSeeds[index * 3 + 1] ?? 0;
           const seedZ = glitterSeeds[index * 3 + 2] ?? 0;
-          const bloom = 1 - Math.exp(-elapsed * 2.5);
+          const bloom = 1 - Math.exp(-Math.max(0, sinceTorn) * 2.5);
           positions.setXYZ(
             index,
             seedX * 3.4 * bloom + Math.sin(time * 1.3 + index) * 0.08,
-            (seedY * 2.6 - 0.4) * bloom + 0.4 - elapsed * 0.35,
+            (seedY * 2 - 1) * bloom - Math.max(0, sinceTorn) * 0.3,
             (seedZ - 0.5) * 1.6 * bloom,
           );
           alphas.setX(index, 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * 4 + seedX * 23 + seedY * 17)));
@@ -357,62 +382,57 @@ export function OpeningEffects({
       setParticleUniforms({
         material: materials.glitter,
         color: particleColor.copy(WHITE).lerp(color, 0.35),
-        opacity: clampUnit(elapsed / 0.3) * (1 - blast) * 0.8,
+        opacity: clampUnit(sinceTorn / 0.3) * (1 - blast) * (special ? 0.9 : 0.45),
         scale: pointScale,
       });
     }
 
     if (pillar.current) {
-      const rise = bursting ? clampUnit(elapsed / 0.25) : 0;
-      const pillarIntensity = bursting ? rise * (1 - clampUnit((elapsed - 0.3) / 0.8)) * 1.1 : 0;
+      const pillarIntensity = special ? tear * (1 - clampUnit((sinceTorn - 0.1) / 0.5)) * 0.7 : 0;
       pillar.current.visible = pillarIntensity > 0.01;
-      pillar.current.scale.set(0.3 + rise * 0.4 + blast * 0.3, 0.2 + rise * 0.8, 1);
+      const pillarStretch = 0.3 + tear * 0.7;
+      pillar.current.scale.set(0.4 + tear * 0.6, pillarStretch, 1);
+      pillar.current.position.y = (PILLAR_HEIGHT / 2) * pillarStretch - 0.3;
       const uniforms = materials.pillar.uniforms;
       uniforms.uTime!.value = time;
       uniforms.uIntensity!.value = pillarIntensity;
       uniforms.uColor!.value.copy(color);
     }
 
-    const flashLevel = bursting ? Math.max(0, 1 - elapsed / 0.35) : 0;
+    const flashLevel = sinceTorn >= 0 ? Math.max(0, 1 - sinceTorn / 0.35) : 0;
     if (flash.current) {
       flash.current.visible = flashLevel > 0;
-      flash.current.scale.setScalar(1 + (1 - flashLevel) * 3.5);
+      flash.current.scale.set(1.8 + (1 - flashLevel) * 2.4, 0.7 + (1 - flashLevel) * 0.9, 1);
       flash.current.lookAt(state.camera.position);
       const material = flash.current.material as MeshBasicMaterial;
-      material.color.copy(WHITE).lerp(color, 0.25);
-      material.opacity = flashLevel * 0.8;
+      material.color.copy(WHITE).lerp(color, 0.6);
+      material.opacity = flashLevel * (special ? 0.75 : 0.4);
     }
 
     if (shockwave.current) {
-      const wave = bursting ? clampUnit(elapsed / 1.2) : -1;
+      const wave = sinceTorn >= 0 ? clampUnit(sinceTorn / 1.1) : -1;
       shockwave.current.visible = wave >= 0 && wave < 1;
       materials.shockwave.uniforms.uProgress!.value = wave;
       materials.shockwave.uniforms.uColor!.value.copy(color);
     }
 
-    if (halo.current) {
-      const ring = bursting ? clampUnit((elapsed - 0.05) / 0.8) : -1;
-      halo.current.visible = ring >= 0 && ring < 1;
-      halo.current.lookAt(state.camera.position);
-      materials.halo.uniforms.uProgress!.value = ring;
-      materials.halo.uniforms.uColor!.value.copy(color);
-    }
-
     if (light.current) {
       light.current.color.copy(color);
-      light.current.intensity = charging ? charge * charge * 7 : flashLevel * 22 + (1 - blast) * 4;
+      light.current.intensity = charging ? charge * charge * 2.5 : flashLevel * 9 + tear * (1 - blast) * 5;
     }
   });
 
   return (
     <>
       <group position={chargePosition}>
-        <pointLight ref={light} distance={10} intensity={0} />
-        <points ref={stream} geometry={streamGeometry} material={materials.stream} visible={false} />
-        <points ref={sparks} geometry={sparkGeometry} material={materials.sparks} visible={false} />
         <points ref={glitter} geometry={glitterGeometry} material={materials.glitter} visible={false} />
-        <mesh ref={pillar} position-y={4} position-z={-0.2} material={materials.pillar} visible={false}>
-          <planeGeometry args={[1.6, 8]} />
+        <points ref={stream} geometry={streamGeometry} material={materials.stream} visible={false} />
+      </group>
+      <group position={[chargePosition[0], chargePosition[1] + mouthHeight, chargePosition[2]]}>
+        <pointLight ref={light} distance={10} intensity={0} />
+        <points ref={sparks} geometry={sparkGeometry} material={materials.sparks} visible={false} />
+        <mesh ref={pillar} position-z={-0.2} material={materials.pillar} visible={false}>
+          <planeGeometry args={[1.4, PILLAR_HEIGHT]} />
         </mesh>
         <mesh ref={flash} visible={false}>
           <planeGeometry args={[1, 1]} />
@@ -424,9 +444,6 @@ export function OpeningEffects({
             toneMapped={false}
             opacity={0}
           />
-        </mesh>
-        <mesh ref={halo} material={materials.halo} visible={false}>
-          <planeGeometry args={[7, 7]} />
         </mesh>
       </group>
       <mesh

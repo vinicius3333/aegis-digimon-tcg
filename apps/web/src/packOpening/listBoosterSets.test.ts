@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { expect, it } from "vitest";
 import { listBoosterSets } from "@/packOpening/listBoosterSets";
 import { listSealedProducts } from "@aegis/shared/sealed/listSealedProducts";
@@ -25,8 +26,9 @@ it("preserves the product printing and rarity of reprints without cross-product 
   expect(pulls.every((pull) => newest.cards.some((card) => card.cardId === pull.cardId))).toBe(true);
 });
 
-it("uses actual English pack artwork for combined products", () => {
-  for (const setId of ["BT01-03-V1", "BT01-03-V1.5", "BT18-19", "BT19-20"]) {
-    expect(listBoosterSets().find((product) => product.setId === setId)?.coverUrl).toBe(`/sets/${setId}.png`);
+it("ships the English pack artwork of every product", () => {
+  for (const { setId, coverUrl } of listBoosterSets()) {
+    expect(coverUrl).toBe(`/sets/packs/${setId}.webp`);
+    expect(existsSync(`public${coverUrl}`)).toBe(true);
   }
 });

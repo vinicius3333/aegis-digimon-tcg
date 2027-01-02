@@ -4,6 +4,11 @@ This is the design intent for the Aegis web client. `tokens.css` holds the
 compiled values, and the card inks live in `theme.ts` (`COLORS`). Keep all
 three aligned.
 
+The site and the match board share one calm look. Career Mode has its own look
+on the same foundations: read [Career look](#career-look) before you touch it.
+[Icons and pictures](#icons-and-pictures) and
+[Before a screen is done](#before-a-screen-is-done) apply everywhere.
+
 ## Character
 
 Aegis is a calm, precise card table. The color comes from the cards. The
@@ -110,6 +115,49 @@ object and legal target; zones and memory; frequent actions; counts and logs.
 Narrow layouts move secondary information into sheets. Animation never changes
 game state; it only confirms state from the server.
 
+## Career look
+
+Career Mode is a game world, so it is louder than the site. `hud.css` in
+`career/shell` holds the `--hud-*` values and points the `--ds-*` tokens at them
+inside Career windows and dialogs. `skin.css` does the same for shared buttons
+and fields. Text contrast, spacing, states, touch targets, and the reduced-motion
+setting follow the rest of this contract. These parts differ:
+
+- **The place comes first.** A scene fills the screen. Windows sit on it and
+  leave the important part of the scene visible.
+- **Windows look solid.** They are pale blue by day and navy at night, with one
+  thin border on all four sides, uneven corners (`--hud-radius`), and a visible
+  lower edge (`--hud-float`, `--hud-raised`).
+- **Rows are not windows.** Group content inside a window with space, a rule, or a
+  tint (`--hud-row`). Do not put a second window inside the first.
+- **The main button is the loudest thing.** `CareerButton` with `isMain` has cut
+  corners, a cyan face, and italic Tektur. A screen shows one.
+- **Buttons use sentence case**, not uppercase.
+- **Motion may spring**, because the city and its rewards are playful. Keep it
+  short and tied to something the player did.
+
+## Icons and pictures
+
+Look for a picture that exists before you make one:
+
+1. The Career HUD set in `apps/web/public/career-hud/icons`, drawn by `HudIcon`.
+2. The card game's own symbols: keyword badges as cards print them, DP, memory,
+   security, card art, and booster covers.
+
+If neither has it, first ask whether a clear word does the job. If the screen
+still needs an icon, you may generate one without asking, under these rules:
+
+- Use only Codex `image_gen`, with the existing HUD set as the reference image.
+- Match the set. Draw one simple object that reads at 24px: blocky shape, flat
+  color planes, thick navy outline, and two or three colors from blue, gold, cyan,
+  and white. The set's motifs are the Digi-Egg and the card.
+- Add no effects: no flames, sparks, speed lines, glow, or metal shine, and no small
+  arrows or badges stuck on the object. It must not look like stock clip art.
+- Put it beside the set at the real size, on light and dark, and compare before you
+  call it done. If it stands out, redo it or drop it.
+
+A generated illustration or scene still needs the owner's yes.
+
 ## Motion
 
 Press feedback takes `--ds-motion-instant`, hover and state changes take
@@ -119,7 +167,7 @@ motion, remove translation, scale, particles, and drift, and keep static cues.
 ### Reduced-motion setting
 
 Players choose **Animations** in Settings: follow the device (default), always
-animate, or reduce motion. The store in `design/motion/motionPreference.ts`
+animate, or reduce motion. The store in `apps/web/src/design/motion/motionPreference.ts`
 resolves that choice and writes `data-motion="full"` or `data-motion="reduced"`
 on `<html>`. In system mode, the store follows the device setting live.
 
@@ -147,6 +195,32 @@ DOM order follows meaning. Icon-only buttons have names. Dialogs and sheets
 manage focus, Escape, and focus return; required server decisions cannot be
 dismissed by accident. Decorative effects are hidden from assistive technology.
 Information is never carried by card color or animation alone.
+
+## Before a screen is done
+
+`pnpm check:design` runs in `pnpm check` and blocks the pull request on:
+
+- A bar down one side of a rounded box, in any color or state, however it is
+  drawn. Use a full border, a tint, or a word.
+- A thick accent on one edge of a rounded box.
+- Gradient text.
+
+The check reads source files, so it cannot see how a page looks. Check these
+yourself on the running page. The [page scan](../../../../.agents/skills/quality-gate/SKILL.md#design-check)
+helps with the first three:
+
+- No card inside a card.
+- No small label above a heading, and no icon in a tile above a heading.
+- No colored halo around a box, a picture, or text. Card rims on the match board are
+  the exception.
+- A new icon looks like part of the HUD set at its real size, on light and dark.
+- One clear next action. A new player can point at it within a second.
+- It works on a phone. Open it at 390x844 and 844x390, in light and dark, and
+  look at the picture before you call it done.
+
+Fix a finding instead of excusing it. `.impeccable/config.json` lists the few
+exceptions, one rule in one file each. A new exception needs the owner's yes, and
+a restyled screen loses its old one.
 
 ## Anti-patterns
 

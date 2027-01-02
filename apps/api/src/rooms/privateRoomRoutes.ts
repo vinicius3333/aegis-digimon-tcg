@@ -1,10 +1,19 @@
-import { ROOM_TYPE_CUSTOM_PRIVATE, ROOM_TYPE_MANUAL_PRIVATE } from "@aegis/shared/protocol/messages";
+import {
+  ROOM_TYPE_CAREER_PRIVATE,
+  ROOM_TYPE_CUSTOM_PRIVATE,
+  ROOM_TYPE_MANUAL_PRIVATE,
+} from "@aegis/shared/protocol/messages";
 import type { Express } from "express";
 import { ErrorCode, ServerError, matchMaker } from "colyseus";
 import { ROOM_TYPE_PRIVATE } from "@aegis/shared";
 import { roomCodeDirectory, type AegisRoom } from "./AegisRoom.js";
 
-const PRIVATE_ROOM_TYPES = new Set<string>([ROOM_TYPE_PRIVATE, ROOM_TYPE_MANUAL_PRIVATE, ROOM_TYPE_CUSTOM_PRIVATE]);
+const PRIVATE_ROOM_TYPES = new Set<string>([
+  ROOM_TYPE_PRIVATE,
+  ROOM_TYPE_MANUAL_PRIVATE,
+  ROOM_TYPE_CUSTOM_PRIVATE,
+  ROOM_TYPE_CAREER_PRIVATE,
+]);
 
 /**
  * POST /room/lookup  { roomCode: string }

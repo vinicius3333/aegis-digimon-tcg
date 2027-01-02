@@ -1,0 +1,12 @@
+.career-starter-box {
+  display: block;
+  width: 100%;
+  aspect-ratio: 450 / 835;
+}
+
+.career-starter-box canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 3px 3px #0421465c);
+}

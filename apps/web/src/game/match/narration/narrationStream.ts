@@ -281,7 +281,7 @@ export function narrationStream(deps: NarrationStreamDeps) {
         : undefined;
     // A later answer may replace the unit's announcement gate while this step is
     // still finishing. This clause can release only the gate it was raised for.
-    const unitAnnouncement = unit?.announced;
+    const unitAnnouncement = unit && effectSequence.announcementOf(item.notice);
     // Paying Delay precedes this unit's clause, but still follows the earlier units.
     // Its own ceiling starts when this unit may focus, not while those units are reading.
     if (unit && costClause) costClause.focused.after = unit.started;

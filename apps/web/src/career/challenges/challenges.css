@@ -1,0 +1,41 @@
+.career-missions > .career-dialog__scroll {
+  gap: 10px;
+}
+
+.career-missions h3 {
+  padding: 8px 8px 0;
+  font: 700 17px / 1.25 var(--ds-font-display);
+}
+
+.career-missions li:has(> .career-challenge-prize) {
+  align-items: start;
+}
+
+.career-missions li > div > small {
+  color: var(--hud-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.career-challenge-prize {
+  display: grid;
+  gap: 4px;
+}
+
+.career-missions li > .career-button {
+  min-height: 44px;
+  margin-top: 6px;
+  grid-column: 1 / -1;
+}
+
+.career-mission-strip[data-ready]::after {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 13px;
+  height: 13px;
+  content: "";
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #c4262b;
+}

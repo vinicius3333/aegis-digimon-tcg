@@ -1,3 +1,4 @@
+import type { CommunityDeckCardsPage } from "@aegis/shared/decks/CommunityDeckCardsPage";
 import type { CommunityPlayer } from "@aegis/shared/decks/CommunityPlayer";
 import type { CommunityProfileCustomization } from "@aegis/shared/decks/CommunityProfileCustomization";
 import type { CommunityDeckComment } from "@aegis/shared/decks/CommunityDeckComment";
@@ -57,6 +58,13 @@ export const communityApi = {
     if (query.colors.length > 0) params.set("colors", query.colors.join(","));
     if (query.withGuide) params.set("guide", "1");
     return request<CommunityDeckPage>(`/community/decks?${params}`);
+  },
+  browseCards: ({ search, page, through }: Pick<CommunityBrowseQuery, "search" | "page"> & { through?: string }) => {
+    const params = new URLSearchParams({ sort: "top", period: "all", cards: "1", q: search, page: String(page) });
+    if (through) {
+      params.set("through", through);
+    }
+    return request<CommunityDeckCardsPage>(`/community/decks?${params}`);
   },
   deck: (id: string) => request<CommunityDeck>(`/community/decks/${encodeURIComponent(id)}`),
   player: (accountId: string) => request<CommunityPlayer>(`/community/players/${encodeURIComponent(accountId)}`),

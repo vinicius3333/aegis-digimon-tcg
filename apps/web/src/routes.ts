@@ -3,6 +3,9 @@ import { isTournamentTab } from "@/tournaments/isTournamentTab";
 import { TournamentTab } from "@/tournaments/TournamentTab";
 import type { LobbyMode } from "@/screens/LobbyMode";
 import { CollectionTab } from "@/screens/CollectionTab";
+import type { CareerRoute } from "@/career/CareerRoute";
+import { getCareerPath } from "@/career/getCareerPath";
+import { parseCareerPath } from "@/career/parseCareerPath";
 import type { CustomCardsRoute } from "@/customCards/navigation/CustomCardsRoute";
 import { getCustomCardsPath } from "@/customCards/navigation/getCustomCardsPath";
 import { parseCustomCardsPath } from "@/customCards/navigation/parseCustomCardsPath";
@@ -36,6 +39,7 @@ export interface AppRoute {
   rankedQueue?: boolean;
   lobbyMode?: LobbyMode;
   collectionTab?: CollectionTab;
+  career?: CareerRoute;
   customCards?: CustomCardsRoute;
 }
 
@@ -51,6 +55,7 @@ export const SCREEN_PATHS: Record<Screen, string> = {
   login: "/login",
   lobby: "/play",
   story: "/play/story",
+  career: "/career",
   learn: "/learn",
   rules: "/learn/rules",
   watch: "/play/rooms",
@@ -87,6 +92,10 @@ export function routeFromPathname(pathname: string): AppRoute | undefined {
   if (normalized === "/login") return { screen: "login" };
   if (normalized === "/play/story") return { screen: "story" };
   if (normalized === "/ranked") return { screen: "ranked" };
+  const career = parseCareerPath(normalized);
+  if (career) {
+    return { screen: "career", career };
+  }
   if (normalized === "/play/ranked") return { screen: "lobby", rankedQueue: true, matchSettings: true };
   if (normalized === "/learn") return { screen: "learn" };
   if (normalized === "/learn/rules") return { screen: "rules" };
@@ -170,6 +179,9 @@ export function pathForRoute(route: AppRoute): string {
   }
   if (route.screen === "community" && route.communityMeta) {
     return "/community/meta";
+  }
+  if (route.screen === "career" && route.career) {
+    return getCareerPath(route.career);
   }
   if (route.screen === "roadmap" && route.roadmapItemId !== undefined) return `/roadmap/${route.roadmapItemId}`;
   if ((route.screen === "bugForum" || route.screen === "ideaForum") && route.forumReportId !== undefined)

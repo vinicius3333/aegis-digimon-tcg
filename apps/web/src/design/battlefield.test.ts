@@ -160,6 +160,14 @@ describe("initial battlefield preference", () => {
     expect(fresh.getBattlefieldId()).toBe(choice);
   });
 
+  it("uses the board of the place only until the player chooses one", async () => {
+    const fresh = await import("./battlefield");
+    const { result } = renderHook(() => fresh.useBattlefieldId("nexus"));
+    expect(result.current).toBe("nexus");
+    act(() => fresh.setBattlefieldId("tropical"));
+    expect(result.current).toBe("tropical");
+  });
+
   it("uses Tropical Arena for an unavailable saved playmat", async () => {
     localStorage.setItem("aegis.battlefield", "removed-playmat");
     const fresh = await import("./battlefield");

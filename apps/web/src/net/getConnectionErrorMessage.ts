@@ -19,6 +19,7 @@ const messages: Record<ConnectionErrorCode, TranslationKey> = {
   [ConnectionErrorCode.ROOM_CODE_INVALID.value]: "game.roomCodeInvalid",
   [ConnectionErrorCode.ACCOUNT_REQUIRED.value]: "game.accountRequired",
   [ConnectionErrorCode.ALREADY_IN_MATCH.value]: "game.alreadyInMatch",
+  [ConnectionErrorCode.ALREADY_SEARCHING.value]: "game.alreadySearching",
   [ConnectionErrorCode.RANKED_SEARCH_ACTIVE.value]: "game.rankedSearchActive",
   [ConnectionErrorCode.MATCHMAKING_COOLDOWN.value]: "game.matchmakingCooldown",
   [ConnectionErrorCode.JOIN_REFUSED.value]: "game.joinRefused",

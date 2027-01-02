@@ -8,7 +8,7 @@ import type { SocialPresence } from "@aegis/shared/social/SocialPresence";
 import { SocialStatus } from "@aegis/shared/social/SocialStatus";
 import type { SocialEvent } from "@aegis/shared/protocol/social";
 
-type PrivateRoomInfo = { hostAccountId?: string; waiting: boolean };
+type PrivateRoomInfo = { hostAccountId?: string; waiting: boolean; isCareer?: boolean };
 type SocialServiceParams = {
   accounts: AccountStore;
   presence: Presence;
@@ -143,6 +143,7 @@ export class SocialService {
       recipientId,
       senderName: account.displayName,
       roomCode,
+      ...(room.isCareer ? { isCareer: true } : {}),
       expiresAt: this.now() + 60_000,
     };
     await this.presence.setex(`social:invite:${invite.id}`, JSON.stringify(invite), 120);

@@ -1,0 +1,161 @@
+:where(.career-page, .career-choice-dialog, .career-card-window)
+  :where(h1, h2, h3, p, ul, ol, dl, dd, fieldset, legend):where(:not(.deck-builder-page *)) {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  list-style: none;
+}
+
+.career-page {
+  font-size: var(--ds-text-sm);
+  line-height: var(--ds-leading-body);
+}
+
+.career-card-face {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 63 / 88;
+  object-fit: contain;
+  border-radius: 4.5% / 3.3%;
+  background: color-mix(in srgb, currentcolor 14%, transparent);
+}
+
+.career-card-face--text {
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8%;
+  color: var(--ds-on-ink);
+  font-size: var(--ds-text-xs);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  background: color-mix(in srgb, var(--card-color) 70%, var(--ds-ink));
+}
+
+.career-card-face--text small {
+  font: 400 11px / 1.3 var(--ds-font-mono);
+}
+
+.career-status {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ds-space-2);
+  color: var(--ds-text-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.career-status > :is(svg, img) {
+  flex: none;
+  margin-top: 1px;
+}
+
+.career-status[data-tone="success"] {
+  color: var(--ds-success);
+}
+
+.career-status[data-tone="warning"] {
+  color: var(--ds-warning);
+}
+
+.career-facts > div {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: var(--ds-space-3);
+  padding: 10px 0;
+  border-top: 1px solid var(--ds-line);
+}
+
+.career-facts dt {
+  color: var(--ds-text-3);
+  font-size: 13px;
+  line-height: 21px;
+}
+
+.career-facts dd {
+  color: var(--ds-text-2);
+}
+
+.career-facts dd > span {
+  display: block;
+}
+
+.career-facts dd small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ds-text-3);
+  font-size: 13px;
+}
+
+.career-facts dd small[data-done] {
+  color: var(--ds-success);
+}
+
+.career-facts dd small svg {
+  flex: none;
+}
+
+.career-progress {
+  display: block;
+  overflow: hidden;
+  height: 8px;
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-line);
+}
+
+.career-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ds-accent);
+  transition: transform var(--ds-motion-base) var(--ds-ease-standard);
+}
+
+.career-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--ds-line-strong);
+  border-radius: var(--ds-radius-md);
+}
+
+.career-stepper button {
+  width: var(--ds-touch-target);
+  height: 42px;
+  min-height: 0;
+  padding: 0;
+  color: inherit;
+  font: 600 18px / 1 var(--ds-font-body);
+  border: 0;
+  border-radius: var(--ds-radius-md);
+  background: none;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .career-stepper button:not(:disabled):hover {
+    background: color-mix(in srgb, currentcolor 12%, transparent);
+  }
+}
+
+.career-stepper button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.career-stepper output {
+  min-width: 28px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+@container page (max-width: 640px) {
+  .career-facts > div {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,142 @@
+.career-live-pack {
+  --tooth: calc(100% / 40);
+  --teeth:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x;
+
+  position: relative;
+  display: block;
+  height: 100%;
+  aspect-ratio: 768 / 1296;
+  perspective: 900px;
+  touch-action: none;
+  transition: transform 220ms cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+.career-live-pack::before {
+  position: absolute;
+  inset: auto 4% -22px;
+  height: 20px;
+  content: "";
+  background: radial-gradient(closest-side, #061022b8, #06102259 55%, transparent);
+}
+
+.career-live-pack[data-pressed] {
+  transform: translateY(10px) scale(0.94);
+  transition: transform 110ms ease-out;
+}
+
+.career-live-pack__float,
+.career-live-pack__lean {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.career-live-pack[data-moving] > .career-live-pack__float {
+  animation:
+    career-pack-float 4.6s ease-in-out infinite alternate,
+    career-pack-sway 6.2s ease-in-out infinite alternate;
+}
+
+.career-live-pack__lean {
+  position: relative;
+  transition: transform 420ms cubic-bezier(0.25, 1.5, 0.45, 1);
+}
+
+.career-live-pack:active .career-live-pack__lean {
+  transition-duration: 90ms;
+}
+
+.career-live-pack__lean > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  mask: var(--teeth);
+}
+
+.career-live-pack__wrap {
+  --ribs: repeating-linear-gradient(90deg, #ffffff8c 0 1px, #ffffff1a 1px 2px, #0a18385c 2px 3px, #0a183814 3px 4px);
+  --seal: 2.4%;
+
+  position: absolute;
+  inset: 0;
+  background:
+    var(--ribs) top / 100% var(--seal) no-repeat,
+    var(--ribs) bottom / 100% var(--seal) no-repeat,
+    linear-gradient(
+      transparent 2.4%,
+      #0a18386b 2.5%,
+      #ffffff4d 3.6%,
+      transparent 9%,
+      transparent 88%,
+      #0a18382e 95.5%,
+      #0a18387a 97.5%,
+      transparent 97.6%
+    ),
+    linear-gradient(
+      90deg,
+      #0a183873,
+      #0a18381f 6%,
+      transparent 14%,
+      #ffffff2e 27%,
+      transparent 42%,
+      transparent 78%,
+      #0a183838 93%,
+      #0a18388c
+    );
+  mask: var(--teeth);
+}
+
+.career-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  mask: var(--sheen-shape, none) center / 100% 100% no-repeat;
+}
+
+.career-sheen::before {
+  position: absolute;
+  inset: -10% 0;
+  content: "";
+  background: linear-gradient(105deg, transparent 24%, #ffffff40 40%, #ffffffd9 50%, #ffffff40 60%, transparent 76%);
+  transform: translateX(-120%);
+  animation: career-sheen 4.8s ease-in-out 700ms infinite;
+}
+
+.career-live-pack .career-sheen::before {
+  background: linear-gradient(105deg, transparent 30%, #9beaff47 42%, #ffffffb3 50%, #ffc4f247 58%, transparent 70%);
+}
+
+@keyframes career-pack-float {
+  from {
+    translate: 0 7px;
+  }
+
+  to {
+    translate: 0 -7px;
+  }
+}
+
+@keyframes career-pack-sway {
+  from {
+    transform: rotateY(-4deg) rotateZ(-1.6deg);
+  }
+
+  to {
+    transform: rotateY(4deg) rotateZ(1.6deg);
+  }
+}
+
+@keyframes career-sheen {
+  from {
+    transform: translateX(-120%);
+  }
+
+  26%,
+  to {
+    transform: translateX(120%);
+  }
+}

@@ -25,6 +25,14 @@ import { tournamentDetailId } from "@/i18n/tournamentDetail.id";
 import { tournamentSpectatorsId } from "@/i18n/tournamentSpectators.id";
 import { publicReplaysId } from "@/i18n/publicReplays.id";
 import { replayAnnotationsId } from "@/i18n/replayAnnotations.id";
+import { packOpeningId } from "@/i18n/packOpening.id";
+import { careerId } from "@/i18n/career.id";
+import { careerFriendsId } from "@/i18n/careerFriends.id";
+import { careerPlayersId } from "@/i18n/careerPlayers.id";
+import { careerBattleId } from "@/i18n/careerBattle.id";
+import { careerGuideId } from "@/i18n/careerGuide.id";
+import { careerResidentsId } from "@/i18n/careerResidents.id";
+import { roguelikeId } from "@/i18n/roguelike.id";
 import { replayAnalysisId } from "@/i18n/replayAnalysis.id";
 import { achievementsId } from "@/i18n/achievements.id";
 import { publicProfileId } from "@/i18n/publicProfile.id";
@@ -1350,8 +1358,13 @@ const interfaceMessages = {
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
   "settings.musicTrackBolero": "Boléro",
+  "settings.musicTrackBoleroPiano": "Boléro (piano)",
+  "settings.musicTrackBoleroOrchestra": "Boléro (orkestra)",
   "settings.musicTrackRandom": "Acak",
   "settings.musicTrackEdits": "Volume disesuaikan; transisi diperhalus.",
+  "settings.musicTrackExcerpt": "Cuplikan",
+  "settings.musicTrackCareerNote":
+    "Lagu pilihan Anda diputar dalam pertarungan Karier. Di luar pertarungan, piano tetap diputar.",
   "settings.volume": "Volume",
   "settings.community": "Komunitas",
   "settings.communityDesc": "Berita, cari lawan, dan diskusi deck di server Discord kami.",
@@ -1377,6 +1390,9 @@ const interfaceMessages = {
   "game.accountRequired": "Masuk ke akun Anda untuk bergabung ke pertandingan ini.",
   "game.alreadyInMatch":
     "Akun Anda sudah ada di pertandingan lain. Lanjutkan di sini atau selesaikan dulu. Pertandingan yang kehilangan koneksi membebaskan akun Anda dalam satu menit.",
+  "game.alreadySearchingTitle": "Anda sudah mencari pertandingan",
+  "game.alreadySearching":
+    "Batalkan pencarian di tab atau perangkat lain, lalu coba lagi. Jika sudah ditutup, tunggu satu menit.",
   "game.rankedSearchActive": "Akun Anda sedang mencari pertandingan ranked. Batalkan pencarian itu, lalu coba lagi.",
   "game.matchmakingCooldown":
     "Akun Anda sedang terkena cooldown matchmaking karena meninggalkan pertandingan sebelumnya tanpa menyerah.",
@@ -3408,6 +3424,14 @@ const interfaceMessages = {
   ...tournamentSpectatorsId,
   ...publicReplaysId,
   ...replayAnnotationsId,
+  ...packOpeningId,
+  ...careerId,
+  ...careerFriendsId,
+  ...careerPlayersId,
+  ...careerBattleId,
+  ...careerGuideId,
+  ...careerResidentsId,
+  ...roguelikeId,
   ...replayAnalysisId,
   ...tournamentCircuitsId,
   ...tournamentOfficialRequestId,

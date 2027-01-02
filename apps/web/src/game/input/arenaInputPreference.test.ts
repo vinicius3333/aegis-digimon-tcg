@@ -25,4 +25,13 @@ describe("keyboard and controller preference", () => {
     const reloaded = await import("@/game/input/arenaInputPreference");
     expect(reloaded.arenaInputPreference.isEnabled()).toBe(true);
   });
+
+  it("starts with a controller unless the player turned it off", async () => {
+    const { arenaInputPreference } = await import("@/game/input/arenaInputPreference");
+    arenaInputPreference.startWithGamepad();
+    expect(arenaInputPreference.isEnabled()).toBe(true);
+    arenaInputPreference.setEnabled(false);
+    arenaInputPreference.startWithGamepad();
+    expect(arenaInputPreference.isEnabled()).toBe(false);
+  });
 });

@@ -3,6 +3,7 @@
    the boundary between the two halves that the phase actually moves. */
 
 import { Phase } from "@aegis/shared/schema/enums";
+import type { ReactNode } from "react";
 import type { PhaseBanner } from "@/game/phaseBanner";
 import { MemoryGauge } from "@/game/piece/MemoryGauge";
 import { TurnControl } from "@/game/piece/TurnControl";
@@ -12,6 +13,7 @@ import type { TurnControlState } from "@/game/turnControl";
 import { useTranslation } from "@/i18n/useTranslation";
 
 export function MemoryBand({
+  anomaly,
   phaseBanner,
   memory,
   turnSide,
@@ -23,6 +25,7 @@ export function MemoryBand({
   endPhaseBlocked,
   onEndPhase,
 }: {
+  anomaly?: ReactNode;
   phaseBanner: PhaseBanner | null;
   memory: number;
   turnSide: Side;
@@ -51,6 +54,7 @@ export function MemoryBand({
         </div>
       ) : null}
 
+      {anomaly}
       <MemoryGauge
         value={memory}
         turnSide={turnSide}

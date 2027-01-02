@@ -1953,6 +1953,20 @@ describe("EX3-063 Imperialdramon: Dragon Mode decisions", () => {
     expect(screen.getByRole("button", { name: "Yes, activate" })).toBeTruthy();
   });
 
+  it("asks about a granted Blitz in the player's language", () => {
+    renderDecision({
+      decisionId: "granted-blitz",
+      seat: 0,
+      kind: "optional",
+      promptText: "Activate Blitz?",
+      sourceCardId: "ST1-10",
+      options: { promptKey: "activateBlitz" },
+    });
+
+    expect(screen.getByText("Do you want to activate Blitz?")).toBeTruthy();
+    expect(screen.queryByText("Activate Blitz?")).toBeNull();
+  });
+
   it("uses the standard activation question for Dragon Mode's Blitz", () => {
     const { onRespond } = renderDecision({
       decisionId: "dragon-mode-blitz",

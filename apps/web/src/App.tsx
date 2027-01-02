@@ -1,3 +1,13 @@
+import { createCareerBattleId } from "@aegis/shared/career/createCareerBattleId";
+import { findCareerFoe } from "@aegis/shared/career/findCareerFoe";
+import { CareerSection } from "@/career/CareerSection";
+import { getCareerAvatarColor } from "@/career/getCareerAvatarColor";
+import { getCareerMatchMusic } from "@/career/getCareerMatchMusic";
+import type { CareerMatch } from "@/career/CareerMatch";
+import type { CareerRivalMatch } from "@/career/CareerRivalMatch";
+import { getCareerMatchRoute } from "@/career/getCareerMatchRoute";
+import type { CareerFriendGame } from "@/career/friends/CareerFriendGame";
+import { useCareerMatch } from "@/career/useCareerMatch";
 import type { PrivateSealedGameTicket } from "@aegis/shared/sealed/private/PrivateSealedContracts";
 import { ConnectionSignal } from "@/design/ConnectionSignal";
 import type { ReplayPosition } from "@aegis/shared/replays/practice/ReplayPosition";
@@ -14,6 +24,7 @@ import { hasAccountCapability } from "@aegis/shared/account/hasAccountCapability
 import { highestAccountRole } from "@/account/roles/highestAccountRole";
 import type { TournamentSpectateTarget } from "@/tournaments/TournamentSpectateTarget";
 import { RankedScreen } from "@/ranked/RankedScreen";
+import { homeCareerRecord } from "@/home/homeCareerRecord";
 import { HomeMatchQueue } from "@/home/HomeMatchQueue";
 import { LobbyMode } from "@/screens/LobbyMode";
 import type { MatchBestOf } from "@aegis/shared/matchFormat";
@@ -88,6 +99,7 @@ import { roomCodeFromSearch } from "./roomInvite";
 import { isUiPreviewPath } from "./prototype/routes";
 import { SEQUENTIAL_PACING_ENABLED } from "./features";
 import { clearReconnectSession, loadReconnectSession } from "./net/reconnectSession";
+import { createMatchSessionItem } from "@/net/createMatchSessionItem";
 import { setRoomTicketAccount } from "./net/roomAccount";
 import { ClientErrorBoundary } from "@/clientErrors/ClientErrorBoundary";
 import { createLazyComponent } from "@/net/createLazyComponent";
@@ -225,6 +237,10 @@ const StoryScreen = createLazyComponent({
   load: () => import("@/story/StoryScreen"),
   pick: (module) => module.StoryScreen,
 });
+const CareerScreen = createLazyComponent({
+  load: () => import("@/career/CareerScreen"),
+  pick: (module) => module.CareerScreen,
+});
 
 export function isBoardShowcasePath(pathname: string): boolean {
   return /^\/dev\/board\/?$/i.test(pathname);
@@ -298,6 +314,8 @@ const NAV_SCREENS: Screen[] = [
   "customPlay",
 ];
 
+const privateSealedPlaying = createMatchSessionItem("aegis:private-sealed-playing");
+
 const NOTIFICATION_TAB_BY_SCREEN = {
   notifications: NotificationsTab.ALL.value,
   myFeedback: NotificationsTab.FEEDBACK.value,
@@ -321,16 +339,22 @@ export function initialAppRoute({
   invitedRoomCode,
   hasReconnectSession,
   spectatorCode,
+  careerMatch,
 }: {
   pathname: string;
   invitedRoomCode: string | undefined;
   hasReconnectSession: boolean;
   spectatorCode?: string;
+  careerMatch?: CareerMatch;
 }): AppRoute {
   if (invitedRoomCode) return { screen: "lobby" };
   if (spectatorCode) return { screen: "watch" };
   const directRoute = routeFromPathname(pathname);
-  if (directRoute?.screen === "game" && !hasReconnectSession) return { screen: "lobby" };
+  if (directRoute?.screen === "game" && !hasReconnectSession) {
+    return careerMatch
+      ? { screen: "career", career: getCareerMatchRoute({ match: careerMatch }) }
+      : { screen: "lobby" };
+  }
   return directRoute ?? { screen: "home" };
 }
 
@@ -392,6 +416,7 @@ function LoadedAppShell({ famousDecks }: { famousDecks: readonly DeckListing[] }
   const dark = useDarkMode();
   const setDark = setDarkMode;
   const [account, setAccount] = useState<RemoteAccount | null>();
+  const [accountFailed, setAccountFailed] = useState(false);
   const [decksReady, setDecksReady] = useState(false);
   const pendingDeckMutations = useRef(new Map<string, Promise<void>>());
   const editedDeckIds = useRef(new Set<string>());
@@ -489,7 +514,10 @@ function LoadedAppShell({ famousDecks }: { famousDecks: readonly DeckListing[] }
           );
       });
       setDecksReady(true);
-    })().catch(() => setAccount(null));
+    })().catch(() => {
+      setAccount(null);
+      setAccountFailed(true);
+    });
   }, []);
 
   useEffect(() => {
@@ -576,6 +604,8 @@ function LoadedAppShell({ famousDecks }: { famousDecks: readonly DeckListing[] }
   };
 
   const shared = {
+    accountReady: account !== undefined,
+    accountFailed,
     preferencesReady: account !== undefined && preferencesReady,
     player,
     setPlayer,
@@ -596,6 +626,8 @@ function LoadedAppShell({ famousDecks }: { famousDecks: readonly DeckListing[] }
 }
 
 interface ClientProps {
+  accountReady?: boolean;
+  accountFailed?: boolean;
   decksReady?: boolean;
   saveDeckLanguage?: (deck: DeckListing) => Promise<void>;
   preferencesReady?: boolean;
@@ -623,6 +655,8 @@ export function AegisClient(props: ClientProps) {
 
 function LoadedAegisClient({
   famousDecks,
+  accountReady = true,
+  accountFailed = false,
   preferencesReady = true,
   player,
   setPlayer,
@@ -664,9 +698,10 @@ function LoadedAegisClient({
   const [sharedSpectatorCode] = useState(() =>
     initialScreen ? undefined : spectatorCodeFromSearch(window.location.search),
   );
+  const [careerMatch, setCareerMatch] = useCareerMatch();
   const [route, setRoute] = useState<AppRoute>(() => {
     if (initialScreen) return { screen: initialScreen };
-    if (window.location.pathname === "/play/game" && sessionStorage.getItem("aegis:private-sealed-playing")) {
+    if (window.location.pathname === "/play/game" && privateSealedPlaying.read()) {
       return { screen: "lobby" };
     }
     return initialAppRoute({
@@ -674,6 +709,7 @@ function LoadedAegisClient({
       invitedRoomCode,
       spectatorCode: sharedSpectatorCode,
       hasReconnectSession: loadReconnectSession() !== undefined,
+      careerMatch,
     });
   });
   const [timerOptions, setTimerOptions] = useState(DEFAULT_TIMER_OPTIONS);
@@ -698,7 +734,7 @@ function LoadedAegisClient({
     position: ReplayPosition;
     opponent: ReplayPracticeOpponent;
   }>();
-  const [startMode, setStartMode] = useState<StartMode>("casual");
+  const [startMode, setStartMode] = useState<StartMode>(careerMatch?.isFriendGame ? "private_host" : "casual");
   const [editingDeck, setEditingDeck] = useState<DeckListing | null>(null);
   // A community deck picked to play with. It lives for this session only and is never saved.
   const [borrowedDeck, setBorrowedDeck] = useState<DeckListing>();
@@ -737,6 +773,11 @@ function LoadedAegisClient({
   useEffect(() => {
     if (screen !== "deck") setEditingDeck(null);
   }, [screen]);
+  useEffect(() => {
+    if (screen !== "game") {
+      setCareerMatch(undefined);
+    }
+  }, [screen, setCareerMatch]);
 
   useEffect(() => {
     if (screen !== "ranked" || rankedConfig?.enabled !== false) return;
@@ -818,7 +859,7 @@ function LoadedAegisClient({
     setSeriesGame(undefined);
     setTournamentGame(undefined);
     setPrivateSealedGame(undefined);
-    sessionStorage.removeItem("aegis:private-sealed-playing");
+    privateSealedPlaying.write(undefined);
     clearReconnectSession();
     if (action) {
       action();
@@ -860,7 +901,7 @@ function LoadedAegisClient({
     clearReconnectSession();
     setSeriesGame(undefined);
     setPrivateSealedGame(undefined);
-    sessionStorage.removeItem("aegis:private-sealed-playing");
+    privateSealedPlaying.write(undefined);
     setAwaitNextSeriesGame(false);
     setTournamentGame(undefined);
     setSpectatedTournamentMatch(undefined);
@@ -868,6 +909,7 @@ function LoadedAegisClient({
     if (mode !== "private_host" && mode !== "private_guest") setPrivateRoom(undefined);
     setStoryBattleId(undefined);
     setStoryOwnDeck(false);
+    setCareerMatch(undefined);
     setReplayPractice(undefined);
     setStartMode(mode);
     setSpectatorFriendId(undefined);
@@ -894,6 +936,7 @@ function LoadedAegisClient({
     setCustomMatch(undefined);
     setSpectatedTournamentMatch(undefined);
     setStoryBattleId(undefined);
+    setCareerMatch(undefined);
     setSpectatorFriendId(undefined);
     setRoomCode(undefined);
     setStartMode("casual");
@@ -923,17 +966,48 @@ function LoadedAegisClient({
     setMatchNumber((current) => current + 1);
   };
 
+  const startCareerBattle = (match: CareerRivalMatch) => {
+    const format = findCareerFoe(match.foeId)?.region.format;
+    startMatch("bot", undefined, undefined, undefined, undefined, undefined, format);
+    setCareerMatch(match);
+    setMatchNumber((current) => current + 1);
+  };
+
+  const startCareerFriendGame = ({ deckId, roomCode: joinedCode, friend }: CareerFriendGame) => {
+    startMatch(joinedCode ? "private_guest" : "private_host", joinedCode);
+    setPrivateRoom(undefined);
+    setCareerMatch({ deckId, isFriendGame: true, friendName: friend?.displayName });
+    setChallengeTarget(friend);
+    setMatchNumber((current) => current + 1);
+  };
+
+  const startCareerArena = (deckId: string) => {
+    startMatch("casual");
+    setCareerMatch({ deckId, isRoguelike: true });
+    setMatchNumber((current) => current + 1);
+  };
+
+  const openCareerRoom = (code: string) => {
+    setInvitedRoomCode(undefined);
+    navigate({ screen: "career", career: { section: CareerSection.FRIENDS.value, id: code } });
+  };
+
   const availableDecks = useMemo(() => {
     const selectable = selectableDecks({ personalDecks: decks, famousDecks });
     return borrowedDeck ? [borrowedDeck, ...selectable] : selectable;
   }, [borrowedDeck, decks, famousDecks]);
   const ownDeckIds = useMemo(() => new Set(decks.map((deck) => deck.id)), [decks]);
-  const matchDeck = deckById(availableDecks, matchDeckId ?? activeDeckId);
+  const matchDeck =
+    screen === "game" && careerMatch ? undefined : deckById(availableDecks, matchDeckId ?? activeDeckId);
   const matchSleeveId = screen === "game" ? matchDeck?.sleeveId : undefined;
   useEffect(() => setDeckSleeveId(matchSleeveId), [matchSleeveId]);
   const matchEggSleeveId = screen === "game" ? matchDeck?.eggSleeveId : undefined;
   useEffect(() => setDeckEggSleeveId(matchEggSleeveId), [matchEggSleeveId]);
   const identityColor: ColorName = colorKey(player.color);
+  const careerPlayer: PlayerIdentity = {
+    ...effectivePlayer,
+    color: getCareerAvatarColor({ accountKey: account?.id ?? effectivePlayer.name }),
+  };
 
   const customBotDeck =
     startMode === "bot" && botDeckId?.startsWith("mine:")
@@ -948,12 +1022,17 @@ function LoadedAegisClient({
   const customGameMode =
     customMatch?.mode === CustomPlayMode.PRIVATE_MANUAL.value ? GameMode.MANUAL.value : GameMode.AUTOMATIC.value;
   const standardGameMode =
-    startMode === "bot" || startMode === "ranked" || tournamentGame || privateSealedGame || replayPractice
+    startMode === "bot" ||
+    startMode === "ranked" ||
+    tournamentGame ||
+    privateSealedGame ||
+    careerMatch ||
+    replayPractice
       ? GameMode.AUTOMATIC.value
       : gameMode;
   const effectiveGameMode = customMatch ? customGameMode : standardGameMode;
   const joinBestOf = startMode === "ranked" ? rankedBestOf : bestOf;
-  const hostsOfficialRoom = startMode === "private_host" && !customMatch;
+  const hostsOfficialRoom = startMode === "private_host" && !customMatch && !careerMatch;
   const joinOptions = useMemo<AegisJoinOptions>(
     () => ({
       ...(customMatch ? DEFAULT_TIMER_OPTIONS : timerOptions),
@@ -961,7 +1040,11 @@ function LoadedAegisClient({
       tournamentGameId: tournamentGame?.gameId,
       tournamentGameToken: tournamentGame?.token,
       ...(effectiveGameMode === GameMode.MANUAL.value ? { matchTimer: false } : {}),
-      storyBattleId,
+      storyBattleId: careerMatch?.foeId
+        ? createCareerBattleId({ foeId: careerMatch.foeId, anomaly: careerMatch.dailyAnomaly })
+        : storyBattleId,
+      careerDeckId: careerMatch?.deckId,
+      roguelike: careerMatch?.isRoguelike,
       storyGuestToken: storyBattleId ? getStoryGuestToken() : undefined,
       ...(storyBattleId && storyOwnDeck ? { storyOwnDeck: true } : {}),
       ...(replayPractice && (startMode === "bot" || startMode === "private_host")
@@ -971,16 +1054,16 @@ function LoadedAegisClient({
         ? { controlsBothSeats: true }
         : {}),
       gameMode: effectiveGameMode,
-      allowRollback: !customMatch && effectiveGameMode !== GameMode.MANUAL.value && allowRollback,
+      allowRollback: !customMatch && !careerMatch && effectiveGameMode !== GameMode.MANUAL.value && allowRollback,
       ...(hostsOfficialRoom && requireGuestApproval ? { requireApproval: true } : {}),
       ...(hostsOfficialRoom && spectatorsSeeHands ? { spectatorsSeeHands: true } : {}),
       ...(hostsOfficialRoom && spectatorsCanChat ? { spectatorsCanChat: true } : {}),
       ...(hostsOfficialRoom && effectiveGameMode !== GameMode.MANUAL.value ? { turnOrder } : {}),
-      bestOf: effectiveGameMode === GameMode.MANUAL.value ? 1 : joinBestOf,
+      bestOf: effectiveGameMode === GameMode.MANUAL.value || careerMatch ? 1 : joinBestOf,
       format: deckFormat,
       displayName: effectivePlayer.name,
       avatarId: effectivePlayer.avatarId ?? undefined,
-      deckId: matchDeck?.id,
+      deckId: careerMatch ? undefined : matchDeck?.id,
       deckName: matchDeck?.name,
       community: matchDeck?.community,
       ...(startMode === "bot" && botSettings?.handicap ? { botHandicap: botSettings.handicap } : {}),
@@ -1025,6 +1108,7 @@ function LoadedAegisClient({
       privateSealedGame,
       storyBattleId,
       storyOwnDeck,
+      careerMatch,
       replayPractice,
       startMode,
       hostsOfficialRoom,
@@ -1055,6 +1139,10 @@ function LoadedAegisClient({
     },
     onAccept: (invite) => {
       setChallengeTarget(undefined);
+      if (invite.isCareer) {
+        openCareerRoom(invite.roomCode);
+        return;
+      }
       setInvitedRoomCode(undefined);
       startMatch("private_guest", invite.roomCode);
     },
@@ -1089,6 +1177,22 @@ function LoadedAegisClient({
   );
   const openOwnFeedback = (feedbackId?: number) => navigate({ screen: "myFeedback", feedbackId });
 
+  const musicMenu = (
+    <MusicMenu
+      onOpenSoundSettings={() => navigate({ screen: "settings", settingsSectionId: SOUND_SETTINGS_SECTION_ID })}
+    />
+  );
+  const connectionSignal =
+    account && social.latency ? <ConnectionSignal connected={social.connected} latency={social.latency} /> : undefined;
+  const notificationBell = account ? (
+    <NotificationBell
+      inbox={inbox}
+      onOpenFeedback={openOwnFeedback}
+      onViewAll={() => navigateScreen("notifications")}
+    />
+  ) : undefined;
+  const isCareer = screen === "career" && accountReady;
+
   const refreshDiscordAvatar = async () => {
     const updated = await accountApi.refreshDiscordAvatar();
     if (account) setAccount?.({ ...account, ...updated });
@@ -1110,7 +1214,7 @@ function LoadedAegisClient({
       }}
     >
       <Stage>
-        {screen === "game" ? null : <PixelBackdrop />}
+        {screen === "game" || screen === "career" ? null : <PixelBackdrop />}
         {showNav ? (
           <TopNav
             screen={screen}
@@ -1124,33 +1228,15 @@ function LoadedAegisClient({
             onToggleDark={setDark}
             onOpenTheme={() => setThemeOpen(true)}
             onSendFeedback={() => setBugReportOpen(true)}
-            music={
-              <MusicMenu
-                onOpenSoundSettings={() =>
-                  navigate({ screen: "settings", settingsSectionId: SOUND_SETTINGS_SECTION_ID })
-                }
-              />
-            }
-            connection={
-              account && social.latency ? (
-                <ConnectionSignal connected={social.connected} latency={social.latency} />
-              ) : undefined
-            }
+            music={musicMenu}
+            connection={connectionSignal}
             friends={account ? <FriendsDrawerButton /> : undefined}
-            notifications={
-              account ? (
-                <NotificationBell
-                  inbox={inbox}
-                  onOpenFeedback={openOwnFeedback}
-                  onViewAll={() => navigateScreen("notifications")}
-                />
-              ) : undefined
-            }
+            notifications={notificationBell}
           />
         ) : null}
 
         <div
-          id="aegis-main"
+          id={isCareer ? undefined : "aegis-main"}
           className={`aegis-screen-region${showNav ? " aegis-screen-region--nav" : ""}${screen === "replays" ? " aegis-screen-region--replays" : ""}${screen === "settings" && route.profile ? " aegis-screen-region--profile" : ""}`}
           tabIndex={-1}
         >
@@ -1159,6 +1245,7 @@ function LoadedAegisClient({
               {screen === "home" && (
                 <Home
                   accountId={account?.id}
+                  accountReady={accountReady}
                   decks={decks}
                   activeDeck={matchDeck}
                   activeDeckId={activeDeckId}
@@ -1181,6 +1268,10 @@ function LoadedAegisClient({
                   onOpenTournaments={() => navigate({ screen: "tournaments", tournament: { kind: "catalog" } })}
                   onCreateTournament={() => navigate({ screen: "tournaments", tournament: { kind: "create" } })}
                   onOpenBooster={() => navigateScreen("booster")}
+                  onOpenCareer={() => navigateScreen("career")}
+                  onOpenCareerBoosters={() =>
+                    navigate({ screen: "career", career: { section: CareerSection.BOOSTERS.value } })
+                  }
                   onOpenBugForum={() => navigateScreen("bugForum")}
                   onOpenBugReport={(forumReportId) => navigate({ screen: "bugForum", forumReportId })}
                   onEditDeck={(deck) => {
@@ -1275,6 +1366,28 @@ function LoadedAegisClient({
                   }}
                 />
               )}
+              {screen === "career" && !accountReady ? <ScreenFallback /> : null}
+              {isCareer && (
+                <CareerScreen
+                  key={account?.id ?? "guest"}
+                  route={route.career ?? { section: CareerSection.CITY.value }}
+                  signedIn={!!account}
+                  site={{
+                    player: careerPlayer,
+                    connection: social.latency ? { connected: social.connected, latency: social.latency } : undefined,
+                    inbox: account ? inbox : undefined,
+                    onOpenFeedback: openOwnFeedback,
+                  }}
+                  accountDecks={decks}
+                  onExit={() => navigateScreen("home")}
+                  onNavigate={(career) => navigate({ screen: "career", career })}
+                  onSignIn={() => navigateScreen("login")}
+                  onAccountRetry={accountFailed && !account ? () => location.reload() : undefined}
+                  onFight={startCareerBattle}
+                  onFriendGame={startCareerFriendGame}
+                  onArena={startCareerArena}
+                />
+              )}
               {customPlayTarget && lockedFallback ? <ScreenFallback /> : null}
               {(screen === "lobby" || (customPlayTarget && !lockedFallback)) && (
                 <Lobby
@@ -1356,11 +1469,12 @@ function LoadedAegisClient({
                     setInvitedRoomCode(undefined);
                     navigate(customCardsRoutes.play({ roomCode: code }));
                   }}
+                  onOpenCareerRoom={openCareerRoom}
                   onStartPrivateSealedGame={(ticket) => {
                     if (loadReconnectSession()?.roomId !== ticket.roomId) {
                       clearReconnectSession();
                     }
-                    sessionStorage.setItem("aegis:private-sealed-playing", "true");
+                    privateSealedPlaying.write("true");
                     setPrivateSealedGame(ticket);
                     setCustomMatch(undefined);
                     setSpectatedTournamentMatch(undefined);
@@ -1485,7 +1599,7 @@ function LoadedAegisClient({
                   }}
                   onJoinGame={(ticket) => {
                     setPrivateSealedGame(undefined);
-                    sessionStorage.removeItem("aegis:private-sealed-playing");
+                    privateSealedPlaying.write(undefined);
                     clearReconnectSession();
                     setSeriesGame(undefined);
                     setSpectatedTournamentMatch(undefined);
@@ -1680,8 +1794,24 @@ function LoadedAegisClient({
                   onLeaveForfeitsChange={setLeaveForfeitsMatch}
                   onStartLesson={startLesson}
                   onResumeMatch={account ? resumeMatchFromAnotherDevice : undefined}
+                  careerMatch={careerMatch}
+                  musicTheme={careerMatch ? getCareerMatchMusic(careerMatch) : undefined}
+                  onContinue={
+                    careerMatch
+                      ? (result) =>
+                          navigate({
+                            screen: "career",
+                            career: getCareerMatchRoute({ match: careerMatch, ...result }),
+                          })
+                      : undefined
+                  }
                   onExit={(next) => {
                     setSeriesGame(undefined);
+                    if (careerMatch) {
+                      setChallengeTarget(undefined);
+                      navigate({ screen: "career", career: getCareerMatchRoute({ match: careerMatch }) });
+                      return;
+                    }
                     if (spectatedTournamentMatch) {
                       setSpectatedTournamentMatch(undefined);
                       navigate({
@@ -1692,7 +1822,7 @@ function LoadedAegisClient({
                     }
                     if (privateSealedGame) {
                       setPrivateSealedGame(undefined);
-                      sessionStorage.removeItem("aegis:private-sealed-playing");
+                      privateSealedPlaying.write(undefined);
                       clearReconnectSession();
                       navigateScreen("lobby");
                       return;
@@ -1726,7 +1856,7 @@ function LoadedAegisClient({
                   ) => {
                     if (privateSealedGame) {
                       setPrivateSealedGame(undefined);
-                      sessionStorage.removeItem("aegis:private-sealed-playing");
+                      privateSealedPlaying.write(undefined);
                       clearReconnectSession();
                       navigateScreen("lobby");
                       return;
@@ -1744,6 +1874,10 @@ function LoadedAegisClient({
                     setSeriesGame(undefined);
                     if (!customMatch) {
                       setGameMode(roomGameMode ?? GameMode.AUTOMATIC.value);
+                    }
+                    if (roomStartMode === "private_host") {
+                      navigate({ screen: "career", career: { section: CareerSection.FRIENDS.value } });
+                      return;
                     }
                     if (privateRoomCode && customMatch) {
                       navigate(
@@ -1793,7 +1927,10 @@ function LoadedAegisClient({
             onSignOut={
               account
                 ? () => {
-                    void accountApi.logout().then(() => location.reload());
+                    void accountApi.logout().then(() => {
+                      homeCareerRecord.clear();
+                      location.reload();
+                    });
                   }
                 : undefined
             }

@@ -1,5 +1,6 @@
 import { containCustomMatchError } from "#api/engine/customCards/containCustomMatchError";
 import { GameRulesPolicy } from "@aegis/shared/sealed/GameRulesPolicy";
+import { runPerkTurnStart } from "#api/engine/perks/runPerkTurnStart";
 import { resumeMainPhaseInput } from "#api/engine/gameEngine/resumeMainPhaseInput";
 import { createResolutionCandidateReader } from "#api/engine/effects/resolution/createResolutionCandidateReader";
 import { trackResolutionDependencies } from "#api/engine/effects/resolution/trackResolutionDependencies";
@@ -1153,7 +1154,12 @@ export function dnaDigivolveDeps(engine: GameEngine): DnaDigivolveDeps {
 export function buildTurnFlowHooks(engine: GameEngine): TurnFlowHooks {
   return {
     beforeTurn: (turn) => engine.hooks.beforeTurn?.(turn),
-    fireTiming: async (timing) => engine.fireTiming(timing),
+    fireTiming: async (timing) => {
+      if (timing === EffectTiming.OnStartTurn && engine.state.perks !== undefined) {
+        await runPerkTurnStart({ engine });
+      }
+      return engine.fireTiming(timing);
+    },
     draw: async (seat, count) => (await drawCards(engine, seat, count)).length,
     deckCount: (seat) => engine.state.players[seat]?.deck.length ?? 0,
     unsuspendForActivePhase: async (seat) => engine.unsuspendForActivePhase(seat),

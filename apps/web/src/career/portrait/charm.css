@@ -1,0 +1,10 @@
+.career-charm {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 60px;
+  flex: none;
+  object-fit: contain;
+  object-position: bottom;
+  filter: drop-shadow(0 2px 2px #0b254040);
+}

@@ -1,8 +1,10 @@
 import {
+  ROOM_TYPE_CAREER_PRIVATE,
   ROOM_TYPE_CUSTOM,
   ROOM_TYPE_CUSTOM_PRIVATE,
   ROOM_TYPE_MANUAL,
   ROOM_TYPE_MANUAL_PRIVATE,
+  ROOM_TYPE_ROGUELIKE,
 } from "@aegis/shared/protocol/messages";
 import type { Express } from "express";
 import { matchMaker } from "colyseus";
@@ -92,6 +94,8 @@ export function installSpectatorRoutes(app: Express, { now = Date.now }: { now?:
         ROOM_TYPE_MANUAL_PRIVATE,
         ROOM_TYPE_CUSTOM,
         ROOM_TYPE_CUSTOM_PRIVATE,
+        ROOM_TYPE_CAREER_PRIVATE,
+        ROOM_TYPE_ROGUELIKE,
       ]).has(listing.name)
     ) {
       res.status(404).json({ error: "Match is not available to spectators" });

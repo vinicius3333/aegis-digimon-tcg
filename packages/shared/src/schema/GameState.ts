@@ -3,6 +3,7 @@ import { ManualCombatStage } from "#shared/manual/ManualCombatStage";
 import { GameMode } from "#shared/manual/GameMode";
 import { Schema, ArraySchema, type, view } from "@colyseus/schema";
 import { PlayerState } from "./PlayerState.js";
+import { PerkMatchState } from "./PerkMatchState.js";
 import { Phase } from "./enums.js";
 import type { Seat } from "./enums.js";
 import { RematchStatus } from "#shared/protocol/RematchStatus";
@@ -205,4 +206,5 @@ export class GameState extends Schema {
   @type("string") customBuild = "";
   @type("string") customFailureReason = "";
   @type("string") customFailureCardId = "";
+  @type(PerkMatchState) perks?: PerkMatchState;
 }

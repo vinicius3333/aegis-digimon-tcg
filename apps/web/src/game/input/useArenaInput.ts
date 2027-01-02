@@ -1,10 +1,12 @@
 import { isArenaNativeInputTarget } from "@/game/input/isArenaNativeInputTarget";
+import { careerPadDevice } from "@/career/gamepad/careerPadDevice";
 import { ArenaInputDevice } from "@/game/input/ArenaInputDevice";
 import { isArenaTypingTarget } from "@/game/input/isArenaTypingTarget";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { ArenaInputCommand } from "@/game/input/ArenaInputCommand";
 import { createArenaInputController } from "@/game/input/createArenaInputController";
-import { createArenaGamepadInput } from "@/game/input/createArenaGamepadInput";
+import { sentInputKeys } from "@/game/input/sentInputKeys";
+import { startInputLoop } from "@/game/input/startInputLoop";
 import { getArenaKeyboardCommand } from "@/game/input/getArenaKeyboardCommand";
 import type { getArenaGamepadLayout } from "@/game/input/getArenaGamepadLayout";
 
@@ -38,26 +40,40 @@ export function useArenaInput({ root, onCancel, onGamepadInput }: Params) {
           : next,
       );
     }
-    let suspended = document.hidden;
-    const gamepad = createArenaGamepadInput({
+    function showGamepad(padLayout: ReturnType<typeof getArenaGamepadLayout>) {
+      setDevice(ArenaInputDevice.GAMEPAD.value);
+      setLayout(padLayout);
+      careerPadDevice.set({ device: ArenaInputDevice.GAMEPAD.value, layout: padLayout });
+    }
+    const last = careerPadDevice.get();
+    if (last.device === ArenaInputDevice.GAMEPAD.value) {
+      showGamepad(last.layout);
+      controller.activate();
+      updateHints();
+    }
+    const loop = startInputLoop({
+      attributes: ["hidden", "aria-hidden", "aria-disabled", "disabled", "data-arena-suggested"],
       onCommand: (command, padLayout) => {
-        setDevice(ArenaInputDevice.GAMEPAD.value);
-        setLayout(padLayout);
+        showGamepad(padLayout);
         gamepadInput.current();
         controller.handle(command);
+        updateHints();
+      },
+      onChange: () => {
+        controller.refresh();
         updateHints();
       },
     });
     function onKeyDown(event: KeyboardEvent) {
       if (
-        controller.isForwarded(event) ||
+        sentInputKeys.has(event) ||
         event.defaultPrevented ||
         isArenaTypingTarget(event.target) ||
         isArenaNativeInputTarget(event.target)
       ) {
         return;
       }
-      suspended = document.hidden;
+      loop.resume();
       const command = getArenaKeyboardCommand(event);
       if (!command || !controller.hasTargets()) {
         return;
@@ -76,81 +92,31 @@ export function useArenaInput({ root, onCancel, onGamepadInput }: Params) {
         return;
       }
       setDevice(ArenaInputDevice.KEYBOARD.value);
+      careerPadDevice.set({ device: ArenaInputDevice.KEYBOARD.value });
       controller.handle(command);
       updateHints();
     }
     function stopForwarded(event: KeyboardEvent) {
-      if (controller.isForwarded(event)) {
+      if (sentInputKeys.has(event)) {
         event.stopImmediatePropagation();
       }
     }
     function onPointerDown() {
-      suspended = document.hidden;
+      loop.resume();
       controller.deactivate();
       setDevice(undefined);
+      careerPadDevice.set({ device: undefined });
     }
-    function onBlur() {
-      suspended = true;
-      gamepad.reset();
-    }
-    function onFocus() {
-      suspended = document.hidden;
-      gamepad.reset();
-    }
-    function onVisibilityChange() {
-      if (document.hidden) {
-        onBlur();
-      } else {
-        onFocus();
-      }
-    }
-    function onDisconnect() {
-      gamepad.reset();
-    }
-    let frame = 0;
-    let changed = false;
-    const observer = new MutationObserver(() => {
-      changed = true;
-    });
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["hidden", "aria-hidden", "aria-disabled", "disabled", "data-arena-suggested"],
-    });
-    function tick(now: number) {
-      if (!suspended) {
-        if (changed) {
-          changed = false;
-          controller.refresh();
-          updateHints();
-        }
-        if (typeof navigator.getGamepads === "function") {
-          gamepad.poll({ gamepads: navigator.getGamepads(), now });
-        }
-      }
-      frame = requestAnimationFrame(tick);
-    }
-    frame = requestAnimationFrame(tick);
     window.addEventListener("keydown", onKeyDown, true);
     document.addEventListener("keydown", stopForwarded);
     window.addEventListener("pointerdown", onPointerDown, true);
-    window.addEventListener("blur", onBlur);
-    window.addEventListener("focus", onFocus);
-    window.addEventListener("gamepaddisconnected", onDisconnect);
-    document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       controllerRef.current = undefined;
       controller.deactivate();
-      observer.disconnect();
-      cancelAnimationFrame(frame);
+      loop.stop();
       window.removeEventListener("keydown", onKeyDown, true);
       document.removeEventListener("keydown", stopForwarded);
       window.removeEventListener("pointerdown", onPointerDown, true);
-      window.removeEventListener("blur", onBlur);
-      window.removeEventListener("focus", onFocus);
-      window.removeEventListener("gamepaddisconnected", onDisconnect);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, [root]);
   return { device, layout, getPrompts, ...hints };

@@ -1,3 +1,6 @@
+import { career } from "#api/db/migrations/087-career";
+import { careerPlayers } from "#api/db/migrations/094-career-players";
+import { careerRoguelike } from "#api/db/migrations/097-career-roguelike";
 import { publicProfileCustomization } from "#api/db/migrations/077-public-profile-customization";
 import { sealedTournaments } from "#api/db/migrations/076-sealed-tournaments";
 import { privateSealedResults } from "#api/db/migrations/075-private-sealed-results";
@@ -186,6 +189,7 @@ export const migrations: readonly Migration[] = [
   rankedReportGame,
   accountReplaysMatchIndex,
   accountSanctions,
+  career,
   customCards,
   retiredCustomCardNumbers,
   customImageReferencesIndex,
@@ -193,6 +197,8 @@ export const migrations: readonly Migration[] = [
   customSetIcon,
   replayArchetypes,
   customSetKeywords,
+  careerPlayers,
   replayAnalyses,
   customDeckBuilds,
+  careerRoguelike,
 ];

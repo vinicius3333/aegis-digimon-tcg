@@ -1,0 +1,156 @@
+.career-skin,
+#aegis-stage:has(.career-shell) .aegis-dialog {
+  --ds-radius-sm: 8px;
+  --ds-radius-md: 10px;
+  --ds-radius-lg: 14px;
+  --ds-paper: var(--hud-fill);
+  --ds-danger: var(--hud-warn);
+  --ds-accent-strong: var(--hud-accent);
+  --ds-on-accent: var(--hud-on-accent);
+  --ds-focus-ring: 0 0 0 3px var(--hud-accent);
+  --ds-text-off: var(--hud-muted);
+}
+
+:is(.career-skin, :where(#aegis-stage:has(.career-shell)) .aegis-dialog) .aegis-button {
+  color: var(--hud-ink);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  border: 1.5px solid var(--hud-rim);
+  border-radius: var(--hud-radius-small);
+  background: var(--hud-pane);
+  box-shadow: var(--hud-quiet);
+}
+
+@media (hover: hover) {
+  :is(.career-skin, :where(#aegis-stage:has(.career-shell)) .aegis-dialog)
+    .aegis-button:not(:disabled, .aegis-button--primary):hover {
+    background: var(--hud-hover);
+  }
+}
+
+:is(.career-skin, :where(#aegis-stage:has(.career-shell)) .aegis-dialog) .aegis-button--primary {
+  --cut: 12px;
+
+  position: relative;
+  min-height: 48px;
+  color: var(--hud-action-ink);
+  font: italic 700 16px / 1.15 var(--ds-font-display);
+  isolation: isolate;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  filter: var(--hud-cut-shadow);
+}
+
+:is(.career-skin, :where(#aegis-stage:has(.career-shell)) .aegis-dialog) .aegis-button--primary::before,
+:is(.career-skin, :where(#aegis-stage:has(.career-shell)) .aegis-dialog) .aegis-button--primary::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
+  background: linear-gradient(135deg, #fff, #69ffff 52%, #fff);
+}
+
+:is(.career-skin, :where(#aegis-stage:has(.career-shell)) .aegis-dialog) .aegis-button--primary::after {
+  inset: 2px;
+  background: var(--hud-action);
+  box-shadow:
+    inset 0 3px #ffffffb3,
+    inset 0 -4px #006ad358;
+}
+
+:is(.career-skin, :where(#aegis-stage:has(.career-shell)) .aegis-dialog) .aegis-button:not(:disabled):active {
+  transform: translateY(var(--hud-press));
+}
+
+:is(.career-skin, :where(#aegis-stage:has(.career-shell)) .aegis-dialog) .aegis-button:disabled {
+  color: var(--hud-muted);
+  border-color: transparent;
+  background: var(--hud-pane-off);
+  box-shadow: none;
+  opacity: 1;
+}
+
+:is(.career-skin, :where(#aegis-stage:has(.career-shell)) .aegis-dialog) .aegis-button--primary:disabled {
+  background: none;
+  filter: none;
+}
+
+:is(.career-skin, :where(#aegis-stage:has(.career-shell)) .aegis-dialog) .aegis-button--primary:disabled::before {
+  background: var(--hud-secondary);
+}
+
+:is(.career-skin, :where(#aegis-stage:has(.career-shell)) .aegis-dialog) .aegis-button--primary:disabled::after {
+  background: var(--hud-pane-off);
+  box-shadow: none;
+}
+
+:is(.career-skin, :where(#aegis-stage:has(.career-shell)) .aegis-dialog) .aegis-button:focus-visible {
+  outline: 3px solid var(--hud-accent);
+  outline-offset: 1px;
+}
+
+.career-window .aegis-field__control {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 12px;
+  color: var(--hud-ink);
+  font: 600 16px / 1.25 var(--ds-font-body);
+  text-overflow: ellipsis;
+  border: 1px solid var(--hud-rule);
+  border-radius: var(--hud-radius-small);
+  outline: none;
+  background: var(--hud-inner);
+  box-shadow: none;
+}
+
+.career-window .aegis-field__control:focus-visible {
+  outline: 3px solid var(--hud-accent);
+  outline-offset: 0;
+}
+
+.career-window .aegis-field__control::placeholder {
+  color: var(--hud-muted);
+  opacity: 1;
+}
+
+.career-window .aegis-field {
+  gap: 4px;
+}
+
+.career-window .aegis-field__label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.career-window .aegis-field__message {
+  font-size: 14px;
+}
+
+.career-window input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--hud-accent);
+}
+
+.career-window input[type="checkbox"]:focus-visible {
+  outline: 3px solid var(--hud-accent);
+  outline-offset: 2px;
+}
+
+.career-pause .aegis-notifications__item {
+  font-size: 16px;
+}

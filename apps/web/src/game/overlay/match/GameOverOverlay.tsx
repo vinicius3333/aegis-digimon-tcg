@@ -7,6 +7,7 @@ import { useTranslation } from "../../../i18n";
 import { gameOverSplash, type GameOverOutcome } from "../../gameOverSplash";
 import type { SeriesView } from "../../seriesModel";
 import { SeriesNextGame, SeriesScore } from "./SeriesStatus";
+import { ReplayKeeper } from "@/replays/ReplayKeeper";
 import { ReplaySavePrompt, type ReplaySaveProps } from "../../../replays/ReplaySavePrompt";
 import { RematchPanel, type RematchProps } from "@/game/overlay/match/RematchPanel";
 
@@ -135,6 +136,7 @@ export function GameOverOverlay({
   friendMatchId,
   chat,
   onContinueVsBot,
+  onContinue,
   practice = false,
   notice,
 }: ReplaySaveProps & {
@@ -161,6 +163,7 @@ export function GameOverOverlay({
   chat?: PostGameChat;
   /** The opponent left for good, so the viewer may keep playing this board against a bot. */
   onContinueVsBot?: () => void;
+  onContinue?: () => void;
   /** The game that just ended was unrated practice against a bot. */
   practice?: boolean;
   notice?: ReactNode;
@@ -188,6 +191,8 @@ export function GameOverOverlay({
   const seriesRunning = series !== undefined && seriesOutcome === undefined;
   const rematchStarting = rematch?.view.stage === "accepted";
   const keepsMatchOpen = seriesRunning || rematchStarting;
+  const isShort = onContinue !== undefined && result !== "draw";
+  const ReplayPanel = isShort ? ReplayKeeper : ReplaySavePrompt;
   const title = spectatorResult
     ? t("spectator.finished")
     : seriesOutcome
@@ -260,7 +265,7 @@ export function GameOverOverlay({
         <p className="game-result__reason">{reasonText}</p>
         {practice ? <p className="game-result__reason">{t("overlay.practiceResult")}</p> : null}
         {notice}
-        {!spectatorResult && (usedDeckName || opponentDeckName) ? (
+        {!isShort && !spectatorResult && (usedDeckName || opponentDeckName) ? (
           <dl className="game-result__decks">
             {usedDeckName ? (
               <div>
@@ -276,9 +281,8 @@ export function GameOverOverlay({
             ) : null}
           </dl>
         ) : null}
-        {series ? (
-          <SeriesScore series={series.view} opponentName={series.opponentName} />
-        ) : (
+        {series ? <SeriesScore series={series.view} opponentName={series.opponentName} /> : null}
+        {series || isShort ? null : (
           <div className="game-result__stats">
             {stats.map((entry) => (
               <div key={entry.label} className="game-result__stat">
@@ -307,7 +311,14 @@ export function GameOverOverlay({
             </Button>
           </div>
         ) : null}
-        {keepsMatchOpen ? null : (
+        {onContinue ? (
+          <div className="game-actions-row">
+            <Button full autoFocus onClick={onContinue}>
+              {t("career.result.continue")}
+            </Button>
+          </div>
+        ) : null}
+        {keepsMatchOpen || onContinue ? null : (
           <div className="game-actions-row">
             {offersSameBotDeck ? (
               <Button full icon={Icons.Swords} onClick={onRematchSameBotDeck}>
@@ -341,7 +352,7 @@ export function GameOverOverlay({
               {entry.player} · {entry.deckName}
             </Button>
           ))}
-          {opponentDeckDialog ? (
+          {opponentDeckDialog && !isShort ? (
             <Button
               className="game-result__link"
               variant="ghost"
@@ -352,7 +363,7 @@ export function GameOverOverlay({
               {t("overlay.opponentDeck")}
             </Button>
           ) : null}
-          {usedDeckDialog ? (
+          {usedDeckDialog && !isShort ? (
             <Button
               className="game-result__link"
               variant="ghost"
@@ -397,7 +408,8 @@ export function GameOverOverlay({
             </Button>
           ) : null}
         </div>
-        <ReplaySavePrompt
+        <ReplayPanel
+          key={isShort ? replayFile?.summary.id : undefined}
           onDownloadReplay={onDownloadReplay}
           replayFile={replayFile}
           replayStatus={replayStatus}

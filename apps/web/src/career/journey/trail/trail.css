@@ -1,0 +1,99 @@
+.career-trail {
+  position: relative;
+  overflow: clip;
+  height: 100%;
+  color: var(--ds-text);
+  background: linear-gradient(var(--trail-sky), var(--trail-haze) 42%);
+  container: trail / size;
+  isolation: isolate;
+  user-select: none;
+}
+
+.career-trail__stage {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  cursor: grab;
+  touch-action: none;
+}
+
+.career-trail__stage:active {
+  cursor: grabbing;
+}
+
+.career-trail__scene {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms var(--ds-ease-standard);
+}
+
+.career-trail[data-ready] .career-trail__scene {
+  opacity: 1;
+}
+
+.career-trail__stops {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+  isolation: isolate;
+}
+
+.career-trail__stops > li {
+  display: contents;
+}
+
+.career-trail__stop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 120px;
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 0;
+  transform: translate3d(-300vw, 0, 0);
+  transform-origin: 0 0;
+  cursor: pointer;
+  pointer-events: auto;
+  will-change: transform;
+}
+
+.career-trail__stop[data-parked] {
+  pointer-events: none;
+}
+
+.career-trail__card {
+  display: block;
+  aspect-ratio: 430 / 601;
+  border-radius: 6px;
+}
+
+.career-trail__stop:focus-visible {
+  outline: none;
+}
+
+.career-trail__stop:focus-visible .career-trail__card {
+  outline: 3px solid var(--hud-accent);
+  outline-offset: 4px;
+}
+
+.career-dock {
+  position: absolute;
+  z-index: 2;
+  right: calc(12px + env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: calc(12px + env(safe-area-inset-left));
+  display: grid;
+  pointer-events: none;
+}
+
+.career-dock > * {
+  pointer-events: auto;
+}

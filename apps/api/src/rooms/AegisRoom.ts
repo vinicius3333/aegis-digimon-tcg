@@ -68,6 +68,11 @@ import { getBotLine } from "#api/bot/lines/getBotLine";
 import { getCardDefinition } from "@aegis/shared/cards/registry";
 import { StoryDifficulty } from "@aegis/shared/story/StoryDifficulty";
 import type { SoloBattle } from "#api/story/SoloBattle";
+import { botPersonaById } from "@aegis/shared/bot/personas/botPersonaById";
+import { CareerBattleStore } from "#api/career/CareerBattleStore";
+import type { CareerDeckSnapshot } from "@aegis/shared/career/CareerContracts";
+import { CareerFriendStore } from "#api/career/players/CareerFriendStore";
+import { RoguelikeRoom } from "#api/roguelike/RoguelikeRoom";
 import { StoryProgressStore } from "#api/story/StoryProgressStore";
 import { getStorySeatDeck } from "#api/story/getStorySeatDeck";
 import { withOwnStoryDeck } from "#api/story/withOwnStoryDeck";
@@ -91,10 +96,11 @@ import { USED_DECK_CHANNEL, type UsedDeck } from "@aegis/shared/decks/UsedDeck";
 import { validateDecklist } from "../engine/deckValidation.js";
 import { log, logError, withMatchLog } from "../logger.js";
 import { apiSentry } from "#api/diagnostics/apiSentry";
-import { CloseCode, Room, Client, ServerError, matchMaker, type Delayed } from "colyseus";
+import { ClientState, CloseCode, Room, Client, ServerError, matchMaker, type Delayed } from "colyseus";
 import { canCreateRoom, deploymentDrainStartedAt } from "../deployment/admission.js";
 import { tokenBucketLimiter, type TokenBucketOptions } from "../http/rateLimit.js";
 import { getRoomRandomness } from "#api/rooms/getRoomRandomness";
+import { untimePerkDraft } from "#api/rooms/untimePerkDraft";
 import { BREEDING_PHASE_RULES } from "#api/engine/gameEngine/BREEDING_PHASE_RULES";
 import { randomBytes, randomUUID } from "node:crypto";
 import { ReplayRecording } from "../replays/recording.js";
@@ -291,6 +297,17 @@ export interface RoomCreateOptions extends Partial<SeriesContinuationOptions> {
   storyBattleId?: unknown;
   replayPractice?: unknown;
   controlsBothSeats?: unknown;
+  careerPrivateRoom?: boolean;
+  roguelikeRoom?: boolean;
+}
+
+type CareerDeckParams = { options: AegisJoinOptions; deck: CareerDeckSnapshot };
+
+function applyCareerDeck({ options, deck }: CareerDeckParams): void {
+  options.deck = { mainDeck: [...deck.mainDeck], eggDeck: [...deck.eggDeck] };
+  options.deckId = undefined;
+  options.deckName = deck.name;
+  options.community = undefined;
 }
 
 function isRoomCode(value: unknown): value is string {
@@ -369,6 +386,7 @@ export interface AegisJoinOptions extends SeatJoinOptions {
   storyBattleId?: string;
   storyGuestToken?: string;
   storyOwnDeck?: boolean;
+  careerDeckId?: string;
   allowRollback?: boolean;
   spectator?: boolean;
   botDeck?: SeatJoinOptions["deck"];
@@ -459,9 +477,11 @@ type HoldSeatParams = { client: Client; graceSeconds: number; seat: Seat; eligib
 type HeldReconnection = { tokens: string[]; deadline: ReconnectDeadline; stopWatching?: () => void };
 
 type PendingCustomSeat = { sessionId: string; seat: Seat };
+type AccountSessionParams = { accountId: string; before?: Client };
 type PendingSeatTransfer = { promise: Promise<string | undefined>; resolve: (token: string | undefined) => void };
 
 const SEAT_TRANSFER_TIMEOUT_MS = 5_000;
+const PERK_DRAFT_GRACE_SECONDS = 5;
 
 /**
  * The one and only room class (REQUIRED name "AegisRoom"), registered as room
@@ -499,6 +519,7 @@ export class AegisRoom extends Room<{
   /** The raw name each spectator joined with; `spectatorChatName` decides whether to show it. */
   private spectatorJoinNames = new Map<string, string>();
   private accountByClient = new Map<string, string>();
+  private readonly joiningAccountByClient = new Map<Client, string>();
   private equippedRankedTierByClient = new Map<string, RankedTier>();
   private rollbackHistory?: RollbackHistory;
   private botContinuation?: { departedSeat: Seat; index: number };
@@ -568,6 +589,8 @@ export class AegisRoom extends Room<{
   private soloBattle: SoloBattle | undefined;
   private storyShuffle: { seed: number; randomKey: string } | undefined;
   private storyOwnDeck = false;
+  private isCareerPrivateRoom = false;
+  private roguelike: RoguelikeRoom | undefined;
   private replayPractice = false;
   private botHandicapped = false;
   private openingHand: readonly string[] | undefined;
@@ -719,17 +742,35 @@ export class AegisRoom extends Room<{
 
   private combatWindowTimeout: Delayed | undefined;
   private combatWindowTimeoutKey: string | undefined;
+  private perkDraftTimeout: Delayed | undefined;
 
   override async onAuth(client: Client, options: AegisJoinOptions): Promise<boolean> {
     let isAuthorized = false;
     try {
       isAuthorized = await this.authorizeJoin(client, options);
     } finally {
+      const accountId = this.joiningAccountByClient.get(client);
+      this.joiningAccountByClient.delete(client);
       if (!isAuthorized) {
         this.customMatch?.releasePlayer(client.sessionId);
+        await this.releaseAccountRoom(accountId);
       }
     }
     return isAuthorized;
+  }
+
+  private hasAccountSession({ accountId, before }: AccountSessionParams): boolean {
+    const joining = [...this.joiningAccountByClient];
+    const earlier = before
+      ? joining.slice(
+          0,
+          joining.findIndex(([client]) => client === before),
+        )
+      : joining;
+    return (
+      [...this.accountByClient.values()].includes(accountId) ||
+      earlier.some(([client, joiningId]) => joiningId === accountId && client.state !== ClientState.LEAVING)
+    );
   }
 
   private async authorizeJoin(client: Client, options: AegisJoinOptions): Promise<boolean> {
@@ -812,6 +853,12 @@ export class AegisRoom extends Room<{
       options.allowRollback = this.state.allowRollback;
       options.bestOf = this.bestOf;
     }
+    if (this.roguelike) {
+      options.betaBattleMode = false;
+      options.unlimited = true;
+      options.format = "unlimited";
+      options.allowRollback = false;
+    }
     const identity = await this.resolveIdentity(options);
     if (!identity) return false;
     const account = identity.account;
@@ -819,7 +866,21 @@ export class AegisRoom extends Room<{
     if (account && this.guestApproval?.isDeclinedAccount(account.id)) {
       return refuseJoin({ roomId: this.roomId, reason: ConnectionErrorCode.GUEST_DECLINED.value });
     }
-    if (account) options.displayName = account.displayName;
+    if (
+      (this.isMatchmakingRoom() || this.isCareerPrivateRoom) &&
+      account &&
+      this.hasAccountSession({ accountId: account.id })
+    ) {
+      return refuseJoin({
+        roomId: this.roomId,
+        reason: ConnectionErrorCode.ALREADY_IN_MATCH.value,
+        accountId: account.id,
+      });
+    }
+    if (account) {
+      this.joiningAccountByClient.set(client, account.id);
+      options.displayName = account.displayName;
+    }
     const normalizedName = options.displayName.trim().toLocaleLowerCase();
     if (!normalizedName) {
       return false;
@@ -886,11 +947,7 @@ export class AegisRoom extends Room<{
     if (!this.isPrivate && this.offersSeries() && matchBestOf(options.bestOf) !== this.bestOf) {
       return refuseJoin({ roomId: this.roomId, reason: ConnectionErrorCode.ROOM_SETTINGS_MISMATCH.value });
     }
-    if (
-      (this.isRankedRoom || this.isTournamentRoom) &&
-      account &&
-      [...this.accountByClient.values()].includes(account.id)
-    ) {
+    if (account && this.hasAccountSession({ accountId: account.id, before: client })) {
       return refuseJoin({
         roomId: this.roomId,
         reason: ConnectionErrorCode.ALREADY_IN_MATCH.value,
@@ -905,7 +962,49 @@ export class AegisRoom extends Room<{
     // before a rejection would pin a bracket match or a Tournament Game to a room nobody ever
     // enters, and neither can be re-bound afterwards: the match would wedge (onDispose only
     // releases what was committed) and the game's UNIQUE room_id would refuse every later room.
-    if (this.storyBattleId) {
+    if (this.isCareerPrivateRoom) {
+      if (!account) {
+        return refuseJoin({ roomId: this.roomId, reason: ConnectionErrorCode.ACCOUNT_REQUIRED.value });
+      }
+      const deck = await new CareerFriendStore(this.accounts()).prepareDeck({
+        accountId: account.id,
+        deckId: options.careerDeckId,
+      });
+      if (!deck) {
+        return false;
+      }
+      applyCareerDeck({ options, deck });
+    }
+    if (this.roguelike) {
+      if (!account) {
+        return refuseJoin({ roomId: this.roomId, reason: ConnectionErrorCode.ACCOUNT_REQUIRED.value });
+      }
+      const deck = await this.roguelike.admit({
+        sessionId: client.sessionId,
+        accountId: account.id,
+        deckId: options.careerDeckId,
+      });
+      if (!deck) {
+        return false;
+      }
+      applyCareerDeck({ options, deck });
+    }
+    if (this.soloBattle?.career) {
+      if (!account || options.storyBattleId !== this.storyBattleId) {
+        return false;
+      }
+      const deck = await new CareerBattleStore(this.accounts()).prepareDeck({
+        accountId: account.id,
+        foeId: this.soloBattle.career.foeId,
+        deckId: options.careerDeckId,
+        dailyAnomaly: this.soloBattle.career.dailyAnomaly,
+      });
+      if (!deck) {
+        return false;
+      }
+      applyCareerDeck({ options, deck });
+      this.storyAccountId = account.id;
+    } else if (this.storyBattleId) {
       const guestHash = getStoryGuestHash(options.storyGuestToken);
       if ((!account && !guestHash) || options.storyBattleId !== this.storyBattleId) {
         return false;
@@ -926,7 +1025,7 @@ export class AegisRoom extends Room<{
       return false;
     }
     if (!(await identity.commit())) return false;
-    if (account && (getRankedConfig().enabled || this.rankedPairId)) {
+    if (account && this.shouldReserveAccount()) {
       const claimRefusal = getAccountRoomClaimRefusal({
         claim: await claimAccountRoom({
           accounts: this.accounts(),
@@ -941,21 +1040,19 @@ export class AegisRoom extends Room<{
     }
     if (account) {
       if (this.customMatch && !this.isPrivate && !this.isBotRoom && this.accountByClient.size > 0) {
-        try {
-          const blockedIds = await findBlockedAccountIds({ db: this.accounts().pool, accountId: account.id });
-          if ([...this.accountByClient.values()].some((id) => blockedIds.has(id))) {
-            return refuseJoin({ roomId: this.roomId, reason: ConnectionErrorCode.ROOM_FULL.value });
-          }
-        } catch (error) {
-          await this.releaseAccountRoom(account.id);
-          throw error;
+        const blockedIds = await findBlockedAccountIds({ db: this.accounts().pool, accountId: account.id });
+        if ([...this.accountByClient.values()].some((id) => blockedIds.has(id))) {
+          return refuseJoin({ roomId: this.roomId, reason: ConnectionErrorCode.ROOM_FULL.value });
         }
+      }
+      await this.loadEquippedRankedTier(client.sessionId, account.id);
+      if (client.state === ClientState.LEAVING) {
+        return false;
       }
       this.accountByClient.set(client.sessionId, account.id);
       if (account.avatarUrl) {
         this.liveAvatarUrlByClient.set(client.sessionId, account.avatarUrl);
       }
-      await this.loadEquippedRankedTier(client.sessionId, account.id);
     }
     return true;
   }
@@ -976,7 +1073,10 @@ export class AegisRoom extends Room<{
     const seat = this.casualSeries?.seatForToken(options.seriesToken);
     if (seat === undefined || this.casualSeries?.over) return false;
     const entry = record.seats[seat];
-    if (entry.accountId && (getRankedConfig().enabled || this.rankedPairId)) {
+    if (entry.accountId) {
+      this.joiningAccountByClient.set(client, entry.accountId);
+    }
+    if (entry.accountId && this.shouldReserveAccount()) {
       const claimRefusal = getAccountRoomClaimRefusal({
         claim: await claimAccountRoom({
           accounts: this.accounts(),
@@ -1367,12 +1467,28 @@ export class AegisRoom extends Room<{
       }
       this.scenarioFixture = battle.fixture;
       options.allowRollback = false;
+      if (battle.career) {
+        options.format = battle.career.format;
+      }
+    }
+    this.isCareerPrivateRoom = options.careerPrivateRoom === true;
+    if (this.isCareerPrivateRoom) {
+      options.format = "standard";
+    }
+    if (options.roguelikeRoom === true) {
+      this.roguelike = new RoguelikeRoom({ state: this.state, accounts: () => this.accounts() });
+      options.format = "unlimited";
+      options.allowRollback = false;
+      options.matchTimer = true;
+      options.timerStartSeconds = undefined;
+      options.timerRefillSeconds = undefined;
     }
     if (options.replayPractice !== undefined) {
       const battle = buildReplayPracticeBattle(options.replayPractice);
       if (
         !battle ||
         this.isBotRoom === (options.private === true) ||
+        this.isCareerPrivateRoom ||
         options.manualRoom ||
         options.rankedRoom ||
         options.tournamentRoom ||
@@ -1522,6 +1638,7 @@ export class AegisRoom extends Room<{
       !this.isTournamentRoom &&
       !this.isBotRoom &&
       options.manualRoom !== true &&
+      !this.roguelike &&
       this.storyBattleId === undefined &&
       this.devScenario === undefined;
     if (this.state.allowRollback || offersBotContinuation)
@@ -1590,7 +1707,11 @@ export class AegisRoom extends Room<{
         if (event.kind === "matchStarted" && !this.devScenario && !this.replayRecording) {
           this.replayRecording = new ReplayRecording();
         }
-        if (
+        if (event.kind === "gameOver" && !this.state.practiceContinuation && this.soloBattle?.career) {
+          void this.recordCareerBattle(event).catch((error) =>
+            this.debugError("[AegisRoom] failed to persist career battle", error),
+          );
+        } else if (
           event.kind === "gameOver" &&
           !this.state.practiceContinuation &&
           this.storyBattleId &&
@@ -1865,7 +1986,7 @@ export class AegisRoom extends Room<{
       this.enforceMatchLimits();
       this.publishActiveMatches();
       if (this.casualSeries && !this.casualSeries.over) this.sendRankedHeartbeat(Date.now());
-      if (this.accountByClient.size && (getRankedConfig().enabled || this.rankedPairId) && !this.state.gameOver) {
+      if (this.accountByClient.size && this.shouldReserveAccount() && !this.state.gameOver) {
         void this.accounts()
           .pool.query("UPDATE account_active_rooms SET expires_at=$2 WHERE room_id=$1", [
             this.roomId,
@@ -1926,12 +2047,22 @@ export class AegisRoom extends Room<{
     this.startAuthorizedMatch();
   }
 
+  private isMatchmakingRoom(): boolean {
+    return !this.isPrivate && !this.isBotRoom && !this.isTournamentRoom;
+  }
+
+  private shouldReserveAccount(): boolean {
+    return getRankedConfig().enabled || Boolean(this.rankedPairId) || this.isMatchmakingRoom();
+  }
+
   private offersSeries(): boolean {
     return (
       this.state.gameMode !== GameMode.MANUAL.value &&
       !this.isBotRoom &&
       !this.isRankedRoom &&
       !this.isTournamentRoom &&
+      !this.isCareerPrivateRoom &&
+      !this.roguelike &&
       !this.privateSealedGameId &&
       !this.replayPractice &&
       this.devScenario === undefined
@@ -2012,6 +2143,23 @@ export class AegisRoom extends Room<{
       return "win";
     }
     return "loss";
+  }
+
+  private async recordCareerBattle(event: Extract<ServerEvent, { kind: "gameOver" }>): Promise<void> {
+    const deck = this.initialDeckBySeat.get(0);
+    if (!this.soloBattle?.career || !this.storyAccountId || !deck || event.result.outcome === "draw") {
+      return;
+    }
+    await new CareerBattleStore(this.accounts()).recordBattle({
+      accountId: this.storyAccountId,
+      matchId: this.state.matchLogId,
+      foeId: this.soloBattle.career.foeId,
+      won: event.result.winnerSeat === 0,
+      mainDeck: deck.mainDeck,
+      turnCount: this.state.turnCount,
+      securityCount: this.state.players[0]?.security.length ?? 0,
+      isDaily: this.soloBattle.career.dailyAnomaly !== undefined,
+    });
   }
 
   private async recordRecentResults(
@@ -2128,6 +2276,9 @@ export class AegisRoom extends Room<{
       });
       return;
     }
+    const { turnCount } = this.state;
+    const winnerSeat = event.result.outcome === "draw" ? undefined : event.result.winnerSeat;
+    const winnerSecurityCount = winnerSeat === undefined ? 0 : (this.state.players[winnerSeat]?.security.length ?? 0);
     const accounts = ([0, 1] as Seat[]).map((seat) => {
       const player = this.state.players[seat];
       return player ? this.accountByClient.get(player.sessionId) : undefined;
@@ -2140,7 +2291,7 @@ export class AegisRoom extends Room<{
       const player = this.state.players[seat];
       return player ? this.deckByClient.get(player.sessionId) : undefined;
     });
-    if (this.accountByClient.size && (getRankedConfig().enabled || this.rankedPairId)) {
+    if (this.accountByClient.size && this.shouldReserveAccount()) {
       await this.accounts().ensureReady();
       await this.accounts().pool.query("DELETE FROM account_active_rooms WHERE room_id=$1", [this.roomId]);
     }
@@ -2180,7 +2331,26 @@ export class AegisRoom extends Room<{
         );
       return;
     }
+    if (this.roguelike) {
+      await this.roguelike.recordMatch({
+        matchId: this.state.matchLogId,
+        winnerSeat,
+        turnCount,
+        winnerSecurityCount,
+      });
+      return;
+    }
     if (!accounts[0] || !accounts[1]) return;
+    if (this.isCareerPrivateRoom) {
+      await new CareerFriendStore(this.accounts()).recordMatch({
+        matchId: this.state.matchLogId,
+        accountIds: [accounts[0], accounts[1]],
+        winnerAccountId: winnerSeat === undefined ? null : accounts[winnerSeat]!,
+        turnCount,
+        winnerSecurityCount,
+      });
+      return;
+    }
     if (this.isTournamentRoom && this.tournamentMatchId) {
       const snapshots = decks[0] && decks[1] ? ([decks[0], decks[1]] as [DeckSnapshot, DeckSnapshot]) : undefined;
       if (event.result.outcome === "draw") {
@@ -2498,7 +2668,7 @@ export class AegisRoom extends Room<{
       void this.accounts()
         .releaseTournamentRoom(this.tournamentMatchId, this.roomId)
         .catch((error) => this.debugError("[AegisRoom] failed to release tournament room", error));
-    if (this.accountByClient.size && (getRankedConfig().enabled || this.rankedPairId)) {
+    if (this.accountByClient.size && this.shouldReserveAccount()) {
       void this.accounts()
         .pool.query("DELETE FROM account_active_rooms WHERE room_id=$1", [this.roomId])
         .catch((error: unknown) => this.debugError("[rooms] account release failed", error));
@@ -2701,6 +2871,7 @@ export class AegisRoom extends Room<{
     turnOrder: PrivateTurnOrder;
     spectatorsSeeHands?: boolean;
     customBuild?: string;
+    isCareer?: boolean;
     spectatorsCanChat?: boolean;
     hostAccountId?: string;
     waiting: boolean;
@@ -2709,6 +2880,7 @@ export class AegisRoom extends Room<{
       turnOrder: this.turnOrder,
       ...(this.state.spectatorsSeeHands ? { spectatorsSeeHands: true } : {}),
       ...(this.customMatch ? { customBuild: this.customMatch.reference } : {}),
+      ...(this.isCareerPrivateRoom ? { isCareer: true } : {}),
       ...(this.state.spectatorsCanChat ? { spectatorsCanChat: true } : {}),
       hostAccountId: this.deckOwnerBySeat.get(0),
       waiting: !this.matchStartRequested && !this.state.gameOver && this.seatByClient.size === 1,
@@ -2851,9 +3023,10 @@ export class AegisRoom extends Room<{
       throw new ServerError(403, "Series seat denied");
     }
     this.storyOwnDeck =
-      options.storyOwnDeck === true &&
       this.storyShuffle !== undefined &&
-      catalogStoryBattles.some((battle) => battle.id === this.scenarioFixture?.name);
+      (this.soloBattle?.career !== undefined ||
+        (options.storyOwnDeck === true &&
+          catalogStoryBattles.some((battle) => battle.id === this.scenarioFixture?.name)));
     if (this.soloBattle && this.scenarioFixture && this.storyOwnDeck) {
       options = { ...options, botDeck: undefined };
       this.customBotDeck = getStorySeatDeck({ fixture: this.scenarioFixture, seat: 1 });
@@ -2880,6 +3053,7 @@ export class AegisRoom extends Room<{
       unlimited: this.isUnlimitedRoom,
       format: this.state.format as DeckFormat,
       banlistCards: (this.rankedRules ?? this.tournamentRules)?.banlistCards,
+      perks: this.roguelike?.getPerks(client.sessionId),
     };
     if (options.botDeck) {
       if (!this.isBotRoom || !this.isLegalRoomDeck(options.botDeck, this.BOT_SEAT))
@@ -2996,8 +3170,12 @@ export class AegisRoom extends Room<{
       unlimited: options.unlimited,
       format: options.format,
       banlistCards: options.banlistCards,
+      perks: options.perks,
       ...(this.customMatch && { customBuild: options.customBuild }),
     });
+    void this.roguelike
+      ?.refreshStake()
+      .catch((error: unknown) => this.debugError("[AegisRoom] failed to read the Arena stake", error));
     // Per-client visibility: hide hidden zones from the other seat.
     this.assignView(client, seat);
     if (this.replayFinished) this.sendReplayDownload(client);
@@ -3089,6 +3267,7 @@ export class AegisRoom extends Room<{
       !this.isBotRoom &&
       !this.isRankedRoom &&
       !this.isTournamentRoom &&
+      !this.roguelike &&
       this.state.gameMode !== GameMode.MANUAL.value &&
       !this.casualSeries?.continuation &&
       matchMaker.presence
@@ -3455,6 +3634,7 @@ export class AegisRoom extends Room<{
     this.incidentPausedAt = Date.now();
     this.rankedRoundClock?.pause(this.incidentPausedAt);
     this.combatWindowTimeout?.pause();
+    this.perkDraftTimeout?.pause();
     this.syncMatchClock();
   }
 
@@ -3469,6 +3649,7 @@ export class AegisRoom extends Room<{
     this.incidentPausedAt = undefined;
     this.rankedRoundClock?.resume(now);
     this.combatWindowTimeout?.resume();
+    this.perkDraftTimeout?.resume();
   }
 
   private getPendingReconnections(): Record<string, unknown> {
@@ -3586,7 +3767,7 @@ export class AegisRoom extends Room<{
   }
 
   private async releaseAccountRoom(accountId: string | undefined): Promise<void> {
-    if (!accountId || [...this.accountByClient.values()].includes(accountId)) {
+    if (!accountId || this.hasAccountSession({ accountId })) {
       return;
     }
     try {
@@ -3741,6 +3922,7 @@ export class AegisRoom extends Room<{
     const experiment = getActiveBotExperiment();
     if (
       experiment === undefined ||
+      this.roguelike ||
       this.devScenario ||
       this.storyBattleId ||
       this.replayPractice ||
@@ -3809,29 +3991,36 @@ export class AegisRoom extends Room<{
     // Resolve the deck before anything is mutated: an unplayable preset degrades to the
     // random pool inside playableBotDeck, and any remaining failure must leave the room
     // exactly as it was rather than half-seated.
+    const roguelikeSeat = this.roguelike?.createBotSeat();
+    const fixedDeck = roguelikeSeat?.deck ?? this.customBotDeck;
     let deck;
     let preset;
     try {
-      preset = this.customBotDeck ? undefined : playableBotPreset(botDeckId, this.state.format as DeckFormat);
-      deck = this.customBotDeck ?? playableBotDeck(botDeckId, this.state.format as DeckFormat, preset);
+      preset = fixedDeck ? undefined : playableBotPreset(botDeckId, this.state.format as DeckFormat);
+      deck = fixedDeck ?? playableBotDeck(botDeckId, this.state.format as DeckFormat, preset);
     } catch (error) {
       logError("[AegisRoom] addBot could not resolve a legal bot deck", error);
       return false;
     }
 
     const storyDifficulty = this.storyBattleId ? getStoryBattleDifficulty({ battleId: this.storyBattleId }) : undefined;
+    const career = this.soloBattle?.career;
     const allowedDifficulty = this.customMatch ? getCustomBotDifficulty(requestedDifficulty) : requestedDifficulty;
-    const botDifficulty = storyDifficulty?.botDifficulty ?? allowedDifficulty;
-    const requestedStyle = storyDifficulty ? undefined : botStyle;
+    const botDifficulty =
+      roguelikeSeat?.botDifficulty ?? career?.botDifficulty ?? storyDifficulty?.botDifficulty ?? allowedDifficulty;
+    const requestedStyle = storyDifficulty || career ? undefined : botStyle;
     const style = storyDifficulty?.botStyle ?? requestedStyle ?? defaultStyleForDeck({ deck });
     const humanDeck = this.engine.stagedDecks[0];
     const storyPersona =
       this.storyBattleId && this.scenarioFixture
         ? getStoryBotPersona({ battleId: this.storyBattleId, fixture: this.scenarioFixture })
         : undefined;
-    const persona = storyPersona ?? botPersonaForDeck({ deckId: botDeckId, deck });
+    const persona = botPersonaById(career?.personaId) ?? storyPersona ?? botPersonaForDeck({ deckId: botDeckId, deck });
     const modelOptions =
-      this.customMatch === undefined && this.scenarioFixture === undefined && humanDeck !== undefined
+      this.customMatch === undefined &&
+      this.roguelike === undefined &&
+      this.scenarioFixture === undefined &&
+      humanDeck !== undefined
         ? (evolvedBotOptions({
             engine: this.engine,
             seat: this.BOT_SEAT,
@@ -3903,6 +4092,7 @@ export class AegisRoom extends Room<{
           betaBattleMode: this.isBetaBattleRoom,
           unlimited: this.isUnlimitedRoom,
           format: this.state.format as DeckFormat,
+          perks: roguelikeSeat?.perks,
         });
         this.state.players[this.BOT_SEAT]!.botPersonaId = persona.id;
       });
@@ -3913,6 +4103,7 @@ export class AegisRoom extends Room<{
           betaBattleMode: this.isBetaBattleRoom,
           unlimited: this.isUnlimitedRoom,
           format: this.state.format as DeckFormat,
+          perks: roguelikeSeat?.perks,
         },
         true,
       );
@@ -4449,7 +4640,7 @@ export class AegisRoom extends Room<{
     const pending = this.state.pendingDecision;
     const request = this.pendingDecisionRequest;
     if (pending && this.holdsSeat(client, pending.seat) && request?.decisionId === pending.decisionId) {
-      client.send(DECISION_CHANNEL, { ...request, stateVersion: this.state.stateVersion });
+      client.send(DECISION_CHANNEL, { ...this.timePerkDraft(request), stateVersion: this.state.stateVersion });
     }
     // Not gated on the seat: a check is a scene both sides watch, and the attacker's client
     // holds its own view of it open just as the defender's does.
@@ -4463,6 +4654,43 @@ export class AegisRoom extends Room<{
     if (!window || !this.holdsSeat(client, window.seat)) return;
     const event = combatWindowEvent(window);
     if (event) this.withBatch(() => client.send(EVENT_CHANNEL, this.stamp(event)), client);
+  }
+
+  private armPerkDraftTimeout(seat: Seat, { decisionId, options }: DecisionRequest): void {
+    this.perkDraftTimeout?.clear();
+    this.perkDraftTimeout = undefined;
+    const seconds = options?.perkDraft?.secondsToChoose;
+    if (seconds === undefined) {
+      return;
+    }
+    this.perkDraftTimeout = this.clock.setTimeout(
+      () => {
+        if (!this.state.gameOver && this.state.pendingDecision?.decisionId === decisionId) {
+          this.applyLoggedIntent(seat, {
+            type: "respondDecision",
+            decisionId,
+            response: { kind: "chooseOption", optionIndex: 0 },
+          });
+        }
+      },
+      (seconds + PERK_DRAFT_GRACE_SECONDS) * 1000,
+    );
+    if (this.incidentPausedAt !== undefined) {
+      this.perkDraftTimeout.pause();
+    }
+  }
+
+  private timePerkDraft(request: DecisionRequest): DecisionRequest {
+    const perkDraft = request.options?.perkDraft;
+    if (!perkDraft || !this.perkDraftTimeout) {
+      return request;
+    }
+    const { time, elapsedTime } = this.perkDraftTimeout;
+    const secondsLeft = Math.ceil((time - elapsedTime) / 1000) - PERK_DRAFT_GRACE_SECONDS;
+    return {
+      ...request,
+      options: { ...request.options, perkDraft: { ...perkDraft, secondsToChoose: Math.max(1, secondsLeft) } },
+    };
   }
 
   /**
@@ -4627,6 +4855,7 @@ export class AegisRoom extends Room<{
         ...(deckRules.format !== undefined ? { format: deckRules.format } : {}),
         ...(deckRules.banlistCards !== undefined ? { banlistCards: deckRules.banlistCards } : {}),
         ...(deckRules.customBuild !== undefined ? { customBuild: deckRules.customBuild } : {}),
+        ...(deckRules.perks !== undefined ? { perks: deckRules.perks } : {}),
       },
       ...(bot ? { bot } : {}),
       stateVersion: this.state.stateVersion,
@@ -4859,12 +5088,18 @@ export class AegisRoom extends Room<{
     });
   }
 
+  private isBossBattle(): boolean {
+    return (
+      this.storyBattleId !== undefined &&
+      getStoryBattleDifficulty({ battleId: this.storyBattleId })?.value === StoryDifficulty.BOSS.value
+    );
+  }
+
   private speakBotLines(event: ServerEvent): void {
     if (this.isTournamentRoom) return;
     if (event.kind === "matchStarted") this.spokenBotLines.clear();
-    const isBoss = this.storyBattleId
-      ? getStoryBattleDifficulty({ battleId: this.storyBattleId })?.value === StoryDifficulty.BOSS.value
-      : false;
+    if (this.soloBattle?.career && (event.kind === "matchStarted" || event.kind === "gameOver")) return;
+    const isBoss = this.isBossBattle();
     for (const seat of [0, 1] as const) {
       if (!this.bots[seat] || !this.state.players[seat]?.botPersonaId) continue;
       const spoken = getBotLine({
@@ -5041,7 +5276,7 @@ export class AegisRoom extends Room<{
     }
     if (this.state.gameOver) {
       this.matchClockInterval?.clear();
-      if (this.accountByClient.size && (getRankedConfig().enabled || this.rankedPairId)) {
+      if (this.accountByClient.size && this.shouldReserveAccount()) {
         void this.accounts()
           .pool.query("DELETE FROM account_active_rooms WHERE room_id=$1", [this.roomId])
           .catch((error: unknown) => this.debugError("[rooms] finished account release failed", error));
@@ -5542,7 +5777,8 @@ export class AegisRoom extends Room<{
     return this.state.stateVersion + (open && !open.recipient ? 1 : 0);
   }
 
-  private requestDecision(seat: Seat, req: DecisionRequest): void {
+  private requestDecision(seat: Seat, request: DecisionRequest): void {
+    const req = this.soloBattle ? untimePerkDraft(request) : request;
     this.debug("decision.requested", { seat, request: req });
     this.pendingDecisionRequest = req;
     if (req.kind !== "mulligan") this.matchClock?.grantDecisionBonus(seat);
@@ -5552,6 +5788,7 @@ export class AegisRoom extends Room<{
       bot.onDecisionRequested(req);
       return;
     }
+    this.armPerkDraftTimeout(seat, req);
     const client = this.clients.find((c) => this.holdsSeat(c, seat));
     const handSize = this.state.players[seat]?.hand?.length ?? "?";
     if (!client) {

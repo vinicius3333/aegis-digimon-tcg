@@ -16,9 +16,8 @@ export function HomeBoosterCard({ onOpen }: HomeBoosterCardParams) {
     <section className="home-card home-booster">
       <div className="home-booster__body">
         <span className="home-pack" aria-hidden="true">
-          <img src={`/sets/${setId}.jpg`} alt="" loading="lazy" decoding="async" />
+          <img src={`/sets/packs/${setId}.webp`} alt="" loading="lazy" decoding="async" />
           <span className="home-pack__foil" />
-          <b className="home-pack__label">{setId}</b>
         </span>
         <div className="home-booster__copy">
           <b>{t("home.booster.title")}</b>

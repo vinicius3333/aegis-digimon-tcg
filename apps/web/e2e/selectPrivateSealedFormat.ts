@@ -13,14 +13,10 @@ export async function selectPrivateSealedFormat({ page, touch = false }: Params)
   }
   const rules = page.getByRole("combobox", { name: "Rules", exact: true });
   await expect(rules.getByRole("option", { name: "Sealed Format", exact: true })).toHaveCount(1);
-  if (touch) {
-    await rules.selectOption("sealed");
-  } else {
-    await rules.focus();
-    await rules.press("End");
-  }
-  await expect(page.getByRole("combobox", { name: "Rules", exact: true })).toHaveValue("sealed");
+  await rules.selectOption({ label: "Sealed Format" });
+  await expect(rules).toHaveValue("sealed");
   await expect(page.getByRole("combobox", { name: "Booster series", exact: true })).toBeVisible();
-  await expect(page.locator(".lobby-mode")).toHaveCount(3);
+  await expect(page.locator(".lobby-mode[aria-pressed]")).toHaveCount(3);
+  await expect(mode).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("button", { name: "Open packs", exact: true })).toHaveCount(0);
 }

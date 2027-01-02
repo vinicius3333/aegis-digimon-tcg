@@ -7,6 +7,7 @@ import { noPromptDecisionApis } from "#api/engine/decisions/noPromptDecisionApis
 import { EngineDecisionPortKind } from "#api/engine/snapshot/context/EngineDecisionPortKind";
 import { MatchedTriggerHistory } from "#api/engine/effects/interpreter/subtriggers/MatchedTriggerHistory";
 import { registerPrimitiveRuntimeCallbacks } from "#api/engine/effects/verbs/snapshot/registerPrimitiveRuntimeCallbacks";
+import { registerPerkCallbackFactories } from "#api/engine/perks/registerPerkCallbackFactories";
 import { registerEngineSchemaFactories } from "#api/engine/snapshot/schema/registerEngineSchemaFactories";
 import { registerResolutionEnvironmentFactory } from "#api/engine/snapshot/context/registerResolutionEnvironmentFactory";
 import { registerResidentCostSourceFactory } from "#api/engine/snapshot/context/registerResidentCostSourceFactory";
@@ -48,6 +49,7 @@ const FORBIDDEN_STATE_KEYS = new Set([...CONTEXT_PORTS, "__proto__", "prototype"
 export function createEngineRuntimeObjects({ engine }: Params): RuntimeObjectRegistry {
   const registry = new RuntimeObjectRegistry();
   registerPrimitiveRuntimeCallbacks({ engine });
+  registerPerkCallbackFactories({ engine });
   registerEngineSchemaFactories({ objects: registry });
   registerScopedPrimitiveFactory({ objects: registry });
   registry.registerFactory({

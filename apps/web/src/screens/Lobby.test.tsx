@@ -30,6 +30,7 @@ const lookupPrivateRoom = vi.hoisted(() =>
       customBuild?: string;
       turnOrder?: import("@aegis/shared/protocol/PrivateTurnOrder").PrivateTurnOrder;
       spectatorsCanChat?: boolean;
+      isCareer?: boolean;
     }>
   >(async () => ({
     roomId: "private-room",
@@ -813,6 +814,7 @@ describe("bot and private Unlimited selection", () => {
       printedOverflow?: boolean;
       beta?: boolean;
       onOpenCustomRoom?: (code: string) => void;
+      onOpenCareerRoom?: (code: string) => void;
     } = {},
   ) {
     const deck = bannedDeck();
@@ -831,6 +833,7 @@ describe("bot and private Unlimited selection", () => {
           onStart={onStart}
           invitedRoomCode={options.invitedRoomCode}
           onOpenCustomRoom={options.onOpenCustomRoom}
+          onOpenCareerRoom={options.onOpenCareerRoom}
         />
       </I18nProvider>,
     );
@@ -918,6 +921,14 @@ describe("bot and private Unlimited selection", () => {
     const onOpenCustomRoom = vi.fn<(code: string) => void>();
     const { onStart } = setup({ invitedRoomCode: "ABC234", onOpenCustomRoom });
     await waitFor(() => expect(onOpenCustomRoom).toHaveBeenCalledExactlyOnceWith("ABC234"));
+    expect(onStart).not.toHaveBeenCalled();
+  });
+
+  it("opens the Career friends page when the code belongs to a Career room", async () => {
+    lookupPrivateRoom.mockResolvedValue({ roomId: "career-room", unlimited: false, isCareer: true });
+    const onOpenCareerRoom = vi.fn<(code: string) => void>();
+    const { onStart } = setup({ invitedRoomCode: "ABC234", onOpenCareerRoom });
+    await waitFor(() => expect(onOpenCareerRoom).toHaveBeenCalledExactlyOnceWith("ABC234"));
     expect(onStart).not.toHaveBeenCalled();
   });
 

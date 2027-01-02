@@ -6,9 +6,16 @@ type Params = {
 };
 
 export async function requestActiveMatch({ http, fetcher }: Params): Promise<ActiveMatch | undefined> {
-  const response = await fetcher(`${http}/match/active`, { credentials: "include", cache: "no-store" });
-  if (!response.ok) {
+  const response = await fetcher(`${http}/match/active`, {
+    credentials: "include",
+    cache: "no-store",
+    signal: AbortSignal.timeout(5_000),
+  });
+  if (response.status === 404) {
     return undefined;
+  }
+  if (!response.ok) {
+    throw new Error(`Active match lookup failed (${response.status})`);
   }
   const body: unknown = await response.json();
   if (typeof body !== "object" || body === null) {

@@ -22,6 +22,10 @@ describe("connection error messages", () => {
       "AEGIS_ALREADY_IN_MATCH",
       "Your account is already in another match. Resume it here, or finish it first. A match that lost its connection frees your account within a minute.",
     ],
+    [
+      "AEGIS_ALREADY_SEARCHING",
+      "Cancel the search in your other tab or device, then try again. If you closed it, wait a minute.",
+    ],
     ["AEGIS_RANKED_SEARCH_ACTIVE", "Your account is searching for a ranked match. Cancel that search, then try again."],
     ["AEGIS_JOIN_REFUSED", "The server did not accept this join. Return to the lobby and try again."],
   ])("explains %s without exposing a transport code", (error, message) => {

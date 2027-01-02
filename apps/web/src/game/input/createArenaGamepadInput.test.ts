@@ -118,4 +118,17 @@ describe("controller navigation", () => {
       ["confirm", "playstation"],
     ]);
   });
+
+  it("sends an analog scroll and the menu button when a screen asks for them", () => {
+    const onCommand = vi.fn<(command: ArenaInputCommand) => void>();
+    const onScroll = vi.fn<(scroll: { x: number; y: number; elapsed: number }) => void>();
+    const input = createArenaGamepadInput({ onCommand, onScroll });
+    input.poll({ gamepads: [buildPad()], now: 0 });
+    input.poll({ gamepads: [buildPad({ axes: [0, 0, 0, 0.6] })], now: 16 });
+    input.poll({ gamepads: [buildPad({ axes: [0, 0, 0, 0.6] })], now: 32 });
+    expect(onScroll).toHaveBeenLastCalledWith({ x: 0, y: 0.6, elapsed: 16 });
+    expect(onCommand).not.toHaveBeenCalled();
+    input.poll({ gamepads: [buildPad({ buttons: [9] })], now: 48 });
+    expect(onCommand).toHaveBeenCalledWith("menu", expect.anything());
+  });
 });

@@ -16,6 +16,8 @@ export interface CarouselLayout {
 export interface StageLayout {
   carousel: CarouselLayout;
   packScale: number;
+  restScale: number;
+  fanReach: number;
   chargePosition: Vector;
   cardSlots: Vector[];
   cardScale: number;
@@ -42,6 +44,8 @@ const NARROW_FOCUS_DEPTH = 3.6;
 const NARROW_FOCUS_FILL = 0.62;
 const NARROW_INSPECT_DEPTH = 4.2;
 const NARROW_INSPECT_FILL = 0.86;
+const NARROW_PACK_SCALE = 0.86;
+const REST_GROWTH = 0.1;
 const CAMERA_HEIGHT = 2.2;
 const CAMERA_TARGET_HEIGHT = 1.6;
 
@@ -148,7 +152,9 @@ export function getStageLayout({ aspect, cardCount }: Params): StageLayout {
     return {
       carousel: { center: [0, 1.45, 0.2], radiusX: 2.9, radiusZ: 1.5 },
       packScale: 1,
-      chargePosition: [0, 1.65, 2.7],
+      restScale: 1 + REST_GROWTH,
+      fanReach: 1.25,
+      chargePosition: [0, 1.45, 2.1],
       cardSlots: buildGrid({
         cardCount,
         columns: 6,
@@ -175,7 +181,9 @@ export function getStageLayout({ aspect, cardCount }: Params): StageLayout {
   const inspectView = { ...view, depth: NARROW_INSPECT_DEPTH };
   return {
     carousel: { center: [0, 1.95 + view.lift, 0.2], radiusX: 1.5, radiusZ: 1.2 },
-    packScale: 0.86,
+    packScale: NARROW_PACK_SCALE,
+    restScale: NARROW_PACK_SCALE * (1 + REST_GROWTH),
+    fanReach: 0.62,
     chargePosition: [0, 1.75 + view.lift, 2.6],
     cardSlots: grid.slots,
     cardScale: grid.scale,

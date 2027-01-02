@@ -3,6 +3,7 @@ import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ErrorCode, LocalPresence, Room, ServerError, matchMaker } from "colyseus";
 import { ROOM_TYPE_PRIVATE } from "@aegis/shared";
+import { ROOM_TYPE_CAREER_PRIVATE } from "@aegis/shared/protocol/messages";
 import { installPrivateRoomRoutes } from "./privateRoomRoutes.js";
 import { roomCodeDirectory, setRoomCodeDirectory } from "./AegisRoom.js";
 import { createLocalRoomCodeDirectory } from "../cluster/roomCodes.js";
@@ -129,6 +130,15 @@ describe("private room lookup over HTTP", () => {
       roomId: "old-room",
       unlimited: false,
       turnOrder: "hostFirst",
+    });
+  });
+
+  it("resolves the code of a Career room and says so", async () => {
+    available({ name: ROOM_TYPE_CAREER_PRIVATE });
+    vi.mocked(matchMaker.remoteRoomCall).mockResolvedValue({ unlimited: false, isCareer: true } as never);
+    expect(await request({ roomCode: "ABC234" })).toMatchObject({
+      status: 200,
+      body: { roomId: "old-room", isCareer: true },
     });
   });
 

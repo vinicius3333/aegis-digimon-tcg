@@ -11,6 +11,7 @@ export const ArenaInputCommand = {
   NEXT_REGION: { name: "NEXT_REGION", value: "nextRegion" },
   SCROLL_UP: { name: "SCROLL_UP", value: "scrollUp" },
   SCROLL_DOWN: { name: "SCROLL_DOWN", value: "scrollDown" },
+  MENU: { name: "MENU", value: "menu" },
 } as const;
 
 export type ArenaInputCommand = (typeof ArenaInputCommand)[keyof typeof ArenaInputCommand]["value"];

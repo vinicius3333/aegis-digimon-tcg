@@ -1440,7 +1440,7 @@ describe("account room reservation departure", () => {
   it("preserves the reservation while another session of the same account remains", async () => {
     const room = makeRoom();
     const departed = fakeClient("departing-session");
-    const query = vi.fn<() => Promise<void>>();
+    const query = vi.fn<() => Promise<void>>(async () => undefined);
     const internals = room as unknown as {
       accountByClient: Map<string, string>;
       accounts: () => unknown;

@@ -1,4 +1,6 @@
 import { AppFusionRoute, CardInstance, DigivolveRoute, DnaDigivolveRoute } from "@aegis/shared/schema/CardInstance";
+import { ActivePerk } from "@aegis/shared/schema/ActivePerk";
+import { PerkMatchState } from "@aegis/shared/schema/PerkMatchState";
 import { CombatWindow, GameState, ManualTable, PendingDecision, SeriesState } from "@aegis/shared/schema/GameState";
 import { Permanent } from "@aegis/shared/schema/Permanent";
 import { PlayerState, SecurityCardView } from "@aegis/shared/schema/PlayerState";
@@ -17,4 +19,6 @@ export const ENGINE_SCHEMA_CLASSES = [
   { key: EngineSchemaKind.APP_FUSION_ROUTE.value, constructor: AppFusionRoute },
   { key: EngineSchemaKind.DIGIVOLVE_ROUTE.value, constructor: DigivolveRoute },
   { key: EngineSchemaKind.DNA_DIGIVOLVE_ROUTE.value, constructor: DnaDigivolveRoute },
+  { key: EngineSchemaKind.ACTIVE_PERK.value, constructor: ActivePerk },
+  { key: EngineSchemaKind.PERK_MATCH_STATE.value, constructor: PerkMatchState },
 ] as const;

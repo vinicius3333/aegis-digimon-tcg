@@ -11,7 +11,8 @@ const dualLevel5 = "BT25-057";
 afterEach(cleanup);
 
 function levelColumnCount(label: string): string | null {
-  const column = screen.getByText(label).closest(".deck-level-curve__column");
+  const columns = [...document.querySelectorAll(".deck-level-curve__column")];
+  const column = columns.find((entry) => entry.lastElementChild?.textContent === label);
   return column?.firstElementChild?.textContent ?? null;
 }
 

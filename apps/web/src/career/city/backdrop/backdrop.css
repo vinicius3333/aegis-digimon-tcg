@@ -1,0 +1,415 @@
+.career-scene[data-backdrop]:not(:has(.career-locked)) {
+  --city-fall: #5d9f42;
+  --city-shade: #0b2f4d59;
+  --city-plate: #06303f;
+  --city-anchor: 0.24;
+  --city-picture: var(--city-wide);
+  --city-frame: none;
+  --city-wide-view: block;
+  --city-tall-view: none;
+  --city-low-view: none;
+  --city-ratio: 0.5625;
+  --city-share: 0.172;
+  --city-top: 62px;
+  --city-end: max(26cqh - 32px, 100cqh - 413px);
+  --city-fill: 0.92;
+  --city-largest: 460px;
+  --city-ground: 100cqh;
+  --city-x: 50cqw;
+  --city-y: calc((var(--city-top) + var(--city-end)) / 2);
+  --city-size: min((var(--city-end) - var(--city-top)) * var(--city-fill), var(--city-largest));
+  --city-width: max(
+    100cqw,
+    var(--city-size) / var(--city-share),
+    var(--city-y) / (var(--city-anchor) * var(--city-ratio)),
+    (var(--city-ground) - var(--city-y)) / ((1 - var(--city-anchor)) * var(--city-ratio)),
+    (100cqw - var(--city-x)) * 2
+  );
+
+  background: var(--city-picture) var(--city-fall) center / cover;
+}
+
+.dark .career-scene[data-backdrop]:not(:has(.career-locked)) {
+  --city-fall: #2a5a45;
+  --city-shade: #040c2459;
+  --city-plate: #030a1e;
+}
+
+.career-scene[data-backdrop="lab"]:not(:has(.career-locked)) {
+  --city-share: 0.12;
+  --city-anchor: 0.2;
+  --city-top: 38px;
+  --city-end: max(26cqh - 32px, 100cqh - 633px);
+  --city-fill: 0.9;
+  --city-largest: 210px;
+}
+
+.career-scene[data-backdrop="decks"]:not(:has(.career-locked)) {
+  --city-share: 0.2;
+  --city-anchor: 0.35;
+  --city-end: max(26cqh - 32px, 100cqh - 376px);
+  --city-fill: 0.7;
+  --city-largest: 360px;
+}
+
+.career-scene[data-backdrop="shop"]:has(.career-stage-pack) {
+  --city-end: calc(100cqh - 173px - min(44cqh, 420px));
+}
+
+.career-scene[data-backdrop]:has(.career-locked) > .city-view {
+  display: none;
+}
+
+.career-scene[data-backdrop]:not(:has(.career-locked)) > .career-scene__body {
+  background: none;
+}
+
+.city-view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+[data-backdrop="shop"]:has(.career-stage-pack) > .city-view::after {
+  position: absolute;
+  top: calc(var(--city-end) - 90px);
+  bottom: 0;
+  left: 50%;
+  width: min(100%, 880px);
+  content: "";
+  background: radial-gradient(closest-side, var(--city-plate) 30%, transparent);
+  opacity: 0.6;
+  translate: -50% 0;
+}
+
+.city-view__frame {
+  position: absolute;
+  top: var(--city-y);
+  left: var(--city-x);
+  width: var(--city-width);
+  height: calc(var(--city-width) * var(--city-ratio));
+  background: var(--city-frame) center / 100% 100%;
+  translate: -50% calc(var(--city-anchor) * -100%);
+}
+
+.city-view__subject {
+  position: absolute;
+  top: calc(var(--city-anchor) * 100%);
+  left: 50%;
+  width: calc(var(--city-share) * 100%);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+
+.city-view__subject > i {
+  position: absolute;
+  top: calc(50% + var(--y));
+  left: calc(50% + var(--x));
+  width: var(--size);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+
+.city-view__shadow {
+  position: absolute;
+  top: 26%;
+  left: 0;
+  width: 46%;
+  height: 34%;
+  background: radial-gradient(closest-side, var(--city-shade) 40%, transparent);
+  animation: city-pass 60s linear infinite;
+}
+
+.city-view__shadow[data-second] {
+  top: 52%;
+  width: 34%;
+  height: 26%;
+  animation-delay: -30s;
+}
+
+.city-view__sun {
+  position: absolute;
+  top: -70cqmax;
+  left: -70cqmax;
+  width: 140cqmax;
+  height: 140cqmax;
+  background:
+    radial-gradient(closest-side, #fff6c973, #ffeea81a 30%, transparent 55%),
+    repeating-conic-gradient(
+      from 4deg,
+      #fff2b833 0deg 5deg,
+      #fff2b800 9deg 17deg,
+      #fff2b824 21deg 23deg,
+      #fff2b800 30deg
+    );
+  mask-image: radial-gradient(closest-side, #000 20%, transparent 92%);
+  opacity: 0.8;
+}
+
+.dark .city-view__sun {
+  display: none;
+}
+
+.city-view__cube {
+  background: url("/career-trail/backdrop/cube.svg") center / contain no-repeat;
+  animation: city-float 7s ease-in-out var(--delay) infinite alternate;
+}
+
+.city-view__leaf {
+  opacity: 0;
+  animation: city-leaf 20s linear var(--delay) infinite;
+}
+
+.city-view__leaf::before {
+  display: block;
+  height: 60%;
+  content: "";
+  border-radius: 0 100%;
+  background: linear-gradient(135deg, #e4f58a, #86c93c);
+}
+
+.dark .city-view__leaf::before {
+  background: linear-gradient(135deg, #9fd8c0, #3f8f7a);
+}
+
+@keyframes city-pass {
+  from {
+    transform: translateX(-110%);
+  }
+
+  to {
+    transform: translateX(230%);
+  }
+}
+
+@keyframes city-leaf {
+  0% {
+    opacity: 0;
+    transform: translate(-300%, -500%) rotate(0deg);
+  }
+
+  12%,
+  80% {
+    opacity: 1;
+  }
+
+  50% {
+    transform: translate(350%, 20%) rotate(110deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(1000%, 640%) rotate(200deg);
+  }
+}
+
+@keyframes city-float {
+  from {
+    transform: translateY(8%) rotate(-3deg);
+  }
+
+  to {
+    transform: translateY(-10%) rotate(3deg);
+  }
+}
+
+@container career (orientation: portrait) {
+  .career-scene[data-backdrop]:not(:has(.career-locked)) {
+    --city-picture: var(--city-tall);
+    --city-wide-view: none;
+    --city-tall-view: block;
+    --city-ratio: 2;
+    --city-share: 0.367;
+    --city-end: max(26cqh - 24px, 100cqh - 661px);
+    --city-fill: 0.92;
+    --city-ground: 70cqh;
+  }
+
+  .career-scene[data-backdrop="lab"]:not(:has(.career-locked)) {
+    --city-share: 0.335;
+    --city-anchor: 0.24;
+    --city-top: 62px;
+    --city-end: calc(26cqh - 24px);
+  }
+
+  .career-scene[data-backdrop="shop"]:has(.career-stage-pack) {
+    --city-end: calc(100cqh - 165px - min(44cqh, 420px));
+    --city-fill: 0.88;
+    --city-ground: 100cqh;
+  }
+}
+
+.career-scene[data-backdrop="calm"]:not(:has(.career-locked)) {
+  --city-picture: var(--city-calm);
+  --city-frame: var(--city-calm);
+  --city-wide-view: none;
+  --city-tall-view: none;
+  --city-ratio: 0.5625;
+  --city-size: 0px;
+  --city-y: 24cqh;
+  --city-ground: 100cqh;
+}
+
+[data-backdrop="calm"] .city-view__shadow {
+  display: none;
+}
+
+@container career (orientation: portrait) {
+  .career-scene[data-backdrop="decks"]:not(:has(.career-locked)) {
+    --city-share: 0.5;
+    --city-anchor: 0.31;
+    --city-end: calc(100cqh - 250px - min(21cqh, 174px));
+    --city-largest: min(300px, 62cqw);
+  }
+}
+
+@container career (max-height: 500px) or ((orientation: portrait) and (max-height: 640px)) {
+  .career-scene[data-backdrop="decks"]:not(:has(.career-locked)) {
+    --city-picture: var(--city-calm);
+    --city-frame: var(--city-calm);
+    --city-wide-view: none;
+    --city-tall-view: none;
+    --city-ratio: 0.5625;
+    --city-share: 0.045;
+    --city-size: 0px;
+    --city-y: 24cqh;
+    --city-ground: 100cqh;
+  }
+
+  [data-backdrop="decks"] .city-view__shadow {
+    display: none;
+  }
+}
+
+@container career (orientation: portrait) and (max-width: 640px) {
+  .career-scene[data-backdrop="decks"]:has(.career-deck-cards > :nth-child(4)):not(:has(.career-locked)) {
+    --city-picture: var(--city-calm);
+    --city-frame: var(--city-calm);
+    --city-wide-view: none;
+    --city-tall-view: none;
+    --city-ratio: 0.5625;
+    --city-share: 0.045;
+    --city-size: 0px;
+    --city-y: 24cqh;
+    --city-ground: 100cqh;
+  }
+
+  [data-backdrop="decks"]:has(.career-deck-cards > :nth-child(4)) .city-view__shadow {
+    display: none;
+  }
+}
+
+@container career ((orientation: portrait) and (max-height: 640px)) or ((min-width: 641px) and (max-height: 500px)) {
+  .career-scene[data-backdrop="shop"]:not(:has(.career-stage-pack)) {
+    --city-picture: var(--city-calm);
+    --city-frame: var(--city-calm);
+    --city-wide-view: none;
+    --city-tall-view: none;
+    --city-ratio: 0.5625;
+    --city-size: 0px;
+    --city-y: 24cqh;
+    --city-ground: 100cqh;
+  }
+
+  [data-backdrop="shop"]:not(:has(.career-stage-pack)) .city-view__subject {
+    display: none;
+  }
+}
+
+@container career (orientation: portrait) and (max-height: 640px) {
+  .career-scene[data-backdrop="lab"]:not(:has(.career-locked)) {
+    --city-picture: var(--city-calm);
+    --city-frame: var(--city-calm);
+    --city-wide-view: none;
+    --city-tall-view: none;
+    --city-ratio: 0.5625;
+    --city-size: 0px;
+    --city-y: 24cqh;
+    --city-ground: 100cqh;
+  }
+
+  [data-backdrop="lab"] .city-view__subject {
+    display: none;
+  }
+}
+
+@container career (min-width: 641px) and (max-height: 500px) {
+  .career-scene[data-backdrop="lab"]:not(:has(.career-locked)) {
+    --city-end: 91px;
+    --city-top: 4px;
+  }
+
+  .career-scene[data-backdrop="shop"]:has(.career-stage-pack) {
+    --city-x: 190px;
+    --city-end: 262px;
+  }
+}
+
+@container career (orientation: landscape) and (min-height: 501px) {
+  .career-scene[data-backdrop="decks"]:has(.career-deck-cards > :nth-child(5)):not(:has(.career-locked)) {
+    --city-picture: var(--city-low);
+    --city-wide-view: none;
+    --city-low-view: block;
+    --city-share: 0.12;
+    --city-anchor: 0.2;
+    --city-top: 38px;
+    --city-end: max(26cqh - 32px, 100cqh - 649px);
+    --city-largest: 210px;
+  }
+}
+
+@container career (orientation: portrait) and (min-width: 641px) {
+  .career-scene[data-backdrop="decks"]:has(.career-deck-cards > :nth-child(5)):not(:has(.career-locked)) {
+    --city-end: calc(100cqh - 649px);
+  }
+}
+
+.career-scene[data-cover]:not(:has(.career-locked)) {
+  --city-ratio: 0.5625;
+  --city-anchor: 0.5;
+  --city-x: 50cqw;
+  --city-y: 50cqh;
+  --city-width: max(100cqw, 100cqh / var(--city-ratio));
+}
+
+:is([data-cover], [data-backdrop="calm"]) .city-view__subject {
+  inset: 0;
+  width: auto;
+  aspect-ratio: auto;
+  translate: none;
+}
+
+@container career (orientation: portrait) {
+  .career-scene[data-cover]:not(:has(.career-locked)) {
+    --city-ratio: 2.2222;
+    --city-anchor: 0;
+    --city-y: 0px;
+  }
+
+  .career-scene[data-cover].career-desk:not(:has(.career-locked)) {
+    --city-anchor: 1;
+    --city-y: 100cqh;
+  }
+
+  .career-scene[data-cover]:is(.career-result, .career-journey):has(.career-rival-stage) {
+    --city-y: min(0px, 100cqh - var(--stone-rise) - 1.175 * var(--city-width));
+  }
+}
+
+@container career (min-width: 641px) and (max-height: 500px) {
+  .career-scene[data-cover]:is(.career-fight, .career-result) {
+    --city-anchor: 1;
+    --city-y: 100cqh;
+  }
+}
+
+.career-scene[data-backdrop="back-dimension"]:not(:has(.career-locked)) {
+  --city-fall: #150a33;
+  --city-shade: #05020f59;
+  --city-plate: #150a33;
+}
+
+[data-backdrop="back-dimension"] .city-view__sun {
+  display: none;
+}

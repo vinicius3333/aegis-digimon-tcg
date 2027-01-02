@@ -90,6 +90,52 @@ describe("continuing against a bot", () => {
 });
 
 describe("leaving the result", () => {
+  function renderCareerEnd(result: "win" | "draw") {
+    const onContinue = vi.fn<() => void>();
+    render(
+      <I18nProvider>
+        <GameOverOverlay
+          result={result}
+          reason="security"
+          stats={[{ value: 7, label: "Turns" }]}
+          usedDeckName="Gaia Red"
+          usedDeckDialog={() => null}
+          opponentDeckName="Heaven's Yellow"
+          opponentDeckDialog={() => null}
+          replayStatus="preparing"
+          notice={<p>Bonus goal met!</p>}
+          chat={{ open: false, unread: 0, onToggle: () => {} }}
+          onMenu={() => {}}
+          onRematch={() => {}}
+          onContinue={onContinue}
+        />
+      </I18nProvider>,
+    );
+    return onContinue;
+  }
+
+  it("keeps a career win short and leads back to the career", () => {
+    const onContinue = renderCareerEnd("win");
+    expect(screen.getByText("Bonus goal met!")).toBeTruthy();
+    expect(screen.queryByText("Turns")).toBeNull();
+    expect(screen.queryByText("Gaia Red")).toBeNull();
+    expect(screen.queryByText("Heaven's Yellow")).toBeNull();
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual([
+      "Continue",
+      "Chat",
+      "View board",
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(onContinue).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the match details on a career draw, which has no result page", () => {
+    renderCareerEnd("draw");
+    expect(screen.getByText("Turns")).toBeTruthy();
+    expect(screen.getByText("Gaia Red")).toBeTruthy();
+  });
+
   it("does not focus the find-rematch button, so a stray key press cannot queue another match", () => {
     render(
       <I18nProvider>

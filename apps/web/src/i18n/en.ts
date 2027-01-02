@@ -25,6 +25,14 @@ import { tournamentDetailEn } from "@/i18n/tournamentDetail.en";
 import { tournamentSpectatorsEn } from "@/i18n/tournamentSpectators.en";
 import { publicReplaysEn } from "@/i18n/publicReplays.en";
 import { replayAnnotationsEn } from "@/i18n/replayAnnotations.en";
+import { packOpeningEn } from "@/i18n/packOpening.en";
+import { careerEn } from "@/i18n/career.en";
+import { careerFriendsEn } from "@/i18n/careerFriends.en";
+import { careerPlayersEn } from "@/i18n/careerPlayers.en";
+import { careerBattleEn } from "@/i18n/careerBattle.en";
+import { careerGuideEn } from "@/i18n/careerGuide.en";
+import { careerResidentsEn } from "@/i18n/careerResidents.en";
+import { roguelikeEn } from "@/i18n/roguelike.en";
 import { replayAnalysisEn } from "@/i18n/replayAnalysis.en";
 import { achievementsEn } from "@/i18n/achievements.en";
 import { publicProfileEn } from "@/i18n/publicProfile.en";
@@ -1075,8 +1083,12 @@ export const en = {
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
   "settings.musicTrackBolero": "Boléro",
+  "settings.musicTrackBoleroPiano": "Boléro (piano)",
+  "settings.musicTrackBoleroOrchestra": "Boléro (orchestra)",
   "settings.musicTrackRandom": "Random",
   "settings.musicTrackEdits": "Volume adjusted; transitions softened.",
+  "settings.musicTrackExcerpt": "Excerpt",
+  "settings.musicTrackCareerNote": "The track you pick plays in Career battles. Outside battles the piano stays.",
   "settings.volume": "Volume",
   "settings.community": "Community",
   "settings.communityDesc": "News, matchmaking and deck talk on our Discord server.",
@@ -1102,6 +1114,9 @@ export const en = {
   "game.accountRequired": "Sign in to join this match.",
   "game.alreadyInMatch":
     "Your account is already in another match. Resume it here, or finish it first. A match that lost its connection frees your account within a minute.",
+  "game.alreadySearchingTitle": "You are already looking for a match",
+  "game.alreadySearching":
+    "Cancel the search in your other tab or device, then try again. If you closed it, wait a minute.",
   "game.rankedSearchActive": "Your account is searching for a ranked match. Cancel that search, then try again.",
   "game.matchmakingCooldown":
     "You have an active matchmaking cooldown for abandoning a previous match without surrendering.",
@@ -2564,6 +2579,14 @@ export const en = {
   ...tournamentSpectatorsEn,
   ...publicReplaysEn,
   ...replayAnnotationsEn,
+  ...packOpeningEn,
+  ...careerEn,
+  ...careerFriendsEn,
+  ...careerPlayersEn,
+  ...careerBattleEn,
+  ...careerGuideEn,
+  ...careerResidentsEn,
+  ...roguelikeEn,
   ...replayAnalysisEn,
   ...tournamentCircuitsEn,
   ...tournamentOfficialRequestEn,

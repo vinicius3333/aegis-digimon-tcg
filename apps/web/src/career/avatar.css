@@ -1,0 +1,36 @@
+.career-avatar {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: max-content;
+  height: max-content;
+  overflow: hidden;
+  border-radius: 20%;
+  text-shadow: 0 0.055em 0 #07163552;
+}
+
+.career-avatar:not(:has(img))::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(135deg, #fff2, transparent 52%);
+  box-shadow:
+    inset 0 2px #fff2,
+    inset 0 -3px 1px #07163526;
+  pointer-events: none;
+}
+
+.career-player .career-avatar:not(:has(img))::before {
+  position: absolute;
+  top: 9%;
+  right: 10%;
+  width: 17%;
+  aspect-ratio: 1;
+  content: "";
+  background:
+    linear-gradient(#fff6, #fff6) top right,
+    linear-gradient(#fff3, #fff3) top left,
+    linear-gradient(#fff3, #fff3) bottom right;
+  background-repeat: no-repeat;
+  background-size: 40% 40%;
+}

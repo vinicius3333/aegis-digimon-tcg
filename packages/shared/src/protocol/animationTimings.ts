@@ -134,6 +134,8 @@ export const ANIMATION_TIMINGS = {
   /** Multi-card reveals retain their own reading and entrance/exit budgets. */
   revealShowcaseIn: 160,
   revealShowcaseOut: 160,
+  anomalyScene: 1400,
+  perkFlash: 2200,
   /**
    * How long cards an opponent's effect revealed stay centre-screen. Longer than a single
    * played card's hold: the viewer reads a row of cards, not one.

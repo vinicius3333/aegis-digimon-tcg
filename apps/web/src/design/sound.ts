@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { cueKey, type SoundKind, type SoundDetails } from "./audioRecipes";
 import { AUDIO_BANK_URL, AUDIO_CUES, PCM_AUDIO_BANK_URL } from "./audioBank";
+import { CareerMusicTheme } from "./CareerMusicTheme";
 import { CustomMusicSlot } from "./CustomMusicSlot";
 import { customMusicStore } from "./customMusicStore";
 import { encodePcmWav } from "./encodePcmWav";
@@ -32,24 +33,28 @@ function readVolume(key: string, fallback: number): number {
     return fallback;
   }
 }
-function readMusicChoice(): MusicChoice {
+function readMusicPick(): MusicChoice | undefined {
   try {
     const raw = localStorage.getItem("aegis.music.track");
-    return isMusicChoice(raw) ? raw : DEFAULT_MUSIC_TRACK;
+    return isMusicChoice(raw) ? raw : undefined;
   } catch {
-    return DEFAULT_MUSIC_TRACK;
+    return undefined;
   }
 }
-function resolveMusicTrack(choice: MusicChoice, previous?: MusicTrack): MusicTrack {
+function resolveMusicTrack(choice: MusicChoice = DEFAULT_MUSIC_TRACK, previous?: MusicTrack): MusicTrack {
   if (choice !== RANDOM_MUSIC_CHOICE) {
     return choice;
   }
   const others = MUSIC_TRACKS.filter((track) => track !== previous);
   return others[Math.floor(Math.random() * others.length)] ?? DEFAULT_MUSIC_TRACK;
 }
-function persist(key: string, value: number | boolean | string): void {
+function persist(key: string, value: number | boolean | string | undefined): void {
   try {
-    localStorage.setItem(key, String(value));
+    if (value === undefined) {
+      localStorage.removeItem(key);
+    } else {
+      localStorage.setItem(key, String(value));
+    }
   } catch {
     /* Guest storage may be unavailable. */
   }
@@ -58,8 +63,9 @@ let enabled = readFlag("aegis.sound.enabled");
 let volume = readVolume("aegis.sound.volume", 0.7);
 let musicEnabled = readFlag("aegis.music.enabled");
 let musicVolume = readVolume("aegis.music.volume", 0.25);
-let musicChoice = readMusicChoice();
-let musicTrack = resolveMusicTrack(musicChoice);
+let musicPick = readMusicPick();
+let musicTrack = resolveMusicTrack(musicPick);
+let careerTheme: CareerMusicTheme | undefined;
 type CustomMusic = { url: string; name: string };
 type CustomMusicParams = { slot: CustomMusicSlot; file: File };
 const MATCH_SLOT = CustomMusicSlot.MATCH.value;
@@ -72,7 +78,7 @@ const musicListeners = new Set<() => void>();
 const musicUrl = () =>
   (climaxActive ? customMusic.get(CLIMAX_SLOT)?.url : undefined) ??
   customMusic.get(MATCH_SLOT)?.url ??
-  MUSIC_TRACK_URLS[musicTrack];
+  MUSIC_TRACK_URLS[getMusicTrack()];
 export function getCustomMusicName(slot: CustomMusicSlot = MATCH_SLOT): string | undefined {
   return customMusic.get(slot)?.name;
 }
@@ -97,6 +103,9 @@ export function useMusicEnabled(): boolean {
 }
 export function useMusicChoice(): MusicChoice {
   return useSyncExternalStore(subscribeMusic, getMusicChoice, getMusicChoice);
+}
+export function useMusicPick(): MusicChoice | undefined {
+  return useSyncExternalStore(subscribeMusic, getMusicPick, getMusicPick);
 }
 export function useMusicTrack(): MusicTrack {
   return useSyncExternalStore(subscribeMusic, getMusicTrack, getMusicTrack);
@@ -296,13 +305,17 @@ export function setMusicVolume(next: number): void {
   persist("aegis.music.volume", musicVolume);
   syncMusic();
 }
-export const getMusicTrack = () => musicTrack;
-export const getMusicChoice = () => musicChoice;
-export function setMusicChoice(next: MusicChoice): void {
-  if (next === musicChoice && !customMusic.has(MATCH_SLOT)) return;
+export function getMusicTrack(): MusicTrack {
+  const theme = Object.values(CareerMusicTheme).find(({ value }) => value === careerTheme);
+  return theme && !(theme.allowsPick && musicPick) ? theme.track : musicTrack;
+}
+export const getMusicPick = () => musicPick;
+export const getMusicChoice = () => musicPick ?? getMusicTrack();
+export function setMusicChoice(next: MusicChoice | undefined): void {
+  if (next === musicPick && !customMusic.has(MATCH_SLOT)) return;
   changeMusic(() => {
     forgetCustomMusic(MATCH_SLOT);
-    musicChoice = next;
+    musicPick = next;
     musicTrack = resolveMusicTrack(next, musicTrack);
   });
   persist("aegis.music.track", next);
@@ -395,16 +408,21 @@ function syncMusic(): void {
   node.start(when, offset);
   musicVoices = [{ node, gate }];
 }
-export function startMusic(matchId?: string): void {
+type StartMusicParams = { matchId?: string; theme?: CareerMusicTheme };
+export function startMusic({ matchId, theme }: StartMusicParams = {}): void {
   musicWanted = true;
-  if (matchId && matchId !== musicMatchId) {
-    const isFirstMatch = musicMatchId === undefined;
-    musicMatchId = matchId;
-    if (!isFirstMatch) {
-      changeMusic(() => {
-        musicTrack = resolveMusicTrack(musicChoice, musicTrack);
-      });
-    }
+  const isNextMatch = Boolean(matchId && musicMatchId && matchId !== musicMatchId);
+  musicMatchId = matchId || musicMatchId;
+  if (isNextMatch || theme !== careerTheme) {
+    changeMusic(() => {
+      careerTheme = theme;
+      if (isNextMatch) {
+        musicTrack = resolveMusicTrack(musicPick, musicTrack);
+      }
+    });
+  }
+  if (unlocked && !musicBuffer) {
+    void prepareAudio();
   }
   syncMusic();
 }
@@ -438,6 +456,12 @@ export function stopMusic(): void {
   mediaAudio?.sync();
   ramp(musicBus, 0);
   stopMusicVoices();
+  if (careerTheme) {
+    careerTheme = undefined;
+    musicBuffer = null;
+    musicOrigin = null;
+    notifyMusicListeners();
+  }
 }
 
 /** Disconnect immediately: a suspended audio clock cannot finish scheduled fades. */
@@ -598,7 +622,7 @@ export function installAudioLifecycle(): () => void {
   };
   const pageShow = () => {
     if (restoreMusic) {
-      startMusic();
+      startMusic({ theme: careerTheme });
       restoreMusic = false;
     }
   };

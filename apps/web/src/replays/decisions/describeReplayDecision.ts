@@ -73,11 +73,26 @@ function describeEffect({ request }: ReplayPromptDecision, { getCardName }: Help
   return text && request.sourceCardId ? `${getCardName(request.sourceCardId)} — ${text}` : text;
 }
 
-function describeNotChosen({ request, response }: ReplayPromptDecision, { named, listOf }: Helpers): LogList["items"] {
-  const { candidateInstanceIds = [], choices = [] } = request.options ?? {};
+function listChoices({ request: { options } }: ReplayPromptDecision, { t }: Helpers): string[] {
+  return options?.perkDraft?.perks.map((perk) => t(`perk.${perk}.name`)) ?? options?.choices ?? [];
+}
+
+function describePerkQuestion({ request: { options } }: ReplayPromptDecision, { t }: Helpers): string | undefined {
+  if (options?.perkDraft) {
+    return t(`perk.draft.${options.perkDraft.reason}`);
+  }
+  return options?.perk ? t(`perk.${options.perk}.name`) : undefined;
+}
+
+function describeNotChosen(decision: ReplayPromptDecision, helpers: Helpers): LogList["items"] {
+  const { request, response } = decision;
+  const { named, listOf } = helpers;
+  const { candidateInstanceIds = [] } = request.options ?? {};
   switch (response.kind) {
     case "chooseOption":
-      return choices.filter((_, index) => index !== response.optionIndex).map((text) => ({ text }));
+      return listChoices(decision, helpers)
+        .filter((_, index) => index !== response.optionIndex)
+        .map((text) => ({ text }));
     case "chooseTargets":
     case "selectCards": {
       const passedOver = named(candidateInstanceIds.filter((id) => !response.instanceIds.includes(id)));
@@ -123,7 +138,8 @@ function describeTrigger(
   return clause?.replace(/\s+/gu, " ").trim();
 }
 
-function describePrompt({ request, response }: ReplayPromptDecision, helpers: Helpers): ReplayDecisionDescription {
+function describePrompt(decision: ReplayPromptDecision, helpers: Helpers): ReplayDecisionDescription {
+  const { request, response } = decision;
   const { named, listOf, yesNo, getCardName, t } = helpers;
   const source = request.sourceCardId ? [{ cardId: request.sourceCardId }] : [];
   const options = request.options;
@@ -133,12 +149,14 @@ function describePrompt({ request, response }: ReplayPromptDecision, helpers: He
   const asksOnlyByName = !request.promptText || request.promptText === englishName || request.promptText === sourceName;
   const effect = (passage || options?.effectText)?.replace(/\s+/gu, " ");
   const prompt = asksOnlyByName ? effect : request.promptText;
-  const question = prompt && sourceName ? `${sourceName} — ${prompt}` : prompt || sourceName;
+  const cardQuestion = prompt && sourceName ? `${sourceName} — ${prompt}` : prompt || sourceName;
+  const question = describePerkQuestion(decision, helpers) ?? cardQuestion;
   switch (response.kind) {
     case "optional":
       return described(effect ? `${sourceName} — ${effect}` : question, yesNo(response.accept), source);
     case "chooseOption": {
-      const label = options?.choiceClauses?.[response.optionIndex] || options?.choices?.[response.optionIndex];
+      const label =
+        options?.choiceClauses?.[response.optionIndex] || listChoices(decision, helpers)[response.optionIndex];
       return described(question, label ?? `#${response.optionIndex + 1}`, source);
     }
     case "chooseTargets":

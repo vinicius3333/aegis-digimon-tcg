@@ -20,6 +20,7 @@ import { Side } from "../../side";
 import { UNSUSPEND_PHASE, UNSUSPEND_SWEEP_MS } from "../constants";
 import { CueTrack } from "../enums";
 import { OPTION_DOCK_TRACKS } from "../tracks";
+import { countOpenedTurn } from "@/game/match/queue/countOpenedTurn";
 import { waitsForPhaseRibbons } from "./waitsForPhaseRibbons";
 import { findUnsuspendBoundary } from "./findUnsuspendBoundary";
 import { buildInstanceSeatIndex } from "../../sidePanels";
@@ -436,6 +437,7 @@ export function usePhaseBanners({
         continue;
       }
       if (openedPhase.kind !== "phaseChanged") continue;
+      const openedTurnCount = countOpenedTurn({ phase: openedPhase, history: phaseHistory });
       phaseBannerKeyRef.current += 1;
       const banner = phaseBannerFrom({
         phase: openedPhase.phase,
@@ -530,7 +532,7 @@ export function usePhaseBanners({
               releaseBoard = holdBoardAt(openedPhase);
               visiblePhaseBannerRef.current = true;
               if (isAnnouncedPhase(openedPhase.phase)) setAnnouncedPhase(openedPhase.phase);
-              setAnnouncedTurn({ seat: openedPhase.turnSeat, count: openedPhase.turnCount });
+              setAnnouncedTurn({ seat: openedPhase.turnSeat, count: openedTurnCount });
               const phaseBatch = phaseBatchesRef.current.find((batch) =>
                 batch.events.some((event) => event === openedPhase),
               );

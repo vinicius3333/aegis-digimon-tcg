@@ -728,7 +728,22 @@ const Eye = (p: IconProps) => (
     <circle cx="12" cy="12" r="3" />
   </Svg>
 );
+const Coin = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M10 8h2.8a2 2 0 0 1 0 4H10zM10 12h3.300a2 2 0 0 1 0 4H10z" />
+  </Svg>
+);
+const Target = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <circle cx="12" cy="12" r="5" />
+    <circle cx="12" cy="12" r="1" />
+  </Svg>
+);
 export const Icons = {
+  Coin,
+  Target,
   InfoMark,
   Copy,
   Music,

@@ -25,6 +25,14 @@ import { tournamentDetailZhTW } from "@/i18n/tournamentDetail.zh-TW";
 import { tournamentSpectatorsZhTW } from "@/i18n/tournamentSpectators.zh-TW";
 import { publicReplaysZhTW } from "@/i18n/publicReplays.zh-TW";
 import { replayAnnotationsZhTW } from "@/i18n/replayAnnotations.zh-TW";
+import { packOpeningZhTW } from "@/i18n/packOpening.zh-TW";
+import { careerZhTW } from "@/i18n/career.zh-TW";
+import { careerFriendsZhTW } from "@/i18n/careerFriends.zh-TW";
+import { careerPlayersZhTW } from "@/i18n/careerPlayers.zh-TW";
+import { careerBattleZhTW } from "@/i18n/careerBattle.zh-TW";
+import { careerGuideZhTW } from "@/i18n/careerGuide.zh-TW";
+import { careerResidentsZhTW } from "@/i18n/careerResidents.zh-TW";
+import { roguelikeZhTW } from "@/i18n/roguelike.zh-TW";
 import { replayAnalysisZhTW } from "@/i18n/replayAnalysis.zh-TW";
 import { achievementsZhTw } from "@/i18n/achievements.zh-TW";
 import { publicProfileZhTw } from "@/i18n/publicProfile.zh-TW";
@@ -1297,8 +1305,12 @@ const interfaceMessages = {
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
   "settings.musicTrackBolero": "Boléro",
+  "settings.musicTrackBoleroPiano": "Boléro（鋼琴）",
+  "settings.musicTrackBoleroOrchestra": "Boléro（管弦樂）",
   "settings.musicTrackRandom": "隨機",
   "settings.musicTrackEdits": "已調整音量；過渡更柔和。",
+  "settings.musicTrackExcerpt": "節錄",
+  "settings.musicTrackCareerNote": "所選曲目會在生涯對戰中播放。對戰之外仍播放鋼琴曲。",
   "settings.volume": "音量",
   "settings.community": "社群",
   "settings.communityDesc": "在我們的 Discord 伺服器上取得新聞、尋找對手、討論卡組。",
@@ -1321,6 +1333,8 @@ const interfaceMessages = {
   "game.accountRequired": "請登入後加入這場對戰。",
   "game.alreadyInMatch":
     "你的帳號已在另一場對戰中。請在此繼續對戰，或先結束那場對戰。連線中斷的對戰會在一分鐘內釋放你的帳號。",
+  "game.alreadySearchingTitle": "你已在搜尋對戰",
+  "game.alreadySearching": "請在另一個分頁或裝置上取消搜尋，然後重試。如果已經關閉，請等待一分鐘。",
   "game.rankedSearchActive": "你的帳號正在搜尋排位對戰。請取消搜尋後重試。",
   "game.matchmakingCooldown": "由於上一場對局未投降即離開，你目前處於配對冷卻中。",
   "game.joinRefused": "伺服器沒有接受這次加入。請返回大廳後重試。",
@@ -3266,6 +3280,14 @@ const interfaceMessages = {
   ...tournamentSpectatorsZhTW,
   ...publicReplaysZhTW,
   ...replayAnnotationsZhTW,
+  ...packOpeningZhTW,
+  ...careerZhTW,
+  ...careerFriendsZhTW,
+  ...careerPlayersZhTW,
+  ...careerBattleZhTW,
+  ...careerGuideZhTW,
+  ...careerResidentsZhTW,
+  ...roguelikeZhTW,
   ...replayAnalysisZhTW,
   ...tournamentCircuitsZhTW,
   ...tournamentOfficialRequestZhTW,

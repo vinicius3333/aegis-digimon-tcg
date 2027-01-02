@@ -14,6 +14,7 @@ describe("active match requests", () => {
     expect(fetcher).toHaveBeenCalledWith("https://api.test/match/active", {
       credentials: "include",
       cache: "no-store",
+      signal: expect.any(AbortSignal),
     });
   });
 
@@ -39,6 +40,12 @@ describe("active match requests", () => {
     [200, null],
   ])("treats a %i response %j as no live match", async (status, body) => {
     expect(await requestActiveMatch({ http: "https://api.test", fetcher: respond(status, body) })).toBeUndefined();
+  });
+
+  it.each([401, 429, 503])("does not mistake a %i response for having no live match", async (status) => {
+    await expect(requestActiveMatch({ http: "https://api.test", fetcher: respond(status, {}) })).rejects.toThrow(
+      `Active match lookup failed (${status})`,
+    );
   });
 
   it("claims the seat as JSON and returns the new reconnection token", async () => {

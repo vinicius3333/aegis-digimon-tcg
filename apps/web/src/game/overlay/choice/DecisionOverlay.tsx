@@ -1,3 +1,4 @@
+import { usePerkWords } from "@/game/perks/usePerkWords";
 import { decisionToneStyle } from "@/game/overlay/decisionToneStyle";
 import { DecisionAttackTarget } from "@/game/overlay/choice/DecisionAttackTarget";
 import "@/game/overlay/choice/sourceCardPicker.css";
@@ -39,6 +40,7 @@ import { totalDP } from "./decisionDpBudget";
 import { DecisionSelectFooter } from "./DecisionSelectFooter";
 import { DecisionTriggerChooser, type WaitingTrigger } from "./DecisionTriggerChooser";
 import type { DecisionCandidate } from "./decisionTypes";
+import type { TranslationKey } from "@/i18n/translationTypes";
 import "../effectPromptFamily.css";
 import { usePromptHandSpace } from "./usePromptHandSpace";
 import { useSourceClearPlacement } from "./useSourceClearPlacement";
@@ -47,6 +49,10 @@ import { useNoticeBandPassThrough } from "./useNoticeBandPassThrough";
 
 /** The art of the card asking the question, big enough to recognise beside its clause. */
 const DECISION_SOURCE_ART_WIDTH = 72;
+const TRANSLATED_PROMPTS: Record<string, TranslationKey | undefined> = {
+  activateBlitz: "overlay.activateBlitzPrompt",
+  attackAlreadyResolving: "overlay.attackAlreadyResolving",
+};
 
 type DialogWidthParams = {
   docksOnRail: boolean;
@@ -132,6 +138,7 @@ export function DecisionOverlay({
   sourcePicker?: boolean;
 }) {
   const getCardName = useTranslatedCardName();
+  const getPerkWords = usePerkWords();
   const { t, locale } = useTranslation();
   const sourceCancelLabel = sourcePicker ? t("common.cancel") : undefined;
   const translateCardText = useTranslatedCardText();
@@ -292,14 +299,14 @@ export function DecisionOverlay({
   );
   const digivolvesFrom = request.options?.digivolvesFrom;
   // The eyebrow above already names the source card; repeating it as the title says nothing twice.
-  const specificPrompt =
-    request.options?.promptKey === "attackAlreadyResolving"
-      ? t("overlay.attackAlreadyResolving")
-      : playerFacingPromptText(
-          request.promptText,
-          request.kind,
-          request.options?.effectTextPart ? sourceEffectText : undefined,
-        );
+  const translatedPrompt = TRANSLATED_PROMPTS[request.options?.promptKey ?? ""];
+  const specificPrompt = translatedPrompt
+    ? t(translatedPrompt)
+    : playerFacingPromptText(
+        request.promptText,
+        request.kind,
+        request.options?.effectTextPart ? sourceEffectText : undefined,
+      );
   const promptText =
     isOptional || isMaterialSaveActivation || (isChoose && declineIndex !== undefined)
       ? t("overlay.useEffectPrompt")
@@ -345,6 +352,9 @@ export function DecisionOverlay({
   let headerTitle = translateCardText({ text: promptText, cardId: request.options?.effectTextCardId ?? sourceCardId });
   if (isResolutionPlan) {
     headerTitle = t("overlay.orderPendingEffects");
+  }
+  if (request.options?.perk) {
+    headerTitle = getPerkWords(request.options.perk).text;
   }
   if (selectedSourceHostCardId) {
     headerTitle = getCardName(selectedSourceHostCardId);

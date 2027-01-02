@@ -6,6 +6,10 @@ import type { EffectTargetOutcome } from "#shared/protocol/EffectTargetOutcome";
 import type { LeaveCause } from "#shared/protocol/LeaveCause";
 import type { DecisionEffectSummary } from "#shared/protocol/DecisionEffectSummary";
 import type { DecisionSelectionGoal } from "#shared/protocol/DecisionSelectionGoal";
+import type { Perk } from "#shared/roguelike/Perk";
+import type { PerkDraftReason } from "#shared/roguelike/PerkDraftReason";
+import type { RouletteBonus } from "#shared/roguelike/RouletteBonus";
+import type { SurpriseCard } from "#shared/roguelike/SurpriseCard";
 import type { Seat } from "../schema/enums.js";
 import type { AttackTarget } from "./intents.js";
 
@@ -521,6 +525,9 @@ export type ServerEvent =
       currentDP: number;
     }
   | { kind: "turnClockExpired"; seat: Seat }
+  | { kind: "perkDraftStarted"; seat: Seat; reason: PerkDraftReason }
+  | { kind: "perkTaken"; seat: Seat; perk: Perk; reason: PerkDraftReason }
+  | { kind: "perkTriggered"; seat: Seat; perk: Perk; card?: SurpriseCard; bonus?: RouletteBonus }
   | { kind: "turnEnded"; endingSeat: Seat; nextSeat: Seat; turnCount: number } // turn transition overlay
   | {
       kind: "actionRejected";
@@ -634,6 +641,9 @@ export const SERVER_EVENT_KINDS = [
   "finalReveal",
   "batchClosed",
   "turnClockExpired",
+  "perkDraftStarted",
+  "perkTaken",
+  "perkTriggered",
 ] as const satisfies readonly ServerEventKind[];
 
 type _ServerEventKindsComplete =
@@ -756,6 +766,8 @@ export interface DecisionRequest {
     selectionContext?: "attackSource" | "attackTarget" | "partitionActivation" | "materialSaveActivation";
     orderDestination?: "deckTop" | "deckBottom" | "stackTop" | "stackBottom"; // explains how ordered positions map to the destination
     choices?: string[]; // modal labels for chooseOption
+    perkDraft?: { reason: PerkDraftReason; perks: Perk[]; secondsToChoose?: number };
+    perk?: Perk;
     /** `chooseOption` only: the zone whose ends the "top" and "bottom" choices name. */
     topBottomZone?: "digivolutionCards" | "security" | "deck";
     /**

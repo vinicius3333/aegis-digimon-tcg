@@ -45,6 +45,15 @@ import { readAttackArrowClock } from "./attackArrowClock";
 import { boardActions } from "./screen/boardActions";
 import { matchIntents } from "./screen/matchIntents";
 import { PendingMatchBoard } from "./screen/layout/PendingMatchBoard";
+import type { CareerMatch } from "@/career/CareerMatch";
+import { getCareerBoardId } from "@/game/career/getCareerBoardId";
+import { careerMatchSummaryStore } from "@/career/result/careerMatchSummaryStore";
+import { CareerGoalResult } from "@/game/career/CareerGoalResult";
+import { CareerMatchIntro } from "@/game/career/CareerMatchIntro";
+import { CareerVersus } from "@/career/versus/CareerVersus";
+import { CareerWaitingScene } from "@/game/career/CareerWaitingScene";
+import { getCareerGoalReadout } from "@/game/career/getCareerGoalReadout";
+import { getCareerPendingWords } from "@/game/career/getCareerPendingWords";
 import { MatchIntroOverlay } from "@/game/overlay/match/MatchIntroOverlay";
 import { useMatchIntro } from "@/game/screen/hooks/useMatchIntro";
 import { pendingMatchNotice } from "./screen/model/pendingMatchNotice";
@@ -140,6 +149,14 @@ import { getRematchView } from "@/game/getRematchView";
 import { singleServerBatch, type ServerBatch } from "../net/serverBatches";
 import { selectPresentedState, type StateSnapshot } from "../net/presentedState";
 import { joinWithBot } from "../net/client";
+import { RoguelikeQueue } from "@/game/career/RoguelikeQueue";
+import { AnomalyIntro } from "@/game/perks/AnomalyIntro";
+import { PerkScene } from "@/game/perks/PerkScene";
+import { listHeldPerks } from "@/game/perks/listHeldPerks";
+import { PerkButtons } from "@/game/perks/PerkButtons";
+import { PerkDetails } from "@/game/perks/PerkDetails";
+import { useOpenPerk } from "@/game/perks/useOpenPerk";
+import { readPerkMatch } from "@/game/perks/readPerkMatch";
 import type { StartMode } from "../screens/Lobby";
 import { getRoomStartMode } from "@/game/getRoomStartMode";
 import type { AegisJoinOptions } from "../net/types";
@@ -158,6 +175,7 @@ import { useLowTimeWarning } from "@/game/useLowTimeWarning";
 import { viewerDecisionSeconds } from "@/game/viewerDecisionSeconds";
 import { isSecurityDepleted } from "@/game/match/present/isSecurityDepleted";
 import { usePresentationAudio, useReadoutAudio } from "./usePresentationAudio";
+import type { CareerMusicTheme } from "@/design/CareerMusicTheme";
 import { audioBoardFromPresentedSeats } from "./match/present/presentationAudio";
 import { cardConfirmationPreference } from "@/game/cardConfirmation/cardConfirmationPreference";
 import { isKeepAwakeEnabled } from "../design/keepAwake";
@@ -213,6 +231,10 @@ export type SeriesDeckPickerParams = Pick<
 >;
 
 const SERIES_HOP_DELAY_MS = 1500;
+const CAREER_INTRO_SHOW_MS = 1650;
+const RIVAL_INTRO_SHOW_MS = 3000;
+const ANOMALY_INTRO_SHOW_MS = 3600;
+const PERK_DETAILS_CLOSE_SECONDS = 10;
 const NO_FIELD_COPY_LABELS: ReadonlyMap<string, string> = new Map();
 
 type GameScreenProps = Omit<
@@ -264,26 +286,60 @@ export function GameScreen(props: GameScreenProps) {
     [joinOptions, startMode, betaBattleMode, unlimited, presentationPacing, spectating],
   );
   const { t } = useTranslation();
+  const careerMatch = spectating ? undefined : props.careerMatch;
   const liveConnection = useRoom(roomOptions, matchConfig, demoConnection !== undefined);
   const { room, status, state, sessionId } = demoConnection ?? liveConnection;
   const [botFailure, setBotFailure] = useState<{ roomId: string | undefined; message: string }>();
   const botError = botFailure && botFailure.roomId === room?.roomId ? botFailure.message : undefined;
   const seated = bothSeated(state);
+  const playsIntro =
+    !spectating &&
+    !replayMode &&
+    !demoConnection &&
+    !joinOptions.devScenario &&
+    !findTutorialLesson(joinOptions.storyBattleId);
+  const matchStarting = isMatchIntroStarting({
+    status,
+    state,
+    guestApproval: getGuestApprovalView({ state, sessionId }),
+  });
   const matchIntro = useMatchIntro({
     roomId: room?.roomId,
-    eligible:
-      !spectating &&
-      !replayMode &&
-      !demoConnection &&
-      !joinOptions.devScenario &&
-      !findTutorialLesson(joinOptions.storyBattleId),
+    eligible: playsIntro,
     awaitingOpponent:
       startMode === "bot" && !botError && (status === "connecting" || status === "connected") && !seated,
-    matchStarting: isMatchIntroStarting({ status, state, guestApproval: getGuestApprovalView({ state, sessionId }) }),
+    matchStarting,
+    showMs: careerMatch && (careerMatch.foeId ? RIVAL_INTRO_SHOW_MS : CAREER_INTRO_SHOW_MS),
   });
   const viewerSeat = viewerSeatOf(state, sessionId);
+  const perkMatch = seated ? readPerkMatch({ state, viewerSeat }) : undefined;
+  const anomaly = perkMatch?.anomaly;
+  const anomalyIntro = useMatchIntro({
+    roomId: room && `${room.roomId}:anomaly`,
+    eligible: playsIntro && anomaly !== undefined,
+    awaitingOpponent: false,
+    matchStarting: matchStarting && !matchIntro.visible,
+    showMs: ANOMALY_INTRO_SHOW_MS,
+  });
   const introViewer = state?.players[viewerSeat];
   const introOpponent = state?.players[otherSeat(viewerSeat)];
+  const entrance = {
+    viewer: {
+      name: introViewer?.displayName || joinOptions.displayName,
+      avatarId: introViewer?.avatarId,
+      avatarUrl: introViewer?.avatarUrl,
+    },
+    opponent: seated
+      ? {
+          name: introOpponent?.displayName || t("game.opponent"),
+          avatarId: introOpponent?.avatarId,
+          avatarUrl: introOpponent?.avatarUrl,
+          botPersonaId: introOpponent?.botPersonaId,
+        }
+      : undefined,
+    leaving: matchIntro.leaving,
+    onSkip: matchIntro.skip,
+  };
   const onPrivateRoomReady = props.onPrivateRoomReady;
   useEffect(() => {
     if (startMode === "private_host" && liveConnection.roomCode) {
@@ -297,29 +353,30 @@ export function GameScreen(props: GameScreenProps) {
         key={`${room?.roomId ?? "preview"}:${state?.rollbackRevision ?? 0}`}
         {...props}
         liveConnection={liveConnection}
-        matchIntroVisible={matchIntro.visible}
+        matchIntroVisible={matchIntro.visible || anomalyIntro.visible}
         botError={botError}
         onBotError={(message) => setBotFailure({ roomId: room?.roomId, message })}
       />
-      {matchIntro.visible ? (
-        <MatchIntroOverlay
+      {matchIntro.visible && careerMatch ? (
+        <CareerMatchIntro
+          {...entrance}
+          match={careerMatch}
+          perkMatch={perkMatch}
           viewer={{
-            name: introViewer?.displayName || joinOptions.displayName,
-            avatarId: introViewer?.avatarId,
-            avatarUrl: introViewer?.avatarUrl,
+            name: joinOptions.displayName,
+            avatarId: props.identityAvatarId ?? undefined,
+            avatarUrl: props.identityAvatarUrl ?? undefined,
           }}
-          opponent={
-            seated
-              ? {
-                  name: introOpponent?.displayName || t("game.opponent"),
-                  avatarId: introOpponent?.avatarId,
-                  avatarUrl: introOpponent?.avatarUrl,
-                  botPersonaId: introOpponent?.botPersonaId,
-                }
-              : undefined
-          }
-          leaving={matchIntro.leaving}
-          onSkip={matchIntro.skip}
+        />
+      ) : null}
+      {matchIntro.visible && !careerMatch ? <MatchIntroOverlay {...entrance} /> : null}
+      {anomalyIntro.visible && anomaly ? (
+        <AnomalyIntro
+          anomaly={anomaly}
+          viewerName={entrance.viewer.name}
+          rivalName={introOpponent?.displayName || t("game.opponent")}
+          leaving={anomalyIntro.leaving}
+          onSkip={anomalyIntro.skip}
         />
       ) : null}
     </>
@@ -332,6 +389,8 @@ function GameScreenSession({
   botError,
   onBotError,
   joinOptions,
+  identityAvatarId,
+  identityAvatarUrl,
   roomCode,
   seriesGame,
   startMode = "casual",
@@ -339,6 +398,10 @@ function GameScreenSession({
   offersSameBotDeckRematch = false,
   botSettings,
   onExit,
+  onContinue,
+  careerMatch,
+  musicTheme,
+  queueStatus,
   onResumeMatch,
   onStartLesson,
   onRematch,
@@ -382,6 +445,10 @@ function GameScreenSession({
   betaBattleMode?: boolean;
   unlimited?: boolean;
   onExit: (screen: Screen) => void;
+  onContinue?: (result: { matchLogId: string; isDraw: boolean }) => void;
+  careerMatch?: CareerMatch;
+  musicTheme?: CareerMusicTheme;
+  queueStatus?: ReactNode;
   onResumeMatch?: () => void;
   onStartLesson?: (lessonId: string) => void;
   onCopyUsedDeck?: (deck: DeckListing) => void;
@@ -832,7 +899,7 @@ function GameScreenSession({
   const chatWindow = useMatchChatWindow({
     chat: liveChat,
     resultShown: !!state?.gameOver && !cues.resultPending,
-    opensWithResult: !state?.customFailureReason,
+    opensWithResult: !state?.customFailureReason && !careerMatch?.foeId,
   });
   const you = state?.players[viewerSeat];
   const opp = state?.players[otherSeat(viewerSeat)];
@@ -879,6 +946,7 @@ function GameScreenSession({
       : undefined;
   usePresentationAudio({
     matchId: state?.matchId,
+    musicTheme,
     cues,
     board: seats ? audioBoardFromPresentedSeats(seats, viewerSeat) : undefined,
     securityDepleted: !!shownState && !!seats && isSecurityDepleted({ shownState, seats, viewerSeat, cues }),
@@ -928,6 +996,12 @@ function GameScreenSession({
     enabled: titleAlertPreference.isEnabled(),
     text: t("game.titleAlert"),
   });
+  const viewerTimerSeconds = viewerTimerRunning
+    ? Math.min(
+        Math.ceil(viewerSeat === 0 ? state.timerRemaining0 : state.timerRemaining1),
+        viewerDecisionSeconds(state, viewerSeat) ?? Number.POSITIVE_INFINITY,
+      )
+    : undefined;
   useReadoutAudio({
     memory: shownState
       ? displayMemory(
@@ -939,12 +1013,11 @@ function GameScreenSession({
         )
       : undefined,
     promptKey: readoutPromptKey,
-    timerSeconds: viewerTimerRunning
-      ? Math.min(
-          Math.ceil(viewerSeat === 0 ? state.timerRemaining0 : state.timerRemaining1),
-          viewerDecisionSeconds(state, viewerSeat) ?? Number.POSITIVE_INFINITY,
-        )
-      : undefined,
+    timerSeconds: viewerTimerSeconds,
+  });
+  const isPerkTimeLow = viewerTimerSeconds !== undefined && viewerTimerSeconds <= PERK_DETAILS_CLOSE_SECONDS;
+  const { openPerk, setOpenPerk } = useOpenPerk({
+    closesOn: [decision?.decisionId, openCombatWindowForBarrier?.key, isViewingBoard, isPerkTimeLow, state?.gameOver],
   });
   const devProbeRef = useRef(devProbe);
   devProbeRef.current = devProbe;
@@ -1069,7 +1142,12 @@ function GameScreenSession({
     }
   }
 
-  const arenaLook = useArenaBoardLook({ viewer: you, opponent: opp, matchKey: connectedRoom?.roomId });
+  const arenaLook = useArenaBoardLook({
+    viewer: you,
+    opponent: opp,
+    matchKey: connectedRoom?.roomId,
+    defaultBattlefieldId: getCareerBoardId({ foeId: careerMatch?.foeId }),
+  });
   const boardStyle = useBoardStyle();
 
   // A play written into a dropping socket can be lost without the server ever refusing it, so a
@@ -1268,15 +1346,51 @@ function GameScreenSession({
               t,
             });
     const guestRequest = guestApproval?.kind === "hostReview" ? guestApproval.guest : undefined;
+    const careerWords =
+      careerMatch &&
+      getCareerPendingWords({
+        match: careerMatch,
+        error,
+        hasBotFailed: botError !== undefined,
+        isInviting: notice.roomCode !== undefined,
+        t,
+      });
+    const careerPlayer = {
+      name: joinOptions.displayName,
+      avatarId: identityAvatarId ?? undefined,
+      avatarUrl: identityAvatarUrl ?? undefined,
+    };
+    const careerRoom =
+      careerMatch?.isFriendGame && notice.spinner ? (
+        <CareerVersus player={careerPlayer} title={careerPlayer.name} rivalName={careerMatch.friendName} />
+      ) : undefined;
+    const arenaRoom =
+      careerMatch?.isRoguelike && notice.spinner ? (
+        <RoguelikeQueue
+          player={careerPlayer}
+          perks={readPerkMatch({ state, viewerSeat })?.viewer ?? []}
+          onPlayBot={
+            room && status === "connected"
+              ? () =>
+                  joinWithBot(room.roomId).then(
+                    () => undefined,
+                    () => onBotError(t("game.botConnectionFailedDetail")),
+                  )
+              : undefined
+          }
+        />
+      ) : undefined;
     return (
       <>
         {matchIntroVisible ? null : (
           <PendingMatchBoard
-            title={notice.title}
-            detail={notice.detail}
+            title={careerWords?.title ?? notice.title}
+            detail={careerWords?.detail ?? notice.detail}
             spinner={notice.spinner}
             reconnectAttempt={"reconnectAttempt" in notice ? notice.reconnectAttempt : undefined}
-            actionLabel={notice.actionLabel}
+            actionLabel={notice.spinner ? notice.actionLabel : (careerWords?.exit ?? notice.actionLabel)}
+            cancelLabel={careerWords?.cancel}
+            scene={careerMatch ? <CareerWaitingScene match={careerMatch} /> : undefined}
             roomCode={notice.roomCode}
             customRoom={joinOptions.customBuild !== undefined}
             guestRequest={guestRequest}
@@ -1286,19 +1400,22 @@ function GameScreenSession({
                 : undefined
             }
             status={
-              "searchingQueue" in notice && notice.searchingQueue && !joinOptions.customBuild ? (
-                <MatchQueueActivity
-                  className="waiting-dialog__queue-activity"
-                  viewerQueued
-                  selection={getMatchQueueSelection({
-                    options: {
-                      ...joinOptions,
-                      ranked: startMode === "ranked",
-                      betaBattleMode: startMode === "beta",
-                      unlimited: startMode === "unlimited" || joinOptions.unlimited,
-                    },
-                  })}
-                />
+              arenaRoom ??
+              ("searchingQueue" in notice && notice.searchingQueue && !joinOptions.customBuild ? (
+                (queueStatus ?? (
+                  <MatchQueueActivity
+                    className="waiting-dialog__queue-activity"
+                    viewerQueued
+                    selection={getMatchQueueSelection({
+                      options: {
+                        ...joinOptions,
+                        ranked: startMode === "ranked",
+                        betaBattleMode: startMode === "beta",
+                        unlimited: startMode === "unlimited" || joinOptions.unlimited,
+                      },
+                    })}
+                  />
+                ))
               ) : "resumable" in notice && notice.resumable && onResumeMatch ? (
                 <ResumeActiveMatchAction onResume={onResumeMatch} />
               ) : joinOptions.customBuild && notice.spinner ? (
@@ -1309,7 +1426,9 @@ function GameScreenSession({
                   }
                   isRoom={isPrivateMatch}
                 />
-              ) : undefined
+              ) : (
+                careerRoom
+              ))
             }
             onAction={notice.exitTo ? () => onExit(notice.exitTo!) : undefined}
             onCancel={() => onExit("lobby")}
@@ -1648,6 +1767,18 @@ function GameScreenSession({
     viewerSeat: state.controlsBothSeats && state.winnerSeat >= 0 ? (state.winnerSeat as Seat) : viewerSeat,
     winnerSeat: state.winnerSeat,
   });
+
+  const careerGoal = getCareerGoalReadout({
+    foeId: spectating || replayMode ? undefined : careerMatch?.foeId,
+    mainDeck: usedDeck?.mainDeck,
+    state,
+    viewerSeat,
+  });
+
+  const careerGoalResult =
+    careerGoal?.isMet !== undefined && gameOverResult === "win" ? (
+      <CareerGoalResult goal={careerGoal.goal} isMet={careerGoal.isMet} />
+    ) : undefined;
 
   const viewerTurnOrder = getOpeningTurnOrder({ state, viewerSeat });
 
@@ -2065,6 +2196,10 @@ function GameScreenSession({
       sameBotDeckId,
     );
   const namesWinner = spectating || state.controlsBothSeats;
+  const perkMatch = readPerkMatch({ state, viewerSeat });
+  const perkEvents = { events, viewerSeat, opponentName: shownOpp.displayName || t("game.opponent") };
+  const heldPerks = perkMatch ? listHeldPerks({ match: perkMatch, events, viewerSeat }) : [];
+  const perkButtons = { ...perkEvents, held: heldPerks, turnCount: displayedTurnCount, onOpen: setOpenPerk };
   const matchOverlays = (
     <MatchOverlays
       state={state}
@@ -2220,6 +2355,25 @@ function GameScreenSession({
                 !spectating && viewerSeat !== undefined && state.continueVsBotSeat === viewerSeat
                   ? () => room?.send(CONTINUE_VS_BOT_CHANNEL)
                   : undefined,
+              onContinue:
+                onContinue && !spectating
+                  ? () => {
+                      careerMatchSummaryStore.save({
+                        matchId: state.matchLogId,
+                        ownDeckName: usedDeck?.deckName,
+                        opponentDeckName: liveConnection.opponentDeck?.deckName,
+                        turnCount: state.turnCount,
+                        durationSeconds: state.durationSeconds,
+                        opponentBoardCount: opp.battleArea.length,
+                        viewerSecurityCount: you.securityCount,
+                        replayId:
+                          liveConnection.replayDownload?.kind === "ready"
+                            ? liveConnection.replayDownload.summary.id
+                            : undefined,
+                      });
+                      onContinue({ matchLogId: state.matchLogId, isDraw: gameOverResult === "draw" });
+                    }
+                  : undefined,
               practice: state.practiceContinuation,
               notice: state.customFailureReason ? (
                 <CustomMatchFailureNotice
@@ -2228,7 +2382,9 @@ function GameScreenSession({
                   cardId={state.customFailureCardId}
                   signedIn={signedIn}
                 />
-              ) : undefined,
+              ) : (
+                careerGoalResult
+              ),
               reason: gameOverReason,
               revealed,
               series: series && {
@@ -2324,6 +2480,27 @@ function GameScreenSession({
   const overlays = (
     <>
       {matchOverlays}
+      {cues.perkCue ? (
+        <PerkScene
+          key={cues.perkCue.key}
+          event={cues.perkCue.event}
+          viewerSeat={viewerSeat}
+          opponentName={perkEvents.opponentName}
+        />
+      ) : null}
+      {perkMatch && openPerk ? (
+        <PerkDetails
+          held={heldPerks}
+          open={openPerk}
+          stake={perkMatch.stake}
+          state={state}
+          turnCount={displayedTurnCount}
+          viewerSeat={viewerSeat}
+          opponentName={perkEvents.opponentName}
+          onOpen={setOpenPerk}
+          onClose={() => setOpenPerk(undefined)}
+        />
+      ) : null}
       {tutorialLesson && onStartLesson && (!state.gameOver || !cues.resultPending) ? (
         <TutorialCoach
           lesson={tutorialLesson}
@@ -2456,6 +2633,12 @@ function GameScreenSession({
         logEntries,
         seatNames,
         seatAvatars,
+        careerGoal: careerGoal && { ...careerGoal, isMet: cues.resultPending ? undefined : careerGoal.isMet },
+        perks: perkMatch && {
+          viewer: <PerkButtons {...perkButtons} side={Side.Viewer} />,
+          anomaly: <PerkButtons {...perkButtons} />,
+          rival: <PerkButtons {...perkButtons} side={Side.Opponent} />,
+        },
       }}
       targeting={{
         spotlight,

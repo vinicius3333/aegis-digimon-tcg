@@ -12,4 +12,6 @@ export const EngineSchemaKind = {
   APP_FUSION_ROUTE: { name: "APP_FUSION_ROUTE", value: "schema-app-fusion-route" },
   DIGIVOLVE_ROUTE: { name: "DIGIVOLVE_ROUTE", value: "schema-digivolve-route" },
   DNA_DIGIVOLVE_ROUTE: { name: "DNA_DIGIVOLVE_ROUTE", value: "schema-dna-digivolve-route" },
+  ACTIVE_PERK: { name: "ACTIVE_PERK", value: "schema-active-perk" },
+  PERK_MATCH_STATE: { name: "PERK_MATCH_STATE", value: "schema-perk-match-state" },
 } as const;

@@ -1,3 +1,4 @@
+import { parseCareerBattleId } from "@aegis/shared/career/parseCareerBattleId";
 import { catalogStoryBattles } from "@aegis/shared/story/catalogStoryBattles";
 import type { ScenarioFixture } from "#api/engine/scenario/types";
 import { makeRng, seatSeed, shuffleInPlace } from "#api/engine/setup";
@@ -5,7 +6,8 @@ import { makeRng, seatSeed, shuffleInPlace } from "#api/engine/setup";
 type Params = { fixture: ScenarioFixture; seed: number; randomKey: string };
 
 export function shuffleStoryDecks({ fixture, seed, randomKey }: Params): void {
-  const drawOpening = catalogStoryBattles.some((battle) => battle.id === fixture.name);
+  const drawOpening =
+    parseCareerBattleId(fixture.name) !== undefined || catalogStoryBattles.some((battle) => battle.id === fixture.name);
   for (const seat of [0, 1] as const) {
     const board = fixture.board[seat];
     if (!board) {

@@ -18,6 +18,7 @@ import type { GameEngine } from "../GameEngine.js";
 import { runWithPreparedCardLocation } from "#api/engine/effects/runWithPreparedCardLocation";
 import { nestedTriggerSourceStillResident } from "#api/engine/gameEngine/subTriggers";
 import { applyEntryGrants } from "#api/engine/gameEngine/applyEntryGrants";
+import { applyPerkAuras } from "#api/engine/perks/applyPerkAuras";
 import { continuousSkipVerifier } from "#api/engine/mutationClock/continuousSkipVerifier";
 import { engineMutationClock } from "#api/engine/mutationClock/engineMutationClock";
 import { installLedgerMutationClock } from "#api/engine/mutationClock/installLedgerMutationClock";
@@ -347,6 +348,7 @@ async function derivePass(
   for (const { source, effect } of continuousEffects) {
     if (!areKeywordReadersNext && (effect.continuousPriority ?? 0) > 0) {
       areKeywordReadersNext = true;
+      applyPerkAuras(engine);
       await runCustomKeywords();
     }
     const prepared = runWithPreparedCardLocation({
@@ -374,6 +376,9 @@ async function derivePass(
     } finally {
       restoreSource();
     }
+  }
+  if (!areKeywordReadersNext) {
+    applyPerkAuras(engine);
   }
   // A GrantStatic "gain all effects" source is established during the base static pass.
   // Its conferred card can itself have an [All Turns]/Static watcher (EX3-013 under

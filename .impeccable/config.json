@@ -1,0 +1,105 @@
+{
+  "telemetry": false,
+  "updateCheck": false,
+  "stalenessCheck": false,
+  "hook": {
+    "quiet": true
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": ["apps/web/src/bugs/myFeedback.css"],
+        "createdAt": "2026-12-31T21:16:48.597Z",
+        "reason": "Baseline: on develop before the check; remove when this screen is restyled"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": ["apps/web/src/design/SuccessToast.css"],
+        "createdAt": "2026-12-31T21:16:48.629Z",
+        "reason": "Baseline: on develop before the check; remove when this toast is restyled"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": ["apps/web/src/game/manual/manualTable.css"],
+        "createdAt": "2026-12-31T21:16:48.660Z",
+        "reason": "Baseline: on develop before the check; remove when this screen is restyled"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": ["apps/web/src/packOpening/packOpening.css"],
+        "createdAt": "2026-12-31T21:16:48.692Z",
+        "reason": "Baseline: on develop before the check; remove when this screen is restyled"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": ["apps/web/src/deckProviders/providers.css"],
+        "createdAt": "2026-12-31T21:16:48.724Z",
+        "reason": "Baseline: loading bar across the top of a busy deck, not a decoration"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": ["apps/web/src/screens/deckArtworkPicker.css"],
+        "createdAt": "2026-12-31T21:16:48.756Z",
+        "reason": "Baseline: on develop before the check; remove when this dialog is restyled"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": ["apps/web/src/screens/deckExportModal.css"],
+        "createdAt": "2026-12-31T21:16:48.797Z",
+        "reason": "Baseline: on develop before the check; remove when this dialog is restyled"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": ["apps/web/src/screens/deckSleevePicker.css"],
+        "createdAt": "2026-12-31T21:16:48.831Z",
+        "reason": "Baseline: on develop before the check; remove when this dialog is restyled"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": ["apps/web/src/screens/deckListCard.css"],
+        "createdAt": "2026-12-31T21:16:48.866Z",
+        "reason": "Baseline: a corner triangle drawn with borders, not an edge accent"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": ["apps/web/src/story/story.css"],
+        "createdAt": "2026-12-31T21:16:48.903Z",
+        "reason": "Baseline: on develop before the check; marks the selected tab in the narrow layout"
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": ["apps/web/src/design/AegisLogo.css"],
+        "createdAt": "2026-12-31T21:16:48.939Z",
+        "reason": "Baseline: the Aegis wordmark"
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": ["apps/web/src/prototype/AegisLogo.tsx"],
+        "createdAt": "2026-12-31T21:16:48.975Z",
+        "reason": "Baseline: the Aegis wordmark in the prototype"
+      },
+      {
+        "rule": "codex-grid-background",
+        "value": "*",
+        "files": ["apps/web/src/career/boosters/boosters.css"],
+        "createdAt": "2026-12-31T21:16:49.010Z",
+        "reason": "User: the grid floor comes from the reference picture they sent"
+      }
+    ]
+  }
+}

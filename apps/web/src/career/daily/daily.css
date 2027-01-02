@@ -1,0 +1,36 @@
+.career-daily-button > .career-charm {
+  height: 38px;
+  margin-block: -3px;
+}
+
+.career-daily-button > span {
+  display: grid;
+  text-align: start;
+}
+
+.career-daily-button small {
+  color: var(--hud-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@container career (max-width: 640px) {
+  .career-home__notes:has(> .career-daily-button) :is(.career-mission-strip__title, .career-guide-button),
+  .career-daily-button > .perk-tile {
+    display: none;
+  }
+
+  .career-stroll-button > span {
+    display: none;
+  }
+
+  .career-daily-button {
+    min-width: 0;
+  }
+
+  .career-daily-button > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

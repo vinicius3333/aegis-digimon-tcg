@@ -180,3 +180,51 @@ it("keeps tied opponent deletions on their own faces while preserving the stagge
   expect(bursts).toHaveLength(0);
   expect(queue.isIdle()).toBe(true);
 });
+
+it("breaks a card whose arrival is still queued where it finally lands", async () => {
+  const queue = createAnimationQueue();
+  const gate = createPresentationGate();
+  let spot: { x: number; y: number } | undefined;
+  let bursts: readonly DeleteBurst[] = [];
+  const buildStep = () =>
+    deleteBurstStep({
+      queue,
+      key: 1,
+      anchors: {
+        permanentCenter: () => spot,
+        board: { current: null },
+        yourDeck: { current: null },
+        oppDeck: { current: null },
+        yourHandDock: { current: null },
+        oppHandStrip: { current: null },
+        yourSecurity: { current: null },
+        oppSecurity: { current: null },
+      },
+      anchorId: "arriving",
+      metadataCardId: "EX12-062",
+      effectDeletion: true,
+      deletionReadyAtRef: { current: new Map<string, DeletionReadyAt>() },
+      securityBlowRef: { current: null },
+      causingEffectGate: gate,
+      readBeforeBreak: false,
+      releaseHeldDeletion: vi.fn<() => void>(),
+      setDeleteBursts: (update) => {
+        bursts = typeof update === "function" ? update(bursts) : update;
+      },
+    });
+  expect(buildStep()).toBeNull();
+
+  queue.enqueue({
+    id: "arrival",
+    track: "centerStage",
+    arrivingPermanentId: "arriving",
+    run: (context) => context.wait(500),
+  });
+  queue.enqueue(buildStep()!);
+  await vi.advanceTimersByTimeAsync(500);
+  spot = { x: 300, y: 200 };
+  gate.release();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(bursts).toHaveLength(1);
+  expect(bursts[0]).toMatchObject({ cardId: "EX12-062", x: 264, y: 149.5 });
+});

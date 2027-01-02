@@ -35,8 +35,9 @@ afterEach(() => {
   setBasePacing(DEFAULT_PACING);
 });
 
-function finishedBotMatch() {
+function finishedBotMatch(isDraw: boolean) {
   const state = new GameState();
+  state.matchLogId = "bot-match";
   state.stateVersion = 1;
   state.phase = Phase.Main;
   state.turnSeat = 0;
@@ -51,16 +52,25 @@ function finishedBotMatch() {
     state.players.push(player);
   }
   const snapshots: StateSnapshot[] = [{ stateVersion: 1, state: snapshotGameState(state) }];
-  const gameOver: ServerEvent = { kind: "gameOver", result: { outcome: "win", winnerSeat: 1 }, reason: "security" };
+  const gameOver: ServerEvent = {
+    kind: "gameOver",
+    result: isDraw ? { outcome: "draw" } : { outcome: "win", winnerSeat: 1 },
+    reason: isDraw ? "effect" : "security",
+  };
   state.gameOver = true;
-  state.winnerSeat = 1;
+  state.winnerSeat = isDraw ? -1 : 1;
   state.stateVersion = 2;
   snapshots.push({ stateVersion: 2, state: snapshotGameState(state) });
   const batches: ServerBatch[] = [singleServerBatch([gameOver], 2)];
   return { state, snapshots, batches };
 }
 
-type RenderParams = { offersSameBotDeckRematch: boolean; seatedBotDeckId: string | undefined };
+type RenderParams = {
+  offersSameBotDeckRematch: boolean;
+  seatedBotDeckId: string | undefined;
+  isDraw?: boolean;
+  onContinue?: Parameters<typeof GameScreen>[0]["onContinue"];
+};
 
 function fakeBotRoom(state: GameState) {
   return {
@@ -72,9 +82,14 @@ function fakeBotRoom(state: GameState) {
   };
 }
 
-async function renderFinishedBotMatch({ offersSameBotDeckRematch, seatedBotDeckId }: RenderParams) {
+async function renderFinishedBotMatch({
+  offersSameBotDeckRematch,
+  seatedBotDeckId,
+  isDraw = false,
+  onContinue,
+}: RenderParams) {
   vi.mocked(joinWithBot).mockResolvedValue(seatedBotDeckId);
-  const { state, snapshots, batches } = finishedBotMatch();
+  const { state, snapshots, batches } = finishedBotMatch(isDraw);
   const rematches: RematchArguments[] = [];
   const botRoom = fakeBotRoom(state);
   render(
@@ -85,6 +100,7 @@ async function renderFinishedBotMatch({ offersSameBotDeckRematch, seatedBotDeckI
         joinOptions={{ displayName: "You", deck: { mainDeck: [], eggDeck: [] } }}
         identityColor="Blue"
         onExit={() => undefined}
+        onContinue={onContinue}
         onRematch={(...rematch) => rematches.push(rematch)}
         demoConnection={{
           room: botRoom as never,
@@ -109,6 +125,13 @@ async function renderFinishedBotMatch({ offersSameBotDeckRematch, seatedBotDeckI
   expect(document.querySelector(".game-result")).not.toBeNull();
   return rematches;
 }
+
+it.each([true, false])("passes the match ID and draw status to Career on Continue (draw = %s)", async (isDraw) => {
+  const onContinue = vi.fn<NonNullable<RenderParams["onContinue"]>>();
+  await renderFinishedBotMatch({ offersSameBotDeckRematch: false, seatedBotDeckId: undefined, isDraw, onContinue });
+  fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+  expect(onContinue).toHaveBeenCalledExactlyOnceWith({ matchLogId: "bot-match", isDraw });
+});
 
 it("rematches the bot deck the server seated or draws a new random deck", async () => {
   const rematches = await renderFinishedBotMatch({ offersSameBotDeckRematch: true, seatedBotDeckId: "seated-preset" });

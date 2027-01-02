@@ -1,0 +1,47 @@
+.aegis-dialog.career-card-menu {
+  overflow-y: auto;
+}
+
+.career-card-menu > div:last-child {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  padding-bottom: 6px;
+}
+
+.career-card-menu .career-card-face {
+  width: 100%;
+  box-shadow: var(--hud-card-shadow);
+}
+
+.career-card-menu > div:last-child > div {
+  display: grid;
+  gap: 10px;
+}
+
+.career-card-menu p {
+  color: var(--hud-muted);
+  font: 600 14px / 1.3 var(--ds-font-body);
+}
+
+.career-card-menu .career-dialog__header > .career-amount {
+  flex: none;
+  color: var(--hud-ink);
+  font: 700 15px / 1 var(--ds-font-body);
+}
+
+@media (width <= 380px) {
+  .career-card-menu > div:last-child {
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .career-card-menu .career-button {
+    padding-inline: 10px;
+  }
+
+  .career-card-menu .career-button[data-main] {
+    font-size: 16px;
+  }
+}

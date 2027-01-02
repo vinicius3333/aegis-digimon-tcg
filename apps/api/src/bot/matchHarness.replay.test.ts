@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import type { GameState } from "@aegis/shared/schema/GameState";
 import type { Seat } from "@aegis/shared/schema/enums";
+import type { Perk } from "@aegis/shared/roguelike/Perk";
 import type { GameEngine } from "#api/engine/GameEngine";
 import { runBotMatch, type SeatConfig } from "#api/bot/matchHarness";
 import { createTrainingPolicy } from "#api/bot/training/policy";
@@ -18,12 +19,13 @@ function hashEngineState(engine: GameEngine, state: GameState): string {
   return createHash("sha256").update(JSON.stringify(engineState)).digest("hex");
 }
 
-async function playRecordedMatch(firstSeat: Seat | undefined) {
+async function playRecordedMatch(firstSeat: Seat | undefined, perks?: Readonly<Record<Seat, readonly Perk[]>>) {
   let live: GameEngine | undefined;
   const seats = ([0, 1] as const).map((seat): SeatConfig => ({
     deck: randomDeck(seat + 1).deck,
     canChooseMainAction: mainActionReady,
     maxMainPhaseActions: Number.POSITIVE_INFINITY,
+    ...(perks ? { perks: perks[seat] } : {}),
     policyFactory: (engine) => {
       live = engine;
       return createTrainingPolicy(engine, seat, (window) => chooseHeuristic(SEED_HEURISTIC, window, 42 + seat));
@@ -61,6 +63,25 @@ describe("bot match replay recording", () => {
       expect(hashEngineState(replay.engine, replay.state)).toBe(hashEngineState(live, live.state));
     }, 60_000);
   }
+
+  it("reproduces a match with perks, the leveling choice and the comeback choices", async () => {
+    const { result, live } = await playRecordedMatch(0, { 0: ["fortress", "power"], 1: ["assault"] });
+    expect(validEvolutionGame(result)).toBe(true);
+    const record = result.replay!;
+    expect(record.inputs.flatMap((input) => (input.kind === "seat" ? [input.deckRules.perks] : []))).toEqual([
+      ["fortress", "power"],
+      ["assault"],
+    ]);
+    const taken = live.state.perks!.active.map(({ perk, seat }) => ({ perk, seat }));
+    expect(taken.length).toBeGreaterThan(4);
+
+    const replay = await runReplay(JSON.parse(JSON.stringify(record)));
+
+    expect(replay.divergences).toEqual([]);
+    expect(replay.applied).toBe(record.inputs.length);
+    expect(replay.state.perks!.active.map(({ perk, seat }) => ({ perk, seat }))).toEqual(taken);
+    expect(hashEngineState(replay.engine, replay.state)).toBe(hashEngineState(live, live.state));
+  }, 60_000);
 
   it("leaves the record out unless it is requested", async () => {
     const result = await runBotMatch({ seed: 42, seats: [{}, {}], turnLimit: 1 });

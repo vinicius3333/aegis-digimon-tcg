@@ -1,4 +1,5 @@
 import { getSeatedCustomBuilds } from "#api/replays/inputs/getSeatedCustomBuilds";
+import { findPerk } from "@aegis/shared/roguelike/findPerk";
 import { GameRulesPolicy } from "@aegis/shared/sealed/GameRulesPolicy";
 import type { TournamentBanlistCard } from "@aegis/shared/tournaments/index";
 import { GameMode } from "@aegis/shared/manual/GameMode";
@@ -435,6 +436,9 @@ function deckRulesOf(value: unknown): ReplayDeckRules {
     ...(typeof value.format === "string" ? { format: value.format as DeckFormat } : {}),
     ...(typeof value.customBuild === "string" ? { customBuild: value.customBuild } : {}),
     ...(Array.isArray(value.banlistCards) ? { banlistCards: value.banlistCards.map(parseBanlistCard) } : {}),
+    ...(Array.isArray(value.perks)
+      ? { perks: value.perks.flatMap((perk) => findPerk(typeof perk === "string" ? perk : undefined)?.value ?? []) }
+      : {}),
   };
 }
 

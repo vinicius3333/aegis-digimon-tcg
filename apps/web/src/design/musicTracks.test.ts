@@ -23,21 +23,45 @@ describe("licensed full-length soundtrack", () => {
   });
 
   it("records the source file, license and edits of every licensed recording", () => {
-    const { bolero: _synthesized, ...recordings } = manifest.tracks;
+    const { bolero: _remix, boleroOrchestra: _orchestra, ...recordings } = manifest.tracks;
     for (const track of Object.values(recordings)) {
       expect(track.sourceSha256).toMatch(/^[a-f0-9]{64}$/);
-      expect(["CC0", "CC BY 4.0"]).toContain(track.license);
+      expect(["CC0", "CC BY 3.0", "CC BY 4.0"]).toContain(track.license);
       expect(track.modifications).toContain("Volume adjusted");
-      expect(Math.abs(track.metrics.seconds - track.sourceSeconds)).toBeLessThan(0.15);
+      const expectedSeconds = "excerpt" in track ? track.excerpt.seconds : track.sourceSeconds;
+      expect(Math.abs(track.metrics.seconds - expectedSeconds)).toBeLessThan(0.15);
     }
   });
 
-  it("offers the Boléro remix as a public-domain arrangement that is never the default", () => {
-    const { bolero } = manifest.tracks;
-    expect(MUSIC_TRACKS).toContain(bolero.id);
-    expect(bolero.license).toBe("Public domain");
-    expect(bolero.generator).toBe("tools/diagnostics/render-bolero-remix.mjs");
-    expect(DEFAULT_MUSIC_TRACK).not.toBe(bolero.id);
+  it("credits the piano recording to its performer and says it is an excerpt", () => {
+    const { boleroPiano } = manifest.tracks;
+    expect(boleroPiano).toMatchObject({
+      artist: "YuuhiPiano",
+      license: "CC BY 3.0",
+      licenseUrl: "https://creativecommons.org/licenses/by/3.0/",
+      sourceUrl: "https://www.youtube.com/watch?v=5tRi1vtUuXE",
+    });
+    expect(boleroPiano.modifications).toContain("excerpt");
+    expect(boleroPiano.excerpt.seconds).toBeLessThan(boleroPiano.sourceSeconds);
+  });
+
+  it.each([
+    { id: "bolero", generator: "tools/diagnostics/render-bolero-remix.mjs" },
+    { id: "boleroOrchestra", generator: "tools/diagnostics/render-bolero-orchestra.mjs" },
+  ] as const)("offers $id as a public-domain arrangement that is never the default", ({ id, generator }) => {
+    const track = manifest.tracks[id];
+    expect(MUSIC_TRACKS).toContain(id);
+    expect(track.license).toBe("Public domain");
+    expect(track.generator).toBe(generator);
+    expect(DEFAULT_MUSIC_TRACK).not.toBe(id);
+  });
+
+  it("names the CC0 samples that play the orchestra", () => {
+    expect(manifest.tracks.boleroOrchestra.samples).toMatchObject({
+      title: "VSCO 2: Community Edition",
+      artist: "Versilian Studios",
+      license: "CC0",
+    });
   });
 
   it("keeps the soundtrack metadata and exported runtime default in sync", () => {

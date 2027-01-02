@@ -73,7 +73,7 @@ for (const width of [390, 1440]) {
       await selectPrivateSealedFormat({ page: page });
       await expect(page.getByRole("textbox", { name: "Player name", exact: true })).toHaveCount(0);
       await page.getByRole("combobox", { name: "Booster series", exact: true }).selectOption("BT26");
-      await expect(page.locator(".sealed-product__art")).toHaveAttribute("src", "/sets/BT26.jpg");
+      await expect(page.locator(".sealed-product__art")).toHaveAttribute("src", "/sets/packs/BT26.webp");
       await page.screenshot({ path: `${evidence}/selector-${width}-${dark ? "dark" : "light"}.png`, fullPage: true });
       await page.getByRole("button", { name: "Create", exact: true }).click();
       await admitPrivateSealedGuest({ page, api });

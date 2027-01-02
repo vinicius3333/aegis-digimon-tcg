@@ -25,6 +25,14 @@ import { tournamentDetailJa } from "@/i18n/tournamentDetail.ja";
 import { tournamentSpectatorsJa } from "@/i18n/tournamentSpectators.ja";
 import { publicReplaysJa } from "@/i18n/publicReplays.ja";
 import { replayAnnotationsJa } from "@/i18n/replayAnnotations.ja";
+import { packOpeningJa } from "@/i18n/packOpening.ja";
+import { careerJa } from "@/i18n/career.ja";
+import { careerFriendsJa } from "@/i18n/careerFriends.ja";
+import { careerPlayersJa } from "@/i18n/careerPlayers.ja";
+import { careerBattleJa } from "@/i18n/careerBattle.ja";
+import { careerGuideJa } from "@/i18n/careerGuide.ja";
+import { careerResidentsJa } from "@/i18n/careerResidents.ja";
+import { roguelikeJa } from "@/i18n/roguelike.ja";
 import { replayAnalysisJa } from "@/i18n/replayAnalysis.ja";
 import { achievementsJa } from "@/i18n/achievements.ja";
 import { publicProfileJa } from "@/i18n/publicProfile.ja";
@@ -1346,8 +1354,12 @@ const interfaceMessages = {
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
   "settings.musicTrackBolero": "Boléro",
+  "settings.musicTrackBoleroPiano": "Boléro（ピアノ）",
+  "settings.musicTrackBoleroOrchestra": "Boléro（オーケストラ）",
   "settings.musicTrackRandom": "ランダム",
   "settings.musicTrackEdits": "音量を調整し、曲の切り替わりをなめらかにしました。",
+  "settings.musicTrackExcerpt": "抜粋",
+  "settings.musicTrackCareerNote": "選んだ曲はキャリアの対戦中に流れます。対戦以外の画面ではピアノが流れます。",
   "settings.volume": "音量",
   "settings.community": "コミュニティ",
   "settings.communityDesc": "Discordサーバーでニュース、対戦相手探し、デッキの話題。",
@@ -1372,6 +1384,9 @@ const interfaceMessages = {
   "game.accountRequired": "この対戦に参加するにはログインしてください。",
   "game.alreadyInMatch":
     "このアカウントはすでに別の対戦に参加しています。ここで再開するか、先にその対戦を終えてください。接続が切れた対戦は、1分以内にアカウントを解放します。",
+  "game.alreadySearchingTitle": "すでに対戦相手を検索中です",
+  "game.alreadySearching":
+    "別のタブまたはデバイスで検索をキャンセルしてから、もう一度お試しください。すでに閉じた場合は、1分ほどお待ちください。",
   "game.rankedSearchActive": "このアカウントはランクマッチを検索中です。検索をキャンセルしてから再試行してください。",
   "game.matchmakingCooldown": "前回の対戦を降参せずに離脱したため、マッチング待機時間が発生しています。",
   "game.joinRefused": "サーバーが参加を受け付けませんでした。ロビーに戻って再試行してください。",
@@ -3376,6 +3391,14 @@ const interfaceMessages = {
   ...tournamentSpectatorsJa,
   ...publicReplaysJa,
   ...replayAnnotationsJa,
+  ...packOpeningJa,
+  ...careerJa,
+  ...careerFriendsJa,
+  ...careerPlayersJa,
+  ...careerBattleJa,
+  ...careerGuideJa,
+  ...careerResidentsJa,
+  ...roguelikeJa,
   ...replayAnalysisJa,
   ...tournamentCircuitsJa,
   ...tournamentOfficialRequestJa,

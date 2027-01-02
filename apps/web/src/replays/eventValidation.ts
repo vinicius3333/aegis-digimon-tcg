@@ -1,4 +1,6 @@
 import type { ServerEventKind } from "@aegis/shared";
+import { findPerk } from "@aegis/shared/roguelike/findPerk";
+import { RouletteBonus } from "@aegis/shared/roguelike/RouletteBonus";
 
 type RecordValue = Record<string, unknown>;
 const string = (value: unknown) => typeof value === "string";
@@ -8,6 +10,13 @@ const seat = (value: unknown) => value === 0 || value === 1;
 const record = (value: unknown): value is RecordValue =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 const strings = (value: unknown) => Array.isArray(value) && value.every(string);
+const perk = (value: unknown) => typeof value === "string" && findPerk(value) !== undefined;
+const surpriseCard = (value: unknown) =>
+  record(value) &&
+  string(value.cardId) &&
+  (value.artId === undefined || string(value.artId)) &&
+  (value.to === "field" || value.to === "hand");
+const rouletteBonus = (value: unknown) => Object.values(RouletteBonus).some((bonus) => bonus.value === value);
 const records = (value: unknown) => Array.isArray(value) && value.every(record);
 const target = (value: unknown) =>
   record(value) && (value.kind === "player" || (value.kind === "permanent" && string(value.permanentId)));
@@ -64,6 +73,9 @@ const shapes = {
     currentDP: number,
   },
   turnClockExpired: { seat },
+  perkDraftStarted: { seat, reason: string },
+  perkTaken: { seat, perk, reason: string },
+  perkTriggered: { seat, perk },
   turnEnded: { endingSeat: seat, nextSeat: seat, turnCount: number },
   actionRejected: { intent: string, reason: string },
   gameOver: { result, reason: string },
@@ -100,6 +112,8 @@ export function validReplayEvent(value: unknown): boolean {
     sourceArtIds: strings,
     cardIds: strings,
     artIds: strings,
+    card: surpriseCard,
+    bonus: rouletteBonus,
     attackerArtId: string,
     targetCardId: string,
     targetArtId: string,

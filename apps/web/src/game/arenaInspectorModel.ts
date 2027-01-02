@@ -1,3 +1,4 @@
+import { getInspectorMarker } from "@/game/getInspectorMarker";
 import type { StackCard } from "./overlay";
 import type { EvoCost } from "@aegis/shared";
 import { Side } from "./side";
@@ -55,10 +56,7 @@ const htmlEntities: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot:
 const timingLabel =
   "(?:On Play|When Digivolving|When Attacking|On Deletion|Your Turn|Opponent's Turn|All Turns|Main|Security|Hand|Counter|Rule|Breeding|(?:At )?(?:Start|End) of [^\\]]+)";
 const gluedTimingMarker = new RegExp(`(\\w)(?=\\[${timingLabel}\\])`, "gi");
-const timingMarkerAfterNameMarker = new RegExp(
-  `(\\[(?!${timingLabel}\\])[^\\]\\r\\n]+\\])[ \\t]+(?=\\[${timingLabel}\\])`,
-  "gi",
-);
+const timingMarkerAfterNameMarker = new RegExp(`(\\[[^\\]\\r\\n]+\\])[ \\t]*(?=\\[${timingLabel}\\])`, "gi");
 
 /** Some card data glues timing markers to the previous sentence and keeps raw HTML entities. */
 export function separatedEffectClauses(text: string): string {
@@ -72,5 +70,7 @@ export function separatedEffectClauses(text: string): string {
     })
     .replace(/([.)＞>])[ \t]*(?=\[)/g, "$1\n")
     .replace(gluedTimingMarker, "$1\n")
-    .replace(timingMarkerAfterNameMarker, "$1\n");
+    .replace(timingMarkerAfterNameMarker, (match, marker: string) =>
+      getInspectorMarker({ text: marker }) ? match : marker + "\n",
+    );
 }

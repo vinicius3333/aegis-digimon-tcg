@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArenaInputCommand } from "@/game/input/ArenaInputCommand";
 import { ArenaInputRegion } from "@/game/input/ArenaInputRegion";
+import "@/game/input/arenaInput.css";
 
 type Prompt = { element: HTMLElement; command: ArenaInputCommand };
 
@@ -11,7 +12,7 @@ type Ring = { left: number; top: number; width: number; height: number };
 
 type Props = {
   getPrompts: () => Prompt[];
-  glyphs: Partial<Record<ArenaInputCommand, string>>;
+  glyphs: Partial<Record<ArenaInputCommand, string | undefined>>;
   face: boolean;
   layout: string | undefined;
 };
@@ -96,17 +97,19 @@ export function ArenaInputPrompts({ getPrompts, glyphs, face, layout }: Props) {
   return createPortal(
     <div className="arena-input-prompts" data-arena-input-layout={layout} aria-hidden="true">
       {ring ? <span className="arena-input-ring" style={ring} /> : null}
-      {placed.map((prompt) => (
-        <kbd
-          key={`${prompt.id}:${prompt.command}`}
-          className="arena-input-glyph arena-input-prompt"
-          data-shape={face ? "face" : undefined}
-          data-button={prompt.command}
-          style={{ left: prompt.left, top: prompt.top }}
-        >
-          {glyphs[prompt.command]}
-        </kbd>
-      ))}
+      {placed
+        .filter(({ command }) => glyphs[command])
+        .map((prompt) => (
+          <kbd
+            key={`${prompt.id}:${prompt.command}`}
+            className="arena-input-glyph arena-input-prompt"
+            data-shape={face ? "face" : undefined}
+            data-button={prompt.command}
+            style={{ left: prompt.left, top: prompt.top }}
+          >
+            {glyphs[prompt.command]}
+          </kbd>
+        ))}
     </div>,
     document.body,
   );

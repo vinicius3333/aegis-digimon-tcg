@@ -1,0 +1,341 @@
+.career-starter-opening {
+  --hud-space: 0px;
+  --header: clamp(88px, 14cqh, 125px);
+  --accent: color-mix(in srgb, var(--deck-tone), #62eaff 52%);
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  isolation: isolate;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 50% 46%, color-mix(in srgb, var(--deck-tone) 55%, #0746a0), transparent 58%),
+    linear-gradient(160deg, #092855, #03102c 55%, #02091c);
+}
+
+.career-starter-opening__title {
+  position: absolute;
+  z-index: 2;
+  inset: env(safe-area-inset-top) 0 auto;
+  display: grid;
+  height: var(--header);
+  align-items: center;
+  padding: 4px 64px 0;
+  pointer-events: none;
+}
+
+.career-starter-opening__title > button {
+  position: absolute;
+  top: 16px;
+  left: calc(16px + env(safe-area-inset-left));
+  display: grid;
+  width: 48px;
+  height: 46px;
+  place-items: center;
+  color: #d6f7ff;
+  border: 1px solid #67c8ff9c;
+  border-radius: var(--hud-radius-small);
+  background: #0b31649c;
+  box-shadow:
+    inset 0 1px #c4fcff30,
+    0 3px 0 #020c24;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.career-starter-opening__title > button:is(:hover, :focus-visible) {
+  color: white;
+  background: #1568a6;
+}
+
+.career-starter-opening__title h1 {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  color: #fff;
+  font: 700 clamp(26px, 5.2cqh, 52px) / 1.08 var(--ds-font-display);
+  text-align: center;
+  text-shadow:
+    0 3px #072555,
+    0 0 24px #68e4ff46;
+  outline: none;
+  transition: opacity 180ms ease;
+}
+
+.career-starter-opening:has(.career-opening[data-phase="burst"]) h1 {
+  opacity: 0;
+}
+
+.career-starter-opening__title small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #85f6ff;
+  font: italic 700 17px / 1.1 var(--ds-font-display);
+  letter-spacing: 0.1em;
+}
+
+.career-starter-opening__title small::before,
+.career-starter-opening__title small::after {
+  width: min(18cqw, 88px);
+  height: 5px;
+  content: "";
+  background:
+    linear-gradient(90deg, transparent, #39dfff) left center / calc(100% - 15px) 1px no-repeat,
+    repeating-linear-gradient(115deg, #7aeaff 0 3px, transparent 3px 5px) right / 12px 100% no-repeat;
+}
+
+.career-starter-opening__title small::after {
+  transform: scaleX(-1);
+}
+
+.career-starter-opening .career-opening {
+  --hud-space: calc(var(--header) + env(safe-area-inset-top));
+  background: none;
+}
+
+.career-starter-opening .career-opening__frame {
+  grid-template-rows: minmax(0, 1fr) clamp(104px, 16cqh, 140px);
+  padding-bottom: calc(clamp(16px, 4cqh, 45px) + env(safe-area-inset-bottom));
+}
+
+.career-starter-opening .career-opening__pack {
+  aspect-ratio: 450 / 835;
+  filter: drop-shadow(0 12px 12px #010a2666);
+}
+
+.career-starter-opening .career-opening__actions {
+  width: min(100%, 380px);
+  align-content: center;
+  gap: 14px;
+}
+
+.career-starter-opening .career-button[data-main] {
+  font-size: 20px;
+  filter: var(--hud-cut-shadow) drop-shadow(0 0 14px #009dff69);
+}
+
+.career-starter-opening__totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  color: #d4e9ff;
+  font: 600 15px / 1.25 var(--ds-font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.career-starter-opening__totals span + span {
+  padding-left: 12px;
+  border-left: 1px solid #96dfff80;
+}
+
+.career-starter-opening .career-opening__status strong {
+  font-size: clamp(17px, 3.3cqh, 25px);
+}
+
+.career-starter-opening .career-opening__status p {
+  margin: 0;
+}
+
+.career-starter-opening .career-window:is(.career-opening__count, .career-opening__skip) {
+  color: #f0fdff;
+  border: 1px solid #75cfff80;
+  background: #0a2f62cc;
+  box-shadow: none;
+}
+
+.career-starter-opening .career-opening__skip {
+  inset: auto calc(16px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) auto;
+}
+
+.career-starter-opening__collection {
+  display: flex;
+  width: min(100%, 1130px);
+  height: 100%;
+  flex-direction: column;
+  gap: 12px;
+  margin: auto;
+  padding: calc(var(--header) + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right))
+    calc(18px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+  background: linear-gradient(90deg, transparent, #061a4090 15% 85%, transparent);
+}
+
+.career-starter-opening__collection > .career-button {
+  width: min(100%, 340px);
+  flex: none;
+  align-self: center;
+}
+
+.career-starter-opening .career-pack-contents {
+  flex: 1;
+  min-height: 0;
+}
+
+.career-starter-opening .career-pack-contents__grid {
+  grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
+  gap: 16px;
+  padding: 6px;
+  margin: 0;
+  list-style: none;
+}
+
+.career-starter-opening .career-pack-contents__info {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  color: #85f6ff;
+  font-size: 12px;
+}
+
+.career-starter-opening .career-pack-contents__info b {
+  padding: 2px 7px;
+  color: white;
+  border: 1px solid #5ca3df80;
+  border-radius: 6px 3px;
+  background: #0c2f65;
+}
+
+.career-starter-opening .career-pack-contents__grid button {
+  box-shadow:
+    0 4px 10px #01051d77,
+    0 0 0 1px #bfefff66;
+  transition: transform 160ms ease;
+}
+
+@media (hover: hover) {
+  .career-starter-opening .career-pack-contents__grid button:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      0 0 0 2px #73ffff,
+      0 4px 12px #12abfb8c;
+  }
+}
+
+@container career (max-width: 640px) {
+  .career-starter-opening__title {
+    padding-inline: 58px;
+  }
+
+  .career-starter-opening__title h1 {
+    font-size: clamp(20px, 6.6cqw, 32px);
+  }
+
+  .career-starter-opening__title > button {
+    top: 12px;
+    left: 10px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .career-starter-opening__totals {
+    gap: 3px 7px;
+    font-size: clamp(11px, 3.4cqw, 14px);
+  }
+
+  .career-starter-opening__totals span + span {
+    padding-left: 7px;
+  }
+
+  .career-starter-opening .career-opening__skip {
+    right: 8px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .career-starter-opening__collection {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+
+  .career-starter-opening .career-pack-contents__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    padding-inline: 3px;
+  }
+
+  .career-starter-opening .career-pack-contents__info {
+    font-size: 11px;
+  }
+}
+
+@container career (min-width: 600px) and (max-height: 500px) {
+  .career-starter-opening {
+    --header: 56px;
+  }
+
+  .career-starter-opening__title > button {
+    top: 7px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .career-starter-opening__title h1 {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    font-size: 22px;
+  }
+
+  .career-starter-opening__title small::before,
+  .career-starter-opening__title small::after {
+    display: none;
+  }
+
+  .career-starter-opening .career-opening__frame {
+    grid-template-columns: minmax(0, 1fr) min(33%, 280px);
+    grid-template-rows: minmax(0, 1fr);
+    padding-bottom: 12px;
+  }
+
+  .career-starter-opening .career-opening__skip {
+    inset: auto calc(12px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) auto;
+  }
+
+  .career-starter-opening .career-opening__actions {
+    padding-bottom: 20px;
+  }
+
+  .career-starter-opening__totals {
+    font-size: 13px;
+  }
+
+  .career-opening .career-starter-opening__totals {
+    flex-direction: column;
+  }
+
+  .career-opening .career-starter-opening__totals span + span {
+    padding: 0;
+    border: 0;
+  }
+
+  .career-starter-opening__collection {
+    gap: 4px;
+    padding-bottom: 10px;
+  }
+
+  .career-starter-opening__collection > .career-button {
+    min-height: 44px;
+  }
+}
+
+@container summary (min-width: 910px) and (min-height: 350px) {
+  .career-starter-opening .career-pack-contents__grid {
+    grid-template-columns: repeat(var(--deck-columns), minmax(0, 1fr));
+    gap: 12px;
+    align-content: safe center;
+  }
+}
+
+@container summary (max-height: 220px) and (min-width: 480px) {
+  .career-starter-opening .career-pack-contents__grid {
+    grid-template-columns: repeat(auto-fill, clamp(50px, (100cqh - 50px) * 63 / 88, 108px));
+    justify-content: space-evenly;
+    gap: 8px;
+  }
+
+  .career-starter-opening .career-pack-contents__info {
+    padding: 3px 0 0;
+    font-size: 11px;
+  }
+}

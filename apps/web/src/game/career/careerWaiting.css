@@ -1,0 +1,152 @@
+.career-waiting-scene {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--career-still) var(--hud-ground) center / cover no-repeat;
+}
+
+.aegis-dialog-layer.aegis-dialog-layer:has(.career-waiting-scene) {
+  place-items: end center;
+  padding: 16px 12px calc(16px + env(safe-area-inset-bottom));
+  background: var(--hud-ground);
+  isolation: isolate;
+}
+
+.aegis-dialog.waiting-dialog.career-waiting.career-skin {
+  width: min(100%, 460px);
+  max-height: 100%;
+  padding: 16px;
+  color: var(--hud-ink);
+  border: 1.5px solid var(--hud-edge);
+  border-radius: var(--hud-radius);
+  background: var(--hud-solid);
+  box-shadow: var(--hud-float);
+}
+
+.aegis-dialog.waiting-dialog--with-aside.career-waiting.career-skin {
+  width: min(100%, 820px);
+  gap: 20px;
+}
+
+.career-waiting h2 {
+  margin: 0 0 8px;
+  color: var(--hud-ink);
+  font: 700 21px / 1.2 var(--ds-font-display);
+}
+
+.career-waiting p {
+  color: var(--hud-muted);
+  font: 600 15px / 1.4 var(--ds-font-body);
+}
+
+.career-waiting .waiting-dialog__status > .career-pairing {
+  width: 100%;
+}
+
+.career-waiting .waiting-dialog__status > * + .career-pairing {
+  margin-top: 14px;
+}
+
+.career-waiting .waiting-dialog__status:has(> .career-pairing) > .waiting-dialog__spinner {
+  display: none;
+}
+
+.career-waiting .waiting-dialog__error {
+  display: none;
+}
+
+.career-waiting .waiting-dialog__action {
+  min-height: 48px;
+  margin-top: 14px;
+}
+
+.career-waiting .waiting-dialog__cancel {
+  min-height: 48px;
+  margin: 0;
+  color: var(--hud-ink);
+  font: 700 15px / 1.2 var(--ds-font-body);
+  border: 1.5px solid var(--hud-rim);
+  border-radius: var(--hud-radius-small);
+  background: var(--hud-pane);
+  box-shadow: var(--hud-quiet);
+}
+
+.career-waiting .waiting-dialog__cancel:hover {
+  text-decoration: none;
+}
+
+.career-waiting .waiting-dialog__cancel:focus-visible {
+  outline: 3px solid var(--hud-accent);
+  outline-offset: 1px;
+}
+
+.career-waiting.career-skin .waiting-dialog__handle {
+  display: none;
+}
+
+.career-waiting.career-skin .room-invite {
+  padding: 0;
+  background: none;
+}
+
+.career-waiting.career-skin .room-invite__title {
+  font: 700 18px / 1.2 var(--ds-font-display);
+}
+
+.career-waiting .room-invite__copy {
+  width: 44px;
+  height: 44px;
+  margin: -6px -6px -6px 0;
+}
+
+.career-waiting .room-invite__label {
+  color: var(--hud-muted);
+  font: 600 14px / 1.2 var(--ds-font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.career-waiting.career-skin .room-invite__tile {
+  color: var(--hud-ink);
+  font: 700 24px / 1 var(--ds-font-display);
+  background: var(--hud-fill);
+}
+
+@media (orientation: portrait) {
+  .career-waiting-scene {
+    background-image: var(--career-tall-still, var(--career-still));
+    background-position: top;
+  }
+
+  .career-waiting-scene[data-friends] {
+    background-position: 40% top;
+  }
+}
+
+@media (max-width: 600px) {
+  .aegis-dialog.waiting-dialog--with-aside.career-waiting.career-skin {
+    gap: 14px;
+  }
+}
+
+@media (max-height: 500px) {
+  .aegis-dialog.waiting-dialog.career-waiting.career-skin {
+    padding: 10px 12px;
+  }
+
+  .career-waiting .waiting-dialog__status > .waiting-dialog__spinner {
+    display: none;
+  }
+
+  .career-waiting.career-skin .room-invite {
+    gap: 6px;
+  }
+
+  .career-waiting.career-skin .room-invite__tile {
+    height: 40px;
+  }
+
+  .career-waiting .room-invite__url-row {
+    display: none;
+  }
+}

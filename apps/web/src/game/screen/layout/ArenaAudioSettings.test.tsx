@@ -108,7 +108,16 @@ describe("ArenaAudioSettings", () => {
       within(picker)
         .getAllByRole("option")
         .map((option) => option.textContent),
-    ).toEqual(["Shortcuts", "Electric", "Out There", "Cipher", "Boléro", "Random"]);
+    ).toEqual([
+      "Shortcuts",
+      "Electric",
+      "Out There",
+      "Cipher",
+      "Boléro",
+      "Boléro (piano)",
+      "Boléro (orchestra)",
+      "Random",
+    ]);
     fireEvent.change(picker, { target: { value: "cipher" } });
     expect(sound.setMusicChoice).toHaveBeenCalledWith("cipher");
     expect(screen.getByRole("link", { name: "Cipher — Kevin MacLeod" }).getAttribute("href")).toContain("USUAN1100844");
@@ -116,6 +125,29 @@ describe("ArenaAudioSettings", () => {
       "https://creativecommons.org/licenses/by/4.0/",
     );
     expect(screen.getByText(/Volume adjusted/)).toBeTruthy();
+  });
+
+  it("credits the piano performer and says the recording is an edited excerpt", () => {
+    fireEvent.change(screen.getByRole("combobox", { name: "Soundtrack" }), { target: { value: "boleroPiano" } });
+    expect(
+      screen.getByRole("link", { name: "[Creative Commons] Boléro (Ravel) — YuuhiPiano" }).getAttribute("href"),
+    ).toBe("https://www.youtube.com/watch?v=5tRi1vtUuXE");
+    expect(screen.getByRole("link", { name: "CC BY 3.0" }).getAttribute("href")).toBe(
+      "https://creativecommons.org/licenses/by/3.0/",
+    );
+    expect(screen.getByText(/Excerpt · Volume adjusted/)).toBeTruthy();
+  });
+
+  it("credits the samples that play the Boléro orchestra", () => {
+    fireEvent.change(screen.getByRole("combobox", { name: "Soundtrack" }), { target: { value: "boleroOrchestra" } });
+    expect(screen.getByRole("link", { name: "Boléro (Aegis orchestra) — Maurice Ravel" })).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "VSCO 2: Community Edition — Versilian Studios" }).getAttribute("href"),
+    ).toBe("https://versilian-studios.com/vsco-community/");
+    expect(screen.getByRole("link", { name: "CC0" }).getAttribute("href")).toBe(
+      "https://creativecommons.org/publicdomain/zero/1.0/",
+    );
+    expect(screen.queryByText(/Volume adjusted/)).toBeNull();
   });
 
   it("credits the Boléro remix to Ravel as public domain without the recording edits", () => {

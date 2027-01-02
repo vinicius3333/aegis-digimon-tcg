@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AUDIO_CUES, MUSIC_URL } from "./audioBank";
 import { needsMediaAudio, splitCueWav } from "./mediaAudio";
 import { MUSIC_TRACK_URLS } from "./musicTracks";
+import { CareerMusicTheme } from "./CareerMusicTheme";
 import * as sound from "./sound";
 
 const bank = readFileSync("public/audio/aegis-cues-v2.wav");
@@ -131,6 +132,20 @@ describe("Opera tablet native audio compatibility", () => {
     expect(music.pause).toHaveBeenCalled();
     expect(music.src).toBe(MUSIC_TRACK_URLS.digitalAscent);
     expect(music.play).toHaveBeenCalledTimes(2);
+  });
+
+  it("switches one native player between the Career themes and stops with the match", async () => {
+    sound.setMusicChoice(undefined);
+    sound.startMusic({ theme: CareerMusicTheme.SCREENS.value });
+    const music = await ready();
+    expect(music.src).toBe(MUSIC_TRACK_URLS.boleroPiano);
+    sound.stopMusic();
+    expect(music.paused).toBe(true);
+    sound.startMusic({ theme: CareerMusicTheme.BOSS.value });
+    expect(music.src).toBe(MUSIC_TRACK_URLS.boleroOrchestra);
+    expect(music.paused).toBe(false);
+    sound.stopMusic();
+    expect(music.paused).toBe(true);
   });
 
   it("bounds overlap, recovers ended or denied slots and updates channel controls", async () => {

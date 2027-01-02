@@ -30,36 +30,40 @@ export function PackOpeningProgress({
   return (
     <section
       className="pack-opening-progress"
-      aria-label={allocated ? t("sealed.packProgress") : "Practice collection"}
+      aria-label={allocated ? t("sealed.packProgress") : t("packOpening.practiceProgress")}
     >
       <header className="pack-opening-progress__header">
         <div>
-          <h2>{allocated ? t("sealed.packProgress") : "Current box"}</h2>
-          <p>
-            {packs.length} / {totalPacks} packs opened
-          </p>
+          <h2>{allocated ? t("sealed.packProgress") : t("packOpening.box")}</h2>
+          <p>{t("packOpening.boxOpened", { opened: packs.length, total: totalPacks })}</p>
         </div>
-        <p className="pack-opening-progress__count">
-          <span className="pack-opening-progress__value">
-            <strong>{collected}</strong> / {eligible.size}
-          </span>
-          <span>cards and artworks</span>
-        </p>
+        {eligible.size > 0 ? (
+          <p className="pack-opening-progress__count">
+            <span className="pack-opening-progress__value">
+              <strong>{collected}</strong> / {eligible.size}
+            </span>
+            <span>{t("packOpening.artworks")}</span>
+          </p>
+        ) : null}
       </header>
-      <div
-        className="pack-opening-progress__bar"
-        role="progressbar"
-        aria-label="Set collection progress"
-        aria-valuemin={0}
-        aria-valuemax={eligible.size}
-        aria-valuenow={collected}
-        aria-valuetext={`${percent}% collected`}
-      >
-        <span style={{ width: `${percent}%` }} />
-      </div>
+      {eligible.size > 0 ? (
+        <div
+          className="pack-opening-progress__bar"
+          role="progressbar"
+          aria-label={t("packOpening.setProgress")}
+          aria-valuemin={0}
+          aria-valuemax={eligible.size}
+          aria-valuenow={collected}
+          aria-valuetext={t("packOpening.collected", { percent })}
+        >
+          <span style={{ width: `${percent}%` }} />
+        </div>
+      ) : null}
       {packs.length > 0 ? (
         <details className="pack-opening-progress__packs">
-          <summary>Opened packs ({packs.length})</summary>
+          <summary>
+            {t("packOpening.openedPacks")} ({packs.length})
+          </summary>
           <ul>
             {packs.map((pack, index) => {
               const cards = pack.cards.flatMap((card) => {
@@ -77,7 +81,9 @@ export function PackOpeningProgress({
                     style={{ "--pack-rarity-color": rarity?.glowColor ?? "var(--ds-line-strong)" } as CSSProperties}
                     onClick={() => onViewPack(cards)}
                   >
-                    <span className="pack-opening-progress__pack-name">Pack {index + 1}</span>
+                    <span className="pack-opening-progress__pack-name">
+                      {t("packOpening.packNumber")} {index + 1}
+                    </span>
                     <span className="pack-opening-progress__pack-meta">
                       <span className="pack-opening-progress__rarity">{rarity?.value ?? "—"}</span>
                       {alternateArts > 0 ? (

@@ -118,6 +118,8 @@ import { FieldOrderHint } from "@/game/fieldOrder/FieldOrderHint";
 import { orderFieldDigimon } from "@/game/fieldOrder/orderFieldDigimon";
 import { useFieldOrder } from "@/game/fieldOrder/useFieldOrder";
 import { ViewerPiles } from "./ViewerPiles";
+import { CareerGoalChip } from "@/game/career/CareerGoalChip";
+import type { CareerGoalReadout } from "@/game/career/CareerGoalReadout";
 import { EffectConfirmButton } from "../../EffectConfirmButton";
 import { useBreedingTransferOrigins } from "../../breedingTransfer";
 import { useFieldShatterOrigins } from "../../fieldShatter";
@@ -165,6 +167,8 @@ export interface BoardReadouts {
   logEntries: readonly LogEntry[];
   seatNames: SeatNames;
   seatAvatars: SeatAvatars;
+  careerGoal?: CareerGoalReadout;
+  perks?: { viewer: ReactNode; anomaly: ReactNode; rival: ReactNode };
 }
 
 /** What the board lights, outlines or points at while a choice is open. */
@@ -385,6 +389,8 @@ export function BoardStage({
   const viewerName = spectating ? viewer.displayName || t("log.player", { n: viewer.seat + 1 }) : t("chat.you");
   const { shownViewer, shownOpponent, breedingViewer, breedingOpponent } = seats;
   const fieldOrder = useFieldOrder(state.matchLogId);
+  const isCareerGoalReady =
+    shownState.turnCount > 0 && readouts.displayedTurnCount > 0 && cues.securityDealCounts.size === 0;
   const viewerSecurityCount =
     cues.securityDealCounts.get(viewerSeat) ??
     shieldSecurityCount(shownViewer.securityCount, cues.heldSecurityCounts.get(viewerSeat));
@@ -513,6 +519,7 @@ export function BoardStage({
   );
   const memoryBand = (
     <MemoryBand
+      anomaly={readouts.perks?.anomaly}
       phaseBanner={cues.phaseBanner}
       memory={readouts.memory}
       turnSide={turnSide}
@@ -797,12 +804,24 @@ export function BoardStage({
                 <MatchTimer state={state} seat={other} opponent />
               ) : undefined
             }
+            careerGoal={
+              <>
+                {readouts.perks?.rival}
+                {readouts.careerGoal && isCareerGoalReady ? (
+                  <CareerGoalChip
+                    {...readouts.careerGoal}
+                    turnCount={readouts.displayedTurnCount}
+                    securityCount={viewerSecurityCount}
+                  />
+                ) : null}
+              </>
+            }
             handStripRef={anchors.opponentHandStrip}
             opponentName={opponentName}
             opponentAvatarId={opponent.avatarId}
             opponentAvatarUrl={opponent.avatarUrl}
             opponentEquippedRankedTier={opponent.equippedRankedTier}
-            opponentBotPersonaId={opponent.botPersonaId}
+            opponentBotPersonaId={readouts.careerGoal ? undefined : opponent.botPersonaId}
             viewerSeat={viewerSeat}
             displayedTurnSeat={readouts.displayedTurnSeat}
             displayedTurnCount={readouts.displayedTurnCount}
@@ -964,6 +983,7 @@ export function BoardStage({
           </div>
 
           <PlayerDock
+            perks={readouts.perks?.viewer}
             spectating={spectating}
             handSortMode={handDock.handSortMode}
             handSortDirection={handDock.handSortDirection}

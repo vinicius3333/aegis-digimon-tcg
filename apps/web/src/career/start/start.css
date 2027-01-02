@@ -1,0 +1,219 @@
+.career-start {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.career-start__title {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--hud-space) + 2px);
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 9px 26px;
+  color: #fff;
+  font: italic 700 18px / 1.2 var(--ds-font-display);
+  text-align: center;
+  background: linear-gradient(112deg, #07244a, #0a3c78);
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.career-start::after {
+  position: absolute;
+  inset: 45% 0 0;
+  content: "";
+  background: linear-gradient(transparent, var(--hud-veil));
+  pointer-events: none;
+}
+
+.career-start__panel {
+  position: absolute;
+  z-index: 1;
+  right: calc(12px + env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: calc(12px + env(safe-area-inset-left));
+  display: grid;
+  max-width: 520px;
+  gap: 10px;
+  margin-inline: auto;
+}
+
+.career-window.career-start__deck {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 12px 14px;
+}
+
+.career-start__deck > header {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.career-start__deck h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 9px;
+  font: 700 22px / 1.1 var(--ds-font-display);
+}
+
+.career-start__deck h2 > small {
+  color: var(--hud-muted);
+  font: 700 14px / 1.2 var(--ds-font-body);
+}
+
+.career-start__deck > p {
+  grid-column: 2;
+  color: var(--hud-muted);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.career-start__deck > .career-chip-button {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.career-start__cards {
+  display: grid;
+  grid-row: 2 / 4;
+  grid-template-columns: repeat(3, 52px);
+  gap: 8px;
+}
+
+.career-start__cards > .career-card-face {
+  box-shadow: var(--hud-card-shadow);
+}
+
+.career-start__fallback .career-scene__body {
+  align-content: start;
+  justify-items: center;
+}
+
+.career-starters {
+  display: grid;
+  width: min(100%, 420px);
+  justify-items: center;
+  gap: 10px;
+  margin-top: 48px;
+}
+
+.career-starters__stage {
+  position: relative;
+  width: 100%;
+  --starter-card-height: clamp(110px, 34cqh, 330px);
+  height: var(--starter-card-height);
+  touch-action: pan-y;
+}
+
+.career-starters__cards {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+
+.career-starters__cards[data-current] {
+  opacity: 1;
+}
+
+.career-starters__cards > .career-card-face {
+  align-self: start;
+  width: calc(var(--starter-card-height) * 63 / 88);
+  box-shadow: var(--hud-card-shadow);
+}
+
+.career-starters__cards > .career-card-face:last-child {
+  width: calc(var(--starter-card-height) * 0.82 * 63 / 88);
+  align-self: end;
+}
+
+.career-starters__marks {
+  display: flex;
+  gap: 0;
+}
+
+.career-starters__marks > input {
+  width: 14px;
+  height: 14px;
+  margin: 15px;
+  accent-color: var(--hud-bright);
+}
+
+.career-welcome .career-scene__body {
+  align-content: end;
+}
+
+@container career (min-width: 641px) and (max-height: 500px) {
+  .career-start__panel {
+    right: calc(12px + env(safe-area-inset-right));
+    left: auto;
+    width: 46%;
+  }
+
+  .career-start__title {
+    left: 27%;
+  }
+
+  .career-starters {
+    justify-self: start;
+    width: 50%;
+  }
+}
+
+@container career (max-height: 640px) and (max-width: 640px) {
+  .career-window.career-start__deck {
+    gap: 5px 10px;
+    padding: 8px 12px 10px;
+  }
+
+  .career-start__deck h2 {
+    font-size: 19px;
+  }
+
+  .career-start__cards {
+    grid-template-columns: repeat(3, 44px);
+    gap: 6px;
+  }
+}
+
+@container career (max-width: 380px) {
+  .career-start__title {
+    display: grid;
+    min-height: 36px;
+    max-width: calc(100% - 128px);
+    align-items: center;
+    padding: 4px 18px;
+    font-size: 15px;
+    margin-top: 4px;
+  }
+}
+
+@container career (min-width: 901px) {
+  .career-start__title {
+    z-index: calc(var(--ds-z-nav) + 1);
+    top: 14px;
+    font-size: 22px;
+  }
+
+  .career-start__cards {
+    grid-template-columns: repeat(3, 76px);
+  }
+
+  .career-start__deck > p {
+    font-size: 16px;
+  }
+}

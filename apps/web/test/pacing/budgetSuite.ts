@@ -63,7 +63,7 @@ const PRODUCTION_CHAINS: Record<
     stackedNormalShownMs: 55_000,
   },
   "prod-attack-stack": {
-    normalShownMs: 51_000,
+    normalShownMs: 56_000,
     stackedNormalShownMs: 36_000,
   },
   "prod-security-removed": { normalShownMs: 18_500, stackedNormalShownMs: 13_000 },

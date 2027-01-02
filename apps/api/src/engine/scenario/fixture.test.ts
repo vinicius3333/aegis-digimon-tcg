@@ -168,6 +168,8 @@ it.each([
   { board: { 0: { battleArea: [{ card: "BT1-019", currentDP: NaN }] } } },
   { board: { 0: { hand: [{ card: "BT1-009", fromDeck: { seat: 0, index: -1 } }] } } },
   { board: { 0: { battleArea: [{ card: "BT1-019", top: "BT1-009" }] } } },
+  { perkSeat: 2 },
+  { rivalPerk: "giant-wave" },
 ])("rejects malformed preparation before changing a seated board: %j", (invalid) => {
   const s = setupEngine({ 0: { hand: ["BT1-010"] } });
   const before = s.state.toJSON();

@@ -13,7 +13,7 @@ it("keeps the selector compact with release and support information in optional 
   );
   const select = screen.getByRole("combobox", { name: "Booster series" }) as HTMLSelectElement;
   expect(select.value).toBe("EX13");
-  expect(screen.getByRole("img").getAttribute("src")).toBe("/sets/EX13.jpg");
+  expect(screen.getByRole("img").getAttribute("src")).toBe("/sets/packs/EX13.webp");
   expect(screen.getByText("6 packs")).toBeTruthy();
   const details = screen.getByText("Details").closest("details")!;
   expect(details.open).toBe(false);

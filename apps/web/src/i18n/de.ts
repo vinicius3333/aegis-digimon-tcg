@@ -25,6 +25,14 @@ import { tournamentDetailDe } from "@/i18n/tournamentDetail.de";
 import { tournamentSpectatorsDe } from "@/i18n/tournamentSpectators.de";
 import { publicReplaysDe } from "@/i18n/publicReplays.de";
 import { replayAnnotationsDe } from "@/i18n/replayAnnotations.de";
+import { packOpeningDe } from "@/i18n/packOpening.de";
+import { careerDe } from "@/i18n/career.de";
+import { careerFriendsDe } from "@/i18n/careerFriends.de";
+import { careerPlayersDe } from "@/i18n/careerPlayers.de";
+import { careerBattleDe } from "@/i18n/careerBattle.de";
+import { careerGuideDe } from "@/i18n/careerGuide.de";
+import { careerResidentsDe } from "@/i18n/careerResidents.de";
+import { roguelikeDe } from "@/i18n/roguelike.de";
 import { replayAnalysisDe } from "@/i18n/replayAnalysis.de";
 import { achievementsDe } from "@/i18n/achievements.de";
 import { publicProfileDe } from "@/i18n/publicProfile.de";
@@ -1381,8 +1389,13 @@ const interfaceMessages = {
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
   "settings.musicTrackBolero": "Boléro",
+  "settings.musicTrackBoleroPiano": "Boléro (Klavier)",
+  "settings.musicTrackBoleroOrchestra": "Boléro (Orchester)",
   "settings.musicTrackRandom": "Zufällig",
   "settings.musicTrackEdits": "Lautstärke angepasst; Übergänge geglättet.",
+  "settings.musicTrackExcerpt": "Ausschnitt",
+  "settings.musicTrackCareerNote":
+    "Der gewählte Titel läuft in den Karrierekämpfen. Außerhalb der Kämpfe bleibt das Klavier.",
   "settings.volume": "Lautstärke",
   "settings.community": "Community",
   "settings.communityDesc": "Neuigkeiten, Matchmaking und Deck-Diskussionen auf unserem Discord-Server.",
@@ -1412,6 +1425,9 @@ const interfaceMessages = {
   "game.accountRequired": "Melden Sie sich an, um dieser Partie beizutreten.",
   "game.alreadyInMatch":
     "Ihr Konto ist bereits in einer anderen Partie. Setzen Sie sie hier fort oder beenden Sie sie zuerst. Eine Partie mit unterbrochener Verbindung gibt Ihr Konto innerhalb einer Minute frei.",
+  "game.alreadySearchingTitle": "Sie suchen bereits eine Partie",
+  "game.alreadySearching":
+    "Brechen Sie die Suche im anderen Tab oder auf dem anderen Gerät ab und versuchen Sie es erneut. Falls Sie den Tab geschlossen haben, warten Sie eine Minute.",
   "game.rankedSearchActive":
     "Ihr Konto sucht gerade eine Ranglistenpartie. Brechen Sie diese Suche ab und versuchen Sie es erneut.",
   "game.matchmakingCooldown":
@@ -3476,6 +3492,14 @@ const interfaceMessages = {
   ...tournamentSpectatorsDe,
   ...publicReplaysDe,
   ...replayAnnotationsDe,
+  ...packOpeningDe,
+  ...careerDe,
+  ...careerFriendsDe,
+  ...careerPlayersDe,
+  ...careerBattleDe,
+  ...careerGuideDe,
+  ...careerResidentsDe,
+  ...roguelikeDe,
   ...replayAnalysisDe,
   ...tournamentCircuitsDe,
   ...tournamentOfficialRequestDe,

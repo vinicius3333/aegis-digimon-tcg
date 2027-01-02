@@ -48,6 +48,7 @@ export function OpponentBar({
   spectatorNamesJson,
   anonymousSpectatorCount,
   timer,
+  careerGoal,
   handStripRef,
   opponentName,
   opponentAvatarId,
@@ -85,6 +86,7 @@ export function OpponentBar({
   spectatorNamesJson?: string;
   anonymousSpectatorCount?: number;
   timer?: ReactNode;
+  careerGoal?: ReactNode;
   handStripRef: RefObject<HTMLDivElement | null>;
   opponentName: string;
   opponentAvatarId: string;
@@ -178,6 +180,7 @@ export function OpponentBar({
         timer={timer}
         actingLabel={actingLabel}
       />
+      {careerGoal}
       <div
         className="game-opponent-hand"
         ref={handStripRef}
@@ -349,6 +352,7 @@ export function OpponentBar({
           </button>
           <button
             className="game-mobile-surrender"
+            data-arena-menu
             onClick={onResetScenario ?? onSurrender}
             aria-label={onResetScenario ? "Reset battle" : leaveLabel}
           >
@@ -433,6 +437,7 @@ export function OpponentBar({
           </button>
           <button
             className="game-topbar-button game-topbar-button--danger"
+            data-arena-menu
             {...tooltip.describe("leave", leaveLabel, onSurrender)}
           >
             <Icons.LogOut size={17} />

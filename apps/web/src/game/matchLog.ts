@@ -7,6 +7,7 @@ import { otherSeat } from "./boardModel";
 
 import { getSeatNames } from "@/game/log/getSeatNames";
 import type { SeatNames } from "@/game/log/SeatNames";
+import { describePerkTrigger } from "@/game/log/describePerkTrigger";
 import { describeZone } from "@/game/log/describeZone";
 import { createLogCursor } from "@/game/log/createLogCursor";
 import { appendLogEvent } from "@/game/log/appendLogEvent";
@@ -30,7 +31,7 @@ export function lastEffectSource(events: ServerEvent[], seat: Seat): string | un
 
 export function decisionEffectSource(request: DecisionRequest, events: ServerEvent[]): string | undefined {
   if (request.sourceCardId !== undefined) return request.sourceCardId;
-  if (request.kind === "orderTriggers") return undefined;
+  if (request.kind === "orderTriggers" || request.options?.perk) return undefined;
   return lastEffectSource(events, request.seat);
 }
 
@@ -78,6 +79,19 @@ export function describeEvent({
         text: t("log.turnClockExpired", { player: seatNames[event.seat] }),
         kind: mine(event.seat),
         actorSeat: event.seat,
+      };
+    case "perkTaken":
+      return {
+        text: t("perk.log.taken", { player: seatNames[event.seat], perk: t(`perk.${event.perk}.name`) }),
+        kind: mine(event.seat),
+        actorSeat: event.seat,
+      };
+    case "perkTriggered":
+      return {
+        text: describePerkTrigger({ event, player: seatNames[event.seat], t }),
+        kind: mine(event.seat),
+        actorSeat: event.seat,
+        ...(event.card ? { cardIds: [event.card.cardId] } : {}),
       };
     case "turnEnded":
       return {

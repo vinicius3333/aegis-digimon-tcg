@@ -1,0 +1,32 @@
+.city-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background: center / cover;
+}
+
+.city-backdrop__stage {
+  position: absolute;
+  inset: 0;
+}
+
+.city-backdrop__scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.city-backdrop__stage[data-ready] .city-backdrop__scene {
+  opacity: 1;
+  transition: opacity 400ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .city-backdrop__stage[data-ready] .city-backdrop__scene {
+    transition: none;
+  }
+}
+
+:root[data-motion="reduced"] .city-backdrop__stage[data-ready] .city-backdrop__scene {
+  transition: none;
+}

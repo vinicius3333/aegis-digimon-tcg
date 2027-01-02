@@ -63,16 +63,18 @@ export function useArenaBoardLook({
   viewer,
   opponent,
   matchKey,
+  defaultBattlefieldId,
 }: {
   viewer: VisibleCards | undefined;
   opponent: VisibleCards | undefined;
   /** Keeps a random battlefield on one scene for the whole match. */
   matchKey?: string;
+  defaultBattlefieldId?: string;
 }): ArenaBoardLook {
   const playerColor = mainCardColor(viewer);
   const opponentColor = mainCardColor(opponent);
   const palette = useArenaPalette({ player: playerColor, opponent: opponentColor });
-  const battlefield = resolveBattlefield(useBattlefieldId(), matchKey);
+  const battlefield = resolveBattlefield(useBattlefieldId(defaultBattlefieldId), matchKey);
   const environment = resolveArenaEnvironment({ choice: arenaEnvironmentPreference.useChoice(), matchKey });
   const portrait = useMediaQuery(PORTRAIT_ARENA_QUERY);
   const art = portrait ? (battlefield.portraitSrc ?? battlefield.src) : battlefield.src;

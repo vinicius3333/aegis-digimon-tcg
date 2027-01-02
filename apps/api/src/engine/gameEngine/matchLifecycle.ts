@@ -25,6 +25,11 @@ import { effectiveColors } from "../effects/continuous.js";
 import { linkMax } from "../effects/mindLink.js";
 import { logError } from "../../logger.js";
 import { runSetup, finalizeSecurity, mulliganRedraw, makeRng, seatSeed, type Decklist } from "#api/engine/setup";
+import { PerkDraftReason } from "@aegis/shared/roguelike/PerkDraftReason";
+import { draftPerk } from "#api/engine/perks/draftPerk";
+import { drawAnomaly } from "#api/engine/perks/drawAnomaly";
+import { layFixturePerks } from "#api/engine/perks/layFixturePerks";
+import { seatPerks } from "#api/engine/perks/seatPerks";
 import { layScenarioFixture, type ScenarioFixture } from "../scenario/fixture.js";
 import { validateDecklist } from "../deckValidation.js";
 import type { SeatJoinOptions } from "./types.js";
@@ -71,6 +76,9 @@ export function seatPlayer(engine: GameEngine, seat: Seat, sessionId: string, op
   player.avatarId = isDigimonWorldAvatarId(options.avatarId) ? options.avatarId : "";
   engine.state.players[seat] = player;
   engine.stagedDecks[seat] = options.deck;
+  if (options.perks !== undefined) {
+    seatPerks({ state: engine.state, seat, perks: options.perks });
+  }
   // Seating replaces the PlayerState object, so the port has to be re-installed on the new
   // one; installing it here (rather than at match start) also covers the cards `runSetup`
   // deals, which arrive before any turn is played.
@@ -136,6 +144,7 @@ export async function runMatch(engine: GameEngine): Promise<void> {
   });
   engine.rngForSeat = setup.rngForSeat;
   engine.randomStreams = [setup.rngForSeat(0).generator, setup.rngForSeat(1).generator];
+  drawAnomaly(engine);
 
   if (engine.manual) {
     const chooser = firstSeat;
@@ -181,10 +190,32 @@ export function startScenarioFixture(engine: GameEngine, fixture: ScenarioFixtur
   engine.rngForSeat = (seat) => random[seat]!;
   engine.randomStreams = [random[0]!.generator, random[1]!.generator];
   const references = layScenarioFixture(engine.state, fixture, decks);
+  layFixturePerks({ state: engine.state, ...fixture });
   engine.matchSetupStarted = true;
   applyScenarioEffects(engine, fixture, references);
   engine.hooks.emit({ kind: "matchStarted", firstSeat: engine.state.turnSeat });
-  void startTurnLoop(engine);
+  void playScenarioFixture(engine, fixture);
+}
+
+async function playScenarioFixture(engine: GameEngine, fixture: ScenarioFixture): Promise<void> {
+  if (fixture.openingMulligan) {
+    await runMulliganWindow(engine, fixture.turnSeat);
+    if (engine.state.gameOver) {
+      return;
+    }
+  }
+  if (fixture.perkSeat !== undefined && engine.state.perks) {
+    await draftPerk({
+      engine,
+      seat: fixture.perkSeat,
+      perks: engine.state.perks,
+      reason: PerkDraftReason.OPENING.value,
+    });
+    if (engine.state.gameOver) {
+      return;
+    }
+  }
+  await startTurnLoop(engine);
 }
 
 /** Gather both staged decklists; undefined if either seat has not staged one. */

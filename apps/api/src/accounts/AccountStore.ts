@@ -43,7 +43,9 @@ import type {
   TournamentRules,
   TournamentStructure,
 } from "@aegis/shared";
-import { INITIALS_AVATAR, isDigimonWorldAvatarId, MATCH_HISTORY_LIMIT, resolveCardArt } from "@aegis/shared";
+import { MATCH_HISTORY_LIMIT } from "@aegis/shared/replays";
+import { resolveCardArt } from "@aegis/shared/cards/arts";
+import { resolveAccountAvatar, type AccountAvatarRow } from "#api/accounts/resolveAccountAvatar";
 import { Pool, type PoolClient, type PoolConfig } from "pg";
 import type { BotExperimentRecord } from "#api/bot/experiment/BotExperimentRecord";
 import { migrations } from "../db/migrations/index.js";
@@ -254,12 +256,8 @@ const SESSION_RENEWAL_INTERVAL_MS = 86_400_000;
 const MAGIC_LINK_SHORT_WINDOW_MS = 900_000;
 const MAGIC_LINK_DAY_WINDOW_MS = 86_400_000;
 
-type AccountRow = {
-  id: string;
+type AccountRow = AccountAvatarRow & {
   display_name: string;
-  avatar_url: string | null;
-  avatar_id: AvatarChoice;
-  avatar_image_version: string | null;
   roles: string[];
 };
 
@@ -1901,19 +1899,12 @@ async function addToHistory(
 }
 /** Choosing initials hides a linked Discord picture from every reader, so the url never leaves the store. */
 function toAccount(row: AccountRow): Account {
-  const avatarId = isDigimonWorldAvatarId(row.avatar_id) ? row.avatar_id : null;
-  const avatarImageVersion = row.avatar_image_version == null ? null : Number(row.avatar_image_version);
-  // The version in the URL is what makes an immutable cache safe: a new upload yields a new URL.
-  const uploadedUrl = avatarImageVersion === null ? null : `/account/avatar/${row.id}/image?v=${avatarImageVersion}`;
-  const avatarUrl = uploadedUrl ?? (row.avatar_id === INITIALS_AVATAR ? null : row.avatar_url);
+  const avatar = resolveAccountAvatar(row);
   const roles = row.roles.filter(isAccountRole);
   return {
     id: row.id,
     displayName: row.display_name,
-    avatarUrl,
-    avatarId,
-    avatarSource: uploadedUrl ? "upload" : avatarId ? "digimon" : avatarUrl ? "discord" : "initials",
-    avatarImageVersion,
+    ...avatar,
     roles,
     isAdmin: hasAccountCapability({ roles, capability: "canAdminister" }),
   };

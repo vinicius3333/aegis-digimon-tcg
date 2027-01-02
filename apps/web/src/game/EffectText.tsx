@@ -10,6 +10,7 @@ import { getTranslatedKeywordReminder } from "@/i18n/getTranslatedKeywordReminde
 import "./EffectText.css";
 import { inlineInspectorKeywordLines } from "./arenaInspectorModel";
 import { KEYWORD_GLOSSARY, OFFICIAL_COMPREHENSIVE_RULES_URL } from "./keywordGlossary";
+import { breakBulletLines } from "@/game/breakBulletLines";
 import { customKeywordRegistry } from "@/customCards/builds/customKeywordRegistry";
 import { findCardMechanic } from "@/game/findCardMechanic";
 import { keywordRuleHintLink, normalizeKeywordBrackets } from "./keywordReminders";
@@ -108,6 +109,7 @@ type Params = {
   surface?: string;
   allowContext?: boolean;
   timing?: string;
+  bulletLines?: boolean;
 };
 
 export function EffectText({
@@ -120,9 +122,10 @@ export function EffectText({
   surface,
   allowContext = false,
   timing,
+  bulletLines = false,
 }: Params) {
   const result = useResolvedCardText({ text, cardId, field, surface, allowContext, timing });
-  const lines = inlineInspectorKeywordLines(result.text);
+  const lines = inlineInspectorKeywordLines(bulletLines ? breakBulletLines(result.text) : result.text);
 
   function renderMarkers(value: string) {
     return value.split(/(\[[^\]]+\]|＜[^＞]+＞|<[^<>\r\n]+>|（每回合\d+次）)/g).map((part, index, parts) => {

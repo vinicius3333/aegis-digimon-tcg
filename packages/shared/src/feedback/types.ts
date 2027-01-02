@@ -83,6 +83,8 @@ export const NOTIFICATION_KINDS = [
   "ranked_report_ruling",
   "friend_request",
   "friend_accepted",
+  "career_trade_offered",
+  "career_trade_accepted",
   "tournament_start_overdue",
   "tournament_expired",
   "tournament_started",
@@ -107,6 +109,8 @@ export type NotificationBody =
   | { kind: "ranked_report_ruling"; payload: RankedReportRulingNotification }
   | { kind: "friend_request"; payload: { accountId: string; displayName: string } }
   | { kind: "friend_accepted"; payload: { accountId: string; displayName: string } }
+  | { kind: "career_trade_offered"; payload: { accountId: string; displayName: string } }
+  | { kind: "career_trade_accepted"; payload: { accountId: string; displayName: string } }
   | { kind: "tournament_start_overdue"; payload: TournamentStartOverdueNotification }
   | { kind: "tournament_expired"; payload: TournamentExpiredNotification }
   | { kind: "tournament_started"; payload: TournamentStartedNotification }

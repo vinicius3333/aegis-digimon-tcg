@@ -8,6 +8,9 @@ import { HomeAbout } from "@/home/HomeAbout";
 import { HomeAgendaCard } from "@/home/HomeAgendaCard";
 import { HomeBoosterCard } from "@/home/HomeBoosterCard";
 import { HomeBugForumCard } from "@/home/HomeBugForumCard";
+import { HomeCareerBanner } from "@/home/HomeCareerBanner";
+import { HomeCareerCard } from "@/home/HomeCareerCard";
+import { homeCareerPreference } from "@/home/homeCareerPreference";
 import { HomeDecksCard } from "@/home/HomeDecksCard";
 import { HomeLiveMatchesCard } from "@/home/HomeLiveMatchesCard";
 import type { HomeMatchQueue } from "@/home/HomeMatchQueue";
@@ -15,6 +18,7 @@ import { HomeNextMatchCard } from "@/home/HomeNextMatchCard";
 import { HomePublicReplaysCard } from "@/home/HomePublicReplaysCard";
 import { HomeResumeMatchCard } from "@/home/HomeResumeMatchCard";
 import { HomeTournamentsCard } from "@/home/HomeTournamentsCard";
+import { useHomeCareer } from "@/home/useHomeCareer";
 import { useHomeTournaments } from "@/home/useHomeTournaments";
 import { useTranslation } from "@/i18n/useTranslation";
 import { currentRelease, displayVersion } from "@/releases/catalog";
@@ -23,6 +27,7 @@ import "@/home/home.css";
 
 type HomeParams = {
   accountId?: string;
+  accountReady?: boolean;
   decks: readonly DeckListing[];
   activeDeck: DeckListing | undefined;
   activeDeckId: string;
@@ -39,6 +44,8 @@ type HomeParams = {
   onOpenTournaments: () => void;
   onCreateTournament: () => void;
   onOpenBooster: () => void;
+  onOpenCareer: () => void;
+  onOpenCareerBoosters: () => void;
   onOpenBugForum: () => void;
   onOpenBugReport: (reportId: number) => void;
   onEditDeck: (deck: DeckListing) => void;
@@ -56,7 +63,13 @@ export function Home(params: HomeParams) {
   const { t } = useTranslation();
   const tournaments = useHomeTournaments();
   const signedIn = params.accountId !== undefined;
+  const career = useHomeCareer({ accountId: params.accountId, accountReady: params.accountReady ?? true });
   const hasStrategyGuides = strategyGuides.some((guide) => "strictVerified" in guide && guide.strictVerified === true);
+
+  function hideCareer() {
+    homeCareerPreference.setShown(false);
+    document.getElementById("aegis-main")?.focus({ preventScroll: true });
+  }
 
   return (
     <main className="home-page">
@@ -64,6 +77,10 @@ export function Home(params: HomeParams) {
         <h1 className="aegis-sr-only">{t("home.heading")}</h1>
 
         {signedIn && params.onResumeMatch ? <HomeResumeMatchCard onResume={params.onResumeMatch} /> : null}
+
+        {career.isPending || career.progress?.victories === null ? (
+          <HomeCareerBanner isPending={career.isPending} onOpen={params.onOpenCareer} onHide={hideCareer} />
+        ) : null}
 
         <div className="home-board">
           <div className="home-board__main">
@@ -96,6 +113,14 @@ export function Home(params: HomeParams) {
               onChangeDeck={params.onChangeDeck}
               onOpenRanked={params.onOpenRanked}
             />
+            {career.progress?.victories ? (
+              <HomeCareerCard
+                summary={career.progress}
+                onOpen={params.onOpenCareer}
+                onOpenBoosters={params.onOpenCareerBoosters}
+                onHide={hideCareer}
+              />
+            ) : null}
             <HomeBugForumCard
               signedIn={signedIn}
               onOpen={params.onOpenBugForum}

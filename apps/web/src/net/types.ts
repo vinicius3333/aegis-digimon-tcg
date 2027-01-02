@@ -17,6 +17,8 @@ export interface AegisJoinOptions {
   customQueue?: string;
   storyBattleId?: string;
   storyOwnDeck?: boolean;
+  careerDeckId?: string;
+  roguelike?: boolean;
   replayPractice?: ReplayPosition;
   controlsBothSeats?: boolean;
   storyGuestToken?: string;

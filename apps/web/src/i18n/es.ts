@@ -25,6 +25,14 @@ import { tournamentDetailEs } from "@/i18n/tournamentDetail.es";
 import { tournamentSpectatorsEs } from "@/i18n/tournamentSpectators.es";
 import { publicReplaysEs } from "@/i18n/publicReplays.es";
 import { replayAnnotationsEs } from "@/i18n/replayAnnotations.es";
+import { packOpeningEs } from "@/i18n/packOpening.es";
+import { careerEs } from "@/i18n/career.es";
+import { careerFriendsEs } from "@/i18n/careerFriends.es";
+import { careerPlayersEs } from "@/i18n/careerPlayers.es";
+import { careerBattleEs } from "@/i18n/careerBattle.es";
+import { careerGuideEs } from "@/i18n/careerGuide.es";
+import { careerResidentsEs } from "@/i18n/careerResidents.es";
+import { roguelikeEs } from "@/i18n/roguelike.es";
 import { replayAnalysisEs } from "@/i18n/replayAnalysis.es";
 import { achievementsEs } from "@/i18n/achievements.es";
 import { publicProfileEs } from "@/i18n/publicProfile.es";
@@ -1096,6 +1104,9 @@ export const es: Record<keyof typeof en, string> = {
   "game.accountRequired": "Inicia sesión para unirte a esta partida.",
   "game.alreadyInMatch":
     "Tu cuenta ya está en otra partida. Reanúdala aquí o termínala antes. Una partida que perdió la conexión libera tu cuenta en menos de un minuto.",
+  "game.alreadySearchingTitle": "Ya estás buscando una partida",
+  "game.alreadySearching":
+    "Cancela la búsqueda en la otra pestaña o el otro dispositivo e inténtalo de nuevo. Si ya cerraste esa pestaña, espera un minuto.",
   "game.rankedSearchActive":
     "Tu cuenta está buscando una partida clasificatoria. Cancela esa búsqueda e inténtalo de nuevo.",
   "game.matchmakingCooldown":
@@ -2522,8 +2533,13 @@ export const es: Record<keyof typeof en, string> = {
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
   "settings.musicTrackBolero": "Boléro",
+  "settings.musicTrackBoleroPiano": "Boléro (piano)",
+  "settings.musicTrackBoleroOrchestra": "Boléro (orquesta)",
   "settings.musicTrackRandom": "Aleatoria",
   "settings.musicTrackEdits": "Volumen ajustado; transiciones suavizadas.",
+  "settings.musicTrackExcerpt": "Fragmento",
+  "settings.musicTrackCareerNote":
+    "La pista que elijas suena en los combates de Carrera. Fuera de ellos sigue el piano.",
   "overlay.showResult": "Ver resultado",
   "overlay.reveal.hint": "Haz clic en una pila para ver sus cartas",
   "overlay.reveal.deck": "Deck de {name}",
@@ -2813,6 +2829,14 @@ export const es: Record<keyof typeof en, string> = {
   ...tournamentSpectatorsEs,
   ...publicReplaysEs,
   ...replayAnnotationsEs,
+  ...packOpeningEs,
+  ...careerEs,
+  ...careerFriendsEs,
+  ...careerPlayersEs,
+  ...careerBattleEs,
+  ...careerGuideEs,
+  ...careerResidentsEs,
+  ...roguelikeEs,
   ...replayAnalysisEs,
   ...tournamentCircuitsEs,
   ...tournamentOfficialRequestEs,

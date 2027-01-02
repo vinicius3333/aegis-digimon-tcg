@@ -301,6 +301,9 @@
     min-width: 0;
     flex: 0 0 auto;
     min-height: 44px;
+    padding-inline: 8px;
+    line-height: 1.2;
+    white-space: normal;
   }
 
   /* Fixed panels measure themselves against the board, which is no longer the
@@ -559,6 +562,10 @@
     overflow: visible;
     border: 0 !important;
     background: transparent !important;
+  }
+  .game-player-dock > .game-breeding-dock > .game-breeding-hint {
+    right: auto;
+    width: 13rem;
   }
   .game-board {
     overflow: clip;

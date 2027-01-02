@@ -19,9 +19,15 @@ export function SocialInvites({ canAccept }: SocialInvitesParams) {
     return null;
   }
   return (
-    <aside className="social-invite aegis-success-toast" role="status" aria-live="polite">
+    <aside
+      className={`social-invite aegis-success-toast${invite.isCareer ? " career-skin" : ""}`}
+      role="status"
+      aria-live="polite"
+    >
       <div>
-        <strong>{t("friends.invite.title", { name: invite.senderName })}</strong>
+        <strong>
+          {t(invite.isCareer ? "careerFriends.invite.title" : "friends.invite.title", { name: invite.senderName })}
+        </strong>
         <p>{t("friends.invite.expires")}</p>
       </div>
       <div className="friends-actions">

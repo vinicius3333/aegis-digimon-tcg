@@ -270,6 +270,21 @@ describe("entering a Tournament Game room", () => {
     });
   });
 
+  it("seats one of two joins of the same participant that arrive together", async () => {
+    const series = await startSeries();
+    const room = makeRoom("room-1");
+    const { gameId, token } = await authorize(series.id, alice);
+    const [first, second] = await Promise.allSettled([
+      room.onAuth(fakeClient("session-0"), joinOptions(gameId, token)),
+      room.onAuth(fakeClient("session-1"), joinOptions(gameId, token)),
+    ]);
+    expect(first).toMatchObject({ status: "fulfilled", value: true });
+    expect(second).toMatchObject({
+      status: "rejected",
+      reason: { message: ConnectionErrorCode.ALREADY_IN_MATCH.value },
+    });
+  });
+
   it("refuses a game authorization presented to a room that is not a tournament room", async () => {
     const series = await startSeries();
     const credentials = await authorize(series.id, alice);

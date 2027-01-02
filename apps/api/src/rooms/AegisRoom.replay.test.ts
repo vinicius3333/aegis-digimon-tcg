@@ -29,7 +29,10 @@ async function start(bestOf = 1) {
   Reflect.set(room, "accounts", () => ({
     recordRecentMatch: vi.fn<AccountStore["recordRecentMatch"]>(async () => {}),
     ensureReady: vi.fn<AccountStore["ensureReady"]>(async () => {}),
-    pool: { query: async () => ({ rows: [] }) },
+    pool: {
+      query: async () => ({ rows: [] }),
+      connect: async () => ({ query: async () => ({ rows: [], rowCount: 1 }), release: () => undefined }),
+    },
   }));
   Reflect.set(room, "replays", () => ({ record: vi.fn<ReplayLibrary["record"]>(async () => "index-id") }));
   await room.onCreate({ seed: 1, bestOf });
@@ -77,7 +80,7 @@ describe("room replay delivery", () => {
       release = resolve;
     });
     const record = vi.fn<AccountStore["recordRecentMatch"]>(async () => waiting);
-    Reflect.set(room, "accounts", () => ({ recordRecentMatch: record }));
+    Reflect.set(room, "accounts", () => ({ recordRecentMatch: record, pool: { query: async () => ({ rows: [] }) } }));
     await room.onLeave(players[1]!, CloseCode.CONSENTED);
     expect(identities.has(players[1]!.sessionId)).toBe(false);
     expect(record.mock.calls.map(([owner]) => owner)).toEqual(["owner-zero", "owner-one"]);
@@ -173,6 +176,7 @@ describe("room replay delivery", () => {
     Reflect.set(room, "accounts", () => ({
       preferences: vi.fn<AccountStore["preferences"]>(async () => ({})),
       recordRecentMatch: vi.fn<AccountStore["recordRecentMatch"]>(async () => {}),
+      pool: { query: async () => ({ rows: [] }) },
     }));
     const record = indexWith(room, async () => "index-id");
     send(opponent, "surrender");
@@ -325,6 +329,9 @@ it("exports the own deck but omits an opponent that disabled post-match sharing"
   const { room, players, send } = await start();
   (Reflect.get(room, "deckOwnerBySeat") as Map<number, string>).set(1, "private-opponent");
   Reflect.set(room, "accounts", () => ({
+    ensureReady: async () => {},
+    pool: { query: async () => ({ rows: [] }) },
+    recordRecentMatch: async () => {},
     preferences: vi.fn<AccountStore["preferences"]>(async () => ({ shareDeckAfterMatch: false })),
   }));
   signIn(room, players[0]!, "replay-owner");

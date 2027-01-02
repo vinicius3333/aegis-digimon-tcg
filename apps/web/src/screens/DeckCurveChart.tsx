@@ -2,6 +2,7 @@ import "@/screens/deckBuilder.css";
 
 export interface DeckCurveColumn {
   key: string;
+  unit?: string;
   label: string;
   count: number;
 }
@@ -26,9 +27,12 @@ export function DeckCurveChart({ label, columns, compact = false }: DeckCurveCha
             <div
               className="deck-level-curve__bar"
               data-empty={column.count === 0}
-              style={{ height: `${(column.count / peak) * tallestBar}px` }}
+              style={{ height: `calc(var(--tallest-bar, ${tallestBar}px) * ${column.count / peak})` }}
             />
-            <span>{column.label}</span>
+            <span>
+              {column.unit ? <span className="deck-level-curve__unit">{column.unit}</span> : null}
+              {column.label}
+            </span>
           </div>
         ))}
       </div>

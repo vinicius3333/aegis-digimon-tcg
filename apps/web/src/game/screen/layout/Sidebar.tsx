@@ -200,7 +200,7 @@ export function Sidebar({
           <Button size="sm" variant="ghost" full icon={Icons.Megaphone} onClick={onReportBug}>
             {t("bugReport.button")}
           </Button>
-          <Button size="sm" variant="ghost" full icon={Icons.LogOut} onClick={onSurrender}>
+          <Button size="sm" variant="ghost" full icon={Icons.LogOut} data-arena-menu onClick={onSurrender}>
             {t("game.surrender")}
           </Button>
         </div>

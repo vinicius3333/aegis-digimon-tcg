@@ -28,7 +28,7 @@ for (const width of [390, 1440]) {
       await expect(page.getByRole("textbox", { name: "Player name", exact: true })).toHaveCount(0);
       const selector = page.getByRole("combobox", { name: "Booster series", exact: true });
       await selector.selectOption("BT26");
-      await expect(page.locator(".sealed-product__art")).toHaveAttribute("src", "/sets/BT26.jpg");
+      await expect(page.locator(".sealed-product__art")).toHaveAttribute("src", "/sets/packs/BT26.webp");
       await expect(page.getByRole("button", { name: "Create", exact: true })).toBeEnabled();
       await expect(page.getByRole("tab", { name: "Join", exact: true })).toBeEnabled();
       await expect(page.locator(".private-sealed > p")).toHaveCount(0);

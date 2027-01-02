@@ -50,6 +50,8 @@ const OPTION_CONSUMERS: Record<DecisionOptionKey, string | null> = {
   selectionContext: "trackingArrow.ts",
   orderDestination: "overlay/choice/DecisionOverlay.tsx",
   choices: "overlay/choice/DecisionOverlay.tsx",
+  perkDraft: "screen/layout/DecisionPrompts.tsx",
+  perk: "overlay/choice/DecisionOverlay.tsx",
   topBottomZone: "overlay/choice/DecisionOverlay.tsx",
   digivolveCostChoice: "overlay/choice/DecisionOverlay.tsx",
   choiceEffects: "overlay/choice/DecisionOverlay.tsx",

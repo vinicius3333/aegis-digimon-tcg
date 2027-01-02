@@ -1,5 +1,6 @@
 import type { CustomMatchOptions } from "#api/engine/customCards/CustomMatchOptions";
 import type { OpeningHands } from "#api/engine/random/OpeningHands";
+import type { Perk } from "@aegis/shared/roguelike/Perk";
 import type { TournamentBanlistCard } from "@aegis/shared/tournaments/index";
 import type {
   CardDefinition,
@@ -60,6 +61,7 @@ export interface SeatJoinOptions {
   unlimited?: boolean;
   format?: import("@aegis/shared").DeckFormat;
   customBuild?: string;
+  perks?: readonly Perk[];
 }
 
 export type AppFusionValidation =

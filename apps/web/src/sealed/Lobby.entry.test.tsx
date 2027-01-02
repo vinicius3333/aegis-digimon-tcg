@@ -40,7 +40,7 @@ it("opens private sealed without a saved deck and forwards the existing lobby id
       />
     </I18nProvider>,
   );
-  expect(document.querySelectorAll(".lobby-mode")).toHaveLength(3);
+  expect(document.querySelectorAll(".lobby-mode:not(.lobby-mode--career)")).toHaveLength(3);
   fireEvent.click(screen.getByRole("button", { name: /Private Match/ }));
   fireEvent.click(screen.getByText("Advanced settings"));
   fireEvent.change(screen.getByRole("combobox", { name: "Rules" }), { target: { value: "sealed" } });
@@ -119,7 +119,7 @@ it("leaves setup behind after creation so match controls do not crowd the pool b
   await waitFor(() => expect(document.querySelectorAll(".lobby-mode")).toHaveLength(0));
   expect(screen.queryByRole("combobox", { name: "Rules" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Back to Play" }));
-  expect(document.querySelectorAll(".lobby-mode")).toHaveLength(3);
+  expect(document.querySelectorAll(".lobby-mode:not(.lobby-mode--career)")).toHaveLength(3);
   expect(screen.getByRole("combobox", { name: "Rules" })).toHaveProperty("value", "standard");
   fireEvent.change(screen.getByRole("combobox", { name: "Rules" }), { target: { value: "sealed" } });
   await screen.findByTestId("private-sealed-code");

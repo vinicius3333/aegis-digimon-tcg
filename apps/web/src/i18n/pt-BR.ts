@@ -25,6 +25,14 @@ import { tournamentDetailPtBR } from "@/i18n/tournamentDetail.pt-BR";
 import { tournamentSpectatorsPtBR } from "@/i18n/tournamentSpectators.pt-BR";
 import { publicReplaysPtBR } from "@/i18n/publicReplays.pt-BR";
 import { replayAnnotationsPtBR } from "@/i18n/replayAnnotations.pt-BR";
+import { packOpeningPtBR } from "@/i18n/packOpening.pt-BR";
+import { careerPtBR } from "@/i18n/career.pt-BR";
+import { careerFriendsPtBR } from "@/i18n/careerFriends.pt-BR";
+import { careerPlayersPtBR } from "@/i18n/careerPlayers.pt-BR";
+import { careerBattlePtBR } from "@/i18n/careerBattle.pt-BR";
+import { careerGuidePtBR } from "@/i18n/careerGuide.pt-BR";
+import { careerResidentsPtBR } from "@/i18n/careerResidents.pt-BR";
+import { roguelikePtBR } from "@/i18n/roguelike.pt-BR";
 import { replayAnalysisPtBR } from "@/i18n/replayAnalysis.pt-BR";
 import { achievementsPt } from "@/i18n/achievements.pt-BR";
 import { publicProfilePt } from "@/i18n/publicProfile.pt-BR";
@@ -1084,8 +1092,12 @@ export const ptBR: Record<keyof typeof en, string> = {
   "settings.musicTrackOutThere": "Out There",
   "settings.musicTrackCipher": "Cipher",
   "settings.musicTrackBolero": "Boléro",
+  "settings.musicTrackBoleroPiano": "Boléro (piano)",
+  "settings.musicTrackBoleroOrchestra": "Boléro (orquestra)",
   "settings.musicTrackRandom": "Aleatória",
   "settings.musicTrackEdits": "Volume ajustado; transições suavizadas.",
+  "settings.musicTrackExcerpt": "Trecho",
+  "settings.musicTrackCareerNote": "A faixa escolhida toca nas batalhas da Carreira. Fora delas, o piano continua.",
   "settings.volume": "Volume",
   "settings.community": "Comunidade",
   "settings.communityDesc": "Novidades, partidas e papo de deck no nosso servidor do Discord.",
@@ -1111,6 +1123,9 @@ export const ptBR: Record<keyof typeof en, string> = {
   "game.accountRequired": "Entre na sua conta para participar desta partida.",
   "game.alreadyInMatch":
     "Sua conta já está em outra partida. Retome-a aqui ou termine-a antes. Uma partida que perdeu a conexão libera sua conta em até um minuto.",
+  "game.alreadySearchingTitle": "Você já está procurando uma partida",
+  "game.alreadySearching":
+    "Cancele a busca na outra aba ou no outro aparelho e tente novamente. Se você já fechou, espere um minuto.",
   "game.rankedSearchActive": "Sua conta está procurando uma partida ranqueada. Cancele essa busca e tente novamente.",
   "game.matchmakingCooldown": "Você está em espera de pareamento por abandonar uma partida anterior sem se render.",
   "game.joinRefused": "O servidor não aceitou a entrada. Volte ao lobby e tente novamente.",
@@ -2582,6 +2597,14 @@ export const ptBR: Record<keyof typeof en, string> = {
   ...tournamentSpectatorsPtBR,
   ...publicReplaysPtBR,
   ...replayAnnotationsPtBR,
+  ...packOpeningPtBR,
+  ...careerPtBR,
+  ...careerFriendsPtBR,
+  ...careerPlayersPtBR,
+  ...careerBattlePtBR,
+  ...careerGuidePtBR,
+  ...careerResidentsPtBR,
+  ...roguelikePtBR,
   ...replayAnalysisPtBR,
   ...tournamentCircuitsPtBR,
   ...tournamentOfficialRequestPtBR,

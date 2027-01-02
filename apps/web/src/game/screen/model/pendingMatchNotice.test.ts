@@ -72,6 +72,19 @@ describe("a join refused because the account is in another match", () => {
     });
   });
 
+  it.each(["casual", "unlimited", "beta"] as const)(
+    "says the account is searching elsewhere, without a resume, when it tries the %s queue",
+    (startMode) => {
+      expect(getNotice({ error: "AEGIS_ALREADY_SEARCHING", startMode })).toMatchObject({
+        title: "You are already looking for a match",
+        detail: "Cancel the search in your other tab or device, then try again. If you closed it, wait a minute.",
+        spinner: false,
+        exitTo: "lobby",
+        resumable: false,
+      });
+    },
+  );
+
   it("offers no resume for other connection failures", () => {
     expect(getNotice({ error: "AEGIS_ROOM_FULL" }).resumable).toBe(false);
   });

@@ -47,6 +47,8 @@ import { finaleZoomPreference } from "../game/overlay/match/finaleZoomPreference
 import { isKeepAwakeEnabled, setKeepAwakeEnabled } from "../design/keepAwake";
 import { isDecisionPingEnabled, setDecisionPingEnabled } from "@/design/decisionPing";
 import { titleAlertPreference } from "@/design/titleAlertPreference";
+import { homeCareerPreference } from "@/home/homeCareerPreference";
+import { useHomeCareerShown } from "@/home/useHomeCareerShown";
 import { setChatSoundEnabled, useChatSoundEnabled } from "../game/chat/chatSound";
 import { setMatchChatEnabled } from "@/game/chat/matchChatEnabled/setMatchChatEnabled";
 import { useMatchChatEnabled } from "@/game/chat/matchChatEnabled/useMatchChatEnabled";
@@ -327,6 +329,7 @@ export function Settings({
   const skipNothingToDo = useSkipNothingToDo();
   const autoHatch = useAutoHatch();
   const arenaInputEnabled = useArenaInputEnabled();
+  const isHomeCareerShown = useHomeCareerShown();
   const chatSoundEnabled = useChatSoundEnabled();
   const matchChatEnabled = useMatchChatEnabled();
   const effectPromptPosition = useEffectPromptPosition();
@@ -439,6 +442,13 @@ export function Settings({
                   onSelect={motionPreference.setMode}
                 />
               </SettingRow>
+              <div className="settings-row">
+                <Switch
+                  checked={isHomeCareerShown}
+                  label={t("career.home.setting")}
+                  onChange={homeCareerPreference.setShown}
+                />
+              </div>
             </SettingsCard>
 
             {installAvailability !== InstallAvailability.NONE.value ? (
