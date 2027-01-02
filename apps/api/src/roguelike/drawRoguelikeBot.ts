@@ -5,12 +5,14 @@ type Params = { victories: readonly string[]; random: () => number };
 
 type RoguelikeBot = { foeId: string; botDifficulty: BotDifficulty };
 
+const recentAreaCount = 3;
+
 export function drawRoguelikeBot({ victories, random }: Params): RoguelikeBot {
-  const beatenAreas = careerAreas.flatMap(({ foes, botDifficulty }) => {
-    const beaten = foes.filter(({ id }) => victories.includes(id));
-    return beaten.length > 0 ? [{ foes: beaten, botDifficulty }] : [];
-  });
-  const { foes, botDifficulty } = beatenAreas.at(-1) ?? careerAreas[0]!;
-  const reachable = beatenAreas.length > 0 ? foes : foes.slice(0, 1);
-  return { foeId: reachable[Math.floor(random() * reachable.length)]!.id, botDifficulty };
+  const reachable = [careerAreas[0]!.foes[0]!.id, ...victories];
+  const recentAreas = careerAreas
+    .map(({ foes, botDifficulty }) => ({ foes: foes.filter(({ id }) => reachable.includes(id)), botDifficulty }))
+    .filter(({ foes }) => foes.length > 0)
+    .slice(-recentAreaCount);
+  const { foes, botDifficulty } = recentAreas[Math.floor(random() * recentAreas.length)]!;
+  return { foeId: foes[Math.floor(random() * foes.length)]!.id, botDifficulty };
 }
