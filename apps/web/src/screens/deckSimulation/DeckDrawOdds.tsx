@@ -19,9 +19,19 @@ interface DeckDrawOddsProps {
 }
 
 const DEFAULT_FOCUS_TURN = 3;
+const FLOATING_POINT_TOLERANCE = 1e-9;
 
 const toPercent = (probability: number) => Math.round(probability * 100);
-const formatPercent = (probability: number) => `${toPercent(probability)}%`;
+const formatPercent = (probability: number) => {
+  const percent = toPercent(probability);
+  if (percent === 100 && probability < 1 - FLOATING_POINT_TOLERANCE) {
+    return ">99%";
+  }
+  if (percent === 0 && probability > FLOATING_POINT_TOLERANCE) {
+    return "<1%";
+  }
+  return `${percent}%`;
+};
 
 export function DeckDrawOdds({ main }: DeckDrawOddsProps) {
   const { t } = useTranslation();

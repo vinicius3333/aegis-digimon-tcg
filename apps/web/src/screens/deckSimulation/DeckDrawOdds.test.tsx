@@ -34,6 +34,27 @@ describe("DeckDrawOdds", () => {
     expect(openingHand()).toBe("73%");
   });
 
+  it("does not round a near-certain opening up to 100%", () => {
+    renderOdds({ "BT1-009": 35, "BT1-084": 15 });
+    const row = screen.getByRole("row", { name: /Level 3 Digimon ×35/ });
+    expect(within(row).getAllByRole("cell")[0]!.textContent).toBe(">99%");
+  });
+
+  it("does not round a rare combo down to 0%", () => {
+    renderOdds({ "BT1-009": 1, "BT1-010": 1, "BT1-085": 1, "BT1-090": 1, "BT1-084": 46 });
+    for (const cardId of ["BT1-009", "BT1-010", "BT1-085", "BT1-090"]) {
+      fireEvent.change(screen.getByRole("combobox", { name: "Add a key card" }), { target: { value: cardId } });
+    }
+    const row = screen.getByRole("row", { name: /All key cards/ });
+    expect(within(row).getAllByRole("cell")[0]!.textContent).toBe("<1%");
+  });
+
+  it("shows 100% when every hand holds the card", () => {
+    renderOdds({ "BT1-009": 46, "BT1-084": 4 });
+    const row = screen.getByRole("row", { name: /Level 3 Digimon ×46/ });
+    expect(within(row).getAllByRole("cell")[0]!.textContent).toBe("100%");
+  });
+
   it("moves the one-more-copy comparison to the turn the player picks", () => {
     renderOdds(FULL_DECK);
     fireEvent.change(screen.getByRole("combobox", { name: "Add a key card" }), { target: { value: "BT1-090" } });
