@@ -11,7 +11,6 @@
   padding: var(--ds-space-3) var(--ds-space-4) var(--ds-space-3) var(--ds-space-3);
   color: var(--ds-on-ink);
   border: 1px solid color-mix(in srgb, var(--ds-ink-accent) 24%, transparent);
-  border-left: 3px solid var(--ds-success);
   border-radius: var(--ds-radius-lg);
   background: var(--ds-ink);
   box-shadow: var(--ds-shadow-overlay);
