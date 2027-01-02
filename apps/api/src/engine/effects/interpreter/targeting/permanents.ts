@@ -450,8 +450,12 @@ export async function resolvePermanentTargets(
   }
   if (target.sourceRef === "battleOpponent") {
     const opponentId = ctx.trigger.battleOpponentPermanentIdByInstanceId?.[ctx.source.instanceId];
-    if (opponentId === undefined) return [];
-    return isDigimonPermanent({ game: ctx.game, permanent: ctx.game.permanentById(opponentId) }) ? [opponentId] : [];
+    const opponent = opponentId === undefined ? undefined : ctx.game.permanentById(opponentId);
+    return opponent !== undefined &&
+      isDigimonPermanent({ game: ctx.game, permanent: opponent }) &&
+      permanentMatchesFilter(ctx, opponent, target.filter, ctx.source)
+      ? [opponent.permanentId]
+      : [];
   }
   // §15-15-5-3: a permanent immune to this source's effects is still a legal,
   // CHOOSABLE candidate — it simply isn't affected once selected. Gather the pool
