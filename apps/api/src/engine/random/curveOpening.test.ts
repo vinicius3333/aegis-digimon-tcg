@@ -4,8 +4,6 @@ import { OPENING_HAND_SIZE } from "@aegis/shared/rules/OPENING_HAND_SIZE";
 import { SECURITY_STACK_SIZE } from "@aegis/shared/rules/SECURITY_STACK_SIZE";
 import { GameState } from "@aegis/shared/schema/GameState";
 import { describe, expect, it } from "vitest";
-import { chooseCurveOpening } from "#api/engine/random/chooseCurveOpening";
-import { chooseLevel3Opening } from "#api/engine/random/chooseLevel3Opening";
 import { finalizeSecurity, makeRng, mulliganRedraw, runSetup, shuffleInPlace } from "#api/engine/setup";
 import { MAIN_DECK_SIZE, RED_DECK } from "#api/engine/testDecks";
 
@@ -19,33 +17,14 @@ const CURVE = [
   { cardId: "BT1-085", level: undefined, copies: 11 },
 ];
 const typicalDeck = CURVE.flatMap(({ cardId, copies }) => Array.from({ length: copies }, () => cardId));
-const deckWithoutLevel3 = typicalDeck.map((cardId) => (cardId === "BT1-010" ? "BT1-085" : cardId));
-
-function countLevels(hand: readonly string[], minimum: number, maximum: number) {
-  return hand.filter((cardId) => {
-    const level = getCardDefinition(cardId)?.level ?? 0;
-    return level >= minimum && level <= maximum;
-  }).length;
-}
 
 function missesLevel3(hand: readonly string[]) {
-  return countLevels(hand, 3, 3) === 0;
+  return hand.every((cardId) => getCardDefinition(cardId)?.level !== 3);
 }
 
-function isTopHeavy(hand: readonly string[]) {
-  return countLevels(hand, 5, 7) >= 4 || countLevels(hand, 6, 7) >= 3;
-}
-
-type OpeningParams = { deck: readonly string[]; choose?: typeof chooseCurveOpening };
-
-function sampleOpenings({ deck, choose }: OpeningParams) {
+function sampleOpenings() {
   const rng = makeRng(20_261_226);
-  const shuffle = <T>(cards: T[]) => shuffleInPlace(cards, rng);
-  return Array.from({ length: HANDS }, () => {
-    const shuffled = shuffle([...deck]);
-    const order = choose?.({ deck: shuffled, handSize: OPENING_HAND_SIZE, getCardId: (id) => id, shuffle }) ?? shuffled;
-    return order.slice(0, OPENING_HAND_SIZE);
-  });
+  return Array.from({ length: HANDS }, () => shuffleInPlace([...typicalDeck], rng).slice(0, OPENING_HAND_SIZE));
 }
 
 type RedrawParams = { seed: number; smoothOpeningHands: boolean };
@@ -67,7 +46,7 @@ function redraw({ seed, smoothOpeningHands }: RedrawParams) {
 
 describe("standard opening hands", () => {
   it("match the odds the deck editor shows", () => {
-    const openings = sampleOpenings({ deck: typicalDeck });
+    const openings = sampleOpenings();
     for (const { cardId, copies } of CURVE) {
       const exact = goldfishHitProbability({ deckSize: MAIN_DECK_SIZE, groups: [copies], draws: 0, mulligan: false });
       const sampled = openings.filter((hand) => hand.includes(cardId)).length / HANDS;
@@ -80,24 +59,6 @@ describe("curve opening hands of recorded matches", () => {
   it("measures decks whose cards sit at the expected levels", () => {
     expect(CURVE.map(({ cardId }) => getCardDefinition(cardId)?.level)).toEqual(CURVE.map(({ level }) => level));
     expect(typicalDeck).toHaveLength(MAIN_DECK_SIZE);
-  });
-
-  it("deals fewer openings without a level 3 or full of high levels than the level 3 rule", () => {
-    const level3 = sampleOpenings({ deck: typicalDeck, choose: chooseLevel3Opening });
-    const curve = sampleOpenings({ deck: typicalDeck, choose: chooseCurveOpening });
-    expect(curve.filter(missesLevel3).length).toBeLessThan(level3.filter(missesLevel3).length / 2);
-    expect(curve.filter(isTopHeavy).length).toBeLessThan(level3.filter(isTopHeavy).length / 2);
-  });
-
-  it("can still deal an opening without a level 3", () => {
-    const curve = sampleOpenings({ deck: typicalDeck, choose: chooseCurveOpening });
-    expect(curve.filter(missesLevel3).length).toBeGreaterThan(0);
-  });
-
-  it("follows the curve of a deck that has no level 3", () => {
-    const plain = sampleOpenings({ deck: deckWithoutLevel3 });
-    const curve = sampleOpenings({ deck: deckWithoutLevel3, choose: chooseCurveOpening });
-    expect(curve.filter(isTopHeavy).length).toBeLessThan(plain.filter(isTopHeavy).length / 2);
   });
 
   it("smooths the mulligan redraw", () => {

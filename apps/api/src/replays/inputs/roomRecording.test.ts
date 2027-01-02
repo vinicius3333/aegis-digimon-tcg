@@ -204,7 +204,7 @@ describe("AegisRoom replay recording", () => {
   it.each(replayRoomModes)(
     "replays standard openings and the smoothed openings of older recordings in %o",
     async (options) => {
-      const room = makeRoom({ seed: 6, ...options });
+      const room = makeRoom({ seed: 18, ...options });
       const [client] = await startedMatch(room);
       internals(room).handleIntent(client, { type: "surrender" });
       await macrotask();
@@ -219,11 +219,11 @@ describe("AegisRoom replay recording", () => {
         }
       }
       expect(replay.state.players[0]!.hand.map((card) => card.cardId)).toEqual([
-        "BT1-025",
-        "BT1-085",
-        "BT1-021",
         "BT1-020",
-        "BT1-017",
+        "BT1-015",
+        "BT1-021",
+        "BT1-085",
+        "BT1-016",
       ]);
 
       record.rules.smoothOpeningHands = true;
@@ -231,10 +231,10 @@ describe("AegisRoom replay recording", () => {
       expect(curve.divergences).toEqual([]);
       expect(curve.state.players[0]!.hand.map((card) => card.cardId)).toEqual([
         "BT1-021",
-        "BT1-011",
+        "BT1-012",
+        "BT1-015",
         "BT1-013",
-        "BT1-020",
-        "BT1-014",
+        "BT1-011",
       ]);
 
       delete record.rules.smoothOpeningHands;
@@ -242,11 +242,11 @@ describe("AegisRoom replay recording", () => {
       const level3 = await runReplay(record);
       expect(level3.divergences).toEqual([]);
       expect(level3.state.players[0]!.hand.map((card) => card.cardId)).toEqual([
-        "BT1-021",
-        "BT1-011",
-        "BT1-013",
         "BT1-020",
         "BT1-014",
+        "BT1-017",
+        "BT1-010",
+        "BT1-021",
       ]);
     },
   );
