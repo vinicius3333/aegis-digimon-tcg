@@ -14,6 +14,15 @@ type ShapeMetrics = {
 
 const SMALL_FRAME = { windowBottom: 3022, effectBottom: 3070, effectTextBottom: 2935 };
 const PLAIN_BAND = { bandTop: 3095, bandHeight: 305, bandCenterY: 3222, traitsTop: 3347 };
+const SMALL_LINK = {
+  ...SMALL_FRAME,
+  bandTop: 3685,
+  bandHeight: 305,
+  bandCenterY: 3812,
+  traitsTop: 3937,
+  footTop: 3095,
+  footHeight: 575,
+};
 const LOW_BAND = { bandTop: 3685, bandHeight: 364, bandCenterY: 3836, traitsTop: 3958 };
 
 export const customCardTemplateMetrics = {
@@ -85,14 +94,7 @@ export const customCardTemplateMetrics = {
     },
     tamer: { ...SMALL_FRAME, ...PLAIN_BAND, footTop: 3450, footHeight: 740 },
     option: { ...SMALL_FRAME, ...PLAIN_BAND, footTop: 3450, footHeight: 740 },
-    "option-link": {
-      ...SMALL_FRAME,
-      bandTop: 3685,
-      bandHeight: 305,
-      bandCenterY: 3812,
-      traitsTop: 3937,
-      footTop: 3095,
-      footHeight: 575,
-    },
+    "tamer-link": SMALL_LINK,
+    "option-link": SMALL_LINK,
   } satisfies Record<CustomCardTemplateShape, ShapeMetrics>,
 } as const;

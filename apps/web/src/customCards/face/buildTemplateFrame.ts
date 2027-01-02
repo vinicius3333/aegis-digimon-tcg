@@ -21,6 +21,7 @@ const OUTLINE = { x: 90, y: 70.5, width: 2717, height: 3950 };
 const TALL_SIDES = { top: 0.4, bottom: 0.7727, faceBottom: 3623 };
 const LINK_BACKGROUNDS: Partial<Record<CustomCardTemplateShape, CustomCardTemplateShape>> = {
   "digimon-link": CustomCardTemplateShape.DIGIMON.value,
+  "tamer-link": CustomCardTemplateShape.TAMER.value,
   "option-link": CustomCardTemplateShape.OPTION.value,
 };
 const BORDER = { x: 166, width: 2632, height: 67, lift: 80 };

@@ -187,7 +187,7 @@ describe("special card types", () => {
     expect(build(kind === "Digimon" ? { ...facts, dp: 1000 } : facts)?.colors).toEqual(colors);
   });
 
-  it.each(["Digimon", "Option"])("builds a Link %s with the official definition fields", (kind) => {
+  it.each(["Digimon", "Tamer", "Option"])("builds a Link %s with the official definition fields", (kind) => {
     const option = { name: "Plug", kind, colors: ["Blue"], playCost: 3, evoCosts: [], attributes: [], types: [] };
     const definition = build({ ...(kind === "Digimon" ? digimon : option), ...linkSide });
     expect(definition).toMatchObject({
@@ -212,12 +212,14 @@ describe("special card types", () => {
     expect(definition).not.toHaveProperty("linkEffect");
   });
 
-  it.each(["[Link] [A]/[B] trait: Cost 1", "[Link] [A]/[B] trait or [C] in text: Cost 1"])(
-    "accepts the link requirement %s",
-    (linkRequirementText) => {
-      expect(parseCustomCardFacts({ ...digimon, ...linkSide, linkRequirementText })).toMatchObject({ ok: true });
-    },
-  );
+  it.each([
+    "[Link] [A]/[B] trait: Cost 1",
+    "[Link] [A]/[B] trait or [C] in text: Cost 1",
+    "[Link] Tamer: Cost 1",
+    "[Link] [A] trait Digimon or Tamer: Cost 1",
+  ])("accepts the link requirement %s", (linkRequirementText) => {
+    expect(parseCustomCardFacts({ ...digimon, ...linkSide, linkRequirementText })).toMatchObject({ ok: true });
+  });
 
   it("accepts the printed link requirement of every official Link card", () => {
     const requirements = allCards().flatMap(({ linkRequirement }) => linkRequirement ?? []);
@@ -361,9 +363,8 @@ describe("rejected facts", () => {
     });
   });
 
-  it.each(["Tamer", "DigiEgg"])("refuses a link side on a %s", (kind) => {
-    const facts = { name: "Maren", kind, colors: ["Blue"], ...(kind === "Tamer" && { playCost: 3 }), ...linkSide };
-    expect(parseCustomCardFacts(facts)).toEqual({
+  it("refuses a link side on a Digi-Egg", () => {
+    expect(parseCustomCardFacts({ name: "Maren", kind: "DigiEgg", colors: ["Blue"], ...linkSide })).toEqual({
       ok: false,
       problems: Object.keys(linkSide).map((field) => ({ path: [field], code: "not_applicable" })),
     });

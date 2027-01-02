@@ -70,6 +70,7 @@ const link: Partial<CustomCardFacts> = {
   linkRequirementText: "[Link] [Appmon] trait: Cost 1",
   linkEffectText: "[When Linking] ＜Draw 2＞.",
 };
+const LINK_KINDS = [CardKind.Digimon, CardKind.Tamer, CardKind.Option];
 const threeColors = [CardColor.Blue, CardColor.Red, CardColor.Green];
 
 describe("template card face", () => {
@@ -440,6 +441,7 @@ describe("template card face", () => {
 
   it.each([
     { kind: CardKind.Digimon, layer: "background-digimon" },
+    { kind: CardKind.Tamer, layer: "background-tamer" },
     { kind: CardKind.Option, layer: "background-option" },
   ])("prints the link box of a $kind in place of the inherited box", ({ kind, layer }) => {
     const { texts, layerNames, overflows } = layout({ ...link, kind });
@@ -454,7 +456,16 @@ describe("template card face", () => {
     expect(overflows).toEqual([]);
   });
 
-  it.each([CardKind.Digimon, CardKind.Option])("prints the security text of a Link %s in the main box", (kind) => {
+  it.each([
+    ["[Link] [Appmon] trait: Cost 1", "the specified Digimon in the battle area"],
+    ["[Link] [Appmon] trait Tamer: Cost 1", "the specified Tamer in the battle area"],
+    ["[Link] Digimon or Tamer: Cost 1", "the specified Digimon or Tamer in the battle area"],
+  ])("names the cards that %s accepts in the reminder", (linkRequirementText, reminder) => {
+    const words = layout({ ...link, linkRequirementText }).texts.map(({ text }) => text);
+    expect(words.join(" ").replace(/\s+/g, " ")).toContain(reminder);
+  });
+
+  it.each(LINK_KINDS)("prints the security text of a Link %s in the main box", (kind) => {
     const { texts, layerNames, overflows } = layout({ ...link, kind, securityEffectText: "[Security] Gain 1 memory." });
     const security = texts.find(({ text }) => text === "Security")?.y ?? 0;
     expect(security).toBeGreaterThan(0);
@@ -464,15 +475,13 @@ describe("template card face", () => {
   });
 
   it("uses only stored layers for a Link card of any color and cost", () => {
-    const missing = [CardKind.Digimon, CardKind.Option]
-      .flatMap((kind) =>
-        COLORS.flatMap((color) =>
-          [undefined, 5].flatMap((playCost) =>
-            [3, 6].flatMap((level) => layout({ ...link, kind, colors: [color], playCost, level }).layerNames),
-          ),
+    const missing = LINK_KINDS.flatMap((kind) =>
+      COLORS.flatMap((color) =>
+        [undefined, 5].flatMap((playCost) =>
+          [3, 6].flatMap((level) => layout({ ...link, kind, colors: [color], playCost, level }).layerNames),
         ),
-      )
-      .filter((name) => !existsSync(join(FRAME_DIRECTORY, `${name}.webp`)));
+      ),
+    ).filter((name) => !existsSync(join(FRAME_DIRECTORY, `${name}.webp`)));
     expect(missing).toEqual([]);
   });
 
