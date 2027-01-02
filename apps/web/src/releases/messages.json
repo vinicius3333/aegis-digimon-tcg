@@ -1,4 +1,70 @@
 {
+  "releases.1.133.0-beta.summary": {
+    "en": "Opening hands are now one plain shuffle, and the draw odds match them. You can also download replays from your profile, and custom Tamers can be Link cards.",
+    "pt-BR": "As mãos iniciais agora vêm de um único embaralhamento simples, e as chances de compra correspondem a elas. Você também pode baixar replays pelo perfil, e Tamers personalizados podem ser cartas Link.",
+    "es": "Las manos iniciales ahora salen de un único barajado simple, y las probabilidades de robo coinciden con ellas. También puedes descargar replays desde tu perfil, y los Tamers personalizados pueden ser cartas Link.",
+    "it": "Le mani iniziali ora vengono da un'unica mescolata semplice e le probabilità di pesca corrispondono. Puoi anche scaricare i replay dal profilo e i Tamer personalizzati possono essere carte Link."
+  },
+  "releases.1.133.0-beta.feature.plainOpeningHands": {
+    "en": "The game no longer evens out opening hands. Your opening hand and your mulligan each come from one plain shuffle, as with a real deck, so you will see weak hands more often. This also applies to bots and story battles.",
+    "pt-BR": "O jogo não equilibra mais as mãos iniciais. A mão inicial e o mulligan vêm, cada um, de um único embaralhamento simples, como em um deck real, então mãos fracas vão aparecer com mais frequência. Isso também vale para bots e batalhas da história.",
+    "es": "El juego ya no equilibra las manos iniciales. La mano inicial y el mulligan salen, cada uno, de un único barajado simple, como con un deck real, así que verás manos débiles con más frecuencia. Esto también se aplica a los bots y a las batallas de la historia.",
+    "it": "Il gioco non bilancia più le mani iniziali. La mano iniziale e il mulligan vengono ciascuno da un'unica mescolata semplice, come con un mazzo reale, quindi vedrai più spesso mani deboli. Vale anche per i bot e le battaglie della storia."
+  },
+  "releases.1.133.0-beta.feature.profileReplayDownload": {
+    "en": "You can now download the replay file of a match from \"My profile\", under Matches, when this browser or your Google Drive has the replay.",
+    "pt-BR": "Agora você pode baixar o arquivo de replay de uma partida no seu perfil, na lista de partidas, quando este navegador ou o seu Google Drive tem o replay.",
+    "es": "Ahora puedes descargar el archivo de replay de una partida desde tu perfil, en la lista de partidas, cuando este navegador o tu Google Drive tiene el replay.",
+    "it": "Ora puoi scaricare il file di replay di una partita dal tuo profilo, nell'elenco delle partite, quando questo browser o il tuo Google Drive ha il replay."
+  },
+  "releases.1.133.0-beta.feature.tamerLinks": {
+    "en": "In Card Lab, a Tamer can now be a Link card, and a link requirement can name Tamers, such as \"[Link] Digimon or Tamer: Cost 1\". Official Link cards still link only to Digimon.",
+    "pt-BR": "No Card Lab, um Tamer agora pode ser uma carta Link, e um requisito de Link pode citar Tamers, como \"[Link] Digimon or Tamer: Cost 1\". As cartas Link oficiais continuam se ligando só a Digimon.",
+    "es": "En Card Lab, un Tamer ahora puede ser una carta Link, y un requisito de Link puede nombrar Tamers, como \"[Link] Digimon or Tamer: Cost 1\". Las cartas Link oficiales siguen enlazándose solo a Digimon.",
+    "it": "In Card Lab, un Tamer ora può essere una carta Link e un requisito di Link può indicare i Tamer, come \"[Link] Digimon or Tamer: Cost 1\". Le carte Link ufficiali si collegano ancora solo ai Digimon."
+  },
+  "releases.1.133.0-beta.feature.setOrder": {
+    "en": "In Card Lab, you can sort and filter the cards of a set, and renumber the whole set in card order. Your decks keep the same cards.",
+    "pt-BR": "No Card Lab, você pode ordenar e filtrar as cartas de um set e renumerar o set inteiro na ordem das cartas. Seus decks mantêm as mesmas cartas.",
+    "es": "En Card Lab, puedes ordenar y filtrar las cartas de un set y renumerar todo el set según el orden de las cartas. Tus decks conservan las mismas cartas.",
+    "it": "In Card Lab, puoi ordinare e filtrare le carte di un set e rinumerare l'intero set nell'ordine delle carte. I tuoi mazzi mantengono le stesse carte."
+  },
+  "releases.1.133.0-beta.feature.customCardWordings": {
+    "en": "Card Lab now understands more ways to write an effect, including \"When a security card is removed\" and <Alliance> for each of your other Digimon.",
+    "pt-BR": "O Card Lab agora entende mais formas de escrever um efeito, incluindo \"When a security card is removed\" e <Alliance> para cada um dos seus outros Digimon.",
+    "es": "Card Lab ahora entiende más formas de escribir un efecto, como \"When a security card is removed\" y <Alliance> por cada uno de tus otros Digimon.",
+    "it": "Card Lab ora comprende più modi di scrivere un effetto, tra cui \"When a security card is removed\" e <Alliance> per ciascuno dei tuoi altri Digimon."
+  },
+  "releases.1.133.0-beta.fix.drawOdds": {
+    "en": "The draw odds in the deck editor now match the hands that the game deals. They show 0% or 100% only when the result is certain.",
+    "pt-BR": "As chances de compra no editor de decks agora correspondem às mãos que o jogo distribui. Elas mostram 0% ou 100% só quando o resultado é certo.",
+    "es": "Las probabilidades de robo del editor de decks ahora coinciden con las manos que reparte el juego. Muestran 0% o 100% solo cuando el resultado es seguro.",
+    "it": "Le probabilità di pesca nell'editor dei mazzi ora corrispondono alle mani distribuite dal gioco. Mostrano 0% o 100% solo quando il risultato è certo."
+  },
+  "releases.1.133.0-beta.fix.retaliationTamer": {
+    "en": "<Retaliation> no longer deletes a Tamer that <Armor Purge> left in place of the Digimon that battled.",
+    "pt-BR": "<Retaliation> não deleta mais um Tamer que <Armor Purge> deixou no lugar do Digimon que batalhou.",
+    "es": "<Retaliation> ya no elimina a un Tamer que <Armor Purge> dejó en el lugar del Digimon que combatió.",
+    "it": "<Retaliation> non elimina più un Tamer che <Armor Purge> ha lasciato al posto del Digimon che ha combattuto."
+  },
+  "releases.1.133.0-beta.fix.retaliationOwnDigimon": {
+    "en": "BT15-070, BT15-073, BT15-077 and BT15-079 no longer delete your own Digimon when two of your Digimon battle each other.",
+    "pt-BR": "BT15-070, BT15-073, BT15-077 e BT15-079 não deletam mais o seu próprio Digimon quando dois dos seus Digimon batalham entre si.",
+    "es": "BT15-070, BT15-073, BT15-077 y BT15-079 ya no eliminan a tu propio Digimon cuando dos de tus Digimon combaten entre sí.",
+    "it": "BT15-070, BT15-073, BT15-077 e BT15-079 non eliminano più un tuo Digimon quando due dei tuoi Digimon combattono tra loro."
+  },
+  "releases.1.133.0-beta.fix.lostMoves": {
+    "en": "The server no longer drops your choice when many animations play at the same time.",
+    "pt-BR": "O servidor não descarta mais a sua escolha quando muitas animações acontecem ao mesmo tempo.",
+    "es": "El servidor ya no descarta tu elección cuando se reproducen muchas animaciones a la vez.",
+    "it": "Il server non scarta più la tua scelta quando vengono riprodotte molte animazioni contemporaneamente."
+  },
+  "releases.1.133.0-beta.fix.customCardTargets": {
+    "en": "Custom cards now follow the whole target text when they target a battle opponent. Card Lab also keeps the level condition in effects that delete all other Digimon with the same level.",
+    "pt-BR": "As cartas personalizadas agora seguem todo o texto do alvo quando escolhem o oponente da batalha. O Card Lab também mantém a condição de nível em efeitos que deletam todos os outros Digimon com o mesmo nível.",
+    "es": "Las cartas personalizadas ahora siguen todo el texto del objetivo cuando eligen al rival del combate. Card Lab también conserva la condición de nivel en los efectos que eliminan a todos los demás Digimon del mismo nivel.",
+    "it": "Le carte personalizzate ora seguono tutto il testo del bersaglio quando scelgono l'avversario del combattimento. Card Lab mantiene anche la condizione di livello negli effetti che eliminano tutti gli altri Digimon con lo stesso livello."
+  },
   "releases.1.132.0-beta.summary": {
     "en": "This update fixes how immunity works against effects that block [When Digivolving], and explains why a Digimon can't digivolve.",
     "pt-BR": "Esta atualização corrige como a imunidade funciona contra efeitos que bloqueiam [When Digivolving] e explica por que um Digimon não pode digievoluir.",
