@@ -76,10 +76,11 @@ export async function resolveIncidentalDecisionsThroughUi(opponent: HeadlessOppo
     if (request.kind === "optional") {
       fireEvent.click(within(dialog).getByRole("button", { name: board ? /^don't use$/i : /no, decline/i }));
     } else if (request.kind === "selectCards" || request.kind === "chooseTargets") {
-      const min = request.options?.min ?? 1;
-      if (min === 0) {
-        fireEvent.click(within(dialog).getByRole("button", { name: board ? /^no selection$/i : /^none$/i }));
+      const decline = within(dialog).queryByRole("button", { name: board ? /^no selection$/i : /^none$/i });
+      if (decline) {
+        fireEvent.click(decline);
       } else {
+        const min = request.options?.min ?? 1;
         for (const candidate of decisionCandidates(dialog).slice(0, min)) fireEvent.click(candidate);
         const confirm = within(dialog).getByRole("button", {
           name: board ? /^end selection$/i : /confirm target/i,

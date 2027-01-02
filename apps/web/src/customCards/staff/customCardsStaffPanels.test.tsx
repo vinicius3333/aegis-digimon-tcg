@@ -133,7 +133,7 @@ describe("the custom cards staff panels", () => {
     fireEvent.change(noteField, { target: { value: note } });
     fireEvent.click(screen.getByRole("button", { name: button }));
     const summary = await screen.findByText("Custom set listing requests (0)");
-    expect(document.activeElement).toBe(summary);
+    await waitFor(() => expect(document.activeElement).toBe(summary));
     expect(screen.queryByText("Tidebreak")).toBeNull();
     expect(decideListing).toHaveBeenCalledExactlyOnceWith({ setId: "K7M4Q2XP", request });
   });
@@ -202,7 +202,7 @@ describe("the custom cards staff panels", () => {
     fireEvent.change(noteField, { target: { value: "Stolen art" } });
     fireEvent.click(screen.getByRole("button", { name: "Yes, block it" }));
     const summary = await screen.findByText("Reported custom sets (0)");
-    expect(document.activeElement).toBe(summary);
+    await waitFor(() => expect(document.activeElement).toBe(summary));
     expect(resolveReports).toHaveBeenCalledExactlyOnceWith({
       setId: "K7M4Q2XP",
       request: {

@@ -116,10 +116,11 @@ export async function buildCardsBundle() {
       const entryLines = bundled.has(index) ? [`import ${JSON.stringify(index)};`] : [];
       files.forEach((file, position) => {
         const { code } = transformSync(file, readFileSync(file, "utf8"), { sourceType: "module" });
-        const [, exports, , hasModuleSyntax] = parse(code);
+        const [imports, exports, , hasModuleSyntax] = parse(code);
+        const isTestHelper = imports.some((entry) => entry.specifier === "vitest");
         const names = exports.filter((entry) => !entry.typeOnly).map((entry) => entry.name);
         // `export *` names are unknown until link time; such a module is left out of the bundle.
-        if (!hasModuleSyntax || exports.some((entry) => entry.type !== "direct")) {
+        if (isTestHelper || !hasModuleSyntax || exports.some((entry) => entry.type !== "direct")) {
           bundled.delete(file);
           return;
         }

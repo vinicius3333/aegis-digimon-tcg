@@ -114,7 +114,7 @@ describe("match settings outside a match", () => {
         <MatchSettings />
       </I18nProvider>,
     );
-    const labels = [...match.container.querySelectorAll("[role=switch] strong, label")].map((label) =>
+    const labels = [...match.container.querySelectorAll("[role=switch] strong, label[for], legend")].map((label) =>
       label.firstChild?.textContent?.trim(),
     );
     match.unmount();

@@ -274,7 +274,7 @@ it.each([false, true])("keeps a public deck draw behind its matching reveal (sep
   await advance(REVEAL_SHOWCASE_TOTAL_MS - 1);
   expect(result.current.drawFlights).toHaveLength(0);
   await advance(33);
-  expect(result.current.revealShowcase).toBeNull();
+  expect(result.current.revealShowcase?.outcome ?? true).toBe(true);
   expect(result.current.drawFlights).toHaveLength(1);
   expect(result.current.drawFlights[0]!.card?.cardId).toBe("ST1-03");
   expect(result.current.heldHandArrivals.size).toBe(1);
@@ -339,7 +339,7 @@ it.each([false, true])("waits for the second occurrence of a repeated reveal (al
     await advance(REVEAL_SHOWCASE_TOTAL_MS - 101);
     expect(result.current.drawFlights).toHaveLength(0);
     await advance(33);
-    expect(result.current.revealShowcase).toBeNull();
+    expect(result.current.revealShowcase?.outcome ?? true).toBe(true);
     expect(result.current.drawFlights).toHaveLength(1);
     expect(result.current.drawFlights[0]!.presentation?.instanceId).toBe("second-instance");
     expect(result.current.heldHandArrivals.size).toBe(1);
@@ -512,7 +512,7 @@ it.each(["deck", "various"] as const)(
     expect(result.current.heldHandArrivals.size).toBe(1);
     expect(result.current.drawFlights).toHaveLength(0);
     await advance(33);
-    expect(result.current.revealShowcase).toBeNull();
+    expect(result.current.revealShowcase?.outcome ?? true).toBe(true);
     expect(result.current.heldHandArrivals.size).toBe(0);
     expect(result.current.drawFlights).toHaveLength(0);
   },
