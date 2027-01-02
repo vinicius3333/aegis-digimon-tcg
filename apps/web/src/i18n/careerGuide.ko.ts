@@ -12,12 +12,12 @@ export const careerGuideKo: Record<keyof typeof careerGuideEn, string> = {
   "career.guide.toMissions": "미션 보기",
   "career.guide.toFriends": "친구 보기",
   "career.guide.career":
-    "덱 하나로 시작해, 새로운 라이벌을 이길 때마다 카드를 얻어 덱을 더 만들 수 있어요. 라이벌 {rivals}명을 함께 이겨 봐요!",
+    "덱 하나로 시작해요. 여정에서 라이벌을 이기거나 아레나에서 다른 플레이어를 이기면 카드를 얻고 새 부스터가 열려요. 어디서 겨룰지는 마음대로 골라요!",
   "career.guide.journey":
     "라이벌 한 명만 이기면 지역 보스에게 도전할 수 있어요. 다른 라이벌과의 대결은 선택이에요. 보스를 처음 이기면 원하는 컬렉션의 부스터 {boosters}개를 고를 수 있어요. 다음 지역도 열리고 상점에 새 부스터가 들어와요.",
   "career.guide.rivals": "이긴 라이벌의 덱은 여정에서 직접 써 볼 수 있어요. 여정에서 멀리 갈수록 보상도 더 커져요.",
   "career.guide.arena":
-    "다른 플레이어와 겨루기 전에 특전을 하나 고르고 덱을 준비하세요. 보상은 여정에 따라 커지고, 져도 받을 수 있어요.",
+    "다른 플레이어와 겨루기 전에 특전을 하나 고르고 덱을 준비하세요. {unlockWins}승마다 보스를 이겼을 때처럼 상점에 새 부스터가 들어와요. 져도 보상을 받을 수 있어요.",
   "career.guide.boosters": "모은 Bits로 부스터를 열어 컬렉션을 넓혀 보세요. 아직 없는 카드가 우선해서 나와요.",
   "career.guide.lab": "덱에 부족한 카드는 데이터로 바로 만들 수 있어요. 남는 카드를 분해하면 데이터를 모을 수 있어요.",
   "career.guide.missions":

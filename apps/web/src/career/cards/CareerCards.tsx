@@ -1,4 +1,5 @@
 import type { CareerProfile } from "@aegis/shared/career/CareerContracts";
+import { listCareerUnlocks } from "@aegis/shared/career/listCareerUnlocks";
 import { useMemo, useState } from "react";
 import { CareerCardDetail } from "@/career/cards/CareerCardDetail";
 import { CareerCardFilter } from "@/career/cards/CareerCardFilter";
@@ -39,9 +40,10 @@ export function CareerCards({ profile, busy, run, onNotice, onNavigate }: Props)
     query: "",
   });
   const [selectedId, setSelectedId] = useState<string>();
-  const { victories, starters } = profile;
+  const { victories, arenaWins, starters } = profile;
   const owned = profile.collection.cards;
-  const cards = useMemo(() => listCareerCards({ owned, victories, starters }), [owned, victories, starters]);
+  const unlocks = useMemo(() => listCareerUnlocks({ victories, arenaWins }), [victories, arenaWins]);
+  const cards = useMemo(() => listCareerCards({ owned, victories: unlocks, starters }), [owned, unlocks, starters]);
   const sets = [...new Set(cards.map((card) => card.set))];
   const inSet = cards.filter((card) => filters.set === "" || card.set === filters.set);
   const ownedInSet = inSet.filter((card) => (owned[card.cardId] ?? 0) > 0);

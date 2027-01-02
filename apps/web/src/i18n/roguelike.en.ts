@@ -105,6 +105,7 @@ export const roguelikeEn = {
   "roguelike.prize.all": "All prizes",
   "roguelike.prize.goal": "Win up to",
   "roguelike.prize.next": "Prize with 1 more win",
+  "roguelike.unlock.next": "Win {wins} more to open:",
   "roguelike.pay.win": "Win",
   "roguelike.pay.loss": "Loss",
   "roguelike.start": "Start a run",

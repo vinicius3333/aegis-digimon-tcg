@@ -1,3 +1,4 @@
+import type { CareerProfile } from "@aegis/shared/career/CareerContracts";
 import type { RoguelikeRun } from "@aegis/shared/roguelike/RoguelikeRun";
 import { roguelikeRules } from "@aegis/shared/roguelike/roguelikeRules";
 import { RoguelikePanel } from "@/career/roguelike/RoguelikePanel";
@@ -7,9 +8,14 @@ import { RoguelikeTrack } from "@/career/roguelike/RoguelikeTrack";
 import { CareerButton } from "@/career/shell/CareerButton";
 import { useTranslation } from "@/i18n/useTranslation";
 
-type Props = { run: RoguelikeRun; victories: readonly string[]; busy: boolean; onClaim: () => void };
+type Props = {
+  run: RoguelikeRun;
+  profile: Pick<CareerProfile, "victories" | "arenaWins">;
+  busy: boolean;
+  onClaim: () => void;
+};
 
-export function RoguelikeFinish({ run, victories, busy, onClaim }: Props) {
+export function RoguelikeFinish({ run, profile, busy, onClaim }: Props) {
   const { t } = useTranslation();
   const { wins } = run;
   const { winsToFinish: total } = roguelikeRules;
@@ -21,7 +27,7 @@ export function RoguelikeFinish({ run, victories, busy, onClaim }: Props) {
       <RoguelikePanel
         note={wins === total ? t("roguelike.result.complete") : t("roguelike.result.over")}
         run={run}
-        victories={victories}
+        profile={profile}
         wins={wins}
       />
       <CareerButton isMain icon="gift" disabled={busy} onClick={onClaim}>

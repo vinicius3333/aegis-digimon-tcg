@@ -36,6 +36,7 @@ for (const locale of ["en", "pt-BR"]) {
           lastReward: null,
           lastMatch: null,
           challenges: [],
+          arenaWins: 0,
           roguelike: null,
         },
       };

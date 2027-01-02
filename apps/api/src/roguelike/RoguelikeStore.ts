@@ -25,6 +25,7 @@ import { drawCareerRandom } from "#api/career/drawCareerRandom";
 import { countPaidCareerMatches } from "#api/career/players/countPaidCareerMatches";
 import { lockCareerPlayers } from "#api/career/players/lockCareerPlayers";
 import { payCareerMatch } from "#api/career/players/payCareerMatch";
+import { readCareerHistory } from "#api/career/readCareerHistory";
 import type { Queryable } from "#api/db/migrator";
 import { runRankedTransaction } from "#api/ranked/runRankedTransaction";
 import { roguelikeRecords } from "#api/roguelike/roguelikeRecords";
@@ -54,7 +55,7 @@ type SettleParams = Pick<RecordParams, "matchId" | "stake"> &
 
 type PayBotMatchParams = Pick<SettleParams, "db" | "accountId" | "won" | "isFullGame">;
 
-export type RoguelikeSeat = { runId: string; perks: Perk[]; victories: string[] };
+export type RoguelikeSeat = { runId: string; perks: Perk[]; unlocks: string[] };
 
 export class RoguelikeStore {
   private readonly accounts: AccountStore;
@@ -128,7 +129,7 @@ export class RoguelikeStore {
         if (!profile || run?.status !== RoguelikeRunStatus.FINISHED.value) {
           throw new CareerError(CareerErrorCode.INVALID.value);
         }
-        const victories = await readBeatenFoes({ db, accountId });
+        const { unlocks: victories } = await readCareerHistory({ db, accountId });
         const { bits, data, packs: packCount } = getRoguelikePrize({ run, victories });
         const products = getCareerPrizeProducts({ victories });
         const packs = countCareerCards(
@@ -156,7 +157,8 @@ export class RoguelikeStore {
     if (run?.status !== RoguelikeRunStatus.PLAYING.value || run.offer.length > 0) {
       return undefined;
     }
-    return { runId: run.id, perks: run.perks, victories: await readBeatenFoes({ db, accountId }) };
+    const { unlocks } = await readCareerHistory({ db, accountId });
+    return { runId: run.id, perks: run.perks, unlocks };
   }
 
   async getStake(accountIds: readonly [string, string]): Promise<MatchStake> {
@@ -294,10 +296,4 @@ export class RoguelikeStore {
     const hasLegendary = wins >= roguelikeRules.legendaryWins && !holdsLegendary(perks);
     return drawPerkOffer({ hasLegendary, excluded: perks, random: this.random });
   }
-}
-
-type ReadBeatenParams = AccountParams & { db: Queryable };
-
-async function readBeatenFoes({ db, accountId }: ReadBeatenParams): Promise<string[]> {
-  return (await careerRecords.readVictories({ db, accountId })).map(({ foeId }) => foeId);
 }

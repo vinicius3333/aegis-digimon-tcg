@@ -109,6 +109,7 @@ export const roguelikePtBR: Record<keyof typeof roguelikeEn, string> = {
   "roguelike.prize.all": "Todos os prêmios",
   "roguelike.prize.goal": "Ganhe até",
   "roguelike.prize.next": "Prêmio com mais 1 vitória",
+  "roguelike.unlock.next": "Vença mais {wins} para abrir:",
   "roguelike.pay.win": "Vitória",
   "roguelike.pay.loss": "Derrota",
   "roguelike.start": "Começar desafio",

@@ -52,6 +52,7 @@ export type CareerProfile = {
   bits: number;
   data: number;
   victories: string[];
+  arenaWins: number;
   goals: string[];
   collection: CareerCollection;
   missions: CareerMissionProgress[];

@@ -15,6 +15,7 @@ const STATEMENTS = [
     claimed_at bigint
   )`,
   "CREATE UNIQUE INDEX career_roguelike_runs_open_idx ON career_roguelike_runs (account_id) WHERE claimed_at IS NULL",
+  "CREATE INDEX career_roguelike_runs_account_idx ON career_roguelike_runs (account_id)",
   `CREATE TABLE career_roguelike_matches (
     run_id uuid NOT NULL REFERENCES career_roguelike_runs(id) ON DELETE CASCADE,
     match_id text NOT NULL,

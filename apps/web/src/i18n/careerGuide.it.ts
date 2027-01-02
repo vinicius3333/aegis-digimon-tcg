@@ -12,13 +12,13 @@ export const careerGuideIt: Record<keyof typeof careerGuideEn, string> = {
   "career.guide.toMissions": "Vedi le missioni",
   "career.guide.toFriends": "Vedi gli amici",
   "career.guide.career":
-    "Partiamo con un mazzo, e ogni nuovo rivale battuto ci dà carte per crearne altri. Sfidiamo insieme tutti i {rivals} rivali!",
+    "Partiamo con un mazzo. Battere i rivali nel Viaggio o altri giocatori nell'Arena ci dà carte e sblocca nuove buste. Scegli tu dove giocare!",
   "career.guide.journey":
     "Basta battere un rivale per arrivare al boss della regione. Gli altri rivali sono sfide extra. La prima vittoria contro un boss ti fa scegliere {boosters} buste della collezione che preferisci, apre la regione successiva e porta buste più recenti in negozio.",
   "career.guide.rivals":
     "Una volta battuto un rivale, puoi giocare il suo mazzo nel Viaggio. Più avanzi nel Viaggio, più ricchi sono i premi.",
   "career.guide.arena":
-    "Scegli un potenziamento e prepara il tuo mazzo prima di ogni partita contro altri giocatori. Il premio cresce con il tuo Viaggio e ricevi qualcosa anche se perdi.",
+    "Scegli un potenziamento e prepara il tuo mazzo prima di ogni partita contro altri giocatori. Ogni {unlockWins} vittorie arrivano buste più recenti in negozio, proprio come quando batti un boss. Ricevi qualcosa anche se perdi.",
   "career.guide.boosters":
     "Scambia i tuoi Bits con buste per far crescere la collezione. Danno la precedenza alle carte che ti mancano ancora.",
   "career.guide.lab":

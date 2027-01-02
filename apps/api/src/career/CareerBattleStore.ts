@@ -19,6 +19,7 @@ import { readCareerDailyRival } from "#api/career/daily/readCareerDailyRival";
 import { readCareerDayBattles } from "#api/career/daily/readCareerDayBattles";
 import { getCareerFoeDeck } from "#api/career/decks/getCareerFoeDeck";
 import { drawCareerRandom } from "#api/career/drawCareerRandom";
+import { readCareerHistory } from "#api/career/readCareerHistory";
 import { runRankedTransaction } from "#api/ranked/runRankedTransaction";
 
 type Options = { now?: () => number; random?: () => number };
@@ -106,22 +107,22 @@ export class CareerBattleStore {
           return;
         }
         const now = this.now();
-        const history = await careerRecords.readVictories({ db, accountId });
-        const victories = history.map((victory) => victory.foeId);
+        const history = await readCareerHistory({ db, accountId });
+        const victories = history.victories.map((victory) => victory.foeId);
         const firstWin = won && !victories.includes(foeId);
         const goalMet = won && isCareerGoalMet({ goal: found.foe.goal, mainDeck, turnCount, securityCount });
-        const firstGoal = goalMet && !history.some((victory) => victory.foeId === foeId && victory.goalMet);
+        const firstGoal = goalMet && !history.victories.some((victory) => victory.foeId === foeId && victory.goalMet);
         const prize = getCareerPrize({ foe: found.foe, victories });
         const lossBits = turnCount >= careerEconomy.lossMinimumTurns ? careerEconomy.lossBits : 0;
-        const battles = await readCareerDayBattles({ db, accountId, victories: history, now });
+        const battles = await readCareerDayBattles({ db, accountId, history, now });
         const missionBits = getCareerMissionBits({
-          victories: history,
+          unlocks: history.unlocks,
           battles,
           battle: { rivalId: foeId, won, goalMet, turnCount, securityCount },
           now,
         });
         const daily =
-          won && isDaily ? await readCareerDailyRival({ db, accountId, victories: history, now }) : undefined;
+          won && isDaily ? await readCareerDailyRival({ db, accountId, victories: history.victories, now }) : undefined;
         const dailyPacks = daily && !daily.isPaid ? careerEconomy.dailyPacks : 0;
         const packCount = (won ? prize.packs : 0) + (firstGoal ? careerEconomy.goalPacks : 0) + dailyPacks;
         const products = packCount > 0 ? getCareerPrizeProducts({ victories }) : [];

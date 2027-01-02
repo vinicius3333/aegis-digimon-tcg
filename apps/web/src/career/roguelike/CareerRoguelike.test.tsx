@@ -36,6 +36,7 @@ const profile: CareerProfile = {
   lastReward: null,
   lastMatch: null,
   challenges: [],
+  arenaWins: 0,
   roguelike: null,
 };
 const run: RoguelikeRun = {
@@ -173,6 +174,29 @@ describe("the Arena run", () => {
     fireEvent.click(screen.getByRole("button", { name: "Choose the next perk" }));
     expect(onNavigate).toHaveBeenCalledWith({ section: "roguelike" });
   });
+
+  it("counts the wins that open the next boosters and services", () => {
+    renderArena({ roguelike: run, saved: { victories: [], arenaWins: 1 } });
+    const next = within(screen.getByText("Win 1 more to open:").parentElement!);
+    expect(next.getAllByRole("listitem").map(({ textContent }) => textContent)).toEqual(["Missions", "BT6 and EX1"]);
+  });
+
+  it.each([
+    [{ won: true, stake: "full" }, 2, true],
+    [{ won: true, stake: "full" }, 3, false],
+    [{ won: true, stake: "none" }, 2, false],
+    [{ won: false, stake: "full" }, 2, false],
+  ] as const)(
+    "shows what the last win opened only after the win that opened it: %o with %i",
+    (match, arenaWins, isNew) => {
+      renderArena({
+        roguelike: { ...run, lastMatch: { ...lost, lostPerk: null, ...match } },
+        saved: { victories: [], arenaWins },
+        matchId: "match",
+      });
+      expect(screen.queryByText("BT6 and EX1") !== null).toBe(isNew);
+    },
+  );
 
   it("shows only the prize of the next win and keeps the rest in the prize list", () => {
     renderArena({ roguelike: run });

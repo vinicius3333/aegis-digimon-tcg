@@ -33,6 +33,7 @@ const profile: CareerProfile = {
   lastReward: null,
   lastMatch: null,
   challenges: [],
+  arenaWins: 0,
   roguelike: null,
 };
 const state: CareerState = {

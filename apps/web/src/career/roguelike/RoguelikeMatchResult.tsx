@@ -1,11 +1,15 @@
+import type { CareerProfile } from "@aegis/shared/career/CareerContracts";
 import { careerEconomy } from "@aegis/shared/career/careerEconomy";
+import { listCareerUnlocks } from "@aegis/shared/career/listCareerUnlocks";
 import { MatchStake } from "@aegis/shared/roguelike/MatchStake";
 import type { RoguelikeLastMatch, RoguelikeRun } from "@aegis/shared/roguelike/RoguelikeRun";
 import { RoguelikeRunStatus } from "@aegis/shared/roguelike/RoguelikeRunStatus";
 import { useId } from "react";
 import { getCityStillPath } from "@/career/city/stills/getCityStillPath";
+import { CareerNewsTiles } from "@/career/result/CareerNewsTiles";
 import { CareerResultDetails } from "@/career/result/CareerResultDetails";
 import { CareerRewardTiles } from "@/career/result/CareerRewardTiles";
+import { listCareerOpenings } from "@/career/result/listCareerOpenings";
 import { listResultCues } from "@/career/result/listResultCues";
 import { useStagedResult } from "@/career/result/useStagedResult";
 import { RoguelikeTrack } from "@/career/roguelike/RoguelikeTrack";
@@ -16,16 +20,30 @@ import { usePerkWords } from "@/game/perks/usePerkWords";
 import type { Translate } from "@/i18n/translationTypes";
 import { useTranslation } from "@/i18n/useTranslation";
 
-type Props = { run: RoguelikeRun; match: RoguelikeLastMatch; onContinue: () => void };
+type Props = {
+  run: RoguelikeRun;
+  match: RoguelikeLastMatch;
+  profile: Pick<CareerProfile, "victories" | "arenaWins">;
+  onContinue: () => void;
+};
 
-export function RoguelikeMatchResult({ run, match, onContinue }: Props) {
-  const { t } = useTranslation();
+export function RoguelikeMatchResult({ run, match, profile, onContinue }: Props) {
+  const { t, locale } = useTranslation();
   const getPerkWords = usePerkWords();
   const titleId = useId();
   const { won, bits, stake, lostPerk } = match;
   const hasCounted = stake !== MatchStake.NONE.value;
   const isFinished = run.status === RoguelikeRunStatus.FINISHED.value;
   const change = won ? "gained" : "lost";
+  const openings =
+    won && hasCounted
+      ? listCareerOpenings({
+          before: listCareerUnlocks({ ...profile, arenaWins: profile.arenaWins - 1 }),
+          after: listCareerUnlocks(profile),
+          locale,
+          t,
+        })
+      : [];
   const isSettled = useStagedResult({
     cues: listResultCues({ won, bits, data: 0, packKinds: 0, goalMet: false, hasMissionPrize: false }),
   });
@@ -42,6 +60,12 @@ export function RoguelikeMatchResult({ run, match, onContinue }: Props) {
         <p className="arena-result__line">{getProgressText({ run, match, isFinished, t })}</p>
         <CareerResultDetails matchId={match.matchId} />
         {bits > 0 ? <CareerRewardTiles bits={bits} data={0} packs={{}} isSettled={isSettled} /> : null}
+        {openings.length > 0 ? (
+          <div className="arena-unlock">
+            <p>{t("career.result.unlocked")}</p>
+            <CareerNewsTiles news={openings} />
+          </div>
+        ) : null}
         {bits === 0 && hasCounted ? (
           <p className="career-result__unpaid">
             {t("roguelike.result.early", { turn: careerEconomy.lossMinimumTurns })}

@@ -41,6 +41,7 @@ const newProfile: CareerProfile = {
   lastReward: null,
   lastMatch: null,
   challenges: [],
+  arenaWins: 0,
   roguelike: null,
 };
 const playedProfile: CareerProfile = { ...newProfile, victories: ["agumon"] };

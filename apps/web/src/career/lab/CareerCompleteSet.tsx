@@ -1,4 +1,5 @@
 import type { CareerCounts, CareerProfile } from "@aegis/shared/career/CareerContracts";
+import { listCareerUnlocks } from "@aegis/shared/career/listCareerUnlocks";
 import { useMemo, useState } from "react";
 import { CareerCardFace } from "@/career/CareerCardFace";
 import { CareerConfirmDialog } from "@/career/CareerConfirmDialog";
@@ -23,13 +24,19 @@ const maximumCopies = 4;
 
 export function CareerCompleteSet({ profile, initialSet, busy, onCreate, onClose }: Props) {
   const { t, locale } = useTranslation();
-  const { data, starters, victories, collection } = profile;
+  const { data, starters, victories, arenaWins, collection } = profile;
   const [copies, setCopies] = useState(1);
   const [selected, setSelected] = useState(initialSet);
   const [isConfirming, setIsConfirming] = useState(false);
   const goals = useMemo(
-    () => listCareerSetGoals({ starters, victories, owned: collection.cards, copies }),
-    [starters, victories, collection.cards, copies],
+    () =>
+      listCareerSetGoals({
+        starters,
+        victories: listCareerUnlocks({ victories, arenaWins }),
+        owned: collection.cards,
+        copies,
+      }),
+    [starters, victories, arenaWins, collection.cards, copies],
   );
   const goal = goals.find(({ set }) => set === selected) ?? goals.find(({ missing }) => missing > 0) ?? goals[0];
   if (!goal) {

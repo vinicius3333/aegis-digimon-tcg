@@ -88,11 +88,7 @@ export function CareerShop({ initialShelf, profile, busy, run, onNotice, onNavig
           onReplay={(starter) => onStarter(starter, true)}
         />
       )}
-      <CareerNextUnlock
-        showStarters={shelf === ShopShelf.STARTERS.value}
-        victories={profile.victories}
-        onNavigate={onNavigate}
-      />
+      <CareerNextUnlock showStarters={shelf === ShopShelf.STARTERS.value} profile={profile} onNavigate={onNavigate} />
     </CareerPanelScene>
   );
 }

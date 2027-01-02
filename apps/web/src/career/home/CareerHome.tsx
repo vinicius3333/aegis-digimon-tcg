@@ -3,6 +3,7 @@ import { careerRegions } from "@aegis/shared/career/careerRegions";
 import { CareerService } from "@aegis/shared/career/CareerService";
 import { isCareerRegionCleared } from "@aegis/shared/career/isCareerRegionCleared";
 import { isCareerServiceOpen } from "@aegis/shared/career/isCareerServiceOpen";
+import { listCareerUnlocks } from "@aegis/shared/career/listCareerUnlocks";
 import { useCallback, useState } from "react";
 import { CareerDailyRivalButton } from "@/career/daily/CareerDailyRivalButton";
 import { dailyFightId } from "@/career/daily/dailyFightId";
@@ -64,7 +65,8 @@ export function CareerHome({
   const dismissLock = useCallback(() => setLock(undefined), []);
   const { victories, collection, dailyRival } = profile;
   const next = findNextCareerFoe({ victories });
-  const isArenaMain = !next || isCareerRegionCleared({ region: careerRegions[0]!, victories });
+  const unlocks = listCareerUnlocks(profile);
+  const isArenaMain = !next || isCareerRegionCleared({ region: careerRegions[0]!, victories: unlocks });
   const deckId = careerDeckPreference.read();
   const deck = collection.decks.find((entry) => entry.id === deckId) ?? collection.decks[0];
   const sealed = Object.values(collection.packs).reduce((sum, count) => sum + count, 0);
@@ -72,10 +74,10 @@ export function CareerHome({
   const openJourney = goTo(CareerSection.JOURNEY.value);
 
   function guard({ service, title, open }: GuardParams) {
-    if (isCareerServiceOpen({ service: service.value, victories })) {
+    if (isCareerServiceOpen({ service: service.value, victories: unlocks })) {
       return { onClick: open };
     }
-    const lockText = getCareerLockText({ service, title, t });
+    const lockText = getCareerLockText({ service, title, profile, t });
     return { lockText, onClick: () => setLock({ text: lockText }) };
   }
 

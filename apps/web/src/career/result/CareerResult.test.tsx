@@ -29,6 +29,7 @@ function renderResult(
     choice: null,
     lastMatch: null,
     challenges: [],
+    arenaWins: 0,
     roguelike: null,
     lastReward: {
       matchId: "match",

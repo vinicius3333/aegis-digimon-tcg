@@ -24,6 +24,7 @@ function renderSet(data: number) {
     lastReward: null,
     lastMatch: null,
     challenges: [],
+    arenaWins: 0,
     roguelike: null,
   };
   const onCreate = vi.fn<(cards: CareerCounts) => Promise<boolean>>().mockResolvedValue(true);

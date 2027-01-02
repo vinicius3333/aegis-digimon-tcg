@@ -8,9 +8,13 @@ import { RoguelikeTrack } from "@/career/roguelike/RoguelikeTrack";
 import { CareerButton } from "@/career/shell/CareerButton";
 import { useTranslation } from "@/i18n/useTranslation";
 
-type Props = { profile: Pick<CareerProfile, "starters" | "victories">; busy: boolean; onStart: () => void };
+type Props = {
+  profile: Pick<CareerProfile, "starters" | "victories" | "arenaWins">;
+  busy: boolean;
+  onStart: () => void;
+};
 
-export function RoguelikeEntry({ profile: { starters, victories }, busy, onStart }: Props) {
+export function RoguelikeEntry({ profile, busy, onStart }: Props) {
   const { t } = useTranslation();
   const { winsToFinish: wins, hearts } = roguelikeRules;
   return (
@@ -18,8 +22,8 @@ export function RoguelikeEntry({ profile: { starters, victories }, busy, onStart
       <RoguelikePlate title={t("roguelike.step.run", { wins, losses: hearts })}>
         <RoguelikeTrack run={{ wins: 0, hearts }} />
       </RoguelikePlate>
-      <RoguelikePanel note={t("roguelike.prize.goal")} run={{ wins, fullGames: wins }} victories={victories}>
-        <RoguelikeLoop starter={starters[0]} />
+      <RoguelikePanel note={t("roguelike.prize.goal")} run={{ wins, fullGames: wins }} profile={profile}>
+        <RoguelikeLoop starter={profile.starters[0]} />
       </RoguelikePanel>
       <CareerButton isMain disabled={busy} onClick={onStart}>
         {t("roguelike.start")}

@@ -110,6 +110,7 @@ export const roguelikeId: Record<keyof typeof roguelikeEn, string> = {
   "roguelike.prize.all": "Semua hadiah",
   "roguelike.prize.goal": "Hadiah hingga",
   "roguelike.prize.next": "Hadiah dengan 1 kemenangan lagi",
+  "roguelike.unlock.next": "Menang {wins} kali lagi untuk membuka:",
   "roguelike.pay.win": "Menang",
   "roguelike.pay.loss": "Kalah",
   "roguelike.start": "Mulai tantangan",

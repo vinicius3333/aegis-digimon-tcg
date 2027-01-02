@@ -60,7 +60,7 @@ export function CareerResultNews({
   const { victories } = profile;
   const lotId = firstWin ? getFoeLotId({ foeId: foe.id }) : undefined;
   const completedJourney = firstWin && getCareerJourneyProgress(profile).isComplete;
-  const news = firstWin ? listCareerNews({ foe, region, victories, locale, t, completedJourney }) : [];
+  const news = firstWin ? listCareerNews({ foe, region, profile, locale, t }) : [];
   const residents = victories.filter((foeId) => getFoeLotId({ foeId })).length + 1;
   const milestoneKey = lotId ? getResidentMilestoneKey({ residents }) : undefined;
   const topPrize = getCareerPrize({ foe: careerAreas.at(-1)!.foes.at(-1)!, victories });

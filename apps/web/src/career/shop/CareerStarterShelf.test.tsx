@@ -17,6 +17,7 @@ const newcomer: CareerProfile = {
   choice: null,
   lastMatch: null,
   challenges: [],
+  arenaWins: 0,
   roguelike: null,
   lastReward: null,
 };

@@ -12,13 +12,13 @@ export const careerGuideId: Record<keyof typeof careerGuideEn, string> = {
   "career.guide.toMissions": "Lihat misi",
   "career.guide.toFriends": "Lihat teman",
   "career.guide.career":
-    "Kita mulai dengan satu deck, dan setiap rival baru yang kita kalahkan memberi kartu untuk menyusun deck lain. Ayo kalahkan semua {rivals} rival bersama!",
+    "Kita mulai dengan satu deck. Mengalahkan rival di Perjalanan atau pemain lain di Arena memberi kartu dan membuka booster baru. Anda yang memilih mau main di mana!",
   "career.guide.journey":
     "Kalahkan satu rival untuk mencapai bos wilayah. Rival lainnya adalah pertarungan tambahan. Kemenangan pertama atas bos memberi Anda pilihan {boosters} booster dari satu koleksi, membuka wilayah berikutnya, dan menghadirkan booster lebih baru di toko.",
   "career.guide.rivals":
     "Setelah kita mengalahkan rival, Anda bisa memakai deck mereka di Perjalanan. Makin jauh di Perjalanan, makin besar hadiahnya.",
   "career.guide.arena":
-    "Pilih satu perk dan siapkan deck Anda sebelum tiap laga melawan pemain lain. Hadiahnya bertambah seiring Perjalanan Anda, dan Anda tetap mendapat hadiah meski kalah.",
+    "Pilih satu perk dan siapkan deck Anda sebelum tiap laga melawan pemain lain. Setiap {unlockWins} kemenangan, booster lebih baru hadir di toko, sama seperti saat mengalahkan bos. Anda tetap mendapat hadiah meski kalah.",
   "career.guide.boosters":
     "Tukar Bits Anda dengan booster untuk memperluas koleksi. Kartu yang belum Anda miliki akan diutamakan.",
   "career.guide.lab":

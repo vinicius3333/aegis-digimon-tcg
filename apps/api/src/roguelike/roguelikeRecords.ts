@@ -1,3 +1,4 @@
+import { MatchStake } from "@aegis/shared/roguelike/MatchStake";
 import type { Perk } from "@aegis/shared/roguelike/Perk";
 import { findPerk } from "@aegis/shared/roguelike/findPerk";
 import type { RoguelikeLastMatch, RoguelikeRun } from "@aegis/shared/roguelike/RoguelikeRun";
@@ -16,6 +17,8 @@ type Row = {
 };
 
 type ReadParams = { db: Queryable; accountId: string; lock?: boolean };
+
+type ReadWinsParams = { db: Queryable; accountId: string };
 
 type SaveParams = { db: Queryable; run: RoguelikeRun };
 
@@ -39,6 +42,16 @@ export const roguelikeRecords = {
           lastMatch: row.last_match,
         }
       : null;
+  },
+
+  async readWinTimes({ db, accountId }: ReadWinsParams): Promise<number[]> {
+    const { rows } = await db.query<{ played_at: string }>(
+      `SELECT matches.played_at FROM career_roguelike_matches matches
+       JOIN career_roguelike_runs runs ON runs.id=matches.run_id
+       WHERE runs.account_id=$1 AND matches.won=true AND matches.stake<>$2 ORDER BY matches.played_at`,
+      [accountId, MatchStake.NONE.value],
+    );
+    return rows.map((row) => Number(row.played_at));
   },
 
   async saveRun({ db, run }: SaveParams): Promise<void> {

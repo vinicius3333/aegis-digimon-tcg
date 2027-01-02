@@ -2,6 +2,7 @@ import type { CareerProfile } from "@aegis/shared/career/CareerContracts";
 import { careerEconomy } from "@aegis/shared/career/careerEconomy";
 import type { CareerShopStarter, CareerShopStarterEntry } from "@aegis/shared/career/CareerShopStarter";
 import { getCareerOpenStarters } from "@aegis/shared/career/getCareerOpenStarters";
+import { listCareerUnlocks } from "@aegis/shared/career/listCareerUnlocks";
 import { CareerStarterBox } from "@/career/start/CareerStarterBox";
 import { CareerStarterDeckView } from "@/career/deckView/CareerStarterDeckView";
 import { CareerButton } from "@/career/shell/CareerButton";
@@ -67,7 +68,7 @@ export function CareerStarterShelf({ profile, busy, onBuy, onReplay }: Props) {
   return (
     <>
       <ul className="career-starter-shelf career-desk__scroll">
-        {getCareerOpenStarters(profile).map((starter) => (
+        {getCareerOpenStarters({ victories: listCareerUnlocks(profile) }).map((starter) => (
           <li key={starter.value} data-owned={isOwned(starter) || undefined}>
             <CareerStarterBox product={starter} />
             <div>

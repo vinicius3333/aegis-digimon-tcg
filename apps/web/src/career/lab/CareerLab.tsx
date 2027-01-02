@@ -1,6 +1,7 @@
 import type { CareerProfile } from "@aegis/shared/career/CareerContracts";
 import { CareerService } from "@aegis/shared/career/CareerService";
 import { isCareerServiceOpen } from "@aegis/shared/career/isCareerServiceOpen";
+import { listCareerUnlocks } from "@aegis/shared/career/listCareerUnlocks";
 import { useState } from "react";
 import type { CareerRoute } from "@/career/CareerRoute";
 import { getCityStillPath } from "@/career/city/stills/getCityStillPath";
@@ -26,12 +27,10 @@ export function CareerLab({ onNavigate, ...props }: Props) {
   const { t } = useTranslation();
   const [desk, setDesk] = useState<LabDesk>(LabDesk.CREATE.value);
   const image = getCityStillPath({ name: "lab" });
-  const { victories } = props.profile;
+  const { profile } = props;
 
-  if (!isCareerServiceOpen({ service: CareerService.LAB.value, victories })) {
-    return (
-      <CareerLockedScene image={getCityStillPath({ name: "decks" })} victories={victories} onNavigate={onNavigate} />
-    );
+  if (!isCareerServiceOpen({ service: CareerService.LAB.value, victories: listCareerUnlocks(profile) })) {
+    return <CareerLockedScene image={getCityStillPath({ name: "decks" })} profile={profile} onNavigate={onNavigate} />;
   }
   return (
     <CareerPanelScene floatingNotice image={image} label={t("career.home.lab")}>

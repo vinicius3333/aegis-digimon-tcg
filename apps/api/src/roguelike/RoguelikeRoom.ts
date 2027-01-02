@@ -58,7 +58,7 @@ export class RoguelikeRoom {
 
   createBotSeat() {
     const [rival] = this.listSeated();
-    const { foeId, botDifficulty } = drawRoguelikeBot({ victories: rival?.victories ?? [], random: drawCareerRandom });
+    const { foeId, botDifficulty } = drawRoguelikeBot({ victories: rival?.unlocks ?? [], random: drawCareerRandom });
     this.showStake(MatchStake.BOT.value);
     return {
       botDifficulty,

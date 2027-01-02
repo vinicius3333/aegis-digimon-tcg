@@ -4,23 +4,19 @@ import { CareerMatchOutcome } from "@aegis/shared/career/CareerMatchOutcome";
 import { CareerService } from "@aegis/shared/career/CareerService";
 import { getCareerDay } from "@aegis/shared/career/getCareerDay";
 import { isCareerServiceOpen } from "@aegis/shared/career/isCareerServiceOpen";
-import type { CareerVictoryRecord } from "#api/career/careerRecords";
+import { listCareerUnlocks } from "@aegis/shared/career/listCareerUnlocks";
 import type { CareerDayBattle } from "#api/career/daily/CareerDayBattle";
+import type { CareerHistory } from "#api/career/readCareerHistory";
 import type { Queryable } from "#api/db/migrator";
 
-type Params = { db: Queryable; accountId: string; victories: readonly CareerVictoryRecord[]; now: number };
+type Params = { db: Queryable; accountId: string; history: CareerHistory; now: number };
 
 type JourneyRow = { goal_met: boolean; reward: CareerBattleReward; played_at: string };
 
 type PlayerRow = { opponent_id: string | null; reward: CareerMatchReward; played_at: string };
 
-export async function readCareerDayBattles({ db, accountId, victories, now }: Params): Promise<CareerDayBattle[]> {
-  const opened = victories.find((_, index) =>
-    isCareerServiceOpen({
-      service: CareerService.MISSIONS.value,
-      victories: victories.slice(0, index + 1).map(({ foeId }) => foeId),
-    }),
-  )?.firstAt;
+export async function readCareerDayBattles({ db, accountId, history, now }: Params): Promise<CareerDayBattle[]> {
+  const opened = findMissionsOpening(history);
   if (opened === undefined) {
     return [];
   }
@@ -57,4 +53,17 @@ export async function readCareerDayBattles({ db, accountId, victories, now }: Pa
     })),
   ];
   return battles.sort((left, right) => left.playedAt - right.playedAt).map(({ battle }) => battle);
+}
+
+function findMissionsOpening({ victories, arenaWinTimes }: CareerHistory): number | undefined {
+  const times = [...victories.map(({ firstAt }) => firstAt), ...arenaWinTimes].sort((left, right) => left - right);
+  return times.find((time) =>
+    isCareerServiceOpen({
+      service: CareerService.MISSIONS.value,
+      victories: listCareerUnlocks({
+        victories: victories.filter(({ firstAt }) => firstAt <= time).map(({ foeId }) => foeId),
+        arenaWins: arenaWinTimes.filter((playedAt) => playedAt <= time).length,
+      }),
+    }),
+  );
 }

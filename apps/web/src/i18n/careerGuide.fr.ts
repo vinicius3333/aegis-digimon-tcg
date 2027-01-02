@@ -12,13 +12,13 @@ export const careerGuideFr: Record<keyof typeof careerGuideEn, string> = {
   "career.guide.toMissions": "Voir les missions",
   "career.guide.toFriends": "Voir mes amis",
   "career.guide.career":
-    "On commence avec un deck, et chaque nouveau rival battu rapporte des cartes pour en créer d'autres. Relevons ensemble le défi des {rivals} rivaux !",
+    "On commence avec un deck. Battre des rivaux dans le Voyage ou d'autres joueurs dans l'Arène rapporte des cartes et débloque de nouveaux boosters. À vous de choisir où jouer !",
   "career.guide.journey":
     "Battez un rival pour atteindre le boss de la région. Les autres rivaux sont des combats en plus. La première victoire contre un boss vous laisse choisir {boosters} boosters d'une collection, ouvre la région suivante et ajoute des boosters plus récents en boutique.",
   "career.guide.rivals":
     "Une fois un rival battu, vous pouvez jouer son deck dans le Voyage. Plus vous avancez dans le Voyage, plus les récompenses sont grandes.",
   "career.guide.arena":
-    "Choisissez un atout et préparez votre deck avant chaque partie contre d'autres joueurs. La récompense grandit avec votre Voyage, et vous gagnez quelque chose même en cas de défaite.",
+    "Choisissez un atout et préparez votre deck avant chaque partie contre d'autres joueurs. Toutes les {unlockWins} victoires, des boosters plus récents arrivent en boutique, comme après un boss. Vous gagnez quelque chose même en cas de défaite.",
   "career.guide.boosters":
     "Échangez vos Bits contre des boosters pour enrichir votre collection. Ils favorisent les cartes qu'il vous manque encore.",
   "career.guide.lab":

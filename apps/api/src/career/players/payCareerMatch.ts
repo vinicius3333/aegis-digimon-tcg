@@ -4,12 +4,13 @@ import type { CareerMatchReward } from "@aegis/shared/career/CareerMatchReward";
 import { careerEconomy } from "@aegis/shared/career/careerEconomy";
 import { getCareerPrizeProducts } from "@aegis/shared/career/getCareerPrizeProducts";
 import { addCareerCounts } from "#api/career/addCareerCounts";
-import { careerRecords, type CareerVictoryRecord } from "#api/career/careerRecords";
+import { careerRecords } from "#api/career/careerRecords";
 import { countCareerCards } from "#api/career/countCareerCards";
 import { getCareerMissionBits } from "#api/career/daily/getCareerMissionBits";
 import { readCareerDayBattles } from "#api/career/daily/readCareerDayBattles";
 import { countPaidCareerMatches } from "#api/career/players/countPaidCareerMatches";
 import type { CareerPlayer } from "#api/career/players/lockCareerPlayers";
+import { readCareerHistory } from "#api/career/readCareerHistory";
 import type { Queryable } from "#api/db/migrator";
 
 type Prize = { winBits: number; winData: number; winPacks: number; lossBits: number };
@@ -29,7 +30,7 @@ type Params = {
 
 type OutcomeParams = { accountId: string; winnerAccountId: string | null };
 
-type DrawParams = { victories: readonly CareerVictoryRecord[]; packCount: number; random: () => number };
+type DrawParams = { unlocks: readonly string[]; packCount: number; random: () => number };
 
 type OpponentParams = { db: Queryable; accountId: string };
 
@@ -40,11 +41,11 @@ function getOutcome({ accountId, winnerAccountId }: OutcomeParams): CareerMatchO
   return winnerAccountId === accountId ? CareerMatchOutcome.WIN.value : CareerMatchOutcome.LOSS.value;
 }
 
-function drawPacks({ victories, packCount, random }: DrawParams): Record<string, number> {
+function drawPacks({ unlocks, packCount, random }: DrawParams): Record<string, number> {
   if (packCount === 0) {
     return {};
   }
-  const products = getCareerPrizeProducts({ victories: victories.map(({ foeId }) => foeId) });
+  const products = getCareerPrizeProducts({ victories: unlocks });
   return countCareerCards(Array.from({ length: packCount }, () => products[Math.floor(random() * products.length)]!));
 }
 
@@ -88,11 +89,11 @@ export async function payCareerMatch({
     const isWin = outcome === CareerMatchOutcome.WIN.value;
     const isPaid = isWithinPairLimit && (isWin || turnCount >= careerEconomy.lossMinimumTurns);
     const securityCount = isWin ? winnerSecurityCount : 0;
-    const victories = await careerRecords.readVictories({ db, accountId });
+    const history = await readCareerHistory({ db, accountId });
     const missionBits = isPaid
       ? getCareerMissionBits({
-          victories,
-          battles: await readCareerDayBattles({ db, accountId, victories, now }),
+          unlocks: history.unlocks,
+          battles: await readCareerDayBattles({ db, accountId, history, now }),
           battle: { rivalId: opponent.accountId, won: isWin, goalMet: false, turnCount, securityCount },
           now,
         })
@@ -106,7 +107,7 @@ export async function payCareerMatch({
       bits: isPaid ? bits : 0,
       missionBits: missionBits || undefined,
       data: isPaid && isWin ? winData : 0,
-      packs: drawPacks({ victories, packCount: isPaid && isWin ? winPacks : 0, random }),
+      packs: drawPacks({ unlocks: history.unlocks, packCount: isPaid && isWin ? winPacks : 0, random }),
       isPaid,
       turnCount,
       securityCount,

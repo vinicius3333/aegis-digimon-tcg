@@ -10,13 +10,13 @@ export const careerGuideEn = {
   "career.guide.toMissions": "See missions",
   "career.guide.toFriends": "See friends",
   "career.guide.career":
-    "We start with one deck, and every new rival we beat earns cards to build your own. Let's take on all {rivals} rivals together!",
+    "We start with one deck. Beat rivals in the Journey or other players in the Arena: both earn cards and open new boosters. You choose where we play!",
   "career.guide.journey":
     "Beat one rival to reach the boss of a region. The other rivals are extra fights. Your first win over a boss gives you {boosters} boosters from a collection of your choice, opens the next region and brings newer boosters to the shop.",
   "career.guide.rivals":
     "Once we beat a rival, you can play their deck in the Journey. The further along the Journey, the bigger the prizes.",
   "career.guide.arena":
-    "Pick a perk and adjust your deck before each match against other players. The prize grows with your Journey, and you still earn rewards even if you lose.",
+    "Pick a perk and adjust your deck before each match against other players. Every {unlockWins} wins bring newer boosters to the shop, just like beating a boss. You still earn rewards even if you lose.",
   "career.guide.boosters": "Trade your Bits for boosters to grow your collection. They favor cards you do not own yet.",
   "career.guide.lab":
     "Spend Data to create the exact card your deck is missing. To gather more Data, just take apart your spare copies.",

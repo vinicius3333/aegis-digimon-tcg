@@ -1,4 +1,6 @@
 import { CareerStarterBox } from "@/career/start/CareerStarterBox";
+import type { CareerProfile } from "@aegis/shared/career/CareerContracts";
+import { countArenaWinsToRegion } from "@aegis/shared/career/countArenaWinsToRegion";
 import { findBoosterProduct } from "@aegis/shared/packOpening/findBoosterProduct";
 import type { CareerRoute } from "@/career/CareerRoute";
 import { CareerSection } from "@/career/CareerSection";
@@ -10,20 +12,26 @@ import { useTranslation } from "@/i18n/useTranslation";
 
 const SHOWN_PRODUCTS = 3;
 
-type Props = { showStarters?: boolean; victories: readonly string[]; onNavigate: (route: CareerRoute) => void };
+type Props = {
+  showStarters?: boolean;
+  profile: Pick<CareerProfile, "victories" | "arenaWins">;
+  onNavigate: (route: CareerRoute) => void;
+};
 
-export function CareerNextUnlock({ victories, onNavigate, showStarters }: Props) {
+export function CareerNextUnlock({ profile, onNavigate, showStarters }: Props) {
   const { t } = useTranslation();
-  const unlock = findNextCareerUnlock({ victories, showStarters });
+  const unlock = findNextCareerUnlock({ profile, showStarters });
   if (!unlock) {
     return null;
   }
-  const { region, productIds, starters, foeId } = unlock;
+  const { region, goalRegion, productIds, starters, foeId } = unlock;
   function getGoal() {
     if (showStarters) {
       return t("career.shop.moreDecks");
     }
-    return region.isPostgame ? t("career.shop.moreBoosters") : t("career.shop.nextUnlock", { region: region.name });
+    return region.isPostgame || goalRegion.isPostgame
+      ? t("career.shop.moreBoosters")
+      : t("career.shop.nextUnlock", { region: goalRegion.name });
   }
   const hiddenCount = (starters ?? productIds).length - SHOWN_PRODUCTS;
   return (
@@ -41,7 +49,10 @@ export function CareerNextUnlock({ victories, onNavigate, showStarters }: Props)
     >
       <HudIcon name="lock" />
       <span className="career-shelf__goal">
-        <span>{getGoal()}</span>{" "}
+        <span>
+          {getGoal()}{" "}
+          <small>{t("career.unlock.orArena", { wins: countArenaWinsToRegion({ ...profile, region }) })}</small>
+        </span>{" "}
         <span className="career-shelf__sets">
           {starters
             ? starters.slice(0, SHOWN_PRODUCTS).map((starter) => (

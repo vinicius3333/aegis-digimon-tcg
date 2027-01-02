@@ -1,4 +1,5 @@
 import type { CareerProfile } from "@aegis/shared/career/CareerContracts";
+import { listCareerUnlocks } from "@aegis/shared/career/listCareerUnlocks";
 import type { RoguelikeRun } from "@aegis/shared/roguelike/RoguelikeRun";
 import { roguelikeRules } from "@aegis/shared/roguelike/roguelikeRules";
 import { useId, useState } from "react";
@@ -17,18 +18,19 @@ import { useTranslation } from "@/i18n/useTranslation";
 
 type Props = {
   run: RoguelikeRun;
-  profile: Pick<CareerProfile, "victories" | "collection">;
+  profile: Pick<CareerProfile, "victories" | "arenaWins" | "collection">;
   busy: boolean;
   onNavigate: (route: CareerRoute) => void;
   onPlay: (deckId: string) => void;
   onRetire: () => void;
 };
 
-export function RoguelikeReady({ run, profile: { victories, collection }, busy, onNavigate, onPlay, onRetire }: Props) {
+export function RoguelikeReady({ run, profile, busy, onNavigate, onPlay, onRetire }: Props) {
   const { t } = useTranslation();
   const perksTitleId = useId();
   const [isRetiring, setIsRetiring] = useState(false);
   const { wins, perks, fullGames } = run;
+  const { collection } = profile;
   const { deck, chooseDeck } = useOpenCareerDecks({ collection });
   return (
     <RoguelikeScene
@@ -57,7 +59,7 @@ export function RoguelikeReady({ run, profile: { victories, collection }, busy, 
       <RoguelikePanel
         note={t("roguelike.prize.next")}
         run={{ wins: wins + 1, fullGames: fullGames + 1 }}
-        victories={victories}
+        profile={profile}
         wins={wins}
       />
       <div className="arena-run__actions">
@@ -80,7 +82,7 @@ export function RoguelikeReady({ run, profile: { victories, collection }, busy, 
           }}
           onClose={() => setIsRetiring(false)}
         >
-          {fullGames > 0 ? <RoguelikePrizeRow run={run} victories={victories} /> : null}
+          {fullGames > 0 ? <RoguelikePrizeRow run={run} victories={listCareerUnlocks(profile)} /> : null}
         </CareerConfirmDialog>
       ) : null}
     </RoguelikeScene>

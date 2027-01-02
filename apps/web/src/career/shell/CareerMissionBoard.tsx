@@ -2,6 +2,7 @@ import { CareerChallenge } from "@aegis/shared/career/CareerChallenge";
 import type { CareerProfile } from "@aegis/shared/career/CareerContracts";
 import { CareerService } from "@aegis/shared/career/CareerService";
 import { isCareerServiceOpen } from "@aegis/shared/career/isCareerServiceOpen";
+import { listCareerUnlocks } from "@aegis/shared/career/listCareerUnlocks";
 import { CareerChallengeRow } from "@/career/challenges/CareerChallengeRow";
 import { getCareerLockText } from "@/career/home/getCareerLockText";
 import { CareerDialog } from "@/career/shell/CareerDialog";
@@ -23,8 +24,11 @@ type Props = {
 
 export function CareerMissionBoard({ profile, busy, run, onNotice, onClose }: Props) {
   const { t, locale } = useTranslation();
-  const { missions, challenges, victories } = profile;
-  const hasMissions = isCareerServiceOpen({ service: CareerService.MISSIONS.value, victories });
+  const { missions, challenges } = profile;
+  const hasMissions = isCareerServiceOpen({
+    service: CareerService.MISSIONS.value,
+    victories: listCareerUnlocks(profile),
+  });
   const resetTime = new Date(Date.UTC(2026, 0, 1)).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
   const done = missions.filter(({ paid }) => paid).length;
   const challengeList = (
@@ -47,7 +51,7 @@ export function CareerMissionBoard({ profile, busy, run, onNotice, onClose }: Pr
           {challengeList}
           <p className="career-missions__note">
             <HudIcon name="lock" size={20} />
-            {getCareerLockText({ service: CareerService.MISSIONS, title: t("career.service.missions"), t })}
+            {getCareerLockText({ service: CareerService.MISSIONS, title: t("career.service.missions"), profile, t })}
           </p>
         </div>
       </CareerDialog>

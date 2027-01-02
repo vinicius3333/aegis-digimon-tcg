@@ -22,6 +22,7 @@ import { CareerDeckStartMenu } from "@/career/decks/CareerDeckStartMenu";
 import { CareerFormatField } from "@/career/decks/CareerFormatField";
 import { CareerMissingCards } from "@/career/decks/CareerMissingCards";
 import { isSameCareerDeck } from "@aegis/shared/career/isSameCareerDeck";
+import { listCareerUnlocks } from "@aegis/shared/career/listCareerUnlocks";
 import { splitCareerMissingCards } from "@/career/decks/splitCareerMissingCards";
 import { trimCareerDeck } from "@/career/decks/trimCareerDeck";
 import { getCareerDeckProblemText } from "@/career/getCareerDeckProblemText";
@@ -116,8 +117,8 @@ export function CareerDeckEditor({
   const isAtDeckLimit = requiresDeckSlot && collection.decks.length >= careerDeckLimits.decksPerCollection;
   const craftable = useMemo(
     () =>
-      !isAtDeckLimit && isCareerServiceOpen({ service: CareerService.LAB.value, victories: profile.victories })
-        ? getCareerCraftableCards(profile)
+      !isAtDeckLimit && isCareerServiceOpen({ service: CareerService.LAB.value, victories: listCareerUnlocks(profile) })
+        ? getCareerCraftableCards({ victories: listCareerUnlocks(profile), starters: profile.starters })
         : new Set<string>(),
     [isAtDeckLimit, profile],
   );

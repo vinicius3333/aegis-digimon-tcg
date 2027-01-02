@@ -1,9 +1,8 @@
-import { getCareerJourneyProgress } from "#shared/career/getCareerJourneyProgress";
 import { careerAreas } from "#shared/career/careerAreas";
 import { careerStartingProducts } from "#shared/career/careerStartingProducts";
 import { findBoosterProduct } from "#shared/packOpening/findBoosterProduct";
 import type { BoosterProduct } from "#shared/packOpening/BoosterProduct";
-import { isCareerRegionCleared } from "#shared/career/isCareerRegionCleared";
+import { isCareerContentOpen } from "#shared/career/isCareerContentOpen";
 
 type Params = { victories: readonly string[]; asOf?: string };
 
@@ -12,11 +11,7 @@ export function getCareerReleasedProducts({
   asOf = new Date().toISOString().slice(0, 10),
 }: Params): BoosterProduct[] {
   const unlocked = careerAreas
-    .filter((region) =>
-      region.requiresCompleteJourney
-        ? getCareerJourneyProgress({ victories }).isComplete
-        : isCareerRegionCleared({ region, victories }),
-    )
+    .filter((region) => isCareerContentOpen({ region, victories }))
     .flatMap((region) => region.opens);
   return [...careerStartingProducts, ...unlocked]
     .map(findBoosterProduct)

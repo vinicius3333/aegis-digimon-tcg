@@ -108,6 +108,7 @@ export const roguelikeJa: Record<keyof typeof roguelikeEn, string> = {
   "roguelike.prize.all": "賞品一覧",
   "roguelike.prize.goal": "最大の賞品",
   "roguelike.prize.next": "あと1勝でもらえる賞品",
+  "roguelike.unlock.next": "あと{wins}勝で開放：",
   "roguelike.pay.win": "勝利",
   "roguelike.pay.loss": "敗北",
   "roguelike.start": "挑戦を始める",

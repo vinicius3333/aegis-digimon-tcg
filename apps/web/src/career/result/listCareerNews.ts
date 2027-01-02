@@ -1,46 +1,33 @@
+import type { CareerProfile } from "@aegis/shared/career/CareerContracts";
 import type { CareerFoe, CareerRegion } from "@aegis/shared/career/CareerRegion";
 import { careerAreas } from "@aegis/shared/career/careerAreas";
-import { CareerService } from "@aegis/shared/career/CareerService";
-import { isCareerServiceOpen } from "@aegis/shared/career/isCareerServiceOpen";
-import { careerServices } from "@/career/careerServices";
-import { formatCareerSets } from "@/career/formatCareerSets";
+import { listCareerUnlocks } from "@aegis/shared/career/listCareerUnlocks";
 import type { CareerNews } from "@/career/result/CareerNews";
-import type { HudIconName } from "@/career/shell/HudIconName";
+import { listCareerOpenings } from "@/career/result/listCareerOpenings";
 import type { Locale } from "@/i18n/locales";
 import type { Translate } from "@/i18n/translationTypes";
-
-const serviceIcons: Partial<Record<CareerService, HudIconName>> = {
-  [CareerService.MISSIONS.value]: "missions",
-  [CareerService.LAB.value]: "lab",
-};
 
 type Params = {
   foe: CareerFoe;
   region: CareerRegion;
-  victories: readonly string[];
-  completedJourney?: boolean;
+  profile: Pick<CareerProfile, "victories" | "arenaWins">;
   locale: Locale;
   t: Translate;
 };
 
-export function listCareerNews({ foe, region, victories, locale, t, completedJourney }: Params): CareerNews[] {
-  const earlier = victories.filter((foeId) => foeId !== foe.id);
-  const services = Object.values(CareerService).flatMap(({ value: service }): CareerNews[] => {
-    const icon = serviceIcons[service];
-    const isNew =
-      !isCareerServiceOpen({ service, victories: earlier }) &&
-      isCareerServiceOpen({ service, victories: [...earlier, foe.id] });
-    return isNew && icon ? [{ icon, label: t(careerServices[service].labelKey) }] : [];
+export function listCareerNews({ foe, region, profile, locale, t }: Params): CareerNews[] {
+  const { arenaWins } = profile;
+  const earlier = profile.victories.filter((foeId) => foeId !== foe.id);
+  const openings = listCareerOpenings({
+    before: listCareerUnlocks({ victories: earlier, arenaWins }),
+    after: listCareerUnlocks({ victories: [...earlier, foe.id], arenaWins }),
+    locale,
+    t,
   });
   const regions = foe.boss
     ? careerAreas
         .filter(({ requires, name }) => requires === region.id && name !== region.name)
         .map(({ name }): CareerNews => ({ icon: "map", label: name }))
     : [];
-  const sets = careerAreas
-    .filter((area) => (area.requiresCompleteJourney ? completedJourney : foe.boss && area.id === region.id))
-    .map((area) => formatCareerSets({ region: area, locale }))
-    .filter(Boolean)
-    .map((label): CareerNews => ({ icon: "shop", label }));
-  return [...services, ...regions, ...sets];
+  return [...openings, ...regions];
 }

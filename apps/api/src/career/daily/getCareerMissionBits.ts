@@ -1,20 +1,18 @@
 import { CareerService } from "@aegis/shared/career/CareerService";
 import { getCareerDailyMissions } from "@aegis/shared/career/getCareerDailyMissions";
 import { isCareerServiceOpen } from "@aegis/shared/career/isCareerServiceOpen";
-import type { CareerVictoryRecord } from "#api/career/careerRecords";
 import type { CareerDayBattle } from "#api/career/daily/CareerDayBattle";
 import { getCareerMissionProgress } from "#api/career/daily/getCareerMissionProgress";
 
 type Params = {
-  victories: readonly CareerVictoryRecord[];
+  unlocks: readonly string[];
   battles: readonly CareerDayBattle[];
   battle: CareerDayBattle;
   now: number;
 };
 
-export function getCareerMissionBits({ victories, battles, battle, now }: Params): number {
-  const defeated = victories.map(({ foeId }) => foeId);
-  if (!isCareerServiceOpen({ service: CareerService.MISSIONS.value, victories: defeated })) {
+export function getCareerMissionBits({ unlocks, battles, battle, now }: Params): number {
+  if (!isCareerServiceOpen({ service: CareerService.MISSIONS.value, victories: unlocks })) {
     return 0;
   }
   const before = getCareerMissionProgress({ battles, now });

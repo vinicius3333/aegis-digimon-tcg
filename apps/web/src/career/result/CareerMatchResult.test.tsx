@@ -31,6 +31,7 @@ function createProfile(lastMatch: CareerMatchReward | null): CareerProfile {
     lastReward: null,
     lastMatch,
     challenges: [],
+    arenaWins: 0,
     roguelike: null,
   };
 }

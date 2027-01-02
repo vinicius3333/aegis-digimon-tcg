@@ -103,6 +103,7 @@ export const roguelikeZhTW: Record<keyof typeof roguelikeEn, string> = {
   "roguelike.prize.all": "全部獎勵",
   "roguelike.prize.goal": "最高獎勵",
   "roguelike.prize.next": "再勝一場的獎勵",
+  "roguelike.unlock.next": "再勝 {wins} 場即可解鎖：",
   "roguelike.pay.win": "勝",
   "roguelike.pay.loss": "負",
   "roguelike.start": "開始挑戰",

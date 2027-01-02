@@ -1,10 +1,11 @@
 import type { CareerDeck, CareerProfile } from "@aegis/shared/career/CareerContracts";
 import { CareerService } from "@aegis/shared/career/CareerService";
-import { findCareerFoe } from "@aegis/shared/career/findCareerFoe";
 import { getCareerDismantleValue } from "@aegis/shared/career/getCareerDismantleValue";
 import { isCareerServiceOpen } from "@aegis/shared/career/isCareerServiceOpen";
+import { listCareerUnlocks } from "@aegis/shared/career/listCareerUnlocks";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { getLabLockText } from "@/career/home/getLabLockText";
 import { CareerCardFace } from "@/career/CareerCardFace";
 import { CareerConfirmDialog } from "@/career/CareerConfirmDialog";
 import { CareerCreateButton } from "@/career/lab/CareerCreateButton";
@@ -54,7 +55,8 @@ export function CareerCardMenu({
   const [isConfirming, setIsConfirming] = useState(false);
   const fly = useRef<() => void>(undefined);
   const isLabOpen =
-    profile !== undefined && isCareerServiceOpen({ service: CareerService.LAB.value, victories: profile.victories });
+    profile !== undefined &&
+    isCareerServiceOpen({ service: CareerService.LAB.value, victories: listCareerUnlocks(profile) });
   const cost = owned < copyLimit && profile ? getCareerCreationCost({ cardId, profile }) : undefined;
   const hasSpare =
     listCareerHeaps({ owned: { [cardId]: owned }, decks, alternateArts: profile?.collection.alternateArts }).length > 0;
@@ -152,9 +154,7 @@ export function CareerCardMenu({
               {t("career.lab.takeApart")}
             </CareerButton>
           ) : null}
-          {profile && !isLabOpen ? (
-            <p>{t("career.card.labLocked", { name: findCareerFoe(CareerService.LAB.foeId)?.foe.name ?? "" })}</p>
-          ) : null}
+          {profile && !isLabOpen ? <p>{profile ? getLabLockText({ profile, t }) : null}</p> : null}
           {isMissing ? details : null}
         </div>
       </div>

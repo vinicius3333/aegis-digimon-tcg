@@ -1,10 +1,10 @@
 import type { CareerProfile } from "@aegis/shared/career/CareerContracts";
 import { careerEconomy } from "@aegis/shared/career/careerEconomy";
-import { careerRivalIds } from "@aegis/shared/career/careerRivalIds";
 import { findCareerStarter } from "@aegis/shared/career/findCareerStarter";
 import { getCareerDailyMissions } from "@aegis/shared/career/getCareerDailyMissions";
 import { isCareerServiceOpen } from "@aegis/shared/career/isCareerServiceOpen";
 import { roguelikeRules } from "@aegis/shared/roguelike/roguelikeRules";
+import { listCareerUnlocks } from "@aegis/shared/career/listCareerUnlocks";
 import { useEffect, useRef } from "react";
 import { careerShopkeeper } from "@/career/careerShopkeeper";
 import { findNextCareerFoe } from "@/career/findNextCareerFoe";
@@ -37,10 +37,10 @@ export function CareerGuidePage({ topic, isIntro, profile, onTurn, onGo, onClose
   const { victories, starters } = profile;
   const next = findNextCareerFoe({ victories });
   const line = t(lineKey, {
-    rivals: careerRivalIds.length,
     boosters: careerEconomy.bossChoicePacks,
     wins: roguelikeRules.winsToFinish,
     lives: roguelikeRules.hearts,
+    unlockWins: roguelikeRules.winsPerRegion,
     perks: roguelikeRules.offerSize,
     missions: getCareerDailyMissions({ now: Date.now() }).length,
   });
@@ -74,7 +74,7 @@ export function CareerGuidePage({ topic, isIntro, profile, onTurn, onGo, onClose
     );
   }
 
-  const isLocked = service && !isCareerServiceOpen({ service: service.value, victories });
+  const isLocked = service && !isCareerServiceOpen({ service: service.value, victories: listCareerUnlocks(profile) });
   return (
     <div ref={page} data-intro={isIntro || undefined} className="career-guide__page">
       <CareerScene image={scene}>
@@ -85,7 +85,7 @@ export function CareerGuidePage({ topic, isIntro, profile, onTurn, onGo, onClose
           {isLocked ? (
             <p className="career-window career-guide__note">
               <HudIcon name="lock" size={24} />
-              {getCareerLockText({ service, title: t(titleKey), t })}
+              {getCareerLockText({ service, title: t(titleKey), profile, t })}
             </p>
           ) : null}
           <CareerTalk name={findCareerStarter(starters[0])?.digimon ?? careerShopkeeper.name} line={line}>

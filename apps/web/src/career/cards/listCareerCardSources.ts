@@ -7,6 +7,7 @@ import { careerAreas } from "@aegis/shared/career/careerAreas";
 import { careerStartingProducts } from "@aegis/shared/career/careerStartingProducts";
 import { isCareerProductReady } from "@aegis/shared/career/isCareerProductReady";
 import { findBoosterProduct } from "@aegis/shared/packOpening/findBoosterProduct";
+import { listCareerUnlocks } from "@aegis/shared/career/listCareerUnlocks";
 import { getCareerProductName } from "@/career/getCareerProductName";
 import type { Translate } from "@/i18n/translationTypes";
 
@@ -25,7 +26,8 @@ export function listCareerCardSources({ cardId, t, profile }: Params): string[] 
   if (
     card?.set === "P" ||
     card?.rarity === CareerCardCost.PROMO.value ||
-    (sources.length === 0 && getCareerCraftableCards(profile).has(cardId))
+    (sources.length === 0 &&
+      getCareerCraftableCards({ victories: listCareerUnlocks(profile), starters: profile.starters }).has(cardId))
   ) {
     sources.push(t("career.home.lab"));
   }

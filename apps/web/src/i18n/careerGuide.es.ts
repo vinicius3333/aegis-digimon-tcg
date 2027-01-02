@@ -12,13 +12,13 @@ export const careerGuideEs: Record<keyof typeof careerGuideEn, string> = {
   "career.guide.toMissions": "Ver misiones",
   "career.guide.toFriends": "Ver amigos",
   "career.guide.career":
-    "Empezamos con un deck, y cada rival nuevo que vencemos nos da cartas para armar más. ¡Venzamos juntos a los {rivals} rivales!",
+    "Empezamos con un deck. Vencer a rivales en el Viaje o a otros jugadores en la Arena nos da cartas y desbloquea sobres nuevos. ¡Tú eliges dónde jugamos!",
   "career.guide.journey":
     "Basta con vencer a un rival para llegar al jefe de la región. Los demás rivales son combates extra. La primera vez que vencemos a un jefe, eliges {boosters} sobres de la colección que prefieras, se abre la región siguiente y llegan sobres más nuevos a la tienda.",
   "career.guide.rivals":
     "Cuando vencemos a un rival, puedes jugar con su deck en el Viaje. Cuanto más lejos en el Viaje, mayores son los premios.",
   "career.guide.arena":
-    "Elige una ventaja y prepara tu deck antes de cada partida contra otros jugadores. El premio crece con tu Viaje y te llevas recompensa incluso si pierdes.",
+    "Elige una ventaja y prepara tu deck antes de cada partida contra otros jugadores. Cada {unlockWins} victorias llegan sobres más nuevos a la tienda, igual que al vencer a un jefe. Te llevas recompensa incluso si pierdes.",
   "career.guide.boosters":
     "Cambia tus Bits por sobres para ampliar tu colección. Dan prioridad a las cartas que todavía te faltan.",
   "career.guide.lab":

@@ -1,6 +1,7 @@
 import type { CareerProfile } from "@aegis/shared/career/CareerContracts";
 import { careerEconomy } from "@aegis/shared/career/careerEconomy";
 import { getCareerOpenProducts } from "@aegis/shared/career/getCareerOpenProducts";
+import { listCareerUnlocks } from "@aegis/shared/career/listCareerUnlocks";
 import { CareerGuideArena } from "@/career/guide/CareerGuideArena";
 import { CareerGuideBoosters } from "@/career/guide/CareerGuideBoosters";
 import { CareerGuideFriends } from "@/career/guide/CareerGuideFriends";
@@ -20,7 +21,7 @@ type Props = { topic: CareerGuideTopic; profile: CareerProfile };
 export function CareerGuideStage({ topic, profile }: Props) {
   const { t, locale } = useTranslation();
   const { victories } = profile;
-  const products = getCareerOpenProducts({ victories });
+  const products = getCareerOpenProducts({ victories: listCareerUnlocks(profile) });
   switch (topic) {
     case CareerGuideTopic.CAREER.value:
       return <CareerGuideRoad starter={profile.starters[0]} victories={victories} />;

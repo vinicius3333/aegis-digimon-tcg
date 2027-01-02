@@ -3,6 +3,7 @@ import { careerEconomy } from "@aegis/shared/career/careerEconomy";
 import type { CareerFoe, CareerRegion } from "@aegis/shared/career/CareerRegion";
 import { CareerService } from "@aegis/shared/career/CareerService";
 import { isCareerServiceOpen } from "@aegis/shared/career/isCareerServiceOpen";
+import { listCareerUnlocks } from "@aegis/shared/career/listCareerUnlocks";
 import { useId, useRef, type CSSProperties } from "react";
 import type { CareerRoute } from "@/career/CareerRoute";
 import { getCareerRegionScene } from "@/career/getCareerRegionScene";
@@ -53,7 +54,7 @@ export function CareerRivalResult({ reward, foe, region, profile, hasNews, onSho
   const moment = won ? RivalMoment.WIN.value : RivalMoment.LOSS.value;
   const hasMissions =
     profile.missions.length > 0 &&
-    isCareerServiceOpen({ service: CareerService.MISSIONS.value, victories: profile.victories });
+    isCareerServiceOpen({ service: CareerService.MISSIONS.value, victories: listCareerUnlocks(profile) });
   const isSettled = useStagedResult({
     cues: listResultCues({
       won,

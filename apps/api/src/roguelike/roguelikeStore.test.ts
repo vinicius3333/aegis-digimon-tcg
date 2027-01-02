@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { CareerStarter } from "@aegis/shared/career/CareerStarter";
 import { careerEconomy } from "@aegis/shared/career/careerEconomy";
+import { listCareerUnlocks } from "@aegis/shared/career/listCareerUnlocks";
 import { getRoguelikePrize } from "@aegis/shared/roguelike/getRoguelikePrize";
 import { roguelikePrizes } from "@aegis/shared/roguelike/roguelikePrizes";
 import { MatchStake } from "@aegis/shared/roguelike/MatchStake";
@@ -136,7 +137,11 @@ it("ends at five wins and pays the prize exactly once", async () => {
   const before = (await career.getState(tamerId)).profile!;
   const prize = await career.roguelike.claim({ accountId: tamerId });
   const after = (await career.getState(tamerId)).profile!;
-  const top = getRoguelikePrize({ run: { wins: 5, fullGames: 5 }, victories: [] });
+  const { winsToFinish: wins } = roguelikeRules;
+  const top = getRoguelikePrize({
+    run: { wins, fullGames: wins },
+    victories: listCareerUnlocks({ victories: [], arenaWins: wins }),
+  });
   expect(prize).toMatchObject({ bits: top.bits, data: top.data });
   expect(Object.values(prize.packs).reduce((sum, count) => sum + count, 0)).toBe(top.packs);
   expect(after.bits - before.bits).toBe(top.bits);
@@ -182,6 +187,26 @@ it("counts a match once and lets a bot match pay less but count the same", async
   expect((await bits()) - start).toBe(roguelikePrizes.botWinBits + roguelikePrizes.botLossBits);
   await play({ won: false });
   expect((await readRun())!.lastMatch!.bits).toBeGreaterThanOrEqual(roguelikePrizes.lossBits);
+});
+
+it("opens the next region's boosters and missions after two wins that count, against people or bots", async () => {
+  const getProfile = async () => (await career.getState(tamerId)).profile!;
+  const buy = () => career.buyPacks({ accountId: tamerId, productId: "BT6", amount: 1 });
+  await play({ won: true, againstBot: true });
+  await play({ won: true, stake: MatchStake.NONE.value });
+  await play({ won: false, againstBot: true });
+  expect(await getProfile()).toMatchObject({ victories: [], arenaWins: 1 });
+  await expect(buy()).rejects.toThrow("locked");
+  await play({ won: true });
+  expect(await getProfile()).toMatchObject({ victories: [], arenaWins: 2 });
+  await buy();
+  const before = await getProfile();
+  expect(before.collection.packs).toMatchObject({ BT6: 1 });
+  expect(before.missions.every(({ progress }) => progress === 0)).toBe(true);
+  const { unlocks } = await prepare();
+  expect(unlocks).toEqual(listCareerUnlocks({ victories: [], arenaWins: 2 }));
+  await play({ won: true });
+  expect((await getProfile()).missions.find(({ mission }) => mission === "first-win")).toMatchObject({ paid: true });
 });
 
 it("only counts three games a day against the same person", async () => {

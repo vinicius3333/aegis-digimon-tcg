@@ -30,6 +30,7 @@ const profile: CareerProfile = {
   lastReward: null,
   lastMatch: null,
   challenges: [],
+  arenaWins: 0,
   roguelike: null,
 };
 
@@ -246,7 +247,9 @@ describe("home", () => {
   it("tells who opens the lab when the player taps it early", async () => {
     const { onNavigate } = renderCareer({ route: { section: CareerSection.CITY.value } });
     fireEvent.click(await screen.findByRole("button", { name: /^Lab/ }));
-    expect(screen.getByRole("status").textContent).toBe("Lab: beat Drimogemon (2-1)");
+    expect(screen.getByRole("status").textContent).toMatch(
+      /^Lab: beat Drimogemon \(2-1\) or win \d+ more in the Arena$/,
+    );
     expect(onNavigate).not.toHaveBeenCalled();
     expect(screen.queryByRole("dialog")).toBeNull();
   });

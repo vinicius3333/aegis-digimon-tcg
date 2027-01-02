@@ -108,6 +108,7 @@ export const roguelikeKo: Record<keyof typeof roguelikeEn, string> = {
   "roguelike.prize.all": "전체 보상",
   "roguelike.prize.goal": "최대 보상",
   "roguelike.prize.next": "1승을 더하면 받는 보상",
+  "roguelike.unlock.next": "{wins}승 더 하면 해금:",
   "roguelike.pay.win": "승리",
   "roguelike.pay.loss": "패배",
   "roguelike.start": "도전 시작",

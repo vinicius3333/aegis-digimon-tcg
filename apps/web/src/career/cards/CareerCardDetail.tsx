@@ -1,7 +1,8 @@
 import type { CareerProfile } from "@aegis/shared/career/CareerContracts";
 import { CareerService } from "@aegis/shared/career/CareerService";
-import { findCareerFoe } from "@aegis/shared/career/findCareerFoe";
 import { isCareerServiceOpen } from "@aegis/shared/career/isCareerServiceOpen";
+import { listCareerUnlocks } from "@aegis/shared/career/listCareerUnlocks";
+import { getLabLockText } from "@/career/home/getLabLockText";
 import { CareerCardWindow } from "@/career/cards/CareerCardWindow";
 import { listCareerCardSources } from "@/career/cards/listCareerCardSources";
 import { CareerCreateButton } from "@/career/lab/CareerCreateButton";
@@ -24,9 +25,9 @@ export function CareerCardDetail({ cardId, profile, busy, run, onNotice, onClose
   const { create } = useCareerCrafting({ run, onNotice });
   const copies = profile.collection.cards[cardId] ?? 0;
   const cost = getCareerCreationCost({ cardId, profile });
-  const isLabOpen = isCareerServiceOpen({ service: CareerService.LAB.value, victories: profile.victories });
+  const isLabOpen = isCareerServiceOpen({ service: CareerService.LAB.value, victories: listCareerUnlocks(profile) });
 
-  const lockedText = t("career.card.labLocked", { name: findCareerFoe(CareerService.LAB.foeId)?.foe.name ?? "" });
+  const lockedText = getLabLockText({ profile, t });
 
   return (
     <CareerCardWindow

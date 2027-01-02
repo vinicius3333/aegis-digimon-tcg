@@ -46,6 +46,7 @@ import { drawCareerRandom } from "#api/career/drawCareerRandom";
 import { parseCareerCardCounts } from "#api/career/parseCareerCardCounts";
 import { countCareerPlayerWins } from "#api/career/players/countCareerPlayerWins";
 import { readLastCareerMatch } from "#api/career/players/readLastCareerMatch";
+import { readCareerHistory } from "#api/career/readCareerHistory";
 import { requireCareerBoosterCount } from "#api/career/requireCareerBoosterCount";
 import { CareerTradeStore } from "#api/career/trades/CareerTradeStore";
 import { roguelikeRecords } from "#api/roguelike/roguelikeRecords";
@@ -85,7 +86,7 @@ type Draft = {
   db: Queryable;
   profile: CareerProfileRecord;
   collection: CareerCollection;
-  victories: string[];
+  unlocks: string[];
   goals: string[];
 };
 
@@ -140,14 +141,13 @@ export class CareerStore {
     if (!profile) {
       return { victories: null };
     }
-    const records = await careerRecords.readVictories({ db, accountId });
+    const history = await readCareerHistory({ db, accountId });
     const { packs } = await careerRecords.readCollection({ db, accountId });
-    const victories = records.map((victory) => victory.foeId);
-    const hasMissions = isCareerServiceOpen({ service: CareerService.MISSIONS.value, victories });
+    const hasMissions = isCareerServiceOpen({ service: CareerService.MISSIONS.value, victories: history.unlocks });
     const now = this.now();
-    const battles = await readCareerDayBattles({ db, accountId, victories: records, now });
+    const battles = await readCareerDayBattles({ db, accountId, history, now });
     return {
-      victories,
+      victories: history.victories.map(({ foeId }) => foeId),
       starter: profile.starters[0]!,
       bits: profile.bits,
       data: profile.data,
@@ -196,7 +196,7 @@ export class CareerStore {
         if (draft.profile.starters.includes(chosen.value)) {
           throw new CareerError(CareerErrorCode.ALREADY_OWNED.value);
         }
-        if (!getCareerOpenStarters(draft).some((entry) => entry.value === chosen.value)) {
+        if (!getCareerOpenStarters({ victories: draft.unlocks }).some((entry) => entry.value === chosen.value)) {
           throw new CareerError(CareerErrorCode.LOCKED.value);
         }
         if (draft.collection.decks.length >= careerDeckLimits.decksPerCollection) {
@@ -284,7 +284,7 @@ export class CareerStore {
         if (requiresDeckSlot && draft.collection.decks.length >= careerDeckLimits.decksPerCollection) {
           throw new CareerError(CareerErrorCode.DECK_LIMIT.value);
         }
-        const craftable = getCareerCraftableCards({ victories: draft.victories, starters: draft.profile.starters });
+        const craftable = getCareerCraftableCards({ victories: draft.unlocks, starters: draft.profile.starters });
         const cost = entries.reduce((sum, [cardId, amount]) => {
           const price = craftable.has(cardId) ? getCareerCraftCost({ cardId }) : undefined;
           if (price === undefined) {
@@ -382,7 +382,7 @@ export class CareerStore {
     }
     await this.edit({
       accountId,
-      edit: async ({ db, profile, collection, victories, goals }) => {
+      edit: async ({ db, profile, collection, unlocks, goals }) => {
         const progress = getCareerChallengeProgress({
           goals,
           collection,
@@ -395,7 +395,7 @@ export class CareerStore {
         if (progress.amount < prize.target) {
           throw new CareerError(CareerErrorCode.LOCKED.value);
         }
-        const products = getCareerPrizeProducts({ victories });
+        const products = getCareerPrizeProducts({ victories: unlocks });
         const packs = Array.from({ length: prize.packs }, () => products[Math.floor(this.random() * products.length)]!);
         profile.bits += prize.bits;
         profile.challenges[chosen.value] = progress.claimed + 1;
@@ -439,13 +439,13 @@ export class CareerStore {
   }
 
   private requireService(draft: Draft, service: CareerService): void {
-    if (!isCareerServiceOpen({ service, victories: draft.victories })) {
+    if (!isCareerServiceOpen({ service, victories: draft.unlocks })) {
       throw new CareerError(CareerErrorCode.LOCKED.value);
     }
   }
 
-  private requireOpenProduct({ victories }: Draft, productId: unknown): string {
-    if (typeof productId !== "string" || !getCareerOpenProducts({ victories }).includes(productId)) {
+  private requireOpenProduct({ unlocks }: Draft, productId: unknown): string {
+    if (typeof productId !== "string" || !getCareerOpenProducts({ victories: unlocks }).includes(productId)) {
       throw new CareerError(CareerErrorCode.LOCKED.value);
     }
     return productId;
@@ -468,12 +468,12 @@ export class CareerStore {
           throw new CareerError(CareerErrorCode.NOT_STARTED.value);
         }
         const collection = await careerRecords.readCollection({ db, accountId });
-        const victories = await careerRecords.readVictories({ db, accountId });
+        const { victories, unlocks } = await readCareerHistory({ db, accountId });
         const draft: Draft = {
           db,
           profile,
           collection,
-          victories: victories.map((victory) => victory.foeId),
+          unlocks,
           goals: victories.filter((victory) => victory.goalMet).map((victory) => victory.foeId),
         };
         await edit(draft);
@@ -489,19 +489,21 @@ export class CareerStore {
       return null;
     }
     const collection = await careerRecords.readCollection({ db, accountId });
-    const victories = await careerRecords.readVictories({ db, accountId });
+    const history = await readCareerHistory({ db, accountId });
+    const { victories } = history;
     const latest = await db.query<{ reward: CareerBattleReward }>(
       "SELECT reward FROM career_battles WHERE account_id=$1 ORDER BY played_at DESC LIMIT 1",
       [accountId],
     );
     const now = this.now();
-    const battles = await readCareerDayBattles({ db, accountId, victories, now });
+    const battles = await readCareerDayBattles({ db, accountId, history, now });
     const { choices, challenges, ...balance } = profile;
     const goals = victories.filter((victory) => victory.goalMet).map((victory) => victory.foeId);
     return {
       ...balance,
       choice: choices[0] ?? null,
       victories: victories.map((victory) => victory.foeId),
+      arenaWins: history.arenaWinTimes.length,
       goals,
       collection,
       missions: getCareerMissionProgress({ battles, now }),

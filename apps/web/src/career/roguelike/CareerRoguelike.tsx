@@ -33,7 +33,7 @@ type Claimed = { prize: RoguelikeClaimResult["prize"]; wins: number };
 export function CareerRoguelike({ matchId, profile, busy, run: runAction, onReload, onNavigate, onPlay }: Props) {
   const { t } = useTranslation();
   const [claimed, setClaimed] = useState<Claimed>();
-  const { roguelike: run, victories } = profile;
+  const { roguelike: run } = profile;
   const match = matchId !== undefined && run?.lastMatch?.matchId === matchId ? run.lastMatch : undefined;
   const isWaiting = useArenaMatchWait({ isMissing: matchId !== undefined && !match, onReload });
 
@@ -73,6 +73,7 @@ export function CareerRoguelike({ matchId, profile, busy, run: runAction, onRelo
         key={match.matchId}
         run={run}
         match={match}
+        profile={profile}
         onContinue={() => onNavigate({ section: CareerSection.ROGUELIKE.value })}
       />
     );
@@ -84,7 +85,7 @@ export function CareerRoguelike({ matchId, profile, busy, run: runAction, onRelo
     return <RoguelikeEntry profile={profile} busy={busy} onStart={() => void start()} />;
   }
   if (run.status === RoguelikeRunStatus.FINISHED.value) {
-    return <RoguelikeFinish run={run} victories={victories} busy={busy} onClaim={() => void claim(run.wins)} />;
+    return <RoguelikeFinish run={run} profile={profile} busy={busy} onClaim={() => void claim(run.wins)} />;
   }
   if (run.offer.length > 0) {
     return (

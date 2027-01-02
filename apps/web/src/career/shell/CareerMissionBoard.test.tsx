@@ -29,6 +29,7 @@ const profile: CareerProfile = {
   choice: null,
   lastReward: null,
   lastMatch: null,
+  arenaWins: 0,
   roguelike: null,
   challenges,
 };
@@ -97,7 +98,7 @@ describe("the challenges on the mission board", () => {
     renderBoard({ saved: { ...profile, victories: [] } });
     expect(screen.getByRole("dialog", { name: "Challenges" })).toBeTruthy();
     expect(screen.queryByRole("list", { name: "Daily missions" })).toBeNull();
-    expect(screen.getByText("Missions: beat Palmon (1-2)")).toBeTruthy();
+    expect(screen.getByText("Missions: beat Palmon (1-2) or win 2 more in the Arena")).toBeTruthy();
   });
 });
 

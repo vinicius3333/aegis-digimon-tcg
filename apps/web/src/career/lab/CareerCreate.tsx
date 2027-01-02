@@ -1,4 +1,5 @@
 import type { CareerProfile } from "@aegis/shared/career/CareerContracts";
+import { listCareerUnlocks } from "@aegis/shared/career/listCareerUnlocks";
 import { useId, useMemo, useState } from "react";
 import { CareerCardFace } from "@/career/CareerCardFace";
 import { CareerCardFilter } from "@/career/cards/CareerCardFilter";
@@ -43,11 +44,11 @@ export function CareerCreate({ profile, busy, run, onNotice }: Props) {
   const [isCompleting, setIsCompleting] = useState(false);
   const [limit, setLimit] = useState(SHOWN_CARDS);
   const [selection, setSelection] = useState<Selection>();
-  const { victories, starters, data } = profile;
+  const { victories, arenaWins, starters, data } = profile;
   const owned = profile.collection.cards;
   const creations = useMemo(
-    () => listCareerCreations({ owned, data, victories, starters }),
-    [owned, data, victories, starters],
+    () => listCareerCreations({ owned, data, victories: listCareerUnlocks({ victories, arenaWins }), starters }),
+    [owned, data, victories, arenaWins, starters],
   );
   const cards = creations.map(({ card }) => card);
   const counted = filterCareerCards({ cards, owned, filters: { ...filters, color: "" }, getCardName });
