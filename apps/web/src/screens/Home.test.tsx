@@ -193,7 +193,7 @@ describe("the home screen", () => {
     const props = renderHome({ accountId: "account-1" });
     expect(screen.queryByRole("heading", { name: "Career Mode" })).toBeNull();
     expect(screen.getByRole("heading", { name: "Your next match" })).toBeTruthy();
-    expect(await screen.findByText("Next: Palmon (Native Forest)")).toBeTruthy();
+    expect(await screen.findByText("Next: Greymon (Native Forest)")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Enter File City" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(props.onOpenCareer).toHaveBeenCalledOnce();
