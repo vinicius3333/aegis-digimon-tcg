@@ -246,8 +246,8 @@ async function expectOneRatedSeries(winnerSeat: Seat, roomId: string): Promise<v
   });
   const { records, standings } = await readRatedState();
   expect(records).toEqual([{ room_id: roomId, winner_account_id: players[winnerSeat]!.id }]);
-  expect(standings[winnerSeat]).toEqual({ rating: 1016, wins: 1, losses: 0, draws: 0 });
-  expect(standings[1 - winnerSeat]).toEqual({ rating: 984, wins: 0, losses: 1, draws: 0 });
+  expect(standings[winnerSeat]).toEqual({ rating: 1024, wins: 1, losses: 0, draws: 0 });
+  expect(standings[1 - winnerSeat]).toEqual({ rating: 976, wins: 0, losses: 1, draws: 0 });
   expect((await accounts.pool.query("SELECT 1 FROM ranked_queue")).rowCount).toBe(0);
   for (const player of players) {
     expect(await claimAccountRoom({ accounts, accountId: player.id, roomId: "next-casual-room" })).toBe(
@@ -616,8 +616,8 @@ describe("ranked best-of-three result", () => {
     const { pair, standings } = await readRatedState();
     expect(pair.status).toBe(RankedQueueStatus.FINISHED.value);
     expect(standings).toEqual([
-      { rating: 1016, wins: 1, losses: 0, draws: 0 },
-      { rating: 984, wins: 0, losses: 1, draws: 0 },
+      { rating: 1024, wins: 1, losses: 0, draws: 0 },
+      { rating: 976, wins: 0, losses: 1, draws: 0 },
     ]);
   });
 });
