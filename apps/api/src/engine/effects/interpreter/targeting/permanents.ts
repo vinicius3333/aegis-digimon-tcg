@@ -8,8 +8,8 @@ import { evaluateCondition } from "../conditions.js";
 import { isPermanentUnaffectable, permanentMatchesFilter, seatsForController } from "../matching/permanent.js";
 import { selfTargetPermanent } from "../matching/selfTarget.js";
 import { scaleFactor } from "../scaling.js";
+import { isDigimonPermanent } from "#api/engine/effects/isDigimonPermanent";
 import { triggerSubjectPermanentIds } from "#api/engine/effects/interpreter/targeting/triggerSubjectPermanentIds";
-import { CardKind } from "@aegis/shared";
 import type { Condition, Filter, Permanent, Seat, Target } from "@aegis/shared";
 
 /**
@@ -156,16 +156,6 @@ export function candidatePermanents(
  * (and thus client-intent validation in resolvePermanentTargets) runs over this narrowed pool, a
  * client naming a permanent outside the superlative set is rejected.
  */
-function isDigimonPermanent(ctx: EffectContext, permanent: Permanent): boolean {
-  if (permanent.topCard === undefined) return false;
-  const definition = ctx.game.definitionOf(permanent.topCard);
-  const kinds = ctx.game.effectiveKinds?.(permanent.permanentId, definition.kinds) ?? definition.kinds;
-  if (kinds.includes(CardKind.Digimon)) {
-    return true;
-  }
-  return permanent.inBreeding !== true && definition.kinds.includes(CardKind.DigiEgg);
-}
-
 function narrowToSuperlative(
   ctx: EffectContext,
   pool: Permanent[],
@@ -214,7 +204,7 @@ function narrowToSuperlative(
   if (superlative === "highestDP" || superlative === "lowestDP") {
     const withDp: { permanent: Permanent; dp: number }[] = [];
     for (const permanent of pool) {
-      if (permanent.currentDP === undefined || !isDigimonPermanent(ctx, permanent)) continue;
+      if (permanent.currentDP === undefined || !isDigimonPermanent({ game: ctx.game, permanent })) continue;
       withDp.push({ permanent, dp: permanent.currentDP });
     }
     if (withDp.length === 0) return [];
@@ -460,8 +450,8 @@ export async function resolvePermanentTargets(
   }
   if (target.sourceRef === "battleOpponent") {
     const opponentId = ctx.trigger.battleOpponentPermanentIdByInstanceId?.[ctx.source.instanceId];
-    if (opponentId) return [opponentId];
-    return [];
+    if (opponentId === undefined) return [];
+    return isDigimonPermanent({ game: ctx.game, permanent: ctx.game.permanentById(opponentId) }) ? [opponentId] : [];
   }
   // §15-15-5-3: a permanent immune to this source's effects is still a legal,
   // CHOOSABLE candidate — it simply isn't affected once selected. Gather the pool
