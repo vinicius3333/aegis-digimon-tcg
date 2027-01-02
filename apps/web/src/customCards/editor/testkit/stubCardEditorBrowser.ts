@@ -1,8 +1,10 @@
 import { Blob as NodeBlob } from "node:buffer";
 import { vi } from "vitest";
+import { SCRIPT_SUGGESTION_TIMING } from "@/customCards/editor/effects/SCRIPT_SUGGESTION_TIMING";
 import { stubCanvasEncoder } from "@/customCards/face/testkit/stubCanvasEncoder";
 
 export function stubCardEditorBrowser(): void {
+  Object.assign(SCRIPT_SUGGESTION_TIMING, { typingPauseMs: 30, requestIntervalMs: 55, limitedPauseMs: 250 });
   stubCanvasEncoder({ getSize: () => 1_000 });
   Object.defineProperty(document, "fonts", { configurable: true, value: { load: async () => [] } });
   vi.stubGlobal("Blob", NodeBlob);

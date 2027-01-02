@@ -31,33 +31,36 @@ it.each(fixtures)("sends the complete $name board on its first connection", asyn
   try {
     const host = roomRegistry.get(room.roomId)!;
     expect(host.addBot()).toBe(true);
-    await vi.waitFor(() => expect(room.state.phase).not.toBe(Phase.None));
-    await vi.waitFor(() => {
-      for (const seat of [0, 1] as const) {
-        const actual = room.state.players[seat]!;
-        const expected = host.state.players[seat]!;
-        expect(
-          actual.battleArea.map((permanent) => ({
-            card: permanent.topCard?.cardId,
-            sources: permanent.stack.map((card) => card.cardId),
-          })),
-        ).toEqual(
-          expected.battleArea.map((permanent) => ({
-            card: permanent.topCard.cardId,
-            sources: permanent.stack.map(visibleIdentity),
-          })),
+    await vi.waitFor(() => expect(room.state.phase).not.toBe(Phase.None), { interval: 2 });
+    await vi.waitFor(
+      () => {
+        for (const seat of [0, 1] as const) {
+          const actual = room.state.players[seat]!;
+          const expected = host.state.players[seat]!;
+          expect(
+            actual.battleArea.map((permanent) => ({
+              card: permanent.topCard?.cardId,
+              sources: permanent.stack.map((card) => card.cardId),
+            })),
+          ).toEqual(
+            expected.battleArea.map((permanent) => ({
+              card: permanent.topCard.cardId,
+              sources: permanent.stack.map(visibleIdentity),
+            })),
+          );
+          expect(actual.breeding?.topCard?.cardId).toBe(expected.breeding?.topCard?.cardId);
+          expect(actual.breeding?.stack.map((card) => card.cardId)).toEqual(
+            expected.breeding?.stack.map(visibleIdentity),
+          );
+          expect(actual.trash.map((card) => card.cardId)).toEqual(expected.trash.map(visibleIdentity));
+        }
+        expect(room.state.players[0]!.hand.map((card) => card.cardId)).toEqual(
+          host.state.players[0]!.hand.map((card) => card.cardId),
         );
-        expect(actual.breeding?.topCard?.cardId).toBe(expected.breeding?.topCard?.cardId);
-        expect(actual.breeding?.stack.map((card) => card.cardId)).toEqual(
-          expected.breeding?.stack.map(visibleIdentity),
-        );
-        expect(actual.trash.map((card) => card.cardId)).toEqual(expected.trash.map(visibleIdentity));
-      }
-      expect(room.state.players[0]!.hand.map((card) => card.cardId)).toEqual(
-        host.state.players[0]!.hand.map((card) => card.cardId),
-      );
-      expect(room.state.players[1]!.hand?.length ?? 0).toBe(0);
-    });
+        expect(room.state.players[1]!.hand?.length ?? 0).toBe(0);
+      },
+      { interval: 2 },
+    );
   } finally {
     await room.leave();
     clearLocalScenario();
