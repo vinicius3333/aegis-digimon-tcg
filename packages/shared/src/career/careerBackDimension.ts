@@ -3,11 +3,14 @@ import { CareerGoalKind } from "#shared/career/CareerGoalKind";
 import type { CareerFoe, CareerRegion } from "#shared/career/CareerRegion";
 import { Perk } from "#shared/roguelike/Perk";
 
-type Stage = Pick<CareerRegion, "format" | "opens" | "requiresCompleteJourney"> & { foe: Omit<CareerFoe, "boss"> };
+type Stage = Pick<CareerRegion, "format" | "opens" | "botDifficulty" | "requiresCompleteJourney"> & {
+  foe: Omit<CareerFoe, "boss">;
+};
 
 const stages: readonly Stage[] = [
   {
     format: "EX9",
+    botDifficulty: BotDifficulty.STANDARD.value,
     opens: ["BT22"],
     foe: {
       id: "omnimon",
@@ -21,6 +24,7 @@ const stages: readonly Stage[] = [
   },
   {
     format: "BT22",
+    botDifficulty: BotDifficulty.EXPERT.value,
     opens: ["EX10"],
     foe: {
       id: "gallantmon",
@@ -35,6 +39,7 @@ const stages: readonly Stage[] = [
   },
   {
     format: "EX10",
+    botDifficulty: BotDifficulty.EXPERT.value,
     opens: ["BT23"],
     foe: {
       id: "magneticdramon",
@@ -47,6 +52,7 @@ const stages: readonly Stage[] = [
   },
   {
     format: "BT23",
+    botDifficulty: BotDifficulty.STANDARD.value,
     opens: ["BT24", "EX11"],
     foe: {
       id: "leviamon",
@@ -61,20 +67,21 @@ const stages: readonly Stage[] = [
   },
   {
     format: "EX11",
+    botDifficulty: BotDifficulty.STANDARD.value,
     opens: ["AD1"],
     foe: {
       id: "styracomon",
       name: "Styracomon",
       colors: ["Red"],
-      openingLevel: 4,
-      security: 7,
+      security: 6,
       anomaly: Perk.BRAWL.value,
-      perk: Perk.REBIRTH.value,
+      perk: Perk.SWARM.value,
       goal: { kind: CareerGoalKind.WIN_BY_TURN.value, amount: 14 },
     },
   },
   {
     format: "AD1",
+    botDifficulty: BotDifficulty.STANDARD.value,
     opens: ["BT25", "EX12"],
     foe: {
       id: "millenniummon",
@@ -89,6 +96,7 @@ const stages: readonly Stage[] = [
   },
   {
     format: "EX12",
+    botDifficulty: BotDifficulty.MASTER.value,
     opens: ["BT26"],
     foe: {
       id: "galacticmon",
@@ -103,16 +111,15 @@ const stages: readonly Stage[] = [
   },
   {
     format: "BT26",
+    botDifficulty: BotDifficulty.STANDARD.value,
     requiresCompleteJourney: true,
     opens: ["EX13", "BT27"],
     foe: {
       id: "susanoomon",
       name: "Susanoomon",
       colors: ["Yellow", "Red", "Purple", "Blue", "White", "Green"],
-      openingLevel: 4,
-      security: 6,
       anomaly: Perk.ROULETTE.value,
-      perk: Perk.FAST_EVOLUTION.value,
+      perk: Perk.RESOURCES.value,
       goal: { kind: CareerGoalKind.WIN_BY_TURN.value, amount: 14 },
     },
   },
@@ -125,7 +132,6 @@ export const careerBackDimension: readonly CareerRegion[] = stages.map(({ foe, .
   id: getStageId(index),
   name: "Back Dimension",
   scene: "/career-trail/regions/mount-infinity.webp",
-  botDifficulty: BotDifficulty.MASTER.value,
   requires: index === 0 ? "mount-infinity" : getStageId(index - 1),
   optional: true,
   isPostgame: true,
