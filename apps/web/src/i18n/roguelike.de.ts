@@ -16,6 +16,7 @@ export const roguelikeDe: Record<keyof typeof roguelikeEn, string> = {
   "perk.resources.text": "Zu Beginn Ihres Zuges ziehen Sie {cards} Karte und erhalten {memory} Memory.",
   "perk.power.short": "+{dp} DP",
   "perk.fast-evolution.short": "Digitieren: −{cost} Memory",
+  "perk.rebirth.short": "Pro Zug: 1 Digimon aus der Ablage",
   "perk.resources.short": "Pro Zug: +{cards} Karte, +{memory} Memory",
   "perk.recovery.name": "Erholung",
   "perk.recovery.text": "Legen Sie die obersten {cards} Karten Ihres Decks in Ihre Security.",
@@ -32,7 +33,7 @@ export const roguelikeDe: Record<keyof typeof roguelikeEn, string> = {
   "perk.tactics.short": "Options und Tamer: −{cost} Memory",
   "perk.rebirth.name": "Wiedergeburt",
   "perk.rebirth.text":
-    "Verliert Ihr Digimon einen Kampf, wird auch der Sieger gelöscht. Wird eines Ihrer Digimon mit Karten darunter gelöscht, kehrt es kostenlos zurück.",
+    "Zu Beginn Ihres Zuges spielen Sie 1 Digimon mit Level {level} oder weniger kostenlos aus Ihrer Ablage.",
   "perk.impact.name": "Wucht",
   "perk.impact.text":
     "In Ihrem Zug erhalten Ihre Digimon +{dp} DP und können auch nicht suspendierte Digimon angreifen. Gewinnen sie den Kampf, prüfen sie trotzdem die Security.",

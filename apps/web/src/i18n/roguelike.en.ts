@@ -13,6 +13,7 @@ export const roguelikeEn = {
   "perk.resources.text": "At the start of your turn, draw {cards} card and gain {memory} memory.",
   "perk.power.short": "+{dp} DP",
   "perk.fast-evolution.short": "Digivolving: −{cost} memory",
+  "perk.rebirth.short": "Each turn: 1 Digimon from the trash",
   "perk.resources.short": "Each turn: +{cards} card, +{memory} memory",
   "perk.recovery.name": "Recovery",
   "perk.recovery.text": "Add the top {cards} cards of your deck to your security.",
@@ -28,8 +29,7 @@ export const roguelikeEn = {
     "At the start of your turn, gain {memory} memory. Your Options and Tamers cost {cost} less, and you can use Options of any color.",
   "perk.tactics.short": "Options and Tamers: −{cost} memory",
   "perk.rebirth.name": "Rebirth",
-  "perk.rebirth.text":
-    "If your Digimon loses a battle, the winner is deleted too. Any of your Digimon deleted with cards under it comes back for free.",
+  "perk.rebirth.text": "At the start of your turn, play 1 Digimon of level {level} or lower from your trash for free.",
   "perk.impact.name": "Impact",
   "perk.impact.text":
     "On your turn, your Digimon get +{dp} DP and can attack unsuspended Digimon. If they win the battle, they still check security.",

@@ -8,5 +8,5 @@ export type PerkEffect = {
   startTurn?: Run;
   play?: (context: PerkContext & { permanent: Permanent }) => Promise<void>;
   take?: Run;
-  canTake?: (context: PerkContext) => boolean;
+  hasTarget?: (context: PerkContext) => boolean;
 };

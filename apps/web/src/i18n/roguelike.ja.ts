@@ -16,6 +16,7 @@ export const roguelikeJa: Record<keyof typeof roguelikeEn, string> = {
   "perk.resources.text": "自分のターン開始時、カードを{cards}枚引き、メモリーを+{memory}。",
   "perk.power.short": "+{dp} DP",
   "perk.fast-evolution.short": "進化コスト −{cost}",
+  "perk.rebirth.short": "毎ターン トラッシュからデジモン1体",
   "perk.resources.short": "毎ターン カード +{cards}、メモリー +{memory}",
   "perk.recovery.name": "リカバリー",
   "perk.recovery.text": "自分のデッキの上から{cards}枚をセキュリティに置く。",
@@ -32,7 +33,7 @@ export const roguelikeJa: Record<keyof typeof roguelikeEn, string> = {
   "perk.tactics.short": "オプションとテイマーのコスト-{cost}",
   "perk.rebirth.name": "再生",
   "perk.rebirth.text":
-    "自分のデジモンがバトルに負けると、勝った相手も消滅する。進化元のある自分のデジモンが消滅したとき、コストなしで再登場する。",
+    "自分のターン開始時、自分のトラッシュからLv.{level}以下のデジモン1体を、コストなしで登場させる。",
   "perk.impact.name": "激突",
   "perk.impact.text":
     "自分のターン、自分のデジモンはDP+{dp}、アクティブのデジモンにも攻撃できる。バトルに勝てば、セキュリティもチェックする。",

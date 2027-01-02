@@ -17,6 +17,7 @@ export const roguelikeId: Record<keyof typeof roguelikeEn, string> = {
   "perk.resources.text": "Di awal giliran Anda, ambil {cards} kartu dan dapatkan {memory} memory.",
   "perk.power.short": "+{dp} DP",
   "perk.fast-evolution.short": "Digivolve: −{cost} memory",
+  "perk.rebirth.short": "Tiap giliran: 1 Digimon dari trash",
   "perk.resources.short": "Tiap giliran: +{cards} kartu, +{memory} memory",
   "perk.recovery.name": "Pemulihan",
   "perk.recovery.text": "Masukkan {cards} kartu teratas deck Anda ke security Anda.",
@@ -33,7 +34,7 @@ export const roguelikeId: Record<keyof typeof roguelikeEn, string> = {
   "perk.tactics.short": "Option dan Tamer: −{cost} memory",
   "perk.rebirth.name": "Kelahiran kembali",
   "perk.rebirth.text":
-    "Jika Digimon Anda kalah bertarung, pemenangnya ikut terhapus. Jika Digimon Anda terhapus saat punya kartu di bawahnya, ia kembali gratis.",
+    "Di awal giliran Anda, mainkan gratis 1 Digimon level {level} atau lebih rendah dari trash Anda.",
   "perk.impact.name": "Hantaman",
   "perk.impact.text":
     "Di giliran Anda, Digimon Anda mendapat +{dp} DP dan bisa menyerang Digimon yang tidak suspend. Jika menang, mereka tetap memeriksa security.",

@@ -81,8 +81,6 @@ describe.each(seats)("a whole-match perk held by seat %s", (seat) => {
     [Perk.DOUBLE_STRIKE, "SecurityAttack"],
     [Perk.DOUBLE_STRIKE, "Jamming"],
     [Perk.SWARM, "Alliance"],
-    [Perk.REBIRTH, "Fortitude"],
-    [Perk.REBIRTH, "Retaliation"],
   ] as const)("%o gives %s to every Digimon of its owner only", async (perk, keyword) => {
     const scenario = arrange({ perks: { [seat]: [perk.value] } });
     await scenario.ready();
@@ -147,6 +145,32 @@ describe.each(seats)("a whole-match perk held by seat %s", (seat) => {
     await stop?.();
     const scenario = await openTurn(arrange({ perks: { [seat]: [Perk.TACTICS.value] }, turnSeat: seat }));
     expect(scenario.engine.memory.memoryFor(seat)).toBe(memory + Perk.TACTICS.numbers.memory);
+  });
+
+  it("Rebirth plays a Digimon of level 4 or lower from the trash for free each own turn", async () => {
+    const perks = { [seat]: [Perk.REBIRTH.value] };
+    const scenario = await openTurn(arrange({ perks, turnSeat: seat, trash: ["BT1-024", "BT1-085", "BT1-019"] }));
+    const { req, seat: asked } = scenario.decisions.at(-1)!;
+    const player = scenario.state.players[seat]!;
+    const champion = player.trash.find(({ cardId }) => cardId === "BT1-019")!.instanceId;
+    expect(asked).toBe(seat);
+    expect(req.options).toMatchObject({ candidateInstanceIds: [champion], perk: Perk.REBIRTH.value });
+    const memory = scenario.engine.memory.memoryFor(seat);
+    scenario.engine.applyIntent(seat, {
+      type: "respondDecision",
+      decisionId: req.decisionId,
+      response: { kind: "selectCards", instanceIds: [champion] },
+    });
+    await settle(() => scenario.state.phase === Phase.Main);
+    expect(player.battleArea.map(({ topCard }) => topCard?.instanceId)).toContain(champion);
+    expect(scenario.engine.memory.memoryFor(seat)).toBe(memory);
+  });
+
+  it("Rebirth stays quiet with no Digimon to play", async () => {
+    const perks = { [seat]: [Perk.REBIRTH.value] };
+    const scenario = await openTurn(arrange({ perks, turnSeat: seat, trash: ["BT1-024", "BT1-085"] }));
+    expect(scenario.decisions).toHaveLength(0);
+    expect(scenario.events.some(({ kind }) => kind === "perkTriggered")).toBe(false);
   });
 
   it("Resources stays quiet on the rival's turn", async () => {
@@ -290,23 +314,6 @@ describe("combat perks", () => {
     await settle(() => scenario.events.some(({ kind }) => kind === "attackEnded"));
     expect(scenario.state.players[1]!.battleArea).toHaveLength(0);
     expect(scenario.state.players[1]!.security).toHaveLength(4);
-  });
-
-  it("Rebirth takes the winner down and brings the loser back without its cards", async () => {
-    const scenario = await openBattle(Perk.REBIRTH.value, {
-      0: { battleArea: [{ card: "BT1-019", as: "attacker", under: ["BT1-009"] }], deck, security: 5 },
-      1: { battleArea: [{ card: "BT1-024", as: "defender", suspended: true }], deck, security: 5 },
-    });
-    scenario.engine.applyIntent(0, {
-      type: "attack",
-      attackerPermanentId: scenario.perm("attacker").permanentId,
-      target: { kind: "permanent", permanentId: scenario.perm("defender").permanentId },
-    });
-    await settle(() => scenario.events.some(({ kind }) => kind === "attackEnded"));
-    expect(scenario.state.players[1]!.battleArea).toHaveLength(0);
-    const [returned] = scenario.state.players[0]!.battleArea;
-    expect(returned?.topCard?.cardId).toBe("BT1-019");
-    expect(returned?.stack.map(({ cardId }) => cardId)).not.toContain("BT1-009");
   });
 
   it("Swarm suspends an ally to check one more security card", async () => {
@@ -476,7 +483,10 @@ it("keeps the perks and their effects after a saved match is restored", async ()
 it.each(Object.values(Perk).map(({ value, kind }) => ({ perk: value, kind })))(
   "gives the bot search the same match when $perk is in play",
   async ({ perk, kind }) => {
-    const { engine, state, perm } = arrange({ perks: { 0: kind === PerkKind.ANOMALY.value ? [] : [perk] } });
+    const { engine, state, perm } = arrange({
+      perks: { 0: kind === PerkKind.ANOMALY.value ? [] : [perk] },
+      trash: ["BT1-085"],
+    });
     if (kind === PerkKind.ANOMALY.value) {
       state.perks!.anomaly = perk;
     }

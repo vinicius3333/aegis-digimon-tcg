@@ -47,6 +47,6 @@ function drawOffer({ engine, seat, perks, reason }: Params) {
     return drawPerkOffer({ hasLegendary: holdsLegendary(rival) && !holdsLegendary(held), excluded: held, random });
   }
   const kind = PerkKind.COMEBACK.value;
-  const useless = listPerks(kind).filter((perk) => perkEffects[perk].canTake?.({ engine, seat }) === false);
+  const useless = listPerks(kind).filter((perk) => perkEffects[perk].hasTarget?.({ engine, seat }) === false);
   return drawPerkOffer({ kind, excluded: useless, random });
 }

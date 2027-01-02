@@ -16,6 +16,7 @@ export const roguelikeIt: Record<keyof typeof roguelikeEn, string> = {
   "perk.resources.text": "All'inizio del tuo turno, pesca {cards} carta e ottieni {memory} memoria.",
   "perk.power.short": "+{dp} DP",
   "perk.fast-evolution.short": "Digievolvere: −{cost} memoria",
+  "perk.rebirth.short": "Ogni turno: 1 Digimon dal trash",
   "perk.resources.short": "Ogni turno: +{cards} carta, +{memory} memoria",
   "perk.recovery.name": "Recupero",
   "perk.recovery.text": "Metti le prime {cards} carte del tuo mazzo nella tua sicurezza.",
@@ -31,8 +32,7 @@ export const roguelikeIt: Record<keyof typeof roguelikeEn, string> = {
     "All'inizio del tuo turno ottieni {memory} memoria. Le tue Option e i tuoi Tamer costano {cost} in meno, e puoi usare Option di qualsiasi colore.",
   "perk.tactics.short": "Option e Tamer: −{cost} memoria",
   "perk.rebirth.name": "Rinascita",
-  "perk.rebirth.text":
-    "Se un tuo Digimon perde una battaglia, viene eliminato anche il vincitore. Quando un tuo Digimon viene eliminato con carte sotto, torna gratis.",
+  "perk.rebirth.text": "All'inizio del tuo turno, gioca gratis 1 Digimon di livello {level} o inferiore dal tuo trash.",
   "perk.impact.name": "Impatto",
   "perk.impact.text":
     "Nel tuo turno, i tuoi Digimon ottengono +{dp} DP e possono attaccare Digimon non sospesi. Se vincono la battaglia, controllano comunque la sicurezza.",

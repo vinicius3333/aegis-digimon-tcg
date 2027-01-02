@@ -56,8 +56,8 @@ export const Perk = {
     name: "REBIRTH",
     value: "rebirth",
     kind: PerkKind.MAIN.value,
-    keywords: ["Fortitude", "Retaliation"],
-    numbers: {},
+    keywords: [],
+    numbers: { level: 4 },
   },
   IMPACT: {
     name: "IMPACT",

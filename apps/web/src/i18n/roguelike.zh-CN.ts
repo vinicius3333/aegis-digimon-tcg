@@ -15,6 +15,7 @@ export const roguelikeZhCN: Record<keyof typeof roguelikeEn, string> = {
   "perk.resources.text": "你的回合开始时，抽{cards}张卡，内存值 +{memory}。",
   "perk.power.short": "+{dp} DP",
   "perk.fast-evolution.short": "进化费用 −{cost}",
+  "perk.rebirth.short": "每回合：从废弃区登场1只数码宝贝",
   "perk.resources.short": "每回合：抽卡 +{cards}，内存值 +{memory}",
   "perk.recovery.name": "恢复",
   "perk.recovery.text": "将你卡组顶的{cards}张卡放入安防区。",
@@ -28,8 +29,7 @@ export const roguelikeZhCN: Record<keyof typeof roguelikeEn, string> = {
   "perk.tactics.text": "你的回合开始时，内存值 +{memory}。你的选项卡和驯兽师费用减少{cost}，且可使用任意颜色的选项卡。",
   "perk.tactics.short": "选项卡和驯兽师费用 −{cost}",
   "perk.rebirth.name": "重生",
-  "perk.rebirth.text":
-    "你的数码宝贝战斗落败时，获胜的一方也会被消灭。下面叠有卡片的己方数码宝贝被消灭时，会免费重新登场。",
+  "perk.rebirth.text": "你的回合开始时，从你的废弃区免费登场1只{level}级或以下的数码宝贝。",
   "perk.impact.name": "冲击",
   "perk.impact.text": "在你的回合，你的数码宝贝 DP +{dp}，并且可以攻击未休息的数码宝贝。战斗获胜后仍会检查安防卡。",
   "perk.rescue.name": "救援",

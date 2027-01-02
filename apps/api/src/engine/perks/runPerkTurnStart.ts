@@ -25,8 +25,8 @@ export async function runPerkTurnStart({ engine }: Params): Promise<void> {
     await draftPerk({ engine, perks, seat: turnSeat, reason: PerkDraftReason.COMEBACK.value });
   }
   for (const { perk } of listPerksInPlay(engine.state).filter(({ seat }) => seat === turnSeat)) {
-    const { startTurn } = perkEffects[perk];
-    if (startTurn && !engine.state.gameOver) {
+    const { startTurn, hasTarget } = perkEffects[perk];
+    if (startTurn && !engine.state.gameOver && hasTarget?.({ engine, seat: turnSeat }) !== false) {
       if (perk !== perks.anomaly) {
         engine.hooks.emit({ kind: "perkTriggered", seat: turnSeat, perk });
       }

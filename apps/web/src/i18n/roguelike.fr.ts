@@ -17,6 +17,7 @@ export const roguelikeFr: Record<keyof typeof roguelikeEn, string> = {
   "perk.resources.text": "Au début de votre tour, piochez {cards} carte et gagnez {memory} de mémoire.",
   "perk.power.short": "+{dp} DP",
   "perk.fast-evolution.short": "Digivolver : −{cost} de mémoire",
+  "perk.rebirth.short": "Par tour : 1 Digimon de la défausse",
   "perk.resources.short": "Par tour : +{cards} carte, +{memory} de mémoire",
   "perk.recovery.name": "Récupération",
   "perk.recovery.text": "Placez les {cards} premières cartes de votre deck dans votre sécurité.",
@@ -33,7 +34,7 @@ export const roguelikeFr: Record<keyof typeof roguelikeEn, string> = {
   "perk.tactics.short": "Options et Tamers : −{cost} de mémoire",
   "perk.rebirth.name": "Renaissance",
   "perk.rebirth.text":
-    "Si votre Digimon perd un combat, le vainqueur est aussi supprimé. Quand un de vos Digimon est supprimé avec des cartes dessous, il revient gratuitement.",
+    "Au début de votre tour, jouez gratuitement 1 Digimon de niveau {level} ou moins depuis votre défausse.",
   "perk.impact.name": "Impact",
   "perk.impact.text":
     "Pendant votre tour, vos Digimon gagnent +{dp} DP et peuvent attaquer des Digimon non suspendus. S'ils gagnent le combat, ils vérifient quand même la sécurité.",

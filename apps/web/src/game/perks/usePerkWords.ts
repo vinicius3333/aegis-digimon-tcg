@@ -10,6 +10,7 @@ const shortTexts: Partial<Record<Perk, TranslationKey>> = {
   resources: "perk.resources.short",
   tactics: "perk.tactics.short",
   swarm: "perk.swarm.short",
+  rebirth: "perk.rebirth.short",
   impact: "perk.impact.short",
   "full-charge": "perk.full-charge.short",
   "little-giants": "perk.little-giants.short",

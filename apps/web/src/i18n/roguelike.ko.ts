@@ -16,6 +16,7 @@ export const roguelikeKo: Record<keyof typeof roguelikeEn, string> = {
   "perk.resources.text": "내 턴 시작 시 카드 {cards}장을 뽑고 메모리 +{memory}.",
   "perk.power.short": "+{dp} DP",
   "perk.fast-evolution.short": "진화 코스트 −{cost}",
+  "perk.rebirth.short": "매 턴 트래시에서 디지몬 1마리",
   "perk.resources.short": "매 턴 카드 +{cards}, 메모리 +{memory}",
   "perk.recovery.name": "리커버리",
   "perk.recovery.text": "내 덱 위에서 {cards}장을 시큐리티에 놓습니다.",
@@ -31,8 +32,7 @@ export const roguelikeKo: Record<keyof typeof roguelikeEn, string> = {
     "내 턴 시작 시 메모리 +{memory}. 내 옵션과 테이머의 코스트가 {cost} 줄어들고, 어떤 색의 옵션이든 쓸 수 있습니다.",
   "perk.tactics.short": "옵션과 테이머 코스트 -{cost}",
   "perk.rebirth.name": "부활",
-  "perk.rebirth.text":
-    "내 디지몬이 배틀에서 지면 이긴 상대도 소멸합니다. 진화원이 있는 내 디지몬이 소멸하면 코스트 없이 다시 등장합니다.",
+  "perk.rebirth.text": "내 턴 시작 시 내 트래시에서 Lv.{level} 이하 디지몬 1마리를 코스트 없이 등장시킵니다.",
   "perk.impact.name": "충격",
   "perk.impact.text":
     "내 턴 동안 내 디지몬은 DP +{dp}, 액티브 상태인 디지몬도 공격할 수 있습니다. 배틀에서 이기면 시큐리티도 체크합니다.",

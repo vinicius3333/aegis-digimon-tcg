@@ -60,7 +60,8 @@ export const perkEffects: Record<Perk, PerkEffect> = {
     startTurn: ({ engine, seat }) => engine.memory.addMemoryForSeat(seat, TACTICS.numbers.memory, "perk"),
   },
   [REBIRTH.value]: {
-    applyAura: (context) => grantPerkKeywords({ ...context, keywords: REBIRTH.keywords }),
+    hasTarget: (context) => hasRescuable({ ...context, maxLevel: REBIRTH.numbers.level }),
+    startTurn: (context) => rescueDigimon({ ...context, perk: REBIRTH.value, maxLevel: REBIRTH.numbers.level }),
   },
   [IMPACT.value]: {
     applyAura: (context) => {
@@ -92,8 +93,8 @@ export const perkEffects: Record<Perk, PerkEffect> = {
     },
   },
   [RESCUE.value]: {
-    canTake: (context) => listRescuable({ ...context, maxLevel: RESCUE.numbers.level }).length > 0,
-    take: (context) => rescueDigimon({ ...context, maxLevel: RESCUE.numbers.level }),
+    hasTarget: (context) => hasRescuable({ ...context, maxLevel: RESCUE.numbers.level }),
+    take: (context) => rescueDigimon({ ...context, perk: RESCUE.value, maxLevel: RESCUE.numbers.level }),
   },
   [FULL_HAND.value]: {
     take: async ({ engine, seat }) => {
@@ -102,7 +103,7 @@ export const perkEffects: Record<Perk, PerkEffect> = {
     },
   },
   [SHOCKWAVE.value]: {
-    canTake: (context) => listShockwaveTargets(context).length > 0,
+    hasTarget: (context) => listShockwaveTargets(context).length > 0,
     take: async (context) => {
       await context.engine.primitives.returnToHand(listShockwaveTargets(context), { byEffectSeat: context.seat });
     },
@@ -204,6 +205,10 @@ function applyTactics({ engine, seat }: PerkContext): void {
 
 function listBigDigimon({ minLevel, ...context }: PerkContext & { minLevel: number }): Permanent[] {
   return listDigimon(context).filter(({ topCard }) => (definitionOf(topCard!).level ?? 0) >= minLevel);
+}
+
+function hasRescuable(params: PerkContext & { maxLevel: number }): boolean {
+  return listRescuable(params).length > 0;
 }
 
 function listShockwaveTargets({ engine, seat }: PerkContext): string[] {

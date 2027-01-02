@@ -15,6 +15,7 @@ export const roguelikeZhTW: Record<keyof typeof roguelikeEn, string> = {
   "perk.resources.text": "你的回合開始時，抽{cards}張卡，記憶體 +{memory}。",
   "perk.power.short": "+{dp} DP",
   "perk.fast-evolution.short": "進化費用 −{cost}",
+  "perk.rebirth.short": "每回合：從廢棄區登場1隻數碼寶貝",
   "perk.resources.short": "每回合：抽卡 +{cards}，記憶體 +{memory}",
   "perk.recovery.name": "恢復",
   "perk.recovery.text": "將你卡組頂的{cards}張卡放入安防區。",
@@ -28,8 +29,7 @@ export const roguelikeZhTW: Record<keyof typeof roguelikeEn, string> = {
   "perk.tactics.text": "你的回合開始時，記憶體 +{memory}。你的選項和馴獸師費用減少{cost}，且可使用任意顏色的選項。",
   "perk.tactics.short": "選項和馴獸師費用 −{cost}",
   "perk.rebirth.name": "重生",
-  "perk.rebirth.text":
-    "你的數碼寶貝戰鬥落敗時，獲勝的一方也會被消滅。下面疊有卡片的己方數碼寶貝被消滅時，會免費重新登場。",
+  "perk.rebirth.text": "你的回合開始時，從你的廢棄區免費登場1隻{level}級或以下的數碼寶貝。",
   "perk.impact.name": "衝擊",
   "perk.impact.text": "在你的回合，你的數碼寶貝 DP +{dp}，並且可以攻擊未橫置的數碼寶貝。戰鬥獲勝後仍會檢查安防卡。",
   "perk.rescue.name": "救援",
