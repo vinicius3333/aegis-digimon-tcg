@@ -117,6 +117,10 @@ it("loads Chinese card data on locale selection and restores the upstream locale
   expect(container.querySelector(".game-keyword-badges")?.textContent).toBe("重启");
   expect(screen.getAllByText("比丘兽").length).toBeGreaterThan(0);
   rerender(<LocalizedCard locale="zh-TW" />);
+  expect(screen.getByTitle("比丘兽")).toBeTruthy();
+  expect(container.querySelector(".card-effect-text")?.textContent).toBe("我方的回合结束时");
+  expect(container.querySelector(".game-keyword-badges")?.textContent).toBe("重启");
+  rerender(<LocalizedCard locale="en" />);
   expect(screen.getByTitle("Biyomon")).toBeTruthy();
   expect(container.querySelector(".card-effect-text")?.textContent).toBe("End of Your Turn");
   expect(container.querySelector(".game-keyword-badges")?.textContent).toBe("Reboot");

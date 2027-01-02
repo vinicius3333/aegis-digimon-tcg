@@ -9,6 +9,7 @@ import { swapMainDeckCard } from "./scenarioHarness/decks";
 import { scenario } from "./scenarioHarness/scenario";
 import { startTestServer, type TestServer } from "./scenarioHarness/server";
 import { joinHeadlessOpponent } from "./scenarioHarness/headlessOpponent";
+import { waitForActionPhase } from "./scenarioHarness/waitForActionPhase";
 
 // BT14-035 "Unimon" (Yellow, Lv.4, cost 4, 5000 DP): printed "＜Barrier＞ (When this
 // Digimon would be deleted in battle, by trashing the top card of your security
@@ -98,6 +99,7 @@ scenario("barrier", () => {
 
     // Turn 2 (opponent): skip breeding, play Groundramon (cost 5).
     await vi.waitFor(() => expect(opponent.room.state.turnSeat).toBe(1), { timeout: 10_000 });
+    await waitForActionPhase(opponent);
     if (opponent.room.state.phase === "Breeding") opponent.endPhase();
     await vi.waitFor(() => expect(opponent.room.state.phase).toBe("Main"), { timeout: 10_000 });
     const groundramonEntry = opponent.room.state.players[1]!.hand.find((c) => c.cardId === "BT1-020")!;
@@ -109,6 +111,7 @@ scenario("barrier", () => {
     // attack on the opponent's security to legally become suspended (a Digimon can
     // only be the target of a permanent-attack while suspended).
     await vi.waitFor(() => expect(opponent.room.state.turnSeat).toBe(0), { timeout: 10_000 });
+    await waitForActionPhase(opponent);
     if (opponent.room.state.phase === "Breeding") {
       await endBreedingStep();
     }
@@ -150,6 +153,7 @@ scenario("barrier", () => {
     // Turn 4 (opponent): Groundramon entered turn 2, so it may attack — attack the
     // now-suspended Unimon directly (a legal permanent-attack target).
     await vi.waitFor(() => expect(opponent.room.state.turnSeat).toBe(1), { timeout: 10_000 });
+    await waitForActionPhase(opponent);
     if (opponent.room.state.phase === "Breeding") opponent.endPhase();
     await vi.waitFor(() => expect(opponent.room.state.phase).toBe("Main"), { timeout: 10_000 });
     const groundramonPermanentId = opponent.room.state.players[1]!.battleArea[0]!.permanentId;

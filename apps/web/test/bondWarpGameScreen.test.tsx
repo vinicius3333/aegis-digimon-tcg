@@ -9,7 +9,7 @@ import { GameScreen } from "../src/game/GameScreen";
 
 const mocked = vi.hoisted(() => ({
   roomResult: { current: undefined as unknown },
-  room: { roomId: "bond-warp-ui-room", onMessage: () => () => {}, send: () => {} },
+  room: { roomId: "bond-warp-ui-room", state: {}, onMessage: () => () => {}, send: () => {} },
   activateEffect: vi.fn<(room: unknown, sourceInstanceId: string, effectKey: string) => void>(),
   respondDecision: vi.fn<(room: unknown, decisionId: string, response: unknown) => void>(),
 }));
@@ -20,6 +20,7 @@ vi.mock("../src/net/useRoom", () => ({
 
 vi.mock("../src/net/intents", () => ({
   intents: {
+    showNothingToDoPrompts: () => undefined,
     activateEffect: mocked.activateEffect,
     respondDecision: mocked.respondDecision,
   },
