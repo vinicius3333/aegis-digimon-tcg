@@ -157,13 +157,13 @@ describe("collection chronology", () => {
     ]);
   });
 
-  it("places the app-only BD sets ahead of every dated set, newest pack first", () => {
-    const cards = ["EX14-012", "BD01-02", "P-250", "BD02-03"].map((cardId) => ({
+  it("places the app-only sets ahead of every dated set, newest pack first", () => {
+    const cards = ["EX14-012", "BD03-02", "P-250", "BD04-03"].map((cardId) => ({
       cardId,
       set: cardId.split("-")[0],
     })) as never[];
 
-    expect(sortByCollection(cards).map(({ cardId }) => cardId)).toEqual(["BD02-03", "BD01-02", "EX14-012", "P-250"]);
+    expect(sortByCollection(cards).map(({ cardId }) => cardId)).toEqual(["BD04-03", "BD03-02", "EX14-012", "P-250"]);
   });
 
   it("gives every catalog set a collection position", () => {

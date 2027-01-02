@@ -106,8 +106,8 @@ it.each([
         />
       </I18nProvider>,
     );
-    const picker = screen.getByRole("dialog", { name: "Counter timing" });
-    expect(within(within(picker).getByRole("region", { name: "Hand" })).getAllByRole("button")).toHaveLength(1);
+    expect(screen.queryByRole("dialog", { name: "Counter timing" })).toBeNull();
+    expect(screen.getByRole("region", { name: "Counter timing" })).toBeTruthy();
     const handCards = container.querySelectorAll(".game-hand-card");
     fireEvent.click(handCards[aceId === "ace-1" ? 0 : 1]!, { detail: 1 });
     expect(send).not.toHaveBeenCalled();

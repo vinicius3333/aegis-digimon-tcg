@@ -14,7 +14,7 @@ import { memoryCellCenterFraction, predictedMemory } from "../src/game/memoryArc
 
 const mocked = vi.hoisted(() => ({
   roomResult: { current: undefined as unknown },
-  room: { roomId: "memory-preview-room", onMessage: () => () => {}, send: () => {} },
+  room: { roomId: "memory-preview-room", state: {}, onMessage: () => () => {}, send: () => {} },
   digivolve: vi.fn<typeof intents.digivolve>(),
   dnaDigivolve: vi.fn<typeof intents.dnaDigivolve>(),
   playCard: vi.fn<typeof intents.playCard>(),
