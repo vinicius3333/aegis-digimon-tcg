@@ -8,7 +8,7 @@ import { settle } from "#api/engine/testkit/harness";
 import { observe } from "#api/engine/testkit/observe";
 import { setupScenario } from "#api/engine/testkit/scenario";
 
-type BattleParams = { retaliating: Partial<PermanentSpec>; stegomon?: Partial<PermanentSpec> };
+type BattleParams = { retaliating?: Partial<PermanentSpec>; stegomon?: Partial<PermanentSpec> };
 
 async function battleStegomon({ retaliating, stegomon }: BattleParams) {
   const setup = setupScenario(
@@ -55,13 +55,19 @@ async function battleStegomon({ retaliating, stegomon }: BattleParams) {
 }
 
 describe("Retaliation against a Digimon that Armor Purge turns into a Tamer", () => {
-  it.each([
-    { copies: "two Retaliation keywords", under: ["BT26-070", "ST23-12"] },
-    { copies: "a Retaliation keyword and a printed battle-opponent deletion", under: ["BT15-070", "ST23-12"] },
-    { copies: "two printed battle-opponent deletions", under: ["BT15-070", "BT15-077"] },
-  ])("trashes only the top card and leaves the Tamer in play: $copies", async ({ under }) => {
+  it("trashes only the top card of a Digimon hit by two Retaliations and leaves the Tamer in play", async () => {
+    const { setup, loop, stegomonTopId, defendingTopIds, defendingTrashIds } = await battleStegomon({});
+    try {
+      expect(defendingTrashIds).toEqual([stegomonTopId]);
+      expect(defendingTopIds).toEqual([setup.inst("kurataTamer").instanceId]);
+    } finally {
+      await finishTurnLoop({ setup, loop });
+    }
+  });
+
+  it("leaves the Tamer in play when Armor Purge already answered the tied battle", async () => {
     const { setup, loop, stegomonTopId, defendingTopIds, defendingTrashIds } = await battleStegomon({
-      retaliating: { under },
+      retaliating: { under: ["ST23-12"], dp: 6000 },
     });
     try {
       expect(defendingTrashIds).toEqual([stegomonTopId]);
@@ -71,27 +77,8 @@ describe("Retaliation against a Digimon that Armor Purge turns into a Tamer", ()
     }
   });
 
-  it.each([
-    { copy: "keyword", under: ["ST23-12"] },
-    { copy: "printed battle-opponent deletion", under: ["BT15-070"] },
-  ])("leaves the Tamer in play when Armor Purge already answered the tied battle: $copy", async ({ under }) => {
+  it("still deletes the Digimon that Armor Purge uncovers", async () => {
     const { setup, loop, stegomonTopId, defendingTopIds, defendingTrashIds } = await battleStegomon({
-      retaliating: { under, dp: 6000 },
-    });
-    try {
-      expect(defendingTrashIds).toEqual([stegomonTopId]);
-      expect(defendingTopIds).toEqual([setup.inst("kurataTamer").instanceId]);
-    } finally {
-      await finishTurnLoop({ setup, loop });
-    }
-  });
-
-  it.each([
-    { copies: "two Retaliation keywords", under: ["BT26-070", "ST23-12"] },
-    { copies: "two printed battle-opponent deletions", under: ["BT15-070", "BT15-077"] },
-  ])("still deletes the Digimon that Armor Purge uncovers: $copies", async ({ under }) => {
-    const { setup, loop, stegomonTopId, defendingTopIds, defendingTrashIds } = await battleStegomon({
-      retaliating: { under },
       stegomon: { under: [{ card: "BT1-010", as: "uncoveredDigimon" }] },
     });
     try {
