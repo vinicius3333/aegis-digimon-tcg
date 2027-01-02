@@ -56,7 +56,11 @@ export const decisionChoicesZhCN = {
   "decision.choice.unsuspendOwn": "将我方1只休息状态的数码宝贝转换为活跃状态",
   "decision.choice.playTwoSix": "登场最多2张此类卡牌，登场费用合计不高于6",
   "decision.choice.returnTenPlayTwelve":
-    "将废弃区中10张此类卡牌放回卡组最下方，此后登场最多2张此类卡牌，登场费用合计不高于12",
+    "将废弃区中10张名称中包含“吱吱兽”或“大便兽”或“猿猴兽”的卡牌放回卡组最下方，此后登场最多2张此类卡牌，登场费用合计不高于12",
+  "decision.choice.playFromTrash": "登场废弃区中1张卡牌",
+  "decision.choice.useOptionFromTrash": "使用废弃区中1张选项卡牌",
+  "decision.choice.addThisCardToHand": "将此卡牌加入手牌",
+  "decision.choice.addOmnimonToHand": "将废弃区中1张“奥米加兽”加入手牌",
   "decision.choice.playBeasts": "登场1张拥有“哺乳类型”/“兽型”/“兽人型”/“皇家骑士”特征的卡牌",
   "decision.choice.useSuch": "使用1张符合上述条件的选项卡牌",
   "decision.choice.playKnightmon": "登场1张记述有“骑士兽”的卡牌",
