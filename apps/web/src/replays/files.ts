@@ -27,15 +27,15 @@ export function replayBlob(message: Pick<ReadyReplay, "data">): Blob {
   return new Blob([bytes], { type: "application/gzip" });
 }
 
-export function replayFileName(message: ReadyReplay): string {
+export function replayFileName(message: Pick<ReadyReplay, "summary" | "viewerSeat">): string {
   if (message.viewerSeat === SPECTATOR_REPLAY_SEAT) {
     return `aegis-${message.summary.id}-spectator.aegis-replay`;
   }
   return `aegis-${message.summary.id}-player-${message.viewerSeat + 1}.aegis-replay`;
 }
 
-export function downloadReplay(message: ReadyReplay): void {
-  const url = URL.createObjectURL(replayBlob(message));
+export function downloadReplay(message: Pick<ReadyReplay, "summary" | "viewerSeat">, file: Blob): void {
+  const url = URL.createObjectURL(file);
   const link = document.createElement("a");
   link.href = url;
   link.download = replayFileName(message);
