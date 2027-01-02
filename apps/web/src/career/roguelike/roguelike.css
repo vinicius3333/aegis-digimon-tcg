@@ -520,6 +520,12 @@
   }
 }
 
+@container career (max-width: 480px) and (max-height: 740px) {
+  .arena-stage + .career-fight__panel .arena-unlock {
+    display: none;
+  }
+}
+
 @container career (min-width: 641px) and (max-height: 500px) {
   .arena-stage > .arena-stage__title {
     position: absolute;
