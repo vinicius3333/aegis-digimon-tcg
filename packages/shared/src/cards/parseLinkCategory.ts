@@ -1,8 +1,14 @@
-export type LinkCategory = { tokens: string[]; match: "trait" | "name" | "text" } | { minLevel: number };
+import type { CardKind } from "#shared/schema/enums";
+
+export type LinkHostKind = CardKind.Digimon | CardKind.Tamer;
+type HostKinds = { hostKinds: readonly LinkHostKind[] };
+export type LinkCategory =
+  | (({ tokens: string[]; match: "trait" | "name" | "text" } | { minLevel: number }) & Partial<HostKinds>)
+  | HostKinds;
 
 const namedCategories = [
   { pattern: /^\[Link\]\s*\[([^[\]]+)\]\s*trait\s*:/i, match: "trait" },
-  { pattern: /^\[Link\]\s*\[([^[\]]+)\]\s*in text\s*:/i, match: "text" },
+  { pattern: /^\[Link\]\s*\[([^[\]]+)\]\s*in (?:its )?text\s*:/i, match: "text" },
   { pattern: /^\[Link\]\s*\[([^[\]]+)\]\s*:/i, match: "name" },
 ] as const;
 const levelCategory = /^\[Link\]\s*Lv\.(\d+)\s*or higher\s*:/i;

@@ -4,6 +4,7 @@ import type { LinkCategory } from "@aegis/shared/cards/parseLinkCategory";
 import type { Filter } from "@aegis/shared/effects/ir/filters/filter.js";
 import type { CardInstance } from "@aegis/shared/schema/CardInstance.js";
 import type { Permanent } from "@aegis/shared/schema/Permanent.js";
+import { isTamerHost } from "#api/engine/effects/isTamerHost";
 import { matchNameOrTrait } from "./interpreter/matching/definition.js";
 
 /**
@@ -36,13 +37,17 @@ export interface LinkHost {
  */
 export function linkCategoryAllowsHost(host: LinkHost, linkDef: CardDefinition): boolean {
   const req = linkDef.linkRequirement;
-  if (typeof req !== "string" || req.length === 0 || req === "-") return true;
-  const categories = parseLinkCategories(req);
-  return categories === undefined || categories.some((category) => linkCategoryAdmitsHost(host, category));
+  const categories = typeof req === "string" ? parseLinkCategories(req) : undefined;
+  return categories === undefined
+    ? !isTamerHost(host.definition)
+    : categories.some((category) => linkCategoryAdmitsHost(host, category));
 }
 
 function linkCategoryAdmitsHost(host: LinkHost, parsed: LinkCategory): boolean {
   const { definition } = host;
+  const { hostKinds = [CardKind.Digimon] } = parsed;
+  if (!hostKinds.includes(isTamerHost(definition) ? CardKind.Tamer : CardKind.Digimon)) return false;
+  if (!("minLevel" in parsed) && !("match" in parsed)) return true;
   if ("minLevel" in parsed) return definition.level !== undefined && definition.level >= parsed.minLevel;
 
   // The printed definition also carries static (Rule) name aliases, so it answers only
@@ -104,7 +109,8 @@ export function canLinkToTargetPermanent(
   if (recipient.inBreeding && !allowBreedingRecipient) return false;
   // CR 4-3-1: a Digi-Egg on the field is a Digimon, so a breeding-area link may take one (KB Q6443).
   const breedingDigiEgg = recipient.inBreeding && def.kinds.includes(CardKind.DigiEgg);
-  if (!def.kinds.includes(CardKind.Digimon) && !breedingDigiEgg) return false;
+  const namedTamer = isTamerHost(def) && filter.kind?.includes(CardKind.Tamer) === true;
+  if (!def.kinds.includes(CardKind.Digimon) && !breedingDigiEgg && !namedTamer) return false;
   if (def.isToken) return false;
   return matchesFilter(recipient, filter);
 }
