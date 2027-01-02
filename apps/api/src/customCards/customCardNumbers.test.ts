@@ -1,9 +1,13 @@
 import type { CustomBuildPayload } from "@aegis/shared/customCards/CustomBuildContracts";
 import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
 import type { CustomDecksResponse } from "@aegis/shared/customCards/CustomDeckContracts";
-import type { CustomSetCard, OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
+import type {
+  CustomSetCard,
+  OwnCustomSet,
+  SortCustomCardsResponse,
+} from "@aegis/shared/customCards/CustomSetContracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createCardBody } from "#api/customCards/createCardBody.fixture";
+import { createCardBody, customCardFacts } from "#api/customCards/createCardBody.fixture";
 import {
   startCustomCardsServer,
   type CustomCardsServer,
@@ -221,6 +225,20 @@ describe("saved decks of a published set", () => {
     expect(await readDeck(1)).toEqual(["#001", "#007"]);
   });
 
+  it("do not take a new card that gets the number of a deleted card", async () => {
+    await saveDeck(["#001", "#002"]);
+    await server.call({
+      method: "DELETE",
+      path: `/account/custom-sets/${setId}/cards/1`,
+      user: author,
+      body: { expectedUpdatedAt: cards[0]!.updatedAt },
+    });
+    const added = await server.addCard({ user: author, setId, cardNumber: 3 });
+    await server.read(getMoveRequest({ from: added, to: 1 }));
+    await server.publish({ user: author, setId });
+    expect(await readDeck()).toEqual(["#002"]);
+  });
+
   it("keep the number of a card that moves back before the author publishes", async () => {
     await saveDeck(["#001"]);
     const moved = await server.read<CustomSetCard>(getMoveRequest({ from: cards[0]!, to: 5 }));
@@ -278,4 +296,79 @@ it("swaps the numbers of two published cards", async () => {
   const set = await readSet();
   expect(set.cards.map(({ cardNumber }) => cardNumber)).toEqual([1, 2]);
   expect(set.retiredCardNumbers ?? []).toEqual([]);
+});
+
+describe("sorting the cards of a set", () => {
+  const addCard = (cardNumber: number, facts: object) =>
+    server.addCard({ user: author, setId, cardNumber, facts: { ...customCardFacts, ...facts } });
+
+  function getSortRequest(expectedUpdatedAt: number) {
+    const path = `/account/custom-sets/${setId}/card-order`;
+    return { method: "POST", path, user: author, body: { expectedUpdatedAt } };
+  }
+
+  async function readDeck(user: CustomCardsUser): Promise<string[] | undefined> {
+    const { decks } = await server.read<CustomDecksResponse>({ method: "GET", path: "/account/custom-decks", user });
+    return decks[0]?.mainDeck;
+  }
+
+  it("gives new numbers in order while every deck keeps its cards", async () => {
+    const unmoved = await addCard(1, { name: "Red Option", colors: ["Red"] });
+    await addCard(2, { name: "Blue Option B" });
+    await addCard(5, { name: "Blue Option A" });
+    await server.publish({ user: author, setId });
+    const player = await server.createUser("Player");
+    const mainDeck = ["#001", "#005", "#002"];
+    const body = { setId, name: "Tide rush", mainDeck, eggDeck: [] };
+    await server.read({ method: "PUT", path: "/account/custom-decks/author", user: author, body });
+    await server.read({ method: "PUT", path: "/account/custom-decks/player", user: player, body });
+
+    const { set, moves } = await server.read<SortCustomCardsResponse>(getSortRequest((await readSet()).updatedAt));
+    expect(set.cards.map(({ cardNumber, facts }) => [cardNumber, facts.name])).toEqual([
+      [1, "Red Option"],
+      [2, "Blue Option A"],
+      [3, "Blue Option B"],
+    ]);
+    expect(moves).toEqual([
+      { from: 5, to: 2 },
+      { from: 2, to: 3 },
+    ]);
+    expect(set.cards.map(({ faceImageHash }) => faceImageHash)).toEqual([unmoved.faceImageHash, null, null]);
+    expect(set.retiredCardNumbers).toEqual([5]);
+    expect(await readDeck(player)).toEqual(mainDeck);
+
+    for (const { cardNumber, facts, updatedAt } of set.cards) {
+      const face = { faceImageHash: unmoved.faceImageHash };
+      await server.read({
+        method: "PUT",
+        path: `/account/custom-sets/${setId}/cards/${cardNumber}`,
+        user: author,
+        body: { ...createCardBody({ ...face, facts }), expectedUpdatedAt: updatedAt },
+      });
+    }
+    await server.publish({ user: author, setId });
+    expect(await readDeck(author)).toEqual(["#001", "#002", "#003"]);
+    expect(await readDeck(player)).toEqual(["#001", "#002", "#003"]);
+    expect(await server.read(getSortRequest((await readSet()).updatedAt))).toMatchObject({ moves: [] });
+  });
+
+  it("refuses to sort a set that changed in another tab", async () => {
+    await addCard(2, {});
+    const { updatedAt } = await readSet();
+    expect(await server.getFailure(getSortRequest(updatedAt - 1))).toEqual({
+      status: 409,
+      error: CustomCardsError.SET_CHANGED.value,
+    });
+    expect((await readSet()).cards.map(({ cardNumber }) => cardNumber)).toEqual([2]);
+  });
+
+  it("refuses to sort the set of another account", async () => {
+    await addCard(2, {});
+    const { updatedAt } = await readSet();
+    const stranger = await server.createUser("Stranger");
+    expect(await server.getFailure({ ...getSortRequest(updatedAt), user: stranger })).toEqual({
+      status: 404,
+      error: CustomCardsError.SET_NOT_FOUND.value,
+    });
+  });
 });
