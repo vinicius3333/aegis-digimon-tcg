@@ -9,6 +9,7 @@ import { swapMainDeckCard } from "./scenarioHarness/decks";
 import { scenario } from "./scenarioHarness/scenario";
 import { startTestServer, type TestServer } from "./scenarioHarness/server";
 import { joinHeadlessOpponent } from "./scenarioHarness/headlessOpponent";
+import { waitForActionPhase } from "./scenarioHarness/waitForActionPhase";
 import { respondToHeadlessDecision } from "./scenarioHarness/decisions";
 import { GameScreen } from "../src/game/GameScreen";
 
@@ -115,6 +116,7 @@ scenario("evade", () => {
     // straight into deletePermanent, where the real (not battle) Evade prompt
     // opens on the protagonist's screen.
     await vi.waitFor(() => expect(opponent.room.state.turnSeat).toBe(1), { timeout: 10_000 });
+    await waitForActionPhase(opponent);
     if (opponent.room.state.phase === "Breeding") opponent.endPhase();
     await vi.waitFor(() => expect(opponent.room.state.phase).toBe("Main"), { timeout: 10_000 });
     const metalGreymonEntry = opponent.room.state.players[1]!.hand.find((c) => c.cardId === "BT14-014")!;

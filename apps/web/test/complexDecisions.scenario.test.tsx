@@ -8,6 +8,7 @@ import { RED_DECK, BLUE_DECK } from "@aegis-api/engine/testDecks.js";
 import { scenario } from "./scenarioHarness/scenario";
 import { startTestServer, type TestServer } from "./scenarioHarness/server";
 import { joinHeadlessOpponent } from "./scenarioHarness/headlessOpponent";
+import { waitForActionPhase } from "./scenarioHarness/waitForActionPhase";
 import { findDecisionSurface } from "./scenarioHarness/decisions";
 import { EVENT_CHANNEL, type SequencedServerEvent } from "@aegis/shared";
 
@@ -106,6 +107,7 @@ scenario("complex-decisions", () => {
     // The opponent's seed-5684466 opening has real BT1-009 Monodramon cards.
     // Playing them with the headless client uses ordinary room intents.
     await vi.waitFor(() => expect(opponent.room.state.turnSeat).toBe(1), { timeout: 10_000 });
+    await waitForActionPhase(opponent);
     if (opponent.room.state.phase === "Breeding") opponent.endPhase();
     await vi.waitFor(() => expect(opponent.room.state.phase).toBe("Main"), { timeout: 10_000 });
     for (let count = 0; count < 2; count += 1) {
@@ -173,6 +175,7 @@ scenario("complex-decisions", () => {
         await endTurnStep(10_000);
         await waitForTurnSeat(opponent, 1);
       }
+      await waitForActionPhase(opponent);
       if (opponent.room.state.phase === "Breeding") opponent.endPhase();
       await vi.waitFor(() => expect(opponent.room.state.phase).toBe("Main"), { timeout: 10_000 });
       const card = opponent.room.state.players[1]!.hand.find(({ cardId }) => cardId === "BT1-009");
@@ -309,6 +312,7 @@ scenario("complex-decisions", () => {
     // played through room intents; the first then uses its printed Training
     // keyword through a valid activateEffect intent to suspend itself.
     await vi.waitFor(() => expect(opponent.room.state.turnSeat).toBe(1), { timeout: 10_000 });
+    await waitForActionPhase(opponent);
     if (opponent.room.state.phase === "Breeding") opponent.endPhase();
     await vi.waitFor(() => expect(opponent.room.state.phase).toBe("Main"), { timeout: 10_000 });
     const playMojyamonIfAvailable = async () => {
