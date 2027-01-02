@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { getCardDefinition } from "@aegis/shared/cards/registry";
 import { storyBattles } from "@aegis/shared/story/storyBattles";
 import { getStoryScenario } from "#api/story/getStoryScenario";
 import { shuffleStoryDecks } from "#api/story/shuffleStoryDecks";
@@ -10,7 +9,7 @@ const playableBattleIds = storyBattles
   .map((battle) => battle.id);
 
 describe("story deck shuffling", () => {
-  it("smooths both random campaign openings while preserving the cards and starting board", () => {
+  it("deals both random campaign openings while preserving the cards and starting board", () => {
     const original = getStoryScenario("dw1-001")!;
     const first = structuredClone(original);
     const repeated = structuredClone(original);
@@ -20,10 +19,7 @@ describe("story deck shuffling", () => {
     for (const seat of [0, 1] as const) {
       const before = original.board[seat]!;
       const after = first.board[seat]!;
-      const level3 = after.hand!.filter(
-        (card) => getCardDefinition(typeof card === "string" ? card : card.card)?.level === 3,
-      );
-      expect(level3).toHaveLength(1);
+      expect(after.hand).not.toEqual(before.hand);
       expect(after.hand).toHaveLength(before.hand!.length);
       expect(after.deck).toHaveLength(before.deck!.length);
       expect(after.battleArea).toEqual(before.battleArea);

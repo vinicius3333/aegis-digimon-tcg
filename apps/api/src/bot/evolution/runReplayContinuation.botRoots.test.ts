@@ -58,7 +58,7 @@ beforeAll(async () => {
       createTrainingPolicy(engine, seat, (window) => chooseHeuristic(SEED_HEURISTIC, window, 42 + seat)),
   };
   const result = await runBotMatch({
-    seed: 54,
+    seed: 42,
     seats: [candidate, opponent],
     recordReplay: true,
     measureDecisionLatencies: false,

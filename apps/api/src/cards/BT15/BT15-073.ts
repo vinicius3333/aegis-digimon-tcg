@@ -48,25 +48,15 @@ const compiled: CompiledCard = {
       ],
     },
     {
-      trigger: "OnDeletion",
-      actions: [
+      trigger: "Static",
+      actions: [],
+      isInherited: true,
+      keywords: [
         {
-          kind: "Delete",
-          target: {
-            sourceRef: "battleOpponent",
-            filter: {
-              controller: "opponent",
-              kind: ["Digimon"],
-            },
-            count: 1,
-          },
-          condition: {
-            kind: "triggerRemovalCause",
-            removalCause: "byBattle",
-          },
+          keyword: "Retaliation",
+          raw: "＜Retaliation＞",
         },
       ],
-      isInherited: true,
     },
   ],
   coverage: "full",
