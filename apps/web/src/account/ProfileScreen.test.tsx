@@ -12,6 +12,7 @@ import { areProfileStatsShown, setProfileStatsShown } from "./profileStats";
 import { replayApi } from "../replays/library";
 import { fakeDrive } from "../replays/cloud/fakeProvider.fixture";
 import { syncLocalReplays } from "../replays/cloud";
+import { CloudRequestError } from "@/replays/cloud/provider";
 import type { LocalReplay } from "../replays/local";
 
 vi.hoisted(() => vi.stubEnv("VITE_GOOGLE_CLIENT_ID", "test-client.apps.googleusercontent.com"));
@@ -27,6 +28,7 @@ const unsynced = vi.hoisted(() => ({ entries: [] as LocalReplay[] }));
 vi.mock("../replays/local", async (original) => ({
   ...(await original<typeof import("../replays/local")>()),
   unsyncedLocalReplays: async () => unsynced.entries,
+  localReplaysByMatch: async () => new Map(unsynced.entries.map((entry) => [entry.matchId, entry])),
   markLocalReplaySynced: async () => {},
 }));
 
@@ -78,6 +80,33 @@ function replay(index: number, visibility: SavedReplay["visibility"] = "private"
     visibility,
   };
 }
+function localReplay(index: number): LocalReplay {
+  const { id, matchId, viewerSeat, summary } = replay(index);
+  return {
+    key: `${matchId}:${viewerSeat}`,
+    matchId,
+    viewerSeat,
+    indexId: id,
+    summary,
+    data: btoa("local replay"),
+    savedAt: 1,
+  };
+}
+function captureDownloads() {
+  const files: Blob[] = [];
+  const names: string[] = [];
+  vi.stubGlobal(
+    "URL",
+    Object.assign(class extends URL {}, {
+      createObjectURL: (file: Blob) => `blob:${files.push(file)}`,
+      revokeObjectURL: () => undefined,
+    }),
+  );
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+    names.push(this.download);
+  });
+  return { files, names };
+}
 function match(index: number, withReplay = false): MatchHistoryEntry {
   return {
     id: `match-${index}`,
@@ -117,6 +146,7 @@ afterEach(() => {
   cleanup();
   document.getElementById("aegis-stage")?.remove();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 function renderProfile(props: Partial<Parameters<typeof ProfileScreen>[0]> = {}) {
@@ -375,17 +405,7 @@ it("shows a replay the background sync saves while the history is open", async (
   renderProfile();
   expect(await within(await waitFor(() => row("Rival 2"))).findByText("No replay")).toBeTruthy();
   const saved = replay(2);
-  unsynced.entries = [
-    {
-      key: `${saved.matchId}:0`,
-      matchId: saved.matchId,
-      viewerSeat: 0,
-      indexId: saved.id,
-      summary: saved.summary,
-      data: btoa("replay"),
-      savedAt: 1,
-    },
-  ];
+  unsynced.entries = [localReplay(2)];
 
   await syncLocalReplays(fakeDrive.provider);
 
@@ -393,6 +413,45 @@ it("shows a replay the background sync saves while the history is open", async (
     `/replays/${saved.id}`,
   );
   expect(replayApi.registerDrive).toHaveBeenCalledWith(saved.id, "drive-file-0001");
+});
+
+it("downloads a replay that only this browser has, without Google Drive", async () => {
+  unsynced.entries = [localReplay(2)];
+  fakeDrive.setConnected(false);
+  vi.spyOn(accountApi, "matches").mockResolvedValue(page([match(2)]));
+  const { files, names } = captureDownloads();
+  renderProfile();
+  await screen.findByText("This device");
+  fireEvent.click(within(row("Rival 2")).getByRole("button", { name: "Download file" }));
+  expect(names).toEqual(["aegis-match-2-player-1.aegis-replay"]);
+  expect(files[0]!.size).toBe("local replay".length);
+  expect(fakeDrive.provider.connect).not.toHaveBeenCalled();
+});
+
+it("downloads a synced replay from this browser's copy, or from Drive when there is none", async () => {
+  unsynced.entries = [localReplay(1)];
+  vi.spyOn(accountApi, "matches").mockResolvedValue(page([match(1, true), match(2, true)]));
+  const { files, names } = captureDownloads();
+  renderProfile();
+  await screen.findByRole("link", { name: "Watch: Rival 1" });
+  const download = (rival: string) => {
+    fireEvent.click(within(row(rival)).getByRole("button", { name: "More replay actions" }));
+    fireEvent.click(within(row(rival)).getByRole("button", { name: "Download file" }));
+  };
+
+  download("Rival 1");
+  expect(names).toEqual(["aegis-match-1-player-1.aegis-replay"]);
+  expect(files[0]!.size).toBe("local replay".length);
+  expect(fakeDrive.provider.download).not.toHaveBeenCalled();
+
+  download("Rival 2");
+  await waitFor(() => expect(names[1]).toBe("aegis-match-2-player-1.aegis-replay"));
+  expect(fakeDrive.provider.download).toHaveBeenCalledWith({ id: replay(2).driveFileId, bytes: replay(2).bytes });
+
+  fakeDrive.provider.download.mockRejectedValueOnce(new CloudRequestError(404));
+  download("Rival 2");
+  expect(await screen.findByText("This file is no longer in your Google Drive.")).toBeTruthy();
+  expect(names).toHaveLength(2);
 });
 
 it("deletes a replay from the row, refreshes the totals and offers the Drive trash", async () => {

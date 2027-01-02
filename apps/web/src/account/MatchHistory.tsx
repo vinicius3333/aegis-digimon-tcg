@@ -26,6 +26,8 @@ import { ExportMatchHistory } from "@/account/ExportMatchHistory";
 import { AccountApiError, accountApi } from "./client";
 import { ReplaySharing } from "../replays/ReplaySharing";
 import { replayApi, replayPath } from "../replays/library";
+import { downloadReplay, replayBlob } from "@/replays/files";
+import { getCloudErrorKey } from "@/replays/getCloudErrorKey";
 import { CloudAuthError, subscribeRegisteredReplays, useCloudReplays, withCloudSession } from "../replays/cloud";
 import { driveViewLink } from "../replays/cloud/googleDrive";
 import { OpenReplayFile } from "./OpenReplayFile";
@@ -411,7 +413,6 @@ function MatchRow({
 }: {
   onCopyDeck?: (deck: DeckListing) => void;
   match: MatchHistoryEntry;
-  /** This browser's copy, shown when the replay never reached Google Drive. */
   local?: LocalReplay;
   sharing: boolean;
   publicSharing?: boolean;
@@ -451,6 +452,7 @@ function MatchRow({
         {match.replay ? (
           <ReplayActions
             replay={match.replay}
+            local={local}
             opponent={match.opponentName}
             sharing={sharing}
             publicSharing={publicSharing}
@@ -470,6 +472,7 @@ function MatchRow({
 
 function ReplayActions({
   replay,
+  local,
   opponent,
   sharing,
   publicSharing,
@@ -478,6 +481,7 @@ function ReplayActions({
   onFailure,
 }: {
   replay: SavedReplay;
+  local?: LocalReplay;
   opponent: string;
   sharing: boolean;
   publicSharing?: boolean;
@@ -486,6 +490,8 @@ function ReplayActions({
   onFailure: (key: TranslationKey) => void;
 }) {
   const { t } = useTranslation();
+  const { provider } = useCloudReplays();
+  const [downloading, setDownloading] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [removing, setRemoving] = useState(false);
@@ -507,6 +513,27 @@ function ReplayActions({
       document.removeEventListener("keydown", escape);
     };
   }, [menuOpen]);
+
+  async function download() {
+    if (local) {
+      downloadReplay(local, replayBlob(local));
+      return;
+    }
+    if (!provider) {
+      return;
+    }
+    setDownloading(true);
+    try {
+      const file = await withCloudSession(provider, () =>
+        provider.download({ id: replay.driveFileId, bytes: replay.bytes }),
+      );
+      downloadReplay(replay, file);
+    } catch (cause) {
+      onFailure(getCloudErrorKey(cause));
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   async function remove() {
     setRemoving(true);
@@ -558,6 +585,12 @@ function ReplayActions({
         </button>
         {/* Hidden instead of unmounted: the sharing dialog lives inside and must outlive the menu. */}
         <div className="profile-replay-menu__panel" hidden={!menuOpen} onClick={() => setMenuOpen(false)}>
+          {local || provider ? (
+            <button type="button" disabled={downloading} onClick={() => void download()}>
+              <Icons.Download size={16} aria-hidden="true" />
+              {t("replay.prompt.download")}
+            </button>
+          ) : null}
           <a href={driveViewLink(replay.driveFileId)} target="_blank" rel="noreferrer">
             <Icons.ExternalLink size={16} aria-hidden="true" />
             {t("replay.drive.open")}
@@ -620,6 +653,15 @@ function LocalReplayActions({
         <Icons.Play size={14} aria-hidden="true" />
         {t("replay.watchAction")}
       </a>
+      <button
+        type="button"
+        className="aegis-icon-button"
+        aria-label={t("replay.prompt.download")}
+        title={t("replay.prompt.download")}
+        onClick={() => downloadReplay(entry, replayBlob(entry))}
+      >
+        <Icons.Download size={18} />
+      </button>
       {provider && indexId ? (
         <button
           type="button"

@@ -4,22 +4,16 @@ import type { MatchReplay, SharedReplay } from "@aegis/shared";
 import { useTranslation, type TranslationKey } from "../i18n";
 import { Icons } from "../design/icons";
 import { Button } from "../design/primitives";
-import { readReplay, replayBlob, ReplayFileError } from "./files";
+import { readReplay, replayBlob } from "./files";
+import { getCloudErrorKey } from "@/replays/getCloudErrorKey";
 import { findLocalReplay, localReplayFile } from "./local";
 import { replayApi } from "./library";
 import { ReplayViewer } from "./ReplayViewer";
 import type { DeckListing } from "@/game/decks";
 import { readReplayMomentIndex } from "@/replays/annotations/readReplayMomentIndex";
 import type { ReplayPracticeOpponent } from "@/replays/practice/ReplayPracticeOpponent";
-import { CloudAuthError, CloudRequestError, useCloudReplays, withCloudSession } from "./cloud";
+import { useCloudReplays, withCloudSession } from "./cloud";
 import "./replays.css";
-
-function cloudErrorKey(cause: unknown): TranslationKey {
-  if (cause instanceof ReplayFileError) return `replay.error.${cause.code}`;
-  if (cause instanceof CloudAuthError) return "replay.drive.authFailed";
-  if (cause instanceof CloudRequestError && cause.status === 404) return "replay.driveMissing";
-  return "replay.drive.error";
-}
 
 /** A shared replay link. The library itself lives on the profile. */
 export function ReplaysScreen({
@@ -60,7 +54,7 @@ export function ReplaysScreen({
       setOwnReplay(undefined);
       setReplay(await readReplay(file));
     } catch (cause) {
-      setLinkError(cloudErrorKey(cause));
+      setLinkError(getCloudErrorKey(cause));
     } finally {
       setLoading(false);
     }
