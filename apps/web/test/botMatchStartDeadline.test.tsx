@@ -19,7 +19,7 @@ vi.mock("../src/net/client", async (importOriginal) => ({
   joinWithBot: () => new Promise<void>(() => {}),
 }));
 
-const BOT_START_DEADLINE_MS = 20_000;
+const BOT_START_DEADLINE_MS = 30_000;
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });

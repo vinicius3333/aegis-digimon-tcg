@@ -63,6 +63,7 @@ export const customOnlyScriptGrammar: ScriptGrammar = {
       },
     },
     "DigiXrosMaterial.nameOrTrait": { variants: { "": { keys: { match: { values: ["name"] } } } } },
+    Target: { variants: { "": { keys: { sourceRef: { values: ["battleOpponent"] } } } } },
     DigivolutionRequirement: {
       variants: {
         "": {

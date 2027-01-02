@@ -8,6 +8,7 @@ import { RED_DECK, BLUE_DECK } from "@aegis-api/engine/testDecks.js";
 import { scenario } from "./scenarioHarness/scenario";
 import { startTestServer, type TestServer } from "./scenarioHarness/server";
 import { joinHeadlessOpponent } from "./scenarioHarness/headlessOpponent";
+import { waitForActionPhase } from "./scenarioHarness/waitForActionPhase";
 
 /**
  * Proves historical migration ledger behavioral scenario "attack-permanent":
@@ -82,6 +83,7 @@ scenario("attack-permanent", () => {
 
     // Turn 2 (opponent): skip breeding, play Frigimon (cost 4) — crosses; fine.
     await vi.waitFor(() => expect(opponent.room.state.turnSeat).toBe(1), { timeout: 10_000 });
+    await waitForActionPhase(opponent);
     if (opponent.room.state.phase === "Breeding") opponent.endPhase();
     await vi.waitFor(() => expect(opponent.room.state.phase).toBe("Main"), { timeout: 10_000 });
     const frigimonEntry = opponent.room.state.players[1]!.hand.find((c) => c.cardId === "BT1-032")!;
@@ -104,6 +106,7 @@ scenario("attack-permanent", () => {
     // Turn 4 (opponent): Frigimon entered turn 2, so summoning sickness has cleared
     // by turn 4 — attack the protagonist's security directly, suspending Frigimon.
     await vi.waitFor(() => expect(opponent.room.state.turnSeat).toBe(1), { timeout: 10_000 });
+    await waitForActionPhase(opponent);
     if (opponent.room.state.phase === "Breeding") opponent.endPhase();
     await vi.waitFor(() => expect(opponent.room.state.phase).toBe("Main"), { timeout: 10_000 });
     const frigimonPermanentId = opponent.room.state.players[1]!.battleArea[0]!.permanentId;
@@ -132,6 +135,7 @@ scenario("attack-permanent", () => {
     // onClick is stripped in favor of the drag-to-attack onPointerDown;
     // GameScreen.tsx's handleTap still routes a non-moving tap to the card menu).
     await vi.waitFor(() => expect(opponent.room.state.turnSeat).toBe(0), { timeout: 10_000 });
+    await waitForActionPhase(opponent);
     if (opponent.room.state.phase === "Breeding") {
       await endBreedingStep();
     }

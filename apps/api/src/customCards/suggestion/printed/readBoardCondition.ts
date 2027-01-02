@@ -91,7 +91,7 @@ const forms: readonly PrintedForm<Condition>[] = [
     },
   ],
   [
-    /^this digimon has (?<count>#) link cards?$/,
+    /^this (?:digimon|tamer) has (?<count>#) link cards?$/,
     ({ count }) => {
       const value = getPrintedCount(count);
       return value === undefined

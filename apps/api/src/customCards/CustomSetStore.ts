@@ -17,15 +17,18 @@ import type {
   UpdateCustomSetRequest,
   UpdateCustomSetResponse,
   DeleteCustomCardRequest,
+  SortCustomCardsRequest,
+  SortCustomCardsResponse,
 } from "@aegis/shared/customCards/CustomSetContracts";
 import { CustomSetModerationState } from "@aegis/shared/customCards/CustomSetModerationState";
 import { CustomSetVisibility } from "@aegis/shared/customCards/CustomSetVisibility";
+import { listSortedCustomCardMoves } from "@aegis/shared/customCards/listSortedCustomCardMoves";
 import { normalizeCustomKeywordName } from "@aegis/shared/customCards/normalizeCustomKeywordName";
 import type { AccountStore } from "#api/accounts/AccountStore";
 import type { Queryable } from "#api/db/migrator";
 import { CustomCardsFailure } from "#api/customCards/CustomCardsFailure";
 import { insertCustomSet } from "#api/customCards/insertCustomSet";
-import { moveCustomCard } from "#api/customCards/moveCustomCard";
+import { moveCustomCards } from "#api/customCards/moveCustomCards";
 import { readOwnCustomSet } from "#api/customCards/readOwnCustomSet";
 import { readOwnCustomSets } from "#api/customCards/readOwnCustomSets";
 import { refreshCustomScriptProblems } from "#api/customCards/refreshCustomScriptProblems";
@@ -209,6 +212,37 @@ export class CustomSetStore {
     });
   }
 
+  async sortCards({
+    accountId,
+    setId,
+    expectedUpdatedAt,
+  }: SetTarget & SortCustomCardsRequest): Promise<SortCustomCardsResponse> {
+    return runCustomCardsTransaction({
+      accounts: this.accounts,
+      accountId,
+      work: async (database) => {
+        const set = await readOwnCustomSet({ database, accountId, setId });
+        if (set.updatedAt !== expectedUpdatedAt) {
+          throw new CustomCardsFailure(CustomCardsError.SET_CHANGED.value);
+        }
+        const moves = listSortedCustomCardMoves(set.cards);
+        if (moves.length === 0) {
+          return { set, moves };
+        }
+        await moveCustomCards({ database, accountId, setId, moves });
+        for (const { to } of moves) {
+          await database.query(
+            `UPDATE custom_set_cards SET face_image_hash=NULL, updated_at=GREATEST(updated_at+1,$3)
+             WHERE set_id=$1 AND card_number=$2`,
+            [setId, to, Date.now()],
+          );
+        }
+        await markCustomSetUpdated({ database, setId });
+        return { set: await readOwnCustomSet({ database, accountId, setId }), moves };
+      },
+    });
+  }
+
   async putCard({
     accountId,
     setId,
@@ -241,7 +275,12 @@ export class CustomSetStore {
           if (others.some((row) => row.card_number === cardNumber)) {
             throw new CustomCardsFailure(CustomCardsError.CARD_NUMBER_TAKEN.value);
           }
-          await moveCustomCard({ database, accountId, setId, from: previousCardNumber, to: cardNumber });
+          await moveCustomCards({
+            database,
+            accountId,
+            setId,
+            moves: [{ from: previousCardNumber, to: cardNumber }],
+          });
         }
         if (!previous && rows.length >= customCardLimits.cardsPerSet) {
           throw new CustomCardsFailure(CustomCardsError.LIMIT_REACHED.value);

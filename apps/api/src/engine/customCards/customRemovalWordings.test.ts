@@ -122,6 +122,24 @@ describe("removal sentences that no official card prints, in a real match", () =
     expect(match.state.players.map(({ battleArea }) => battleArea.length)).toEqual([2, 1]);
   });
 
+  it("deletes only the other Digimon with the level of the one that the opponent chose", async () => {
+    const source = await readCard(
+      "[On Play] Your opponent chooses 1 of their Digimon. Delete all of their other Digimon with the same level as it.",
+    );
+    const match = setupCustomScriptMatch({
+      cards: { source, pebble, boulder },
+      board: (ids) => ({
+        0: { hand: [{ card: ids.source, as: "play" }] },
+        1: { battleArea: [ids.pebble, ids.pebble, ids.boulder] },
+      }),
+    });
+    await match.play("play");
+    expect(match.state.players[1]!.battleArea.map(({ topCard }) => topCard.cardId)).toEqual([
+      match.cardIds.pebble,
+      match.cardIds.boulder,
+    ]);
+  });
+
   it("trashes only the card described, from the opponent's digivolution cards", async () => {
     const source = await readCard(
       "[On Play] Trash any 1 Option card from 1 of your opponent's Digimon's digivolution cards.",

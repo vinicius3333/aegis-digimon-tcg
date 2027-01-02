@@ -2,6 +2,7 @@ import type { RuntimeObjectRegistry } from "#api/engine/snapshot/RuntimeObjectRe
 import type { RuntimeCallbackRegistry } from "#api/engine/snapshot/RuntimeCallbackRegistry";
 import { EngineRuntimeObjectKind } from "#api/engine/snapshot/context/EngineRuntimeObjectKind";
 import { isTimingActivationDisabled } from "./timingActivation.js";
+import { isDigimonPermanent } from "#api/engine/effects/isDigimonPermanent";
 import { createTimingLockedEffect } from "#api/engine/effects/timingLock/createTimingLockedEffect";
 import { preparedCardLocation } from "#api/engine/effects/preparedCardLocation";
 import {
@@ -592,6 +593,7 @@ export function gatherTriggeredEffects(
           description: "＜Retaliation＞: delete the Digimon this Digimon battled.",
           when: (ctx) => ctx.source.definition.isToken === true || ctx.source.isInTrash?.() === true,
           resolve: async (ctx) => {
+            if (!isDigimonPermanent({ game: ctx.game, permanent: ctx.game.permanentById(target) })) return;
             await ctx.fx.deletePermanent([target], "byEffect");
           },
         });

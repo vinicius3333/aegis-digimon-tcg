@@ -96,7 +96,6 @@ import { canCreateRoom, deploymentDrainStartedAt } from "../deployment/admission
 import { tokenBucketLimiter, type TokenBucketOptions } from "../http/rateLimit.js";
 import { getRoomRandomness } from "#api/rooms/getRoomRandomness";
 import { BREEDING_PHASE_RULES } from "#api/engine/gameEngine/BREEDING_PHASE_RULES";
-import { OPENING_HAND_RULES } from "#api/engine/random/OPENING_HAND_RULES";
 import { randomBytes, randomUUID } from "node:crypto";
 import { ReplayRecording } from "../replays/recording.js";
 import { replayDownload } from "../replays/download.js";
@@ -523,6 +522,7 @@ export class AegisRoom extends Room<{
   private replayRequestTimes = new WeakMap<Client, number>();
   private reportableDropBySeat = new Map<Seat, Promise<number | undefined>>();
   private readonly allowClientMessage = tokenBucketLimiter(CLIENT_MESSAGE_RATE_LIMIT);
+  private readonly allowPresentationMessage = tokenBucketLimiter(CLIENT_MESSAGE_RATE_LIMIT);
   private readonly allowDroppedClientMessage = tokenBucketLimiter(CLIENT_DROPPED_MESSAGE_LIMIT);
   private readonly allowClickReport = tokenBucketLimiter(CLICK_REPORT_RATE_LIMIT);
   /** Index entries per `seat:account`, so repeated replay requests write the row once. */
@@ -1500,15 +1500,10 @@ export class AegisRoom extends Room<{
     this.botHandicapped = botHandicap !== undefined;
     const matchRules: Pick<
       ReplayRules,
-      | "keepTurnOpenWithoutActions"
-      | "breedingHonorsMoveProhibition"
-      | "smoothOpeningHands"
-      | "securityStackSizes"
-      | "openingHands"
+      "keepTurnOpenWithoutActions" | "breedingHonorsMoveProhibition" | "securityStackSizes" | "openingHands"
     > = {
       keepTurnOpenWithoutActions: true,
       ...BREEDING_PHASE_RULES,
-      ...OPENING_HAND_RULES,
       ...(botHandicap
         ? {
             securityStackSizes:
@@ -1747,7 +1742,7 @@ export class AegisRoom extends Room<{
     // mutates state, and emits events. Rejections are surfaced as an
     // "actionRejected" event to the offending client only.
     this.onMessage("*", (client, type, payload) => {
-      if (!this.admitClientMessage(client)) return;
+      if (!this.admitClientMessage(client, type)) return;
       if (type === ROLLBACK_CHANNEL) {
         void this.handleRollback(client, payload);
         return;
@@ -4747,8 +4742,9 @@ export class AegisRoom extends Room<{
     return true;
   }
 
-  private admitClientMessage(client: Client): boolean {
-    if (this.allowClientMessage(client.sessionId)) return true;
+  private admitClientMessage(client: Client, type?: string | number): boolean {
+    const allowMessage = type === PRESENTATION_CHANNEL ? this.allowPresentationMessage : this.allowClientMessage;
+    if (allowMessage(client.sessionId)) return true;
     if (!this.allowDroppedClientMessage(client.sessionId)) {
       log(`[MESSAGE_FLOOD] ${JSON.stringify({ roomId: this.roomId, sessionId: client.sessionId })}`);
       client.leave(MESSAGE_FLOOD_CLOSE_CODE);

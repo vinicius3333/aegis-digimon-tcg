@@ -2,6 +2,7 @@ import type { CustomBuildSummary, CustomPublishBlocker } from "#shared/customCar
 import type { CustomCardArtMode } from "#shared/customCards/CustomCardArtMode";
 import type { CustomCardFacts } from "#shared/customCards/CustomCardFacts";
 import type { CustomCardFactsProblem } from "#shared/customCards/CustomCardFactsProblem";
+import type { CustomCardMove } from "#shared/customCards/CustomCardMove";
 import type { CustomCardLimits } from "#shared/customCards/customCardLimits";
 import type { CustomCardsAudience } from "#shared/customCards/CustomCardsAudience";
 import type { CustomCardScriptProblem } from "#shared/customCards/CustomCardScriptProblem";
@@ -88,6 +89,15 @@ export interface OwnCustomSet extends OwnCustomSetSummary {
 
 export interface UpdateCustomSetResponse extends OwnCustomSet {
   invalidatedFaces?: Pick<CustomSetCard, "cardNumber" | "faceImageHash" | "updatedAt">[];
+}
+
+export interface SortCustomCardsRequest {
+  expectedUpdatedAt: number;
+}
+
+export interface SortCustomCardsResponse {
+  set: OwnCustomSet;
+  moves: CustomCardMove[];
 }
 
 export interface CustomSetPage extends CustomSetSummary {

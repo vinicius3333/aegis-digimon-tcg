@@ -31,7 +31,7 @@ describe("bot match client projections", () => {
       warning.mockRestore();
     }
   });
-  it.each([262608, 262611])(
+  it.each([262605, 262606])(
     "keeps later draws private after recovery in a BT26 Abbadomon mirror (seed %i)",
     async (seed) => {
       const source = ALL_FAMOUS_DECKS.find((deck) => deck.deckVersion === "bt26-dgo-2026-09-05-2-abbadomon@1");

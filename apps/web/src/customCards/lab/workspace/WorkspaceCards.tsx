@@ -7,6 +7,7 @@ import { CustomPublishBlockerCode } from "@aegis/shared/customCards/CustomPublis
 import type { CustomSetCard, OwnCustomSet } from "@aegis/shared/customCards/CustomSetContracts";
 import { formatCustomCardDisplayId } from "@aegis/shared/customCards/formatCustomCardDisplayId";
 import { formatCustomCardId } from "@aegis/shared/customCards/formatCustomCardId";
+import { listSortedCustomCardMoves } from "@aegis/shared/customCards/listSortedCustomCardMoves";
 import { hasCustomCardEffectText } from "@aegis/shared/customCards/hasCustomCardEffectText";
 import { Chip } from "@/customCards/components/Chip";
 import { ChipRow } from "@/customCards/components/ChipRow";
@@ -17,6 +18,10 @@ import { CardListFilter } from "@/customCards/lab/shared/CardListFilter";
 import { DashedAction } from "@/customCards/lab/shared/DashedAction";
 import { LimitMeter } from "@/customCards/lab/shared/LimitMeter";
 import { SearchField } from "@/customCards/lab/shared/SearchField";
+import { arrangeSetCards } from "@/customCards/lab/workspace/arrangeSetCards";
+import { CardListControls } from "@/customCards/lab/workspace/CardListControls";
+import { CardListOrder } from "@/customCards/lab/workspace/CardListOrder";
+import type { CardListView } from "@/customCards/lab/workspace/CardListView";
 import { isCardChanged } from "@/customCards/lab/workspace/isCardChanged";
 import { isManualCard } from "@/customCards/lab/workspace/isManualCard";
 import { listCardsWithoutImage } from "@/customCards/lab/workspace/listCardsWithoutImage";
@@ -36,6 +41,7 @@ type Props = Pick<CustomCardsScreenProps, "navigate"> & {
   onDelete: (card: CustomSetCard) => void;
   onMakeImages: () => void;
   onPasteCards: () => void;
+  onSortCards: () => void;
   onSeeProblems: () => void;
 };
 
@@ -44,6 +50,8 @@ const CARD_PROBLEM_KEYS: Partial<Record<CustomPublishBlockerCode, TranslationKey
   [CustomPublishBlockerCode.ART_MISSING.value]: "cardLab.workspace.artMissing",
   [CustomPublishBlockerCode.SCRIPT_INVALID.value]: "cardLab.workspace.scriptProblem",
 };
+
+const DEFAULT_VIEW: CardListView = { order: CardListOrder.NUMBER.value };
 
 type SearchParams = { set: OwnCustomSet; card: CustomSetCard; search: string };
 
@@ -82,11 +90,13 @@ export function WorkspaceCards({
   onDelete,
   onMakeImages,
   onPasteCards,
+  onSortCards,
   onSeeProblems,
 }: Props) {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<CardListFilter>(CardListFilter.ALL.value);
+  const [view, setView] = useState(DEFAULT_VIEW);
   const { setId, cards, latestBuild, publishBlockers } = set;
   const problemKeys = useMemo(
     () =>
@@ -97,6 +107,7 @@ export function WorkspaceCards({
   );
   const isFull = !canAddCustomCard(set);
   const missingImageCount = listCardsWithoutImage(set).length;
+  const isSorted = listSortedCustomCardMoves(cards).length === 0;
   const addCard = () => navigate(customCardsRoutes.newCard({ setId }));
 
   if (cards.length === 0 && isFull) {
@@ -135,10 +146,15 @@ export function WorkspaceCards({
       cards: cards.filter(({ cardNumber }) => problemKeys.has(cardNumber)),
     },
   ];
-  const shownCards = (filters.find(({ value }) => value === filter)?.cards ?? cards).filter((card) =>
-    matchesSearch({ set, card, search }),
-  );
-  const isNarrowed = search.trim() !== "" || filter !== CardListFilter.ALL.value;
+  const filteredCards = filters.find(({ value }) => value === filter)?.cards ?? cards;
+  const shownCards = arrangeSetCards({
+    cards: filteredCards.filter((card) => matchesSearch({ set, card, search })),
+    view,
+  });
+  const isNarrowed =
+    search.trim() !== "" ||
+    filter !== CardListFilter.ALL.value ||
+    [view.color, view.kind, view.level].some((value) => value !== undefined);
 
   function getCardState(card: CustomSetCard): string {
     const problemKey = problemKeys.get(card.cardNumber);
@@ -211,13 +227,19 @@ export function WorkspaceCards({
               </Chip>
             ))}
           </ChipRow>
+          <CardListControls view={view} onChange={setView} />
         </div>
         {isFull ? <p className="cc-lab-lead">{getCardLimitMessage({ cardCount: cards.length, t })}</p> : null}
-        {isFull && missingImageCount === 0 ? null : (
+        {isFull && missingImageCount === 0 && isSorted ? null : (
           <div className="cc-workspace-cards__actions">
             {isFull ? null : (
               <Button variant="secondary" size="sm" onClick={onPasteCards}>
                 {t("cardLab.pasteCards.title")}
+              </Button>
+            )}
+            {isSorted ? null : (
+              <Button variant="secondary" size="sm" onClick={onSortCards}>
+                {t("cardLab.sortCards.action")}
               </Button>
             )}
             {missingImageCount === 0 ? null : (
@@ -237,6 +259,7 @@ export function WorkspaceCards({
                 onClick={() => {
                   setSearch("");
                   setFilter(CardListFilter.ALL.value);
+                  setView({ order: view.order });
                 }}
               >
                 {t("cardLab.workspace.showAll")}

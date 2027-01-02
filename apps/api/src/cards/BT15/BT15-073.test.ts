@@ -15,11 +15,11 @@ describe("BT15-073", () => {
     });
     expect(compiled.effects?.some((entry) => entry.trigger === "Main")).toBe(false);
   });
-  it("deletes the battled opponent when the inherited effect fires after a battle deletion", () => {
+  it("has Retaliation as an inherited effect", () => {
     expect(compiled.residual).toEqual([]);
     expect(compiled.effects?.find((entry) => entry.isInherited)).toMatchObject({
-      trigger: "OnDeletion",
-      actions: [{ kind: "Delete", target: { sourceRef: "battleOpponent" } }],
+      trigger: "Static",
+      keywords: [{ keyword: "Retaliation" }],
     });
   });
   it("naturally draws then trashes after a legal Loogamon evolution", async () => {

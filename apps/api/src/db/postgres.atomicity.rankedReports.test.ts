@@ -5,6 +5,7 @@ import { AccountStore } from "#api/accounts/AccountStore";
 import { ReplayCapturer } from "#api/bugs/replayCapture";
 import { RED_DECK } from "#api/engine/testDecks";
 import type { ReplayRecord } from "#api/replays/inputs/types";
+import { getRankedSeason } from "#api/ranked/getRankedSeason";
 import { RankedReportStore } from "#api/ranked/RankedReportStore";
 import { RankedSeasonStore } from "#api/ranked/RankedSeasonStore";
 import { RankedStore } from "#api/ranked/RankedStore";
@@ -175,7 +176,7 @@ describe("ranked game reports against Postgres", () => {
     await reports.ruleReport({ reportId: reportIds[1]!, adminAccountId: moderator, ruling: "rejected" });
     const extra = await playEvenGame();
     await expect(fileReport(extra.pairId)).rejects.toThrow("ranked_report_limit_reached");
-    const overview = await reports.getOverview(loser, extra.finishedAt + 1);
+    const overview = await reports.getOverview(loser, startedAt);
     expect(overview.used).toBe(RANKED_REPORTS_PER_SEASON);
     expect(overview.reportable[0]?.remainingReports).toBe(0);
   });
@@ -211,7 +212,12 @@ describe("ranked game reports against Postgres", () => {
       "ranked_report_already_resolved",
     );
     expect(await getRating(winner)).toBe(before.winner - (afterReported.winner - 1000));
-    const board = await new RankedSeasonStore(accounts).getLeaderboard({ format: "BT10", page: 1, accountId: loser });
+    const board = await new RankedSeasonStore(accounts).getLeaderboard({
+      seasonId: getRankedSeason(startedAt).id,
+      format: "BT10",
+      page: 1,
+      accountId: loser,
+    });
     expect(board.mine).toMatchObject({ games: 1, losses: 1 });
   });
 

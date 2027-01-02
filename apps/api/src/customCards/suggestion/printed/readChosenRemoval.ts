@@ -26,7 +26,8 @@ const spareForms: readonly PrintedForm<Action>[] = [
     /^delete all (?:of )?(?<owner>your opponent's |their )?(?<cards>\{cards\}) other than (?<self>this digimon and )?(?:the|your opponent's|their) chosen (?<spared>\{cards\})$/,
     ({ owner, cards, self, spared }, subject) => {
       const [filter] = cards?.filters ?? [];
-      const isSameKind = filter?.kind?.join() === spared?.filters[0]?.kind?.join();
+      const { kind, ...unread } = spared?.filters[0] ?? {};
+      const isSameKind = filter?.kind?.join() === kind?.join() && Object.keys(unread).length === 0;
       return subject?.fromSelectionRef && filter && isSameKind && isFieldFilter(filter)
         ? {
             kind: "Delete",

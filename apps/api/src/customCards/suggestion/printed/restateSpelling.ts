@@ -9,6 +9,7 @@ const digits: Readonly<Record<string, string>> = { two: "2", three: "3", four: "
 
 const rewrites: readonly Rewrite[] = [
   [/\b(your|the|a|of|to|top|this|trait) \1\b/gi, "$1"],
+  [/\b(if your opponent has no unsuspended digimon) (?=this digimon\b)/gi, "$1, "],
   [/\bopp(?:onents'?|s|'s)(?= )/gi, "opponent's"],
   [/\bcannot\b/gi, "can't"],
   [/\b(cards? of 1) if (?=(?:your opponent's|their|your) (?:digimon|tamers?)\b)/gi, "$1 of "],

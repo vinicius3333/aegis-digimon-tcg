@@ -102,3 +102,48 @@ describe("a Digimon that links a card to stay in play", () => {
     );
   });
 });
+
+describe("a Digimon that gains Alliance for each other Appmon", () => {
+  it.each([0, 1, 2, 3])("suspends %i allies in one attack and checks as many extra cards", async (allies) => {
+    const attackerCard = await readCard(
+      "[Your Turn] For each of your other [Appmon] trait Digimon, this Digimon gains <Alliance>.",
+    );
+    const match = setupCustomScriptMatch({
+      cards: {
+        attacker: { ...attackerCard, types: ["Appmon"] },
+        ally: { types: ["Appmon"] },
+        other: { types: ["Harbor"] },
+        tamer: { kind: CardKind.Tamer },
+      },
+      board: (ids) => ({
+        0: {
+          battleArea: [{ card: ids.attacker, as: "attacker" }, ...Array<string>(allies).fill(ids.ally), ids.other],
+        },
+        1: { security: Array<string>(5).fill(ids.tamer) },
+      }),
+    });
+    await match.ready();
+    const attacker = match.perm("attacker");
+    const others = match.state.players[0]!.battleArea.filter((permanent) => permanent !== attacker);
+    const { security } = match.state.players[1]!;
+    const getPrompts = () => match.events.filter(({ kind }) => kind === "alliancePrompt");
+    expect(
+      match.engine.applyIntent(0, {
+        type: "attack",
+        attackerPermanentId: attacker.permanentId,
+        target: { kind: "player" },
+      }),
+    ).toEqual({ ok: true });
+    for (const [answered, ally] of others.slice(0, allies).entries()) {
+      await settle(() => getPrompts().length > answered);
+      expect(match.engine.applyIntent(0, { type: "respondAlliance", allyPermanentId: ally.permanentId })).toEqual({
+        ok: true,
+      });
+    }
+    await settle(() => security.length === 4 - allies);
+    await match.resolve();
+    expect(getPrompts()).toHaveLength(allies);
+    expect(others.filter(({ isSuspended }) => isSuspended)).toHaveLength(allies);
+    expect(security).toHaveLength(4 - allies);
+  });
+});

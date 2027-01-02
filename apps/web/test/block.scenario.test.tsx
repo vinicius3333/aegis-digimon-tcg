@@ -7,6 +7,7 @@ import { RED_DECK, BLUE_DECK } from "@aegis-api/engine/testDecks.js";
 import { scenario } from "./scenarioHarness/scenario";
 import { startTestServer, type TestServer } from "./scenarioHarness/server";
 import { joinHeadlessOpponent } from "./scenarioHarness/headlessOpponent";
+import { waitForActionPhase } from "./scenarioHarness/waitForActionPhase";
 import { respondToHeadlessDecision } from "./scenarioHarness/decisions";
 
 /**
@@ -69,6 +70,7 @@ scenario("block", () => {
     // Turn 1 (opponent, first): skip breeding, play Agumon (cost 3).
     await vi.waitFor(() => expect(opponent.room.state.phase).not.toBe("None"), { timeout: 10_000 });
     await vi.waitFor(() => expect(opponent.room.state.turnSeat).toBe(1), { timeout: 10_000 });
+    await waitForActionPhase(opponent);
     if (opponent.room.state.phase === "Breeding") opponent.endPhase();
     await vi.waitFor(() => expect(opponent.room.state.phase).toBe("Main"), { timeout: 10_000 });
     const agumonEntry = opponent.room.state.players[1]!.hand.find((c) => c.cardId === "BT1-010")!;
@@ -81,6 +83,7 @@ scenario("block", () => {
     // The room can already have advanced through an empty breeding phase by the
     // time the UI patch arrives. Only drive the overlay when it is still open;
     // this scenario proves blocking, not a timing race in the breeding fixture.
+    await waitForActionPhase(opponent);
     if (opponent.room.state.phase === "Breeding") {
       await endBreedingStep(20_000);
     }
@@ -108,6 +111,7 @@ scenario("block", () => {
     // attack the protagonist's security directly. Monmon is an unsuspended
     // ＜Blocker＞, so a real block window opens on the protagonist's screen.
     await vi.waitFor(() => expect(opponent.room.state.turnSeat).toBe(1), { timeout: 10_000 });
+    await waitForActionPhase(opponent);
     if (opponent.room.state.phase === "Breeding") opponent.endPhase();
     await vi.waitFor(() => expect(opponent.room.state.phase).toBe("Main"), { timeout: 10_000 });
     const agumonPermanentId = opponent.room.state.players[1]!.battleArea[0]!.permanentId;

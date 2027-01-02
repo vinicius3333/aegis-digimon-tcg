@@ -214,8 +214,9 @@ const forms: readonly PrintedForm<Condition>[] = [
       return value === undefined ? undefined : { kind: "selfDigivolutionCountAtLeast", value };
     },
   ],
+  [/^this (?:digimon|tamer) (?:is linked|has a link card)$/, () => ({ kind: "selfLinkCountAtLeast", value: 1 })],
   [
-    /^this digimon has # or more link cards$/,
+    /^this (?:digimon|tamer) has # or more link cards$/,
     ({ all }) => {
       const value = getPrintedCount(all);
       return value === undefined ? undefined : { kind: "selfLinkCountAtLeast", value };

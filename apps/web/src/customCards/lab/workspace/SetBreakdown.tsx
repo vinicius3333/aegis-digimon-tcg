@@ -1,7 +1,8 @@
-import { customCardFieldsByKind } from "@aegis/shared/customCards/customCardFieldsByKind";
 import type { CustomSetCard } from "@aegis/shared/customCards/CustomSetContracts";
-import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
-import { CardColor, CardKind } from "@aegis/shared/schema/enums";
+import { CardKind } from "@aegis/shared/schema/enums";
+import { cardListColors } from "@/customCards/lab/workspace/cardListColors";
+import { cardListLevels } from "@/customCards/lab/workspace/cardListLevels";
+import { hasNoPrintedLevel } from "@/customCards/lab/workspace/hasNoPrintedLevel";
 import { COLORS, colorKey } from "@/design/theme";
 import { useTranslation } from "@/i18n/useTranslation";
 import "@/customCards/lab/workspace/workspace.css";
@@ -10,12 +11,6 @@ type Props = { cards: readonly CustomSetCard[] };
 
 type BreakdownRow = { label: string; count: number; color?: string };
 
-const SET_COLORS = Object.values(CardColor).filter((color) => color !== CardColor.None);
-const LEVELS = Array.from(
-  { length: customCardLimits.digimonLevelMax - customCardLimits.digiEggLevel + 1 },
-  (_, index) => customCardLimits.digiEggLevel + index,
-);
-
 export function SetBreakdown({ cards }: Props) {
   const { t } = useTranslation();
   const count = (matches: (facts: CustomSetCard["facts"]) => boolean) =>
@@ -23,7 +18,7 @@ export function SetBreakdown({ cards }: Props) {
   const groups: { title: string; rows: BreakdownRow[] }[] = [
     {
       title: t("cardLab.workspace.byColor"),
-      rows: SET_COLORS.map((color) => ({
+      rows: cardListColors.map((color) => ({
         label: t(`game.color.${color}`),
         count: count(({ colors }) => colors.includes(color)),
         color: COLORS[colorKey(color)].base,
@@ -32,13 +27,13 @@ export function SetBreakdown({ cards }: Props) {
     {
       title: t("cardLab.workspace.byLevel"),
       rows: [
-        ...LEVELS.map((level) => ({
+        ...cardListLevels.map((level) => ({
           label: t("cardLab.workspace.level", { level }),
           count: count((facts) => facts.level === level),
         })),
         {
           label: t("customCards.editor.details.noLevel"),
-          count: count(({ kind, level }) => customCardFieldsByKind[kind].includes("level") && level === undefined),
+          count: count(hasNoPrintedLevel),
         },
       ],
     },

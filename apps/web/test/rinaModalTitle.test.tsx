@@ -35,9 +35,9 @@ function mount(request: DecisionRequest) {
 }
 
 it.each([
-  ["en", "Use this effect?"],
-  ["pt-BR", "Usar este efeito?"],
-])("Rina modal title report: renders real engine requests in %s", async (locale, activationTitle) => {
+  ["en", "Use this effect?", "Choose the card Veemon will digivolve into."],
+  ["pt-BR", "Usar este efeito?", "Escolha a carta para a qual Veemon vai digivolver."],
+])("Rina modal title report: renders real engine requests in %s", async (locale, activationTitle, evolutionTitle) => {
   localStorage.setItem("aegis:locale", locale);
   const s = setupEngine({ 0: {}, 1: {} });
   const refs = layScenarioFixture(s.state, fixtureRina, [BLUE_DECK, RED_DECK], true);
@@ -77,19 +77,18 @@ it.each([
         response: { kind: "optional", accept: true },
       }),
     ).toEqual({ ok: true });
-    await settle(() => s.state.pendingDecision?.kind === "optional");
+    await settle(() => s.state.pendingDecision?.kind === "selectCards");
     const followOn = s.decisions.at(-1)!.req;
-    expect(followOn.promptText).toBe("Digivolve");
     expect(followOn.options?.effectTextPart).toMatch(/^After, 1 of your Digimon may digivolve/);
     mount(followOn);
-    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(activationTitle);
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(evolutionTitle);
     expect(document.querySelector(".decision-overlay__effect-text")?.textContent).toBe(followOn.options?.effectText);
     cleanup();
     expect(
       s.engine.applyIntent(0, {
         type: "respondDecision",
         decisionId: followOn.decisionId,
-        response: { kind: "optional", accept: true },
+        response: { kind: "selectCards", instanceIds: followOn.options!.candidateInstanceIds! },
       }),
     ).toEqual({ ok: true });
     await settle(() => veemon.topCard.cardId === "BT1-115" && s.state.pendingDecision === undefined);

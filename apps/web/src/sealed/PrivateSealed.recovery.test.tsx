@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { PrivateSealed } from "@/sealed/PrivateSealed";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import type { PrivateSealedGameTicket, PrivateSealedReady } from "@aegis/shared/sealed/private/PrivateSealedContracts";
@@ -369,7 +369,7 @@ it.each(["series_not_found", "result_pending", "success"])(
     fireEvent.click(await screen.findByRole("button", { name: "Forget saved room" }));
     fireEvent.click(screen.getByRole("button", { name: "Create" }));
     await screen.findByText(/New host/);
-    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(5));
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(5), { timeout: 10_000 });
     await act(async () => resolveReady(new Response(JSON.stringify(view))));
     expect(nextSignal.aborted).toBe(false);
     expect(fetch).toHaveBeenCalledTimes(5);

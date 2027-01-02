@@ -16,6 +16,7 @@ import { customCardTemplateTextType } from "@/customCards/face/customCardTemplat
 import { CustomCardTextBlock } from "@/customCards/face/CustomCardTextBlock";
 import { CustomCardTextTone } from "@/customCards/face/CustomCardTextTone";
 import { fitCustomCardSections } from "@/customCards/face/fitCustomCardSections";
+import { getLinkReminder } from "@/customCards/face/getLinkReminder";
 import { getTemplateBox } from "@/customCards/face/getTemplateBox";
 import { getTemplateFont } from "@/customCards/face/getTemplateFont";
 import { getTemplateTextTheme } from "@/customCards/face/getTemplateTextTheme";
@@ -52,8 +53,6 @@ const ARROW = { left: 2553, right: 2646, tipHeight: 32, gap: 34 };
 const LABEL = { x: 2576, size: 19 };
 const DP = { x: 2666, size: 24 };
 const DP_LABEL = { x: 2744, size: 9, top: 55 };
-const REMINDER =
-  "(Plug this card from the hand or battle area sideways into the specified Digimon in the battle area.)";
 const STRIP_THEME: CustomCardTextTheme = {
   text: "#ffffff",
   reminder: "#ffffff",
@@ -152,7 +151,10 @@ export function layoutTemplateLinkBox({ facts, linkDp, shape, colors, measure }:
     theme: STRIP_THEME,
     measure,
   };
-  const requirementWithReminder = layoutText({ ...stripText, text: `${linkRequirementText} ${REMINDER}` });
+  const requirementWithReminder = layoutText({
+    ...stripText,
+    text: `${linkRequirementText} ${getLinkReminder(linkRequirementText)}`,
+  });
   const requirement = requirementWithReminder.isCut
     ? layoutText({ ...stripText, text: linkRequirementText })
     : requirementWithReminder;

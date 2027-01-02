@@ -41,6 +41,7 @@ const attacksPlayer: Condition = { kind: "attackTargetsPlayer" };
 const inBattle: Condition = { kind: "triggerRemovalCause", removalCause: "byBattle" };
 const attackerSurvives: Condition = { kind: "triggerAttackerSurvivedBattle" };
 const deletedByThis = allOf([{ kind: "triggerDeletedIsOpponent" }, { kind: "triggerDeleterIsSelf" }]);
+const deletedByThisEffect = allOf([deletedByThis, { kind: "triggerRemovalCause", removalCause: "byEffect" }]);
 const byDpLoss = allOf([{ kind: "triggerDeletedByDpZero" }, { kind: "triggerIsFirstDeletedPermanent" }]);
 
 const events: readonly (readonly [RegExp, ReadEvent])[] = [
@@ -139,15 +140,15 @@ const events: readonly (readonly [RegExp, ReadEvent])[] = [
     },
   ],
   [
-    /^deletes? (?:(?:one|(?<count>#)) of your|an|your) opponent's (?<victim>\{cards\})$/,
-    ({ side, filter }, { count, victim }) => {
+    /^deletes? (?:(?:one|(?<count>#)) of your|an|your) opponent's (?<victim>\{cards\})(?<effect> by (?:an effect|effects?))?$/,
+    ({ side, filter }, { count, victim, effect }) => {
       const [deleted] = victim?.filters ?? [];
       const isOwn = side === "self" && Object.keys(filter).length === 1;
       return isOwn && deleted && isFieldFilter(deleted) && (!count || count.values[0] === 1)
         ? watch({
             event: "onDeletionOf",
             subject: { side: "opponent", filter: deleted },
-            fireCondition: deletedByThis,
+            fireCondition: effect ? deletedByThisEffect : deletedByThis,
           })
         : undefined;
     },

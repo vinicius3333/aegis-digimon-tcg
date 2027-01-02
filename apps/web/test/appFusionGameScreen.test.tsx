@@ -8,13 +8,15 @@ import { GameScreen } from "../src/game/GameScreen";
 
 const mocked = vi.hoisted(() => ({
   roomResult: { current: undefined as unknown },
-  room: { roomId: "app-fusion-ui-room", onMessage: () => () => {}, send: () => {} },
+  room: { roomId: "app-fusion-ui-room", state: {}, onMessage: () => () => {}, send: () => {} },
   appFusion: vi.fn<typeof import("../src/net/intents").intents.appFusion>(),
   digivolve: vi.fn<typeof import("../src/net/intents").intents.digivolve>(),
 }));
 
 vi.mock("../src/net/useRoom", () => ({ useRoom: () => mocked.roomResult.current }));
-vi.mock("../src/net/intents", () => ({ intents: { appFusion: mocked.appFusion, digivolve: mocked.digivolve } }));
+vi.mock("../src/net/intents", () => ({
+  intents: { showNothingToDoPrompts: () => undefined, appFusion: mocked.appFusion, digivolve: mocked.digivolve },
+}));
 
 afterEach(() => {
   cleanup();

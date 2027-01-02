@@ -10,6 +10,7 @@ function countEndedAttacks(setup: EngineSetup): number {
 
 export async function attackPlayer({ setup, seat, attacker }: Params): Promise<void> {
   const endedBefore = countEndedAttacks(setup);
+  const isYielding = () => setup.engine.customMatch?.isYielding === true;
   expect(
     setup.engine.applyIntent(seat, {
       type: "attack",
@@ -17,11 +18,13 @@ export async function attackPlayer({ setup, seat, attacker }: Params): Promise<v
       target: { kind: "player" },
     }),
   ).toEqual({ ok: true });
-  await settle(
-    () =>
-      setup.state.gameOver ||
-      (countEndedAttacks(setup) > endedBefore &&
-        setup.state.combatWindow === undefined &&
-        setup.state.pendingDecision === undefined),
-  );
+  const isResolved = () =>
+    setup.state.gameOver ||
+    (countEndedAttacks(setup) > endedBefore &&
+      setup.state.combatWindow === undefined &&
+      setup.state.pendingDecision === undefined &&
+      !isYielding());
+  do {
+    await settle(() => isResolved() || isYielding());
+  } while (!isResolved());
 }

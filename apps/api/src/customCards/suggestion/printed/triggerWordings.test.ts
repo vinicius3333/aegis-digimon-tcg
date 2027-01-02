@@ -124,6 +124,13 @@ describe("reading the event that starts an effect", () => {
       [{ event: "onAddDigivolutionCards", sourceFilter: own, addedDigivolutionCardFilter: tamer }],
     ],
     ["your security stack is reduced", [{ event: "whenSecurityRemoved", sourceFilter: { controller: "mine" } }]],
+    ["a security card is removed", [{ event: "whenSecurityRemoved", sourceFilter: { controller: "any" } }]],
+    ["a card is removed from security", [{ event: "whenSecurityRemoved", sourceFilter: { controller: "any" } }]],
+    ["one of your security cards is removed", [{ event: "whenSecurityRemoved", sourceFilter: { controller: "mine" } }]],
+    [
+      "your opponent's security card is removed",
+      [{ event: "whenSecurityRemoved", sourceFilter: { controller: "opponent" } }],
+    ],
     [
       "face-up [Harbor] trait cards are placed in your security stack",
       [
@@ -169,7 +176,6 @@ describe("leaving a trigger to its author when no event says the same", () => {
     "this Digimon deletes 2 of your opponent's Digimon in battle",
     "effects trash face-down digivolution cards from this Digimon",
     "face-up level 5 cards are placed in your security stack",
-    "a security card is removed",
   ])("%s", async (wording) => {
     expect(await readEffect(`[All Turns] When ${wording}, <Draw 1>.`)).toBeUndefined();
   });
