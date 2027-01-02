@@ -1,7 +1,8 @@
 import type { CustomCardFacts } from "@aegis/shared/customCards/CustomCardFacts";
+import { CustomCardArtMode } from "@aegis/shared/customCards/CustomCardArtMode";
 import { CustomPlayMode } from "@aegis/shared/customCards/CustomPlayMode";
 import type { OwnCustomSet, UpdateCustomSetRequest } from "@aegis/shared/customCards/CustomSetContracts";
-import { CardKind } from "@aegis/shared/schema/enums";
+import { CardColor, CardKind } from "@aegis/shared/schema/enums";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { SetWorkspaceScreen } from "@/customCards/lab/SetWorkspaceScreen";
@@ -10,6 +11,8 @@ import { createOwnSet } from "@/customCards/lab/testkit/createOwnSet";
 import { refuseRequest } from "@/customCards/lab/testkit/refuseRequest";
 import { renderLabScreen } from "@/customCards/lab/testkit/renderLabScreen";
 import { stubLabFetch } from "@/customCards/lab/testkit/stubLabFetch";
+import { artCropStorage } from "@/customCards/editor/art/artCropStorage";
+import { getDraftCropKey } from "@/customCards/editor/art/getDraftCropKey";
 import { getPrintedTextKey } from "@/customCards/editor/draft/getPrintedTextKey";
 import { scriptDraftStorage } from "@/customCards/editor/draft/scriptDraftStorage";
 import { leaveGuard } from "@/customCards/editor/leave/leaveGuard";
@@ -93,6 +96,106 @@ describe("set workspace", () => {
     expect(scriptDraftStorage.read({ setId, cardNumber: 2, facts: token.facts })?.text).toBe("{");
   });
 
+  it("renumbers the cards and moves their local work to the new numbers", async () => {
+    onTestFinished(() => localStorage.clear());
+    const [blipmon, buoymon] = createOwnSet().cards;
+    const artImageHash = "c".repeat(64);
+    const framed = { artMode: CustomCardArtMode.FRAMED.value, artImageHash };
+    const cards = [
+      { ...buoymon!, ...framed, cardNumber: 1, faceImageHash: "d".repeat(64) },
+      { ...blipmon!, ...framed, cardNumber: 2, faceImageHash: "e".repeat(64) },
+    ];
+    const crop = { zoom: 1.5, offsetX: 0, offsetY: 0 };
+    artCropStorage.write({ hash: cards[0]!.faceImageHash, crop });
+    for (const { cardNumber, facts } of cards) {
+      const draft = { text: facts.name, textKey: getPrintedTextKey(facts) };
+      scriptDraftStorage.write({ setId, cardNumber, draft });
+    }
+    const savedAt = cards[0]!.updatedAt + 5;
+    const sorted = [...cards].reverse().map((card, index) => ({
+      ...card,
+      cardNumber: index + 1,
+      faceImageHash: null,
+      updatedAt: savedAt,
+    }));
+    openWorkspace({ cards }, (server) => ({
+      [`POST ${SET}/card-order`]: ({ body }) => {
+        expect(body).toEqual({ expectedUpdatedAt: server.set.updatedAt });
+        server.set = { ...server.set, cards: sorted };
+        const moves = [
+          { from: 2, to: 1 },
+          { from: 1, to: 2 },
+        ];
+        return { set: server.set, moves };
+      },
+    }));
+    const dialog = await openDialog("Renumber cards");
+    expect(dialog.getByText(/Cards without saved art framing on this device: 1\./)).toBeTruthy();
+    fireEvent.click(dialog.getByRole("button", { name: "Renumber cards" }));
+    expect(await screen.findByText("Cards renumbered")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Renumber cards" })).toBeNull();
+    for (const { cardNumber, facts } of sorted) {
+      expect(scriptDraftStorage.read({ setId, cardNumber, facts })?.text).toBe(facts.name);
+    }
+    const readCrop = (cardNumber: number) =>
+      artCropStorage.read(getDraftCropKey({ setId, cardNumber, artImageHash, updatedAt: savedAt }));
+    expect([readCrop(1), readCrop(2)]).toEqual([undefined, crop]);
+  });
+
+  it("does not offer to renumber cards that are in order", async () => {
+    openWorkspace({}, () => ({}));
+    expect(await screen.findByRole("button", { name: "Edit Blipmon" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Renumber cards" })).toBeNull();
+  });
+
+  it("orders and filters the listed cards without changing the set", async () => {
+    const [blipmon, buoymon] = createOwnSet().cards;
+    const createCard = (cardNumber: number, facts: Partial<CustomCardFacts>) => ({
+      ...blipmon!,
+      cardNumber,
+      facts: { ...blipmon!.facts, level: undefined, ...facts },
+    });
+    const { requests } = openWorkspace(
+      {
+        cards: [
+          createCard(1, { name: "Cinder", kind: CardKind.Tamer, colors: [CardColor.White], dp: undefined }),
+          createCard(2, { name: "Blazemon", colors: [CardColor.Black, CardColor.Red], level: 5 }),
+          createCard(3, { name: "Ashmon", colors: [CardColor.Red], level: 3 }),
+          { ...buoymon!, cardNumber: 4, facts: { ...buoymon!.facts, name: "Driftmon", level: undefined } },
+        ],
+      },
+      () => ({}),
+    );
+    const listNames = () =>
+      screen.queryAllByRole("button", { name: /^Edit / }).map((button) => button.getAttribute("aria-label")?.slice(5));
+    const choose = (label: string, option: string) => {
+      const select = screen.getByRole("combobox", { name: label });
+      fireEvent.change(select, {
+        target: { value: within(select).getByRole<HTMLOptionElement>("option", { name: option }).value },
+      });
+    };
+    await screen.findByRole("button", { name: "Edit Cinder" });
+    const changesBefore = requests.filter((request) => !request.startsWith("GET"));
+    choose("Sort cards", "By name");
+    expect(listNames()).toEqual(["Ashmon", "Blazemon", "Cinder", "Driftmon"]);
+    choose("Sort cards", "By level");
+    expect(listNames()).toEqual(["Ashmon", "Blazemon", "Cinder", "Driftmon"]);
+    choose("Level", "No level");
+    expect(listNames()).toEqual(["Driftmon"]);
+    choose("Level", "All levels");
+    choose("Sort cards", "By card type");
+    expect(listNames()).toEqual(["Blazemon", "Ashmon", "Driftmon", "Cinder"]);
+    choose("Color", "Red");
+    expect(listNames()).toEqual(["Blazemon", "Ashmon"]);
+    choose("Sort cards", "By color");
+    expect(listNames()).toEqual(["Ashmon", "Blazemon"]);
+    choose("Card type", "Tamer");
+    expect(listNames()).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "Show all cards" }));
+    expect(listNames()).toHaveLength(4);
+    expect(requests.filter((request) => !request.startsWith("GET"))).toEqual(changesBefore);
+  });
+
   it("finds a Dual Card by the name and text of its Option side", async () => {
     const [blipmon, buoymon] = createOwnSet().cards;
     const optionSide = {
@@ -119,7 +222,7 @@ describe("set workspace", () => {
       { cards: [changeFacts(blipmon, {}), changeFacts(buoymon, { kind: CardKind.Tamer, dp: undefined })] },
       () => ({}),
     );
-    const label = await screen.findByText("No level");
+    const label = await screen.findByText("No level", { selector: "dt" });
     expect(label.nextElementSibling?.textContent).toBe("1");
   });
 

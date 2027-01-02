@@ -239,6 +239,9 @@ function scaleLimit({ action, change: { attribute, amount, scaling } }: LimitedP
 
 function countInZone(scaling: Scaling): Scaling {
   const { unit, filter } = scaling;
+  if (filter?.distinctNames) {
+    return scaling;
+  }
   if (unit === "trash" || unit === "security") {
     return { ...scaling, filter: { ...filter, zone: unit }, unit: "cards" };
   }

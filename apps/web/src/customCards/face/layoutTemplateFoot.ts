@@ -35,6 +35,7 @@ const VISIBLE_BOTTOM = {
   dual: { inherited: 0, security: 0 },
   egg: { inherited: 4020, security: 4010 },
   tamer: { inherited: 4095, security: 4010 },
+  "tamer-link": { inherited: 0, security: 0 },
   option: { inherited: 4095, security: 4010 },
   "option-link": { inherited: 0, security: 0 },
 } as const satisfies Record<CustomCardTemplateShape, { inherited: number; security: number }>;

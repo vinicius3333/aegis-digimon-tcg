@@ -165,6 +165,14 @@ export const customCardsLabIt: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.byLevel": "Livello",
   "cardLab.workspace.byKind": "Tipo di carta",
   "cardLab.workspace.level": "Lv.{level}",
+  "cardLab.workspace.sort": "Ordina carte",
+  "cardLab.workspace.sortNumber": "Per numero",
+  "cardLab.workspace.sortName": "Per nome",
+  "cardLab.workspace.sortColor": "Per colore",
+  "cardLab.workspace.sortLevel": "Per livello",
+  "cardLab.workspace.sortKind": "Per tipo di carta",
+  "cardLab.workspace.allKinds": "Tutti i tipi di carta",
+  "cardLab.workspace.allLevels": "Tutti i livelli",
   "cardLab.workspace.decksLead": "Aggiungi fino a {count} mazzi dimostrativi per mostrare come si gioca il tuo set.",
   "cardLab.workspace.addDeck": "Aggiungi mazzo dimostrativo",
   "cardLab.workspace.decksLeft": "Puoi aggiungerne altri {count}.",
@@ -199,6 +207,13 @@ export const customCardsLabIt: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.deleteSetBody":
     "Questo rimuove la tua bozza e la pagina del set. Le stanze aperte e i replay salvati mantengono le versioni pubblicate.",
   "cardLab.workspace.keepSet": "Tieni set",
+  "cardLab.sortCards.action": "Rinumera carte",
+  "cardLab.sortCards.title": "Rinumerare le carte di questo set?",
+  "cardLab.sortCards.body":
+    "Le carte ricevono nuovi numeri in questo ordine: Digi-Egg, Digimon, Tamer, Option e infine Token. Ogni gruppo segue colore, livello e nome. I tuoi mazzi mantengono le stesse carte. Aegis ricrea le immagini delle carte che cambiano numero.",
+  "cardLab.sortCards.unframed":
+    "Carte senza l’inquadratura dell’illustrazione salvata su questo dispositivo: {count}. Apri e salva ciascuna per ricrearne l’immagine.",
+  "cardLab.sortCards.done": "Carte rinumerate",
   "cardLab.keywords.tab": "Parole chiave",
   "cardLab.keywords.lead": "Le tue parole chiave per questo set.",
   "cardLab.keywords.full": "Questo set ha {count} parole chiave, il massimo consentito. Eliminane una per fare spazio.",

@@ -189,7 +189,7 @@ describe("making the images of saved cards", () => {
     const originalFacts = server.set.cards.map(({ facts }) => facts);
     const dialog = await makeImages(count);
     expect(await dialog.findByText(`1 of ${count}`)).toBeTruthy();
-    expect(await screen.findByText(`Card images made: ${count}`, undefined, { timeout: 4_000 })).toBeTruthy();
+    expect(await screen.findByText(`Card images made: ${count}`)).toBeTruthy();
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.queryByRole("button", { name: /^Make card images/ })).toBeNull();
     expect(saved.map(({ cardNumber }) => cardNumber)).toEqual(originalFacts.map((_, index) => index + 1));

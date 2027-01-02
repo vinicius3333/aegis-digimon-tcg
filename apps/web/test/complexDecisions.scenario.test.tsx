@@ -171,10 +171,7 @@ scenario("complex-decisions", () => {
     );
 
     for (let added = 0; added < 3; added += 1) {
-      if (opponent.room.state.turnSeat !== 1) {
-        await endTurnStep(10_000);
-        await waitForTurnSeat(opponent, 1);
-      }
+      await waitForTurnSeat(opponent, 1);
       await waitForActionPhase(opponent);
       if (opponent.room.state.phase === "Breeding") opponent.endPhase();
       await vi.waitFor(() => expect(opponent.room.state.phase).toBe("Main"), { timeout: 10_000 });

@@ -79,6 +79,8 @@ export const customCardsApi = {
   copySet: ({ setId }: SetParams) => send({ name: "copySet", parameters: { setId } }),
   createCards: ({ setId, request }: WithRequest<"createCards", SetParams>) =>
     send({ name: "createCards", parameters: { setId }, request }),
+  sortCards: ({ setId, request }: WithRequest<"sortCards", SetParams>) =>
+    send({ name: "sortCards", parameters: { setId }, request }),
   putCard: ({ setId, cardNumber, request }: WithRequest<"putCard", CardParams>) =>
     send({ name: "putCard", parameters: { setId, cardNumber }, request }),
   deleteCard: ({ setId, cardNumber, request }: WithRequest<"deleteCard", CardParams>) =>

@@ -11,6 +11,7 @@ type RuleReader = { line: RegExp; read: (matches: string[]) => RuleGrant[] };
 const nameList = String.raw`\[[^[\].]+\](?:(?:/|, and |, | and )\[[^[\].]+\])*`;
 const traitList = String.raw`\[[^[\].]+\](?: (?:type|form|attribute|trait))?(?:(?:/|, and |, | and )\[[^[\].]+\](?: (?:type|form|attribute|trait))?)*`;
 const start = String.raw`^\s*[[(]Rule[\])]\s*`;
+const looseStart = String.raw`^\s*(?:[[(]Rule[\])]\s*)?`;
 const oldNameLine = String.raw`^\s*(?:This card/Digimon is also treated as if its name is|The name of this card/Digimon is also treated as) `;
 
 const printedTextRules = [
@@ -38,8 +39,16 @@ const readers: readonly RuleReader[] = [
     read: ([names = ""]) => [{ grant: "name", tokens: listNames(names) }],
   },
   {
+    line: new RegExp(`${start}Name: Has (${nameList}) in (?:its )?name\\.*\\s*$`, "i"),
+    read: ([names = ""]) => [{ grant: "name", tokens: listNames(names), nameContainsOnly: true }],
+  },
+  {
+    line: new RegExp(`${looseStart}Also has Name: ?(${nameList})\\.*\\s*$`, "i"),
+    read: ([names = ""]) => [{ grant: "name", tokens: listNames(names) }],
+  },
+  {
     line: new RegExp(
-      `${start}Also (?:has|treated as) Name: (${nameList}) and (?:has )?Trait: (${traitList})\\.*\\s*$`,
+      `${looseStart}(?:Also (?:has|treated as) Name: ?|Name: Also treated as )(${nameList}) and (?:has )?Trait: ?(${traitList})\\.*\\s*$`,
       "i",
     ),
     read: ([names = "", traits = ""]) => [

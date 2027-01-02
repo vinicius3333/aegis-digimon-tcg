@@ -125,6 +125,11 @@ scenario("card-selection", () => {
     // decline it so the scenario isolates the card-selection proof from that
     // second cascade.
     for (let round = 0; round < 3; round += 1) {
+      await vi.waitFor(
+        () =>
+          expect(opponent.room.state.pendingDecision !== undefined || opponent.room.state.turnSeat === 1).toBe(true),
+        { timeout: 10_000 },
+      );
       if (opponent.room.state.pendingDecision === undefined) break;
       if (opponent.room.state.pendingDecision.kind === "orderTriggers") {
         await resolveNextTriggerThroughUi(opponent);
@@ -139,8 +144,13 @@ scenario("card-selection", () => {
             ownerMemory: opponent.room.state.turnSeat === 0 ? opponent.room.state.memory : -opponent.room.state.memory,
           }
         : undefined;
-      const dialog = screen.queryByRole("dialog") ?? screen.getByTestId("board-prompt");
-      fireEvent.click(within(dialog).getByRole("button", { name: /no, decline|^don't use$|^no selection$|^none$/i }));
+      fireEvent.click(
+        await screen.findByRole(
+          "button",
+          { name: /no, decline|^don't use$|^no selection$|^none$/i },
+          { timeout: 10_000 },
+        ),
+      );
       await vi.waitFor(() => expect(opponent.room.state.pendingDecision?.decisionId).not.toBe(decisionId), {
         timeout: 10_000,
       });
@@ -148,7 +158,9 @@ scenario("card-selection", () => {
         assertOptionalDeclinePreserved(opponent, beforeDecline);
       }
     }
-    expect(screen.queryByRole("dialog") ?? screen.queryByTestId("board-prompt")).toBeNull();
+    await vi.waitFor(() => expect(screen.queryByRole("dialog") ?? screen.queryByTestId("board-prompt")).toBeNull(), {
+      timeout: 10_000,
+    });
 
     // The exact card selected through the UI — not just "some" card — is now
     // visible after opening the public trash pile, proving the chosen selection

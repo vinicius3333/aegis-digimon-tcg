@@ -168,6 +168,14 @@ export const customCardsLabDe: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.byLevel": "Level",
   "cardLab.workspace.byKind": "Kartentyp",
   "cardLab.workspace.level": "Lv.{level}",
+  "cardLab.workspace.sort": "Karten sortieren",
+  "cardLab.workspace.sortNumber": "Nach Nummer",
+  "cardLab.workspace.sortName": "Nach Name",
+  "cardLab.workspace.sortColor": "Nach Farbe",
+  "cardLab.workspace.sortLevel": "Nach Level",
+  "cardLab.workspace.sortKind": "Nach Kartentyp",
+  "cardLab.workspace.allKinds": "Alle Kartentypen",
+  "cardLab.workspace.allLevels": "Alle Level",
   "cardLab.workspace.decksLead": "Fügen Sie bis zu {count} Beispieldecks hinzu, um zu zeigen, wie sich Ihr Set spielt.",
   "cardLab.workspace.addDeck": "Beispieldeck hinzufügen",
   "cardLab.workspace.decksLeft": "Sie können noch {count} hinzufügen.",
@@ -202,6 +210,13 @@ export const customCardsLabDe: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.deleteSetBody":
     "Damit werden Ihr Entwurf und die Set-Seite entfernt. Offene Räume und gespeicherte Replays behalten die veröffentlichten Versionen.",
   "cardLab.workspace.keepSet": "Set behalten",
+  "cardLab.sortCards.action": "Karten neu nummerieren",
+  "cardLab.sortCards.title": "Karten dieses Sets neu nummerieren?",
+  "cardLab.sortCards.body":
+    "Karten erhalten neue Nummern in dieser Reihenfolge: Digi-Eier, Digimon, Tamer, Options, dann Tokens. Jede Gruppe folgt Farbe, Level und Name. Ihre Decks behalten dieselben Karten. Aegis erstellt die Bilder verschobener Karten neu.",
+  "cardLab.sortCards.unframed":
+    "Karten ohne gespeicherten Bildausschnitt auf diesem Gerät: {count}. Öffnen und speichern Sie jede, um ihr Bild neu zu erstellen.",
+  "cardLab.sortCards.done": "Karten neu nummeriert",
   "cardLab.keywords.tab": "Schlüsselwörter",
   "cardLab.keywords.lead": "Ihre eigenen Schlüsselwörter für dieses Set.",
   "cardLab.keywords.full":

@@ -166,6 +166,14 @@ export const customCardsLabId: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.byLevel": "Level",
   "cardLab.workspace.byKind": "Jenis kartu",
   "cardLab.workspace.level": "Lv.{level}",
+  "cardLab.workspace.sort": "Urutkan kartu",
+  "cardLab.workspace.sortNumber": "Menurut nomor",
+  "cardLab.workspace.sortName": "Menurut nama",
+  "cardLab.workspace.sortColor": "Menurut warna",
+  "cardLab.workspace.sortLevel": "Menurut level",
+  "cardLab.workspace.sortKind": "Menurut jenis kartu",
+  "cardLab.workspace.allKinds": "Semua jenis kartu",
+  "cardLab.workspace.allLevels": "Semua level",
   "cardLab.workspace.decksLead": "Tambahkan hingga {count} deck contoh untuk menunjukkan cara main set Anda.",
   "cardLab.workspace.addDeck": "Tambah deck contoh",
   "cardLab.workspace.decksLeft": "Anda bisa menambah {count} lagi.",
@@ -201,6 +209,13 @@ export const customCardsLabId: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.deleteSetBody":
     "Ini menghapus draf dan halaman set Anda. Ruang yang sedang buka dan replay tersimpan tetap menyimpan versi yang sudah diterbitkan.",
   "cardLab.workspace.keepSet": "Pertahankan set",
+  "cardLab.sortCards.action": "Nomori ulang kartu",
+  "cardLab.sortCards.title": "Nomori ulang kartu dalam set ini?",
+  "cardLab.sortCards.body":
+    "Kartu mendapat nomor baru dengan urutan ini: Digi-Egg, Digimon, Tamer, Option, lalu Token. Setiap kelompok mengikuti warna, level, dan nama. Deck Anda tetap berisi kartu yang sama. Aegis membuat ulang gambar kartu yang nomornya berubah.",
+  "cardLab.sortCards.unframed":
+    "Kartu tanpa posisi gambar yang tersimpan di perangkat ini: {count}. Buka dan simpan setiap kartu untuk membuat ulang gambarnya.",
+  "cardLab.sortCards.done": "Kartu dinomori ulang",
   "cardLab.keywords.tab": "Keyword",
   "cardLab.keywords.lead": "Keyword Anda sendiri untuk set ini.",
   "cardLab.keywords.full": "Set ini memiliki {count} keyword, jumlah maksimumnya. Hapus satu untuk memberi ruang.",

@@ -85,7 +85,7 @@ const forms: readonly PrintedForm<SubTriggerAction>[] = [
   ],
   [
     new RegExp(
-      String.raw`^${effects} trash(?:es)? (?:any of )?(?:(?<self>this digimon's)|your (?<cards>\{cards\})'s?) link cards$`,
+      String.raw`^${effects} trash(?:es)? (?:any of )?(?:(?<self>this (?:digimon|tamer)'s)|your (?<cards>\{cards\})'s?) link cards$`,
     ),
     ({ self, cards }) => {
       const [holder] = cards?.filters ?? [];

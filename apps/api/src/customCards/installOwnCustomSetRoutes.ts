@@ -127,6 +127,16 @@ export function installOwnCustomSetRoutes({ router, accounts }: Params): void {
       }),
   });
   installAccountRoute({
+    name: "sortCards",
+    limiter: limitWrite,
+    handler: ({ req, viewer }) =>
+      sets.sortCards({
+        accountId: viewer.id,
+        setId: getCustomSetIdParameter(req),
+        expectedUpdatedAt: parseCustomRevision(parseCustomRequestBody(req.body).expectedUpdatedAt),
+      }),
+  });
+  installAccountRoute({
     name: "putCard",
     limiter: limitWrite,
     handler: ({ req, viewer }) =>
