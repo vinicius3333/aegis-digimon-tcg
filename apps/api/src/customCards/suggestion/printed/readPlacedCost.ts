@@ -90,7 +90,7 @@ const looseForms: readonly PrintedForm<Cost>[] = [
     },
   ],
   [
-    /^(?<cards># of this digimon's link cards) (?<destination>.+)$/,
+    /^(?<cards># of this (?:digimon|tamer)'s link cards) (?<destination>.+)$/,
     ({ cards, destination }, subject) => {
       const count = getPrintedCount(cards);
       return count === undefined

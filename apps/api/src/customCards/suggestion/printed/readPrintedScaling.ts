@@ -64,7 +64,7 @@ const forms: readonly PrintedForm<Counted>[] = [
   ],
   [/^dp (?:this digimon|it) has$/, () => ({ filter: { isSelfRef: true }, unit: "selfDP" })],
   [
-    /^(?<owner>this digimon's|its|your) link cards$/,
+    /^(?<owner>this (?:digimon|tamer)'s|its|your) link cards$/,
     ({ owner }) => ({
       filter: owner?.text === "your" ? { controller: "mine", kind: ["Digimon"] } : { isSelfRef: true },
       unit: "linkCards",
