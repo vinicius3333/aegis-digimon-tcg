@@ -9,6 +9,9 @@ import { loadPrintedCardTranslations } from "@/i18n/loadPrintedCardTranslations"
 import { CardTextField } from "@/i18n/CardTextField";
 import { getCardTextField } from "@/i18n/getCardTextField";
 
+vi.mock("@aegis/shared/cards/registry", { spy: true });
+vi.mock("@aegis/shared/effects/data", { spy: true });
+
 const translations = await loadPrintedCardTranslations();
 
 it.each(Object.values(overrides))("binds the reviewed exception to its timing and source version: $cardId", (entry) => {

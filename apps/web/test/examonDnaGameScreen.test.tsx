@@ -10,13 +10,13 @@ import { tap } from "./scenarioHarness/tap";
 
 const mocked = vi.hoisted(() => ({
   roomResult: { current: undefined as unknown },
-  room: { roomId: "examon-ui-room", onMessage: () => () => {}, send: () => {} },
+  room: { roomId: "examon-ui-room", state: {}, onMessage: () => () => {}, send: () => {} },
   dnaDigivolve: vi.fn<typeof intents.dnaDigivolve>(),
   digivolve: vi.fn<typeof intents.digivolve>(),
 }));
 vi.mock("../src/net/useRoom", () => ({ useRoom: () => mocked.roomResult.current }));
 vi.mock("../src/net/intents", () => ({
-  intents: { dnaDigivolve: mocked.dnaDigivolve, digivolve: mocked.digivolve },
+  intents: { showNothingToDoPrompts: () => undefined, dnaDigivolve: mocked.dnaDigivolve, digivolve: mocked.digivolve },
 }));
 afterEach(() => {
   cleanup();

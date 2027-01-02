@@ -40,6 +40,8 @@ import type {
   ListedCustomSetsResponse,
   OwnCustomSet,
   OwnCustomSetsResponse,
+  SortCustomCardsRequest,
+  SortCustomCardsResponse,
   UpdateCustomSetRequest,
   UpdateCustomSetResponse,
   DeleteCustomCardRequest,
@@ -59,6 +61,7 @@ export type CustomCardRouteContracts = RouteContracts<{
   deleteSet: { request: null; response: null };
   copySet: { request: null; response: OwnCustomSet };
   createCards: { request: CreateCustomSetCardsRequest; response: OwnCustomSet };
+  sortCards: { request: SortCustomCardsRequest; response: SortCustomCardsResponse };
   putCard: { request: PutCustomCardRequest; response: CustomSetCard };
   deleteCard: { request: DeleteCustomCardRequest; response: null };
   suggestScript: { request: SuggestCustomScriptRequest; response: CustomScriptSuggestion };

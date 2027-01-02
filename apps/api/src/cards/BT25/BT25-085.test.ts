@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { advance } from "../../engine/testkit/advance.js";
 import { setupEngine, settle } from "../../engine/testkit/harness.js";
 import { observe } from "../../engine/testkit/observe.js";
+import { setupCustomScriptMatch } from "#api/engine/testkit/setupCustomScriptMatch";
 import "../index.js";
 import { compiled } from "./BT25-085.js";
 
@@ -182,17 +183,25 @@ describe("BT25-085 BeelStarmon", () => {
   });
 
   it("does not pay the unsuspend cost from a non-Digimon's linked cards", async () => {
-    const s = setupEngine(
-      {
+    const s = setupCustomScriptMatch({
+      cards: {
+        plug: {
+          kind: CardKind.Option,
+          level: undefined,
+          dp: undefined,
+          linkDp: 1000,
+          linkRequirementText: "[Link] Tamer: Cost 1",
+        },
+      },
+      board: ({ plug }) => ({
         0: {
           battleArea: [
             { card: CARD_ID, as: "beel", suspended: true },
-            { card: "BT25-086", as: "tamer", linked: [{ card: CARD_ID, as: "link" }] },
+            { card: "BT25-086", as: "tamer", linked: [{ card: plug, as: "link" }] },
           ],
         },
-      },
-      { autoAcceptOptional: true, autoSelectCards: true },
-    );
+      }),
+    });
     await s.ready();
     await advance(s.engine).fireForPermanent(EffectTiming.WhenDigivolving, s.perm("beel"));
     expect(s.perm("beel").isSuspended).toBe(true);

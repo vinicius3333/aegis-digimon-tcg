@@ -57,7 +57,11 @@ export const decisionChoicesEn = {
   "decision.choice.unsuspendOwn": "Unsuspend 1 of your suspended Digimon",
   "decision.choice.playTwoSix": "play up to 2 such cards with up to 6 total play cost",
   "decision.choice.returnTenPlayTwelve":
-    "return 10 such cards from your trash to the bottom of the deck, then play up to 2 such cards with up to 12 total play cost",
+    "return 10 cards with [Chuumon], [Sukamon] or [Etemon] in their names from your trash to the bottom of the deck, then play up to 2 such cards with up to 12 total play cost",
+  "decision.choice.playFromTrash": "Play a card from the trash",
+  "decision.choice.useOptionFromTrash": "Use an Option from the trash",
+  "decision.choice.addThisCardToHand": "Add this card to the hand",
+  "decision.choice.addOmnimonToHand": "Add 1 [Omnimon] from your trash to the hand",
   "decision.choice.playBeasts": "Play a [Mammal]/[Beast]/[Beastkin]/[Royal Knight] card",
   "decision.choice.useSuch": "Use such an Option",
   "decision.choice.playKnightmon": "Play a [Knightmon]-text card",

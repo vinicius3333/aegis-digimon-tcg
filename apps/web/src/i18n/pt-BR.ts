@@ -1451,6 +1451,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   "game.hint.eggsHatch": "Ovos chocam na área de criação, não pela mão",
   "game.hint.dropOption": "Solte uma Option na área de batalha para usá-la",
   "game.hint.cantDigivolveHere": "Essa carta não pode digievoluir aqui",
+  "game.hint.digivolveColorChanged":
+    "Um efeito mudou a cor desta carta para {colors}, então essa carta não pode digievoluir aqui",
   "game.hint.cantLinkHere": "Essa carta não pode ser vinculada a esse Digimon",
   "game.hint.cantPlayOnOpponent": "Você não pode jogar uma carta no oponente",
   "game.hint.onlySuspended": "Você só pode atacar Digimon suspensos",

@@ -1441,6 +1441,8 @@ export const en = {
   "game.hint.eggsHatch": "Eggs hatch from the breeding area, not the hand",
   "game.hint.dropOption": "Drop an Option on the battle area to use it",
   "game.hint.cantDigivolveHere": "That card can't digivolve here",
+  "game.hint.digivolveColorChanged":
+    "An effect changed this card's color to {colors}, so that card can't digivolve here",
   "game.hint.cantLinkHere": "That card can't be linked to this Digimon",
   "game.hint.cantPlayOnOpponent": "You can't play a card onto the opponent",
   "game.hint.onlySuspended": "You can only attack suspended Digimon",

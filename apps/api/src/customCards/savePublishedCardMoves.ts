@@ -1,5 +1,5 @@
 import type { CustomBuildReference } from "@aegis/shared/customCards/CustomBuildReference";
-import type { CustomCardMove } from "#api/customCards/CustomCardMoves";
+import type { CustomCardMove } from "@aegis/shared/customCards/CustomCardMove";
 import type { Queryable } from "#api/db/migrator";
 
 type Params = CustomBuildReference & { database: Queryable };

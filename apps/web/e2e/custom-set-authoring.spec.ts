@@ -668,3 +668,48 @@ test("batch image generation skips a card deleted in another tab", async ({ api,
   expect(after.cards).toHaveLength(0);
   expect(after.retiredCardNumbers).toEqual([1]);
 });
+
+for (const { layout, size } of [
+  { layout: "desktop", size: { width: 1440, height: 1000 } },
+  { layout: "phone", size: { width: 390, height: 844, isDark: true } },
+]) {
+  test(`an author arranges the list and renumbers the cards on ${layout}`, async ({ api, signUp }) => {
+    const { page, account } = await signUp({ name: "Set Author", ...size });
+    const { setId } = await createReviewSet({ api, account });
+    const shared = { playCost: 3, evoCosts: [], attributes: [], types: [] };
+    await api.request({
+      account,
+      method: "POST",
+      path: `/account/custom-sets/${setId}/cards`,
+      body: {
+        cards: [
+          { ...shared, name: "Harbor Flare", kind: "Option", colors: ["Red"], effectText: "[Main] <Draw 1>." },
+          { ...shared, name: "Tidemon", kind: "Digimon", colors: ["Blue"], level: 3, dp: 2000 },
+          { ...shared, name: "Embermon", kind: "Digimon", colors: ["Red"], level: 3, dp: 2000 },
+        ],
+      },
+    });
+    await page.goto(`/community/custom/sets/${setId}/edit`);
+    const cards = page.getByRole("button", { name: /^Edit (?:Harbor Flare|Tidemon|Embermon)$/ });
+    await expect(cards).toHaveCount(3);
+    await page.getByRole("combobox", { name: "Sort cards" }).selectOption({ label: "By name" });
+    await expect(cards.first()).toHaveAccessibleName("Edit Embermon");
+    await page.getByRole("combobox", { name: "Color" }).selectOption({ label: "Blue" });
+    await expect(cards).toHaveCount(1);
+    await page.getByRole("combobox", { name: "Color" }).selectOption({ label: "All colors" });
+    await page.getByRole("button", { name: "Renumber cards", exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toContainText("Your decks keep the same cards.");
+    await dialog.getByRole("button", { name: "Renumber cards", exact: true }).click();
+    await expect(page.getByText("Card images made: 3")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Renumber cards", exact: true })).toHaveCount(0);
+    const saved = await api.request<OwnCustomSet>({ account, path: `/account/custom-sets/${setId}` });
+    expect(saved.cards.map(({ cardNumber, facts }) => `${cardNumber} ${facts.name}`)).toEqual([
+      "1 Embermon",
+      "2 Tidemon",
+      "3 Harbor Flare",
+    ]);
+    expect(saved.cards.every(({ faceImageHash }) => faceImageHash !== null)).toBe(true);
+    expect(saved.publishBlockers).toEqual([]);
+  });
+}

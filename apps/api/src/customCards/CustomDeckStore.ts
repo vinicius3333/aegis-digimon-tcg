@@ -4,7 +4,7 @@ import { customCardLimits } from "@aegis/shared/customCards/customCardLimits";
 import { CustomCardsError } from "@aegis/shared/customCards/CustomCardsError";
 import type { CustomDeck, PutCustomDeckRequest } from "@aegis/shared/customCards/CustomDeckContracts";
 import type { AccountStore } from "#api/accounts/AccountStore";
-import type { CustomCardMove } from "#api/customCards/CustomCardMoves";
+import type { CustomCardMove } from "@aegis/shared/customCards/CustomCardMove";
 import { CustomCardsFailure } from "#api/customCards/CustomCardsFailure";
 import { customSetSharedCondition } from "#api/customCards/customSetSharedCondition";
 import { renumberCustomDeck } from "#api/customCards/renumberCustomDeck";

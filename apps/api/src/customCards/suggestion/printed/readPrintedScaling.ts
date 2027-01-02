@@ -64,7 +64,7 @@ const forms: readonly PrintedForm<Counted>[] = [
   ],
   [/^dp (?:this digimon|it) has$/, () => ({ filter: { isSelfRef: true }, unit: "selfDP" })],
   [
-    /^(?<owner>this digimon's|its|your) link cards$/,
+    /^(?<owner>this (?:digimon|tamer)'s|its|your) link cards$/,
     ({ owner }) => ({
       filter: owner?.text === "your" ? { controller: "mine", kind: ["Digimon"] } : { isSelfRef: true },
       unit: "linkCards",
@@ -183,6 +183,13 @@ const forms: readonly PrintedForm<Counted>[] = [
           : { filter: { nameOrTrait }, unit: "digivolutionCards" })
       );
     },
+  ],
+  [
+    /^(?<cards>\{cards\}) with (?:a different name|different names) from trash$/,
+    ({ cards }) => ({
+      filter: { ...cards?.filters[0], distinctNames: true, zone: "trash", controller: "mine" },
+      unit: "trash",
+    }),
   ],
   [
     /^(?<cards>\{cards\}) from trash$/,

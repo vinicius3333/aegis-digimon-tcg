@@ -156,6 +156,14 @@ export const customCardsLabEn = {
   "cardLab.workspace.byLevel": "Level",
   "cardLab.workspace.byKind": "Card type",
   "cardLab.workspace.level": "Lv.{level}",
+  "cardLab.workspace.sort": "Sort cards",
+  "cardLab.workspace.sortNumber": "By number",
+  "cardLab.workspace.sortName": "By name",
+  "cardLab.workspace.sortColor": "By color",
+  "cardLab.workspace.sortLevel": "By level",
+  "cardLab.workspace.sortKind": "By card type",
+  "cardLab.workspace.allKinds": "All card types",
+  "cardLab.workspace.allLevels": "All levels",
   "cardLab.workspace.decksLead": "Add up to {count} showcase decks to show how your set plays.",
   "cardLab.workspace.addDeck": "Add showcase deck",
   "cardLab.workspace.decksLeft": "You can add {count} more.",
@@ -189,6 +197,13 @@ export const customCardsLabEn = {
   "cardLab.workspace.deleteSetBody":
     "This removes your draft and the set page. Open rooms and saved replays keep the published versions.",
   "cardLab.workspace.keepSet": "Keep set",
+  "cardLab.sortCards.action": "Renumber cards",
+  "cardLab.sortCards.title": "Renumber the cards in this set?",
+  "cardLab.sortCards.body":
+    "Cards get new numbers in this order: Digi-Eggs, Digimon, Tamers, Options, then Tokens. Each group follows color, level, and name. Your decks keep the same cards. Aegis makes the images of moved cards again.",
+  "cardLab.sortCards.unframed":
+    "Cards without saved art framing on this device: {count}. Open and save each one to make its image again.",
+  "cardLab.sortCards.done": "Cards renumbered",
   "cardLab.keywords.tab": "Keywords",
   "cardLab.keywords.lead": "Your own keywords for this set.",
   "cardLab.keywords.full": "This set has {count} keywords, the most it can have. Delete one to make room.",

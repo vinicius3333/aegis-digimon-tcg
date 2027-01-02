@@ -164,6 +164,14 @@ export const customCardsLabEs: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.byLevel": "Nivel",
   "cardLab.workspace.byKind": "Tipo de carta",
   "cardLab.workspace.level": "Lv.{level}",
+  "cardLab.workspace.sort": "Ordenar cartas",
+  "cardLab.workspace.sortNumber": "Por número",
+  "cardLab.workspace.sortName": "Por nombre",
+  "cardLab.workspace.sortColor": "Por color",
+  "cardLab.workspace.sortLevel": "Por nivel",
+  "cardLab.workspace.sortKind": "Por tipo de carta",
+  "cardLab.workspace.allKinds": "Todos los tipos de carta",
+  "cardLab.workspace.allLevels": "Todos los niveles",
   "cardLab.workspace.decksLead": "Añade hasta {count} decks de muestra para enseñar cómo se juega tu set.",
   "cardLab.workspace.addDeck": "Añadir deck de muestra",
   "cardLab.workspace.decksLeft": "Puedes añadir {count} más.",
@@ -198,6 +206,13 @@ export const customCardsLabEs: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.deleteSetBody":
     "Esto quita tu borrador y la página del set. Las salas abiertas y los replays guardados conservan las versiones publicadas.",
   "cardLab.workspace.keepSet": "Conservar set",
+  "cardLab.sortCards.action": "Renumerar cartas",
+  "cardLab.sortCards.title": "¿Renumerar las cartas de este set?",
+  "cardLab.sortCards.body":
+    "Las cartas reciben números nuevos en este orden: Digi-Eggs, Digimon, Tamers, Options y, al final, Tokens. Cada grupo sigue color, nivel y nombre. Tus decks conservan las mismas cartas. Aegis vuelve a crear las imágenes de las cartas que cambian de número.",
+  "cardLab.sortCards.unframed":
+    "Cartas sin el encuadre del arte guardado en este dispositivo: {count}. Abre y guarda cada una para volver a crear su imagen.",
+  "cardLab.sortCards.done": "Cartas renumeradas",
   "cardLab.keywords.tab": "Palabras clave",
   "cardLab.keywords.lead": "Tus propias palabras clave para este set.",
   "cardLab.keywords.full":

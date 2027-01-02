@@ -1757,6 +1757,8 @@ const interfaceMessages = {
   "game.hint.eggsHatch": "Digi-Eier werden im Aufzuchtbereich ausgebrütet, nicht von der Hand",
   "game.hint.dropOption": "Legen Sie eine Option in den Kampfbereich, um sie zu verwenden",
   "game.hint.cantDigivolveHere": "Diese Karte kann hier nicht digitieren",
+  "game.hint.digivolveColorChanged":
+    "Ein Effekt hat die Farbe dieser Karte zu {colors} geändert, daher kann die andere Karte hier nicht digitieren",
   "game.hint.cantLinkHere": "Diese Karte kann nicht mit diesem Digimon verknüpft werden",
   "game.hint.cantPlayOnOpponent": "Sie können keine Karte auf den Gegner ausspielen",
   "game.hint.onlySuspended": "Sie können nur suspendierte Digimon angreifen",

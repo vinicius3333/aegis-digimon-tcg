@@ -47,8 +47,6 @@ describe("bot match replay recording", () => {
       const { result, live } = await playRecordedMatch(firstSeat);
       expect(validEvolutionGame(result)).toBe(true);
       const record = result.replay!;
-      expect(record.rules.smoothOpeningHands).toBe(true);
-      expect(live.hooks.smoothOpeningHands).toBe(true);
       expect(record.rules.breedingHonorsMoveProhibition).toBe(true);
       expect(live.hooks.breedingHonorsMoveProhibition).toBe(true);
       expect(record.seats.every((seat) => seat.bot)).toBe(true);

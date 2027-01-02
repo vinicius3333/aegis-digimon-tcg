@@ -22,6 +22,7 @@ const CIRCLE_LAYERS: Record<CustomCardTemplateShape, string> = {
   dual: "cost-dual",
   egg: "cost-egg",
   tamer: "cost-play",
+  "tamer-link": "cost-play",
   option: "cost-use",
   "option-link": "cost-use",
 };

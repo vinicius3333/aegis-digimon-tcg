@@ -172,6 +172,34 @@ describe("ContinuousEffectLedger", () => {
     },
   );
 
+  it.each([
+    ["Digimon", 1, true],
+    ["Option", 1, false],
+    ["Digimon", 0, false],
+  ] as const)(
+    "Digimon immunity suppresses only the applicable %s timing lock from seat %s until it ends",
+    (sourceKind, originSeat, suppressed) => {
+      const { state, permanentId } = boardWithOnePermanent();
+      const ledger = new ContinuousEffectLedger((id) => (id === permanentId ? 0 : undefined));
+      ledger.addEffectTimingDisable(permanentId, ["whenDigivolving"], EffectDuration.Permanent, {
+        originSeat,
+        sourceKinds: [sourceKind],
+      });
+      ledger.addPlayerEffectTimingDisable(0, originSeat, ["onPlay"], EffectDuration.Permanent, () => true, {
+        sourceKinds: [sourceKind],
+      });
+      ledger.addRestriction(permanentId, "beAffected", EffectDuration.UntilEndAttack, {
+        fromSourceKind: ["Digimon"],
+        byOpponentEffectsOnly: true,
+      });
+      expect(ledger.isTimingEffectDisabled(permanentId, "whenDigivolving")).toBe(!suppressed);
+      expect(ledger.isTimingEffectDisabled(permanentId, "onPlay")).toBe(!suppressed);
+      ledger.sweep(state, "endAttack", 0);
+      expect(ledger.isTimingEffectDisabled(permanentId, "whenDigivolving")).toBe(true);
+      expect(ledger.isTimingEffectDisabled(permanentId, "onPlay")).toBe(true);
+    },
+  );
+
   it("honors a live immunity filter instead of suppressing every permanent's restriction", () => {
     const ledger = new ContinuousEffectLedger(() => 0);
     for (const permanentId of ["MATCH", "OTHER"]) {

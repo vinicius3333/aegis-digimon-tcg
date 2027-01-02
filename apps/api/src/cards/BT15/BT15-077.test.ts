@@ -18,25 +18,24 @@ import "../BT4/BT4-091.js";
 import "../P/P-130.js";
 
 describe("BT15-077", () => {
-  it("deletes its battle opponent when deleted after losing a battle", () =>
+  it("has Retaliation as an inherited effect", () =>
     expect(compiled.effects?.[2]).toMatchObject({
-      trigger: "OnDeletion",
+      trigger: "Static",
       isInherited: true,
-      actions: [{ kind: "Delete", target: { sourceRef: "battleOpponent" } }],
+      keywords: [{ keyword: "Retaliation" }],
     }));
   it("reveals four and adds two level 6 or higher cards when available", () =>
     expect(compiled.effects?.[0]).toMatchObject({
       trigger: "OnPlay",
       actions: [{ kind: "RevealAdd", revealCount: 4, rest: "deckBottom", add: [{ count: 2 }] }],
     }));
-  it("may delete a Digimon to play a Dark Masters into breeding and unsuspends as inherited", () => {
+  it("may delete a Digimon to play a Dark Masters into breeding", () => {
     expect(compiled.effects?.[1]).toMatchObject({
       trigger: "EndOfYourTurn",
       actions: [
         { kind: "PlayWithoutCost", from: ["hand"], breeding: true, cost: { kind: "deleteOwn" }, optional: true },
       ],
     });
-    expect(compiled.effects?.[2]).toMatchObject({ trigger: "OnDeletion", isInherited: true });
   });
 
   it("adds the sole level-6 hit from four revealed cards and bottoms the misses", async () => {

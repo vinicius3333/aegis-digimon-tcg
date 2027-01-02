@@ -91,14 +91,15 @@ const compiled: CompiledCard = {
       ],
     },
     {
-      trigger: "OnDeletion",
-      actions: [
+      trigger: "Static",
+      actions: [],
+      isInherited: true,
+      keywords: [
         {
-          kind: "Delete",
-          target: { sourceRef: "battleOpponent", filter: {}, count: 1 },
+          keyword: "Retaliation",
+          raw: "＜Retaliation＞",
         },
       ],
-      isInherited: true,
     },
   ],
   coverage: "full",

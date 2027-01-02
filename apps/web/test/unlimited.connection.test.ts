@@ -9,6 +9,7 @@ import {
   type DecisionRequest,
   type SeriesSeatMessage,
 } from "@aegis/shared";
+import { ConnectionErrorCode } from "@aegis/shared/protocol/ConnectionErrorCode";
 import { RED_DECK } from "@aegis-api/engine/testDecks.js";
 import { startTestServer, type TestServer } from "./scenarioHarness/server";
 
@@ -141,13 +142,15 @@ describe("authoritative bot/private Unlimited over websockets", () => {
 
   it("fixes the private host choice and rejects guest changes in both directions", async () => {
     const unlimited = await create("aegis_private", { unlimited: true, deck: bannedRestricted() });
-    await expect(join(unlimited, { unlimited: false })).rejects.toThrow(/illegal deck|auth/i);
+    await expect(join(unlimited, { unlimited: false })).rejects.toThrow(
+      ConnectionErrorCode.ROOM_SETTINGS_MISMATCH.value,
+    );
     const guest = await join(unlimited, { unlimited: true, deck: bannedRestricted() });
     await vi.waitFor(() => expect(guest.state.unlimited).toBe(true));
     const standard = await create("aegis_private");
     await expect(
       join(standard, { unlimited: true, unlimitedRoom: true, allowUnlimitedSelection: true, deck: bannedRestricted() }),
-    ).rejects.toThrow(/illegal deck|auth/i);
+    ).rejects.toThrow(ConnectionErrorCode.ROOM_SETTINGS_MISMATCH.value);
     await expect(join(standard, { deck: bannedRestricted() })).rejects.toThrow(/illegal deck|auth/i);
     await join(standard);
     expect(standard.state.unlimited).toBe(false);
@@ -209,7 +212,9 @@ describe("authoritative bot/private Unlimited over websockets", () => {
           deck: bannedRestricted(),
           betaBattleMode: type === "aegis_beta",
         }),
-      ).rejects.toThrow(/illegal deck|auth/i);
+      ).rejects.toThrow(
+        type === "aegis_tournament" ? /illegal deck|auth/i : ConnectionErrorCode.ROOM_SETTINGS_MISMATCH.value,
+      );
     }
     const standard = await create("aegis", {
       unlimitedRoom: true,

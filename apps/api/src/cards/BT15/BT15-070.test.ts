@@ -54,11 +54,11 @@ describe("BT15-070", () => {
       s.inst("fillerThree").instanceId,
     ]);
   });
-  it("deletes the opposing battle partner when deleted after losing a battle", () =>
+  it("has Retaliation as an inherited effect", () =>
     expect(compiled.effects?.[1]).toMatchObject({
-      trigger: "OnDeletion",
+      trigger: "Static",
       isInherited: true,
-      actions: [{ kind: "Delete", target: { sourceRef: "battleOpponent" } }],
+      keywords: [{ keyword: "Retaliation" }],
     }));
 
   it("deletes its battle partner through a legal DemiDevimon-to-Vilemon stack", async () => {

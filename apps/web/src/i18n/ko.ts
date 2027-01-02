@@ -1691,6 +1691,8 @@ const interfaceMessages = {
   "game.hint.eggsHatch": "디지타마는 패가 아니라 육성 에어리어에서 부화합니다",
   "game.hint.dropOption": "옵션을 사용하려면 배틀 에어리어에 놓으세요",
   "game.hint.cantDigivolveHere": "그 카드는 여기에 진화할 수 없습니다",
+  "game.hint.digivolveColorChanged":
+    "효과로 이 카드의 색이 {colors}(으)로 변경되어 그 카드는 여기에 진화할 수 없습니다",
   "game.hint.cantLinkHere": "그 카드는 이 디지몬에 링크할 수 없습니다",
   "game.hint.cantPlayOnOpponent": "상대 쪽에는 카드를 사용할 수 없습니다",
   "game.hint.onlySuspended": "레스트 상태인 디지몬만 어택할 수 있습니다",

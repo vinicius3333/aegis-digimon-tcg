@@ -7,11 +7,13 @@ import { tap } from "./scenarioHarness/tap";
 
 const mocked = vi.hoisted(() => ({
   result: { current: undefined as unknown },
-  room: { roomId: "interrupted-play-room", onMessage: () => () => {}, send: () => {} },
+  room: { roomId: "interrupted-play-room", state: {}, onMessage: () => () => {}, send: () => {} },
   playCard: vi.fn<typeof intents.playCard>(),
 }));
 vi.mock("../src/net/useRoom", () => ({ useRoom: () => mocked.result.current }));
-vi.mock("../src/net/intents", () => ({ intents: { playCard: mocked.playCard } }));
+vi.mock("../src/net/intents", () => ({
+  intents: { showNothingToDoPrompts: () => undefined, playCard: mocked.playCard },
+}));
 afterEach(() => {
   cleanup();
   mocked.playCard.mockReset();

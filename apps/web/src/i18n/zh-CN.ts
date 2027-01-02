@@ -1639,6 +1639,7 @@ const interfaceMessages = {
   "game.hint.eggsHatch": "数码蛋在养成区孵化，不能从手牌中孵化。",
   "game.hint.dropOption": "把选项卡拖到战斗区即可使用",
   "game.hint.cantDigivolveHere": "该卡牌无法在此进化",
+  "game.hint.digivolveColorChanged": "效果已将此卡牌的颜色变为{colors}，因此该卡牌无法在此进化",
   "game.hint.cantLinkHere": "这张卡牌无法与这只数码宝贝链接",
   "game.hint.cantPlayOnOpponent": "不能把卡牌放到对手场上",
   "game.hint.onlySuspended": "只能攻击已休息的数码宝贝",

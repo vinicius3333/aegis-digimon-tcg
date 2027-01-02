@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
 import { beforeAll, afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { AccountStore } from "#api/accounts/AccountStore";
+import { getRankedSeason } from "#api/ranked/getRankedSeason";
 import { RankedStore } from "#api/ranked/RankedStore";
 import { RankedSeasonStore } from "#api/ranked/RankedSeasonStore";
 import { RankedRewardStore } from "#api/ranked/RankedRewardStore";
@@ -222,7 +223,12 @@ describe("ranked integrity against Postgres", () => {
     await accounts.pool.query("ALTER TABLE ranked_ratings DROP CONSTRAINT reject_rating");
     expect(await accounts.recordMatch(result)).toBe(true);
     expect(await accounts.recordMatch(result)).toBe(false);
-    const board = await new RankedSeasonStore(accounts).getLeaderboard({ format: "BT10", page: 1, accountId: first });
+    const board = await new RankedSeasonStore(accounts).getLeaderboard({
+      seasonId: getRankedSeason(now).id,
+      format: "BT10",
+      page: 1,
+      accountId: first,
+    });
     expect(board.mine).toMatchObject({
       rating: 1016,
       wins: 1,

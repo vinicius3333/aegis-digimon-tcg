@@ -6,7 +6,7 @@ import { dragOnto } from "./scenarioHarness/dragDrop";
 
 const mocked = vi.hoisted(() => ({
   roomResult: { current: undefined as unknown },
-  room: { roomId: "ordinemon-ui-room", onMessage: () => () => {}, send: () => {} },
+  room: { roomId: "ordinemon-ui-room", state: {}, onMessage: () => () => {}, send: () => {} },
   dnaDigivolve: vi.fn(),
   digivolve: vi.fn(),
 }));
@@ -16,10 +16,7 @@ vi.mock("../src/net/useRoom", () => ({
 }));
 
 vi.mock("../src/net/intents", () => ({
-  intents: {
-    dnaDigivolve: mocked.dnaDigivolve,
-    digivolve: mocked.digivolve,
-  },
+  intents: { showNothingToDoPrompts: () => undefined, dnaDigivolve: mocked.dnaDigivolve, digivolve: mocked.digivolve },
 }));
 
 afterEach(() => {

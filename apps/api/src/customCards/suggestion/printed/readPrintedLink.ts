@@ -1,5 +1,5 @@
 import type { Action } from "@aegis/shared/effects/ir/actions/action";
-import type { Target } from "@aegis/shared/effects/ir/filters/filter";
+import type { Filter, Target } from "@aegis/shared/effects/ir/filters/filter";
 import type { ZoneRef } from "@aegis/shared/effects/ir/filters/zones";
 import { CardPlace } from "#api/customCards/suggestion/printed/CardPlace";
 import type { FoldedClause } from "#api/customCards/suggestion/printed/FoldedClause";
@@ -12,23 +12,28 @@ import { readPlaySource } from "#api/customCards/suggestion/printed/readPlaySour
 import { readPrintedTarget } from "#api/customCards/suggestion/printed/readPrintedTarget";
 import { selfTarget } from "#api/customCards/suggestion/printed/selfTarget";
 
+type CardKindName = NonNullable<Filter["kind"]>[number];
+
 const linkZones: ReadonlySet<ZoneRef> = new Set(["hand", "trash", "digivolutionCards"]);
-const payment = "(?:without paying the cost|with the (?:link )?cost reduced by (?<reduction>#))";
+const hostKinds: ReadonlySet<CardKindName> = new Set(["Digimon", "Tamer"]);
+const ownKinds: Readonly<Record<string, CardKindName>> = { "this digimon": "Digimon", "this tamer": "Tamer" };
+const paymentWords = "(?:without paying the cost|with the (?:link )?cost reduced by (?<reduction>#))";
 const linked = new RegExp(
-  `^(?<choice>you may )?link (?:(?<self>this (?:card|digimon))(?: or (?<others># \\{cards\\}) from (?<pool>hand|trash))?|(?<cards>(?<upTo>up to )?# (?:\\{cards\\}|cards?))(?<distinct> with different names)? from (?<source>${playSourcePatterns.any}))(?: (?:to|with) (?<recipient>this digimon|(?<each>any of )your \\{cards\\}|# of (?:your \\{cards\\}|(?<given>those digimon)))(?<anywhere> on the field)?)? ${payment}$`,
+  `^(?<choice>you may )?link (?:(?<self>this (?:card|digimon|tamer))(?: or (?<others># \\{cards\\}) from (?<pool>hand|trash))?|(?<cards>(?<upTo>up to )?# (?:\\{cards\\}|cards?))(?<distinct> with different names)? from (?<source>${playSourcePatterns.any}))(?: (?:to|with) (?<recipient>this (?:digimon|tamer)|(?<each>any of )your \\{cards\\}|# of (?:your \\{cards\\}|(?<given>those digimon)))(?<anywhere> on the field)?)?(?<payment> ${paymentWords})?$`,
 );
 
 export function readPrintedLink({ clause, subject, cardPlace }: PrintedPartParams): Action | undefined {
   const printed = matchFoldedClause({ clause, pattern: linked });
   const recipient = readRecipient({ printed, subject });
   const isPlaced = cardPlace && cardPlace !== CardPlace.HAND.value;
-  const isPermanent = printed?.self?.text === "this digimon";
+  const ownKind = printed?.self && ownKinds[printed.self.text];
   const isInPlay = !cardPlace || cardPlace === CardPlace.MAIN.value;
-  const isLinkable = isPermanent ? isInPlay && recipient?.recipient?.filter.excludeSelf : isPlaced;
+  const { excludeSelf, kind: recipientKinds } = recipient?.recipient?.filter ?? {};
+  const isLinkable = ownKind ? isInPlay && (excludeSelf || recipientKinds?.includes(ownKind) === false) : isPlaced;
   if (!printed || recipient === undefined || (printed.self && (!isLinkable || !recipient.recipient))) {
     return undefined;
   }
-  const { choice, self, distinct, anywhere, reduction } = printed;
+  const { choice, self, distinct, anywhere, payment, reduction } = printed;
   const material = self ? readOwnMaterial(printed) : readMaterial(printed);
   return (
     material && {
@@ -40,7 +45,8 @@ export function readPrintedLink({ clause, subject, cardPlace }: PrintedPartParam
       }),
       ...(printed.each && material.target.count !== 1 && { recipientPerCard: true }),
       ...(distinct && { differentNames: true }),
-      ...(reduction ? { costDelta: -(getPrintedCount(reduction) ?? 0) } : { payCost: false }),
+      ...(reduction && { costDelta: -(getPrintedCount(reduction) ?? 0) }),
+      ...(payment && !reduction && { payCost: false }),
       ...(choice && { optional: true }),
     }
   );
@@ -53,7 +59,7 @@ function readRecipient({ printed, subject }: RecipientParams): { recipient?: Tar
   if (!clause) {
     return { recipient: { filter: { controller: "mine", kind: ["Digimon"] }, count: 1 } };
   }
-  if (clause.text === "this digimon") {
+  if (ownKinds[clause.text]) {
     return {};
   }
   if (printed?.given) {
@@ -64,7 +70,9 @@ function readRecipient({ printed, subject }: RecipientParams): { recipient?: Tar
   const recipient = readPrintedTarget({
     clause: printed?.each ? { ...clause, text: "# of your {cards}", values: [1] } : clause,
   });
-  return recipient?.count === 1 && recipient.filter.kind?.join() === "Digimon" ? { recipient } : undefined;
+  return recipient?.count === 1 && recipient.filter.kind?.every((kind) => hostKinds.has(kind))
+    ? { recipient }
+    : undefined;
 }
 
 type Material = { target: Target; from?: ZoneRef[] };

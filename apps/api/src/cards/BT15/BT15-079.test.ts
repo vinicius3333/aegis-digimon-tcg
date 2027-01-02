@@ -6,11 +6,11 @@ import { compiled } from "./BT15-079.js";
 import "../index.js";
 
 describe("BT15-079", () => {
-  it("deletes its battle opponent when deleted after losing a battle", () =>
+  it("has Retaliation as an inherited effect", () =>
     expect(compiled.effects?.[4]).toMatchObject({
-      trigger: "OnDeletion",
+      trigger: "Static",
       isInherited: true,
-      actions: [{ kind: "Delete", target: { sourceRef: "battleOpponent" } }],
+      keywords: [{ keyword: "Retaliation" }],
     }));
   it("deletes an unsuspended opposing Digimon on play and when attacking", () => {
     expect(compiled.effects?.[0]).toMatchObject({
@@ -31,12 +31,11 @@ describe("BT15-079", () => {
       ],
     });
   });
-  it("deletes itself at opponent end to play a non-Piedmon Dark Masters and unsuspends as inherited", () => {
+  it("deletes itself at opponent end to play a non-Piedmon Dark Masters", () => {
     expect(compiled.effects?.[3]).toMatchObject({
       trigger: "EndOfOpponentsTurn",
       actions: [{ kind: "Delete" }, { kind: "PlayWithoutCost", from: ["hand"], payCost: false, optional: true }],
     });
-    expect(compiled.effects?.[4]).toMatchObject({ trigger: "OnDeletion", isInherited: true });
   });
 
   it("naturally deletes exactly one unsuspended opposing Digimon on play", async () => {

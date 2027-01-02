@@ -1,74 +1,84 @@
 import { binomialCoefficient } from "#shared/decks/goldfish/binomialCoefficient";
-import { getOpeningCurves } from "#shared/decks/openingHand/getOpeningCurves";
 import { OPENING_HAND_SIZE } from "#shared/rules/OPENING_HAND_SIZE";
 import { SECURITY_STACK_SIZE } from "#shared/rules/SECURITY_STACK_SIZE";
 
 type Params = {
-  deckLevels: readonly number[];
-  groups: readonly (readonly number[])[];
+  deckSize: number;
+  groups: readonly number[];
   draws: number;
   mulligan: boolean;
 };
 
-function sum(counts: readonly number[]): number {
-  return counts.reduce((total, count) => total + count, 0);
+type Opening = { probability: number; held: readonly number[] };
+
+function enumerateOpenings(deckSize: number, groups: readonly number[]): Opening[] {
+  const others = deckSize - groups.reduce((sum, copies) => sum + copies, 0);
+  const total = binomialCoefficient(deckSize, OPENING_HAND_SIZE);
+  const openings: Opening[] = [];
+  const visit = (index: number, held: number[], ways: number, cards: number) => {
+    if (index === groups.length) {
+      const rest = binomialCoefficient(others, OPENING_HAND_SIZE - cards);
+      if (rest > 0) openings.push({ probability: (ways * rest) / total, held: [...held] });
+      return;
+    }
+    const copies = groups[index]!;
+    for (let count = 0; count <= Math.min(copies, OPENING_HAND_SIZE - cards); count++) {
+      held.push(count);
+      visit(index + 1, held, ways * binomialCoefficient(copies, count), cards + count);
+      held.pop();
+    }
+  };
+  visit(0, [], 1, 0);
+  return openings;
 }
 
-export function goldfishHitProbability({ deckLevels, groups, draws, mulligan }: Params): number {
-  const deckSize = sum(deckLevels);
-  const grouped = deckLevels.map((_, level) => sum(groups.map((group) => group[level] ?? 0)));
+function coverProbability(remaining: number, missing: readonly number[], draws: number): number {
+  const total = binomialCoefficient(remaining, draws);
+  let probability = 0;
+  for (let subset = 0; subset < 1 << missing.length; subset++) {
+    let excluded = 0;
+    let size = 0;
+    for (let index = 0; index < missing.length; index++) {
+      if ((subset & (1 << index)) !== 0) {
+        excluded += missing[index]!;
+        size++;
+      }
+    }
+    probability += (size % 2 === 0 ? 1 : -1) * (binomialCoefficient(remaining - excluded, draws) / total);
+  }
+  return probability;
+}
+
+export function goldfishHitProbability({ deckSize, groups, draws, mulligan }: Params): number {
   if (
-    deckLevels.some((count) => !Number.isSafeInteger(count) || count < 0) ||
+    !Number.isSafeInteger(deckSize) ||
     deckSize < OPENING_HAND_SIZE + SECURITY_STACK_SIZE ||
     !Number.isSafeInteger(draws) ||
     draws < 0 ||
-    groups.some(
-      (group) =>
-        group.length !== deckLevels.length ||
-        group.some((copies) => !Number.isSafeInteger(copies) || copies < 0) ||
-        sum(group) < 1,
-    ) ||
-    grouped.some((copies, level) => copies > deckLevels[level]!)
+    groups.some((copies) => !Number.isSafeInteger(copies) || copies < 1) ||
+    groups.reduce((sum, copies) => sum + copies, 0) > deckSize
   ) {
     throw new Error("Invalid goldfish deck or draw count");
   }
   if (groups.length === 0) {
     return 1;
   }
-  const openings = getOpeningCurves(deckLevels);
   const remaining = deckSize - OPENING_HAND_SIZE;
   const usableDraws = Math.min(draws, remaining - SECURITY_STACK_SIZE);
-
-  function missOpening(excluded: readonly number[]): number {
-    return sum(
-      openings.map(({ handLevels, probability }) =>
-        handLevels.reduce(
-          (chance, held, level) =>
-            (chance * binomialCoefficient(deckLevels[level]! - excluded[level]!, held)) /
-            binomialCoefficient(deckLevels[level]!, held),
-          probability,
-        ),
-      ),
+  const openings = enumerateOpenings(deckSize, groups);
+  const successAfter = ({ held }: Opening) =>
+    coverProbability(
+      remaining,
+      groups.filter((_, index) => held[index] === 0),
+      usableDraws,
     );
-  }
-
-  function missDraws(excluded: readonly number[]): number {
-    return binomialCoefficient(remaining - sum(excluded), usableDraws) / binomialCoefficient(remaining, usableDraws);
-  }
-
-  function hitEveryGroup(missChance: (excluded: readonly number[]) => number): number {
-    let probability = 0;
-    for (let subset = 0; subset < 1 << groups.length; subset += 1) {
-      const missing = groups.filter((_, index) => (subset & (1 << index)) !== 0);
-      const excluded = deckLevels.map((_, level) => sum(missing.map((group) => group[level]!)));
-      probability += (missing.length % 2 === 0 ? 1 : -1) * missChance(excluded);
-    }
-    return probability;
-  }
-
-  const dealt = hitEveryGroup((excluded) => missOpening(excluded) * missDraws(excluded));
+  const kept = openings.reduce((sum, opening) => sum + opening.probability * successAfter(opening), 0);
   if (!mulligan) {
-    return dealt;
+    return kept;
   }
-  return dealt + missOpening(grouped) * (dealt - hitEveryGroup(missDraws));
+  return openings.reduce(
+    (sum, opening) =>
+      sum + opening.probability * (opening.held.some((count) => count > 0) ? successAfter(opening) : kept),
+    0,
+  );
 }

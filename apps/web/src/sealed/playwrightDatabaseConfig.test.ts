@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -141,6 +141,9 @@ it("requires PostgreSQL for exactly the eight private and Swiss browser specs", 
 it("collects the complete filesystem spec multiset by URL presence without executing database hooks", () => {
   const cwd = fileURLToPath(new URL("../..", import.meta.url));
   const cli = fileURLToPath(new URL("../../node_modules/@playwright/test/cli.js", import.meta.url));
+  if (!existsSync(`${cwd}/../api/dist`)) {
+    execFileSync("pnpm", ["--filter", "@aegis/api", "build"], { cwd, encoding: "utf8" });
+  }
   const inventory = readdirSync(`${cwd}/e2e`, { recursive: true })
     .map(String)
     .filter((file) => file.endsWith(".spec.ts"))
@@ -165,7 +168,7 @@ it("collects the complete filesystem spec multiset by URL presence without execu
         cwd,
         env,
         encoding: "utf8",
-        timeout: 60_000,
+        timeout: 120_000,
         maxBuffer: 8 * 1024 * 1024,
       });
       const report = validateCollectionReport(JSON.parse(readFileSync(reportPath, "utf8")));
@@ -183,4 +186,4 @@ it("collects the complete filesystem spec multiset by URL presence without execu
       rmSync(directory, { recursive: true, force: true });
     }
   }
-}, 120_000);
+}, 300_000);

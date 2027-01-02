@@ -1,5 +1,59 @@
 [
   {
+    "version": "1.133.0-beta",
+    "releasedAt": "2027-01-02",
+    "summaryKey": "releases.1.133.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.133.0-beta.feature.plainOpeningHands"
+      },
+      {
+        "textKey": "releases.1.133.0-beta.feature.profileReplayDownload"
+      },
+      {
+        "textKey": "releases.1.133.0-beta.feature.tamerLinks"
+      },
+      {
+        "textKey": "releases.1.133.0-beta.feature.setOrder"
+      },
+      {
+        "textKey": "releases.1.133.0-beta.feature.customCardWordings"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.133.0-beta.fix.drawOdds"
+      },
+      {
+        "textKey": "releases.1.133.0-beta.fix.retaliationTamer"
+      },
+      {
+        "textKey": "releases.1.133.0-beta.fix.retaliationOwnDigimon"
+      },
+      {
+        "textKey": "releases.1.133.0-beta.fix.lostMoves"
+      },
+      {
+        "textKey": "releases.1.133.0-beta.fix.customCardTargets"
+      }
+    ]
+  },
+  {
+    "version": "1.132.0-beta",
+    "releasedAt": "2027-01-01",
+    "summaryKey": "releases.1.132.0-beta.summary",
+    "features": [
+      {
+        "textKey": "releases.1.132.0-beta.feature.digivolveReason"
+      }
+    ],
+    "fixes": [
+      {
+        "textKey": "releases.1.132.0-beta.fix.immunityTimingLock"
+      }
+    ]
+  },
+  {
     "version": "1.131.0-beta",
     "releasedAt": "2027-01-01",
     "summaryKey": "releases.1.131.0-beta.summary",

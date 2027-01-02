@@ -39,6 +39,6 @@ export const customCardFieldsByKind: Readonly<Record<CardKind, readonly KindFiel
     ...linkFields,
   ],
   [CardKind.DigiEgg]: ["level", "form", "secondForm", "attributes"],
-  [CardKind.Tamer]: ["playCost"],
+  [CardKind.Tamer]: ["playCost", ...linkFields],
   [CardKind.Option]: ["playCost", ...linkFields],
 };

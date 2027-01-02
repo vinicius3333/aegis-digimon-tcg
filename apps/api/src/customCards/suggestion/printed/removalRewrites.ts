@@ -148,8 +148,8 @@ export const removalRewrites: readonly WordingRewrite[] = [
   [/\bif they have (?=\d+ or (?:fewer|less|more) cards in their hand\b)/gi, "if your opponent has "],
   [/\(other than ?\[[^\]]+\],[^()]+\)/gi, (excluded) => excluded.replace(/\],? ?(?:(?:and|or) ?)?\[/gi, "]/[")],
   [
-    /\b(your opponent chooses 1 of their (digimon|tamers)\. ?(?:then, ?)?delete all of their )other \2\b/gi,
-    "$1$2 other than the chosen $2",
+    /\b(your opponent chooses 1 of their (digimon|tamers)\. ?(?:then, ?)?delete all of their )other \2\b( with the same [a-z ]+ as (?:it|that digimon)\b)?/gi,
+    "$1$2$3 other than the chosen $2",
   ],
   [/\bin this card's digivolution cards\b/gi, "in this Digimon's digivolution cards"],
   [/\bif this digimon had (?=[^,.]+ in its digivolution cards\b)/gi, "if this digimon has "],

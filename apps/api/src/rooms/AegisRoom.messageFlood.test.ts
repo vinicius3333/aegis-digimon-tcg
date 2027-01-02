@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Client } from "colyseus";
 import { MESSAGE_FLOOD_CLOSE_CODE } from "@aegis/shared";
+import { PRESENTATION_CHANNEL } from "@aegis/shared/protocol/presentation";
 import { AegisRoom } from "./AegisRoom.js";
 
 function fakeClient(sessionId: string): Client {
@@ -16,8 +17,10 @@ function makeRoom(): AegisRoom {
   return room;
 }
 
-function admitter(room: AegisRoom): (client: Client) => boolean {
-  return (room as unknown as { admitClientMessage: (c: Client) => boolean }).admitClientMessage.bind(room);
+function admitter(room: AegisRoom): (client: Client, type?: string) => boolean {
+  return (room as unknown as { admitClientMessage: (c: Client, type?: string) => boolean }).admitClientMessage.bind(
+    room,
+  );
 }
 
 function send(admit: (client: Client) => boolean, client: Client, count: number): number {
@@ -53,6 +56,20 @@ describe("AegisRoom message flood guard", () => {
       const admit = admitter(room);
       send(admit, fakeClient("session-a"), 200);
       expect(send(admit, fakeClient("session-b"), 10)).toBe(10);
+    } finally {
+      room.onDispose();
+    }
+  });
+
+  it("admits a player's answer after a burst of animation reports", () => {
+    const room = makeRoom();
+    try {
+      vi.spyOn(Date, "now").mockReturnValue(1_000_000);
+      const admit = admitter(room);
+      const client = fakeClient("session-a");
+      for (let report = 0; report < 120; report++) admit(client, PRESENTATION_CHANNEL);
+      expect(admit(client, PRESENTATION_CHANNEL)).toBe(false);
+      expect(admit(client, "respondDecision")).toBe(true);
     } finally {
       room.onDispose();
     }

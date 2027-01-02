@@ -6,6 +6,7 @@ export const CustomCardTemplateShape = {
   DUAL: { name: "DUAL", value: "dual" },
   DIGI_EGG: { name: "DIGI_EGG", value: "egg" },
   TAMER: { name: "TAMER", value: "tamer" },
+  TAMER_LINK: { name: "TAMER_LINK", value: "tamer-link" },
   OPTION: { name: "OPTION", value: "option" },
   OPTION_LINK: { name: "OPTION_LINK", value: "option-link" },
 } as const;

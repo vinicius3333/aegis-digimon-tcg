@@ -96,7 +96,7 @@ describe("Link cards in the card editor", () => {
     expect(savedCards).toEqual([]);
   });
 
-  it("offers a link to a Digimon or an Option that is not an ACE or a Dual Card", async () => {
+  it("offers a link to every card but a Digi-Egg, an ACE or a Dual Card", async () => {
     const { savedCards } = openCardEditor({ set: createSetWithFacts(LINK_FACTS), cardNumber: 1 });
     await screen.findByLabelText("Link requirement");
     for (const name of [/^ACE/, /^Dual Card/]) {
@@ -106,10 +106,12 @@ describe("Link cards in the card editor", () => {
       fireEvent.click(getSwitch(name));
       expect(screen.getByLabelText("Link requirement")).toBeTruthy();
     }
-    clickButton("Tamer");
+    clickButton("Digi-Egg");
     expect(screen.queryByRole("switch", { name: LINK })).toBeNull();
-    clickButton("Option");
-    expect(getSwitch(LINK).getAttribute("aria-checked")).toBe("true");
+    for (const kind of ["Tamer", "Option"]) {
+      clickButton(kind);
+      expect(getSwitch(LINK).getAttribute("aria-checked")).toBe("true");
+    }
     clickButton("Save card");
     await waitFor(() => expect(savedCards).toHaveLength(1));
     expect(savedCards[0]?.facts).toMatchObject({ kind: CardKind.Option, linkDp: 3000 });

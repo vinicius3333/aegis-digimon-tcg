@@ -9,6 +9,7 @@ import {
   type Seat,
 } from "@aegis/shared";
 import { definitionOf } from "../cards/cardData.js";
+import { isTamerHost } from "#api/engine/effects/isTamerHost";
 import { linkEligible } from "../effects/mindLink.js";
 import { linkCostOf } from "../effects/interpreter.js";
 import { findBattleAreaPermanent, findInHand, playerAt } from "./digivolveState.js";
@@ -185,9 +186,10 @@ export function validateLinkCard(
 
   // 4. §10-1-3-1: the chosen Digimon must meet the link card's requirement.
   const hostDefinition = definitionOf(permanent.topCard.cardId);
-  if (!hostDefinition.kinds.includes(CardKind.Digimon)) return { ok: false, reason: "illegal-target" };
+  const isTamer = isTamerHost(hostDefinition);
+  if (!isTamer && !hostDefinition.kinds.includes(CardKind.Digimon)) return { ok: false, reason: "illegal-target" };
   if (!deps.linkRequirementSatisfied(permanent, instance)) {
-    return { ok: false, reason: "link-requirement-unmet" };
+    return { ok: false, reason: isTamer ? "illegal-target" : "link-requirement-unmet" };
   }
 
   // 5. §10-1-3-2: the printed link cost must be affordable.

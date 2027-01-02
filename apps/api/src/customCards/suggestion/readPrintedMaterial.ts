@@ -12,7 +12,7 @@ const material = new RegExp(
     String.raw`^(?:(?<count>\d+|∞) )?(?<differentLevel>different-level )?(?:(?<not>non-)?(?<colors>${color}(?:${separator}${color})*) ?)?`,
     String.raw`(?:(?:lv\. ?|level )(?<level>\d+)(?: or (?<bound>lower|higher))? ?|(?<dpMax>\d+) dp or lower ?)?`,
     `(?:(?<names>${nameList})(?: (?<namesPlace>${place}))? ?)?(?:(?<kind>digimon|tamer)(?: cards?)? ?|cards? ?)?`,
-    `(?:(?:w/|with )(?<references>${reference}(?: or w/${reference})*) ?)?(?:w/o (?<excluded>${nameList}) trait)?`,
+    `(?:(?:w/|with )(?<references>${reference}(?: or (?:w/)?${reference})*) ?)?(?:w/o (?<excluded>${nameList}) trait)?`,
     `(?:(?<playCost>w/o?|with(?:out)?) ?(?:a )?play cost)?`,
     `(?:(?:w/|& )different (?<different>names|levels|colors|card numbers))?$`,
   ].join(""),

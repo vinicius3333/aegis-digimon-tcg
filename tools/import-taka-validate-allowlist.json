@@ -218,5 +218,10 @@
     "cardId": "EX12-048",
     "field": "effectText",
     "reason": "Verified 2026-10-06 against the official English card page (https://world.digimoncard.com/cards/?card_no=EX12-048&search=true): the Assembly materials name Sagomon. The vendored community snapshot incorrectly says Sangomon; the committed catalog preserves the printed Sagomon requirement."
+  },
+  {
+    "cardId": "BT26-091",
+    "field": "rarity",
+    "reason": "The community-DB snapshot carries no rarity for this card ('-'). The committed R comes from the official card list and is guarded by packages/shared/src/cards/data/rarity.test.ts."
   }
 ]

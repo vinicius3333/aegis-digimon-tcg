@@ -9,7 +9,7 @@ export function getCustomCardTemplateShape(facts: CustomCardFacts): CustomCardTe
     case CardKind.DigiEgg:
       return CustomCardTemplateShape.DIGI_EGG.value;
     case CardKind.Tamer:
-      return CustomCardTemplateShape.TAMER.value;
+      return (facts.linkDp === undefined ? CustomCardTemplateShape.TAMER : CustomCardTemplateShape.TAMER_LINK).value;
     case CardKind.Option:
       return (facts.linkDp === undefined ? CustomCardTemplateShape.OPTION : CustomCardTemplateShape.OPTION_LINK).value;
     case CardKind.Digimon: {

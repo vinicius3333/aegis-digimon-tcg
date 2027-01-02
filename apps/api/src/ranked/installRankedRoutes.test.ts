@@ -225,6 +225,7 @@ describe("ranked route boundaries", () => {
 });
 
 it("rejects invalid player deck filters and allows a public empty history", async () => {
+  vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2026, 10, 20));
   const badPlayer = await send("/ranked/players/not-an-id/decks?season=1&format=standard", "GET");
   expect(badPlayer.status).toBe(400);
   const id = "00000000-0000-4000-8000-000000000001";
@@ -236,6 +237,7 @@ it("rejects invalid player deck filters and allows a public empty history", asyn
 });
 
 it("hides a player's ranked decks from everyone but the owner when the owner opts out", async () => {
+  vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2026, 10, 20));
   const owner = await accounts.accountForIdentity("discord", "deck-owner", "Owner");
   const path = `/ranked/players/${owner.id}/decks?season=1&format=standard`;
   expect((await send(path, "GET")).status).toBe(200);

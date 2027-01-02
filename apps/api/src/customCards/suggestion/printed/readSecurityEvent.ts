@@ -16,6 +16,14 @@ const added: Readonly<Record<"any" | "mine" | "opponent", readonly Condition[]>>
 const forms: readonly PrintedForm<SubTriggerAction>[] = [
   [new RegExp(`^${cards} removed from ${stack}$`), ({ seat }) => watchSeat({ event: "whenSecurityRemoved", seat })],
   [
+    /^(?:(?:one|any) of )?(?:(?<seat>your opponent's|your|a|any) )?security cards? (?:is|are) removed$/,
+    ({ seat }) => watchSeat({ event: "whenSecurityRemoved", seat }),
+  ],
+  [
+    /^(?:a card is|cards are) removed from security$/,
+    () => watchSeat({ event: "whenSecurityRemoved", seat: undefined }),
+  ],
+  [
     new RegExp(`^${stack} is (?:removed from|reduced)$`),
     ({ seat }) => watchSeat({ event: "whenSecurityRemoved", seat }),
   ],

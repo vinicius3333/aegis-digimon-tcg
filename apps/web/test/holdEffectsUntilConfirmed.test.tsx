@@ -12,7 +12,7 @@ import { activePacing } from "../src/game/pacing";
 
 const mocked = vi.hoisted(() => ({
   roomResult: { current: undefined as unknown },
-  room: { roomId: "hold-effects-room", onMessage: () => () => {}, send: () => {} },
+  room: { roomId: "hold-effects-room", state: {}, onMessage: () => () => {}, send: () => {} },
 }));
 
 vi.mock("../src/net/useRoom", () => ({

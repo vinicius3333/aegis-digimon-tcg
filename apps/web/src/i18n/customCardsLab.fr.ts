@@ -166,6 +166,14 @@ export const customCardsLabFr: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.byLevel": "Niveau",
   "cardLab.workspace.byKind": "Type de carte",
   "cardLab.workspace.level": "Lv.{level}",
+  "cardLab.workspace.sort": "Trier les cartes",
+  "cardLab.workspace.sortNumber": "Par numéro",
+  "cardLab.workspace.sortName": "Par nom",
+  "cardLab.workspace.sortColor": "Par couleur",
+  "cardLab.workspace.sortLevel": "Par niveau",
+  "cardLab.workspace.sortKind": "Par type de carte",
+  "cardLab.workspace.allKinds": "Tous les types de carte",
+  "cardLab.workspace.allLevels": "Tous les niveaux",
   "cardLab.workspace.decksLead": "Ajoutez jusqu’à {count} decks d’exemple pour montrer comment jouer votre set.",
   "cardLab.workspace.addDeck": "Ajouter un deck d’exemple",
   "cardLab.workspace.decksLeft": "Vous pouvez en ajouter encore {count}.",
@@ -201,6 +209,13 @@ export const customCardsLabFr: Record<keyof typeof customCardsLabEn, string> = {
   "cardLab.workspace.deleteSetBody":
     "Cela supprime votre brouillon et la page du set. Les salons ouverts et les replays enregistrés gardent les versions publiées.",
   "cardLab.workspace.keepSet": "Garder le set",
+  "cardLab.sortCards.action": "Renuméroter les cartes",
+  "cardLab.sortCards.title": "Renuméroter les cartes de ce set ?",
+  "cardLab.sortCards.body":
+    "Les cartes reçoivent de nouveaux numéros dans cet ordre : Digi-Œufs, Digimon, Tamers, Options, puis Tokens. Chaque groupe suit la couleur, le niveau et le nom. Vos decks gardent les mêmes cartes. Aegis recrée les images des cartes qui changent de numéro.",
+  "cardLab.sortCards.unframed":
+    "Cartes sans cadrage d’illustration enregistré sur cet appareil : {count}. Ouvrez et enregistrez chacune pour recréer son image.",
+  "cardLab.sortCards.done": "Cartes renumérotées",
   "cardLab.keywords.tab": "Mots-clés",
   "cardLab.keywords.lead": "Vos propres mots-clés pour ce set.",
   "cardLab.keywords.full":

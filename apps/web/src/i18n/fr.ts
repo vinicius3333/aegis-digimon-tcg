@@ -1749,6 +1749,8 @@ const interfaceMessages = {
   "game.hint.eggsHatch": "Les Digi-Œufs éclosent dans la zone d'élevage, pas depuis la main",
   "game.hint.dropOption": "Déposez une Option sur la zone de combat pour l'utiliser",
   "game.hint.cantDigivolveHere": "Cette carte ne peut pas digivolver ici",
+  "game.hint.digivolveColorChanged":
+    "Un effet a changé la couleur de cette carte en {colors}, l'autre carte ne peut donc pas digivolver ici",
   "game.hint.cantLinkHere": "Cette carte ne peut pas être liée à ce Digimon",
   "game.hint.cantPlayOnOpponent": "Vous ne pouvez pas jouer une carte sur l'adversaire",
   "game.hint.onlySuspended": "Vous ne pouvez attaquer que les Digimon suspendus",

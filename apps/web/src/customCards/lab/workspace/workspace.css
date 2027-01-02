@@ -69,6 +69,14 @@
   gap: var(--ds-space-3);
 }
 
+.cc-workspace-cards__selects {
+  display: grid;
+  min-width: 0;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--ds-space-2);
+}
+
 .cc-workspace-cards__actions {
   display: flex;
   flex-wrap: wrap;

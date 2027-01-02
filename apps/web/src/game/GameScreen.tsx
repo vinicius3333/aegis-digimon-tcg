@@ -17,7 +17,7 @@ import { getMatchQueueSelection } from "@/matchmaking/getMatchQueueSelection";
 import { collectViewerCardArtIds } from "@/screens/cardLanguage/collectViewerCardArtIds";
 import { ViewerCardArtIdsContext } from "@/screens/cardLanguage/ViewerCardArtIdsContext";
 import type { DeckListing } from "@/game/decks";
-import { downloadReplay } from "../replays/files";
+import { downloadReplay, replayBlob } from "../replays/files";
 /* The in-game board — the design's letterboxed board layout, driven entirely by
    the synchronized GameState and wired to the server through typed intents. The
    client owns zero rules: every action is an intent the server validates, and the
@@ -2337,7 +2337,7 @@ function GameScreenSession({
                 liveConnection.replayDownload?.kind === "ready"
                   ? () => {
                       if (liveConnection.replayDownload?.kind === "ready")
-                        downloadReplay(liveConnection.replayDownload);
+                        downloadReplay(liveConnection.replayDownload, replayBlob(liveConnection.replayDownload));
                     }
                   : undefined,
               replayFile: liveConnection.replayDownload?.kind === "ready" ? liveConnection.replayDownload : undefined,

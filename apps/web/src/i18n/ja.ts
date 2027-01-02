@@ -1707,6 +1707,8 @@ const interfaceMessages = {
   "game.hint.eggsHatch": "デジタマは手札からではなく、育成エリアで孵化します",
   "game.hint.dropOption": "オプションはバトルエリアにドロップして使用します",
   "game.hint.cantDigivolveHere": "そのカードはここでは進化できません",
+  "game.hint.digivolveColorChanged":
+    "効果によりこのカードの色が{colors}に変更されているため、そのカードはここでは進化できません",
   "game.hint.cantLinkHere": "そのカードはこのデジモンにリンクできません",
   "game.hint.cantPlayOnOpponent": "相手の場にカードを登場させることはできません",
   "game.hint.onlySuspended": "アタックできるのはレスト状態のデジモンだけです",
