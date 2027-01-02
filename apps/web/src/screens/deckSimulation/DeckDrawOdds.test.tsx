@@ -21,8 +21,17 @@ describe("DeckDrawOdds", () => {
     fireEvent.change(screen.getByRole("combobox", { name: "Add a key card" }), { target: { value: "BT1-090" } });
     const row = screen.getByRole("row", { name: /Gravity Crush ×2/ });
     expect(within(row).getAllByRole("cell")).toHaveLength(7);
-    expect(within(row).getAllByRole("cell")[0]!.textContent).toBe("24%");
+    expect(within(row).getAllByRole("cell")[0]!.textContent).toBe("35%");
     expect(screen.getByText(/Gravity Crush by T3: \d+% now, \d+% with one more copy/)).toBeTruthy();
+  });
+
+  it("shows the plain chance of a Level 3 opening with and without a mulligan", () => {
+    renderOdds({ "BT1-009": 4, "BT1-010": 4, "BT1-011": 3, "BT1-084": 39 });
+    const row = screen.getByRole("row", { name: /Level 3 Digimon ×11/ });
+    const openingHand = () => within(row).getAllByRole("cell")[0]!.textContent;
+    expect(openingHand()).toBe("93%");
+    fireEvent.click(screen.getByRole("checkbox", { name: "Mulligan a hand that misses" }));
+    expect(openingHand()).toBe("73%");
   });
 
   it("moves the one-more-copy comparison to the turn the player picks", () => {

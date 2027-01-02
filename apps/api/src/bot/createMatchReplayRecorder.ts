@@ -3,7 +3,6 @@ import type { Intent, IntentResult } from "@aegis/shared/protocol/intents";
 import type { Seat } from "@aegis/shared/schema/enums";
 import type { GameState } from "@aegis/shared/schema/GameState";
 import { BREEDING_PHASE_RULES } from "#api/engine/gameEngine/BREEDING_PHASE_RULES";
-import { OPENING_HAND_RULES } from "#api/engine/random/OPENING_HAND_RULES";
 import {
   REPLAY_FORMAT,
   type ReplayDeck,
@@ -29,7 +28,6 @@ export function createMatchReplayRecorder({ seed, firstSeat, state }: Params) {
     unlimited: state.unlimited,
     betaBattle: false,
     ...BREEDING_PHASE_RULES,
-    ...OPENING_HAND_RULES,
   };
   const inputs: ReplayInput[] = [];
   const decks: ReplayDeck[] = [];

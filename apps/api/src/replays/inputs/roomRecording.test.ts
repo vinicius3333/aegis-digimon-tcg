@@ -119,7 +119,6 @@ describe("AegisRoom replay recording", () => {
         betaBattle: false,
         keepTurnOpenWithoutActions: true,
         breedingHonorsMoveProhibition: true,
-        smoothOpeningHands: true,
       },
     ]);
     vi.unstubAllEnvs();
@@ -132,10 +131,10 @@ describe("AegisRoom replay recording", () => {
     { unlimitedRoom: true },
     { betaBattleRoom: true },
     { botRoom: true, storyBattleId: "dw1-001" },
-  ])("enables and records opening hand smoothing for %o", (options) => {
+  ])("deals and records an opening hand without smoothing for %o", (options) => {
     const room = makeRoom(options);
-    expect(replayLines(room, "replay.header")[0]?.smoothOpeningHands).toBe(true);
-    expect(internals(room).engine.hooks.smoothOpeningHands).toBe(true);
+    expect(replayLines(room, "replay.header")[0]).not.toHaveProperty("smoothOpeningHands");
+    expect(internals(room).engine.hooks.smoothOpeningHands).toBeUndefined();
   });
 
   it("records that the breeding window honors move prohibitions and replays it", async () => {
@@ -202,54 +201,57 @@ describe("AegisRoom replay recording", () => {
   });
 
   const replayRoomModes = [{}, { rankedRoom: true }, { tournamentRoom: true }];
-  it.each(replayRoomModes)("replays smoothed and legacy openings in %o", async (options) => {
-    const room = makeRoom({ seed: 6, ...options });
-    const [client] = await startedMatch(room);
-    internals(room).handleIntent(client, { type: "surrender" });
-    await macrotask();
-    const record = extractReplay(lines, room.state.matchLogId);
-    expect(record.rules.smoothOpeningHands).toBe(true);
-    const replay = await runReplay(record);
-    expect(replay.divergences).toEqual([]);
-    for (const player of room.state.players) {
-      const restored = replay.state.players[player.seat]!;
-      for (const zone of ["hand", "security", "deck"] as const) {
-        expect(restored[zone].map((card) => card.instanceId)).toEqual(player[zone].map((card) => card.instanceId));
+  it.each(replayRoomModes)(
+    "replays standard openings and the smoothed openings of older recordings in %o",
+    async (options) => {
+      const room = makeRoom({ seed: 6, ...options });
+      const [client] = await startedMatch(room);
+      internals(room).handleIntent(client, { type: "surrender" });
+      await macrotask();
+      const record = extractReplay(lines, room.state.matchLogId);
+      expect(record.rules).not.toHaveProperty("smoothOpeningHands");
+      const replay = await runReplay(record);
+      expect(replay.divergences).toEqual([]);
+      for (const player of room.state.players) {
+        const restored = replay.state.players[player.seat]!;
+        for (const zone of ["hand", "security", "deck"] as const) {
+          expect(restored[zone].map((card) => card.instanceId)).toEqual(player[zone].map((card) => card.instanceId));
+        }
       }
-    }
-    expect(replay.state.players[0]!.hand.map((card) => card.cardId)).toEqual([
-      "BT1-021",
-      "BT1-011",
-      "BT1-013",
-      "BT1-020",
-      "BT1-014",
-    ]);
+      expect(replay.state.players[0]!.hand.map((card) => card.cardId)).toEqual([
+        "BT1-025",
+        "BT1-085",
+        "BT1-021",
+        "BT1-020",
+        "BT1-017",
+      ]);
 
-    delete record.rules.smoothOpeningHands;
-    record.rules.smoothLevel3Opening = true;
-    const level3 = await runReplay(record);
-    expect(level3.divergences).toEqual([]);
-    expect(level3.state.players[0]!.hand.map((card) => card.cardId)).toEqual([
-      "BT1-021",
-      "BT1-011",
-      "BT1-013",
-      "BT1-020",
-      "BT1-014",
-    ]);
+      record.rules.smoothOpeningHands = true;
+      const curve = await runReplay(record);
+      expect(curve.divergences).toEqual([]);
+      expect(curve.state.players[0]!.hand.map((card) => card.cardId)).toEqual([
+        "BT1-021",
+        "BT1-011",
+        "BT1-013",
+        "BT1-020",
+        "BT1-014",
+      ]);
 
-    delete record.rules.smoothLevel3Opening;
-    const legacy = await runReplay(record);
-    expect(legacy.divergences).toEqual([]);
-    expect(legacy.state.players[0]!.hand.map((card) => card.cardId)).toEqual([
-      "BT1-025",
-      "BT1-085",
-      "BT1-021",
-      "BT1-020",
-      "BT1-017",
-    ]);
-  });
+      delete record.rules.smoothOpeningHands;
+      record.rules.smoothLevel3Opening = true;
+      const level3 = await runReplay(record);
+      expect(level3.divergences).toEqual([]);
+      expect(level3.state.players[0]!.hand.map((card) => card.cardId)).toEqual([
+        "BT1-021",
+        "BT1-011",
+        "BT1-013",
+        "BT1-020",
+        "BT1-014",
+      ]);
+    },
+  );
 
-  it("replays hands that both players redrew under the smoothing rule", async () => {
+  it("replays hands that both players redrew", async () => {
     const room = makeRoom({ seed: 6 });
     const [client] = await startedMatch(room, false);
     internals(room).handleIntent(client, { type: "surrender" });
@@ -272,7 +274,7 @@ describe("AegisRoom replay recording", () => {
     } as unknown as CasualSeries);
     const room = makeRoom({ bestOf: 3 });
 
-    expect(replayLines(room, "replay.header")[0]).toMatchObject({ seed: 5, firstSeat: 1, smoothOpeningHands: true });
+    expect(replayLines(room, "replay.header")[0]).toMatchObject({ seed: 5, firstSeat: 1 });
     expect(internals(room).engine.hooks.firstSeat).toBe(1);
   });
 

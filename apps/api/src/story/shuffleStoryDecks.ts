@@ -1,5 +1,4 @@
 import { catalogStoryBattles } from "@aegis/shared/story/catalogStoryBattles";
-import { chooseCurveOpening } from "#api/engine/random/chooseCurveOpening";
 import type { ScenarioFixture } from "#api/engine/scenario/types";
 import { makeRng, seatSeed, shuffleInPlace } from "#api/engine/setup";
 
@@ -23,15 +22,9 @@ export function shuffleStoryDecks({ fixture, seed, randomKey }: Params): void {
       shuffleInPlace(board.eggDeck, rng);
     }
     if (drawOpening && deck) {
-      const opening = chooseCurveOpening({
-        deck,
-        handSize: hand.length,
-        getCardId: (card) => (typeof card === "string" ? card : card.card),
-        shuffle: (cards) => shuffleInPlace(cards, rng),
-      });
-      board.hand = opening.slice(0, hand.length);
-      board.security = opening.slice(hand.length, hand.length + security.length);
-      board.deck = opening.slice(hand.length + security.length);
+      board.hand = deck.slice(0, hand.length);
+      board.security = deck.slice(hand.length, hand.length + security.length);
+      board.deck = deck.slice(hand.length + security.length);
     }
   }
 }

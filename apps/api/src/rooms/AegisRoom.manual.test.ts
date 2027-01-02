@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Client } from "colyseus";
 import { AegisRoom } from "#api/rooms/AegisRoom";
 import { GameMode } from "@aegis/shared/manual/GameMode";
-import { getCardDefinition } from "@aegis/shared/cards/registry";
 import { tokenDefinitions } from "@aegis/shared/cards/tokens";
 import { ManualCombatStage } from "@aegis/shared/manual/ManualCombatStage";
 import { Zone, Phase, CardColor } from "@aegis/shared/schema/enums";
@@ -81,10 +80,6 @@ describe("manual room boundaries and replay", () => {
     const stopCapture = addLogSink((line) => lines.push(line));
     try {
       const { room, join, send } = createRoom(true);
-      const countOpeningLevel3 = () =>
-        room.state.players.map(
-          (player) => player.hand.filter((card) => getCardDefinition(card.cardId)?.level === 3).length,
-        );
       join();
       expect(room.state.matchTimer).toBe(false);
       expect(room.state.allowRollback).toBe(false);
@@ -93,7 +88,6 @@ describe("manual room boundaries and replay", () => {
       send(1, { type: "ready" });
       const first = room.state.pendingDecision!;
       expect(first.kind).toBe("chooseOption");
-      expect(countOpeningLevel3()).toEqual([2, 2]);
       send(first.seat, {
         type: "respondDecision",
         decisionId: first.decisionId,
@@ -168,7 +162,6 @@ describe("manual room boundaries and replay", () => {
       expect(room.state.manual.signalCardId).toBe("");
       expect(room.state.manual.revealedJson).toBe("[]");
       expect(room.state.pendingDecision?.seat).toBe(1);
-      expect(countOpeningLevel3()).toEqual([2, 3]);
       send(1, { type: "mulligan", keep: true });
       await vi.waitFor(() => expect(room.state.pendingDecision?.seat).toBe(0));
       send(0, { type: "mulligan", keep: false });
@@ -200,7 +193,6 @@ describe("manual room boundaries and replay", () => {
       expect(room.state.gameOver).toBe(true);
       const record = extractReplay(lines, room.state.matchLogId);
       expect(record.rules.gameMode).toBe(GameMode.MANUAL.value);
-      expect(record.rules.smoothOpeningHands).toBe(true);
       expect(record.inputs.some((input) => input.kind === "intent" && input.intent.type === "manual")).toBe(true);
       const replay = await runReplay(record);
       expect(replay.divergences).toEqual([]);
